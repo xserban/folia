@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear attention for vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>body{font:18px/1.55 'Source Serif 4',Georgia,serif;margin:0;color:#1d1d1b;background:#fdfcf8}
+main{max-width:46rem;margin:0 auto;padding:2.5rem max(5vw,16px) 4rem}
+h1{font-weight:600;font-size:2rem;line-height:1.15;letter-spacing:-.01em;margin:.2em 0 .4em}
+h2{font-weight:600;font-size:1.25rem;margin:2.2em 0 .3em;border-bottom:1px solid #d8d4c8}
+h3{font:600 .8rem 'Source Sans 3',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6a665b;margin:1.6em 0 .2em}
+a{color:#1a4f8b}.m{color:#6a665b;font:15px/1.4 'Source Sans 3',system-ui,sans-serif}
+.post{margin:.9em 0}.post b{font-weight:600}.post p{margin:.15em 0}.post.planned{color:#6a665b}
+.role{font:600 .72rem 'Source Sans 3',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6a665b;margin-left:.4em}
+.intro{border:1px solid #d8d4c8;border-radius:4px;padding:.2rem 1.2rem 1rem;margin:1.5rem 0 2.5rem}
+.intro h2{border:0;margin-top:.8em}.intro h3{margin-top:1.3em}.intro p{margin:.3em 0}.intro .ol{font-weight:600}
+.intro .gmap{font:16px/1.5 'Source Sans 3',system-ui,sans-serif;color:#6a665b}.licence-missing{color:#a0522d;font-style:italic}
+@media (prefers-color-scheme:dark){body{background:#161614;color:#e4e1d8}a{color:#8bb8ef}.m,.role,.intro .gmap{color:#a6a293}h2,.intro{border-color:#3a3934}}</style>
+</head>
+<body><main>
+<h1>Linear attention for vision</h1>
+<p class="m">Lecture notes written from the primary papers. <a href="about.html">About this site</a>.</p>
+<section class="intro" id="start-here"><h2>Start here</h2><p>This site collects lecture series written from the primary research literature.</p><h3>3D chest CT vision–language models</h3><p>How 3D chest CT vision–language models are built, trained, evaluated and served, from the scanner&#x27;s intensities to a deployed system. Each lecture is written from the primary papers. The reader is assumed to know deep learning and transformers; clinical and CT background is introduced where it is needed.</p><p class="order"><span class="ol">Reading order.</span> Read 1.1 (Preprocessing) first: it is the prerequisite, and later lectures use its quantities without restating them. The groups follow the order of the map below, and the numbers give the suggested order within a group; each lecture names the earlier lectures it builds on. The capstone lectures (5.1, 5.2, 5.3) assume the rest of the series and refer back to it rather than repeating it.</p><p class="gmap">Prerequisite: intensities and volumetric preprocessing (1.1) → Phase 1 · Vision encoders (1.2–1.3) → Phase 2 · Image to language model (2.1–2.4) → Phase 3 · The language model (3.1–3.3) → Phase 4 · Whole systems (4.1–4.5) → Capstone: fourteen engineering decisions (5.1–5.3)</p><h3>Linear attention for vision</h3><p>Linear-attention and recurrent token mixers for vision models: the recurrences, what each gate does to the memory, and the cost of each primitive. The reader is assumed to know transformers and softmax attention.</p><h3>Reinforcement learning for vision models</h3><p>Reinforcement-learning post-training of visual generators and perception models: how diffusion, flow and token generators become policies, what the group-relative methods change, and what the evidence says about gains, reward hacking and limits. The reader is assumed to know supervised deep learning; policy-gradient background is introduced in the first lecture.</p><h3>How to read a lecture</h3><p>Each lecture has three depth levels, chosen at the top of the page: Intuition (no equations), Mechanism (the default, with equations and worked numbers) and Research (adds the detailed evidence and the open disagreements). A sentence with a coloured underline is a claim taken from a paper; its margin note names the paper and the place in it (section and paragraph). Hovering over a citation shows the paper's title and authors, and the full reference list is at the end of each lecture. A term with a dotted underline has a short definition on hover.</p><h3>Version numbers</h3><p>Every lecture carries a version number and the date on which that version was saved. A saved version is never edited; a correction becomes a new version. The footer of each lecture states whether a person has approved the version shown.</p><h3>How the lectures are made</h3><p>Each lecture is drafted with an AI assistant from the full texts of the papers it cites. Every sentence that reports a result is checked against the passage of the source it cites. The draft is then reviewed in several rounds by other AI models, the findings are verified and corrected, and the result is read by a person.</p><h3>Licence</h3><p>Text and figures CC BY-SA 4.0; code MIT</p></section>
+<h2>Linear attention for vision</h2>
+<h3>Module</h3>
+<div class="post"><p><b>1</b> <a href="posts/la-primitives/index.html">Linear attention for vision: update rules, scan orders and attention maps</a></p><p class="m">v0.8 · 2026-11-29 · about 30</p><p>Attention lets every patch build a new description of itself as an average of all patches, giving more weight to the more relevant ones. Relevance is measured by a score for every pair of patches. The softmax turns a patch&#x27;s scores into weights: the weights are positive, add up to one, and favour the best matches strongly. Three scores of 2, 1 and 0, for example, become weights of 0.67, 0.24 and 0.09; doubling the scores sharpens the weights to 0.87, 0.12 and 0.02, halving them flattens the weights to 0.51, 0.31 and 0.19.</p></div>
+</main></body>
+</html>
