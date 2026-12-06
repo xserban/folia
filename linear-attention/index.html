@@ -11,7 +11,7 @@
   try {
     var d = document.documentElement, s = JSON.parse(localStorage.getItem("folia-reader") || "{}");
     var dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    var m = (s.pref || "auto") === "auto" ? (dark ? "dark" : "light") : s.pref;
+    var p = s.pref || "light", m = p === "auto" ? (dark ? "dark" : "light") : p;
     var t = ((s.tones || {})[m] | 0), n = m === "dark" ? 3 : 4;
     if (t > 0 && t < n) d.setAttribute("data-tone", t);
     d.setAttribute("data-theme", m);
@@ -25,7 +25,7 @@
   --serif: "Literata", Georgia, "Times New Roman", serif;
   --sans: "Space Grotesk", system-ui, "Helvetica Neue", Arial, sans-serif;
   /* never redefine --write/--erase/--decay/--read: they are figure role colours (module.css) */
-  --size: clamp(1.1rem, 1.02rem + 0.3vw, 1.22rem);
+  --size: 1.0625rem;
   --accent: #2447c9;
   --bg: #ffffff; --surface: #ffffff; --panel: #f4f5f7;
   --ink: #1c2025; --ink-2: #3b4046; --ink-3: #5b6270; --muted: #9ba1a7; --rule: #e1e3e8;
@@ -120,7 +120,7 @@ a.row:hover .t{color:var(--accent)}
 </style>
 </head>
 <body><div class="wrap">
-<header class="top"><a class="logo" href="../index.html">folia</a>
+<header class="top"><a class="logo" href="https://xserban.github.io/">alex serban</a><span class="logo-sep" style="color:var(--ink-3);font:400 1.1rem var(--sans)" aria-hidden="true">›</span><a class="logo" href="../index.html">folia</a>
 <div class="rd-tools">
     <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
       <div class="rd-panel" id="rd-panel" hidden>
@@ -145,7 +145,7 @@ a.row:hover .t{color:var(--accent)}
 (function () {
   var d = document.documentElement, KEY = "folia-reader", NT = { light: 4, dark: 3 };
   var mq = matchMedia("(prefers-color-scheme: dark)");
-  var S = { pref: "auto", tones: { light: 0, dark: 0 }, size: 0, font: "serif" };
+  var S = { pref: "light", tones: { light: 0, dark: 0 }, size: 0, font: "serif" };
   try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); S = Object.assign(S, o); S.tones = Object.assign({ light: 0, dark: 0 }, o.tones || {}); } catch (e) {}
   var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   var MOON = '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>';

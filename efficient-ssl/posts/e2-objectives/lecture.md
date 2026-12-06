@@ -1,6 +1,6 @@
 # Cheaper objectives without teachers
 
-version v0.7 (2026-12-06) · preview: not approved · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/efficient-ssl/posts/e2-objectives/ · version v0.7 (2026-12-06) · preview: not approved · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 70 minutes at the default depth. This is the second lecture of the series on faster and cheaper self-supervised pretraining of vision models; it builds on Lecture 1 for FLOP accounting and assumes supervised deep learning and the Vision Transformer, but no self-supervised learning.*

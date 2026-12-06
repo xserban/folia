@@ -306,7 +306,7 @@ table.rewardmap tbody th { color: var(--ink-2); font-weight: 600; width: 22%; }
   try {
     var d = document.documentElement, s = JSON.parse(localStorage.getItem("folia-reader") || "{}");
     var dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    var m = (s.pref || "auto") === "auto" ? (dark ? "dark" : "light") : s.pref;
+    var p = s.pref || "light", m = p === "auto" ? (dark ? "dark" : "light") : p;
     var t = ((s.tones || {})[m] | 0), n = m === "dark" ? 3 : 4;
     if (t > 0 && t < n) d.setAttribute("data-tone", t);
     d.setAttribute("data-theme", m);
@@ -328,7 +328,7 @@ table.rewardmap tbody th { color: var(--ink-2); font-weight: 600; width: 22%; }
   --serif: "Literata", Georgia, "Times New Roman", serif;
   --sans: "Space Grotesk", system-ui, "Helvetica Neue", Arial, sans-serif;
   /* never redefine --write/--erase/--decay/--read: they are figure role colours (module.css) */
-  --size: clamp(1.1rem, 1.02rem + 0.3vw, 1.22rem);
+  --size: 1.0625rem;
   --accent: #2447c9;
   --bg: #ffffff; --surface: #ffffff; --panel: #f4f5f7;
   --ink: #1c2025; --ink-2: #3b4046; --ink-3: #5b6270; --muted: #9ba1a7; --rule: #e1e3e8;
@@ -388,7 +388,6 @@ details.deep summary, details:not(.deep) summary { font: 600 0.95rem var(--sans)
 .term-pop { font: 0.8rem/1.45 var(--sans); }
 thead th { border-bottom-color: var(--ink); }
 
-@media (max-width: 1080px) { :root { --size: 1.1rem; } }
 @media print { .bar { display: none; } body { background: #fff; color: #000; } }
 
 /* ---- reader controls (classes prefixed rd- : module.css already uses .ctl and .seg for figure controls) */
@@ -447,7 +446,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 </head>
 <body>
 <header class="bar"><div class="bar-inner">
-  <span class="bar-home"><a class="logo" href="../../../index.html" title="Folia">folia</a><a class="bar-up" href="../../index.html">All lectures</a></span>
+  <span class="bar-home"><a class="logo" href="https://xserban.github.io/">alex serban</a><span class="logo-sep" style="color:var(--ink-3);font:400 1.1rem var(--sans)" aria-hidden="true">›</span><a class="logo" href="../../../index.html" title="Folia">folia</a><a class="bar-up" href="../../index.html">All lectures</a></span>
   <div class="depth" role="group" aria-label="Depth level"><span>Depth</span>
     <button type="button" data-level="1" aria-pressed="false" title="No equations: the ideas and figures">Intuition</button>
     <button type="button" data-level="2" aria-pressed="true" title="The mechanism with equations (default)">Mechanism</button>
@@ -3252,7 +3251,7 @@ PickScore, removing KL collapses diversity.</li>
 (function () {
   var d = document.documentElement, KEY = "folia-reader", NT = { light: 4, dark: 3 };
   var mq = matchMedia("(prefers-color-scheme: dark)");
-  var S = { pref: "auto", tones: { light: 0, dark: 0 }, size: 0, font: "serif" };
+  var S = { pref: "light", tones: { light: 0, dark: 0 }, size: 0, font: "serif" };
   try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); S = Object.assign(S, o); S.tones = Object.assign({ light: 0, dark: 0 }, o.tones || {}); } catch (e) {}
   var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   var MOON = '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>';
