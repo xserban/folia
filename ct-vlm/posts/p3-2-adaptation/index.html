@@ -219,6 +219,7 @@ canvas.hist { width: 100%; display: block; }
 <style>body{margin:0}</style>
 <style>
 a.cite{position:relative}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem 'Source Sans 3',system-ui,sans-serif;vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
 a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
 position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
 background:#1d1d1b;color:#fdfcf8;font:400 14px/1.35 'Source Sans 3',system-ui,sans-serif;box-shadow:0 2px 10px #0004;pointer-events:none}
@@ -328,7 +329,7 @@ runs: <span class="claim" src="2608.08713v1#S3.SS3.p1">all models are
 trained using a next-token prediction objective with teacher forcing
 over the report text, conditioned on the vision tokens produced by the
 frozen vision encoder and trainable
-projector</span><label for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.3, ¶1</a></span></span>
+projector</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.3, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>).
 Nothing in this objective rewards a correct finding more than a correct
 article; P3.3 returns to what that does to clinical content.</p>
@@ -341,7 +342,7 @@ data-def="Per-parameter quantities an optimizer keeps between steps, such as Ada
 tabindex="0">optimizer states</span>: <span class="claim"
 src="1910.02054v3#S3.SS1.p1">Adam requires storing two optimizer states,
 i) the time averaged momentum and ii) variance of the
-gradients</span><label for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p1" target="_blank" rel="noopener">Rajbhandari et al. 2019, §3.1, ¶1</a></span></span>.
+gradients</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p1" target="_blank" rel="noopener">Rajbhandari et al. 2019, §3.1, ¶1</a></span></span>.
 In <span class="term"
 data-def="Running the forward and backward passes in 16-bit numbers (fp16 or bfloat16) while the optimizer keeps a 32-bit master copy of the weights and its states."
 tabindex="0">mixed-precision training</span> the forward and backward
@@ -349,13 +350,13 @@ passes run in 16-bit numbers, but <span class="claim"
 src="1910.02054v3#S3.SS1.p2">the mixed-precision optimizer keeps an fp32
 copy of the parameters as well as an fp32 copy of all the other
 optimizer
-states</span><label for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p2" target="_blank" rel="noopener">Rajbhandari et al. 2019, §3.1, ¶2</a></span></span>.
+states</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p2" target="_blank" rel="noopener">Rajbhandari et al. 2019, §3.1, ¶2</a></span></span>.
 The ZeRO paper adds this up: 2 bytes each for the 16-bit parameter and
 gradient, and 4 bytes each for the 32-bit parameter copy, momentum and
 variance, so that <span class="claim"
 src="1910.02054v3#S3.SS1.p3">mixed-precision Adam has K = 12; in total,
 this results in 16Ψ bytes of memory
-requirement</span><label for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p3" target="_blank" rel="noopener">Rajbhandari et al. 2019, §3.1, ¶3</a></span></span>
+requirement</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p3" target="_blank" rel="noopener">Rajbhandari et al. 2019, §3.1, ¶3</a></span></span>
 for a model of Ψ parameters
 (<a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mtext mathvariant="normal">states</mtext></msub><mo>=</mo><munder><munder><mrow><mn>2</mn><mi mathvariant="normal">Ψ</mi></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">bf16 weights</mtext></munder><mo>+</mo><munder><munder><mrow><mn>2</mn><mi mathvariant="normal">Ψ</mi></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">bf16 gradients</mtext></munder><mo>+</mo><munder><munder><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mi mathvariant="normal">Ψ</mi></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">fp32 copy, momentum, variance</mtext></munder><mo>=</mo><mn>16</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ψ</mi><mspace width="0.222em"></mspace><mtext mathvariant="normal">bytes</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -364,7 +365,7 @@ M_{\text{states}} = \underbrace{2\Psi}_{\text{bf16 weights}} + \underbrace{2\Psi
 <p>Their example: <span class="claim" src="1910.02054v3#S3.SS1.p3">a
 model such as GPT-2 with 1.5 billion parameters needs at least 24 GB,
 against 3 GB for the fp16 parameters
-alone</span><label for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p3" target="_blank" rel="noopener">Rajbhandari et al. 2019, §3.1, ¶3</a></span></span>.
+alone</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>.
 For our 8B running example,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>×</mo><mn>8.03</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding="application/x-tex">16 \times 8.03\times10^{9}</annotation></semantics></math>
 bytes is 128 GB, more than one 80 GB GPU holds before a single
@@ -374,7 +375,7 @@ data-def="An intermediate output of a layer computed in the forward pass. Traini
 tabindex="0">activation</span> storage and overhead: <span class="claim"
 src="1910.02054v3#S1.p4">the remaining memory is consumed by activation,
 temporary buffers and unusable fragmented
-memory</span><label for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p4" target="_blank" rel="noopener">Rajbhandari et al. 2019, §1, ¶4</a></span></span>.
+memory</span><label id="note-5" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p4" target="_blank" rel="noopener">Rajbhandari et al. 2019, §1, ¶4</a></span></span>.
 Activations grow with batch size and sequence length; for a CT VLM the
 sequence includes all visual tokens (P2.4). <span class="term"
 data-def="Storing only some activations during the forward pass and recomputing the others during the backward pass, trading extra computation for less memory."
@@ -382,7 +383,7 @@ tabindex="0">Gradient checkpointing</span> stores only some of them and
 recomputes the rest during the backward pass, which <span class="claim"
 src="1604.06174v2#abstract">costs O(√n) memory to train an n-layer
 network, with only the computational cost of an extra forward pass per
-mini-batch</span><label for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1604.06174v2#abstract" target="_blank" rel="noopener">Chen et al. 2016, abstract</a></span></span>
+mini-batch</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1604.06174v2#abstract" target="_blank" rel="noopener">Chen et al. 2016, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/1604.06174" target="_blank" rel="noopener" data-title="Training Deep Nets with Sublinear Memory Cost" data-authors="Tianqi Chen, Bing Xu, Chiyuan Zhang, Carlos Guestrin">Chen et al. 2016</a>).</p>
 <h3 id="sharding-across-gpus">Sharding across GPUs</h3>
 <p>In plain <span class="term"
@@ -393,12 +394,12 @@ model states. ZeRO removes this redundancy in three cumulative stages
 stage 1 partitions the optimizer states (<span class="claim"
 src="1910.02054v3#S1.p8">4x memory reduction, same communication volume
 as
-DP</span><label for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p8" target="_blank" rel="noopener">Rajbhandari et al. 2019, §1, ¶8</a></span></span>),
+DP</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p8" target="_blank" rel="noopener">Rajbhandari et al. 2019, §1, ¶8</a></span></span>),
 stage 2 also the gradients (<span class="claim"
-src="1910.02054v3#S1.p9">8x</span><label for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p9" target="_blank" rel="noopener">Rajbhandari et al. 2019, §1, ¶9</a></span></span>),
+src="1910.02054v3#S1.p9">8x</span><label id="note-8" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p9" target="_blank" rel="noopener">Rajbhandari et al. 2019, §1, ¶9</a></span></span>),
 and stage 3 also the parameters, for which <span class="claim"
 src="1910.02054v3#S1.p10">memory reduction is linear with the DP
-degree</span><label for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p10" target="_blank" rel="noopener">Rajbhandari et al. 2019, §1, ¶10</a></span></span>.
+degree</span><label id="note-9" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p10" target="_blank" rel="noopener">Rajbhandari et al. 2019, §1, ¶10</a></span></span>.
 The “4x” and “8x” hold when many GPUs share the states (ZeRO’s example
 uses 64); with four GPUs the reductions are smaller (§2). Several CT
 papers name the stage they used: Dia-LLaMA stage 2, Med3DVLM ZeRO2,
@@ -481,11 +482,11 @@ inputs; none of its weights change. LLaVA’s first stage is the template:
 <span class="claim" src="2304.08485v2#S4.SS2.SSS0.Px1.p1">in training,
 we keep both the visual encoder and LLM weights frozen, and maximize the
 likelihood with trainable parameters θ = W (the projection matrix)
-only</span><label for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.08485v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Liu et al. 2023a, S4.SS2.SSS0.Px1.p1</a></span></span>,
+only</span><label id="note-10" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.08485v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Liu et al. 2023a, §4.2 (paragraph heading 1), ¶1</a></span></span>,
 which the authors describe as <span class="claim"
 src="2304.08485v2#S4.SS2.SSS0.Px1.p1">training a compatible visual
 tokenizer for the frozen
-LLM</span><label for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.08485v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Liu et al. 2023a, S4.SS2.SSS0.Px1.p1</a></span></span>
+LLM</span><sup class="sn-ref"><a href="#note-10" title="Same source as note 10">10</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2304.08485" target="_blank" rel="noopener" data-title="Visual Instruction Tuning" data-authors="Haotian Liu, Chunyuan Li, Qingyang Wu, Yong Jae Lee">Liu et al. 2023a</a>).
 Almost every CT system in this lecture starts with such a stage (§5);
 AMOS-MM’s best configuration (§4) never leaves it. CLarGen (§7) also
@@ -499,7 +500,7 @@ tabindex="0">Low-rank adaptation</span> (LoRA) <span class="claim"
 src="2106.09685v2#abstract">freezes the pre-trained model weights and
 injects trainable rank decomposition matrices into each layer of the
 Transformer
-architecture</span><label for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#abstract" target="_blank" rel="noopener">Hu et al. 2021, abstract</a></span></span>
+architecture</span><label id="note-11" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#abstract" target="_blank" rel="noopener">Hu et al. 2021, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener" data-title="LoRA: Low-Rank Adaptation of Large Language Models" data-authors="Edward J. Hu, Yelong Shen, Phillip Wallis, and 5 others">Hu et al. 2021</a>):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mo>′</mo></msup><mo>=</mo><msub><mi>W</mi><mn>0</mn></msub><mo>+</mo><mstyle displaystyle="false"><mfrac><mi>α</mi><mi>r</mi></mfrac></mstyle><mspace width="0.167em"></mspace><mi>B</mi><mi>A</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>B</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>d</mi><mo>×</mo><mi>r</mi></mrow></msup><mo>,</mo><mspace width="0.222em"></mspace><mi>A</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>r</mi><mo>×</mo><mi>k</mi></mrow></msup><mo>,</mo><mspace width="0.222em"></mspace><mi>r</mi><mo>≪</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo>,</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Θ</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">}</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">per adapted matrix</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
 W&#39; = W_0 + \tfrac{\alpha}{r}\,BA, \qquad B\in\mathbb R^{d\times r},\ A\in\mathbb R^{r\times k},\ r \ll \min(d,k), \qquad \Theta = \{A, B\}\ \text{per adapted matrix}.
@@ -519,20 +520,20 @@ only within an
 subspace of outputs. The motivation is a hypothesis about fine-tuning
 itself: <span class="claim" src="2106.09685v2#S1.p3">we hypothesize that
 the change in weights during model adaptation also has a low “intrinsic
-rank”</span><label for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S1.p3" target="_blank" rel="noopener">Hu et al. 2021, §1, ¶3</a></span></span>
+rank”</span><label id="note-12" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S1.p3" target="_blank" rel="noopener">Hu et al. 2021, §1, ¶3</a></span></span>
 (§3 examines it). Three details matter in practice.</p>
 <ul>
 <li><em>Initialisation.</em> <span class="claim"
 src="2106.09685v2#S4.SS1.p2">A random Gaussian initialization for A and
 zero for B, so ΔW = BA is zero at the beginning of
-training</span><label for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS1.p2" target="_blank" rel="noopener">Hu et al. 2021, §4.1, ¶2</a></span></span>:
+training</span><label id="note-13" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS1.p2" target="_blank" rel="noopener">Hu et al. 2021, §4.1, ¶2</a></span></span>:
 training starts exactly from the pretrained model.</li>
 <li><em>Scaling.</em> The update is multiplied by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">\alpha/r</annotation></semantics></math>.
 The LoRA authors note that <span class="claim"
 src="2106.09685v2#S4.SS1.p2">when optimizing with Adam, tuning α is
 roughly the same as tuning the learning
-rate</span><label for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS1.p2" target="_blank" rel="noopener">Hu et al. 2021, §4.1, ¶2</a></span></span>;
+rate</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup>;
 CT papers report
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>2</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">\alpha = 2r</annotation></semantics></math>
 (Resolution Meets Reduction, CT-CHAT, M3D, Med3DVLM) or
@@ -541,14 +542,14 @@ CT papers report
 <li><em>Merging.</em> After training, <span class="claim"
 src="2106.09685v2#S4.SS1.p4">we can explicitly compute and store W = W0
 + BA and perform inference as
-usual</span><label for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS1.p4" target="_blank" rel="noopener">Hu et al. 2021, §4.1, ¶4</a></span></span>,
+usual</span><label id="note-14" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS1.p4" target="_blank" rel="noopener">Hu et al. 2021, §4.1, ¶4</a></span></span>,
 so a merged LoRA model costs nothing extra at inference.</li>
 </ul>
 <p>Which matrices receive adapters (the <em>target modules</em>) is a
 separate choice. The original study <span class="claim"
 src="2106.09685v2#S4.SS2.p1">adapted only the attention weights and
 froze the MLP
-modules</span><label for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS2.p1" target="_blank" rel="noopener">Hu et al. 2021, §4.2, ¶1</a></span></span>;
+modules</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS2.p1" target="_blank" rel="noopener">Hu et al. 2021, §4.2, ¶1</a></span></span>;
 later work found that this is too little for harder tasks (§3).</p>
 <p><strong>Worked example: one matrix.</strong> Take the down projection
 of a Llama 3.1 8B layer,
@@ -587,7 +588,7 @@ src="2402.09353v6#S4.SS1.p1">initially decomposes the pre-trained weight
 into its magnitude and directional components and finetunes both of
 them; because the directional component is large in terms of parameter
 numbers, it further decomposes it with
-LoRA</span><label for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S4.SS1.p1" target="_blank" rel="noopener">Liu et al. 2024b, §4.1, ¶1</a></span></span>
+LoRA</span><label id="note-16" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S4.SS1.p1" target="_blank" rel="noopener">Liu et al. 2024b, §4.1, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2402.09353" target="_blank" rel="noopener" data-title="DoRA: Weight-Decomposed Low-Rank Adaptation" data-authors="Shih-Yang Liu, Chien-Yi Wang, Hongxu Yin, and 4 others">Liu et al. 2024b</a>):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mo>′</mo></msup><mo>=</mo><mi mathvariant="bold-italic">𝒎</mi><mspace width="0.167em"></mspace><mfrac><mrow><msub><mi>W</mi><mn>0</mn></msub><mo>+</mo><mstyle displaystyle="false"><mfrac><mi>α</mi><mi>r</mi></mfrac></mstyle><mi>B</mi><mi>A</mi></mrow><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><msub><mi>W</mi><mn>0</mn></msub><mo>+</mo><mstyle displaystyle="false"><mfrac><mi>α</mi><mi>r</mi></mfrac></mstyle><mi>B</mi><mi>A</mi><msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mi>c</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="bold-italic">𝒎</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mn>1</mn><mo>×</mo><mi>k</mi></mrow></msup><mspace width="0.222em"></mspace><mtext mathvariant="normal">initialised to</mtext><mspace width="0.222em"></mspace><mo stretchy="false" form="postfix">∥</mo><msub><mi>W</mi><mn>0</mn></msub><msub><mo stretchy="false" form="postfix">∥</mo><mi>c</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Θ</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi mathvariant="bold-italic">𝒎</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
 W&#39; = \mathbf m \,\frac{W_0 + \tfrac{\alpha}{r}BA}{\big\|W_0 + \tfrac{\alpha}{r}BA\big\|_c}, \qquad \mathbf m\in\mathbb R^{1\times k}\ \text{initialised to}\ \|W_0\|_c, \qquad \Theta = \{A, B, \mathbf m\}.
@@ -599,7 +600,7 @@ direction) and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒎</mi><annotation encoding="application/x-tex">\mathbf m</annotation></semantics></math>
 rescales each column (the magnitude). The authors <span class="claim"
 src="2402.09353v6#S4.SS1.p2">keep V frozen and m a trainable
-vector</span><label for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S4.SS1.p2" target="_blank" rel="noopener">Liu et al. 2024b, §4.1, ¶2</a></span></span>
+vector</span><label id="note-17" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S4.SS1.p2" target="_blank" rel="noopener">Liu et al. 2024b, §4.1, ¶2</a></span></span>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
 is their symbol for the directional matrix, initialised to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mn>0</mn></msub><annotation encoding="application/x-tex">W_0</annotation></semantics></math>;
@@ -608,7 +609,7 @@ the update
 is added to it), and the result <span class="claim"
 src="2402.09353v6#S4.SS1.p2">can be merged with the pre-trained weight
 before inference, thereby not introducing any additional
-latency</span><label for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S4.SS1.p2" target="_blank" rel="noopener">Liu et al. 2024b, §4.1, ¶2</a></span></span>.
+latency</span><sup class="sn-ref"><a href="#note-17" title="Same source as note 17">17</a></sup>.
 The magnitudes add one number per column: for the 224 matrices of Llama
 3.1 8B, 1.25 million parameters with the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><msub><mi>d</mi><mtext mathvariant="normal">in</mtext></msub></mrow><annotation encoding="application/x-tex">k = d_{\text{in}}</annotation></semantics></math>
@@ -617,7 +618,7 @@ columns of the equation (1.38 million if the norms are taken over the
 rows instead), against 41.9 million LoRA parameters at rank 16 (§2). The
 cost is in training: the normalisation <span class="claim"
 src="2402.09353v6#S4.SS3.p1">necessitates extra memory during
-backpropagation</span><label for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S4.SS3.p1" target="_blank" rel="noopener">Liu et al. 2024b, §4.3, ¶1</a></span></span>,
+backpropagation</span><label id="note-18" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S4.SS3.p1" target="_blank" rel="noopener">Liu et al. 2024b, §4.3, ¶1</a></span></span>,
 which DoRA reduces by treating the column norm as a constant in the
 backward pass.</p>
 <h3 id="qlora">QLoRA</h3>
@@ -625,7 +626,7 @@ backward pass.</p>
 <span class="claim" src="2305.14314v1#abstract">backpropagates gradients
 through a frozen, 4-bit quantized pretrained language model into Low
 Rank
-Adapters</span><label for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#abstract" target="_blank" rel="noopener">Dettmers et al. 2023, abstract</a></span></span>
+Adapters</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#abstract" target="_blank" rel="noopener">Dettmers et al. 2023, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener" data-title="QLoRA: Efficient Finetuning of Quantized LLMs" data-authors="Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, Luke Zettlemoyer">Dettmers et al. 2023</a>):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mo>′</mo></msup><mo>=</mo><msub><mrow><mi mathvariant="normal">dequant</mi><mo>&#8289;</mo></mrow><mtext mathvariant="normal">bf16</mtext></msub><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi>W</mi><mn>0</mn><mtext mathvariant="normal">NF4</mtext></msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><mi>α</mi><mi>r</mi></mfrac></mstyle><mspace width="0.167em"></mspace><mi>B</mi><mi>A</mi><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="normal">Θ</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
 W&#39; = \operatorname{dequant}_{\text{bf16}}\!\big(W_0^{\text{NF4}}\big) + \tfrac{\alpha}{r}\,BA, \qquad \Theta = \{A, B\}.
@@ -637,20 +638,20 @@ tabindex="0">quantization</span> format whose sixteen levels are placed
 at quantiles of a normal distribution, a scheme that <span class="claim"
 src="2305.14314v1#S3.SS0.SSS0.Px1.p1">ensures each quantization bin has
 an equal number of values assigned from the input
-tensor</span><label for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Dettmers et al. 2023, S3.SS0.SSS0.Px1.p1</a></span></span>;
+tensor</span><label id="note-20" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Dettmers et al. 2023, §3 (paragraph heading 1), ¶1</a></span></span>;
 pretrained weights are roughly normal, so the levels are used evenly.
 <em>Double quantization</em> stores the per-block scaling constants
 themselves in 8 bits, which <span class="claim"
 src="2305.14314v1#S3.SS0.SSS0.Px2.p2">reduces the memory footprint per
 parameter from 0.5 bits to 0.127
-bits</span><label for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener">Dettmers et al. 2023, S3.SS0.SSS0.Px2.p2</a></span></span>,
+bits</span><label id="note-21" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener">Dettmers et al. 2023, §3 (paragraph heading 2), ¶2</a></span></span>,
 so a weight costs about 4.13 bits. <em>Paged optimizers</em> move
 optimizer states to CPU memory when a long sequence causes a spike.
 Computation is not done in 4 bits: <span class="claim"
 src="2305.14314v1#S3.p2">whenever a QLoRA weight tensor is used, we
 dequantize the tensor to BFloat16, and then perform a matrix
 multiplication in
-16-bit</span><label for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S3.p2" target="_blank" rel="noopener">Dettmers et al. 2023, §3, ¶2</a></span></span>.
+16-bit</span><label id="note-22" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S3.p2" target="_blank" rel="noopener">Dettmers et al. 2023, §3, ¶2</a></span></span>.
 QLoRA therefore saves memory and costs some time; it changes nothing
 about which parameters learn. None of the CT papers read for this
 lecture reports training with QLoRA (§8).</p>
@@ -663,7 +664,7 @@ parameter, Background). In the CT literature this is called supervised
 fine-tuning (SFT) or continued pretraining; MedGemma 1.5 calls its stage
 <span class="claim" src="2604.05081v2#S2.I1.i2.p1">Continued Pretraining
 (supervised finetuning of
-LLM)</span><label for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.I1.i2.p1" target="_blank" rel="noopener">Sellergren et al. 2026, S2.I1.i2.p1</a></span></span>
+LLM)</span><label id="note-23" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.I1.i2.p1" target="_blank" rel="noopener">Sellergren et al. 2026, S2.I1.i2.p1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2604.05081" target="_blank" rel="noopener" data-title="MedGemma 1.5 Technical Report" data-authors="Andrew Sellergren, Chufan Gao, Fereshteh Mahvar, and 39 others">Sellergren et al. 2026</a>),
 and NV-Reason-CT fine-tunes encoder, projector and language model
 together (§6).</p>
@@ -678,23 +679,23 @@ methods mark out the alternatives.</p>
 layers. On GLUE they <span class="claim"
 src="1902.00751v2#abstract">attain within 0.4% of the performance of
 full fine-tuning, adding only 3.6% parameters per
-task</span><label for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1902.00751v2#abstract" target="_blank" rel="noopener">Houlsby et al. 2019, abstract</a></span></span>
+task</span><label id="note-24" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1902.00751v2#abstract" target="_blank" rel="noopener">Houlsby et al. 2019, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/1902.00751" target="_blank" rel="noopener" data-title="Parameter-Efficient Transfer Learning for NLP" data-authors="Neil Houlsby, Andrei Giurgiu, Stanislaw Jastrzebski, and 5 others">Houlsby et al. 2019</a>).
 Unlike LoRA’s, their weights cannot be folded into the existing
 matrices: <span class="claim" src="2106.09685v2#S6.p3">our learned
 weights can be merged with the main weights during inference, thus not
 introducing any latency, which is not the case for the adapter
-layers</span><label for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S6.p3" target="_blank" rel="noopener">Hu et al. 2021, §6, ¶3</a></span></span>
+layers</span><label id="note-25" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S6.p3" target="_blank" rel="noopener">Hu et al. 2021, §6, ¶3</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener" data-title="LoRA: Low-Rank Adaptation of Large Language Models" data-authors="Edward J. Hu, Yelong Shen, Phillip Wallis, and 5 others">Hu et al. 2021</a>).</li>
 <li><em>Prefix tuning</em> <span class="claim"
 src="2101.00190v1#abstract">keeps language model parameters frozen, but
 optimizes a small continuous task-specific vector (called the
-prefix)</span><label for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.00190v1#abstract" target="_blank" rel="noopener">Li and Liang 2021, abstract</a></span></span>,
+prefix)</span><label id="note-26" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.00190v1#abstract" target="_blank" rel="noopener">Li and Liang 2021, abstract</a></span></span>,
 which later tokens attend to as if it were extra input. <span
 class="claim" src="2101.00190v1#abstract">By learning only 0.1% of the
 parameters, prefix-tuning obtains comparable performance in the full
 data setting, outperforms fine-tuning in low-data
-settings</span><label for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.00190v1#abstract" target="_blank" rel="noopener">Li and Liang 2021, abstract</a></span></span>
+settings</span><sup class="sn-ref"><a href="#note-26" title="Same source as note 26">26</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2101.00190" target="_blank" rel="noopener" data-title="Prefix-Tuning: Optimizing Continuous Prompts for Generation" data-authors="Xiang Lisa Li, Percy Liang">Li and Liang 2021</a>).
 A projector that maps visual features into the language model’s input
 space is related: it, too, writes vectors that a frozen model reads as
@@ -702,16 +703,16 @@ tokens.</li>
 <li><em>BitFit</em> trains <span class="claim"
 src="2106.10199v5#abstract">only the bias-terms of the model (or a
 subset of
-them)</span><label for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.10199v5#abstract" target="_blank" rel="noopener">Ben-Zaken et al. 2021, abstract</a></span></span>
+them)</span><label id="note-27" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.10199v5#abstract" target="_blank" rel="noopener">Ben-Zaken et al. 2021, abstract</a></span></span>
 and <span class="claim" src="2106.10199v5#abstract">with small-to-medium
 training data is competitive with (and sometimes better than)
 fine-tuning the entire
-model</span><label for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.10199v5#abstract" target="_blank" rel="noopener">Ben-Zaken et al. 2021, abstract</a></span></span>
+model</span><sup class="sn-ref"><a href="#note-27" title="Same source as note 27">27</a></sup>
 on BERT. Its authors read this as support for the view that <span
 class="claim" src="2106.10199v5#abstract">finetuning is mainly about
 exposing knowledge induced by language-modeling training, rather than
 learning new task-specific linguistic
-knowledge</span><label for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.10199v5#abstract" target="_blank" rel="noopener">Ben-Zaken et al. 2021, abstract</a></span></span>
+knowledge</span><sup class="sn-ref"><a href="#note-27" title="Same source as note 27">27</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2106.10199" target="_blank" rel="noopener" data-title="BitFit: Simple Parameter-efficient Fine-tuning for Transformer-based Masked Language-models" data-authors="Elad Ben-Zaken, Shauli Ravfogel, Yoav Goldberg">Ben-Zaken et al. 2021</a>).</li>
 </ul>
 <p>The low-data results of prefix tuning and BitFit come from text
@@ -742,14 +743,14 @@ example</h3>
 src="2403.17834v5#Sx4.SSx10.p2">the 8B Meta Llama 3.1, which includes 32
 transformer layers, 32 attention heads, an embedding dimension of 4,096,
 an FFN dimension of
-14,336</span><label for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx10.p2" target="_blank" rel="noopener">Hamamci et al. 2024b, Sx4.SSx10.p2</a></span></span>
+14,336</span><label id="note-28" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx10.p2" target="_blank" rel="noopener">Hamamci et al. 2024b, unnumbered section 4.10, ¶2</a></span></span>
 (FFN: the feed-forward network inside each layer)
 (<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>),
 and the <span class="claim" src="2407.21783v3#S3.SS2.p2">grouped-query
 attention with 8 key-value
-heads</span><label for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS2.p2" target="_blank" rel="noopener">Grattafiori et al. 2024, §3.2, ¶2</a></span></span>
+heads</span><label id="note-29" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS2.p2" target="_blank" rel="noopener">Grattafiori et al. 2024, §3.2, ¶2</a></span></span>
 and <span class="claim" src="2407.21783v3#S3.T3">vocabulary size of
-128,000</span><label for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T3" target="_blank" rel="noopener">Grattafiori et al. 2024, S3.T3</a></span></span>
+128,000</span><label id="note-30" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T3" target="_blank" rel="noopener">Grattafiori et al. 2024, Table 3 (§3)</a></span></span>
 of the Llama 3 paper
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>),
 we can count the parameters. Each head has
@@ -849,7 +850,7 @@ million parameters:</p>
 <p>The same count for the 70B model, with <span class="claim"
 src="2403.17834v5#Sx4.SSx10.p2">80 transformer layers, 64 attention
 heads, an embedding dimension of 8,192, an FFN dimension of
-28,672</span><label for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx10.p2" target="_blank" rel="noopener">Hamamci et al. 2024b, Sx4.SSx10.p2</a></span></span>,
+28,672</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>,
 gives 70.5 billion parameters and, at rank 128 on all linear maps, 1.66
 billion LoRA parameters (2.35%). Of the CT papers read, two state their
 target modules: Ker-VLJEPA (all attention layers, rank 16) and
@@ -920,22 +921,22 @@ way: <span class="claim" src="2106.09685v2#S4.SS2.p2">we reduce that
 VRAM usage by up to 2/3 if r ≪ d_model as we do not need to store the
 optimizer states for the frozen parameters; on GPT-3 175B, we reduce the
 VRAM consumption during training from 1.2TB to
-350GB</span><label for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS2.p2" target="_blank" rel="noopener">Hu et al. 2021, §4.2, ¶2</a></span></span>
+350GB</span><label id="note-31" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS2.p2" target="_blank" rel="noopener">Hu et al. 2021, §4.2, ¶2</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener" data-title="LoRA: Low-Rank Adaptation of Large Language Models" data-authors="Edward J. Hu, Yelong Shen, Phillip Wallis, and 5 others">Hu et al. 2021</a>).
 QLoRA reports the effect at 65B: <span class="claim"
 src="2305.14314v1#S1.p1">regular 16-bit finetuning of a LLaMA 65B
 parameter model requires more than 780 GB of GPU
-memory</span><label for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S1.p1" target="_blank" rel="noopener">Dettmers et al. 2023, §1, ¶1</a></span></span>,
+memory</span><label id="note-32" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S1.p1" target="_blank" rel="noopener">Dettmers et al. 2023, §1, ¶1</a></span></span>,
 whereas QLoRA can <span class="claim"
 src="2305.14314v1#abstract">finetune a 65B parameter model on a single
 48GB GPU while preserving full 16-bit finetuning task
-performance</span><label for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#abstract" target="_blank" rel="noopener">Dettmers et al. 2023, abstract</a></span></span>
+performance</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener" data-title="QLoRA: Efficient Finetuning of Quantized LLMs" data-authors="Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, Luke Zettlemoyer">Dettmers et al. 2023</a>).
 Once adapters are cheap, activations dominate: QLoRA’s authors found
 that <span class="claim" src="2305.14314v1#S2.SS0.SSS0.Px3.p1">most of
 the memory footprint for LLM finetuning comes from activation gradients
 and not from the learned LoRA
-parameters</span><label for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S2.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Dettmers et al. 2023, S2.SS0.SSS0.Px3.p1</a></span></span>.</p>
+parameters</span><label id="note-33" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S2.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Dettmers et al. 2023, §2 (paragraph heading 3), ¶1</a></span></span>.</p>
 <p>The briefing states that analytical modelling gives “~1.5% trainable
 parameters at rank r = 16” for LoRA on all linear projections, and that
 NF4 with double quantization cuts a 7B model’s base weights “from ~14 GB
@@ -961,9 +962,9 @@ CT-CHAT’s 70B model on four GPUs</h3>
 src="2403.17834v5#Sx4.SSx12.p1">CT-CHAT with the Llama 3.1 70B model is
 trained on four A100 GPUs using DeepSpeed ZeRO-3, while other CT-CHAT
 models use two
-GPUs</span><label for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx12.p1" target="_blank" rel="noopener">Hamamci et al. 2024b, Sx4.SSx12.p1</a></span></span>,
+GPUs</span><label id="note-34" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx12.p1" target="_blank" rel="noopener">Hamamci et al. 2024b, unnumbered section 4.12, ¶1</a></span></span>,
 with <span class="claim" src="2403.17834v5#Sx4.SSx12.p1">four 80GB A100
-GPUs</span><label for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx12.p1" target="_blank" rel="noopener">Hamamci et al. 2024b, Sx4.SSx12.p1</a></span></span>
+GPUs</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>).
 The 16-bit weights of 70.5 billion parameters take 141 GB, more than one
 GPU holds, so the frozen weights themselves must be split: ZeRO-3
@@ -987,16 +988,16 @@ matrices are skipped. Measured on GPUs, the saving can be negative: in
 Biderman et al.’s benchmark, <span class="claim"
 src="2405.09673v2#A9.p2">LoRA leads to an approximately 15% reduction in
 throughput for a given batch
-size</span><label for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#A9.p2" target="_blank" rel="noopener">Biderman et al. 2024, Appendix 9, ¶2</a></span></span>,
+size</span><label id="note-35" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#A9.p2" target="_blank" rel="noopener">Biderman et al. 2024, Appendix 9, ¶2</a></span></span>,
 and <span class="claim" src="2405.09673v2#S4.SS7.p5">for standard
 implementations and a fixed batch size, LoRA tends to train slower than
 full
-finetuning</span><label for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S4.SS7.p5" target="_blank" rel="noopener">Biderman et al. 2024, §4.7, ¶5</a></span></span>
+finetuning</span><label id="note-36" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S4.SS7.p5" target="_blank" rel="noopener">Biderman et al. 2024, §4.7, ¶5</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.09673" target="_blank" rel="noopener" data-title="LoRA Learns Less and Forgets Less" data-authors="Dan Biderman, Jacob Portes, Jose Javier Gonzalez Ortiz, and 9 others">Biderman et al. 2024</a>).
 The original LoRA paper measured the opposite at a much larger scale,
 <span class="claim" src="2106.09685v2#S4.SS2.p2">a 25% speedup during
 training on GPT-3 175B compared to full
-fine-tuning</span><label for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS2.p2" target="_blank" rel="noopener">Hu et al. 2021, §4.2, ¶2</a></span></span>
+fine-tuning</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener" data-title="LoRA: Low-Rank Adaptation of Large Language Models" data-authors="Edward J. Hu, Yelong Shen, Phillip Wallis, and 5 others">Hu et al. 2021</a>)
 (43.1 against 32.5 tokens per second per V100 GPU, in a footnote, with
 the same model-parallel layout). Whether LoRA is faster depends on the
@@ -1004,7 +1005,7 @@ model, the hardware and the implementation. Biderman et al. also note
 that sharded data parallelism <span class="claim"
 src="2405.09673v2#A8.SS2.p1">is actually competitive with the memory
 savings offered by LoRA in certain
-settings</span><label for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#A8.SS2.p1" target="_blank" rel="noopener">Biderman et al. 2024, Appendix 8.2, ¶1</a></span></span>.
+settings</span><label id="note-37" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#A8.SS2.p1" target="_blank" rel="noopener">Biderman et al. 2024, Appendix 8.2, ¶1</a></span></span>.
 LoRA’s practical advantage is that it fits on fewer GPUs and that its
 checkpoints are small; QLoRA adds a dequantization step to every matrix
 product and is slower again. GPU-hours reported in the CT papers are
@@ -1036,17 +1037,17 @@ fine-tuning performance. For RoBERTa, <span class="claim"
 src="2012.13255v1#abstract">by optimizing only 200 trainable parameters
 randomly projected back into the full space, we can tune a RoBERTa model
 to achieve 90% of the full parameter performance levels on
-MRPC</span><label for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2012.13255v1#abstract" target="_blank" rel="noopener">Aghajanyan et al. 2020, abstract</a></span></span>,
+MRPC</span><label id="note-38" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2012.13255v1#abstract" target="_blank" rel="noopener">Aghajanyan et al. 2020, abstract</a></span></span>,
 and <span class="claim" src="2012.13255v1#abstract">larger models tend
 to have lower intrinsic dimension after a fixed number of pre-training
-updates</span><label for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2012.13255v1#abstract" target="_blank" rel="noopener">Aghajanyan et al. 2020, abstract</a></span></span>
+updates</span><sup class="sn-ref"><a href="#note-38" title="Same source as note 38">38</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2012.13255" target="_blank" rel="noopener" data-title="Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning" data-authors="Armen Aghajanyan, Luke Zettlemoyer, Sonal Gupta">Aghajanyan et al. 2020</a>).
 MRPC is a paraphrase-detection task with a few thousand examples. The
 LoRA paper itself warns that the hypothesis need not hold for every
 task: <span class="claim" src="2106.09685v2#S7.SS2.p2">if the downstream
 task were in a different language than the one used for pre-training,
 retraining the entire model could certainly outperform LoRA with a small
-r</span><label for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S7.SS2.p2" target="_blank" rel="noopener">Hu et al. 2021, §7.2, ¶2</a></span></span>
+r</span><label id="note-39" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S7.SS2.p2" target="_blank" rel="noopener">Hu et al. 2021, §7.2, ¶2</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener" data-title="LoRA: Low-Rank Adaptation of Large Language Models" data-authors="Edward J. Hu, Yelong Shen, Phillip Wallis, and 5 others">Hu et al. 2021</a>).</p>
 <p>Writing CT reports from visual tokens resembles the new-language case
 in one respect and not in another: the language model must learn to read
@@ -1062,22 +1063,22 @@ code and mathematics, in <span class="claim"
 src="2405.09673v2#abstract">both the instruction finetuning (≈100K
 prompt-response pairs) and continued pretraining (≈20B unstructured
 tokens) data
-regimes</span><label for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#abstract" target="_blank" rel="noopener">Biderman et al. 2024, abstract</a></span></span>.
+regimes</span><label id="note-40" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#abstract" target="_blank" rel="noopener">Biderman et al. 2024, abstract</a></span></span>.
 Their main results <span class="claim" src="2405.09673v2#abstract">show
 that, in the standard low-rank settings, LoRA substantially
 underperforms full finetuning; nevertheless, LoRA better maintains the
 base model’s performance on tasks outside the target
-domain</span><label for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#abstract" target="_blank" rel="noopener">Biderman et al. 2024, abstract</a></span></span>.
+domain</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>.
 The gap depends on the amount of data: <span class="claim"
 src="2405.09673v2#S1.p6">in continued pretraining, the performance gap
 between full finetuning and LoRA is not closed even with high ranks; in
 instruction finetuning, on the other hand, high ranks can match full
 finetuning
-performance</span><label for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S1.p6" target="_blank" rel="noopener">Biderman et al. 2024, §1, ¶6</a></span></span>.
+performance</span><label id="note-41" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S1.p6" target="_blank" rel="noopener">Biderman et al. 2024, §1, ¶6</a></span></span>.
 A spectral analysis suggests a reason: <span class="claim"
 src="2405.09673v2#abstract">full finetuning learns perturbations with a
 rank that is 10-100× greater than typical LoRA
-configurations</span><label for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#abstract" target="_blank" rel="noopener">Biderman et al. 2024, abstract</a></span></span>
+configurations</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2405.09673" target="_blank" rel="noopener" data-title="LoRA Learns Less and Forgets Less" data-authors="Dan Biderman, Jacob Portes, Jose Javier Gonzalez Ortiz, and 9 others">Biderman et al. 2024</a>).</p>
 <p>Two points carry over to CT with care. First, the order of magnitude
 of the data: the instruction-tuning regime of this study (about 100,000
@@ -1095,11 +1096,11 @@ fine-tuned weight matrices and find that <span class="claim"
 src="2410.21228v3#abstract">weight matrices trained with LoRA have new,
 high-ranking singular vectors, which we call intruder dimensions, while
 those trained with full fine-tuning do
-not</span><label for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21228v3#abstract" target="_blank" rel="noopener">Shuttleworth et al. 2024, abstract</a></span></span>.
+not</span><label id="note-42" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21228v3#abstract" target="_blank" rel="noopener">Shuttleworth et al. 2024, abstract</a></span></span>.
 Intervening on them shows that LoRA’s <span class="claim"
 src="2410.21228v3#abstract">forgetting is vastly localized to the
 intruder
-dimension</span><label for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21228v3#abstract" target="_blank" rel="noopener">Shuttleworth et al. 2024, abstract</a></span></span>
+dimension</span><sup class="sn-ref"><a href="#note-42" title="Same source as note 42">42</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2410.21228" target="_blank" rel="noopener" data-title="LoRA vs Full Fine-tuning: An Illusion of Equivalence" data-authors="Reece Shuttleworth, Jacob Andreas, Antonio Torralba, Pratyusha Sharma">Shuttleworth et al. 2024</a>).</li>
 <li>DoRA’s analysis decomposes the change of each weight column into a
 change of length and a change of direction. <span class="claim"
@@ -1108,16 +1109,16 @@ trend across all the intermediate steps, signifying a proportional
 relationship between the changes in direction and magnitude; in
 contrast, the FT displays a more varied learning pattern with a
 relatively negative
-slope</span><label for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S3.SS2.p5" target="_blank" rel="noopener">Liu et al. 2024b, §3.2, ¶5</a></span></span>.
+slope</span><label id="note-43" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S3.SS2.p5" target="_blank" rel="noopener">Liu et al. 2024b, §3.2, ¶5</a></span></span>.
 DoRA trains a separate magnitude vector in response. The analysis is a
 case study: <span class="claim" src="2402.09353v6#S3.SS2.p3">we select
 the VL-BART model fine-tuned on four image-text
-tasks</span><label for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S3.SS2.p3" target="_blank" rel="noopener">Liu et al. 2024b, §3.2, ¶3</a></span></span>
+tasks</span><label id="note-44" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S3.SS2.p3" target="_blank" rel="noopener">Liu et al. 2024b, §3.2, ¶3</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2402.09353" target="_blank" rel="noopener" data-title="DoRA: Weight-Decomposed Low-Rank Adaptation" data-authors="Shih-Yang Liu, Chien-Yi Wang, Hongxu Yin, and 4 others">Liu et al. 2024b</a>).
 Its authors report that <span class="claim"
 src="2402.09353v6#S1.p4">DoRA consistently surpasses LoRA on various
 tasks, from NLP to Vision-Language benchmarks and across various
-backbones</span><label for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S1.p4" target="_blank" rel="noopener">Liu et al. 2024b, §1, ¶4</a></span></span>;
+backbones</span><label id="note-45" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.09353v6#S1.p4" target="_blank" rel="noopener">Liu et al. 2024b, §1, ¶4</a></span></span>;
 on AMOS-MM it scored below LoRA (§4).</li>
 </ul>
 </details>
@@ -1131,7 +1132,7 @@ src="2308.08747v5#abstract">catastrophic forgetting is generally
 observed in LLMs ranging from 1b to 7b parameters; surprisingly, as the
 model scale increases, the severity of forgetting intensifies in such a
 model scale
-range</span><label for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2308.08747v5#abstract" target="_blank" rel="noopener">Luo et al. 2023, abstract</a></span></span>
+range</span><label id="note-46" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2308.08747v5#abstract" target="_blank" rel="noopener">Luo et al. 2023, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2308.08747" target="_blank" rel="noopener" data-title="An Empirical Study of Catastrophic Forgetting in Large Language Models During Continual Fine-tuning" data-authors="Yun Luo, Zhen Yang, Fandong Meng, and 3 others">Luo et al. 2023</a>).
 The CT papers offer two instances, both without a regime comparison.</p>
 <ul>
@@ -1139,12 +1140,12 @@ The CT papers offer two instances, both without a regime comparison.</p>
 on medical data (§6), lost general knowledge: its MMLU Pro accuracy is
 <span class="claim" src="2604.05081v2#A1.T6">39.1 for MedGemma 1 4B,
 33.8 for MedGemma 1.5 4B and 43.6 for Gemma 3
-4B</span><label for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#A1.T6" target="_blank" rel="noopener">Sellergren et al. 2026, A1.T6</a></span></span>,
+4B</span><label id="note-47" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#A1.T6" target="_blank" rel="noopener">Sellergren et al. 2026, Table 6 (Appendix 1)</a></span></span>,
 and the authors write that <span class="claim"
 src="2604.05081v2#A1.p3">the intensive fine-tuning required to
 specialize the model for imaging may have resulted a diminished capacity
 for out-of-domain, general-purpose
-tasks</span><label for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#A1.p3" target="_blank" rel="noopener">Sellergren et al. 2026, Appendix 1, ¶3</a></span></span>
+tasks</span><label id="note-48" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#A1.p3" target="_blank" rel="noopener">Sellergren et al. 2026, Appendix 1, ¶3</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2604.05081" target="_blank" rel="noopener" data-title="MedGemma 1.5 Technical Report" data-authors="Andrew Sellergren, Chufan Gao, Fereshteh Mahvar, and 39 others">Sellergren et al. 2026</a>).</li>
 <li><em>Ker-VLJEPA</em>, a curriculum-trained report generator with LoRA
 on a frozen Llama 3.2 3B, lost pathology detection in a final phase on
@@ -1152,7 +1153,7 @@ narrative reports: <span class="claim"
 src="2603.23308v1#S3.SS3.SSS4.p2">when Phase 4 trains on raw narrative
 text (90% normal anatomy), the language modeling gradient corrupts
 cross-attention attention patterns, destroying pathology
-detection</span><label for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.23308v1#S3.SS3.SSS4.p2" target="_blank" rel="noopener">Bumgardner et al. 2026, §3.3.4, ¶2</a></span></span>.
+detection</span><label id="note-49" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.23308v1#S3.SS3.SSS4.p2" target="_blank" rel="noopener">Bumgardner et al. 2026, §3.3.4, ¶2</a></span></span>.
 The configuration that worked froze the cross-attention adapters and
 constrained the LoRA weights with elastic weight consolidation (EWC; in
 its standard form a quadratic penalty that pulls each weight towards its
@@ -1161,7 +1162,7 @@ loss uses an unweighted sum of squared differences to the previous
 phase’s LoRA weights with a single coefficient); the best F1 rose from
 <span class="claim" src="2603.23308v1#S3.T3">0.297 without freezing to
 0.418 with frozen cross-attention and
-EWC</span><label for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.23308v1#S3.T3" target="_blank" rel="noopener">Bumgardner et al. 2026, S3.T3</a></span></span>
+EWC</span><label id="note-50" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.23308v1#S3.T3" target="_blank" rel="noopener">Bumgardner et al. 2026, Table 3 (§3)</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2603.23308" target="_blank" rel="noopener" data-title="Curriculum-Driven 3D CT Report Generation via Language-Free Visual Grafting and Zone-Constrained Compression" data-authors="V. K. Cody Bumgardner, Mitchell A. Klusty, Mahmut S. Gokmen, Evan W. Damron">Bumgardner et al. 2026</a>).
 Forgetting here is of a skill learned in an earlier phase of the same
 project, not of pretraining knowledge; LoRA alone did not prevent
@@ -1174,13 +1175,13 @@ rank, scaling, targets and learning rate</h3>
 class="claim" src="2405.09673v2#S1.p9">LoRA is very sensitive to
 hyperparameters, including learning rates, choice of target modules,
 ranks, and scaling
-factors</span><label for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S1.p9" target="_blank" rel="noopener">Biderman et al. 2024, §1, ¶9</a></span></span>
+factors</span><label id="note-51" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S1.p9" target="_blank" rel="noopener">Biderman et al. 2024, §1, ¶9</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.09673" target="_blank" rel="noopener" data-title="LoRA Learns Less and Forgets Less" data-authors="Dan Biderman, Jacob Portes, Jose Javier Gonzalez Ortiz, and 9 others">Biderman et al. 2024</a>).
 Its findings, all for Llama-2-7B on code and mathematics:</p>
 <ul>
 <li><em>Scaling.</em> <span class="claim"
 src="2405.09673v2#S4.SS7.p2">The choice α = 2r is crucial for high
-ranks</span><label for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S4.SS7.p2" target="_blank" rel="noopener">Biderman et al. 2024, §4.7, ¶2</a></span></span>;
+ranks</span><label id="note-52" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S4.SS7.p2" target="_blank" rel="noopener">Biderman et al. 2024, §4.7, ¶2</a></span></span>;
 because common libraries scale the update by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">\alpha/r</annotation></semantics></math>,
 a fixed
@@ -1189,36 +1190,36 @@ shrinks the update as the rank grows.</li>
 <li><em>Targets.</em> <span class="claim"
 src="2405.09673v2#S4.SS7.p3">Targeting just “Attention” underperforms
 both “MLP” and
-“All”</span><label for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S4.SS7.p3" target="_blank" rel="noopener">Biderman et al. 2024, §4.7, ¶3</a></span></span>.
+“All”</span><label id="note-53" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S4.SS7.p3" target="_blank" rel="noopener">Biderman et al. 2024, §4.7, ¶3</a></span></span>.
 QLoRA’s authors reached the same conclusion on instruction data: <span
 class="claim" src="2305.14314v1#S4.SS0.SSS0.Px2.p1">LoRA on all linear
 transformer block layers are required to match full finetuning
 performance; other LoRA hyperparameters, such as the projection
 dimension r, do not affect
-performance</span><label for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Dettmers et al. 2023, S4.SS0.SSS0.Px2.p1</a></span></span>
+performance</span><label id="note-54" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Dettmers et al. 2023, §4 (paragraph heading 2), ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener" data-title="QLoRA: Efficient Finetuning of Quantized LLMs" data-authors="Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, Luke Zettlemoyer">Dettmers et al. 2023</a>).</li>
 <li><em>Learning rate.</em> <span class="claim"
 src="2405.09673v2#S4.SS7.p4">LoRA’s best learning rates should be set
 one order of magnitude higher than that of full finetuning, often
 ranging between 5e-5 and
-5e-4</span><label for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S4.SS7.p4" target="_blank" rel="noopener">Biderman et al. 2024, §4.7, ¶4</a></span></span>
+5e-4</span><label id="note-55" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#S4.SS7.p4" target="_blank" rel="noopener">Biderman et al. 2024, §4.7, ¶4</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.09673" target="_blank" rel="noopener" data-title="LoRA Learns Less and Forgets Less" data-authors="Dan Biderman, Jacob Portes, Jose Javier Gonzalez Ortiz, and 9 others">Biderman et al. 2024</a>).</li>
 </ul>
 <p>The CT papers’ LoRA learning rates lie inside that range or below it:
 Med3DVLM uses 5e-5 (§5) and Dia-LLaMA an <span class="claim"
 src="miccai_miccai-2025_3319#p26">initial learning rate of
-5e-5</span><label for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/3319_paper.pdf" target="_blank" rel="noopener">Chen et al. 2025 (Dia-LLaMA), ¶26 of the extracted text</a></span></span>
+5e-5</span><label id="note-56" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/3319_paper.pdf" target="_blank" rel="noopener">Chen et al. 2025 (Dia-LLaMA), ¶26 of the extracted text</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="Dia-LLaMA: Towards Large Language Model-driven CT Report Generation">Chen et al. 2025 (Dia-LLaMA)</a>),
 the Resolution Meets Reduction grid spans 1e-4 to 3e-4 for the language
 model (§5), M3D-LaMed’s second stage uses 2e-5 for all trained parts
 (§5), DeepTumorVQA <span class="claim"
 src="2605.09679v1#A5.SS3.SSS0.Px4.p1">AdamW with learning rate
-2e-5</span><label for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px4.p1" target="_blank" rel="noopener">Chen et al. 2026a, A5.SS3.SSS0.Px4.p1</a></span></span>
+2e-5</span><label id="note-57" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px4.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 5.3 (paragraph heading 4), ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.09679" target="_blank" rel="noopener" data-title="DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents" data-authors="Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, and 7 others">Chen et al. 2026a</a>),
 and the multi-study VLM of MLMI 2026 <span class="claim"
 src="miccai_miccai-2026-sat_MLMI_016#p22">a LoRA learning rate of 1e-6
 and a projector learning rate of
-5e-5</span><label for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener">Shukla et al. 2026 (MLMI), ¶22 of the extracted text</a></span></span>
+5e-5</span><label id="note-58" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener">Shukla et al. 2026 (MLMI), ¶22 of the extracted text</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="A Unified 3D Vision-Language Framework for Structured Multi-Study Volumetric Report Generation">Shukla et al. 2026 (MLMI)</a>).</p>
 <details class="deep" id="learning-rate-transfer-across-models"><summary>Learning-rate transfer across models <span class="lvl-tag">Research level</span></summary>
 <p>Two lines of work explain why a learning rate tuned for one model
@@ -1226,21 +1227,21 @@ need not suit another. LoRA+ shows that LoRA <span class="claim"
 src="2402.12354v2#abstract">leads to suboptimal finetuning of models
 with large width (embedding dimension), because adapter matrices A and B
 in LoRA are updated with the same learning
-rate</span><label for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.12354v2#abstract" target="_blank" rel="noopener">Hayou et al. 2024, abstract</a></span></span>,
+rate</span><label id="note-59" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.12354v2#abstract" target="_blank" rel="noopener">Hayou et al. 2024, abstract</a></span></span>,
 and corrects it by <span class="claim"
 src="2402.12354v2#abstract">setting different learning rates for the
 LoRA adapter matrices A and B with a well-chosen fixed
-ratio</span><label for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.12354v2#abstract" target="_blank" rel="noopener">Hayou et al. 2024, abstract</a></span></span>
+ratio</span><sup class="sn-ref"><a href="#note-59" title="Same source as note 59">59</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2402.12354" target="_blank" rel="noopener" data-title="LoRA+: Efficient Low Rank Adaptation of Large Models" data-authors="Soufiane Hayou, Nikhil Ghosh, Bin Yu">Hayou et al. 2024</a>).
 More generally, μP (the maximal update parametrization) is a
 parametrization in which <span class="claim"
 src="2203.03466v2#abstract">many optimal hyperparameters remain stable
 even as model size
-changes</span><label for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.03466v2#abstract" target="_blank" rel="noopener">Yang et al. 2022, abstract</a></span></span>,
+changes</span><label id="note-60" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.03466v2#abstract" target="_blank" rel="noopener">Yang et al. 2022, abstract</a></span></span>,
 so that one can <span class="claim" src="2203.03466v2#abstract">tune the
 hyperparameters indirectly on a smaller model and zero-shot transfer
 them to the full-sized
-model</span><label for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.03466v2#abstract" target="_blank" rel="noopener">Yang et al. 2022, abstract</a></span></span>
+model</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2203.03466" target="_blank" rel="noopener" data-title="Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer" data-authors="Greg Yang, Edward J. Hu, Igor Babuschkin, and 7 others">Yang et al. 2022</a>).
 Pretrained language models from different families are not parametrized
 this way, and differ in width, normalisation and pretraining recipe;
@@ -1266,26 +1267,26 @@ src="miccai_miccai-2025_2261#p3">systematically investigate the design
 space of 3D MLLMs, including visual input representation, projectors,
 Large Language Models (LLMs), and fine-tuning techniques for 3D CT
 report
-generation</span><label for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶3 of the extracted text</a></span></span>
+generation</span><label id="note-61" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶3 of the extracted text</a></span></span>
 on the MICCAI 2024 AMOS-MM challenge data
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="Exploring the Design Space of 3D MLLMs for CT Report Generation">Baharoon et al. 2025</a>).
 The data are small: <span class="claim"
 src="miccai_miccai-2025_2261#p21">1287 and 400 cases for training and
 validation; we used the validation set as our test set because the test
 set reports were not
-released</span><label for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶21 of the extracted text</a></span></span>.
+released</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.
 Reports cover three regions unevenly: <span class="claim"
 src="miccai_miccai-2025_2261#p21">chest findings are available in 30.3%
 of cases, abdomen for 99.8%, and pelvis for 86.9%; we follow the
 challenge setting and only use the findings as model
-output</span><label for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶21 of the extracted text</a></span></span>.
+output</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.
 The encoder is <span class="claim" src="miccai_miccai-2025_2261#p22">a
 3D ViT pre-trained on Radiopaedia, from
-M3D</span><label for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶22 of the extracted text</a></span></span>,
+M3D</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>,
 and <span class="claim" src="miccai_miccai-2025_2261#p22">all MLLMs were
 trained for 150 epochs using a batch size of 4, with a final learning
 rate of 5e-5 and a cosine
-scheduler</span><label for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶22 of the extracted text</a></span></span>.</p>
+scheduler</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.</p>
 <p>At a batch size of 4, one epoch over 1,287 cases is 322 optimizer
 steps, and 150 epochs are about 48,300 steps in which every training
 case is seen 150 times. The primary metric is <span class="term"
@@ -1299,7 +1300,7 @@ tabindex="0">RaTEScore</span> compares medical entities.</p>
 freezing the LLMs, we evaluated different fine-tuning techniques:
 parameter-efficient fine-tuning (PEFT) techniques like LoRA and DoRA,
 and full
-fine-tuning</span><label for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶14 of the extracted text</a></span></span>.
+fine-tuning</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.
 With Phi-3 mini (about 4B parameters) and the M3D projector fixed:</p>
 <table>
 <thead>
@@ -1348,24 +1349,24 @@ With Phi-3 mini (about 4B parameters) and the M3D projector fixed:</p>
 </tbody>
 </table>
 <p>In GREEN, the frozen model scores <span class="claim"
-src="miccai_miccai-2025_2261#t1">0.366</span><label for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, t1</a></span></span>,
+src="miccai_miccai-2025_2261#t1">0.366</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>,
 LoRA <span class="claim"
-src="miccai_miccai-2025_2261#t1">0.336</span><label for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, t1</a></span></span>,
+src="miccai_miccai-2025_2261#t1">0.336</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>,
 DoRA <span class="claim"
-src="miccai_miccai-2025_2261#t1">0.321</span><label for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, t1</a></span></span>
+src="miccai_miccai-2025_2261#t1">0.321</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>
 and full fine-tuning <span class="claim"
-src="miccai_miccai-2025_2261#t1">0.271</span><label for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, t1</a></span></span>.
+src="miccai_miccai-2025_2261#t1">0.271</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.
 All five metrics fall in the same order. Relative to the frozen model,
 GREEN falls by 0.030 with LoRA (8%), 0.045 with DoRA (12%) and 0.095
 with full fine-tuning (26%). The authors conclude that <span
 class="claim" src="miccai_miccai-2025_2261#p29">increasing the number of
 tunable parameters in the LLM correlates negatively with performance,
 with a frozen LLM performing the
-best</span><label for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶29 of the extracted text</a></span></span>,
+best</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>,
 and offer two explanations: <span class="claim"
 src="miccai_miccai-2025_2261#p29">this could be due to the task’s
 sensitivity to overfitting or the relatively small scale of our
-dataset</span><label for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶29 of the extracted text</a></span></span>.</p>
+dataset</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.</p>
 <div id="fig-amos" class="figure" data-widget="amos">
 <p><strong>Figure 3.</strong> Report quality on AMOS-MM for one model
 (Phi-3 mini, M3D projector) with the language model frozen, adapted with
@@ -1387,10 +1388,10 @@ generalises.</p>
 deviations or confidence intervals. The same table gives frozen language
 models from <span class="claim" src="miccai_miccai-2025_2261#t1">Qwen
 2.5 3B at
-0.341</span><label for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, t1</a></span></span>
+0.341</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>
 to <span class="claim" src="miccai_miccai-2025_2261#t1">Phi-3 medium 14B
 at
-0.370</span><label for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, t1</a></span></span>,
+0.370</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>,
 a spread of 0.029, about as large as the frozen-to-LoRA difference
 (0.030). The full fine-tuning drop (0.095) is about three times that
 spread.</li>
@@ -1411,11 +1412,11 @@ reports: the same paper’s knowledge-based augmentation, which appends
 findings from a separate yes/no model and standard normal sentences for
 organs the report does not mention, raised <span class="claim"
 src="miccai_miccai-2025_2261#p9">GREEN from 0.366 to
-0.470</span><label for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶9 of the extracted text</a></span></span>,
+0.470</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>,
 and the authors observe that <span class="claim"
 src="miccai_miccai-2025_2261#p34">GREEN does not always correlate with
 the other
-metrics</span><label for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶34 of the extracted text</a></span></span>.
+metrics</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.
 A frozen language model that writes generic, well-formed findings may
 score well on such a metric for reasons P3.3 discusses under template
 collapse.</li>
@@ -1426,16 +1427,16 @@ study</h3>
 little: <span class="claim" src="miccai_miccai-2025_2261#p27">the task
 is LLM-independent, for the LLMs we tried, and using a slightly larger
 LLM or better LLM does not significantly increase
-performance</span><label for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶27 of the extracted text</a></span></span>
+performance</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="Exploring the Design Space of 3D MLLMs for CT Report Generation">Baharoon et al. 2025</a>),
 from Gemma 2B to Phi-3 medium 14B. Adding the impression to the training
 target lowered the clinical metrics slightly, and the authors write that
 <span class="claim" src="miccai_miccai-2025_2261#p32">predicting
 impressions slightly degrades
-performance</span><label for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶32 of the extracted text</a></span></span>:
+performance</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>:
 <span class="claim" src="miccai_miccai-2025_2261#t3">GREEN 0.356,
 RaTEScore 0.571 and METEOR 0.366 with
-impressions</span><label for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, t3</a></span></span>
+impressions</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>
 against 0.366, 0.573 and 0.357 without (evaluated on findings only). The
 language metrics moved the other way (METEOR rose by 0.009), and all
 differences are within 0.01 in single runs. The briefing reads this as
@@ -1445,17 +1446,17 @@ data; the paper states the result without that explanation.</p>
 <p>Dia-LLaMA trains on a dataset of similar size: CTRG-Chest-548K, which
 <span class="claim" src="miccai_miccai-2025_3319#p24">comprises 1,804
 CT-report pairs, with 80% of the data used for training and 20% for
-testing</span><label for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/3319_paper.pdf" target="_blank" rel="noopener">Chen et al. 2025 (Dia-LLaMA), ¶24 of the extracted text</a></span></span>,
+testing</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>,
 about 1,443 training pairs. It adapts <span class="claim"
 src="miccai_miccai-2025_3319#p26">LLaMA2-7B with LoRA applied with a
 rank of 8, a scaling factor (lora_alpha) of 32, and a dropout rate of
-0.1</span><label for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/3319_paper.pdf" target="_blank" rel="noopener">Chen et al. 2025 (Dia-LLaMA), ¶26 of the extracted text</a></span></span>,
+0.1</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>,
 trained for <span class="claim" src="miccai_miccai-2025_3319#p26">20
 epochs, with an effective batch size of
-16</span><label for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/3319_paper.pdf" target="_blank" rel="noopener">Chen et al. 2025 (Dia-LLaMA), ¶26 of the extracted text</a></span></span>,
+16</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>,
 with <span class="claim" src="miccai_miccai-2025_3319#p26">the ZeRO
 stage 2 training strategy in conjunction with gradient
-checkpointing</span><label for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/3319_paper.pdf" target="_blank" rel="noopener">Chen et al. 2025 (Dia-LLaMA), ¶26 of the extracted text</a></span></span>
+checkpointing</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="Dia-LLaMA: Towards Large Language Model-driven CT Report Generation">Chen et al. 2025 (Dia-LLaMA)</a>).
 The paper compares its full method with other report generators, not
 LoRA with a frozen or fully trained language model, so it neither
@@ -1548,57 +1549,57 @@ training in the second stage:</p>
 src="2403.17834v5#Sx2.SSx6.p3">finetunes the multimodal projector and
 LoRA weights for the LLM; prior to this, a medical concept alignment
 step trains the projector with the LLM
-frozen</span><label for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx6.p3" target="_blank" rel="noopener">Hamamci et al. 2024b, Sx2.SSx6.p3</a></span></span>,
+frozen</span><label id="note-62" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx6.p3" target="_blank" rel="noopener">Hamamci et al. 2024b, unnumbered section 2.6, ¶3</a></span></span>,
 with <span class="claim" src="2403.17834v5#Sx4.SSx10.p3">LoRA weights
 for the LLM with rank 128 and alpha
-256</span><label for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx10.p3" target="_blank" rel="noopener">Hamamci et al. 2024b, Sx4.SSx10.p3</a></span></span>
+256</span><label id="note-63" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx10.p3" target="_blank" rel="noopener">Hamamci et al. 2024b, unnumbered section 4.10, ¶3</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>);
 M3D-LaMed <span class="claim" src="2404.00578v1#S6.SS1.p3">initially
 freezes the vision encoder and LLM and solely fine-tunes the 3D
-perceiver</span><label for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S6.SS1.p3" target="_blank" rel="noopener">Bai et al. 2024, §6.1, ¶3</a></span></span>,
+perceiver</span><label id="note-64" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S6.SS1.p3" target="_blank" rel="noopener">Bai et al. 2024, §6.1, ¶3</a></span></span>,
 then <span class="claim" src="2404.00578v1#S6.SS1.p3">fine-tunes the
 vision encoder, 3D perceiver, LLM, and segmentation
-modules</span><label for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S6.SS1.p3" target="_blank" rel="noopener">Bai et al. 2024, §6.1, ¶3</a></span></span>,
+modules</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>,
 with the LLM through <span class="claim"
 src="2404.00578v1#S6.SS1.p3">LoRA parameters set to r=16, α=32, and a
 dropout rate of
-0.1</span><label for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S6.SS1.p3" target="_blank" rel="noopener">Bai et al. 2024, §6.1, ¶3</a></span></span>
+0.1</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2404.00578" target="_blank" rel="noopener" data-title="M3D: Advancing 3D Medical Image Analysis with Multi-Modal Large Language Models" data-authors="Fan Bai, Yuxin Du, Tiejun Huang, and 2 others">Bai et al. 2024</a>);
 Med3DVLM’s pretraining stage freezes <span class="claim"
 src="2503.20047v3#S3.SS2.SSS2.p1">all model weights except for those in
 the
-projector</span><label for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20047v3#S3.SS2.SSS2.p1" target="_blank" rel="noopener">Xin et al. 2025, §3.2.2, ¶1</a></span></span>,
+projector</span><label id="note-65" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20047v3#S3.SS2.SSS2.p1" target="_blank" rel="noopener">Xin et al. 2025, §3.2.2, ¶1</a></span></span>,
 and fine-tuning uses <span class="claim"
 src="2503.20047v3#S3.SS4.SSS3.p1">LoRA with a rank of 16, scaling factor
 α=32, and dropout of 0.05, updating only the LoRA modules and the
-projector</span><label for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20047v3#S3.SS4.SSS3.p1" target="_blank" rel="noopener">Xin et al. 2025, §3.4.3, ¶1</a></span></span>
+projector</span><label id="note-66" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20047v3#S3.SS4.SSS3.p1" target="_blank" rel="noopener">Xin et al. 2025, §3.4.3, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.20047" target="_blank" rel="noopener" data-title="Med3DVLM: An Efficient Vision-Language Model for 3D Medical Image Analysis" data-authors="Yu Xin, Gorkem Can Ates, Kuang Gong, Wei Shao">Xin et al. 2025</a>);
 DCP-PD <span class="claim" src="2604.10437v1#S3.SS5.p2">trains only the
 vision projector with the LLM
-frozen</span><label for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S3.SS5.p2" target="_blank" rel="noopener">Wang et al. 2026a, §3.5, ¶2</a></span></span>
+frozen</span><label id="note-67" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S3.SS5.p2" target="_blank" rel="noopener">Wang et al. 2026a, §3.5, ¶2</a></span></span>
 and then <span class="claim" src="2604.10437v1#Pt0.A2.SS2.p3">5 epochs
 of supervised fine-tuning with LoRA applied to the LLM (rank 128,
 scaling factor
-256)</span><label for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#Pt0.A2.SS2.p3" target="_blank" rel="noopener">Wang et al. 2026a, Pt0.A2.SS2.p3</a></span></span>
+256)</span><label id="note-68" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#Pt0.A2.SS2.p3" target="_blank" rel="noopener">Wang et al. 2026a, Pt0.A2.SS2.p3</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2604.10437" target="_blank" rel="noopener" data-title="Enhancing Fine-Grained Spatial Grounding in 3D CT Report Generation via Discriminative Guidance" data-authors="Chenyu Wang, Weicheng Dai, Han Liu, and 2 others">Wang et al. 2026a</a>);
 and the multi-study VLM <span class="claim"
 src="miccai_miccai-2026-sat_MLMI_016#p18">applies LoRA fine-tuning to
 the language model, continues training the projectors and sets the
 contrastive weight to λ2 to avoid clinical
-drift</span><label for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener">Shukla et al. 2026 (MLMI), ¶18 of the extracted text</a></span></span>,
+drift</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>,
 and <span class="claim"
 src="miccai_miccai-2026-sat_MLMI_016#p14">evaluates MMed-Llama-3-8B,
 pretrained on biomedical corpora, against Vicuna-7B, both fine-tuned
 under identical
-LoRA</span><label for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener">Shukla et al. 2026 (MLMI), ¶14 of the extracted text</a></span></span>
+LoRA</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>
 settings (<span class="claim"
 src="miccai_miccai-2026-sat_MLMI_016#p22">rank-16 LoRA (α = 32) applied
 to the LLM for 3
-epochs</span><label for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener">Shukla et al. 2026 (MLMI), ¶22 of the extracted text</a></span></span>),
+epochs</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>),
 trained on <span class="claim"
 src="miccai_miccai-2026-sat_MLMI_016#p21">6,568 training samples
 (patients); the volumes number 20,873 CT and 8,650
-MRI</span><label for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener">Shukla et al. 2026 (MLMI), ¶21 of the extracted text</a></span></span>
+MRI</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>
 over all splits
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="A Unified 3D Vision-Language Framework for Structured Multi-Study Volumetric Report Generation">Shukla et al. 2026 (MLMI)</a>).</p>
 <p>The first stage exists because the projector starts from random
@@ -1609,11 +1610,11 @@ weights too. CT-CHAT’s authors measured the value of the first stage:
 <span class="claim" src="2403.17834v5#Sx2.SSx6.p3">this step slightly
 enhances performance by aligning the multimodal projector with
 biomedical
-concepts</span><label for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx6.p3" target="_blank" rel="noopener">Hamamci et al. 2024b, Sx2.SSx6.p3</a></span></span>.
+concepts</span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>.
 Med3DVLM gives the reason for LoRA in the second: it <span class="claim"
 src="2503.20047v3#S3.SS2.SSS3.p1">enables efficient adaptation while
 preserving the LLM’s general
-knowledge</span><label for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20047v3#S3.SS2.SSS3.p1" target="_blank" rel="noopener">Xin et al. 2025, §3.2.3, ¶1</a></span></span>,
+knowledge</span><label id="note-69" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20047v3#S3.SS2.SSS3.p1" target="_blank" rel="noopener">Xin et al. 2025, §3.2.3, ¶1</a></span></span>,
 a reason the paper states but does not test.</p>
 <h3
 id="resolution-meets-reduction-schedule-and-learning-rates">Resolution
@@ -1621,24 +1622,24 @@ Meets Reduction: schedule and learning rates</h3>
 <p>Suprijadi et al. ran the largest set of controlled experiments among
 the CT papers read for this lecture, <span class="claim"
 src="2608.08713v1#S1.SS0.SSS2.p1">using three seeds per
-configuration</span><label for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S1.SS0.SSS2.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §1.0.2, ¶1</a></span></span>
+configuration</span><label id="note-70" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S1.SS0.SSS2.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §1.2, ¶1</a></span></span>
 and about 60,000 A100 and 6,000 H100 GPU-hours in total
 (<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>).
 Their adaptation is fixed throughout: <span class="claim"
 src="2608.08713v1#S3.SS3.p1">the projector is fully fine-tuned, while
 the Large-Language Model is adapted using LoRA with r=32, α=64, and
-dropout=0.1</span><label for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.3, ¶1</a></span></span>,
+dropout=0.1</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>,
 with <span class="claim" src="2608.08713v1#S3.SS3.p1">AdamW with β1=0.9,
 β2=0.999, and no weight
-decay</span><label for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.3, ¶1</a></span></span>,
+decay</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>,
 <span class="claim" src="2608.08713v1#S3.SS3.p1">a batch size of 24 for
 16 epochs on CT-RATE and 32 epochs on
-Merlin</span><label for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.3, ¶1</a></span></span>.
+Merlin</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
 The training sets have <span class="claim"
 src="2608.08713v1#S3.SS1.p1">22,590
-reports</span><label for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS1.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.1, ¶1</a></span></span>
+reports</span><label id="note-71" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS1.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.1, ¶1</a></span></span>
 (CT-RATE) and <span class="claim" src="2608.08713v1#S3.SS1.p3">19,361
-cases</span><label for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS1.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.1, ¶3</a></span></span>
+cases</span><label id="note-72" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS1.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.1, ¶3</a></span></span>
 (Merlin).</p>
 <p><strong>The warm-up schedule.</strong> <span class="claim"
 src="2608.08713v1#S3.SS3.p3">We adopt a two-stage linear warm-up
@@ -1646,12 +1647,12 @@ schedule inspired by Wald et al.: in the first phase, only the projector
 is optimized to establish initial vision–language alignment; in the
 second phase, the LoRA parameters are unfrozen and jointly optimized
 with the projector using a separate linear
-warm-up</span><label for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.3, ¶3</a></span></span>.
+warm-up</span><label id="note-73" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.3, ¶3</a></span></span>.
 <span class="claim" src="2608.08713v1#S3.SS3.p3">Each warm-up phase
 spans 6.25% (1/16) of the total optimization steps; for the
 PerceiverResampler, the initial projector-only warm-up is extended to
 25%
-(4/16)</span><label for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.3, ¶3</a></span></span>,
+(4/16)</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>,
 after which the learning rate follows a cosine decay. In epochs, each
 warm-up phase is 1/16 of training: one epoch on CT-RATE (16 epochs) and
 two on Merlin (32 epochs), whatever an epoch contains. In optimizer
@@ -1662,12 +1663,12 @@ steps per epoch and 15,072 in all, and Merlin 807 steps per epoch and
 1,614 warm-up steps. But the paper sets 32 Merlin epochs <span
 class="claim" src="2608.08713v1#S3.SS3.p1">reflecting Merlin’s
 approximately twofold smaller training
-set</span><label for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.3, ¶1</a></span></span>,
+set</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>,
 and 19,361 cases are not half of 22,590 reports. CT-RATE has <span
 class="claim" src="2608.08713v1#S3.SS1.p1">50,188 volumes from 25,692
 CT-report pairs, with multiple volumes per study reconstructed using
 different
-kernels</span><label for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS1.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.1, ¶1</a></span></span>,
+kernels</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>,
 so if each reconstructed volume is a sample, CT-RATE has about twice as
 many steps per epoch (about 1,840 if the 22,590 reports carry the
 dataset’s average of 1.95 volumes each; our estimate) and the “twofold”
@@ -1692,26 +1693,26 @@ compare it with a single warm-up; its one related experiment found that,
 for a projector that degraded at high compression, <span class="claim"
 src="2608.08713v1#S4.SS2.p3">an extended projector-only warm-up did not
 improve
-performance</span><label for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §4.2, ¶3</a></span></span>.</p>
+performance</span><label id="note-74" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §4.2, ¶3</a></span></span>.</p>
 <p><strong>The learning-rate grid.</strong> <span class="claim"
 src="2608.08713v1#S3.SS4.p1">For each projector, we evaluate the
 projector/LLM learning-rate pairs (3e-3, 3e-4), (1e-3, 3e-4), (3e-4,
 3e-4), (3e-4, 1e-4), and (1e-4,
-1e-4)</span><label for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS4.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.4, ¶1</a></span></span>;
+1e-4)</span><label id="note-75" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS4.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.4, ¶1</a></span></span>;
 the projector rate is equal to or up to ten times the LoRA rate. The
 search was done once: <span class="claim"
 src="2608.08713v1#S3.SS4.p1">we perform the full hyperparameter search
 on the CT-RATE validation set using Primus-1B at an 8× token-compression
-ratio</span><label for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS4.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.4, ¶1</a></span></span>,
+ratio</span><sup class="sn-ref"><a href="#note-75" title="Same source as note 75">75</a></sup>,
 and <span class="claim" src="2608.08713v1#S3.SS4.p4">no additional
 hyperparameter tuning is performed for other Vision Encoders or on
-Merlin</span><label for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS4.p4" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.4, ¶4</a></span></span>.</p>
+Merlin</span><label id="note-76" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS4.p4" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.4, ¶4</a></span></span>.</p>
 <h3 id="language-models-with-transferred-settings">Language models with
 transferred settings</h3>
 <p>The study then <span class="claim"
 src="2608.08713v1#S2.SS5.p1">evaluates five instruction-tuned language
 models spanning 1.7B–4B
-parameters</span><label for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS5.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §2.5, ¶1</a></span></span>,
+parameters</span><label id="note-77" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS5.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §2.5, ¶1</a></span></span>,
 with the vision path fixed and the learning rates tuned for Qwen3-VL-2B.
 Validation macro F1 (%), mean ± standard deviation over three seeds,
 Merlin with the Primus encoder:</p>
@@ -1740,21 +1741,21 @@ src="2608.08713v1#S4.SS3.p3">Gemma-3-4B with Primus on Merlin
 reproducibly collapses to 20.5 F1 despite performing strongly elsewhere,
 highlighting the need to retune the language-side optimization when
 exchanging the Large-Language
-Model</span><label for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §4.3, ¶3</a></span></span>.
+Model</span><label id="note-78" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §4.3, ¶3</a></span></span>.
 The authors are explicit that <span class="claim"
 src="2608.08713v1#S4.SS3.p3">these comparisons remain subject to
 transferred hyperparameters; repeating the learning-rate search for
 every backbone was computationally
-infeasible</span><label for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §4.3, ¶3</a></span></span>,
+infeasible</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>,
 and they conclude that <span class="claim"
 src="2608.08713v1#S5.p3">language-side hyperparameters must be retuned
 whenever it is
-exchanged</span><label for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §5, ¶3</a></span></span>.
+exchanged</span><label id="note-79" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p3" target="_blank" rel="noopener">Suprijadi et al. 2026, §5, ¶3</a></span></span>.
 The paper does not diagnose the collapse (for example, whether training
 diverged or the model fell into a template); on CT-RATE the same Gemma
 model gave the best test F1 of the study, <span class="claim"
 src="2608.08713v1#S4.T7">49.5 with Curia-64S and the
-PerceiverResampler</span><label for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.T7" target="_blank" rel="noopener">Suprijadi et al. 2026, S4.T7</a></span></span>.
+PerceiverResampler</span><label id="note-80" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.T7" target="_blank" rel="noopener">Suprijadi et al. 2026, Table 7 (§4)</a></span></span>.
 The failure is specific to one combination of encoder, dataset and
 transferred learning rate.</p>
 <p>Apart from this run, the language model mattered less than the
@@ -1762,16 +1763,16 @@ encoder: <span class="claim" src="2608.08713v1#S4.SS3.p1">excluding one
 failed run, performance varies by only 2.2–5.3 F1 across LLMs for a
 fixed dataset and vision encoder, substantially less than the more than
 10-point gap between the vision transformer- and CNN-based
-encoders</span><label for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §4.3, ¶1</a></span></span>,
+encoders</span><label id="note-81" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §4.3, ¶1</a></span></span>,
 and <span class="claim" src="2608.08713v1#S4.SS3.p2">parameter count
 alone is not
-predictive</span><label for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p2" target="_blank" rel="noopener">Suprijadi et al. 2026, §4.3, ¶2</a></span></span>.
+predictive</span><label id="note-82" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p2" target="_blank" rel="noopener">Suprijadi et al. 2026, §4.3, ¶2</a></span></span>.
 One comparison isolates pretraining: Qwen3-1.7B and Qwen3-VL-2B share a
 parameter-identical language backbone, and the
 vision–language-pretrained one <span class="claim"
 src="2608.08713v1#S4.SS3.p2">performs better in all four settings, by
 0.6–0.8 on CT-RATE and 2.5–4.1 on
-Merlin</span><label for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p2" target="_blank" rel="noopener">Suprijadi et al. 2026, §4.3, ¶2</a></span></span>,
+Merlin</span><sup class="sn-ref"><a href="#note-82" title="Same source as note 82">82</a></sup>,
 although the learning rates were tuned on Qwen3-VL-2B, which favours
 it.</p>
 <details class="deep" id="ct-chat-and-other-systems-at-this-scale"><summary>CT-CHAT and other systems at this scale <span class="lvl-tag">Research level</span></summary>
@@ -1779,18 +1780,18 @@ it.</p>
 <li><em>CT-CHAT</em> uses the largest question–answer set, <span
 class="claim" src="2403.17834v5#Sx2.SSx6.p1">over 2.7 million
 question-answer pairs derived from
-CT-RATE</span><label for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx6.p1" target="_blank" rel="noopener">Hamamci et al. 2024b, Sx2.SSx6.p1</a></span></span>,
+CT-RATE</span><label id="note-83" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx6.p1" target="_blank" rel="noopener">Hamamci et al. 2024b, unnumbered section 2.6, ¶1</a></span></span>,
 and compares four language models, choosing <span class="claim"
 src="2403.17834v5#Sx2.SSx6.p2">70B Llama 3.1, outperforming others in
 key
-metrics</span><label for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx6.p2" target="_blank" rel="noopener">Hamamci et al. 2024b, Sx2.SSx6.p2</a></span></span>
+metrics</span><label id="note-84" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx6.p2" target="_blank" rel="noopener">Hamamci et al. 2024b, unnumbered section 2.6, ¶2</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>).
 The briefing says CT-CHAT’s 8B and 70B models “saturate identically”.
 The paper does not say this; it selects the 70B model as best in key
 metrics, and its discussion reports that <span class="claim"
 src="2403.17834v5#Sx3.p3">the choice of LLM and the use of concept
 alignment pretraining have minimal impact on CT-CHAT’s
-accuracy</span><label for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx3.p3" target="_blank" rel="noopener">Hamamci et al. 2024b, Sx3.p3</a></span></span>,
+accuracy</span><label id="note-85" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx3.p3" target="_blank" rel="noopener">Hamamci et al. 2024b, unnumbered section 3, ¶3</a></span></span>,
 with the numbers in a supplementary table we could not read. “Minimal
 impact” across four language models is close to the briefing’s reading,
 but it does not establish that the two sizes level off at the same
@@ -1799,31 +1800,31 @@ compare LoRA with full fine-tuning or a frozen model.</li>
 <li><em>DeepTumorVQA</em> fine-tuned 2D VLMs with LoRA on <span
 class="claim" src="2605.09679v1#A5.SS3.SSS0.Px1.p1">the full 428K
 training QA
-pairs</span><label for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026a, A5.SS3.SSS0.Px1.p1</a></span></span>
+pairs</span><label id="note-86" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 5.3 (paragraph heading 1), ¶1</a></span></span>
 of its own benchmark, using <span class="claim"
 src="2605.09679v1#A5.SS3.SSS0.Px3.p1">rank r=16 and scaling factor
-α=32</span><label for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px3.p1" target="_blank" rel="noopener">Chen et al. 2026a, A5.SS3.SSS0.Px3.p1</a></span></span>
+α=32</span><label id="note-87" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px3.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 5.3 (paragraph heading 3), ¶1</a></span></span>
 on <span class="claim" src="2605.09679v1#A5.SS3.SSS0.Px3.p1">7 linear
 projection layers in each transformer block (q, k, v, o, gate, up and
 down) of Qwen3-VL-4B and
-Meissa-4B</span><label for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px3.p1" target="_blank" rel="noopener">Chen et al. 2026a, A5.SS3.SSS0.Px3.p1</a></span></span>;
+Meissa-4B</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>;
 a small sweep gave <span class="claim"
 src="2605.09679v1#A5.SS3.SSS0.Px6.p1">63.1% at r=8, 66.3% at r=16 and
 65.8% at
-r=32</span><label for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px6.p1" target="_blank" rel="noopener">Chen et al. 2026a, A5.SS3.SSS0.Px6.p1</a></span></span>
+r=32</span><label id="note-88" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px6.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 5.3 (paragraph heading 6), ¶1</a></span></span>
 on a validation split. Without fine-tuning, <span class="claim"
 src="2605.09679v1#S4.SS1.p2">3D models hover near random (M3D-Phi3:
-18.9%)</span><label for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#S4.SS1.p2" target="_blank" rel="noopener">Chen et al. 2026a, §4.1, ¶2</a></span></span>;
+18.9%)</span><label id="note-89" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#S4.SS1.p2" target="_blank" rel="noopener">Chen et al. 2026a, §4.1, ¶2</a></span></span>;
 after it, <span class="claim" src="2605.09679v1#S4.SS1.p3">the best 3D
 specialist, M3D-Phi3, jumps to 59.8%, but Meissa reaches 66.3% with only
 2D
-input</span><label for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#S4.SS1.p3" target="_blank" rel="noopener">Chen et al. 2026a, §4.1, ¶3</a></span></span>.
+input</span><label id="note-90" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#S4.SS1.p3" target="_blank" rel="noopener">Chen et al. 2026a, §4.1, ¶3</a></span></span>.
 Both were fine-tuned on the same training pairs, and the authors
 conclude that <span class="claim"
 src="2605.09679v1#S5.SS0.SSS0.Px2.p1">2D LoRA (66.3%) beats the best 3D
 specialist (59.8%) because it aligns the model with the benchmark’s
 evidence primitives and answer
-space</span><label for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Chen et al. 2026a, S5.SS0.SSS0.Px2.p1</a></span></span>
+space</span><label id="note-91" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Chen et al. 2026a, §5 (paragraph heading 2), ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.09679" target="_blank" rel="noopener" data-title="DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents" data-authors="Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, and 7 others">Chen et al. 2026a</a>).
 Two cautions follow for comparisons across systems. Adapting to a
 benchmark moves accuracy far more than the choice between a 2D and a 3D
@@ -1856,18 +1857,18 @@ id="medgemma-1.5-continued-pretraining-of-the-language-model">MedGemma
 src="2604.05081v2#S2.SS1.p1">the vision encoder of MedGemma 1
 (MedSigLIP) was frozen, and the language decoder underwent additional
 pretraining (supervised finetuning of the
-LLM)</span><label for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.SS1.p1" target="_blank" rel="noopener">Sellergren et al. 2026, §2.1, ¶1</a></span></span>
+LLM)</span><label id="note-92" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.SS1.p1" target="_blank" rel="noopener">Sellergren et al. 2026, §2.1, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2604.05081" target="_blank" rel="noopener" data-title="MedGemma 1.5 Technical Report" data-authors="Andrew Sellergren, Chufan Gao, Fereshteh Mahvar, and 39 others">Sellergren et al. 2026</a>)
 (reported in the technical report; not independently replicated). The CT
 data are one of several new sources: <span class="claim"
 src="2604.05081v2#S2.T1">CT Dataset 1, with 282,963 training examples,
 used in PT, Distill and
-RL</span><label for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.T1" target="_blank" rel="noopener">Sellergren et al. 2026, S2.T1</a></span></span>.
+RL</span><label id="note-93" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.T1" target="_blank" rel="noopener">Sellergren et al. 2026, Table 1 (§2)</a></span></span>.
 After this stage, <span class="claim" src="2604.05081v2#S2.SS2.p1">the
 knowledge acquired from pretraining was refined in the post-training
 stage through a combination of distillation and reinforcement learning
 (RL), using the same recipes as Gemma 3 with additional medical
-data</span><label for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.SS2.p1" target="_blank" rel="noopener">Sellergren et al. 2026, §2.2, ¶1</a></span></span>.
+data</span><label id="note-94" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.SS2.p1" target="_blank" rel="noopener">Sellergren et al. 2026, §2.2, ¶1</a></span></span>.
 Visual tokens are computed by a frozen encoder, which is what makes the
 briefing’s “precomputed visual tokens” possible: a frozen encoder’s
 outputs can be cached once and reused in every epoch.</p>
@@ -1875,24 +1876,24 @@ outputs can be cached once and reused in every epoch.</p>
 MRI: the abstract reports <span class="claim"
 src="2604.05081v2#abstract">3D MRI condition classification accuracy
 improved by 11% and 3D CT condition classification by 3%
-(absolute)</span><label for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#abstract" target="_blank" rel="noopener">Sellergren et al. 2026, abstract</a></span></span>,
+(absolute)</span><label id="note-95" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#abstract" target="_blank" rel="noopener">Sellergren et al. 2026, abstract</a></span></span>,
 while its Table 4 gives <span class="claim"
 src="2604.05081v2#S3.T4">58.2 to 61.1 on CT Dataset 1 and 51.3 to 64.7
 on MRI Dataset
-1</span><label for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S3.T4" target="_blank" rel="noopener">Sellergren et al. 2026, S3.T4</a></span></span>,
+1</span><label id="note-96" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S3.T4" target="_blank" rel="noopener">Sellergren et al. 2026, Table 4 (§3)</a></span></span>,
 that is +2.9 and +13.4 points; the MRI gain in the table is larger than
 the abstract’s 11%. Medical text knowledge also rose, MedQA from <span
 class="claim" src="2604.05081v2#S3.T3">64.4 to
-69.1</span><label for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S3.T3" target="_blank" rel="noopener">Sellergren et al. 2026, S3.T3</a></span></span>.
+69.1</span><label id="note-97" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S3.T3" target="_blank" rel="noopener">Sellergren et al. 2026, Table 3 (§3)</a></span></span>.
 General knowledge fell (§3): MMLU Pro from 39.1 to 33.8, against 43.6
 for the base Gemma 3 4B. The authors also <span class="claim"
 src="2604.05081v2#S4.SS0.SSS0.Px2.p1">noted minor regressions in
 specific legacy benchmarks, such as SLAKE and
-VQA-RAD</span><label for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Sellergren et al. 2026, S4.SS0.SSS0.Px2.p1</a></span></span>,
+VQA-RAD</span><label id="note-98" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Sellergren et al. 2026, §4 (paragraph heading 2), ¶1</a></span></span>,
 and advise that <span class="claim"
 src="2604.05081v2#S4.SS0.SSS0.Px2.p1">developers seeking maximum
 performance on narrower tasks can bridge these gaps through targeted
-fine-tuning</span><label for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Sellergren et al. 2026, S4.SS0.SSS0.Px2.p1</a></span></span>.</p>
+fine-tuning</span><sup class="sn-ref"><a href="#note-98" title="Same source as note 98">98</a></sup>.</p>
 <p>MedGemma 1.5 is evidence that full training of a 4B language model on
 a large, varied medical mixture can add 3D capabilities. It is not
 evidence about the regime as such: the change from MedGemma 1 includes
@@ -1903,28 +1904,28 @@ end-to-end supervised fine-tuning</h3>
 <p>NV-Reason-CT builds <span class="claim" src="2609.27511v2#S1.p6">a
 curated training corpus of approximately 550,000 multimodal instruction
 examples from 70,111 unique CT image
-inputs</span><label for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S1.p6" target="_blank" rel="noopener">Myronenko et al. 2026, §1, ¶6</a></span></span>
+inputs</span><label id="note-99" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S1.p6" target="_blank" rel="noopener">Myronenko et al. 2026, §1, ¶6</a></span></span>
 and states that <span class="claim" src="2609.27511v2#S4.SS2.p1">because
 one CT can support multiple tasks, the number of examples is not a count
 of independent
-examinations</span><label for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S4.SS2.p1" target="_blank" rel="noopener">Myronenko et al. 2026, §4.2, ¶1</a></span></span>.
+examinations</span><label id="note-100" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S4.SS2.p1" target="_blank" rel="noopener">Myronenko et al. 2026, §4.2, ¶1</a></span></span>.
 <span class="claim" src="2609.27511v2#S1.p7">Training proceeds in two
 stages; end-to-end supervised fine-tuning (SFT) jointly adapts the
 pretrained 3D encoder, learned projector, and language model to the
 curated
-tasks</span><label for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S1.p7" target="_blank" rel="noopener">Myronenko et al. 2026, §1, ¶7</a></span></span>,
+tasks</span><label id="note-101" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S1.p7" target="_blank" rel="noopener">Myronenko et al. 2026, §1, ¶7</a></span></span>,
 followed by reinforcement learning with GRPO (group relative policy
 optimisation, Phase 4). The language model is Qwen3.5-4B, and <span
 class="claim" src="2609.27511v2#S2.SS3.p10">the Primus visual encoder is
 initialised from COLIPRI pretrained
-weights</span><label for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S2.SS3.p10" target="_blank" rel="noopener">Myronenko et al. 2026, §2.3, ¶10</a></span></span>
+weights</span><label id="note-102" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S2.SS3.p10" target="_blank" rel="noopener">Myronenko et al. 2026, §2.3, ¶10</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).</p>
 <p>The learning rates differ by component: <span class="claim"
 src="2609.27511v2#S3.SS9.p2">SFT uses a base learning rate of 2e-5, a
 cosine schedule with 3% warm-up, and gradient-norm clipping at 0.3;
 component-specific learning rates are 0.1× the base rate for the 3D
 visual encoder, 5× for the projector, and 1× for the language
-model</span><label for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS9.p2" target="_blank" rel="noopener">Myronenko et al. 2026, §3.9, ¶2</a></span></span>.
+model</span><label id="note-103" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS9.p2" target="_blank" rel="noopener">Myronenko et al. 2026, §3.9, ¶2</a></span></span>.
 That is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2\times10^{-6}</annotation></semantics></math>
 for the encoder,
@@ -1937,7 +1938,7 @@ projector-first warm-up plays in the two-stage recipes of §5, within a
 single stage. The resulting model reports <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p5">macro-F1 0.6140 using generated
 binary answers and macro-AUROC
-0.8710</span><label for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p5" target="_blank" rel="noopener">Myronenko et al. 2026, S5.SS1.SSS1.Px1.p5</a></span></span>
+0.8710</span><label id="note-104" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p5" target="_blank" rel="noopener">Myronenko et al. 2026, §5.1.1 (paragraph heading 1), ¶5</a></span></span>
 on CT-RATE abnormality classification.</p>
 <p>As with MedGemma 1.5, the paper does not train a LoRA or
 frozen-language-model variant, and its model differs from the mid-scale
@@ -1953,11 +1954,11 @@ perceiver and LoRA, and <span class="claim"
 src="2404.00578v1#S6.SS5.p1">the unlocked vision encoder significantly
 improved the REG task; the accuracy increased by 29.25%, which requires
 generating box output from the 3D
-image</span><label for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S6.SS5.p1" target="_blank" rel="noopener">Bai et al. 2024, §6.5, ¶1</a></span></span>;
+image</span><label id="note-105" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S6.SS5.p1" target="_blank" rel="noopener">Bai et al. 2024, §6.5, ¶1</a></span></span>;
 the authors conclude that <span class="claim"
 src="2404.00578v1#S6.SS7.p1">unlocking the visual encoder in fine-tuning
 is a better training
-solution</span><label for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S6.SS7.p1" target="_blank" rel="noopener">Bai et al. 2024, §6.7, ¶1</a></span></span>
+solution</span><label id="note-106" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S6.SS7.p1" target="_blank" rel="noopener">Bai et al. 2024, §6.7, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2404.00578" target="_blank" rel="noopener" data-title="M3D: Advancing 3D Medical Image Analysis with Multi-Modal Large Language Models" data-authors="Fan Bai, Yuxin Du, Tiejun Huang, and 2 others">Bai et al. 2024</a>).
 (REG, referring expression generation, is the task with a box as output
 in this ablation, the reverse of the paper’s own earlier definition of
@@ -1967,11 +1968,11 @@ Meets Reduction kept its encoders frozen and notes that <span
 class="claim" src="2608.08713v1#S5.p4">the hyperparameter search was
 conducted only for Primus-1B on CT-RATE, so other configurations are
 lower
-bounds</span><label for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p4" target="_blank" rel="noopener">Suprijadi et al. 2026, §5, ¶4</a></span></span>
+bounds</span><label id="note-107" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p4" target="_blank" rel="noopener">Suprijadi et al. 2026, §5, ¶4</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>);
 and that <span class="claim" src="2608.08713v1#S5.p4">the vision encoder
 is frozen, so our findings concern adaptation rather than representation
-learning</span><label for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p4" target="_blank" rel="noopener">Suprijadi et al. 2026, §5, ¶4</a></span></span>.
+learning</span><sup class="sn-ref"><a href="#note-107" title="Same source as note 107">107</a></sup>.
 Which parts to unfreeze on the vision side is a separate axis from the
 language-model regime, and the two have not been varied jointly in a CT
 study we read.</p>
@@ -1991,45 +1992,45 @@ shrinks to writing, which it can already do.</p>
 <p>CLarGen <span class="claim" src="2605.30984v2#S1.p4">explicitly
 disentangles report generation into three stages: clinical perception,
 knowledge retrieval, and report
-synthesis</span><label for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S1.p4" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §1, ¶4</a></span></span>.
+synthesis</span><label id="note-108" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S1.p4" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §1, ¶4</a></span></span>.
 Its authors set this against the <span class="claim"
 src="2605.30984v2#S1.p4">end-to-end LLM fine-tuning, where pathology
 recognition and report generation are jointly optimized within a single
-model</span><label for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S1.p4" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §1, ¶4</a></span></span>,
+model</span><sup class="sn-ref"><a href="#note-108" title="Same source as note 108">108</a></sup>,
 which its authors see as the prevailing approach
 (<a class="cite" href="https://arxiv.org/abs/2605.30984" target="_blank" rel="noopener" data-title="Generating Reports or Repeating Templates? Measuring and Mitigating Template Collapse in 3D CT Report Generation" data-authors="Tom Maye-Lasserre, Yitong Li, Bailiang Jian, and 3 others">Maye-Lasserre et al. 2026</a>).
 <span class="claim" src="2605.30984v2#S3.SS0.SSS0.Px3.p1">The final
 report is synthesized by a frozen medical LLM (MedGemma-27B), pretrained
 on large-scale medical corpora including radiology
-reports</span><label for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, S3.SS0.SSS0.Px3.p1</a></span></span>,
+reports</span><label id="note-109" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §3 (paragraph heading 3), ¶1</a></span></span>,
 and <span class="claim" src="2605.30984v2#S4.SS0.SSS0.Px2.p1">the
 medical LLM is kept frozen and used only at inference
-time</span><label for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, S4.SS0.SSS0.Px2.p1</a></span></span>.
+time</span><label id="note-110" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §4 (paragraph heading 2), ¶1</a></span></span>.
 Learning happens in a query-transformer classifier over frozen encoder
 features and in a retrieval projector.</p>
 <p>On CT-RATE the result is large: <span class="claim"
 src="2605.30984v2#abstract">macro-F1 0.487 vs. 0.189; CRG 0.472
-vs. 0.368</span><label for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#abstract" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, abstract</a></span></span>
+vs. 0.368</span><label id="note-111" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#abstract" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, abstract</a></span></span>
 in the abstract (CRG is the clinical report generation score of
 CT-CHAT’s authors), where 0.189 is CT-CHAT’s macro-F1 in the paper’s
 main table; the results section reports <span class="claim"
 src="2605.30984v2#S5.SS3.p1">a macro-F1 of 0.486 and a CRG of
-0.472</span><label for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.SS3.p1" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §5.3, ¶1</a></span></span>.
+0.472</span><label id="note-112" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.SS3.p1" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §5.3, ¶1</a></span></span>.
 The paper’s encoder ablation is the more informative result for this
 lecture. With three encoders of increasing quality, a linear classifier
 on frozen features improves, but a <span class="claim"
 src="2605.30984v2#S5.SS4.p1">CT-CHAT-style LLaVA VLM fine-tuned
-end-to-end</span><label for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.SS4.p1" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §5.4, ¶1</a></span></span>
+end-to-end</span><label id="note-113" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.SS4.p1" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §5.4, ¶1</a></span></span>
 does not follow: <span class="claim" src="2605.30984v2#S5.SS4.p2">the
 classifier-only upper bound improves substantially from 0.385 to 0.512
 as encoder quality increases; the end-to-end VLM, however, fails to
 exploit this: its F1 remains nearly flat (0.184-0.193), indicating that
 the generation objective itself becomes the
-bottleneck</span><label for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.SS4.p2" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §5.4, ¶2</a></span></span>.
+bottleneck</span><label id="note-114" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.SS4.p2" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §5.4, ¶2</a></span></span>.
 CLarGen, by contrast, <span class="claim"
 src="2605.30984v2#S5.SS4.p2">scales faithfully with encoder quality,
 rising from 0.342 to 0.486 and recovering 89%-95% of the raw detection
-potential</span><label for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.SS4.p2" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, §5.4, ¶2</a></span></span>,
+potential</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>,
 that is, of the classifier’s F1 for each encoder (0.342 of 0.385, 0.431
 of 0.464 and 0.486 of 0.512).</p>
 <p>Two readings of this result matter here. First, a fine-tuned VLM at
@@ -2044,7 +2045,7 @@ ablation suggests that size and medical pretraining account for little
 of the gain: with a general-domain model in its place, it reports <span
 class="claim" src="2605.30984v2#S5.T5">macro-F1 0.472 for LLaMA 3.1 8B
 against 0.486 for MedGemma
-27B</span><label for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.T5" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, S5.T5</a></span></span>.
+27B</span><label id="note-115" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.T5" target="_blank" rel="noopener">Maye-Lasserre et al. 2026, Table 5 (§5)</a></span></span>.
 P3.3 treats CLarGen as a remedy for template collapse; for this lecture
 it is the far end of the ladder, where the language model is not adapted
 at all because it is no longer asked to see.</p>
@@ -2186,14 +2187,14 @@ and none has been varied alone. Two of the counts in the table come from
 dataset descriptions: Med3DVLM divides its data into <span class="claim"
 src="2503.20047v3#S3.SS1.p1">training (115k samples), validation (3k
 samples), and test (2k samples)
-sets</span><label for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20047v3#S3.SS1.p1" target="_blank" rel="noopener">Xin et al. 2025, §3.1, ¶1</a></span></span>
+sets</span><label id="note-116" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20047v3#S3.SS1.p1" target="_blank" rel="noopener">Xin et al. 2025, §3.1, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.20047" target="_blank" rel="noopener" data-title="Med3DVLM: An Efficient Vision-Language Model for 3D Medical Image Analysis" data-authors="Yu Xin, Gorkem Can Ates, Kuang Gong, Wei Shao">Xin et al. 2025</a>),
 which add up to the 120 K image–text pairs of M3D-Cap; its fine-tuning
 also uses M3D-VQA, whose training split is not given, so it is not
 placed in the figure. Ker-VLJEPA uses CT-RATE <span class="claim"
 src="2603.23308v1#S4.SS1.p1">comprising ~46,400 training and ~3,000
 validation thoracic CT
-volumes</span><label for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.23308v1#S4.SS1.p1" target="_blank" rel="noopener">Bumgardner et al. 2026, §4.1, ¶1</a></span></span>
+volumes</span><label id="note-117" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.23308v1#S4.SS1.p1" target="_blank" rel="noopener">Bumgardner et al. 2026, §4.1, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2603.23308" target="_blank" rel="noopener" data-title="Curriculum-Driven 3D CT Report Generation via Language-Free Visual Grafting and Zone-Constrained Compression" data-authors="V. K. Cody Bumgardner, Mitchell A. Klusty, Mahmut S. Gokmen, Evan W. Damron">Bumgardner et al. 2026</a>);
 these are reconstructed volumes, about two per scan, and NV-Reason-CT’s
 70,111 are image inputs, which the paper does not equate with distinct
@@ -2250,11 +2251,11 @@ settings</h3>
 that “do not report exact rank/alpha or layer-target lists in their main
 text”. Both report rank and scaling factor: Resolution Meets Reduction
 <span class="claim" src="2608.08713v1#S3.SS3.p1">r=32, α=64, and
-dropout=0.1</span><label for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p1" target="_blank" rel="noopener">Suprijadi et al. 2026, §3.3, ¶1</a></span></span>,
+dropout=0.1</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>,
 and Dia-LLaMA’s MICCAI version <span class="claim"
 src="miccai_miccai-2025_3319#p26">a rank of 8, a scaling factor
 (lora_alpha) of 32, and a dropout rate of
-0.1</span><label for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/3319_paper.pdf" target="_blank" rel="noopener">Chen et al. 2025 (Dia-LLaMA), ¶26 of the extracted text</a></span></span>,
+0.1</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>,
 with ZeRO stage 2 and gradient checkpointing. What neither states is the
 list of target modules, and the same is true of CT-CHAT, M3D-LaMed,
 Med3DVLM, DCP-PD and the multi-study VLM of MLMI 2026. The paper that

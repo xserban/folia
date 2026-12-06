@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
 <title>Linear attention for vision</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -211,6 +212,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 <style>body{margin:0}</style>
 <style>
 a.cite{position:relative}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem 'Source Sans 3',system-ui,sans-serif;vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
 a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
 position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
 background:#1d1d1b;color:#fdfcf8;font:400 14px/1.35 'Source Sans 3',system-ui,sans-serif;box-shadow:0 2px 10px #0004;pointer-events:none}
@@ -276,7 +278,7 @@ class="term"
 data-def="A semantic segmentation benchmark of scene images with 150 classes, commonly used to compare vision backbones at high resolution."
 tabindex="0">ADE20K</span> benchmark, for example, <span class="claim"
 src="2405.16605v2#S5.T5">are computed with input resolution of 512 ×
-2048</span><label for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.T5" target="_blank" rel="noopener">Han et al. 2024, S5.T5</a></span></span>
+2048</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.T5" target="_blank" rel="noopener">Han et al. 2024, Table 5 (§5)</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.16605" target="_blank" rel="noopener" data-title="Demystify Mamba in Vision">Han et al. 2024</a>).
 With 16-pixel patches that is 32 × 128 = 4,096 tokens; dense features at
 stride 4 give 16 times as many.</li>
@@ -284,10 +286,10 @@ stride 4 give 16 times as many.</li>
 MHLA (Multi-Head Linear Attention), <span class="claim"
 src="2601.07832v2#S5.SS3.p1">81-frame videos at 480 × 800 resolution
 correspond to a sequence length of 31,500
-tokens</span><label for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.SS3.p1" target="_blank" rel="noopener">MHLA, 2026, §5.3, ¶1</a></span></span>,
+tokens</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.SS3.p1" target="_blank" rel="noopener">MHLA, 2026, §5.3, ¶1</a></span></span>,
 a regime in which the authors note that <span class="claim"
 src="2601.07832v2#S5.SS3.p1">quadratic attention becomes prohibitively
-slow</span><label for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.SS3.p1" target="_blank" rel="noopener">MHLA, 2026, §5.3, ¶1</a></span></span>
+slow</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2601.07832" target="_blank" rel="noopener" data-title="MHLA">MHLA, 2026</a>).</li>
 <li><em>Volumes.</em> A CT or MRI scan adds depth instead of time: a 512
 × 512 × 300 volume cut into 16³ cubes gives 32 × 32 × 19 = 19,456
@@ -321,7 +323,7 @@ every token to every other. This is the subject of this module. In
 MILA’s account, Mamba was applied to vision <span class="claim"
 src="2405.16605v2#S2.p2">motivated by its potential for modeling
 high-resolution
-images</span><label for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S2.p2" target="_blank" rel="noopener">Han et al. 2024, §2, ¶2</a></span></span>
+images</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S2.p2" target="_blank" rel="noopener">Han et al. 2024, §2, ¶2</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.16605" target="_blank" rel="noopener" data-title="Demystify Mamba in Vision">Han et al. 2024</a>).</li>
 </ol>
 <p>In practice the last option is often combined with ordinary attention
@@ -329,7 +331,7 @@ rather than replacing it. In Mamba2D’s hybrid model (the small M2D-N),
 for instance, <span class="claim" src="2412.16146v4#S5.T6">at 2048 ×
 2048 input, a model with two Mamba2D stages and two attention stages
 runs at 22.5 images per second against 6.0 for an all-attention
-model</span><label for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.T6" target="_blank" rel="noopener">Mamba2D, S5.T6</a></span></span>
+model</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.T6" target="_blank" rel="noopener">Mamba2D, Table 6 (§5)</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2412.16146" target="_blank" rel="noopener" data-title="Mamba2D">Mamba2D</a>),
 on one RTX 5090 GPU.</p>
 <p>Three closely related lines of work offer a mixer whose cost is
@@ -349,7 +351,7 @@ tabindex="0">recurrent</span> sequence models. Mamba-2 shows that its
 layer, called SSD (state space duality), is a form of masked attention:
 <span class="claim" src="2405.21060v1#S10.SS3.p3">SSD multiplies the
 logits matrix by an input-dependent 1-semiseparable
-mask</span><label for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S10.SS3.p3" target="_blank" rel="noopener">Dao and Gu 2024, §10.3, ¶3</a></span></span>
+mask</span><label id="note-5" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S10.SS3.p3" target="_blank" rel="noopener">Dao and Gu 2024, §10.3, ¶3</a></span></span>
 (the logits are the attention scores; the mask multiplies each score by
 the product of per-token decay factors between the two tokens, as
 Section 3a shows)
@@ -357,7 +359,7 @@ Section 3a shows)
 From the vision side, Han et al. find that <span class="claim"
 src="2405.16605v2#S4.SS1.p6">the selective state-space model resembles
 linear attention with an additional input gate, forget gate and
-shortcut</span><label for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S4.SS1.p6" target="_blank" rel="noopener">Han et al. 2024, §4.1, ¶6</a></span></span>
+shortcut</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S4.SS1.p6" target="_blank" rel="noopener">Han et al. 2024, §4.1, ¶6</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.16605" target="_blank" rel="noopener" data-title="Demystify Mamba in Vision">Han et al. 2024</a>).</li>
 <li><strong>Delta-rule models</strong> (DeltaNet, Gated DeltaNet, Kimi
 Delta Attention, Gated DeltaNet-2) change how the summary is updated, so
@@ -365,7 +367,7 @@ that it can overwrite what it stores. In Gated DeltaNet, <span
 class="claim" src="2412.06464v3#S3.SS1.p1">the gating term enables
 adaptive memory management, while the delta update structure facilitates
 effective key-value association
-learning</span><label for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.SS1.p1" target="_blank" rel="noopener">Yang et al. 2025, §3.1, ¶1</a></span></span>
+learning</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.SS1.p1" target="_blank" rel="noopener">Yang et al. 2025, §3.1, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener" data-title="Gated Delta Networks" data-authors="Songlin Yang, Jan Kautz, Ali Hatamizadeh">Yang et al. 2025</a>).
 They have been scaled to large language models such as Kimi Linear
 (<a class="cite" href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener" data-title="Kimi Linear">Kimi Team 2025</a>),
@@ -384,7 +386,7 @@ the patches of an image separates neighbouring pixels. Second, a
 fixed-size summary produces attention that cannot focus, which the
 authors of MHLA call <span class="claim"
 src="2601.07832v2#S3.SS2.SSS0.Px2.p4">global context
-collapse</span><label for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px2.p4" target="_blank" rel="noopener">MHLA, 2026, S3.SS2.SSS0.Px2.p4</a></span></span>
+collapse</span><label id="note-8" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px2.p4" target="_blank" rel="noopener">MHLA, 2026, §3.2 (paragraph heading 2), ¶4</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2601.07832" target="_blank" rel="noopener" data-title="MHLA">MHLA, 2026</a>).</p>
 <p><strong>Scope.</strong> The module is built on eight papers, read in
 full and listed at the end; its claims are limited to what those papers
@@ -631,7 +633,7 @@ Neither depends on
 al. rewrite self-attention as a linear dot product of kernel feature
 maps and use the associativity of matrix products to make its cost
 linear in the number of
-tokens</span><label for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#abstract" target="_blank" rel="noopener">Katharopoulos et al. 2020, abstract</a></span></span>
+tokens</span><label id="note-9" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#abstract" target="_blank" rel="noopener">Katharopoulos et al. 2020, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2006.16236" target="_blank" rel="noopener" data-title="Transformers are RNNs">Katharopoulos et al. 2020</a>).
 The two brackets are built once and reused for every query, so the cost
 falls from order
@@ -640,22 +642,22 @@ to order
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><msub><mi>d</mi><mi>k</mi></msub><msub><mi>d</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">N d_k d_v</annotation></semantics></math>.
 <span class="claim" src="2006.16236v3#S3.SS2.p3">The paper notes that
 the sums over keys are computed once and reused for every
-query</span><label for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS2.p3" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.2, ¶3</a></span></span>,
+query</span><label id="note-10" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS2.p3" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.2, ¶3</a></span></span>,
 and <span class="claim" src="2006.16236v3#S3.SS2.p1">that the only
 property the similarity needs, for the result to be an attention, is
 that it is
-non-negative</span><label for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS2.p1" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.2, ¶1</a></span></span>.
+non-negative</span><label id="note-11" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS2.p1" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.2, ¶1</a></span></span>.
 Its experiments use
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">u</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\phi(x) = \mathrm{elu}(x) + 1</annotation></semantics></math>,
 which is positive everywhere; <span class="claim"
 src="2006.16236v3#S3.SS2.SSS1.p3">elu was preferred to relu so that
 gradients are not zero for negative
-inputs</span><label for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS2.SSS1.p3" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.2.1, ¶3</a></span></span>.</p>
+inputs</span><label id="note-12" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS2.SSS1.p3" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.2.1, ¶3</a></span></span>.</p>
 <p>This is a change of model, not an approximation of softmax attention.
 <span class="claim" src="2006.16236v3#S3.SS2.SSS1.p2">The exponential
 kernel has an infinite-dimensional feature map, so exact softmax
 attention cannot be linearised this
-way</span><label for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS2.SSS1.p2" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.2.1, ¶2</a></span></span>.
+way</span><label id="note-13" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS2.SSS1.p2" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.2.1, ¶2</a></span></span>.
 Linear attention gives up the softmax, and with it the stretching of
 differences that lets a token focus.
 <a class="figref" href="#fig-attend">Figure 1</a> showed what that
@@ -782,11 +784,11 @@ tabindex="0">recurrent network</span> whose state is a matrix. <span
 class="claim" src="2006.16236v3#S3.SS4.p1">Katharopoulos et al. show
 that any transformer layer with causal masking can be written as a model
 that updates an internal state and predicts an output, that is, as an
-RNN</span><label for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS4.p1" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.4, ¶1</a></span></span>.
+RNN</span><label id="note-14" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS4.p1" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.4, ¶1</a></span></span>.
 <span class="claim" src="2006.16236v3#S3.SS3.SSS2.p2">At inference the
 model keeps the outer-product matrix as its state and updates it at
 every step like a recurrent
-network</span><label for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS3.SSS2.p2" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.3.2, ¶2</a></span></span>,
+network</span><label id="note-15" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2006.16236v3#S3.SS3.SSS2.p2" target="_blank" rel="noopener">Katharopoulos et al. 2020, §3.3.2, ¶2</a></span></span>,
 so the cost per token is constant, whatever the length of the sequence.
 For a non-causal model, such as a vision encoder, the sum runs over all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
@@ -845,7 +847,7 @@ model they are computed from each token.</p>
 <li><strong>The memory only adds.</strong> <span class="claim"
 src="2605.22791v2#S2.SS1.p1">Every outer product is added to the state
 and none is
-removed</span><label for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S2.SS1.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §2.1, ¶1</a></span></span>,
+removed</span><label id="note-16" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S2.SS1.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §2.1, ¶1</a></span></span>,
 so old associations stay until they are drowned out by new ones. Writing
 a new value under an existing key does not replace the old value; the
 read returns their sum.</li>
@@ -869,14 +871,14 @@ disagree on whether to keep it. In language modelling, Mamba-2’s authors
 report that <span class="claim" src="2405.21060v1#S9.SS4.SSS3.p2">adding
 such a normalising denominator introduced instabilities for most
 feature-map
-variants</span><label for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S9.SS4.SSS3.p2" target="_blank" rel="noopener">Dao and Gu 2024, §9.4.3, ¶2</a></span></span>
+variants</span><label id="note-17" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S9.SS4.SSS3.p2" target="_blank" rel="noopener">Dao and Gu 2024, §9.4.3, ¶2</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.21060" target="_blank" rel="noopener" data-title="Transformers are SSMs">Dao and Gu 2024</a>),
 and Mamba-2 normalises the output with a norm layer instead. In vision,
 Han et al. find the opposite: <span class="claim"
 src="2405.16605v2#S5.SS2.p6">removing the attention normalisation from a
 Swin-T linear-attention baseline lowered its ImageNet top-one accuracy
 from 77.6 to
-72.4</span><label for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p6" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶6</a></span></span>
+72.4</span><label id="note-18" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p6" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶6</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.16605" target="_blank" rel="noopener" data-title="Demystify Mamba in Vision">Han et al. 2024</a>).
 The settings differ (causal language models against a non-causal image
 classifier), so the two results do not contradict each other directly;
@@ -945,7 +947,7 @@ In Gated DeltaNet, for example, <span class="claim"
 src="2412.06464v3#S3.SS4.SSS0.Px1.p1">q, k and v are generated through
 linear projection, short convolution and SiLU, with L2 normalization
 applied to q and
-k</span><label for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.SS4.SSS0.Px1.p1" target="_blank" rel="noopener">Yang et al. 2025, S3.SS4.SSS0.Px1.p1</a></span></span>
+k</span><label id="note-19" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.SS4.SSS0.Px1.p1" target="_blank" rel="noopener">Yang et al. 2025, §3.4 (paragraph heading 1), ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener" data-title="Gated Delta Networks" data-authors="Songlin Yang, Jan Kautz, Ali Hatamizadeh">Yang et al. 2025</a>).</li>
 </ul>
 <p>Each primitive is a choice of
@@ -1034,7 +1036,7 @@ Gated DeltaNet-2 (GDN-2), <span class="claim"
 src="2605.22791v2#S3.T1">Mamba-2 and Mamba-3 add gated key-value
 correlations to a decayed state, while DeltaNet, Gated DeltaNet, KDA,
 and Gated DeltaNet-2 instead write a delta
-residual</span><label for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S3.T1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, S3.T1</a></span></span>.
+residual</span><label id="note-20" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S3.T1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, Table 1 (§3)</a></span></span>.
 The first group can only forget; the second can also correct. We take
 the rows in order, because each one answers a failure of the one
 before.</p>
@@ -1081,30 +1083,30 @@ multiplied by a mask entry, the product of the gates between the two
 tokens, <span class="claim" src="2405.21060v1#S2.SS4.SSS0.Px2.p1">where
 the mask entries are cumulative products of input-dependent scalars
 bounded
-in</span><label for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S2.SS4.SSS0.Px2.p1" target="_blank" rel="noopener">Dao and Gu 2024, S2.SS4.SSS0.Px2.p1</a></span></span>
+in</span><label id="note-21" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S2.SS4.SSS0.Px2.p1" target="_blank" rel="noopener">Dao and Gu 2024, §2.4 (paragraph heading 2), ¶1</a></span></span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>.</p>
 <p>Mamba-1 had a separate decay for every channel; Mamba-2 restricts it
 on purpose: <span class="claim"
 src="2405.21060v1#S2.SS4.SSS0.Px1.p1">the state transition is further
 simplified from diagonal to scalar times identity
-structure</span><label for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S2.SS4.SSS0.Px1.p1" target="_blank" rel="noopener">Dao and Gu 2024, S2.SS4.SSS0.Px1.p1</a></span></span>,
+structure</span><label id="note-22" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S2.SS4.SSS0.Px1.p1" target="_blank" rel="noopener">Dao and Gu 2024, §2.4 (paragraph heading 1), ¶1</a></span></span>,
 which <span class="claim" src="2405.21060v1#S10.SS1.SSS0.Px3.p1">trades
 off this expressivity for improved hardware
-efficiency</span><label for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S10.SS1.SSS0.Px3.p1" target="_blank" rel="noopener">Dao and Gu 2024, S10.SS1.SSS0.Px3.p1</a></span></span>:
+efficiency</span><label id="note-23" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S10.SS1.SSS0.Px3.p1" target="_blank" rel="noopener">Dao and Gu 2024, §10.1 (paragraph heading 3), ¶1</a></span></span>:
 with a scalar decay, most of the work becomes matrix multiplication
 (Section 3f).</p>
 <p>One rate means every stored item fades at the same speed, whether or
 not it is still needed. The Gated DeltaNet authors point out that
 Mamba-2’s gate <span class="claim" src="2412.06464v3#S1.p4">uniformly
 decays all key-value associations at each time step by a dynamic
-ratio</span><label for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p4" target="_blank" rel="noopener">Yang et al. 2025, §1, ¶4</a></span></span>,
+ratio</span><label id="note-24" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p4" target="_blank" rel="noopener">Yang et al. 2025, §1, ¶4</a></span></span>,
 and on a <span class="term"
 data-def="A synthetic test of memory: a short fact (the needle, e.g. a passkey) is hidden in a long text (the haystack), and the model must retrieve it at the end. RULER’s S-NIAH tasks are standard versions."
 tabindex="0">passkey-retrieval task</span> with 1.3B-parameter models,
 <span class="claim" src="2412.06464v3#S3.SS2.SSS0.Px1.p1">Mamba2
 degrades significantly beyond 2K sequences since it decays historical
 information too
-quickly</span><label for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Yang et al. 2025, S3.SS2.SSS0.Px1.p1</a></span></span>
+quickly</span><label id="note-25" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Yang et al. 2025, §3.2 (paragraph heading 1), ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener" data-title="Gated Delta Networks" data-authors="Songlin Yang, Jan Kautz, Ali Hatamizadeh">Yang et al. 2025</a>).</p>
 <h3 id="b.-deltanet-the-delta-rule">3b. DeltaNet: the delta rule</h3>
 <p>Decay makes room by forgetting everything a little. The delta rule
@@ -1128,7 +1130,7 @@ two-step form, 3b is the case
 with no decay. <span class="claim" src="2605.22791v2#S2.SS2.p2">In
 DeltaNet with a unit-norm key, a write strength of 1 overwrites the
 association stored at that key, and a strength of 0 leaves it
-unchanged</span><label for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S2.SS2.p2" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §2.2, ¶2</a></span></span>.
+unchanged</span><label id="note-26" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S2.SS2.p2" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §2.2, ¶2</a></span></span>.
 The same equation can also be read as learning:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝑺</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><msub><mi mathvariant="bold-italic">𝒌</mi><mi>t</mi></msub><mo>−</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mi>t</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><msubsup><mi mathvariant="bold-italic">𝒌</mi><mi>t</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\big(\mathbf{S}_{t-1}\bm{k}_t - \bm{v}_t\big)\bm{k}_t^\top</annotation></semantics></math>
 is the gradient of
@@ -1139,7 +1141,7 @@ at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝑺</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">\mathbf{S}_{t-1}</annotation></semantics></math>,
 so <span class="claim" src="2605.22791v2#S2.SS2.p2">the delta-rule
 update is one online gradient step on a local regression
-loss</span><label for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S2.SS2.p2" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §2.2, ¶2</a></span></span>
+loss</span><sup class="sn-ref"><a href="#note-26" title="Same source as note 26">26</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2605.22791" target="_blank" rel="noopener" data-title="Gated DeltaNet-2">Gated DeltaNet-2, 2026</a>),
 with learning rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\beta_t</annotation></semantics></math>.
@@ -1152,7 +1154,7 @@ memory that is no longer useful. On retrieval tasks with long,
 distracting contexts, <span class="claim"
 src="2412.06464v3#S3.SS2.SSS0.Px2.p1">DeltaNet’s performance drops
 significantly at longer sequences due to poor memory
-clearance</span><label for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Yang et al. 2025, S3.SS2.SSS0.Px2.p1</a></span></span>
+clearance</span><label id="note-27" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Yang et al. 2025, §3.2 (paragraph heading 2), ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener" data-title="Gated Delta Networks" data-authors="Songlin Yang, Jan Kautz, Ali Hatamizadeh">Yang et al. 2025</a>).</p>
 <h3 id="c.-gated-deltanet-decay-with-the-delta-rule">3c. Gated DeltaNet:
 decay with the delta rule</h3>
@@ -1170,7 +1172,7 @@ row of Table 1. The two mechanisms have different jobs: <span
 class="claim" src="2412.06464v3#S3.SS1.p1">the gating term enables
 adaptive memory management, while the delta update structure facilitates
 effective key-value association
-learning</span><label for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.SS1.p1" target="_blank" rel="noopener">Yang et al. 2025, §3.1, ¶1</a></span></span>.
+learning</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">7</a></sup>.
 When the gate is near zero the memory is cleared
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>t</mi></msub><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha_t \to 0</annotation></semantics></math>
 leaves only
@@ -1179,7 +1181,7 @@ when it is near one the layer behaves like DeltaNet
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>t</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha_t = 1</annotation></semantics></math>
 gives 3b’s update), <span class="claim"
 src="2412.06464v3#S1.p6">effectively switching to the pure delta
-rule</span><label for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p6" target="_blank" rel="noopener">Yang et al. 2025, §1, ¶6</a></span></span>.</p>
+rule</span><label id="note-28" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p6" target="_blank" rel="noopener">Yang et al. 2025, §1, ¶6</a></span></span>.</p>
 <p>The <span class="term"
 data-def="A synthetic test of memory: a short fact (the needle, e.g. a passkey) is hidden in a long text (the haystack), and the model must retrieve it at the end. RULER’s S-NIAH tasks are standard versions."
 tabindex="0">needle-in-a-haystack</span> retrieval results show that
@@ -1187,7 +1189,7 @@ neither component dominates the other everywhere. <span class="claim"
 src="2412.06464v3#S3.T2">At 8K tokens on the simplest
 needle-in-a-haystack task, S-NIAH-1, 1.3B models score 98.8 for
 DeltaNet, 30.4 for Mamba2 and 91.8 for Gated
-DeltaNet</span><label for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.T2" target="_blank" rel="noopener">Yang et al. 2025, S3.T2</a></span></span>:
+DeltaNet</span><label id="note-29" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.T2" target="_blank" rel="noopener">Yang et al. 2025, Table 2 (§3)</a></span></span>:
 the delta rule matters most for holding one item, and the gate costs a
 little there. On the harder variants with real-text haystacks, the gated
 models hold up better than DeltaNet (the passage quoted in 3b).</p>
@@ -1203,7 +1205,7 @@ data-def="One coordinate of a vector. A key with d_k entries has d_k channels; a
 tabindex="0">channel</span>: <span class="claim"
 src="2510.26692v2#S1.p4">KDA introduces a channel-wise variant in which
 each feature dimension maintains an independent forgetting
-rate</span><label for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S1.p4" target="_blank" rel="noopener">Kimi Team 2025, §1, ¶4</a></span></span>
+rate</span><label id="note-30" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S1.p4" target="_blank" rel="noopener">Kimi Team 2025, §1, ¶4</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener" data-title="Kimi Linear">Kimi Team 2025</a>).
 The decay step changes and the correction step stays:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mover><mi mathvariant="bold-italic">𝑺</mi><mo accent="true">̃</mo></mover><mi>t</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi mathvariant="bold-italic">𝑺</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒂</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(decay per key channel)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi mathvariant="bold-italic">𝑺</mi><mi>t</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mover><mi mathvariant="bold-italic">𝑺</mi><mo accent="true">̃</mo></mover><mi>t</mi></msub><mo>−</mo><msub><mi>β</mi><mi>t</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mover><mi mathvariant="bold-italic">𝑺</mi><mo accent="true">̃</mo></mover><mi>t</mi></msub><msub><mi mathvariant="bold-italic">𝒌</mi><mi>t</mi></msub><mo>−</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mi>t</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><msubsup><mi mathvariant="bold-italic">𝒌</mi><mi>t</mi><mi>⊤</mi></msubsup></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(correct)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">
@@ -1236,7 +1238,7 @@ tabindex="0">hybrid</span> in which, with MLA (Multi-head Latent
 Attention, a softmax attention layer), <span class="claim"
 src="2510.26692v2#S4.SS0.SSS0.Px2.p1">3 KDA layers are repeated per full
 MLA layer, which provided the best quality–throughput
-trade-off</span><label for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Kimi Team 2025, S4.SS0.SSS0.Px2.p1</a></span></span>
+trade-off</span><label id="note-31" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Kimi Team 2025, §4 (paragraph heading 2), ¶1</a></span></span>
 in the authors’ ablation. Section 6 returns to hybrids that keep some
 softmax layers.</p>
 <h3 id="e.-gated-deltanet-2-separate-erase-and-write-gates">3e. Gated
@@ -1247,7 +1249,7 @@ sets how much is erased and how much is written. Gated DeltaNet-2 <span
 class="claim" src="2605.22791v2#S1.p3">replaces the tied scalar delta
 gate with a channel-wise erase gate on the key axis and a channel-wise
 write gate on the value
-axis</span><label for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S1.p3" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §1, ¶3</a></span></span>
+axis</span><label id="note-32" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S1.p3" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §1, ¶3</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.22791" target="_blank" rel="noopener" data-title="Gated DeltaNet-2">Gated DeltaNet-2, 2026</a>):
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒃</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\bm{b}_t</annotation></semantics></math>
 decides which key channels are cleared,
@@ -1274,7 +1276,7 @@ multiplies entry by entry. Setting both to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>t</mi></msub><mn mathvariant="bold">𝟏</mn></mrow><annotation encoding="application/x-tex">\beta_t \mathbf{1}</annotation></semantics></math>
 gives KDA back, and <span class="claim"
 src="2605.22791v2#S3.SS1.p3">Gated Delta Rule-2 recovers KDA exactly
-when</span><label for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S3.SS1.p3" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §3.1, ¶3</a></span></span>
+when</span><label id="note-33" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S3.SS1.p3" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §3.1, ¶3</a></span></span>
 the two gates are tied; tying the decay to a scalar as well gives Gated
 DeltaNet, and a decay of 1 gives DeltaNet. The two additive rows fit in
 as well, but only here: with
@@ -1295,7 +1297,7 @@ primitive scores highest. <span class="claim"
 src="2605.22791v2#S4.T3 2605.22791v2#S4.SS0.SSS0.Px1.p1">On RULER
 S-NIAH-2 at 8K context, recurrent-only 1.3B models score 39.2 for GDN-2,
 32.0 for Gated DeltaNet, 30.6 for KDA and 21.0 for
-Mamba-2</span><label for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S4.T3" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, S4.T3</a>; <a href="https://arxiv.org/html/2605.22791v2#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, S4.SS0.SSS0.Px1.p1</a></span></span>
+Mamba-2</span><label id="note-34" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S4.T3" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, Table 3 (§4)</a>; <a href="https://arxiv.org/html/2605.22791v2#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §4 (paragraph heading 1), ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.22791" target="_blank" rel="noopener" data-title="Gated DeltaNet-2">Gated DeltaNet-2, 2026</a>).
 These models were trained at 4K tokens, so 8K is twice the training
 length, and the paper reports one number per setting, with no variation
@@ -1304,7 +1306,7 @@ gates alone, as the source of the gain: <span class="claim"
 src="2605.22791v2#S4.SS0.SSS0.Px7.p1">a parameter-matched control that
 keeps both channel-wise gates but removes the delta correction scores
 lower on S-NIAH-2, S-NIAH-3 and MK-NIAH-1, by 7.6, 17.7 and 6.9
-points</span><label for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S4.SS0.SSS0.Px7.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, S4.SS0.SSS0.Px7.p1</a></span></span>,
+points</span><label id="note-35" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S4.SS0.SSS0.Px7.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §4 (paragraph heading 7), ¶1</a></span></span>,
 measured at 4K, 2K and 4K tokens. MK-NIAH-1 is the multi-key variant,
 where several keys are hidden and one must be retrieved.</p>
 <div id="fig-memory-lab" class="figure" data-extends="fig-family"
@@ -1342,7 +1344,7 @@ attention, and pass the state
 from chunk to chunk with the recurrence. For Mamba-2’s structured
 matrix, <span class="claim" src="2405.21060v1#S6.p4">the diagonal blocks
 can be computed using the dual attention
-mode</span><label for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S6.p4" target="_blank" rel="noopener">Dao and Gu 2024, §6, ¶4</a></span></span>,
+mode</span><label id="note-36" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S6.p4" target="_blank" rel="noopener">Dao and Gu 2024, §6, ¶4</a></span></span>,
 and the off-diagonal blocks through the much smaller recurrence on chunk
 states. The cost is linear in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
@@ -1350,10 +1352,10 @@ for fixed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>,
 and <span class="claim" src="2405.21060v1#S6.SS2.SSS0.Px3.p3">the
 reference PyTorch implementation of SSD uses a default chunk length of
-64</span><label for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S6.SS2.SSS0.Px3.p3" target="_blank" rel="noopener">Dao and Gu 2024, S6.SS2.SSS0.Px3.p3</a></span></span>;
+64</span><label id="note-37" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S6.SS2.SSS0.Px3.p3" target="_blank" rel="noopener">Dao and Gu 2024, §6.2 (paragraph heading 3), ¶3</a></span></span>;
 <span class="claim" src="2605.22791v2#A3.SS2.p1 2605.22791v2#A3.p1">the
 GDN-2 kernels use the same fixed chunk size of
-64</span><label for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#A3.SS2.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, Appendix 3.2, ¶1</a>; <a href="https://arxiv.org/html/2605.22791v2#A3.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, A3.p1</a></span></span>.</p>
+64</span><label id="note-38" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#A3.SS2.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, Appendix 3.2, ¶1</a>; <a href="https://arxiv.org/html/2605.22791v2#A3.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, Appendix 3, ¶1</a></span></span>.</p>
 <p>With a scalar decay, the chunk computation is a decay-weighted
 attention inside the chunk plus a read of the incoming state. With the
 delta rule, each write depends on what the previous writes in the chunk
@@ -1365,7 +1367,7 @@ which is how this family is trained; GDN-2, for instance, <span
 class="claim" src="2605.22791v2#S3.SS3.p1">absorbs the cumulative
 channel-wise decay into the two factors of each rank-one erase, so the
 update keeps the WY form of
-KDA</span><label for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S3.SS3.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §3.3, ¶1</a></span></span>
+KDA</span><label id="note-39" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S3.SS3.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, §3.3, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.22791" target="_blank" rel="noopener" data-title="Gated DeltaNet-2">Gated DeltaNet-2, 2026</a>).
 KDA’s authors give the cost per head for a sequence of length
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
@@ -1378,7 +1380,7 @@ and head dimension
 <span class="claim" src="2510.26692v2#S6.SS3.SSS0.Px1.p1">per head with
 chunk size 64, the KDA kernel costs 6Td squared plus 3TCd plus TC
 squared FLOPs, against 2T squared d for full
-attention</span><label for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S6.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Kimi Team 2025, S6.SS3.SSS0.Px1.p1</a></span></span>.
+attention</span><label id="note-40" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S6.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Kimi Team 2025, §6.3 (paragraph heading 1), ¶1</a></span></span>.
 In symbols,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup><mo>+</mo><mn>3</mn><mi>N</mi><mi>C</mi><mi>d</mi><mo>+</mo><mi>N</mi><msup><mi>C</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">6Nd^2 + 3NCd + NC^2</annotation></semantics></math>
 against
@@ -1489,17 +1491,17 @@ cost of another pass. Neither paper is in our read set; we know them
 through the papers below, which list <span class="claim"
 src="2412.16146v4#Pt0.A2.p1">Vision Mamba as bidirectional and VMamba’s
 SS2D as four independent parallel 1D
-scans</span><label for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#Pt0.A2.p1" target="_blank" rel="noopener">Mamba2D, Pt0.A2.p1</a></span></span>.</p>
+scans</span><label id="note-41" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#Pt0.A2.p1" target="_blank" rel="noopener">Mamba2D, Pt0.A2.p1</a></span></span>.</p>
 <p><strong>A 2D recurrence: Mamba2D.</strong> Mamba2D
 (<a class="cite" href="https://arxiv.org/abs/2412.16146" target="_blank" rel="noopener" data-title="Mamba2D">Mamba2D</a>)
 makes the state itself two-dimensional. <span class="claim"
 src="2412.16146v4#S3.SS3.p2">Each grid hidden state is updated from its
 top and left neighbour states
-only</span><label for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS3.p2" target="_blank" rel="noopener">Mamba2D, §3.3, ¶2</a></span></span>,
+only</span><label id="note-42" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS3.p2" target="_blank" rel="noopener">Mamba2D, §3.3, ¶2</a></span></span>,
 with the two contributions averaged by a fixed factor of one half, <span
 class="claim" src="2412.16146v4#S3.SS2.p4">without the need for a
 separate learned combination
-coefficient</span><label for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p4" target="_blank" rel="noopener">Mamba2D, §3.2, ¶4</a></span></span>.
+coefficient</span><label id="note-43" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p4" target="_blank" rel="noopener">Mamba2D, §3.2, ¶4</a></span></span>.
 Schematically, in this module’s notation and with a constant decay,</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑺</mi><mrow><mi>r</mi><mo>,</mo><mi>s</mi></mrow></msub><mo>=</mo><mfrac><mi>α</mi><mn>2</mn></mfrac><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝑺</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>s</mi></mrow></msub><mo>+</mo><msub><mi mathvariant="bold-italic">𝑺</mi><mrow><mi>r</mi><mo>,</mo><mi>s</mi><mo>−</mo><mn>1</mn></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>+</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mrow><mi>r</mi><mo>,</mo><mi>s</mi></mrow></msub><msubsup><mi mathvariant="bold-italic">𝒌</mi><mrow><mi>r</mi><mo>,</mo><mi>s</mi></mrow><mi>⊤</mi></msubsup><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \mathbf{S}_{r,s} = \frac{\alpha}{2}\big(\mathbf{S}_{r-1,s} + \mathbf{S}_{r,s-1}\big) + \bm{v}_{r,s}\bm{k}_{r,s}^\top ,
@@ -1512,7 +1514,7 @@ weight
 The order that remains is a wavefront: <span class="claim"
 src="2412.16146v4#S3.SS3.p2">states on the same anti-diagonal are
 independent of each other and can be computed in
-parallel</span><label for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS3.p2" target="_blank" rel="noopener">Mamba2D, §3.3, ¶2</a></span></span>.
+parallel</span><sup class="sn-ref"><a href="#note-42" title="Same source as note 42">42</a></sup>.
 An anti-diagonal is a line of patches running from bottom-left to
 top-right, so an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>×</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">h \times w</annotation></semantics></math>
@@ -1522,14 +1524,14 @@ sequential steps instead of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">h w</annotation></semantics></math>.
 This is why, in the authors’ kernel benchmark, <span class="claim"
 src="2412.16146v4#S4.SS2.p1">latency scales
-sub-linearly</span><label for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S4.SS2.p1" target="_blank" rel="noopener">Mamba2D, §4.2, ¶1</a></span></span>
+sub-linearly</span><label id="note-44" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S4.SS2.p1" target="_blank" rel="noopener">Mamba2D, §4.2, ¶1</a></span></span>
 with the number of tokens, and why, on a grid of 1024 × 1024 tokens
 (about a million tokens, far more than the 4,096 of a 1024 × 1024-pixel
 image with 16-pixel patches), <span class="claim"
 src="2412.16146v4#Pt0.A2.p2 2412.16146v4#Pt0.A2.p1">at 1024 × 1024 input
 the operator is about 50 times faster than Flash Attention, 2.5 times
 faster than VMamba’s SS2D and 4 times faster than
-V2M</span><label for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#Pt0.A2.p2" target="_blank" rel="noopener">Mamba2D, Pt0.A2.p2</a>; <a href="https://arxiv.org/html/2412.16146v4#Pt0.A2.p1" target="_blank" rel="noopener">Mamba2D, Pt0.A2.p1</a></span></span>,
+V2M</span><label id="note-45" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#Pt0.A2.p2" target="_blank" rel="noopener">Mamba2D, Pt0.A2.p2</a>; <a href="https://arxiv.org/html/2412.16146v4#Pt0.A2.p1" target="_blank" rel="noopener">Mamba2D, Pt0.A2.p1</a></span></span>,
 measured at batch size 1 on one GPU with 8 stacked blocks. VMamba’s SS2D
 and V2M are other vision state-space operators that scan in four
 directions.</p>
@@ -1538,7 +1540,7 @@ directions.</p>
 still sees only the rectangle above and to its left. To counter this,
 <span class="claim" src="2412.16146v4#S3.SS2.p6">successive blocks
 alternate the scan between top-left-to-bottom-right and
-bottom-right-to-top-left</span><label for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p6" target="_blank" rel="noopener">Mamba2D, §3.2, ¶6</a></span></span>.
+bottom-right-to-top-left</span><label id="note-46" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p6" target="_blank" rel="noopener">Mamba2D, §3.2, ¶6</a></span></span>.
 The ablation shows that direction matters for dense prediction, measured
 by object-detection accuracy (<span class="term"
 data-def="Box average precision: the standard accuracy score for object detection on COCO, averaging precision over recall levels and box-overlap thresholds; higher is better."
@@ -1548,18 +1550,18 @@ tabindex="0">COCO</span> benchmark: <span class="claim"
 src="2412.16146v4#S5.SS3.p2">with a single top-left to bottom-right
 scan, detection on COCO falls from 42.8 to 41.8 box AP, and alternating
 two directions recovers this at no throughput
-cost</span><label for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.SS3.p2" target="_blank" rel="noopener">Mamba2D, §5.3, ¶2</a></span></span>.
+cost</span><label id="note-47" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.SS3.p2" target="_blank" rel="noopener">Mamba2D, §5.3, ¶2</a></span></span>.
 The full model, M2D-T, is a hybrid: <span class="claim"
 src="2412.16146v4#S5.SS1.p2">the 2M2A configuration used throughout our
-experiments</span><label for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.SS1.p2" target="_blank" rel="noopener">Mamba2D, §5.1, ¶2</a></span></span>
+experiments</span><label id="note-48" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.SS1.p2" target="_blank" rel="noopener">Mamba2D, §5.1, ¶2</a></span></span>
 has two Mamba2D stages followed by two attention stages. It reaches
 <span class="claim" src="2412.16146v4#S4.SS1.p1">84.0% top-1 on
 ImageNet-1K with 27M
-parameters</span><label for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S4.SS1.p1" target="_blank" rel="noopener">Mamba2D, §4.1, ¶1</a></span></span>.</p>
+parameters</span><label id="note-49" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S4.SS1.p1" target="_blank" rel="noopener">Mamba2D, §4.1, ¶1</a></span></span>.</p>
 <p>The authors state that the influence between two points <span
 class="claim" src="2412.16146v4#S3.SS2.p5">is determined solely by the
 Manhattan distance between those
-points</span><label for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p5" target="_blank" rel="noopener">Mamba2D, §3.2, ¶5</a></span></span>.
+points</span><label id="note-50" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p5" target="_blank" rel="noopener">Mamba2D, §3.2, ¶5</a></span></span>.
 Unrolling the recurrence with constant gates suggests a slightly
 different picture: a source
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mi>r</mi></msub><annotation encoding="application/x-tex">\Delta_r</annotation></semantics></math>
@@ -1576,7 +1578,7 @@ weights.</span><label for="mn-55" class="margin-toggle">&#8853;</label><input ty
 The paper also suggests, without testing it, that <span class="claim"
 src="2412.16146v4#S6.p2">the wavefront offers a principled path towards
 natively volumetric state-space
-models</span><label for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S6.p2" target="_blank" rel="noopener">Mamba2D, §6, ¶2</a></span></span>.
+models</span><label id="note-51" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S6.p2" target="_blank" rel="noopener">Mamba2D, §6, ¶2</a></span></span>.
 In 3D each state would have three predecessors and the wavefront
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>d</mi></msub><mo>+</mo><mi>h</mi><mo>+</mo><mi>w</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n_d + h + w - 2</annotation></semantics></math>
 steps.</p>
@@ -1587,7 +1589,7 @@ write Mamba’s selective state-space layer and linear attention in one
 formulation and identify <span class="claim"
 src="2405.16605v2#S1.p4">six differences: input gate, forget gate,
 shortcut, no attention normalization, single-head and modified block
-design</span><label for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S1.p4" target="_blank" rel="noopener">Han et al. 2024, §1, ¶4</a></span></span>.
+design</span><label id="note-52" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S1.p4" target="_blank" rel="noopener">Han et al. 2024, §1, ¶4</a></span></span>.
 They then add each difference, one at a time, to a linear-attention
 version of the <span class="term"
 data-def="A Vision Transformer that computes attention inside local windows that shift between layers, and merges patches between stages (Liu et al. 2021)."
@@ -1598,16 +1600,16 @@ tabindex="0">ImageNet</span>.</p>
 <p>The forget gate, which is the recurrence’s decay, improves accuracy:
 <span class="claim" src="2405.16605v2#S5.SS2.p3">adding it raises top-1
 from 77.6 to
-78.4</span><label for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p3" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶3</a></span></span>.
+78.4</span><label id="note-53" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p3" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶3</a></span></span>.
 But <span class="claim" src="2405.16605v2#S5.SS2.p3">the model
 throughput drops severely from 1152 to
-743</span><label for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p3" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶3</a></span></span>
+743</span><sup class="sn-ref"><a href="#note-53" title="Same source as note 53">53</a></sup>
 images per second, because a recurrence cannot be computed in one
 parallel step. The measured gate values explain what it does: in shallow
 layers they are about 0.2, so <span class="claim"
 src="2405.16605v2#S5.SS2.p4">each token primarily focuses on itself and
 the preceding two tokens, demonstrating strong local
-bias</span><label for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p4" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶4</a></span></span>.
+bias</span><label id="note-54" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p4" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶4</a></span></span>.
 The decay acts as a positional prior, not as a memory manager. Replacing
 it by <span class="term"
 data-def="Information about where a token is, added to the token or to the attention. LePE and CPE are positional encodings computed by a small depthwise convolution over neighbouring tokens."
@@ -1618,16 +1620,16 @@ small depthwise convolutions: <span class="claim"
 src="2405.16605v2#S5.SS2.p4 2405.16605v2#S5.T2">LePE and CPE can both
 help the model yield better results than the forget gate, while
 maintaining high
-throughput</span><label for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p4" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶4</a>; <a href="https://arxiv.org/html/2405.16605v2#S5.T2" target="_blank" rel="noopener">Han et al. 2024, S5.T2</a></span></span>,
+throughput</span><label id="note-55" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p4" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶4</a>; <a href="https://arxiv.org/html/2405.16605v2#S5.T2" target="_blank" rel="noopener">Han et al. 2024, Table 2 (§5)</a></span></span>,
 and the authors <span class="claim"
 src="2405.16605v2#S5.SS2.p4">attribute the improved outcomes to a
 broader receptive
-field</span><label for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p4" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶4</a></span></span>,
+field</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>,
 global instead of causal. The other large gain comes from Mamba’s block
 design: <span class="claim"
 src="2405.16605v2#S5.SS2.p8 2405.16605v2#S5.T1">substituting the
 attention sub-block yields better result, which creates our MILA
-block</span><label for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p8" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶8</a>; <a href="https://arxiv.org/html/2405.16605v2#S5.T1" target="_blank" rel="noopener">Han et al. 2024, S5.T1</a></span></span>,
+block</span><label id="note-56" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p8" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶8</a>; <a href="https://arxiv.org/html/2405.16605v2#S5.T1" target="_blank" rel="noopener">Han et al. 2024, Table 1 (§5)</a></span></span>,
 at 80.9 top-1. The resulting model, MILA, is non-causal linear attention
 with positional encodings and a Mamba-style block. Its summary is built
 from all
@@ -1641,7 +1643,7 @@ tokens, not from the tokens read so far:</p>
 with decay weights above; every token reads the same summary, and
 position enters only through the positional encodings. <span
 class="claim" src="2405.16605v2#S5.SS3.p2">MILA-B reaches 85.3 top-1 on
-ImageNet-1K</span><label for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS3.p2" target="_blank" rel="noopener">Han et al. 2024, §5.3, ¶2</a></span></span>.</p>
+ImageNet-1K</span><label id="note-57" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS3.p2" target="_blank" rel="noopener">Han et al. 2024, §5.3, ¶2</a></span></span>.</p>
 <p><strong>Status of the evidence.</strong> The papers agree on the
 problem: a 1D causal order is a poor fit for a grid. None of the papers
 we read tests it directly, by comparing a causal and a non-causal
@@ -1650,7 +1652,7 @@ that state-space models such as Mamba, <span class="claim"
 src="2601.07832v2#A1.SS0.SSS0.Px2.p1">when applied in a unidirectional
 form to tasks requiring bidirectional attention, exhibit substantial
 performance
-degradation</span><label for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#A1.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">MHLA, 2026, A1.SS0.SSS0.Px2.p1</a></span></span>.
+degradation</span><label id="note-58" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#A1.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">MHLA, 2026, Appendix 1 (paragraph heading 2), ¶1</a></span></span>.
 The remark concerns state-space models such as Mamba and carries no
 citation or experiment. MILA’s ablation is the closest, and it changes
 the decay and the causality together. For the delta-rule primitives of
@@ -1716,11 +1718,11 @@ attention scores is capped by the head dimension, which is typically at
 most 72 in these models, so that <span class="claim"
 src="2601.07832v2#S3.SS2.SSS0.Px1.p3">the relative expressivity of the
 attention map degrades as the sequence length
-increases</span><label for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px1.p3" target="_blank" rel="noopener">MHLA, 2026, S3.SS2.SSS0.Px1.p3</a></span></span>.
+increases</span><label id="note-59" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px1.p3" target="_blank" rel="noopener">MHLA, 2026, §3.2 (paragraph heading 1), ¶3</a></span></span>.
 They also compute <span class="claim"
 src="2601.07832v2#S3.SS2.SSS0.Px2.p3">the average entropy of the
 attention scores over 500 random samples for each attention
-variant</span><label for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px2.p3" target="_blank" rel="noopener">MHLA, 2026, S3.SS2.SSS0.Px2.p3</a></span></span>,
+variant</span><label id="note-60" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px2.p3" target="_blank" rel="noopener">MHLA, 2026, §3.2 (paragraph heading 2), ¶3</a></span></span>,
 and linear attention’s is much higher than softmax’s: its rows are
 closer to uniform. (The <span class="term"
 data-def="A measure of how spread out a set of weights is: zero when all weight is on one item, largest when the weight is spread evenly."
@@ -1728,11 +1730,11 @@ tabindex="0">entropy</span> of a row of weights is low when the weight
 sits on a few tokens and highest when it is spread evenly.) Rank
 deficiency and high entropy together are what the authors call <span
 class="claim" src="2601.07832v2#S3.SS2.SSS0.Px2.p4">global context
-collapse</span><label for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px2.p4" target="_blank" rel="noopener">MHLA, 2026, S3.SS2.SSS0.Px2.p4</a></span></span>.
+collapse</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>.
 The cause is the one Section 2 described: <span class="claim"
 src="2601.07832v2#S3.SS2.p1">this fixed-size design introduces an
 intrinsic information
-bottleneck</span><label for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S3.SS2.p1" target="_blank" rel="noopener">MHLA, 2026, §3.2, ¶1</a></span></span>.</p>
+bottleneck</span><label id="note-61" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S3.SS2.p1" target="_blank" rel="noopener">MHLA, 2026, §3.2, ¶1</a></span></span>.</p>
 <div id="fig-attention-lab" class="figure" data-extends="fig-collapse"
 data-widget="attention" data-min-level="3">
 <p><strong>Figure 7b (research level).</strong> Attention maps on a
@@ -1751,7 +1753,7 @@ cut into
 blocks, and <span class="claim" src="2601.07832v2#S4.SS1.p2">on vision
 models the blocks are defined on spatial (2D) or spatiotemporal (3D)
 grids rather than by flattening to
-1D</span><label for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS1.p2" target="_blank" rel="noopener">MHLA, 2026, §4.1, ¶2</a></span></span>.
+1D</span><label id="note-62" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS1.p2" target="_blank" rel="noopener">MHLA, 2026, §4.1, ¶2</a></span></span>.
 Each block
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
 keeps its own summary
@@ -1790,11 +1792,11 @@ normalised: a choice of block, then a reweighting inside it, or in the
 authors’ words a <span class="claim"
 src="2601.07832v2#S4.SS2.p5">two-stage manner (block selection ×
 intra-block
-reweighting)</span><label for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS2.p5" target="_blank" rel="noopener">MHLA, 2026, §4.2, ¶5</a></span></span>.
+reweighting)</span><label id="note-63" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS2.p5" target="_blank" rel="noopener">MHLA, 2026, §4.2, ¶5</a></span></span>.
 The mixing matrix starts from a locality prior based on the distance
 between blocks, and <span class="claim" src="2601.07832v2#S4.SS2.p2">the
 coefficients are clipped to the interval (0, 1) on every
-update</span><label for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS2.p2" target="_blank" rel="noopener">MHLA, 2026, §4.2, ¶2</a></span></span>.
+update</span><label id="note-64" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS2.p2" target="_blank" rel="noopener">MHLA, 2026, §4.2, ¶2</a></span></span>.
 With uniform mixing the model is plain linear attention again; with
 mixing concentrated on nearby blocks, it attends locally.</p>
 <p>Because each block contributes its own summary, the rank of the map
@@ -1803,7 +1805,7 @@ can grow with the number of blocks, whereas plain linear attention’s
 strictly limited by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
 regardless of the sequence length
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span><label for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px1.p2" target="_blank" rel="noopener">MHLA, 2026, S4.SS3.SSS0.Px1.p2</a></span></span>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span><label id="note-65" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px1.p2" target="_blank" rel="noopener">MHLA, 2026, §4.3 (paragraph heading 1), ¶2</a></span></span>.
 The cost stays linear: choosing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
 so that
@@ -1811,7 +1813,7 @@ so that
 makes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">N d^2</annotation></semantics></math>
 <span class="claim" src="2601.07832v2#S4.SS3.SSS0.Px3.p1">the leading
-term</span><label for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener">MHLA, 2026, S4.SS3.SSS0.Px3.p1</a></span></span>,
+term</span><label id="note-66" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener">MHLA, 2026, §4.3 (paragraph heading 3), ¶1</a></span></span>,
 the same order as linear attention.</p>
 <p>On ImageNet with a <span class="term"
 data-def="Data-efficient image Transformer: a Vision Transformer trained on ImageNet-1K alone; DeiT-Tiny and DeiT-Small are small standard configurations (Touvron et al. 2021)."
@@ -1819,13 +1821,13 @@ tabindex="0">DeiT-Tiny</span> backbone, the three variants differ only
 in the token mixer: <span class="claim" src="2601.07832v2#S5.T2">linear
 attention, softmax and MHLA all report 5.7M parameters and 1.1G FLOPs,
 at 69.8, 72.2 and 75.8
-top-1</span><label for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.T2" target="_blank" rel="noopener">MHLA, 2026, S5.T2</a></span></span>.
+top-1</span><label id="note-67" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.T2" target="_blank" rel="noopener">MHLA, 2026, Table 2 (§5)</a></span></span>.
 MHLA thus exceeds softmax attention at the same reported cost. Two
 details limit the comparison: the setup, with CPE the conditional
 positional encoding of Section 4, <span class="claim"
 src="2601.07832v2#A5.SS0.SSS0.Px1.p1">additionally adds CPE with a
 kernel size of 3, following previous works for a fair
-comparison</span><label for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#A5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">MHLA, 2026, A5.SS0.SSS0.Px1.p1</a></span></span>,
+comparison</span><label id="note-68" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#A5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">MHLA, 2026, Appendix 5 (paragraph heading 1), ¶1</a></span></span>,
 a <span class="term"
 data-def="A convolution that filters each channel separately over a small neighbourhood, for example 3 × 3 patches. It adds local, position-aware information cheaply."
 tabindex="0">depthwise convolution</span> that supplies local
@@ -1837,14 +1839,14 @@ src="2601.07832v2#S5.SS5.SSS0.Px1.p1 2601.07832v2#S5.T7.sf1">locality-biased
 initialisation with learnable coefficients gives 75.8, frozen
 locality-biased initialisation 75.1, and learnable uniform
 initialisation
-75.4</span><label for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.SS5.SSS0.Px1.p1" target="_blank" rel="noopener">MHLA, 2026, S5.SS5.SSS0.Px1.p1</a>; <a href="https://arxiv.org/html/2601.07832v2#S5.T7.sf1" target="_blank" rel="noopener">MHLA, 2026, S5.T7.sf1</a></span></span>.
+75.4</span><label id="note-69" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.SS5.SSS0.Px1.p1" target="_blank" rel="noopener">MHLA, 2026, §5.5 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2601.07832v2#S5.T7.sf1" target="_blank" rel="noopener">MHLA, 2026, S5.T7.sf1</a></span></span>.
 The largest gap is at long sequences: in video generation at 31,500
 tokens, scored with the <span class="term"
 data-def="A benchmark suite for video generation that scores generated videos on quality and semantic dimensions; higher is better."
 tabindex="0">VBench</span> benchmark, <span class="claim"
 src="2601.07832v2#S5.SS3.tab2">the all-linear-attention model scores
 58.24 on VBench against 82.62 for MHLA and 83.31 for the FlashAttention
-original</span><label for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.SS3.tab2" target="_blank" rel="noopener">MHLA, 2026, S5.SS3.tab2</a></span></span>.</p>
+original</span><label id="note-70" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.SS3.tab2" target="_blank" rel="noopener">MHLA, 2026, S5.SS3.tab2</a></span></span>.</p>
 <p><strong>The update rules of Section 3.</strong> MHLA measures rank
 and entropy for plain kernel linear attention only. Decay and the delta
 rule change how the summary is built, and a decayed causal scan is
@@ -1852,7 +1854,26 @@ itself a kind of locality, so their maps need not collapse in the same
 way. Whether they do, on images, has not been measured in the papers we
 read.</p>
 </section>
-<h2 id="what-the-evidence-shows">6. What the evidence shows</h2>
+<section id="what-the-evidence-shows" class="core">
+<h2>6. What the evidence shows</h2>
+<div class="l1">
+<p><strong>In short.</strong> The papers read measure their models with
+different backbones, training recipes and hardware, so a result can be
+compared only with others from the same paper. Three patterns run
+through them. In vision, the gains come from where and how a patch
+gathers information: information about each patch’s position in the
+grid, memories that run over the two-dimensional grid, and blocks of
+patches. Letting the memory forget is costly in speed and can partly be
+replaced by that information about position. The update rules that
+correct what is stored under a key improve recall, the ability to find a
+stored item again, on one-dimensional sequences of language and
+synthetic tests, but have no vision results in the papers read. Models
+that keep some layers of ordinary softmax attention, called hybrids, did
+better than the pure models they were compared with; the exception is a
+hybrid whose attention sees only a short window of nearby tokens, which
+recalled items far beyond that window much worse than the model without
+attention.</p>
+</div>
 <p>The table collects the main results from the papers read, grouped by
 setting. It is a summary of what was measured, not a ranking: the papers
 use different backbones, training schedules and hardware, and the rows
@@ -1885,7 +1906,7 @@ backbone.</p>
 <td>+ forget gate</td>
 <td><span class="claim" src="2405.16605v2#S5.SS2.p3">top-1 77.6 → 78.4,
 throughput 1152 → 743
-img/s</span><label for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p3" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶3</a></span></span></td>
+img/s</span><sup class="sn-ref"><a href="#note-53" title="Same source as note 53">53</a></sup></td>
 </tr>
 <tr>
 <td>MILA</td>
@@ -1894,14 +1915,14 @@ img/s</span><label for="sn-79" class="margin-toggle sidenote-number"></label><in
 <td><span class="claim"
 src="2405.16605v2#S5.SS2.p4 2405.16605v2#S5.T2">LePE 81.6 at 1074 img/s,
 CPE 81.7 at 1099
-img/s</span><label for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p4" target="_blank" rel="noopener">Han et al. 2024, §5.2, ¶4</a>; <a href="https://arxiv.org/html/2405.16605v2#S5.T2" target="_blank" rel="noopener">Han et al. 2024, S5.T2</a></span></span></td>
+img/s</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup></td>
 </tr>
 <tr>
 <td>MILA</td>
 <td>ADE20K, UperNet (FLOPs at 512 × 2048)</td>
 <td>MILA-B</td>
 <td><span class="claim" src="2405.16605v2#S5.T5">51.9 single-scale
-mIoU</span><label for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.T5" target="_blank" rel="noopener">Han et al. 2024, S5.T5</a></span></span></td>
+mIoU</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup></td>
 </tr>
 <tr>
 <td>Mamba2D</td>
@@ -1909,7 +1930,7 @@ mIoU</span><label for="sn-81" class="margin-toggle sidenote-number"></label><inp
 <td>M2D-T (2 Mamba2D + 2 attention stages) against VMamba-T</td>
 <td><span class="claim" src="2412.16146v4#S4.SS4.p2">48.9 against 47.9
 single-scale mIoU, at roughly half the
-FLOPs</span><label for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S4.SS4.p2" target="_blank" rel="noopener">Mamba2D, §4.4, ¶2</a></span></span></td>
+FLOPs</span><label id="note-71" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S4.SS4.p2" target="_blank" rel="noopener">Mamba2D, §4.4, ¶2</a></span></span></td>
 </tr>
 <tr>
 <td>Mamba2D</td>
@@ -1917,14 +1938,14 @@ FLOPs</span><label for="sn-82" class="margin-toggle sidenote-number"></label><in
 <td>one scan direction against two</td>
 <td><span class="claim" src="2412.16146v4#S5.SS3.p2">41.8 against 42.8
 box AP, at the same
-throughput</span><label for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.SS3.p2" target="_blank" rel="noopener">Mamba2D, §5.3, ¶2</a></span></span></td>
+throughput</span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup></td>
 </tr>
 <tr>
 <td>Mamba2D</td>
 <td>M2D-N, 2048 × 2048 input, RTX 5090</td>
 <td>2 Mamba2D + 2 attention stages against all attention</td>
 <td><span class="claim" src="2412.16146v4#S5.T6">22.5 against 6.0
-img/s</span><label for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.T6" target="_blank" rel="noopener">Mamba2D, S5.T6</a></span></span></td>
+img/s</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup></td>
 </tr>
 <tr>
 <td>MHLA</td>
@@ -1932,7 +1953,7 @@ img/s</span><label for="sn-84" class="margin-toggle sidenote-number"></label><in
 <td>linear / softmax / MHLA</td>
 <td><span class="claim" src="2601.07832v2#S5.T2">69.8 / 72.2 / 75.8
 top-1, all at 5.7M parameters and 1.1G
-FLOPs</span><label for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.T2" target="_blank" rel="noopener">MHLA, 2026, S5.T2</a></span></span></td>
+FLOPs</span><sup class="sn-ref"><a href="#note-67" title="Same source as note 67">67</a></sup></td>
 </tr>
 <tr>
 <td>MHLA</td>
@@ -1940,7 +1961,7 @@ FLOPs</span><label for="sn-85" class="margin-toggle sidenote-number"></label><in
 <td>MHLA</td>
 <td><span class="claim" src="2601.07832v2#S5.T2">81.0 top-1, against
 79.8 for softmax and 77.6 for linear
-attention</span><label for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.T2" target="_blank" rel="noopener">MHLA, 2026, S5.T2</a></span></span></td>
+attention</span><sup class="sn-ref"><a href="#note-67" title="Same source as note 67">67</a></sup></td>
 </tr>
 <tr>
 <td>MHLA</td>
@@ -1948,7 +1969,7 @@ attention</span><label for="sn-86" class="margin-toggle sidenote-number"></label
 <td>all linear / MHLA / FlashAttention</td>
 <td><span class="claim" src="2601.07832v2#S5.SS3.tab2">VBench 58.24 /
 82.62 /
-83.31</span><label for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.SS3.tab2" target="_blank" rel="noopener">MHLA, 2026, S5.SS3.tab2</a></span></span></td>
+83.31</span><sup class="sn-ref"><a href="#note-70" title="Same source as note 70">70</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -1975,7 +1996,7 @@ not vision)</p>
 <td>S-NIAH-1 at 8K, 1.3B models</td>
 <td>DeltaNet / Mamba2 / Gated DeltaNet</td>
 <td><span class="claim" src="2412.06464v3#S3.T2">98.8 / 30.4 /
-91.8</span><label for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.T2" target="_blank" rel="noopener">Yang et al. 2025, S3.T2</a></span></span></td>
+91.8</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup></td>
 </tr>
 <tr>
 <td>GDN-2</td>
@@ -1984,7 +2005,7 @@ not vision)</p>
 <td><span class="claim"
 src="2605.22791v2#S4.T3 2605.22791v2#S4.SS0.SSS0.Px1.p1">39.2 / 32.0 /
 30.6 /
-21.0</span><label for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S4.T3" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, S4.T3</a>; <a href="https://arxiv.org/html/2605.22791v2#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, S4.SS0.SSS0.Px1.p1</a></span></span></td>
+21.0</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup></td>
 </tr>
 <tr>
 <td>Mamba-2</td>
@@ -1993,7 +2014,7 @@ src="2605.22791v2#S4.T3 2605.22791v2#S4.SS0.SSS0.Px1.p1">39.2 / 32.0 /
 <td><span class="claim"
 src="2405.21060v1#S9.SS2.SSS3.p1 2405.21060v1#S9.T2">about 10% attention
 best: 8.26 against 8.60 perplexity for pure
-Mamba-2</span><label for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S9.SS2.SSS3.p1" target="_blank" rel="noopener">Dao and Gu 2024, §9.2.3, ¶1</a>; <a href="https://arxiv.org/html/2405.21060v1#S9.T2" target="_blank" rel="noopener">Dao and Gu 2024, S9.T2</a></span></span></td>
+Mamba-2</span><label id="note-72" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S9.SS2.SSS3.p1" target="_blank" rel="noopener">Dao and Gu 2024, §9.2.3, ¶1</a>; <a href="https://arxiv.org/html/2405.21060v1#S9.T2" target="_blank" rel="noopener">Dao and Gu 2024, Table 2 (§9)</a></span></span></td>
 </tr>
 <tr>
 <td>Kimi Linear</td>
@@ -2002,7 +2023,7 @@ Mamba-2</span><label for="sn-90" class="margin-toggle sidenote-number"></label><
 <td><span class="claim"
 src="2510.26692v2#S5.T1 2510.26692v2#S5.SS2.p1">3:1 best, validation
 perplexity
-5.65</span><label for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S5.T1" target="_blank" rel="noopener">Kimi Team 2025, S5.T1</a>; <a href="https://arxiv.org/html/2510.26692v2#S5.SS2.p1" target="_blank" rel="noopener">Kimi Team 2025, S5.SS2.p1</a></span></span></td>
+5.65</span><label id="note-73" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S5.T1" target="_blank" rel="noopener">Kimi Team 2025, Table 1 (§5)</a>; <a href="https://arxiv.org/html/2510.26692v2#S5.SS2.p1" target="_blank" rel="noopener">Kimi Team 2025, §5.2, ¶1</a></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2015,23 +2036,23 @@ hybrids that keep some full softmax attention did better than the pure
 models they were compared with: <span class="claim"
 src="2405.21060v1#S9.T2">about one layer in ten in Mamba-2’s
 language-model
-ablation</span><label for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S9.T2" target="_blank" rel="noopener">Dao and Gu 2024, S9.T2</a></span></span>,
+ablation</span><label id="note-74" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S9.T2" target="_blank" rel="noopener">Dao and Gu 2024, Table 2 (§9)</a></span></span>,
 one in four in Kimi Linear (compared there with all-attention and with
 sparser hybrids, not with an all-KDA model), and <span class="claim"
 src="2412.16146v4#S5.SS1.p2">the later two of four stages in Mamba2D’s
-backbone</span><label for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.SS1.p2" target="_blank" rel="noopener">Mamba2D, §5.1, ¶2</a></span></span>;
+backbone</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>;
 in MHLA’s video experiments, <span class="claim"
 src="2601.07832v2#S5.SS3.tab2">replacing 2/3 of the layers with
-MHLA</span><label for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.SS3.tab2" target="_blank" rel="noopener">MHLA, 2026, S5.SS3.tab2</a></span></span>
+MHLA</span><sup class="sn-ref"><a href="#note-70" title="Same source as note 70">70</a></sup>
 scored above both the all-MHLA model and the original. Hybrids with
 local attention behave differently on long retrieval: in GDN-2’s
 experiments, with a sliding-window attention layer of 2K tokens after
 each recurrent layer, at 8K tokens on S-NIAH-1 <span class="claim"
 src="2605.22791v2#S4.T3">the hybrid GDN-2 scores
-27.4</span><label for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S4.T3" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, S4.T3</a></span></span>
+27.4</span><label id="note-75" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S4.T3" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, Table 3 (§4)</a></span></span>
 <span class="claim" src="2605.22791v2#S4.T3">against 97.8 for the
 recurrent-only
-model</span><label for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S4.T3" target="_blank" rel="noopener">Gated DeltaNet-2, 2026, S4.T3</a></span></span>.</p>
+model</span><sup class="sn-ref"><a href="#note-75" title="Same source as note 75">75</a></sup>.</p>
 <p>To judge whether a linear mixer is worth it for a given input,
 compare
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
@@ -2040,7 +2061,27 @@ cost is about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">N/d</annotation></semantics></math>.
 The cost calculator of <a class="figref" href="#fig-cost">Figure 3</a>
 does this for any input size.</p>
-<h2 id="summary">7. Summary</h2>
+</section>
+<section id="summary" class="core">
+<h2>7. Summary</h2>
+<div class="l1">
+<p><strong>In short.</strong> Softmax attention scores every patch
+against every other, so its cost grows with the square of the number of
+patches. Linear attention replaces the softmax with a similarity that
+lets all patches be summarised once in a memory of fixed size, so the
+cost grows only with the number of patches. The newer update rules form
+one family that adds forgetting and correcting to this memory, each
+method the previous one with one more control. On images the memory
+needs a reading order, and a row-by-row order puts the patch above a
+whole row of steps away; reading in several orders, a memory that runs
+over the grid, or no order at all are the remedies. A single summary for
+the whole image makes every patch’s attention nearly the same, and
+blocks of patches restore the focus at a similar cost. The correcting
+rules are untested on images in the papers read, and hybrids that keep
+some softmax attention did better than the pure models they were
+compared with, except on recall beyond the window of a hybrid whose
+attention sees only nearby tokens.</p>
+</div>
 <ul>
 <li>Softmax attention is quadratic because the exponential is applied to
 each query–key score before the scores meet the values. Replacing it by
@@ -2074,7 +2115,24 @@ stages. GDN-2’s hybrid with 2K sliding-window attention beat the
 recurrent-only model on 4K S-NIAH-3 and MK-NIAH-1 but scored far lower
 on S-NIAH-1 and S-NIAH-2 beyond its window (Section 6).</li>
 </ul>
-<h2 id="open-problems">8. Open problems</h2>
+</section>
+<section id="open-problems" class="core">
+<h2>8. Open problems</h2>
+<div class="l1">
+<p><strong>In short.</strong> The papers read leave five questions open.
+The update rules that correct the memory have been used only on
+one-dimensional sequences, not in a two-dimensional or two-way form on
+vision benchmarks. Several papers state that a one-way scan, in which
+each patch sees only the patches read before it, hurts spatial accuracy,
+but none isolates this effect within one architecture. Volumes such as
+CT scans are untested: the memory that runs over the grid is only
+suggested for three dimensions, and the block design was used for video.
+How focused the attention of the forgetting and correcting memories is
+on images has not been measured. And whether to divide the memory’s
+output by the sum of its weights, so that they add up to one, is
+unsettled: one paper drops this step for stability in language models,
+while another loses accuracy without it in vision.</p>
+</div>
 <ul>
 <li><strong>Delta rules for grids.</strong> The delta-rule primitives
 are causal 1D recurrences. A bidirectional or 2D form, evaluated on
@@ -2092,7 +2150,20 @@ has not been measured in the papers read.</li>
 language models; MILA loses five points without it in vision. When each
 choice is right is unsettled.</li>
 </ul>
-<h2 id="check-yourself">9. Check yourself</h2>
+</section>
+<section id="check-yourself" class="core">
+<h2>9. Check yourself</h2>
+<div class="l1">
+<p><strong>In short.</strong> Five questions, with answers, on the main
+steps of the argument: why the plain memory cannot replace what it
+stored under a key; how much weight the patch directly above receives
+under a row-by-row scan and under a memory that runs over the grid; how
+the newest update rule reduces to an older one; how many independent
+patterns a linear attention map can hold, with and without blocks; and
+how much more softmax attention costs than linear attention for a large
+image. They use the equations of the Mechanism level and are shown
+there.</p>
+</div>
 <ol type="1">
 <li>Why can plain linear attention not replace the value stored under a
 key it has already seen, and which term of the delta rule makes this
@@ -2154,7 +2225,18 @@ and the ratio is about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>/</mi><mi>d</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>024</mn></mrow><annotation encoding="application/x-tex">N / d = 1{,}024</annotation></semantics></math>.</li>
 </ol>
 </details>
-<h2 id="papers-read">10. Papers read</h2>
+</section>
+<section id="papers-read" class="core">
+<h2>10. Papers read</h2>
+<div class="l1">
+<p><strong>In short.</strong> The module draws on eight papers: two that
+connect linear attention with recurrent models (Transformers are RNNs,
+Mamba-2), three that add forgetting and correcting to the memory (Gated
+DeltaNet, Kimi Linear, Gated DeltaNet-2), and three on vision (MILA,
+Mamba2D, MHLA). Their cards, each with the part of the paper worth
+reading, and three related papers that were not read are shown at the
+Mechanism and Research levels.</p>
+</div>
 <p>Short cards for the eight papers this module draws on. Fuller reading
 notes, with every claim traced to a paragraph, are in the
 repository.</p>
@@ -2214,9 +2296,10 @@ the origin of the chunkwise delta rule; MambaOut
 (<a class="cite" href="https://arxiv.org/abs/2405.07992" target="_blank" rel="noopener" data-title="MambaOut">Yu and Wang 2025</a>),
 which asks whether vision needs the state-space part of Mamba at
 all.</p>
+</section>
 </article><section id="references" class="core"><h2>References</h2><ol><li><span>Dao and Gu 2024. </span>Dao and Gu 2024. <a href="https://arxiv.org/abs/2405.21060" rel="noopener">https://arxiv.org/abs/2405.21060</a></li><li><span>Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, Christopher Ré. </span>Dao et al. 2022. <a href="https://arxiv.org/abs/2205.14135" rel="noopener">https://arxiv.org/abs/2205.14135</a></li><li><span>Gated DeltaNet-2, 2026. </span>Gated DeltaNet-2, 2026. <a href="https://arxiv.org/abs/2605.22791" rel="noopener">https://arxiv.org/abs/2605.22791</a></li><li><span>Han et al. 2024. </span>Han et al. 2024. <a href="https://arxiv.org/abs/2405.16605" rel="noopener">https://arxiv.org/abs/2405.16605</a></li><li><span>Katharopoulos et al. 2020. </span>Katharopoulos et al. 2020. <a href="https://arxiv.org/abs/2006.16236" rel="noopener">https://arxiv.org/abs/2006.16236</a></li><li><span>Kimi Team 2025. </span>Kimi Team 2025. <a href="https://arxiv.org/abs/2510.26692" rel="noopener">https://arxiv.org/abs/2510.26692</a></li><li><span>Liu et al. 2021. </span>Liu et al. 2021. <a href="https://arxiv.org/abs/2103.14030" rel="noopener">https://arxiv.org/abs/2103.14030</a></li><li><span>Liu et al. 2024. </span>Liu et al. 2024. <a href="https://arxiv.org/abs/2401.10166" rel="noopener">https://arxiv.org/abs/2401.10166</a></li><li><span>Mamba2D. </span>Mamba2D. <a href="https://arxiv.org/abs/2412.16146" rel="noopener">https://arxiv.org/abs/2412.16146</a></li><li><span>MHLA, 2026. </span>MHLA, 2026. <a href="https://arxiv.org/abs/2601.07832" rel="noopener">https://arxiv.org/abs/2601.07832</a></li><li><span>Wang et al. 2021. </span>Wang et al. 2021. <a href="https://arxiv.org/abs/2102.12122" rel="noopener">https://arxiv.org/abs/2102.12122</a></li><li><span>Yang et al. 2024. </span>Yang et al. 2024. <a href="https://arxiv.org/abs/2406.06484" rel="noopener">https://arxiv.org/abs/2406.06484</a></li><li><span>Songlin Yang, Jan Kautz, Ali Hatamizadeh. </span>Yang et al. 2025. <a href="https://arxiv.org/abs/2412.06464" rel="noopener">https://arxiv.org/abs/2412.06464</a></li><li><span>Yu and Wang 2025. </span>Yu and Wang 2025. <a href="https://arxiv.org/abs/2405.07992" rel="noopener">https://arxiv.org/abs/2405.07992</a></li><li><span>Zhu et al. 2024. </span>Zhu et al. 2024. <a href="https://arxiv.org/abs/2401.09417" rel="noopener">https://arxiv.org/abs/2401.09417</a></li></ol></section></main>
 <script>(()=>{var Be=Object.defineProperty;var tt=(e,t)=>{for(var a in t)Be(e,a,{get:t[a],enumerable:!0})};var Ot={};tt(Ot,{makeWrites:()=>he,mount:()=>Ye});var It=(e,t)=>Array.from({length:e},()=>new Array(t).fill(0)),U=(e,t)=>e.reduce((a,n,r)=>a+n*t[r],0),Ge=e=>Math.sqrt(U(e,e));var Wt=e=>{let t=Ge(e)||1;return e.map(a=>a/t)};var nt=(e,t)=>e.map(a=>U(a,t));function wt(e=1){let t=e>>>0,a=()=>{t=t+1831565813>>>0;let n=t;return n=Math.imul(n^n>>>15,n|1),n^=n+Math.imul(n^n>>>7,n|61),((n^n>>>14)>>>0)/4294967296};return a.normal=()=>{let n=Math.max(a(),1e-12),r=a();return Math.sqrt(-2*Math.log(n))*Math.cos(2*Math.PI*r)},a}var Ht=(e,t)=>Array.from({length:t},()=>e.normal());function de(e){let t=e.length,a=e[0].length,n=It(a,a);for(let s=0;s<a;s++)for(let l=s;l<a;l++){let o=0;for(let d=0;d<t;d++)o+=e[d][s]*e[d][l];n[s][l]=n[l][s]=o}return je(n).map(s=>Math.sqrt(Math.max(s,0))).sort((s,l)=>l-s)}function je(e,t=60){let a=e.length,n=e.map(r=>r.slice());for(let r=0;r<t;r++){let s=0;for(let l=0;l<a;l++)for(let o=l+1;o<a;o++)s+=n[l][o]**2;if(s<1e-20)break;for(let l=0;l<a;l++)for(let o=l+1;o<a;o++){if(Math.abs(n[l][o])<1e-15)continue;let d=(n[o][o]-n[l][l])/(2*n[l][o]),p=Math.sign(d||1)/(Math.abs(d)+Math.sqrt(d*d+1)),b=1/Math.sqrt(p*p+1),i=p*b;for(let m=0;m<a;m++){let h=n[m][l],u=n[m][o];n[m][l]=b*h-i*u,n[m][o]=i*h+b*u}for(let m=0;m<a;m++){let h=n[l][m],u=n[o][m];n[l][m]=b*h-i*u,n[o][m]=i*h+b*u}}}return n.map((r,s)=>r[s])}function pe(e,t){return e.map(a=>a.map((n,r)=>n*t[r]))}function kt(e,t,a){return e.map((n,r)=>n.map((s,l)=>s-t[r]*a[l]))}function Pt(e,t,a,n=1){return e.map((r,s)=>r.map((l,o)=>l+n*t[s]*a[o]))}var Bt={linear:{label:"Linear attention",params:[],step:(e,t,a)=>Pt(e,a,t)},decay:{label:"Scalar decay (Mamba-2)",params:["alpha"],step:(e,t,a,n)=>Pt(e.map(r=>r.map(s=>n.alpha*s)),a,t)},delta:{label:"Delta rule (DeltaNet)",params:["beta"],step:(e,t,a,n)=>{let r=nt(e,t).map((s,l)=>s-a[l]);return kt(e,r.map(s=>n.beta*s),t)}},"gated-delta":{label:"Gated delta (Gated DeltaNet)",params:["alpha","beta"],step:(e,t,a,n)=>{let r=e.map(l=>l.map(o=>n.alpha*o)),s=nt(r,t).map((l,o)=>l-a[o]);return kt(r,s.map(l=>n.beta*l),t)}},kda:{label:"Channel-wise gated delta (KDA)",params:["a","beta"],step:(e,t,a,n)=>{let r=pe(e,n.a),s=nt(r,t).map((l,o)=>l-a[o]);return kt(r,s.map(l=>n.beta*l),t)}},gdn2:{label:"Decoupled erase/write (Gated DeltaNet-2)",params:["a","b","w"],step:(e,t,a,n)=>{let r=pe(e,n.a),s=t.map((d,p)=>n.b[p]*d),l=nt(r,s),o=a.map((d,p)=>n.w[p]*d);return Pt(kt(r,l,t),o,t)}}},_e=(e,t)=>nt(e,t),Oe=(e,t)=>It(e,t);function Gt(e,t,a,n,r){let s=Bt[e];if(!s)throw new Error(`unknown primitive ${e}`);let l=Oe(n,r),o=[];for(let{k:d,v:p}of t)l=s.step(l,d,p,a),o.push(l);return o}function jt(e,t,a,n,r){let s=Gt(e,t,a,n,r),l=s[s.length-1],o=new Map;t.forEach((p,b)=>o.set(p.id,{t:b,w:p}));let d=[];for(let[p,{t:b,w:i}]of o){let m=_e(l,i.k),h=Math.sqrt(m.reduce((A,C,x)=>A+(C-i.v[x])**2,0)),u=Math.sqrt(U(i.v,i.v))||1,w=Math.sqrt(U(m,m))||1;d.push({id:p,age:t.length-1-b,cos:U(m,i.v)/(u*w),relErr:h/u})}return{S:l,items:d.sort((p,b)=>b.age-p.age)}}function R(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function st(e){e=e.replace("#",""),e.length===3&&(e=e.split("").map(a=>a+a).join(""));let t=parseInt(e,16);return[t>>16&255,t>>8&255,t&255]}var yt=(e,t,a)=>e.map((n,r)=>Math.round(n+(t[r]-n)*a));function pt(){let e=st(R("--seq-lo")),t=st(R("--seq-mid")),a=st(R("--seq-hi"));return n=>(n=Math.max(0,Math.min(1,n)),n<.5?yt(e,t,n*2):yt(t,a,(n-.5)*2))}function me(){let e=st(R("--div-neg")),t=st(R("--surface")),a=st(R("--div-pos"));return n=>(n=Math.max(-1,Math.min(1,n)),n<0?yt(t,e,-n):yt(t,a,n))}function X(e,t,a,n,{gap:r=0,marks:s=[]}={}){let l=window.devicePixelRatio||1,o=e.clientWidth||240,d=o/a,p=d*t;e.style.height=p+"px",e.width=Math.round(o*l),e.height=Math.round(p*l);let b=e.getContext("2d");b.setTransform(l,0,0,l,0,0),b.clearRect(0,0,o,p);for(let i=0;i<t;i++)for(let m=0;m<a;m++){let[h,u,w]=n(i,m);b.fillStyle=`rgb(${h},${u},${w})`,b.fillRect(m*d,i*d,Math.ceil(d-r),Math.ceil(d-r))}for(let i of s)b.strokeStyle=i.colour||R("--ink"),b.lineWidth=i.width||2,b.strokeRect(i.c*d+1,i.r*d+1,d-2,d-2);return{cell:d,wCss:o,hCss:p}}function rt(e,t,a,n){let r=e.getBoundingClientRect(),s=Math.floor((t.clientX-r.left)/r.width*n),l=Math.floor((t.clientY-r.top)/r.height*a);return[Math.max(0,Math.min(a-1,l)),Math.max(0,Math.min(n-1,s))]}function G(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let a;window.addEventListener("resize",()=>{clearTimeout(a),a=setTimeout(e,120)})}function c(e,t={},...a){let n=document.createElement(e);for(let[r,s]of Object.entries(t))r==="class"?n.className=s:r.startsWith("on")?n.addEventListener(r.slice(2),s):s!==!1&&s!=null&&n.setAttribute(r,s===!0?"":s);for(let r of a.flat())r!=null&&n.append(r.nodeType?r:document.createTextNode(r));return n}function W(e,t,{min:a,max:n,step:r,value:s,fmt:l=d=>d},o){let d=c("output",{for:e},l(s)),p=c("input",{type:"range",id:e,min:a,max:n,step:r,value:s});return p.addEventListener("input",()=>{d.textContent=l(+p.value),o(+p.value)}),{el:c("label",{class:"ctl",for:e},c("span",{class:"ctl-name"},t),p,d),input:p,value:()=>+p.value}}function z(e,t,a,n,r){let s=c("select",{id:e},a.map(([l,o])=>c("option",{value:l,selected:l===n},o)));return s.addEventListener("change",()=>r(s.value)),{el:c("label",{class:"ctl",for:e},c("span",{class:"ctl-name"},t),s),input:s}}function lt(e,t,a,n){let r=c("div",{class:"seg",role:"radiogroup"});for(let[s,l]of t){let o=`${e}-${s}`,d=c("input",{type:"radio",name:e,id:o,value:s,checked:s===a});d.addEventListener("change",()=>d.checked&&n(s)),r.append(d,c("label",{for:o},l))}return r}var Y=e=>e.toFixed(2);function at({id:e,max:t,value:a,label:n="write",onChange:r}){let s=a,l=null,o=t,d=c("input",{type:"range",id:`${e}-t`,min:0,max:o,step:1,value:s,"aria-label":`Step (${n})`}),p=c("output",{for:`${e}-t`,class:"step-readout"}),b=c("button",{type:"button",class:"step-btn play","aria-label":"Play"},"Play"),i=c("button",{type:"button",class:"step-btn","aria-label":"Step back"},"\u2039"),m=c("button",{type:"button",class:"step-btn","aria-label":"Step forward"},"\u203A"),h=c("div",{class:"stepper",role:"group","aria-label":"Step controls"},i,b,m,d,p),u=()=>{d.value=s,p.textContent=`t = ${s} / ${o}`},w=(x,y)=>{s=Math.max(0,Math.min(o,x)),u(),r(s,y)},A=()=>{clearInterval(l),l=null,b.textContent="Play",b.setAttribute("aria-label","Play")},C=()=>{s>=o&&w(0,"play"),b.textContent="Pause",b.setAttribute("aria-label","Pause"),l=setInterval(()=>{s>=o?A():w(s+1,"play")},450)};return b.addEventListener("click",()=>l?A():C()),i.addEventListener("click",()=>{A(),w(s-1,"step")}),m.addEventListener("click",()=>{A(),w(s+1,"step")}),d.addEventListener("input",()=>{A(),w(+d.value,"scrub")}),h.addEventListener("keydown",x=>{x.target!==d&&(x.key==="ArrowLeft"&&(A(),w(s-1,"step"),x.preventDefault()),x.key==="ArrowRight"&&(A(),w(s+1,"step"),x.preventDefault()))}),u(),{el:h,get t(){return s},setMax(x,y=!0){A(),o=x,d.max=x,s=y?x:Math.min(s,x),u()},set:x=>{A(),w(x,"api")}}}var ue=["linear","decay","delta","gated-delta","kda","gdn2"],_t={linear:"Linear attention",decay:"Decay (Mamba-2)",delta:"Delta rule (DeltaNet)","gated-delta":"Gated delta (GDN)",kda:"Channel decay (KDA)",gdn2:"Erase/write (GDN-2)"},Ve={linear:[],decay:["alpha"],delta:["beta"],"gated-delta":["alpha","beta"],kda:["alpha","beta","spread"],gdn2:["alpha","spread","erase","write"]};function he({n:e,dk:t,dv:a,repeat:n,seed:r,keys:s}){let l=wt(r),o=[...Array(t).keys()];for(let b=t-1;b>0;b--){let i=Math.floor(l()*(b+1));[o[b],o[i]]=[o[i],o[b]]}let d=[],p=[];for(let b=0;b<e;b++){let i;if(d.length>=2&&l()<n)i=Math.floor(l()*d.length);else if(i=d.length,s==="orthogonal"&&i<t){let m=new Array(t).fill(0);m[o[i]]=1,d.push(m)}else d.push(Wt(Ht(l,t)));p.push({id:i,k:d[i],v:Wt(Ht(l,a)),t:b})}return p}function Ke(e,t,a){return Array.from({length:t},(n,r)=>Math.pow(e,Math.pow(a,2*r/Math.max(t-1,1)-1)))}var ze={linear:[["S \u2190 S + ",""],["v k\u1D40","write"]],decay:[["S \u2190 ",""],["\u03B1","decay"],[" S + ",""],["v k\u1D40","write"]],delta:[["S \u2190 S ",""],["\u2212 \u03B2 (S k) k\u1D40","erase"],[" + ",""],["\u03B2 v k\u1D40","write"]],"gated-delta":[["S \u2190 ",""],["\u03B1","decay"],[" S (I ",""],["\u2212 \u03B2 k k\u1D40","erase"],[") + ",""],["\u03B2 v k\u1D40","write"]],kda:[["S \u2190 S ",""],["Diag(a)","decay"],[" (I ",""],["\u2212 \u03B2 k k\u1D40","erase"],[") + ",""],["\u03B2 v k\u1D40","write"]],gdn2:[["S \u2190 S ",""],["Diag(a)","decay"],[" (I ",""],["\u2212 (b \u2299 k) k\u1D40","erase"],[") + ",""],["(w \u2299 v) k\u1D40","write"]]};function Ye(e,{variant:t="all"}={}){let a=t==="linear",n={kind:a?"linear":"gated-delta",dk:16,n:a?12:20,repeat:.25,alpha:.9,beta:1,spread:4,erase:1,write:1,keys:"orthogonal",seed:3},r=`mem-${t}`,s=()=>({alpha:n.alpha,beta:n.beta,a:Ke(n.alpha,n.dk,n.spread),b:new Array(n.dk).fill(n.erase),w:new Array(n.dk).fill(n.write)}),l=c("canvas",{class:"grid-canvas",role:"img","aria-label":"State matrix S"}),o=c("canvas",{class:"strip-h","aria-hidden":"true"}),d=c("canvas",{class:"strip-v","aria-hidden":"true"}),p=c("p",{class:"eq-line","aria-live":"off"}),b=c("p",{class:"fig-readout"}),i=c("div",{class:"recall"}),m=c("div",{class:"bars","data-min-level":"2"}),h=c("p",{class:"sr-only","aria-live":"polite"}),u=at({id:r,max:n.n,value:n.n,onChange:()=>v()}),w=(g,M,f)=>(M.dataset.minLevel=g,f&&(M.dataset.param=f),M),A={n:W(`${r}-n`,"pairs n",{min:2,max:48,step:1,value:n.n},g=>{n.n=g,u.setMax(g),v()}),repeat:W(`${r}-rep`,"re-used keys",{min:0,max:.6,step:.05,value:n.repeat,fmt:g=>Math.round(g*100)+"%"},g=>{n.repeat=g,v()}),alpha:W(`${r}-alpha`,"decay \u03B1",{min:.5,max:1,step:.01,value:n.alpha,fmt:Y},g=>{n.alpha=g,v()}),beta:W(`${r}-beta`,"strength \u03B2",{min:.05,max:1,step:.05,value:n.beta,fmt:Y},g=>{n.beta=g,v()}),dk:W(`${r}-dk`,"key size d_k",{min:4,max:32,step:1,value:n.dk},g=>{n.dk=g,v()}),spread:W(`${r}-spread`,"channel spread",{min:1,max:16,step:.5,value:n.spread,fmt:g=>"\xD7"+g},g=>{n.spread=g,v()}),erase:W(`${r}-erase`,"erase gate b",{min:0,max:1,step:.05,value:n.erase,fmt:Y},g=>{n.erase=g,v()}),write:W(`${r}-write`,"write gate w",{min:0,max:1,step:.05,value:n.write,fmt:Y},g=>{n.write=g,v()})},C=z(`${r}-keys`,"keys",[["orthogonal","orthogonal"],["random","random"]],n.keys,g=>{n.keys=g,v()}),x=a?null:z(`${r}-kind`,"primitive",ue.map(g=>[g,_t[g]]),n.kind,g=>{n.kind=g,v()}),y=c("button",{type:"button",class:"btn",onclick:()=>{n.seed++,v()}},"New pairs"),E=c("div",{class:"controls"},x&&w(1,x.el),w(2,A.n.el),w(2,A.repeat.el),...a?[]:[w(2,A.alpha.el,"alpha"),w(2,A.beta.el,"beta"),w(3,A.spread.el,"spread"),w(3,A.erase.el,"erase"),w(3,A.write.el,"write")],w(3,A.dk.el),w(3,C.el),w(3,y));e.append(c("div",{class:"fig-body two-col"},c("div",{class:"fig-panel"},c("p",{class:"panel-label"},"State ",c("i",{},"S"),c("span",{class:"shape"},"")),c("div",{class:"outer"},c("div",{}),o,d,l),p,b),c("div",{class:"fig-panel"},c("p",{class:"panel-label"},"Read every stored key back: error \u2016S k \u2212 v\u2016 / \u2016v\u2016"),i,c("p",{class:"panel-label","data-min-level":"2"},a?"":"Mean recall error, same pairs, every primitive"),m)),u.el,E,h);function v(){let g=n.dk,M=n.dk,f=he({n:n.n,dk:g,dv:M,repeat:n.repeat,seed:n.seed,keys:n.keys}),k=s(),T=u.t;for(let q of E.querySelectorAll("[data-param]"))q.hidden=!Ve[n.kind].includes(q.dataset.param);e.querySelector(".shape").textContent=`  ${M} \xD7 ${g}`;let $=f.slice(0,T),D=$.length?Gt(n.kind,$,k,M,g).at(-1):Array.from({length:M},()=>new Array(g).fill(0)),B=me(),_=Math.min(18,Math.floor(288/g));for(let[q,N]of[[l,_*g],[o,_*g],[d,_]])q.style.width=N+"px";X(l,M,g,(q,N)=>B(D[q][N]),{gap:1});let I=$.at(-1);if(X(o,1,g,(q,N)=>B(I?I.k[N]:0),{gap:1}),X(d,M,1,q=>B(I?I.v[q]:0),{gap:1}),p.replaceChildren(...ze[n.kind].map(([q,N])=>N?c("span",{class:`role-${N}`},q):q)),!I)b.textContent="t = 0: the state is empty.";else{let q=$.slice(0,-1).some(N=>N.id===I.id);b.textContent=`Write ${T}: key ${I.id+1}${q?", re-used with a new value":""}.`+(n.keys==="orthogonal"&&I.id>=g?` Key ${I.id+1} cannot be orthogonal to the ${g} before it.`:"")}let P=$.length?jt(n.kind,$,k,M,g).items.sort((q,N)=>q.id-N.id):[];i.replaceChildren(S(P,I?I.id:-1,Math.max(...f.map(q=>q.id))+1));let O=P.length?P.reduce((q,N)=>q+N.relErr,0)/P.length:0;h.textContent=`${_t[n.kind]}, step ${T} of ${n.n}: mean recall error ${O.toFixed(2)} over ${P.length} keys.`,a||m.replaceChildren(...ue.map(q=>{let N=$.length?jt(q,$,k,M,g).items:[],H=N.length?N.reduce((K,Z)=>K+Z.relErr,0)/N.length:0;return c("div",{class:"bar-row"+(q===n.kind?" on":"")},c("span",{class:"bar-label"},_t[q]),c("span",{class:"bar-track"},c("span",{class:"bar-fill",style:`width:${Math.min(100,H*100).toFixed(1)}%`})),c("span",{class:"bar-val"},H.toFixed(2)))}))}function S(g,M,f){let I="http://www.w3.org/2000/svg",P=document.createElementNS(I,"svg");P.setAttribute("viewBox","0 0 420 170"),P.setAttribute("role","img"),P.setAttribute("aria-label","Recall error for each stored key");let O=(H,K,Z)=>{let J=document.createElementNS(I,H);for(let bt in K)J.setAttribute(bt,K[bt]);return Z!=null&&(J.textContent=Z),P.append(J),J},q=380/Math.max(f,1),N=H=>8+(1-Math.min(H,1.5)/1.5)*136;for(let H of[0,.5,1,1.5])O("line",{x1:34,x2:414,y1:N(H),y2:N(H),stroke:R("--rule"),"stroke-width":H===0?1:.5}),O("text",{x:29,y:N(H)+3.5,"text-anchor":"end",class:"axis"},H.toFixed(1));for(let H of g){let K=34+H.id*q;O("rect",{x:K+q*.15,width:q*.7,y:N(H.relErr),height:Math.max(.5,N(0)-N(H.relErr)),fill:R("--ink-3")}),H.id===M&&O("rect",{x:K+q*.05,width:q*.9,y:8,height:N(0)-8,fill:"none",stroke:R("--read"),"stroke-width":1.5})}return O("text",{x:34,y:164,class:"axis"},"key 1"),O("text",{x:414,y:164,"text-anchor":"end",class:"axis"},`key ${f}`),g.length||O("text",{x:454/2,y:170/2,"text-anchor":"middle",class:"axis"},"nothing stored yet"),P}v(),G(v)}var Kt={};tt(Kt,{mount:()=>Qe});function Vt(e,t){return e.reduce((a,n,r)=>a*Math.ceil(n/t[r]),1)}function vt(e,t,a){return{flops:2*e*e*t+2*e*e*a,scoreMatrix:e*e}}function Mt(e,t,a,{delta:n=!1}={}){return{flops:2*(e*t*a*(n?3:2)),state:t*a}}function fe(e,t,a){return(a?.delta?3:2)*e*t/(e+t)}var St=[{id:"in224",label:"ImageNet image 224\xB2, patch 16",dims:[224,224],patch:[16,16]},{id:"seg1024",label:"Segmentation image 1024\xB2, patch 16",dims:[1024,1024],patch:[16,16]},{id:"seg1024p4",label:"Dense features 1024\xB2, stride 4",dims:[1024,1024],patch:[4,4]},{id:"ctcrop",label:"3D CT crop 128\xD7128\xD7128, patch 8\xB3",dims:[128,128,128],patch:[8,8,8]},{id:"ctfull",label:"Full chest CT 512\xD7512\xD7300, patch 16\xB3",dims:[300,512,512],patch:[16,16,16]},{id:"ctfull8",label:"Full chest CT 512\xD7512\xD7300, patch 8\xB3",dims:[300,512,512],patch:[8,8,8]},{id:"wsi",label:"Whole-slide image 100k\xD780k px, tile 256",dims:[8e4,1e5],patch:[256,256]}];function mt(e){return e>=1e15?(e/1e15).toFixed(1)+" P":e>=1e12?(e/1e12).toFixed(1)+" T":e>=1e9?(e/1e9).toFixed(1)+" G":e>=1e6?(e/1e6).toFixed(1)+" M":e>=1e3?(e/1e3).toFixed(1)+" k":String(Math.round(e))}var ge=e=>{let t=["B","KB","MB","GB","TB","PB"],a=0;for(;e>=1024&&a<t.length-1;)e/=1024,a++;return e.toFixed(e<10?1:0)+" "+t[a]};function Qe(e){let t={preset:"seg1024p4",d:64,delta:!1},a=c("div",{class:"cost-out"}),n=c("div",{class:"chart wide"});e.append(c("div",{class:"controls"},z("cost-preset","Input",St.map(o=>[o.id,o.label]),t.preset,o=>{t.preset=o,r()}).el,W("cost-d","Head dim d_k = d_v",{min:16,max:256,step:16,value:t.d},o=>{t.d=o,r()}).el,c("label",{class:"ctl check",for:"cost-delta"},c("input",{type:"checkbox",id:"cost-delta",onchange:o=>{t.delta=o.target.checked,r()}}),c("span",{class:"ctl-name"},"Delta-rule read before each write (\u22481.5\xD7 linear cost)"))),a,n);function r(){let o=St.find(m=>m.id===t.preset),d=Vt(o.dims,o.patch),p=vt(d,t.d,t.d),b=Mt(d,t.d,t.d,{delta:t.delta}),i=o.dims.map((m,h)=>Math.ceil(m/o.patch[h])).join(" \xD7 ");a.replaceChildren(s("Tokens N",mt(d),`${i} grid`),s("Softmax FLOPs",mt(p.flops),"per head, per layer"),s("Linear FLOPs",mt(b.flops),"per head, per layer"),s("Softmax / linear",(p.flops/b.flops).toFixed(p.flops/b.flops<10?1:0)+"\xD7","operation count, not run time"),s("Score matrix",ge(p.scoreMatrix*2),"N\xB2 in fp16, if stored"),s("Linear state",ge(b.state*4),"d_k \xD7 d_v in fp32, any N")),n.replaceChildren(l(d))}function s(o,d,p){return c("div",{class:"stat"},c("span",{class:"stat-label"},o),c("span",{class:"stat-value"},d),c("span",{class:"stat-note"},p))}function l(o){let x=f=>56+(Math.log10(f)-1)/7*568,y=f=>14+(1-(Math.log10(Math.max(f,1))-4)/14)*202,E="http://www.w3.org/2000/svg",v=document.createElementNS(E,"svg");v.setAttribute("viewBox","0 0 640 260"),v.setAttribute("role","img"),v.setAttribute("aria-label","FLOPs per head against number of tokens, log-log");let S=(f,k,T)=>{let $=document.createElementNS(E,f);for(let D in k)$.setAttribute(D,k[D]);return T!=null&&($.textContent=T),v.append($),$};for(let f=1;f<=8;f++)S("line",{x1:x(10**f),x2:x(10**f),y1:14,y2:216,stroke:R("--rule")}),S("text",{x:x(10**f),y:232,"text-anchor":"middle",class:"axis"},`10${xe(f)}`);for(let f=4;f<=18;f+=2)S("line",{x1:56,x2:624,y1:y(10**f),y2:y(10**f),stroke:R("--rule")}),S("text",{x:50,y:y(10**f)+4,"text-anchor":"end",class:"axis"},`10${xe(f)}`);S("text",{x:680/2,y:254,"text-anchor":"middle",class:"axis"},"tokens N (log scale)"),S("text",{x:12,y:230/2,"text-anchor":"middle",class:"axis",transform:`rotate(-90 12 ${230/2})`},"operations per head (log)");let g=f=>Array.from({length:71},(k,T)=>10**(1+T/70*7)).map(k=>`${x(k)},${y(f(k))}`).join(" ");S("polyline",{points:g(f=>vt(f,t.d,t.d).flops),fill:"none",stroke:R("--ink"),"stroke-width":2}),S("polyline",{points:g(f=>Mt(f,t.d,t.d,{delta:t.delta}).flops),fill:"none",stroke:R("--ink-3"),"stroke-width":2});let M=fe(t.d,t.d,{delta:t.delta});S("line",{x1:x(M),x2:x(M),y1:14,y2:216,stroke:R("--muted"),"stroke-dasharray":"4 4"}),S("text",{x:x(M)+4,y:26,class:"axis"},`equal at N \u2248 ${Math.round(M)}`),S("text",{x:x(10**6.2),y:y(vt(10**6.2,t.d,t.d).flops)-8,class:"series",fill:R("--ink")},"softmax \u221D N\xB2"),S("text",{x:x(10**6.6),y:y(Mt(10**6.6,t.d,t.d).flops)+18,class:"series",fill:R("--ink-3")},"linear \u221D N");for(let f of St){let k=Vt(f.dims,f.patch),T=Math.abs(k-o)<1;S("circle",{cx:x(k),cy:216,r:T?6:3.5,fill:T?R("--ink"):R("--muted")})}return S("text",{x:x(o),y:206,"text-anchor":"middle",class:"axis strong"},mt(o)),v}r(),G(r)}var xe=e=>String(e).split("").map(t=>"\u2070\xB9\xB2\xB3\u2074\u2075\u2076\u2077\u2078\u2079"[+t]).join("");var Ut={};tt(Ut,{mount:()=>Xe});var V=(e,t)=>{let a=new Array(t.length);for(let n=t.length-1;n>=0;n--)a[n]=e%t[n],e=Math.floor(e/t[n]);return a},j=(e,t)=>e.reduce((a,n,r)=>a*t[r]+n,0),ct=e=>e.reduce((t,a)=>t*a,1);function Ue(e){let t=[],a=(n,r)=>{if(!r.length)return t.push(n);r.forEach((s,l)=>a([...n,s],[...r.slice(0,l),...r.slice(l+1)]))};return a([],[...Array(e).keys()]),t}function ut(e,t,a=!1){let n=ct(e),r=new Int32Array(n),s=t.map(l=>e[l]);for(let l=0;l<n;l++){let o=V(l,e),d=j(t.map(p=>o[p]),s);r[l]=a?n-1-d:d}return r}function ht(e,t,a,n,r=1){let s=e[t];for(let l=0;l<e.length;l++){let o=s-e[l];o>=0&&(n[l]+=r*Math.pow(a,o))}}function At(e,t,a,n,r,s=1){let l=ct(e),o=e.length,d=new Float64Array(l),p=V(t,e);d[t]=1;let b=[...Array(l).keys()].sort((i,m)=>{let h=V(i,e),u=V(m,e),w=h.reduce((C,x,y)=>C+(n[y]?-x:x),0);return u.reduce((C,x,y)=>C+(n[y]?-x:x),0)-w});for(let i of b){if(i===t)continue;let m=V(i,e);if(m.some((u,w)=>n[w]?u<p[w]:u>p[w]))continue;let h=0;for(let u=0;u<o;u++){let w=m.slice();w[u]+=n[u]?-1:1,!(w[u]<0||w[u]>=e[u])&&((n[u]?w[u]<p[u]:w[u]>p[u])||(h+=d[j(w,e)]))}d[i]=h*a/o}for(let i=0;i<l;i++)r[i]+=s*d[i]}var ft={full:{label:"Non-causal (softmax / bidirectional LA)",note:"every token sees every token"},raster:{label:"Raster, causal (1D scan)",note:"one row-major scan"},bidir:{label:"Raster, bidirectional (Vim)",note:"forward + backward row-major scans"},cross:{label:"Cross-scan (VMamba SS2D-style)",note:"four 1D scans: row- and column-major, both directions (our flatten orders; VMamba not in the read set)"},wave:{label:"Wavefront, one corner",note:"state fed by its neighbour along each axis, weight \u03B1/m each (Mamba2D eq. 8 uses \xBD in 2D)"},wave2:{label:"Wavefront, two corners summed",note:"approximation: Mamba2D alternates the two directions across blocks; here one block per direction is summed"}};function it(e,t,a,n){let r=ct(t),s=new Float64Array(r),l=t.length,o=[...Array(l).keys()];if(e==="full")s.fill(1);else if(e==="raster")ht(ut(t,o),a,n,s);else if(e==="bidir")ht(ut(t,o),a,n,s),ht(ut(t,o,!0),a,n,s);else if(e==="cross"){let p=l===2?[[0,1],[1,0]]:Ue(l);for(let b of p)ht(ut(t,b),a,n,s),ht(ut(t,b,!0),a,n,s)}else if(e==="wave")At(t,a,n,new Array(l).fill(!1),s);else if(e==="wave2")At(t,a,n,new Array(l).fill(!1),s),At(t,a,n,new Array(l).fill(!0),s);else if(e==="wave4")for(let p=0;p<1<<l;p++)At(t,a,n,o.map(b=>!!(p&1<<b)),s);else throw new Error(`unknown scan ${e}`);let d=Math.max(...s)||1;for(let p=0;p<r;p++)s[p]/=d;return s}function zt(e,t,a,n){let r=it(e,t,a,n),s=V(a,t);return(t.length===2?[["above","below"],["left","right"]]:[["previous slice","next slice"],["above","below"],["left","right"]]).flatMap((o,d)=>[-1,1].map((p,b)=>{let i=s.slice();return i[d]+=p,{axis:o[b],weight:i[d]<0||i[d]>=t[d]?null:r[j(i,t)]}}))}var Yt=e=>e.reduce((t,a)=>t+(a>1e-12?1:0),0)/e.length;var Qt={"2d":[16,16],"3d":[6,10,10]};function Xe(e){let t={dim:"2d",kind:"raster",alpha:.9,log:!0,target:{"2d":j([8,7],Qt["2d"]),"3d":j([3,5,4],Qt["3d"])}},a=c("div",{class:"scan-view"}),n=c("div",{class:"scan-table"}),r=c("p",{class:"fig-readout"});e.append(c("div",{class:"controls"},lt("scan-dim",[["2d","2D image"],["3d","3D volume"]],t.dim,o=>{t.dim=o,l()}),z("scan-kind","Scan",Object.entries(ft).map(([o,d])=>[o,d.label]),t.kind,o=>{t.kind=o,l()}).el,W("scan-alpha","Decay per step \u03B1",{min:.5,max:.999,step:.001,value:t.alpha,fmt:o=>o.toFixed(3)},o=>{t.alpha=o,l()}).el,c("label",{class:"ctl check",for:"scan-log"},c("input",{type:"checkbox",id:"scan-log",checked:!0,onchange:o=>{t.log=o.target.checked,l()}}),c("span",{class:"ctl-name"},"Log colour scale"))),a,r,n);function s(o,d){if(o<=1e-12)return d(0);let p=t.log?Math.max(0,1+Math.log10(o)/8):o;return d(.08+.92*p)}function l(){let o=Qt[t.dim],d=t.target[t.dim],p=it(t.kind,o,d,t.alpha),b=pt(),i=V(d,o);if(a.replaceChildren(),o.length===2){let u=c("canvas",{class:"grid-canvas square","aria-label":"Influence map; click a token to choose it"});a.append(u),X(u,o[0],o[1],(w,A)=>s(p[j([w,A],o)],b),{gap:1,marks:[{r:i[0],c:i[1],colour:R("--read"),width:2.5}]}),u.addEventListener("click",w=>{let[A,C]=rt(u,w,o[0],o[1]);t.target[t.dim]=j([A,C],o),l()})}else{let u=c("div",{class:"slices"});a.append(u);for(let w=0;w<o[0];w++){let A=c("canvas",{class:"grid-canvas","aria-label":`Slice ${w+1}`});u.append(c("figure",{class:"slice"},A,c("figcaption",{},`slice ${w+1}`))),X(A,o[1],o[2],(C,x)=>s(p[j([w,C,x],o)],b),{gap:1,marks:w===i[0]?[{r:i[1],c:i[2],colour:R("--read"),width:2}]:[]}),A.addEventListener("click",C=>{let[x,y]=rt(A,C,o[1],o[2]);t.target[t.dim]=j([w,x,y],o),l()})}}let m=zt(t.kind,o,d,t.alpha);r.textContent=`${ft[t.kind].note}. Reaches ${(100*Yt(p)).toFixed(0)}% of tokens. Nearest neighbours: `+m.map(u=>`${u.axis} ${be(u.weight)}`).join(", ")+". Weights are relative to the token itself.";let h=Object.keys(ft).map(u=>{let w=it(u,o,d,t.alpha),A=zt(u,o,d,t.alpha);return c("tr",{class:u===t.kind?"on":""},c("th",{scope:"row"},ft[u].label),...A.map(C=>c("td",{},be(C.weight))),c("td",{},(100*Yt(w)).toFixed(0)+"%"))});n.replaceChildren(c("div",{class:"table-wrap"},c("table",{},c("thead",{},c("tr",{},c("th",{},"Scan"),...m.map(u=>c("th",{},u.axis)),c("th",{},"reaches"))),c("tbody",{},h))))}l(),G(l)}var be=e=>e==null?"edge":e===0?"0":e<.001?e.toExponential(1):e.toFixed(3);var ne={};tt(ne,{mount:()=>en});function Xt(e,t=7){let a=wt(t),n=ct(e),r=e.length,s=new Float64Array(n),l=e.map(d=>d/2),o=e.map((d,p)=>d*(p===r-1?.62:.42));for(let d=0;d<n;d++){let p=V(d,e),b=Math.sqrt(p.reduce((h,u,w)=>h+((u+.5-l[w])/(e[w]*.36))**2,0)),i=Math.sqrt(p.reduce((h,u,w)=>h+((u+.5-o[w])/(e[w]*.12))**2,0)),m=.1;b<1&&(m=.45),i<1&&(m=.75),i>=.8&&i<1.05&&(m=1),s[d]=Math.min(1,Math.max(0,m+.04*a.normal()))}return s}function Zt(e,t,{content:a=3,position:n=1.5,nFreq:r=3}={}){let s=e.length,l=[];for(let o=0;o<s;o++){let d=V(o,t),p=[a*e[o],a*e[o]**2];d.forEach((b,i)=>{for(let m=1;m<=r;m++){let h=Math.PI*m*(b+.5)/t[i];p.push(n*Math.cos(h),n*Math.sin(h))}}),l.push(p)}return l}var $t={"elu+1":e=>e.map(t=>t>0?t+1:Math.exp(t)),relu:e=>e.map(t=>Math.max(t,0)),exp:e=>e.map(t=>Math.exp(t))},Et=e=>{let t=e.reduce((a,n)=>a+n,0)||1;for(let a=0;a<e.length;a++)e[a]/=t;return e};function Jt(e,t,a=1){let n=e.map(s=>U(e[t],s)/a),r=Math.max(...n);return Et(Float64Array.from(n,s=>Math.exp(s-r)))}function te(e,t,a="elu+1"){let n=$t[a],r=e.map(n);return Et(Float64Array.from(r,s=>Math.max(U(r[t],s),0)))}function Ze(e,t){let a=e.map(o=>Math.ceil(o/t)),n=ct(e),r=new Int32Array(n);for(let o=0;o<n;o++){let d=V(o,e);r[o]=d.reduce((p,b,i)=>p*a[i]+Math.floor(b/t),0)}let s=a.reduce((o,d)=>o*d,1),l=Array.from({length:s},(o,d)=>V(d,a).map(p=>(p+.5)*t));return{id:r,M:s,centre:l}}function Je(e,t,a=1){let n=e.length,r=e.map(o=>Math.sqrt(o.reduce((d,p,b)=>d+(p-e[t][b])**2,0))),s=Math.max(...r)||1,l=Float64Array.from(r,o=>a===0?1:Math.pow(Math.max(1-o/s,0),a));return n===1&&(l[0]=1),Et(l)}function ee(e,t,a,{b:n=4,sharp:r=1,phiName:s="elu+1"}={}){let l=$t[s],o=e.map(l),{id:d,centre:p}=Ze(t,n),b=Je(p,d[a],r);return Et(Float64Array.from(o,(i,m)=>b[d[m]]*Math.max(U(o[a],i),0)))}function we(e){let t=0;for(let a of e)a>0&&(t-=a*Math.log(a));return{nats:t,frac:t/Math.log(e.length)}}function Ct(e,t){return Array.from({length:e},(a,n)=>Array.from(t(n)))}function ke(e){let t=de(e),a=t.reduce((r,s)=>r+s,0)||1,n=0;for(let r of t){let s=r/a;s>0&&(n-=s*Math.log(s))}return{s:t.map(r=>r/(t[0]||1)),effRank:Math.exp(n)}}var gt={"2d":[24,24],"3d":[8,16,16]},tn=[12,12];function en(e){let t={dim:"2d",tau:.5,phi:"elu+1",b:6,sharp:1,q:{"2d":j([13,15],gt["2d"]),"3d":j([4,7,10],gt["3d"])}},a={},n=i=>{if(!a[i]){let m=gt[i],h=Xt(m);a[i]={img:h,F:Zt(h,m)}}return a[i]},r=c("div",{class:"att-panels"}),s=c("div",{class:"spec"});e.append(c("div",{class:"controls"},lt("att-dim",[["2d","2D image"],["3d","3D volume"]],t.dim,i=>{t.dim=i,o()}),W("att-tau","Softmax temperature",{min:.1,max:3,step:.05,value:t.tau,fmt:Y},i=>{t.tau=i,o()}).el,z("att-phi","Feature map \u03C6",Object.keys($t).map(i=>[i,i]),t.phi,i=>{t.phi=i,o()}).el,W("att-b","MHLA block side",{min:2,max:12,step:1,value:t.b},i=>{t.b=i,o()}).el),r,c("h4",{},"Spectrum of the full N \xD7 N attention matrix (12 \xD7 12 image, 144 tokens)"),s);function l(i,m,h){return[["Input (click a token)",null],["Softmax",Jt(i,h,t.tau)],[`Linear, \u03C6 = ${t.phi}`,te(i,h,t.phi)],[`MHLA blocks (${t.b}${m.length===3?"\xB3":"\xB2"} tokens)`,ee(i,m,h,{b:t.b,sharp:t.sharp,phiName:t.phi})]]}function o(){let i=gt[t.dim],{img:m,F:h}=n(t.dim),u=t.q[t.dim],w=V(u,i),A=pt(),C=x=>pt()(x*.9);r.replaceChildren();for(let[x,y]of l(h,i,u)){let E=y?Math.max(...y):1,v=M=>y?A(Math.sqrt(y[M]/E)):C(m[M]),S=c("div",{class:"att-body"}),g=c("figure",{class:"att-panel"},c("figcaption",{},x),S);if(y){let M=we(y);g.append(c("p",{class:"fig-readout"},`entropy ${(100*M.frac).toFixed(0)}% of uniform \xB7 top weight ${(E*100).toFixed(2)}%`))}if(r.append(g),i.length===2){let M=c("canvas",{class:"grid-canvas square"});S.append(M),X(M,i[0],i[1],(f,k)=>v(j([f,k],i)),{marks:[{r:w[0],c:w[1],colour:R("--read")}]}),M.addEventListener("click",f=>{let[k,T]=rt(M,f,i[0],i[1]);t.q[t.dim]=j([k,T],i),o()})}else{S.classList.add("slices","tight");for(let M=0;M<i[0];M++){let f=c("canvas",{class:"grid-canvas"});S.append(f),X(f,i[1],i[2],(k,T)=>v(j([M,k,T],i)),{marks:M===w[0]?[{r:w[1],c:w[2],colour:R("--read"),width:1.5}]:[]}),f.addEventListener("click",k=>{let[T,$]=rt(f,k,i[1],i[2]);t.q[t.dim]=j([M,T,$],i),o()})}}}p()}let d;function p(){clearTimeout(d),s.textContent="computing\u2026",d=setTimeout(()=>{let i=tn,m=Xt(i),h=Zt(m,i),u=h.length,w=h[0].length,A=Math.max(2,Math.round(t.b*i[0]/gt["2d"][0])),C=[["Softmax",Ct(u,x=>Jt(h,x,t.tau)),"--ink"],["Linear",Ct(u,x=>te(h,x,t.phi)),"--ink-3"],["MHLA",Ct(u,x=>ee(h,i,x,{b:A,sharp:t.sharp,phiName:t.phi})),"--muted"]].map(([x,y,E])=>({name:x,tok:E,...ke(y)}));s.replaceChildren(b(C,w,u))},60)}function b(i,m,h){let v=k=>48+k/39*452,S=k=>10+(1-(Math.log10(Math.max(k,1e-8))+8)/8)*156,g="http://www.w3.org/2000/svg",M=document.createElementNS(g,"svg");M.setAttribute("viewBox","0 0 640 200"),M.setAttribute("role","img"),M.setAttribute("aria-label","Singular values of each attention matrix");let f=(k,T,$)=>{let D=document.createElementNS(g,k);for(let B in T)D.setAttribute(B,T[B]);return $!=null&&(D.textContent=$),M.append(D),D};for(let k of[0,-4,-8])f("line",{x1:48,x2:500,y1:S(10**k),y2:S(10**k),stroke:R("--rule")}),f("text",{x:42,y:S(10**k)+4,"text-anchor":"end",class:"axis"},k===0?"1":`1e${k}`);f("line",{x1:v(m-1),x2:v(m-1),y1:10,y2:166,stroke:R("--muted"),"stroke-dasharray":"4 4"}),f("text",{x:v(m-1)+4,y:160,class:"axis"},`dim \u03C6 = ${m}`);for(let k of[0,9,19,29,39])f("text",{x:v(k),y:182,"text-anchor":"middle",class:"axis"},String(k+1));return f("text",{x:548/2,y:196,"text-anchor":"middle",class:"axis"},`singular value index (of ${h})`),i.forEach((k,T)=>{let $=k.s.slice(0,40).map((D,B)=>`${v(B)},${S(D)}`).join(" ");f("polyline",{points:$,fill:"none",stroke:R(k.tok),"stroke-width":2.2}),f("text",{x:510,y:26+T*20,class:"series",fill:R(k.tok)},`${k.name}: eff. rank ${k.effRank.toFixed(1)}`)}),M}o(),G(o)}var oe={};tt(oe,{mount:()=>sn});function nn(e,t){let a=[.55+.25*(t/40),.72+.18*(t/40),.93],n=(r,s,l,o,d,p,b,i)=>{let m=(l-b)*(s-i)-(o-i)*(r-b),h=(d-l)*(s-o)-(p-o)*(r-l),u=(b-d)*(s-p)-(i-p)*(r-d);return m>=0&&h>=0&&u>=0||m<=0&&h<=0&&u<=0};return t>=48?[.33+.04*Math.sin(e*1.7+t),.6+.05*Math.sin(e*.9-t*1.3),.26]:(e-50)**2+(t-12)**2<=100?[.98,.83,.25]:e>=27&&e<33&&t>=38&&t<48?[.36,.22,.14]:e>=12&&e<37&&t>=29&&t<48?[.9,.82,.66]:n(e+.5,t+.5,8,30,24.5,15,41,30)?[.72,.2,.17]:a}function ot(){return Array.from({length:64},(e,t)=>Array.from({length:64},(a,n)=>nn(n,t)))}function Rt(e=ot()){let t=[];for(let a=0;a<8;a++)for(let n=0;n<8;n++){let r=[0,0,0];for(let s=0;s<8;s++)for(let l=0;l<8;l++)for(let o=0;o<3;o++)r[o]+=e[a*8+s][n*8+l][o];t.push({r:a,c:n,colour:r.map(s=>s/(8*8))})}return t}function Lt(e,t,a,{colour:n=30,position:r=1.5}={}){let s=e[t].colour.reduce((o,d,p)=>o+(d-e[a].colour[p])**2,0),l=((e[t].r-e[a].r)**2+(e[t].c-e[a].c)**2)/7**2;return-(n*s+r*l)}function an(e,t=1){let a=e.map(l=>l/t),n=Math.max(...a),r=a.map(l=>Math.exp(l-n)),s=r.reduce((l,o)=>l+o,0);return r.map(l=>l/s)}function ye(e,t,a=1,n){return an(e.map((r,s)=>Lt(e,t,s,n)),a)}var qt=e=>1/e.reduce((t,a)=>t+a*a,0),on=e=>e>0?e+1:Math.exp(e);function ve(e,{colour:t=8,position:a=2,freqs:n=[1,2]}={}){let r=[0,1,2].map(s=>e.reduce((l,o)=>l+o.colour[s],0)/e.length);return e.map(s=>{let l=s.colour.map((o,d)=>t*(o-r[d]));for(let o of n)for(let d of[s.r,s.c]){let p=Math.PI*o*d/8;l.push(a*Math.sin(p),a*Math.cos(p))}return l})}var Me=e=>e.map(on),ae=(e,t)=>e.reduce((a,n,r)=>a+n*t[r],0);function Se(e,t){let a=e.map(Me),n=a.map(s=>ae(a[t],s)),r=n.reduce((s,l)=>s+l,0);return n.map(s=>s/r)}function Ae(e,t,a,n=2){let r=8/n,s=h=>Math.floor(h.r/n)*r+Math.floor(h.c/n),l=h=>[Math.floor(h/r),h%r],o=(h,u)=>Math.hypot(l(h)[0]-l(u)[0],l(h)[1]-l(u)[1]),d=s(t[a]),p=0;for(let h=0;h<r*r;h++)p=Math.max(p,o(d,h));let b=e.map(Me),i=b.map((h,u)=>Math.min(1,Math.max(0,1-o(d,s(t[u]))/p))*ae(b[a],h)),m=i.reduce((h,u)=>h+u,0);return i.map(h=>h/m)}function $e(e){let t=e.length,a=e[0].map((n,r)=>e.reduce((s,l)=>s+l[r],0)/t);return e.map(n=>n.reduce((r,s,l)=>r+Math.abs(s-a[l]),0)/2)}function Ee(e,t,a=1){let n=e.map(o=>ae(e[t],o)/a),r=Math.max(...n),s=n.map(o=>Math.exp(o-r)),l=s.reduce((o,d)=>o+d,0);return s.map(o=>o/l)}var Ce=e=>`rgb(${e.map(t=>Math.round(Math.max(0,Math.min(1,t))*255)).join(",")})`;function sn(e){let t=ot(),a=Rt(t),n={q:2*8+3,tau:1,position:1.5},r=c("canvas",{class:"scene",tabindex:"0",role:"img","aria-label":"The example picture; click a patch to make it the query"}),s=c("div",{class:"toplist"}),l=c("p",{class:"fig-readout"}),o=c("table",{class:"mini","data-min-level":"2"}),d=h=>h.toFixed(h<1?2:1),p=W("attA-tau","temperature",{min:-3,max:2.1,step:.05,value:0,fmt:h=>d(Math.exp(h))},h=>{n.tau=Math.exp(h),m()}),b=W("attA-pos","weight of position",{min:0,max:6,step:.5,value:n.position,fmt:h=>h.toFixed(1)},h=>{n.position=h,m()});b.el.dataset.minLevel="3",e.append(c("div",{class:"fig-body two-col"},c("div",{class:"fig-panel"},r,l),c("div",{class:"fig-panel"},c("p",{class:"panel-label"},"Largest weights of the query patch"),s,c("p",{class:"panel-label","data-min-level":"2"},"From score to weight, top three"),o)),c("div",{class:"controls"},p.el,b.el));let i=h=>{let u=r.getBoundingClientRect(),w=Math.floor((h.clientX-u.left)/u.width*8),A=Math.floor((h.clientY-u.top)/u.height*8);n.q=Math.max(0,Math.min(7,A))*8+Math.max(0,Math.min(7,w)),m()};r.addEventListener("click",i),r.addEventListener("keydown",h=>{let u={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8}[h.key];if(u==null)return;let w=n.q+u;w>=0&&w<8*8&&!(Math.abs(u)===1&&Math.floor(w/8)!==Math.floor(n.q/8))&&(n.q=w),h.preventDefault(),m()});function m(){let h={position:n.position},u=ye(a,n.q,n.tau,h),w=Math.max(...u),A=window.devicePixelRatio||1,C=r.clientWidth||320,x=C/64;r.width=Math.round(C*A),r.height=Math.round(C*A),r.style.height=C+"px";let y=r.getContext("2d");y.setTransform(A,0,0,A,0,0);for(let k=0;k<64;k++)for(let T=0;T<64;T++)y.fillStyle=Ce(t[k][T]),y.fillRect(T*x,k*x,x+.5,x+.5);let E=R("--bg"),v=8*x;for(let k=0;k<a.length;k++)y.globalAlpha=.9*(1-Math.sqrt(u[k]/w)),y.fillStyle=E,y.fillRect(a[k].c*v,a[k].r*v,v,v);y.globalAlpha=1,y.strokeStyle=R("--rule"),y.lineWidth=.5;for(let k=1;k<8;k++)y.beginPath(),y.moveTo(k*v,0),y.lineTo(k*v,C),y.moveTo(0,k*v),y.lineTo(C,k*v),y.stroke();y.strokeStyle=R("--read"),y.lineWidth=2.5,y.strokeRect(a[n.q].c*v+1.25,a[n.q].r*v+1.25,v-2.5,v-2.5);let S=[...u.keys()].sort((k,T)=>u[T]-u[k]);s.replaceChildren(...S.slice(0,6).map(k=>c("div",{class:"top-row"},c("span",{class:"swatch",style:`background:${Ce(a[k].colour)}`}),c("span",{class:"top-name"},k===n.q?"itself":`row ${a[k].r+1}, col ${a[k].c+1}`),c("span",{class:"bar-track"},c("span",{class:"bar-fill",style:`width:${(u[k]*100).toFixed(1)}%`})),c("span",{class:"bar-val"},(u[k]*100).toFixed(u[k]<.1?1:0)+"%"))));let g=qt(u);l.textContent=`Query: row ${a[n.q].r+1}, column ${a[n.q].c+1}. Its weight is spread over about ${g<10?g.toFixed(1):Math.round(g)} of the 64 patches.`;let M=S.slice(0,3).map(k=>Lt(a,n.q,k,h)/n.tau),f=a.reduce((k,T,$)=>k+Math.exp(Lt(a,n.q,$,h)/n.tau-M[0]),0);o.replaceChildren(c("tr",{},c("th",{},"patch"),c("th",{},"score / temperature"),c("th",{},"exp, relative to the top"),c("th",{},"weight")),...S.slice(0,3).map((k,T)=>c("tr",{},c("td",{},k===n.q?"itself":`${a[k].r+1}, ${a[k].c+1}`),c("td",{},M[T].toFixed(2)),c("td",{},Math.exp(M[T]-M[0]).toFixed(3)),c("td",{},(Math.exp(M[T]-M[0])/f).toFixed(3)))),c("tr",{},c("td",{colspan:"4",class:"note"},`Each weight is its exponential divided by the sum over all 64 patches (${f.toFixed(2)} on the same scale).`)))}m(),G(m)}var se={};tt(se,{mount:()=>rn});var F=16,Tt=[16,32,64,128,256,512],et=e=>e.toLocaleString("en-GB");function rn(e){let t={N:64},a=c("div",{class:"orders"}),n=c("div",{class:"order-counts"}),r=at({id:"ordB",max:2,value:2,label:"stage",onChange:()=>l()}),s=W("ordB-n","tokens N",{min:0,max:Tt.length-1,step:1,value:Tt.indexOf(t.N),fmt:o=>et(Tt[o])},o=>{t.N=Tt[o],l()});e.append(a,r.el,c("div",{class:"controls"},s.el),n);function l(){let o=t.N,d=r.t,p=Math.min(4,220/o),b="http://www.w3.org/2000/svg",i=document.createElementNS(b,"svg"),m=(q,N,H)=>{let K=document.createElementNS(b,q);for(let Z in N)K.setAttribute(Z,N[Z]);return H!=null&&(K.textContent=H),i.append(K),K},h=R("--ink"),u=R("--ink-3"),w=R("--muted"),A=R("--read"),C=R("--panel"),x=R("--rule"),y=(q,N,H,K,Z,J,bt)=>{let Ft=K*p,ie=H*p;return m("rect",{x:q,y:N,width:Ft,height:ie,fill:J===2?C:"none",stroke:J===2?A:J?u:x,"stroke-width":J===2?2:1}),m("text",{x:q+Ft/2,y:N+ie+14,"text-anchor":"middle",class:"axis"},`${Z}  ${bt}`),q+Ft},E=(q,N,H)=>(m("text",{x:q,y:N,"text-anchor":"middle",class:"op"},H),q+10),v=Math.max(o,F)*p,S=v+46,g=22,M=g+S+18;m("text",{x:0,y:12,class:"row-title"},"Order 1:  (Q K\u1D40) V,  what softmax attention must do"),m("text",{x:0,y:M-10,class:"row-title"},"Order 2:  Q (K\u1D40 V),  possible once the softmax is gone");let f=0;f=y(f,g,o,F,"Q",1,"N \xD7 d")+8,f=E(f,g+v/2,"\xB7")+4,f=y(f,g,F,o,"K\u1D40",1,"d \xD7 N")+8,f=E(f,g+v/2,"\u2192")+6;let k=f;f=y(f,g,o,o,"scores",d>=1?d===1?2:1:0,"N \xD7 N")+8,d>=1&&m("text",{x:k+o*p/2,y:g+o*p/2+4,"text-anchor":"middle",class:"big"},`${et(o*o)}`),f=E(f,g+v/2,"\xB7")+4,f=y(f,g,o,F,"V",1,"N \xD7 d")+8,f=E(f,g+v/2,"\u2192")+6;let T=y(f,g,o,F,"output",d===2?2:0,"N \xD7 d");f=0;let $=Math.max(o,F)*p;f=y(f,M,F,o,"K\u1D40",1,"d \xD7 N")+8,f=E(f,M+$/2,"\xB7")+4,f=y(f,M,o,F,"V",1,"N \xD7 d")+8,f=E(f,M+$/2,"\u2192")+6;let D=f;f=y(f,M,F,F,"summary",d>=1?d===1?2:1:0,"d \xD7 d")+8,d>=1&&m("text",{x:D+F*p/2,y:M-4,"text-anchor":"middle",class:"big"},et(F*F)),f=E(f,M+$/2,"then"),f+=14,f=y(f,M,o,F,"Q",1,"N \xD7 d")+8,f=E(f,M+$/2,"\xB7")+4,f=y(f,M,F,F,"summary",d>=1?1:0,"d \xD7 d")+8,f=E(f,M+$/2,"\u2192")+6;let B=y(f,M,o,F,"output",d===2?2:0,"N \xD7 d"),_=M+$+24;i.setAttribute("viewBox",`0 0 ${Math.max(B,T,420)+12} ${_}`),i.setAttribute("role","img"),i.setAttribute("aria-label",`Two orders of the same product for N = ${o}, d = ${F}`),a.replaceChildren(i);let I=4*o*o*F,P=4*o*F*F,O=["the inputs","the first product","the output"][d];n.replaceChildren(c("p",{},`Stage ${d}: ${O}. Intermediate result: ${et(o*o)} scores in order 1 against ${et(F*F)} numbers in order 2, ${o*o>=F*F?et(o*o/(F*F))+" times more":"fewer"}.`),c("p",{"data-min-level":"2"},`Operations, both products together: ${et(I)} for order 1 (4N\xB2d) against ${et(P)} for order 2 (4Nd\xB2). Ratio N/d = ${et(o/F)}.`),c("p",{class:"fig-readout"},`Drawn to scale: one entry is ${p.toFixed(2)} \xD7 ${p.toFixed(2)} pixels; the head size is d = ${F}.`))}l(),G(l)}var re={};tt(re,{DEFAULT_WRITES:()=>Ne,FAMILY_WRITES:()=>De,deg:()=>Dt,memoryAt:()=>Fe,mount:()=>dn});var dt=[[.86,.16,.14],[.14,.32,.86],[.96,.8,.1],[.12,.66,.26],[.6,.2,.7],[.95,.5,.1]],Re=dt[0],Le=dt[1],qe=dt[2],Te=dt[3],Dt=e=>[Math.cos(e*Math.PI/180),Math.sin(e*Math.PI/180)],Ne=[{key:1,angle:0,v:Re},{key:2,angle:90,v:Le},{key:3,angle:45,v:qe},{key:1,angle:0,v:Te}],De=[{key:1,angle:0,v:Re},{key:2,angle:90,v:Le},{key:1,angle:0,v:Te},{key:2,angle:90,v:qe}],ln={linear:"Linear attention",decay:"Decay (Mamba-2)",delta:"Delta rule (DeltaNet)","gated-delta":"Gated delta (Gated DeltaNet)",kda:"Decay per key direction (KDA)",gdn2:"Separate erase and write (GDN-2)"},cn={linear:[],decay:["alpha"],delta:["beta"],"gated-delta":["alpha","beta"],kda:["a","beta"],gdn2:["a","b","w"]};function Fe(e,t,a,n){let r=[[0,0],[0,0],[0,0]],s=new Map;for(let o of e.slice(0,t))r=Bt[a].step(r,Dt(o.angle),o.v,n),s.set(o.key,o);let l=[...s.values()].sort((o,d)=>o.key-d.key).map(o=>{let d=nt(r,Dt(o.angle));return{key:o.key,angle:o.angle,stored:o.v,read:d,err:Math.hypot(...d.map((p,b)=>p-o.v[b]))}});return{S:r,rows:l}}var Nt=e=>`rgb(${e.map(t=>Math.round(Math.max(0,Math.min(1,t))*255)).join(",")})`;function dn(e,{variant:t="basic"}={}){let a=t==="all",n=a?"cm3":"cm2",r=a?De:Ne,s={kind:a?"gated-delta":"linear",beta:1,alpha:a?.8:.7,a:[.6,1],b:[1,1],w:[1,1,1],writes:r.map(x=>({...x}))},l=c("div",{class:"plane"}),o=c("table",{class:"memtable"}),d=c("p",{class:"fig-readout"}),p=c("p",{class:"fig-readout","data-min-level":"3"}),b=c("p",{class:"eq-line","data-min-level":"2"}),i=at({id:n,max:s.writes.length,value:a?s.writes.length:1,label:"write",onChange:()=>C()}),m=a?z(`${n}-kind`,"update rule",Object.entries(ln),s.kind,x=>{s.kind=x,C()}).el:lt(`${n}-kind`,[["linear","Linear attention"],["delta","Delta rule"],["decay","Decay"]],s.kind,x=>{s.kind=x,C()}),h=(x,y,E,v,S,g)=>{let M=W(`${n}-${x}`,y,{min:E,max:1,step:.05,value:S==null?s[v]:s[v][S],fmt:Y},f=>{S==null?s[v]=f:s[v][S]=f,C()});return M.el.dataset.minLevel=g,M.el.dataset.param=v,M.el},u=[h("alpha","decay \u03B1",.3,"alpha",null,"2"),h("beta","strength \u03B2",.1,"beta",null,"2"),...a?[h("a0","decay along k1, a\u2081",.3,"a",0,"2"),h("a1","decay along k2, a\u2082",.3,"a",1,"2"),h("b0","erase along k1, b\u2081",0,"b",0,"3"),h("b1","erase along k2, b\u2082",0,"b",1,"3"),h("w0","write red, w_R",0,"w",0,"3"),h("w1","write green, w_G",0,"w",1,"3"),h("w2","write blue, w_B",0,"w",2,"3")]:[]],w=c("button",{type:"button",class:"btn",onclick:()=>{s.writes=r.map(x=>({...x})),i.setMax(s.writes.length,!1),i.set(a?s.writes.length:1)}},"Reset writes");m.dataset.minLevel="1",w.dataset.minLevel="2",e.append(c("div",{class:"fig-body two-col"},c("div",{class:"fig-panel"},c("p",{class:"panel-label"},"Keys: arrows in the plane"),l,c("p",{class:"fig-readout","data-min-level":"2"},"Click on the circle to write a new colour under a key at that angle.")),c("div",{class:"fig-panel"},c("p",{class:"panel-label"},"Stored colour and the colour read back"),o,b,d,p)),i.el,c("div",{class:"controls"},m,...u,w));let A={linear:[["S \u2190 S + ",""],["v k\u1D40","write"]],decay:[["S \u2190 ",""],["\u03B1","decay"],[" S + ",""],["v k\u1D40","write"]],delta:[["S \u2190 S ",""],["\u2212 \u03B2 (S k) k\u1D40","erase"],[" + ",""],["\u03B2 v k\u1D40","write"]],"gated-delta":[["S \u2190 ",""],["\u03B1","decay"],[" S (I ",""],["\u2212 \u03B2 k k\u1D40","erase"],[") + ",""],["\u03B2 v k\u1D40","write"]],kda:[["S \u2190 S ",""],["Diag(a)","decay"],[" (I ",""],["\u2212 \u03B2 k k\u1D40","erase"],[") + ",""],["\u03B2 v k\u1D40","write"]],gdn2:[["S \u2190 S ",""],["Diag(a)","decay"],[" (I ",""],["\u2212 (b \u2299 k) k\u1D40","erase"],[") + ",""],["(w \u2299 v) k\u1D40","write"]]};function C(){let x=i.t;for(let $ of e.querySelectorAll(".controls [data-param]"))$.hidden=!cn[s.kind].includes($.dataset.param);let{S:y,rows:E}=Fe(s.writes,x,s.kind,{beta:s.beta,alpha:s.alpha,a:s.a,b:s.b,w:s.w}),v=s.writes[x-1];b.replaceChildren(...A[s.kind].map(([$,D])=>D?c("span",{class:`role-${D}`},$):$));let S=92,g=120,M="http://www.w3.org/2000/svg",f=document.createElementNS(M,"svg");f.setAttribute("viewBox","0 0 240 240"),f.setAttribute("role","img"),f.setAttribute("aria-label","Keys written so far, as arrows; click the circle to add one");let k=($,D,B)=>{let _=document.createElementNS(M,$);for(let I in D)_.setAttribute(I,D[I]);return B!=null&&(_.textContent=B),f.append(_),_};k("circle",{cx:g,cy:g,r:S,fill:"none",stroke:R("--rule"),"stroke-width":1}),k("line",{x1:g-S-8,x2:g+S+8,y1:g,y2:g,stroke:R("--rule")}),k("line",{y1:g-S-8,y2:g+S+8,x1:g,x2:g,stroke:R("--rule")});let T=new Map;for(let $ of s.writes.slice(0,x))T.set($.key,$);for(let $ of T.values()){let[D,B]=Dt($.angle),_=g+D*S,I=g-B*S,P=v&&$.key===v.key;k("line",{x1:g,y1:g,x2:_,y2:I,stroke:Nt($.v),"stroke-width":P?4:3,"stroke-linecap":"round"}),k("circle",{cx:_,cy:I,r:P?7:5,fill:Nt($.v),stroke:P?R("--read"):R("--bg"),"stroke-width":2}),k("text",{x:g+D*(S+18),y:g-B*(S+18)+4,"text-anchor":"middle",class:"axis strong"},`k${$.key}`)}f.addEventListener("click",$=>{if(document.documentElement.dataset.level==="1")return;let D=f.getBoundingClientRect(),B=($.clientX-D.left)/D.width*240-g,_=g-($.clientY-D.top)/D.height*240,I=Math.round(Math.atan2(_,B)*180/Math.PI),P=s.writes.slice(0,x),O=P.find(N=>Math.abs((N.angle-I+540)%360-180)<6),q=O?O.key:Math.max(0,...P.map(N=>N.key))+1;s.writes=[...P,{key:q,angle:O?O.angle:I,v:dt[P.length%dt.length]}],i.setMax(s.writes.length),C()}),l.replaceChildren(f),o.replaceChildren(c("tr",{},c("th",{},"key"),c("th",{},"stored"),c("th",{},"read back"),c("th",{},"error")),...E.map($=>c("tr",{class:v&&$.key===v.key?"cur":""},c("td",{},`k${$.key} (${$.angle}\xB0)`),c("td",{},c("span",{class:"swatch big",style:`background:${Nt($.stored)}`})),c("td",{},c("span",{class:"swatch big",style:`background:${Nt($.read)}`})),c("td",{},$.err.toFixed(2))))),E.length||o.append(c("tr",{},c("td",{colspan:"4"},"Nothing written yet."))),d.textContent=v?`Write ${x}: colour under k${v.key} at ${v.angle}\xB0`+(s.writes.slice(0,x-1).some($=>$.key===v.key)?", a key used before.":"."):"Step 0: the memory is empty.",p.textContent="S = ["+y.map($=>$.map(D=>D.toFixed(2)).join(" ")).join("; ")+"]  (rows: red, green, blue; columns: the two key directions)"}C(),G(C)}var le={};tt(le,{SCAN_CHOICES:()=>Ie,mount:()=>mn,neighbours:()=>He,rasterTrail:()=>We});var pn=[8,8],Ie=[["raster","One raster scan, row by row"],["bidir","Forward and backward (as in Vision Mamba)"],["cross","Rows and columns, both directions (as in VMamba)"],["wave","2D recurrence, from the top-left corner (Mamba2D, one block)"],["wave2","2D recurrence, both corners summed (approximation)"],["full","No order (softmax, or MILA-style linear attention)"]];function We(e,t){return Array.from({length:8*8},(a,n)=>n<e?t**(e-1-n):0)}function He(e,t){let a=Math.floor(t/8),n=t%8,r=(s,l)=>s<0||l<0||s>=8||l>=8?null:e[s*8+l];return{above:r(a-1,n),below:r(a+1,n),left:r(a,n-1),right:r(a,n+1)}}function mn(e){let t=ot(),a={alpha:.7,kind:"raster",target:4*8+4},n=c("canvas",{class:"scene small",role:"img","aria-label":"Raster scan in progress; brightness shows what the memory still holds"}),r=c("canvas",{class:"scene small",tabindex:"0",role:"img","aria-label":"What reaches the chosen patch; click to choose another patch"}),s=c("p",{class:"fig-readout"}),l=c("table",{class:"mini"}),o=at({id:"scan4",max:8*8,value:a.target+1,label:"patch read",onChange:()=>i()}),d=z("scan4-kind","scan",Ie,a.kind,m=>{a.kind=m,i()}),p=W("scan4-alpha","decay \u03B1 per step",{min:.3,max:.98,step:.02,value:a.alpha,fmt:Y},m=>{a.alpha=m,i()});p.el.dataset.minLevel="2",e.append(c("div",{class:"fig-body two-col even"},c("div",{class:"fig-panel"},c("p",{class:"panel-label"},"A raster scan, step by step: what the memory still holds"),n,s,o.el),c("div",{class:"fig-panel"},c("p",{class:"panel-label"},"What reaches the chosen patch, by kind of scan"),r,d.el,l)),c("div",{class:"controls"},p.el)),r.addEventListener("click",m=>{let h=r.getBoundingClientRect(),u=Math.floor((m.clientX-h.left)/h.width*8),w=Math.floor((m.clientY-h.top)/h.height*8);a.target=Math.max(0,Math.min(7,w))*8+Math.max(0,Math.min(7,u)),o.set(a.target+1)});function b(m,h,u,w){let A=window.devicePixelRatio||1,C=m.clientWidth||280,x=C/64,y=8*x;m.width=Math.round(C*A),m.height=Math.round(C*A),m.style.height=C+"px";let E=m.getContext("2d");E.setTransform(A,0,0,A,0,0);for(let v=0;v<64;v++)for(let S=0;S<64;S++){let g=t[v][S];E.fillStyle=`rgb(${g.map(M=>Math.round(M*255)).join(",")})`,E.fillRect(S*x,v*x,x+.5,x+.5)}E.fillStyle=R("--bg");for(let v=0;v<h.length;v++)E.globalAlpha=.92*(1-Math.sqrt(Math.max(0,Math.min(1,h[v])))),E.fillRect(v%8*y,Math.floor(v/8)*y,y,y);if(E.globalAlpha=1,w!=null){E.strokeStyle=R("--ink-3"),E.lineWidth=1,E.setLineDash([3,3]),E.beginPath();for(let v=0;v<=w;v++){let S=(v%8+.5)*y,g=(Math.floor(v/8)+.5)*y;v?E.lineTo(S,g):E.moveTo(S,g)}E.stroke(),E.setLineDash([])}for(let[v,S,g]of u)E.strokeStyle=S,E.lineWidth=g,E.strokeRect(v%8*y+g/2,Math.floor(v/8)*y+g/2,y-g,y-g)}function i(){let m=o.t,h=We(m,a.alpha),u=m-1;if(b(n,h,u>=0?[[u,R("--read"),2.5]]:[],u>=0?u:null),u<0)s.textContent="Step 0: nothing read yet.";else{let x=Math.floor(u/8),y=u%8,E=y>0?a.alpha.toFixed(2):"none (row start)",v=x>0?(a.alpha**8).toFixed(3):"none (first row)";s.textContent=`Reading row ${x+1}, column ${y+1}. The memory holds the patch to its left at weight ${E}, the patch above at ${v} (\u03B1 to the power ${8}), and nothing yet of the patch below.`}let w=it(a.kind,pn,a.target,a.alpha);b(r,Array.from(w),[[a.target,R("--read"),2.5]],null);let A=He(w,a.target),C=x=>x==null?"edge":x<.001?x===0?"0":x.toExponential(1):x.toFixed(3);l.replaceChildren(c("tr",{},c("th",{},"neighbour"),c("th",{},"above"),c("th",{},"below"),c("th",{},"left"),c("th",{},"right")),c("tr",{},c("td",{},"weight"),c("td",{},C(A.above)),c("td",{},C(A.below)),c("td",{},C(A.left)),c("td",{},C(A.right))))}i(),G(i)}var ce={};tt(ce,{mount:()=>un});function un(e){let t=ot(),a=Rt(t),n=ve(a),r=[...a.keys()],s={softmax:r.map(i=>Ee(n,i,Math.sqrt(n[0].length))),linear:r.map(i=>Se(n,i)),mhla:r.map(i=>Ae(n,a,i))},l=Object.fromEntries(Object.entries(s).map(([i,m])=>[i,$e(m)])),o={q:2*8+3},d={softmax:"Softmax attention",linear:"Linear attention",mhla:"Linear attention with blocks (MHLA)"},p=Object.keys(s).map(i=>{let m=c("canvas",{class:"scene tiny",tabindex:"0",role:"img","aria-label":`${d[i]} weights of the query; click to choose another query`}),h=c("p",{class:"fig-readout"});return m.addEventListener("click",u=>{let w=m.getBoundingClientRect(),A=Math.floor((u.clientX-w.left)/w.width*8),C=Math.floor((u.clientY-w.top)/w.height*8);o.q=Math.max(0,Math.min(7,C))*8+Math.max(0,Math.min(7,A)),b()}),{k:i,canvas:m,out:h,el:c("figure",{class:"att-panel"},c("figcaption",{},d[i]),m,h)}});e.append(c("div",{class:"att-panels"},...p.map(i=>i.el)),c("p",{class:"fig-readout"},"Click any picture to choose the query patch; all three maps update."));function b(){for(let{k:i,canvas:m,out:h}of p){let u=s[i][o.q],w=Math.max(...u),A=window.devicePixelRatio||1,C=m.clientWidth||200,x=C/64,y=8*x;m.width=Math.round(C*A),m.height=Math.round(C*A),m.style.height=C+"px";let E=m.getContext("2d");E.setTransform(A,0,0,A,0,0);for(let S=0;S<64;S++)for(let g=0;g<64;g++){let M=t[S][g];E.fillStyle=`rgb(${M.map(f=>Math.round(f*255)).join(",")})`,E.fillRect(g*x,S*x,x+.5,x+.5)}E.fillStyle=R("--bg");for(let S=0;S<u.length;S++)E.globalAlpha=.92*(1-Math.sqrt(u[S]/w)),E.fillRect(a[S].c*y,a[S].r*y,y,y);E.globalAlpha=1,E.strokeStyle=R("--read"),E.lineWidth=2.5,E.strokeRect(a[o.q].c*y+1.25,a[o.q].r*y+1.25,y-2.5,y-2.5);let v=qt(u);h.textContent=`Spread over about ${Math.round(v)} of 64 patches. Differs from the average map by ${Math.round(l[i][o.q]*100)}%.`}}b(),G(b)}var hn={memory:Ot,cost:Kt,scan:Ut,attention:ne,attend:oe,orders:se,colormem:re,scantrail:le,collapse:ce},fn={1:"Intuition",2:"Mechanism",3:"Research"};function Pe(e,t=!0){document.documentElement.dataset.level=e;for(let a of document.querySelectorAll(".depth button"))a.setAttribute("aria-pressed",String(a.dataset.level===String(e)));for(let a of document.querySelectorAll("details.deep"))a.open=e===3;if(t)try{localStorage.setItem("la-level",String(e))}catch{}}function gn(){let e=2;try{let t=+localStorage.getItem("la-level");fn[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>Pe(+t.dataset.level));Pe(e,!1)}function xn(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=hn[e.dataset.widget];if(!t)continue;let a=document.createElement("div");a.className="widget",e.prepend(a);try{t.mount(a,{variant:e.dataset.variant})}catch(n){a.textContent="This figure could not be drawn.",console.error(n)}}}function bn(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,a=r=>{if(document.documentElement.dataset.level==="3")return;e.textContent=r.dataset.def,e.hidden=!1;let s=r.getBoundingClientRect(),l=Math.min(320,window.innerWidth-32);e.style.width=l+"px",e.style.left=Math.max(16,Math.min(s.left+window.scrollX,window.scrollX+window.innerWidth-l-16))+"px",e.style.top=s.bottom+window.scrollY+6+"px",r.setAttribute("aria-describedby","term-pop")},n=r=>{t||(e.hidden=!0,r?.removeAttribute("aria-describedby"))};for(let r of document.querySelectorAll(".term"))r.addEventListener("mouseenter",()=>a(r)),r.addEventListener("mouseleave",()=>n(r)),r.addEventListener("focus",()=>a(r)),r.addEventListener("blur",()=>{t=null,n(r)}),r.addEventListener("click",s=>{s.stopPropagation(),t=t===r?null:r,t?a(r):n(r)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",r=>{r.key==="Escape"&&(t=null,e.hidden=!0)})}gn();bn();xn();})();
 </script>
-<footer class="pubfoot">Version v0.8 · 2026-11-29 · 95 sourced claims · preview: not approved · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version v0.9 · 2026-12-06 · 95 sourced claims · preview: not approved · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
