@@ -13,7 +13,7 @@
   try {
     var d = document.documentElement, s = JSON.parse(localStorage.getItem("folia-reader") || "{}");
     var dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    var m = (s.pref || "light") === "auto" ? (dark ? "dark" : "light") : s.pref;
+    var p = s.pref || "light", m = p === "auto" ? (dark ? "dark" : "light") : p;
     var t = ((s.tones || {})[m] | 0), n = m === "dark" ? 3 : 4;
     if (t > 0 && t < n) d.setAttribute("data-tone", t);
     d.setAttribute("data-theme", m);
@@ -375,7 +375,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 </head>
 <body>
 <header class="bar"><div class="bar-inner">
-  <span class="bar-home"><a class="logo" href="../../../index.html" title="Folia">folia</a><a class="bar-up" href="../../index.html">All lectures</a></span>
+  <span class="bar-home"><a class="logo" href="https://xserban.github.io/">alex serban</a><span class="logo-sep" style="color:var(--ink-3);font:400 1.1rem var(--sans)" aria-hidden="true">//</span><a class="logo" href="../../../index.html" title="Folia">folia</a><a class="bar-up" href="../../index.html">All lectures</a></span>
   <div class="depth" role="group" aria-label="Depth level"><span>Depth</span>
     <button type="button" data-level="1" aria-pressed="false" title="No equations: the ideas and figures">Intuition</button>
     <button type="button" data-level="2" aria-pressed="true" title="The mechanism with equations (default)">Mechanism</button>
