@@ -1,6 +1,6 @@
 # Linear attention for vision: update rules, scan orders and attention maps
 
-Source: https://xserban.github.io/folia/linear-attention/posts/la-primitives/ · version v0.9 (2026-12-06) · preview: not approved · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/linear-attention/posts/la-primitives/ · version v0.10 (2026-12-06) · preview: not approved · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 30 minutes. One head throughout; vectors are columns.*
@@ -30,7 +30,7 @@ Three closely related lines of work offer a mixer whose cost is linear in the nu
 
 - **Kernel linear attention** removes the softmax from attention, so that attention can be computed through a fixed-size summary of all keys and values (Katharopoulos et al. 2020). Sections 1 and 2 explain what this means.
 - **State-space models**, Mamba and its successors, were developed as recurrent sequence models. Mamba-2 shows that its layer, called SSD (state space duality), is a form of masked attention: SSD multiplies the logits matrix by an input-dependent 1-semiseparable mask [Dao and Gu 2024, §10.3, ¶3] (the logits are the attention scores; the mask multiplies each score by the product of per-token decay factors between the two tokens, as Section 3a shows) (Dao and Gu 2024). From the vision side, Han et al. find that the selective state-space model resembles linear attention with an additional input gate, forget gate and shortcut [Han et al. 2024, §4.1, ¶6].
-- **Delta-rule models** (DeltaNet, Gated DeltaNet, Kimi Delta Attention, Gated DeltaNet-2) change how the summary is updated, so that it can overwrite what it stores. In Gated DeltaNet, the gating term enables adaptive memory management, while the delta update structure facilitates effective key-value association learning [Yang et al. 2025, §3.1, ¶1]. They have been scaled to large language models such as Kimi Linear (Kimi Team 2025), and the most recent, Gated DeltaNet-2, sets its predecessors side by side in one table of update rules (Gated DeltaNet-2, 2026).
+- **Delta-rule models** (DeltaNet, Gated DeltaNet, Kimi Delta Attention, Gated DeltaNet-2) change how the summary is updated, so that it can overwrite what it stores. In Gated DeltaNet, the gating term enables adaptive memory management, while the delta update structure facilitates effective key-value association learning [Yang et al. 2024, §3.1, ¶1]. They have been scaled to large language models such as Kimi Linear (Kimi Team 2025), and the most recent, Gated DeltaNet-2, sets its predecessors side by side in one table of update rules (Gated DeltaNet-2, 2026).
 
 All of these mixers share one update rule. Each keeps a small table of numbers of fixed size, the *state*, writes every token into it and reads every query out of it. They differ only in how the state fades, what it erases and what it writes. This module develops that view and then asks what changes when the tokens are the patches of an image or a volume rather than a sequence. Two problems appear there. First, the update rule reads tokens in an order, and any order that lines up the patches of an image separates neighbouring pixels. Second, a fixed-size summary produces attention that cannot focus, which the authors of MHLA call global context collapse [MHLA, 2026, §3.2 (paragraph heading 2), ¶4].
 
@@ -190,7 +190,7 @@ where
 - $\mathbf{D}_t$ is a diagonal $d_k \times d_k$ decay: how much of the memory survives from one token to the next;
 - $\bm{e}_t$ is the erase direction: what is removed along the current key before writing;
 - $\bm{z}_t$ is what is written along the current key;
-- from here on, $\bm{q}_t$ and $\bm{k}_t$ are the query and key after the model’s own feature map and normalisation, and we drop $\phi$. In Gated DeltaNet, for example, q, k and v are generated through linear projection, short convolution and SiLU, with L2 normalization applied to q and k [Yang et al. 2025, §3.4 (paragraph heading 1), ¶1].
+- from here on, $\bm{q}_t$ and $\bm{k}_t$ are the query and key after the model’s own feature map and normalisation, and we drop $\phi$. In Gated DeltaNet, for example, q, k and v are generated through linear projection, short convolution and SiLU, with L2 normalization applied to q and k [Yang et al. 2024, §3.4 (paragraph heading 1), ¶1].
 
 Each primitive is a choice of $\mathbf{D}_t$, $\bm{e}_t$ and $\bm{z}_t$:
 
@@ -223,7 +223,7 @@ Unrolled, as on the right, an item written $m$ tokens ago is weighted by the pro
 
 Mamba-1 had a separate decay for every channel; Mamba-2 restricts it on purpose: the state transition is further simplified from diagonal to scalar times identity structure [Dao and Gu 2024, §2.4 (paragraph heading 1), ¶1], which trades off this expressivity for improved hardware efficiency [Dao and Gu 2024, §10.1 (paragraph heading 3), ¶1]: with a scalar decay, most of the work becomes matrix multiplication (Section 3f).
 
-One rate means every stored item fades at the same speed, whether or not it is still needed. The Gated DeltaNet authors point out that Mamba-2’s gate uniformly decays all key-value associations at each time step by a dynamic ratio [Yang et al. 2025, §1, ¶4], and on a passkey-retrieval task with 1.3B-parameter models, Mamba2 degrades significantly beyond 2K sequences since it decays historical information too quickly [Yang et al. 2025, §3.2 (paragraph heading 1), ¶1].
+One rate means every stored item fades at the same speed, whether or not it is still needed. The Gated DeltaNet authors point out that Mamba-2’s gate uniformly decays all key-value associations at each time step by a dynamic ratio [Yang et al. 2024, §1, ¶4], and on a passkey-retrieval task with 1.3B-parameter models, Mamba2 degrades significantly beyond 2K sequences since it decays historical information too quickly [Yang et al. 2024, §3.2 (paragraph heading 1), ¶1].
 
 ### 3b. DeltaNet: the delta rule
 
@@ -235,11 +235,11 @@ $$
 
 which is the DeltaNet row of Table 1 rearranged. Here $\beta_t \in [0,1]$ is a write strength. The rows below all keep this *correction* step and change what is done to the memory before it; written in their two-step form, 3b is the case $\tilde{\mathbf{S}}_t = \mathbf{S}_{t-1}$, with no decay. In DeltaNet with a unit-norm key, a write strength of 1 overwrites the association stored at that key, and a strength of 0 leaves it unchanged [Gated DeltaNet-2, 2026, §2.2, ¶2]. The same equation can also be read as learning: $\big(\mathbf{S}_{t-1}\bm{k}_t - \bm{v}_t\big)\bm{k}_t^\top$ is the gradient of $\tfrac12\lVert \mathbf{S}\bm{k}_t - \bm{v}_t \rVert^2$ with respect to $\mathbf{S}$ at $\mathbf{S}_{t-1}$, so the delta-rule update is one online gradient step on a local regression loss [Gated DeltaNet-2, 2026, §2.2, ¶2], with learning rate $\beta_t$. The state is a fast-weight model, trained on the sequence as it is read.
 
-The delta rule edits only along the keys it sees, so it cannot clear memory that is no longer useful. On retrieval tasks with long, distracting contexts, DeltaNet’s performance drops significantly at longer sequences due to poor memory clearance [Yang et al. 2025, §3.2 (paragraph heading 2), ¶1].
+The delta rule edits only along the keys it sees, so it cannot clear memory that is no longer useful. On retrieval tasks with long, distracting contexts, DeltaNet’s performance drops significantly at longer sequences due to poor memory clearance [Yang et al. 2024, §3.2 (paragraph heading 2), ¶1].
 
 ### 3c. Gated DeltaNet: decay with the delta rule
 
-Gated DeltaNet first decays the memory with Mamba-2’s scalar gate, then applies the delta rule to the decayed memory (Yang et al. 2025):
+Gated DeltaNet first decays the memory with Mamba-2’s scalar gate, then applies the delta rule to the decayed memory (Yang et al. 2024):
 
 $$
 \begin{aligned}
@@ -248,9 +248,9 @@ $$
 \end{aligned}
 $$
 
-Substituting the first line into the second gives the Gated DeltaNet row of Table 1. The two mechanisms have different jobs: the gating term enables adaptive memory management, while the delta update structure facilitates effective key-value association learning [Yang et al. 2025, §3.1, ¶1]. When the gate is near zero the memory is cleared ($\alpha_t \to 0$ leaves only $\beta_t\bm{v}_t\bm{k}_t^\top$); when it is near one the layer behaves like DeltaNet ($\alpha_t = 1$ gives 3b’s update), effectively switching to the pure delta rule [Yang et al. 2025, §1, ¶6].
+Substituting the first line into the second gives the Gated DeltaNet row of Table 1. The two mechanisms have different jobs: the gating term enables adaptive memory management, while the delta update structure facilitates effective key-value association learning [Yang et al. 2024, §3.1, ¶1]. When the gate is near zero the memory is cleared ($\alpha_t \to 0$ leaves only $\beta_t\bm{v}_t\bm{k}_t^\top$); when it is near one the layer behaves like DeltaNet ($\alpha_t = 1$ gives 3b’s update), effectively switching to the pure delta rule [Yang et al. 2024, §1, ¶6].
 
-The needle-in-a-haystack retrieval results show that neither component dominates the other everywhere. At 8K tokens on the simplest needle-in-a-haystack task, S-NIAH-1, 1.3B models score 98.8 for DeltaNet, 30.4 for Mamba2 and 91.8 for Gated DeltaNet [Yang et al. 2025, Table 2 (§3)]: the delta rule matters most for holding one item, and the gate costs a little there. On the harder variants with real-text haystacks, the gated models hold up better than DeltaNet (the passage quoted in 3b).
+The needle-in-a-haystack retrieval results show that neither component dominates the other everywhere. At 8K tokens on the simplest needle-in-a-haystack task, S-NIAH-1, 1.3B models score 98.8 for DeltaNet, 30.4 for Mamba2 and 91.8 for Gated DeltaNet [Yang et al. 2024, Table 2 (§3)]: the delta rule matters most for holding one item, and the gate costs a little there. On the harder variants with real-text haystacks, the gated models hold up better than DeltaNet (the passage quoted in 3b).
 
 ### 3d. Kimi Delta Attention: one decay per key channel
 
@@ -393,7 +393,7 @@ The table collects the main results from the papers read, grouped by setting. It
 
 | Paper | Setting | Compared | Result |
 |----|----|----|----|
-| Gated DeltaNet | S-NIAH-1 at 8K, 1.3B models | DeltaNet / Mamba2 / Gated DeltaNet | 98.8 / 30.4 / 91.8 [Yang et al. 2025, Table 2 (§3)] |
+| Gated DeltaNet | S-NIAH-1 at 8K, 1.3B models | DeltaNet / Mamba2 / Gated DeltaNet | 98.8 / 30.4 / 91.8 [Yang et al. 2024, Table 2 (§3)] |
 | GDN-2 | S-NIAH-2 at 8K, recurrent-only 1.3B models trained at 4K | GDN-2 / Gated DeltaNet / KDA / Mamba-2 | 39.2 / 32.0 / 30.6 / 21.0 [Gated DeltaNet-2, 2026, Table 3 (§4); Gated DeltaNet-2, 2026, §4 (paragraph heading 1), ¶1] |
 | Mamba-2 | 350M hybrid, Pile | share of attention layers | about 10% attention best: 8.26 against 8.60 perplexity for pure Mamba-2 [Dao and Gu 2024, §9.2.3, ¶1; Dao and Gu 2024, Table 2 (§9)] |
 | Kimi Linear | KDA:MLA ratio, 16 layers | 0:1 (all MLA) to 15:1 | 3:1 best, validation perplexity 5.65 [Kimi Team 2025, Table 1 (§5); Kimi Team 2025, §5.2, ¶1] |
@@ -455,7 +455,6 @@ Answers
 - Mamba2D. Mamba2D. https://arxiv.org/abs/2412.16146
 - MHLA, 2026. MHLA. https://arxiv.org/abs/2601.07832
 - Wang et al. 2021. Pyramid Vision Transformer. https://arxiv.org/abs/2102.12122
-- Yang et al. 2024. Parallelizing Linear Transformers with the Delta Rule. https://arxiv.org/abs/2406.06484
-- Yang et al. 2025. Gated Delta Networks. https://arxiv.org/abs/2412.06464
+- Yang et al. 2024. Gated Delta Networks. https://arxiv.org/abs/2412.06464
 - Yu and Wang 2025. MambaOut. https://arxiv.org/abs/2405.07992
 - Zhu et al. 2024. Vision Mamba. https://arxiv.org/abs/2401.09417
