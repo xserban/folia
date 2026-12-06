@@ -454,7 +454,7 @@ run
 MAE’s own speedup measurements, used in §4, were made with larger
 encoders: <span class="claim" src="2111.06377v3#S4.SS0.SSS0.Px1.p1">we
 use ViT-Large (ViT-L/16) as the backbone in our ablation
-study</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">He et al. 2021, §4 (paragraph heading 1), ¶1</a></span></span>,
+study</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">He et al. 2021, §4, ‘Baseline: ViT-Large’, ¶1</a></span></span>,
 and its wall-clock table adds ViT-H
 (<a class="cite" href="https://arxiv.org/abs/2111.06377" target="_blank" rel="noopener" data-title="Masked Autoencoders Are Scalable Vision Learners" data-authors="Kaiming He, Xinlei Chen, Saining Xie, and 3 others">He et al. 2021</a>).
 Three objects taken from it carry the worked numbers: one transformer
@@ -778,19 +778,19 @@ input lets their input projections be fused into one product; in PaLM,
 as ViT-22B reports, <span class="claim"
 src="2302.05442v1#S2.SS0.SSS0.Px1.p1">this technique sped up the largest
 model’s training by 15% without performance
-degradation</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2302.05442v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Dehghani et al. 2023a, §2 (paragraph heading 1), ¶1</a></span></span>.
+degradation</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2302.05442v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Dehghani et al. 2023a, §2, ‘Parallel layers’, ¶1</a></span></span>.
 Removing the biases of the QKV projections and the layer norms <span
 class="claim" src="2302.05442v1#S2.SS0.SSS0.Px3.p1">improved accelerator
 utilization (by 3%), without quality
-degradation</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2302.05442v1#S2.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Dehghani et al. 2023a, §2 (paragraph heading 3), ¶1</a></span></span>.
+degradation</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2302.05442v1#S2.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Dehghani et al. 2023a, §2, ‘Omitting biases on QKV projections and LayerNorms’, ¶1</a></span></span>.
 QK normalisation is a stability fix: training diverged for <span
 class="claim" src="2302.05442v1#S2.SS0.SSS0.Px2.p1">models with around
 8B
-parameters</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2302.05442v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Dehghani et al. 2023a, §2 (paragraph heading 2), ¶1</a></span></span>,
+parameters</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2302.05442v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Dehghani et al. 2023a, §2, ‘QK Normalization’, ¶1</a></span></span>,
 caused by very large attention logits. With these changes and its
 sharding scheme, ViT-22B reached a <span class="claim"
 src="2302.05442v1#S3.SS0.SSS0.Px2.p2">model flops utilization (MFU) of
-54.9%</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2302.05442v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener">Dehghani et al. 2023a, §3 (paragraph heading 2), ¶2</a></span></span>
+54.9%</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2302.05442v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener">Dehghani et al. 2023a, §3, ‘Parameter sharding’, ¶2</a></span></span>
 (<span class="term"
 data-def="Model FLOPs utilisation: the FLOPs a model’s training arithmetic requires per second, divided by the hardware’s peak FLOPs per second. Typical large-scale values are 30% to 55%."
 tabindex="0">MFU</span>: the fraction of the hardware’s peak FLOPs that
@@ -954,7 +954,7 @@ and RBDC</h3>
 grows depth during one run, starting from a single layer: <span
 class="claim" src="2401.09192v3#Sx4.SSx3.SSS0.Px1.p1">Layer numbers of
 Apollo are [1, 3, 6, 12] and change at epoch [2, 4,
-10]</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09192v3#Sx4.SSx3.SSS0.Px1.p1" target="_blank" rel="noopener">Pan et al. 2024, unnumbered section 4.3 (paragraph heading 1), ¶1</a></span></span>.
+10]</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09192v3#Sx4.SSx3.SSS0.Px1.p1" target="_blank" rel="noopener">Pan et al. 2024, unnumbered section 4.3, ‘Common setting’, ¶1</a></span></span>.
 At each step it trains a randomly chosen depth, favouring shallow ones
 (low-value-prioritised sampling, LVPS), with weights shared across
 depths, and when it expands, the new layers are interpolated from the
@@ -1324,25 +1324,25 @@ V2: masked autoencoding for a convolutional network</h3>
 proposes a fully convolutional masked autoencoder (FCMAE). It masks the
 image at random, <span class="claim"
 src="2301.00808v1#S3.SS0.SSS0.Px1.p1">with a masking ratio of
-0.6</span><label id="note-32" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Woo et al. 2023, §3 (paragraph heading 1), ¶1</a></span></span>.
+0.6</span><label id="note-32" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Woo et al. 2023, §3, ‘Masking’, ¶1</a></span></span>.
 A dense convolution applied to a masked image lets information cross
 from visible into masked regions as layers stack, so the encoder would
 see more than the visible pixels. The authors found that <span
 class="claim" src="2301.00808v1#S3.SS0.SSS0.Px5.p3">it is essential to
 prevent information leakage from the masked region in order to achieve
 good
-results</span><label id="note-33" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#S3.SS0.SSS0.Px5.p3" target="_blank" rel="noopener">Woo et al. 2023, §3 (paragraph heading 5), ¶3</a></span></span>,
+results</span><label id="note-33" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#S3.SS0.SSS0.Px5.p3" target="_blank" rel="noopener">Woo et al. 2023, §3, ‘FCMAE’, ¶3</a></span></span>,
 and they <span class="claim"
 src="2301.00808v1#S3.SS0.SSS0.Px2.p2">convert the standard convolution
 layer in the encoder with the submanifold sparse convolution, which
 enables the model to operate only on the visible
-data</span><label id="note-34" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener">Woo et al. 2023, §3 (paragraph heading 2), ¶2</a></span></span>.
+data</span><label id="note-34" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener">Woo et al. 2023, §3, ‘Encoder design’, ¶2</a></span></span>.
 A submanifold sparse convolution computes outputs only at the positions
 that are active in its input, so the set of visible positions never
 grows. In the authors’ ablation on ConvNeXt-Base, ImageNet-1K
 fine-tuning accuracy rose from <span class="claim"
 src="2301.00808v1#S3.SS0.SSS0.Px5.p4">79.3 without to 83.7 with sparse
-convolution</span><label id="note-35" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#S3.SS0.SSS0.Px5.p4" target="_blank" rel="noopener">Woo et al. 2023, §3 (paragraph heading 5), ¶4</a></span></span>.
+convolution</span><label id="note-35" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#S3.SS0.SSS0.Px5.p4" target="_blank" rel="noopener">Woo et al. 2023, §3, ‘FCMAE’, ¶4</a></span></span>.
 A second change, Global Response Normalization (GRN), addresses <span
 class="claim" src="2301.00808v1#S1.p7">a potential issue of feature
 collapse at the MLP layer when training ConvNeXt directly on masked
@@ -1356,7 +1356,7 @@ dense matrix products of a quarter of the size run at nearly the same
 efficiency. Skipping the masked patches, MAE <span class="claim"
 src="2111.06377v3#S4.SS1.SSS0.Px3.p3">reduces the overall training FLOPs
 by 3.3×, which gives a 2.8× wall-clock speedup, and
-3.5–4.1×</span><label id="note-37" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S4.SS1.SSS0.Px3.p3" target="_blank" rel="noopener">He et al. 2021, §4.1 (paragraph heading 3), ¶3</a></span></span>
+3.5–4.1×</span><label id="note-37" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S4.SS1.SSS0.Px3.p3" target="_blank" rel="noopener">He et al. 2021, §4.1, ‘Mask token’, ¶3</a></span></span>
 with a one-block decoder, a ViT-H encoder or both (4.1× with both)
 (<a class="cite" href="https://arxiv.org/abs/2111.06377" target="_blank" rel="noopener" data-title="Masked Autoencoders Are Scalable Vision Learners" data-authors="Kaiming He, Xinlei Chen, Saining Xie, and 3 others">He et al. 2021</a>).
 The ideal of 4× assumes a cost linear in the number of tokens; MAE notes
@@ -1371,11 +1371,11 @@ with 60% masking, the ideal is
 sparse-convolution library, and <span class="claim"
 src="2301.00808v1#A3.SS0.SSS0.Px1.p1">sparse convolution libraries are
 not highly optimized for modern
-hardware</span><label id="note-38" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#A3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Woo et al. 2023, Appendix 3 (paragraph heading 1), ¶1</a></span></span>.
+hardware</span><label id="note-38" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#A3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Woo et al. 2023, Appendix 3, ‘Sparse encoding efficiency’, ¶1</a></span></span>.
 ConvNeXt V2 measured on an <span class="claim"
 src="2301.00808v1#A3.SS0.SSS0.Px1.p2">NVIDIA RTX A6000 GPU … an average
 of 1.3× increase in throughput and a 2× decrease in max memory
-usage</span><label id="note-39" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#A3.SS0.SSS0.Px1.p2" target="_blank" rel="noopener">Woo et al. 2023, Appendix 3 (paragraph heading 1), ¶2</a></span></span>
+usage</span><label id="note-39" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.00808v1#A3.SS0.SSS0.Px1.p2" target="_blank" rel="noopener">Woo et al. 2023, Appendix 3, ‘Sparse encoding efficiency’, ¶2</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2301.00808" target="_blank" rel="noopener" data-title="ConvNeXt V2: Co-designing and Scaling ConvNets with Masked Autoencoders" data-authors="Sanghyun Woo, Shoubhik Debnath, Ronghang Hu, and 4 others">Woo et al. 2023</a>).
 The Jumbo paper sets the two figures side by side: <span class="claim"
 src="2502.15021v4#S3.SS1.p3">ConvNeXt V2 reports a 1.3× speedup using a
@@ -1424,7 +1424,7 @@ sees). With masked feature distillation (MFD), in which the masked model
 predicts the features of a teacher, combined with SLWS, <span
 class="claim" src="2408.17081v2#S4.SS2.SSS0.Px1.p2">MambaMLP-L reaches
 86.7%, surpassing ARM’s 1600-epoch result (84.5%) within just 300
-epochs</span><label id="note-42" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.17081v2#S4.SS2.SSS0.Px1.p2" target="_blank" rel="noopener">Huang et al. 2024, §4.2 (paragraph heading 1), ¶2</a></span></span>
+epochs</span><label id="note-42" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.17081v2#S4.SS2.SSS0.Px1.p2" target="_blank" rel="noopener">Huang et al. 2024, §4.2, ‘Vim Training Comparison’, ¶2</a></span></span>
 (ImageNet-1K fine-tuning; ARM is autoregressive pretraining without a
 teacher; <span class="claim" src="2408.17081v2#S4.SS2.SSS0.Px1.p2">for
 MFD, we observe a 0.3% improvement over MambaMLP-L (86.4% to
@@ -1433,7 +1433,7 @@ from SLWS). The two pretrainings also differ in resolution: <span
 class="claim" src="2408.17081v2#S4.SS2.SSS0.Px1.p1">ARM and MAE
 pre-train models with an input resolution of 192×192 and subsequently
 fine-tune with
-224×224</span><label id="note-43" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.17081v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Huang et al. 2024, §4.2 (paragraph heading 1), ¶1</a></span></span>,
+224×224</span><label id="note-43" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.17081v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Huang et al. 2024, §4.2, ‘Vim Training Comparison’, ¶1</a></span></span>,
 while <span class="claim" src="2408.17081v2#A1.SS2.p1">we use image
 sizes of 192 and 224 for the MAE and MFD pipelines,
 respectively</span><label id="note-44" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.17081v2#A1.SS2.p1" target="_blank" rel="noopener">Huang et al. 2024, Appendix 1.2, ¶1</a></span></span>.
@@ -1522,11 +1522,11 @@ and a latent diffusion model learns to generate such vectors. Its scale
 is small: by default it generates <span class="claim"
 src="2402.13144v3#S3.SS3.SSS0.Px4.p1">the parameters of the last two
 batch normalization layers in
-ResNet-18</span><label id="note-50" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.13144v3#S3.SS3.SSS0.Px4.p1" target="_blank" rel="noopener">Wang et al. 2024, §3.3 (paragraph heading 4), ¶1</a></span></span>,
+ResNet-18</span><label id="note-50" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.13144v3#S3.SS3.SSS0.Px4.p1" target="_blank" rel="noopener">Wang et al. 2024, §3.3, ‘Where to apply p-diff’, ¶1</a></span></span>,
 and whole networks only for <span class="claim"
 src="2402.13144v3#S3.SS2.SSS0.Px2.p1">5 small, hand-designed
 architectures (ranging from 24K to 81K parameters due to GPU memory
-constraints)</span><label id="note-51" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.13144v3#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Wang et al. 2024, §3.2 (paragraph heading 2), ¶1</a></span></span>.</p>
+constraints)</span><label id="note-51" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.13144v3#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Wang et al. 2024, §3.2, ‘Generalization to full parameter generation’, ¶1</a></span></span>.</p>
 <p><strong>D2NWG</strong> (diffusion-based neural network weights
 generation) conditions the weight diffusion model on the dataset, so
 that it can produce weights for a dataset it has not seen: <span
@@ -1534,7 +1534,7 @@ class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2025-file-f74d79573d71#p18">we
 adopt a Set Transformer-based encoder (Lee et al., 2019a) T to encode
 the pretraining
-datasets</span><label id="note-52" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2025/file/f74d79573d71078848973009d0e99bdb-Paper-Conference.pdf" target="_blank" rel="noopener">D2NWG (ICLR 2025), ¶18 of the extracted text</a></span></span>
+datasets</span><label id="note-52" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2025/file/f74d79573d71078848973009d0e99bdb-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph 18 of the extracted text">D2NWG (ICLR 2025), ‘3.3 DATASET ENCODING’</a></span></span>
 (<a
 href="https://proceedings.iclr.cc/paper_files/paper/2025/file/f74d79573d71078848973009d0e99bdb-Paper-Conference.pdf"
 class="cite" target="_blank" rel="noopener"
@@ -1550,7 +1550,7 @@ class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2025-file-85de6d417#p24">This
 processed sequence is fed into a recurrent model, which outputs
 per-token ‘prototypes’. Finally, a diffusion model uses these
-prototypes</span><label id="note-53" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/85de6d4171114a24a083b5cdbc49091f-Paper-Conference.pdf" target="_blank" rel="noopener">RPG (NeurIPS 2025), ¶24 of the extracted text</a></span></span>
+prototypes</span><label id="note-53" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/85de6d4171114a24a083b5cdbc49091f-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph 24 of the extracted text">RPG (NeurIPS 2025), ‘2.1 Overview’</a></span></span>
 to generate each token’s weights. Because permuting the neurons of a
 layer gives a different weight vector for the same function, checkpoints
 from different runs can look unrelated; RPG handles this with <span
@@ -1890,7 +1890,7 @@ inspection, the updates produced by both SGD-momentum and Adam for the
 2D parameters in transformer-based neural networks typically have very
 high condition number. That is, they are almost low-rank matrices, with
 the updates for all neurons being dominated by just a few
-directions</span><label id="note-54" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener">Jordan 2024 (Muon blog post), ¶19 of the extracted text</a></span></span>
+directions</span><label id="note-54" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener" title="paragraph 19 of the extracted text">Jordan 2024 (Muon blog post), ‘Why is it good to orthogonalize the update?[#](https://kellerjordan.github.io/posts/muon/…’</a></span></span>
 (<a href="https://kellerjordan.github.io/posts/muon/" class="cite"
 target="_blank" rel="noopener"
 title="Muon: An optimizer for hidden layers in neural networks">Jordan
@@ -2243,7 +2243,7 @@ Without weight decay, <span class="claim"
 src="2502.16982v1#S2.SS2.SSS0.Px1.p3">while vanilla Muon initially
 converges faster, we observed that some model weights grew too large
 over
-time</span><label id="note-57" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16982v1#S2.SS2.SSS0.Px1.p3" target="_blank" rel="noopener">Liu et al. 2025, §2.2 (paragraph heading 1), ¶3</a></span></span>.
+time</span><label id="note-57" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16982v1#S2.SS2.SSS0.Px1.p3" target="_blank" rel="noopener">Liu et al. 2025, §2.2, ‘Weight Decay’, ¶3</a></span></span>.
 The update for an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m \times n</annotation></semantics></math>
 matrix becomes</p>
@@ -2269,7 +2269,7 @@ setting</span><label id="note-59" for="sn-111" class="margin-toggle sidenote-num
 a factor of about 2 for language models. On memory, <span class="claim"
 src="2502.16982v1#S2.SS3.SSS0.Px3.p2">Muon uses only one momentum
 buffer, while AdamW uses two momentum
-buffers</span><label id="note-60" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16982v1#S2.SS3.SSS0.Px3.p2" target="_blank" rel="noopener">Liu et al. 2025, §2.3 (paragraph heading 3), ¶2</a></span></span>;
+buffers</span><label id="note-60" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16982v1#S2.SS3.SSS0.Px3.p2" target="_blank" rel="noopener">Liu et al. 2025, §2.3, ‘Analysis’, ¶2</a></span></span>;
 on time, the optimizer step in their distributed implementation takes
 <span class="claim" src="2502.16982v1#S2.SS3.SSS0.Px3.p2">usually 1% to
 3%</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>
@@ -2279,7 +2279,7 @@ of the forward-backward time.</p>
 conflicts with sharding the weights across devices. LazyMuon reports
 that <span class="claim" src="acl_2026.findings-emnlp.173#p11">from 0.5B
 to 7B, Muon’s per-step training time overhead grows by
-18.7×</span><label id="note-61" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.findings-emnlp.173.pdf" target="_blank" rel="noopener">LazyMuon (Findings of EMNLP 2026), ¶11 of the extracted text</a></span></span>
+18.7×</span><label id="note-61" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.findings-emnlp.173.pdf" target="_blank" rel="noopener" title="paragraph 11 of the extracted text">LazyMuon (Findings of EMNLP 2026), ‘1 Introduction’</a></span></span>
 for Qwen2.5 models (<a
 href="https://aclanthology.org/2026.findings-emnlp.173.pdf" class="cite"
 target="_blank" rel="noopener"
@@ -2333,7 +2333,7 @@ validation loss than NorMuon (a Muon variant that rescales each row of
 the update by a running second moment) for language models <span
 class="claim" src="2608.11612v1#S8.SS1.SSS0.Px2.p2">between 3B and 14B
 parameters trained on 10B
-tokens</span><label id="note-68" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S8.SS1.SSS0.Px2.p2" target="_blank" rel="noopener">Amsel et al. 2026, §8.1 (paragraph heading 2), ¶2</a></span></span>:
+tokens</span><label id="note-68" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S8.SS1.SSS0.Px2.p2" target="_blank" rel="noopener">Amsel et al. 2026, §8.1, ‘Dion3 improves the loss’, ¶2</a></span></span>:
 <span class="claim" src="2608.11612v1#S8.SS1.SSS0.Px2.p2">in validation
 loss, Dion3 outperforms NorMuon at every
 scale</span><sup class="sn-ref"><a href="#note-68" title="Same source as note 68">68</a></sup>,
@@ -3082,7 +3082,7 @@ faster</span><sup class="sn-ref"><a href="#note-107" title="Same source as note 
 <td style="text-align: left;"><span class="claim"
 src="hf_facebook_dinov3-vitb16-pretrain-lvd1689m#p51">trained with bf16
 and fp8 matrix
-multiplications</span><label id="note-108" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m/raw/main/README.md" target="_blank" rel="noopener">DINOv3 model card, ¶51 of the extracted text</a></span></span></td>
+multiplications</span><label id="note-108" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m/raw/main/README.md" target="_blank" rel="noopener" title="paragraph 51 of the extracted text">DINOv3 model card, ‘You need to agree to share your Hugging Face information to access this model’</a></span></span></td>
 <td style="text-align: left;">model card</td>
 </tr>
 <tr>
@@ -3187,7 +3187,7 @@ alternative to FP16 half-precision and to FP8
 training</span><label id="note-117" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.14669v4#abstract" target="_blank" rel="noopener">Castro et al. 2025, abstract</a></span></span>,
 <span class="claim" src="2505.14669v4#S1.SS0.SSS0.Px1.p2">pre-training
 Llama-family models on the C4
-dataset</span><label id="note-118" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.14669v4#S1.SS0.SSS0.Px1.p2" target="_blank" rel="noopener">Castro et al. 2025, §1 (paragraph heading 1), ¶2</a></span></span>
+dataset</span><label id="note-118" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.14669v4#S1.SS0.SSS0.Px1.p2" target="_blank" rel="noopener">Castro et al. 2025, §1, ‘Contributions’, ¶2</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2505.14669" target="_blank" rel="noopener" data-title="Quartet: Native FP4 Training Can Be Optimal for Large Language Models" data-authors="Roberto L. Castro, Andrei Panferov, Soroush Tabesh, and 5 others">Castro et al. 2025</a>).
 For vision, the only FP4 training in the texts read is a demonstration
 in which <span class="claim" src="github_vuiseng9_fp4-training#p32">both
@@ -3365,7 +3365,7 @@ class="claim" src="2403.03507v2#S4.SS1.p1">re-initializes the projector
 by performing an SVD on the current
 gradient</span><label id="note-123" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.03507v2#S4.SS1.p1" target="_blank" rel="noopener">Zhao et al. 2024, §4.1, ¶1</a></span></span>,
 <span class="claim" src="2403.03507v2#S5.SS1.SSS0.Px4.p2">every 200
-steps</span><label id="note-124" for="sn-210" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-210" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.03507v2#S5.SS1.SSS0.Px4.p2" target="_blank" rel="noopener">Zhao et al. 2024, §5.1 (paragraph heading 4), ¶2</a></span></span>
+steps</span><label id="note-124" for="sn-210" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-210" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.03507v2#S5.SS1.SSS0.Px4.p2" target="_blank" rel="noopener">Zhao et al. 2024, §5.1, ‘ReLoRA’, ¶2</a></span></span>
 (the paper’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
 is our
@@ -3375,7 +3375,7 @@ not the Newton–Schulz steps of §7) in its experiments.</li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>G</mi><mo accent="true">̃</mo></mover><mi>t</mi></msub><mo>=</mo><msubsup><mi>U</mi><mi>r</mi><mi>⊤</mi></msubsup><msub><mi>G</mi><mi>t</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>r</mi><mo>×</mo><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\tilde G_t = U_r^\top G_t \in \mathbb{R}^{r \times n}</annotation></semantics></math>,
 <span class="claim" src="2403.03507v2#S4.SS2.SSS0.Px1.p1">projecting
 from the shorter side, with a single projection
-matrix</span><label id="note-125" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.03507v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Zhao et al. 2024, §4.2 (paragraph heading 1), ¶1</a></span></span>.</li>
+matrix</span><label id="note-125" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.03507v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Zhao et al. 2024, §4.2, ‘Reducing memory usage of projection matrices’, ¶1</a></span></span>.</li>
 <li>Run Adam on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>G</mi><mo accent="true">̃</mo></mover><mi>t</mi></msub><annotation encoding="application/x-tex">\tilde G_t</annotation></semantics></math>,
 with moments of shape
@@ -3460,12 +3460,12 @@ step</span><sup class="sn-ref"><a href="#note-130" title="Same source as note 13
 the authors attribute the extra time to <span class="claim"
 src="2605.11396v2#S4.SS1.SSS0.Px4.p1">their large-batch setup, where the
 optimizer occupies an unusually large share of per-step
-time</span><label id="note-131" for="sn-225" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-225" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener">Su et al. 2026, §4.1 (paragraph heading 4), ¶1</a></span></span>.
+time</span><label id="note-131" for="sn-225" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-225" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener">Su et al. 2026, §4.1, ‘Comparison with GRASP and training efficiency’, ¶1</a></span></span>.
 Uniform 8-bit state cost about one point of perplexity there; MuonQ’s
 4-bit state cost 1.2 points and is about 7.3 times smaller than full
 precision. All experiments are on language models <span class="claim"
 src="2605.11396v2#S6.SS0.SSS0.Px1.p1">up to 1.1B
-parameters</span><label id="note-132" for="sn-226" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-226" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#S6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Su et al. 2026, §6 (paragraph heading 1), ¶1</a></span></span>
+parameters</span><label id="note-132" for="sn-226" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-226" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#S6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Su et al. 2026, §6, ‘Limitations and future work’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.11396" target="_blank" rel="noopener" data-title="MuonQ: Enhancing Low-Bit Muon Quantization via Directional Fidelity Optimization" data-authors="Yupeng Su, Ruijie Zhang, Ziyue Liu, and 2 others">Su et al. 2026</a>).</p>
 </details>
 <h3 id="memory-savings-and-step-time">Memory savings and step time</h3>

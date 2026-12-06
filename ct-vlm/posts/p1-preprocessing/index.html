@@ -9,8 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>/* Learning-module page. Layout: one reading column with evidence sidenotes in a right margin (Tufte);
-   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml).
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-29 */
+   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml). */
 :root {
   --bg: #fbfbfa; --surface: #fbfbfa; --panel: #f3f4f3;
   --ink: #1c1f22; --ink-2: #3b4046; --ink-3: #6a7077; --muted: #9ba1a7; --rule: #d8dbde;
@@ -209,7 +208,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .fig-panel > .ctl { margin: 0.6rem 0 0.4rem; }
 .fig-panel .ctl select { max-width: 100%; }
 /* P1.1 additions to kit/css/module.css. Role colours (figure-roles.yaml): window = --read, lesion = --erase,
-   patch grid = --decay, kept tokens = --write. produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-30 */
+   patch grid = --decay, kept tokens = --write. */
 canvas.ct { width: 100%; display: block; background: #000; border-radius: 2px; }
 canvas.ct.sm { max-width: 100%; }
 canvas.hist { width: 100%; display: block; }
@@ -667,7 +666,7 @@ tabindex="0">Hounsfield unit</span> of a voxel is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">HU</mtext><mo>=</mo><mn>1000</mn><mo>⋅</mo><mfrac><mrow><mi>μ</mi><mo>−</mo><msub><mi>μ</mi><mtext mathvariant="normal">water</mtext></msub></mrow><mrow><msub><mi>μ</mi><mtext mathvariant="normal">water</mtext></msub><mo>−</mo><msub><mi>μ</mi><mtext mathvariant="normal">air</mtext></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\text{HU} = 1000 \cdot \frac{\mu - \mu_{\text{water}}}{\mu_{\text{water}} - \mu_{\text{air}}}.</annotation></semantics></math></p>
 <p>By construction, <span class="claim" src="pmc_PMC12625779#p5">water
 is 0 HU and air is −1000
-HU</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="" target="_blank" rel="noopener">Partial volume in kidney stones and lung nodules (PMC12625779), ¶5 of the extracted text</a></span></span>
+HU</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="" target="_blank" rel="noopener" title="paragraph 5 of the extracted text">Partial volume in kidney stones and lung nodules (PMC12625779), ‘1. Introduction’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="Partial volume effect on kidney stones and lung nodules in CT imaging">Partial volume in kidney stones and lung nodules (PMC12625779)</a>),
 whatever the scanner. Each step of 1 HU is a 0.1% change of attenuation
 relative to water. Other tissues land at roughly fixed places on this
@@ -764,7 +763,7 @@ src="hf_yipengsun_lightalign-ctrate#p16">its reader takes voxels from
 nibabel’s data object without applying a rescale slope or intercept,
 which works only because the CT-RATE “fixed” release already stores HU;
 a file that still holds unscaled values would give wrong
-results</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md" target="_blank" rel="noopener">LightAlign model card, ¶16 of the extracted text</a></span></span>
+results</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md" target="_blank" rel="noopener" title="paragraph 16 of the extracted text">LightAlign model card, ‘Limitations’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="yipengsun/lightalign-ctrate">LightAlign model card</a>).
 The CT-RATE paper itself <span class="claim"
 src="2403.17834v5#Sx4.SSx2.p5">converts each volume to HU with the
@@ -786,7 +785,7 @@ the histogram (the most frequent value above −200 HU) lies between 0 and
 class="claim" src="2605.09679v1#A1.SS0.SSS0.Px3.p1">it verifies that HU
 values lie in the expected range of −1024 to +3071 and flags volumes
 outside it for manual
-inspection</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A1.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 1 (paragraph heading 3), ¶1</a></span></span>
+inspection</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A1.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 1, ‘Data preprocessing pipeline’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.09679" target="_blank" rel="noopener" data-title="DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents" data-authors="Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, and 7 others">Chen et al. 2026a</a>).
 A range check alone catches the doubled rescale (air at −2024) but not
 the missing one, because stored integers of 0 to 4095 fall partly inside
@@ -1036,7 +1035,7 @@ Pillar-0 uses more windows: <span class="claim"
 src="2511.17803v1#A1.SS0.SSS2.Px2.p1">rather than a single global
 min–max normalisation or a single window, it emulates radiologists’
 per-modality window
-presets</span><label id="note-20" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#A1.SS0.SSS2.Px2.p1" target="_blank" rel="noopener">Agrawal et al. 2025b, Appendix 1.2 (paragraph heading 2), ¶1</a></span></span>,
+presets</span><label id="note-20" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#A1.SS0.SSS2.Px2.p1" target="_blank" rel="noopener">Agrawal et al. 2025b, Appendix 1.2, ‘Radiology-specific tokenizer’, ¶1</a></span></span>,
 and its downstream experiments use <span class="claim"
 src="2511.17803v1#A1.SS4.p1">an 11-channel multi-window
 volume</span><label id="note-21" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#A1.SS4.p1" target="_blank" rel="noopener">Agrawal et al. 2025b, Appendix 1.4, ¶1</a></span></span>
@@ -1082,7 +1081,7 @@ images</span><label id="note-24" for="sn-37" class="margin-toggle sidenote-numbe
 (<a class="cite" href="https://arxiv.org/abs/2609.26924" target="_blank" rel="noopener" data-title="nnFoundation: 3D Foundation Models for Radiology" data-authors="Constantin Ulrich Harsy, Tassilo Wald, Karol Gotkowski, and 80 others">Harsy et al. 2026</a>);
 Curia <span class="claim" src="2509.06830v1#S4.SS1.SSS0.Px2.p1">resizes
 every image to 512 × 512 and then z-score standardises
-it</span><label id="note-25" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.06830v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Dancette et al. 2025, §4.1 (paragraph heading 2), ¶1</a></span></span>,
+it</span><label id="note-25" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.06830v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Dancette et al. 2025, §4.1, ‘Large-Scale Pre-training’, ¶1</a></span></span>,
 with <span class="claim" src="2509.06830v1#S4.SS1.SSS0.Px2.p1">no HU
 windowing, whereas its two baselines were given windowing adapted to the
 task where
@@ -1091,7 +1090,7 @@ possible</span><sup class="sn-ref"><a href="#note-25" title="Same source as note
 VoxForge <span class="claim"
 src="2611.25309v1#S1.SS0.SSS0.Px7.p1">clamps CT below at −1024 HU only
 and rescales each volume between its own 0.01st and 99.99th
-percentiles</span><label id="note-26" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25309v1#S1.SS0.SSS0.Px7.p1" target="_blank" rel="noopener">Anirudh and Thiagarajan 2026, §1 (paragraph heading 7), ¶1</a></span></span>
+percentiles</span><label id="note-26" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25309v1#S1.SS0.SSS0.Px7.p1" target="_blank" rel="noopener">Anirudh and Thiagarajan 2026, §1, ‘Intensity normalization’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2611.25309" target="_blank" rel="noopener" data-title="VoxForge: A Unified Foundation Model for Dense 3D Features Across MRI, CT and PET" data-authors="Rushil Anirudh, Jayaraman J. Thiagarajan">Anirudh and Thiagarajan 2026</a>);
 FlexiCT <span class="claim" src="2605.21906v2#S0.SS2.p1">clamps to −1000
 to 1000 HU and then z-scores each image at training
@@ -1181,7 +1180,7 @@ different intensity pipeline from the one it was trained with is
 handicapped before the comparison starts. In Pillar-0’s evaluation,
 <span class="claim" src="2511.17803v1#A1.SS1.SSS3.Px1.p1">MedGemma
 volumes are first min–max normalised, each slice resized to 896 ×
-896</span><label id="note-35" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#A1.SS1.SSS3.Px1.p1" target="_blank" rel="noopener">Agrawal et al. 2025b, Appendix 1.1.3 (paragraph heading 1), ¶1</a></span></span>,
+896</span><label id="note-35" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#A1.SS1.SSS3.Px1.p1" target="_blank" rel="noopener">Agrawal et al. 2025b, Appendix 1.1.3, ‘MedGemma’, ¶1</a></span></span>,
 whereas MedGemma was trained on fixed three-window RGB inputs (above).
 Pillar-0’s RSNA study handles the issue differently: <span class="claim"
 src="2511.17803v1#A1.SS5.p2">baselines receive the 11-channel volume
@@ -1398,7 +1397,7 @@ with <span class="claim" src="2611.23529v1#S3.T1">ORGANIC-3D at
 they note that <span class="claim"
 src="2611.23529v1#S4.SS3.SSS0.Px3.p1">COLIPRI, the second-best public
 encoder on CT-RATE, detects within-scan laterality only at
-chance</span><label id="note-40" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener">Liu et al. 2026b, §4.3 (paragraph heading 3), ¶1</a></span></span>.
+chance</span><label id="note-40" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener">Liu et al. 2026b, §4.3, ‘Accuracy does not imply alignment’, ¶1</a></span></span>.
 The cause is not established: contrastive objectives on whole reports
 give little pressure to resolve side, and some pipelines destroy side
 information on purpose. SPECTRE uses <span class="claim"
@@ -1410,7 +1409,7 @@ and FlexiCT likewise flips its 3D crops along every axis. ORGANIC-3D
 turns the flip into a training signal instead: <span class="claim"
 src="2611.23529v1#S3.SS2.SSS0.Px3.p3">on a left–right flipped scan, the
 sentence with the side swapped must
-win</span><label id="note-41" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p3" target="_blank" rel="noopener">Liu et al. 2026b, §3.2 (paragraph heading 3), ¶3</a></span></span>.
+win</span><label id="note-41" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p3" target="_blank" rel="noopener">Liu et al. 2026b, §3.2, ‘Encoder training losses’, ¶3</a></span></span>.
 A left–right flip is a harmless augmentation for a model that only needs
 to know <em>whether</em> a finding is present; for a model that must say
 <em>where</em>, it changes the correct answer.</p>
@@ -1773,14 +1772,14 @@ self-configuring segmentation framework, and several encoders in §8
 inherit it for their downstream experiments. Its target spacing is <span
 class="claim" src="1904.08128v2#Sx1.SS0.SSS0.Px4.p3">the per-axis median
 of the training
-spacings</span><label id="note-57" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.08128v2#Sx1.SS0.SSS0.Px4.p3" target="_blank" rel="noopener">Isensee et al. 2019, unnumbered section 1 (paragraph heading 4), ¶3</a></span></span>,
+spacings</span><label id="note-57" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.08128v2#Sx1.SS0.SSS0.Px4.p3" target="_blank" rel="noopener">Isensee et al. 2019, unnumbered section 1, ‘Inferred Parameters’, ¶3</a></span></span>,
 except that when the data are strongly anisotropic <span class="claim"
 src="1904.08128v2#Sx1.SS0.SSS0.Px4.p3">the lowest-resolution axis uses
 the 10th percentile of the training
 spacings</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>.
 Images are interpolated with <span class="claim"
 src="1904.08128v2#Sx1.SS0.SSS0.Px4.p2">third-order splines by
-default</span><label id="note-58" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.08128v2#Sx1.SS0.SSS0.Px4.p2" target="_blank" rel="noopener">Isensee et al. 2019, unnumbered section 1 (paragraph heading 4), ¶2</a></span></span>,
+default</span><label id="note-58" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.08128v2#Sx1.SS0.SSS0.Px4.p2" target="_blank" rel="noopener">Isensee et al. 2019, unnumbered section 1, ‘Inferred Parameters’, ¶2</a></span></span>,
 but <span class="claim" src="1904.08128v2#Sx1.SS0.SSS0.Px4.p2">for
 anisotropic images, with a spacing ratio above 3, out-of-plane
 resampling uses nearest
@@ -1795,7 +1794,7 @@ Its CT intensity scheme <span class="claim"
 src="1904.08128v2#Sx1.SS0.SSS0.Px4.p1">clips at the 0.5 and 99.5
 percentiles of the foreground voxels and normalises with the global
 foreground mean and standard
-deviation</span><label id="note-59" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.08128v2#Sx1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Isensee et al. 2019, unnumbered section 1 (paragraph heading 4), ¶1</a></span></span>:
+deviation</span><label id="note-59" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.08128v2#Sx1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Isensee et al. 2019, unnumbered section 1, ‘Inferred Parameters’, ¶1</a></span></span>:
 a dataset-level statistic, unlike the per-volume statistics of §2, so
 absolute HU differences between scans survive. MONAI’s
 <code>Spacing</code> transform, by contrast, <span class="claim"
@@ -2034,7 +2033,7 @@ against 22.79% for a fully trained nnU-Net
 In DeepTumorVQA, feeding a model as video <span class="claim"
 src="2605.09679v1#A11.SS0.SSS0.Px4.p1">hurts most on the existence of
 small pancreatic lesions, which are diluted among many
-frames</span><label id="note-68" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A11.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 11 (paragraph heading 4), ¶1</a></span></span>
+frames</span><label id="note-68" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A11.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 11, ‘Per-subtype video vs. image comparison’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.09679" target="_blank" rel="noopener" data-title="DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents" data-authors="Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, and 7 others">Chen et al. 2026a</a>).
 M3D’s closed-ended VQA results at a 32 × 256 × 256 grid are consistent
 with this pattern but do not test it: <span class="claim"
@@ -2343,7 +2342,7 @@ restores it to
 The cropping has two steps: <span class="claim"
 src="2604.01987v1#S2.SS1.SSS0.Px2.p1">images with more than 50% uniform
 background are
-discarded</span><label id="note-88" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Saporta et al. 2026, §2.1 (paragraph heading 2), ¶1</a></span></span>,
+discarded</span><label id="note-88" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Saporta et al. 2026, §2.1, ‘Content-Aware Cropping’, ¶1</a></span></span>,
 and <span class="claim" src="2604.01987v1#S2.SS1.SSS0.Px2.p1">the global
 and local crops may contain at most 70%
 background</span><sup class="sn-ref"><a href="#note-88" title="Same source as note 88">88</a></sup>
@@ -2424,7 +2423,7 @@ axis</span><sup class="sn-ref"><a href="#note-94" title="Same source as note 94"
 DeepTumorVQA checks <span class="claim"
 src="2605.09679v1#A1.SS0.SSS0.Px4.p1">corrupt files, missing DICOM
 metadata, extreme HU distributions and truncated fields of
-view</span><label id="note-95" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 1 (paragraph heading 4), ¶1</a></span></span>,
+view</span><label id="note-95" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 1, ‘Quality control procedures’, ¶1</a></span></span>,
 removing 2,733 of 11,995 raw volumes
 (<a class="cite" href="https://arxiv.org/abs/2605.09679" target="_blank" rel="noopener" data-title="DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents" data-authors="Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, and 7 others">Chen et al. 2026a</a>).
 These rules are part of the preprocessing contract: a model trained only
@@ -2444,7 +2443,7 @@ crop decompresses the whole volume. DeepTumorVQA measured <span
 class="claim" src="2605.09679v1#A6.SS0.SSS0.Px1.p1">loading and
 processing a single NIfTI file (CT volumes there are about 200–500 MB)
 at native resolution at about 3–4
-s</span><label id="note-96" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 6 (paragraph heading 1), ¶1</a></span></span>,
+s</span><label id="note-96" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 6, ‘Why pre-computation is needed’, ¶1</a></span></span>,
 in an agent-evaluation setting where this I/O exceeded model
 inference.</li>
 <li><em>Chunked array formats</em> (HDF5, Zarr, NIfTI-Zarr) store
@@ -2744,7 +2743,7 @@ src="2510.15042v3#Pt0.A2.SS1.p2">192³ at 2 mm in the ablation
 settings</span><label id="note-105" for="sn-228" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-228" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#Pt0.A2.SS1.p2" target="_blank" rel="noopener">Wald et al. 2025b, Pt0.A2.SS1.p2</a></span></span>
 and, per NV-Reason-CT, <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p12">in the released
-processor</span><label id="note-106" for="sn-229" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p12" target="_blank" rel="noopener">Myronenko et al. 2026, §5.1.1 (paragraph heading 1), ¶12</a></span></span></td>
+processor</span><label id="note-106" for="sn-229" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p12" target="_blank" rel="noopener">Myronenko et al. 2026, §5.1.1, ‘Unified evaluation strategy’, ¶12</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2510.15042v3#Pt0.A1.SS2.p1">HU divided by 1000, clipped to [−1,
 1]</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup></td>
@@ -2771,7 +2770,7 @@ patches</span><label id="note-108" for="sn-235" class="margin-toggle sidenote-nu
 (<a class="cite" href="https://arxiv.org/abs/2507.05201" target="_blank" rel="noopener" data-title="MedGemma Technical Report" data-authors="Andrew Sellergren, Sahar Kazemzadeh, Tiam Jaroensri, and 78 others">Sellergren et al. 2025</a>)</td>
 <td style="text-align: left;"><span class="claim"
 src="2507.05201v4#S2.SS1.SSS1.Px2.p1">2D slices only; 3D volumes
-excluded</span><label id="note-109" for="sn-236" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-236" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.05201v4#S2.SS1.SSS1.Px2.p1" target="_blank" rel="noopener">Sellergren et al. 2025, §2.1.1 (paragraph heading 2), ¶1</a></span></span>;
+excluded</span><label id="note-109" for="sn-236" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-236" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.05201v4#S2.SS1.SSS1.Px2.p1" target="_blank" rel="noopener">Sellergren et al. 2025, §2.1.1, ‘Multimodal datasets’, ¶1</a></span></span>;
 <span class="claim" src="2507.05201v4#S2.SS1.SSS2.p1">896 ×
 896</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup></td>
 <td style="text-align: left;"><span class="claim"
@@ -2998,9 +2997,9 @@ patches</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 
 (<a class="cite" href="https://arxiv.org/abs/2604.01987" target="_blank" rel="noopener" data-title="Curia-2: Scaling Self-Supervised Learning for Radiology Foundation Models" data-authors="Antoine Saporta, Baptiste Callard, Corentin Dancette, and 5 others">Saporta et al. 2026</a>)</td>
 <td style="text-align: left;"><span class="claim"
 src="2604.01987v1#S2.SS1.SSS0.Px1.p1">256 square
-images</span><label id="note-123" for="sn-300" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-300" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Saporta et al. 2026, §2.1 (paragraph heading 1), ¶1</a></span></span>;
+images</span><label id="note-123" for="sn-300" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-300" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Saporta et al. 2026, §2.1, ‘Low Pre-training Resolution’, ¶1</a></span></span>;
 <span class="claim" src="2604.01987v1#S2.SS1.SSS0.Px5.p1">then a 512
-fine-tune</span><label id="note-124" for="sn-301" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-301" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px5.p1" target="_blank" rel="noopener">Saporta et al. 2026, §2.1 (paragraph heading 5), ¶1</a></span></span></td>
+fine-tune</span><label id="note-124" for="sn-301" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-301" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px5.p1" target="_blank" rel="noopener">Saporta et al. 2026, §2.1, ‘High-Resolution Fine-Tuning’, ¶1</a></span></span></td>
 <td style="text-align: left;">not reported</td>
 <td style="text-align: left;">not reported</td>
 <td style="text-align: left;">not reported</td>
@@ -3037,14 +3036,14 @@ patch</span><sup class="sn-ref"><a href="#note-127" title="Same source as note 1
 src="2503.01835v2#S3.T2">8 × 8 × 8
 tokeniser</span><label id="note-128" for="sn-309" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-309" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01835v2#S3.T2" target="_blank" rel="noopener">Wald et al. 2025a, Table 2 (§3)</a></span></span>;
 <span class="claim" src="2503.01835v2#A3.SS1.SSS0.Px1.p1">about 13k
-tokens</span><label id="note-129" for="sn-310" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-310" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01835v2#A3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Wald et al. 2025a, Appendix 3.1 (paragraph heading 1), ¶1</a></span></span></td>
+tokens</span><label id="note-129" for="sn-310" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-310" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01835v2#A3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Wald et al. 2025a, Appendix 3.1, ‘Register tokens’, ¶1</a></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">FlexiCT
 (<a class="cite" href="https://arxiv.org/abs/2605.21906" target="_blank" rel="noopener" data-title="Universal CT Representations from Anatomy to Disease Phenotype through Agglomerative Pretraining" data-authors="Yuheng Li, Yuan Gao, Haoyu Dong, and 5 others">Li et al. 2026a</a>)</td>
 <td style="text-align: left;"><span class="claim"
 src="2605.21906v2#S0.SS5.SSS0.Px2.p1">3D global crops resized to
-160³</span><label id="note-130" for="sn-311" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-311" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.21906v2#S0.SS5.SSS0.Px2.p1" target="_blank" rel="noopener">Li et al. 2026a, §5 (paragraph heading 2), ¶1</a></span></span>;
+160³</span><label id="note-130" for="sn-311" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-311" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.21906v2#S0.SS5.SSS0.Px2.p1" target="_blank" rel="noopener">Li et al. 2026a, §5, ‘3D augmentations’, ¶1</a></span></span>;
 <span class="claim" src="2605.21906v2#S0.SS2.p1">1.5 mm
 isotropic</span><sup class="sn-ref"><a href="#note-27" title="Same source as note 27">27</a></sup></td>
 <td style="text-align: left;"><span class="claim"
@@ -3114,13 +3113,13 @@ perceiver</span><sup class="sn-ref"><a href="#note-47" title="Same source as not
 (<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
 <td style="text-align: left;"><span class="claim"
 src="2611.23529v1#S3.SS2.SSS0.Px1.p1">192³ at 2
-mm</span><label id="note-135" for="sn-329" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-329" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Liu et al. 2026b, §3.2 (paragraph heading 1), ¶1</a></span></span></td>
+mm</span><label id="note-135" for="sn-329" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-329" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Liu et al. 2026b, §3.2, ‘Architecture’, ¶1</a></span></span></td>
 <td style="text-align: left;">not reported</td>
 <td style="text-align: left;">not reported</td>
 <td style="text-align: left;">interpolation not reported</td>
 <td style="text-align: left;"><span class="claim"
 src="2611.23529v1#S4.SS2.SSS0.Px1.p1">cropped to
-192³</span><label id="note-136" for="sn-330" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-330" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Liu et al. 2026b, §4.2 (paragraph heading 1), ¶1</a></span></span></td>
+192³</span><label id="note-136" for="sn-330" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-330" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Liu et al. 2026b, §4.2, ‘Training’, ¶1</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2611.23529v1#S3.SS2.SSS0.Px1.p1">24³ patch
 tokens</span><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup>;
@@ -3204,7 +3203,7 @@ patches</span><sup class="sn-ref"><a href="#note-99" title="Same source as note 
 (<a class="cite" href="https://arxiv.org/abs/2611.20000" target="_blank" rel="noopener" data-title="What Matters for Cross-Modal Alignment" data-authors="Yipeng Sun, Jiajun Wang, Siyuan Mei, and 4 others">Sun et al. 2026</a>; <a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="yipengsun/lightalign-ctrate">LightAlign model card</a>)</td>
 <td style="text-align: left;"><span class="claim"
 src="2611.20000v4#A1.SS0.SSS0.Px5.p1">1 mm
-isotropic</span><label id="note-144" for="sn-351" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-351" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.20000v4#A1.SS0.SSS0.Px5.p1" target="_blank" rel="noopener">Sun et al. 2026, Appendix 1 (paragraph heading 5), ¶1</a></span></span>;
+isotropic</span><label id="note-144" for="sn-351" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-351" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.20000v4#A1.SS0.SSS0.Px5.p1" target="_blank" rel="noopener">Sun et al. 2026, Appendix 1, ‘Feature extraction’, ¶1</a></span></span>;
 crop size not reported</td>
 <td style="text-align: left;"><span class="claim"
 src="2611.20000v4#A1.SS0.SSS0.Px5.p1">clip −1000 to 1900 HU, model’s
@@ -3215,7 +3214,7 @@ applies no slope or
 intercept</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="2611.20000v4#A1.SS0.SSS0.Px4.p1">RAD-ChestCT slice axis reversed to
-CT-RATE</span><label id="note-145" for="sn-354" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-354" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.20000v4#A1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Sun et al. 2026, Appendix 1 (paragraph heading 4), ¶1</a></span></span></td>
+CT-RATE</span><label id="note-145" for="sn-354" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-354" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.20000v4#A1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Sun et al. 2026, Appendix 1, ‘Datasets and splits’, ¶1</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2611.20000v4#A1.SS0.SSS0.Px4.p1">all volumes resampled to 1
 mm</span><sup class="sn-ref"><a href="#note-145" title="Same source as note 145">145</a></sup>;
@@ -3232,10 +3231,10 @@ tokens</span><sup class="sn-ref"><a href="#note-144" title="Same source as note 
 <td style="text-align: left;"><span class="claim"
 src="2510.20639v1#S4.SS2.SSS0.Px3.p1">512 × 512 × 241 at 0.75 × 0.75 ×
 1.5
-mm</span><label id="note-146" for="sn-357" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-357" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener">Hamamci et al. 2025a, §4.2 (paragraph heading 3), ¶1</a></span></span></td>
+mm</span><label id="note-146" for="sn-357" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-357" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener">Hamamci et al. 2025a, §4.2, ‘Dataset and implementation’, ¶1</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2510.20639v1#S4.SS1.SSS0.Px2.p1">clip −1000 to 1000
-HU</span><label id="note-147" for="sn-358" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-358" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Hamamci et al. 2025a, §4.1 (paragraph heading 2), ¶1</a></span></span>;
+HU</span><label id="note-147" for="sn-358" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-358" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Hamamci et al. 2025a, §4.1, ‘Dataset and implementation’, ¶1</a></span></span>;
 normalisation not reported</td>
 <td style="text-align: left;">not reported</td>
 <td style="text-align: left;"><span class="claim"
@@ -3249,10 +3248,10 @@ src="2510.20639v1#S4.SS2.SSS0.Px3.p1">padded or
 cropped</span><sup class="sn-ref"><a href="#note-146" title="Same source as note 146">146</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="2510.20639v1#S3.SS1.SSS0.Px1.p1">3D Haar wavelet, 2 × 2 ×
-2</span><label id="note-148" for="sn-362" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-362" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Hamamci et al. 2025a, §3.1 (paragraph heading 1), ¶1</a></span></span>;
+2</span><label id="note-148" for="sn-362" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-362" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Hamamci et al. 2025a, §3.1, ‘3D Haar wavelet compression’, ¶1</a></span></span>;
 <span class="claim" src="2510.20639v1#S3.SS1.SSS0.Px2.p2">8× per axis,
 or 16 × 16 ×
-8</span><label id="note-149" for="sn-363" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-363" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S3.SS1.SSS0.Px2.p2" target="_blank" rel="noopener">Hamamci et al. 2025a, §3.1 (paragraph heading 2), ¶2</a></span></span></td>
+8</span><label id="note-149" for="sn-363" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-363" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S3.SS1.SSS0.Px2.p2" target="_blank" rel="noopener">Hamamci et al. 2025a, §3.1, ‘Encoder with causal 3D convolutions’, ¶2</a></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">DeepTumorVQA baselines
@@ -3260,9 +3259,9 @@ or 16 × 16 ×
 <td style="text-align: left;"><span class="claim"
 src="2605.09679v1#A5.SS2.SSS0.Px2.p1">Merlin: (1.5, 1.5, 3.0) mm, (160,
 256,
-256)</span><label id="note-150" for="sn-364" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-364" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 5.2 (paragraph heading 2), ¶1</a></span></span>;
+256)</span><label id="note-150" for="sn-364" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-364" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 5.2, ‘Merlin format: 160 × 256 × 256 160times 256times 256’, ¶1</a></span></span>;
 <span class="claim" src="2605.09679v1#A5.SS2.SSS0.Px1.p1">M3D: (64, 256,
-256)</span><label id="note-151" for="sn-365" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-365" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 5.2 (paragraph heading 1), ¶1</a></span></span></td>
+256)</span><label id="note-151" for="sn-365" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-365" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 5.2, ‘M3D format: 64 × 256 × 256 64times 256times 256’, ¶1</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2605.09679v1#A5.SS2.SSS0.Px1.p1">clip −1024 to 1024,
 (x+1024)/2048</span><sup class="sn-ref"><a href="#note-151" title="Same source as note 151">151</a></sup></td>

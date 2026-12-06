@@ -9,8 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>/* Learning-module page. Layout: one reading column with evidence sidenotes in a right margin (Tufte);
-   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml).
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-29 */
+   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml). */
 :root {
   --bg: #fbfbfa; --surface: #fbfbfa; --panel: #f3f4f3;
   --ink: #1c1f22; --ink-2: #3b4046; --ink-3: #6a7077; --muted: #9ba1a7; --rule: #d8dbde;
@@ -211,7 +210,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 /* P4.1 additions to kit/css/module.css. Role colours (figure-roles.yaml): slate --decay = frozen parts, the starting
    (published, unchanged) model, replayed earlier-stage data; teal --write = trained parts, the full recipe, the current
    stage's new data; ochre --read = low-rank adapters, partial recipes, a selected item; magenta --erase = a loss of
-   ability (drops of 10 points or more). produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-12-03 */
+   ability (drops of 10 points or more). */
 canvas.hist { width: 100%; display: block; }
 .controls .ctl-name { margin-right: 0.4rem; }
 .content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
@@ -555,7 +554,7 @@ on the new task.</p>
 405M-parameter model on 200–300 billion new tokens and found that <span
 class="claim" src="2403.08763v4#S6.SS2.SSS0.Px1.p1">even the lowest
 tested replay of 1% significantly reduces
-forgetting</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.08763v4#S6.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Ibrahim et al. 2024, §6.2 (paragraph heading 1), ¶1</a></span></span>.
+forgetting</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.08763v4#S6.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Ibrahim et al. 2024, §6.2, ‘Validation Loss Comparison’, ¶1</a></span></span>.
 They also found <span class="claim"
 src="2403.08763v4#S6.SS2.SSS0.Px1.p1">little impact on downstream
 performance for 1%, 5%, and 10% replay when compared to the 0% baseline;
@@ -678,12 +677,12 @@ reward-weighted objective (P4.2).</p>
 stage, <span class="claim" src="2304.08485v2#S4.SS2.SSS0.Px1.p1">we keep
 both the visual encoder and LLM weights frozen, and maximize the
 likelihood with trainable parameters (the projection matrix)
-only</span><label id="note-14" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.08485v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Liu et al. 2023a, §4.2 (paragraph heading 1), ¶1</a></span></span>;
+only</span><label id="note-14" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.08485v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Liu et al. 2023a, §4.2, ‘Stage 1: Pre-training for Feature Alignment’, ¶1</a></span></span>;
 in the second, <span class="claim"
 src="2304.08485v2#S4.SS2.SSS0.Px2.p1">we always keep the visual encoder
 weights frozen, and continue to update both the pre-trained weights of
 the projection layer and
-LLM</span><label id="note-15" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.08485v2#S4.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Liu et al. 2023a, §4.2 (paragraph heading 2), ¶1</a></span></span>
+LLM</span><label id="note-15" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.08485v2#S4.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Liu et al. 2023a, §4.2, ‘Stage 2: Fine-tuning End-to-End’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2304.08485" target="_blank" rel="noopener" data-title="Visual Instruction Tuning" data-authors="Haotian Liu, Chunyuan Li, Qingyang Wu, Yong Jae Lee">Liu et al. 2023a</a>).
 The two stages differ in data and rate as much as in what is frozen:
 <span class="claim" src="2304.08485v2#S5.p1">595K caption pairs for 1
@@ -728,7 +727,7 @@ updated</span><label id="note-21" for="sn-28" class="margin-toggle sidenote-numb
 The multi-study 3D VLM of MLMI 2026 <span class="claim"
 src="miccai_miccai-2026-sat_MLMI_016#p18">trains both projectors from
 scratch with the encoder and language model
-frozen</span><label id="note-22" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener">Shukla et al. 2026 (MLMI), ¶18 of the extracted text</a></span></span>
+frozen</span><label id="note-22" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="paragraph 18 of the extracted text">Shukla et al. 2026 (MLMI), ‘2 Method’</a></span></span>
 and then applies LoRA, with a contrastive loss in both stages (§4)
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="A Unified 3D Vision-Language Framework for Structured Multi-Study Volumetric Report Generation">Shukla et al. 2026 (MLMI)</a>).</p>
 <p><em>Projector first, then everything.</em> M3D-LaMed <span
@@ -744,7 +743,7 @@ Its language model is adapted with LoRA in that stage (P3.2). Hulu-Med,
 a generalist medical VLM that includes 3D CT, trains <span class="claim"
 src="2510.08668v2#Sx2.SSx1.SSS0.Px3.p3">only the visual encoder and
 multimodal projector on concise 2D medical image–caption
-pairs</span><label id="note-24" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx2.SSx1.SSS0.Px3.p3" target="_blank" rel="noopener">Jiang et al. 2025, unnumbered section 2.1 (paragraph heading 3), ¶3</a></span></span>
+pairs</span><label id="note-24" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx2.SSx1.SSS0.Px3.p3" target="_blank" rel="noopener">Jiang et al. 2025, unnumbered section 2.1, ‘Model Architecture and Training’, ¶3</a></span></span>
 in stage 1, and then <span class="claim"
 src="2510.08668v2#Sx2.SSx1.SSS0.Px3.p3">all model parameters—including
 the LLM decoder, visual encoder, and multimodal projector—remain fully
@@ -795,7 +794,7 @@ VILA-M3 also trains every part, <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#p23">as
 it is necessary to customize both vision, projector alignment, and LLM
 for the medical
-domain</span><label id="note-30" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener">Nath et al. 2025 (VILA-M3), ¶23 of the extracted text</a></span></span>
+domain</span><label id="note-30" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph 23 of the extracted text">Nath et al. 2025 (VILA-M3), ‘3.1. Training Framework’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="VILA-M3: Enhancing Vision-Language Models with Medical Expert Knowledge">Nath et al. 2025 (VILA-M3)</a>),
 but starts from VILA 1.5, a VLM whose parts are already aligned.</p>
 <p><em>Frozen encoder, language model continued.</em> MedGemma 1.5 <span
@@ -808,7 +807,7 @@ then post-training by distillation and reinforcement learning.
 UniReason-Med likewise trains <span class="claim"
 src="2606.11740v1#S4.SS2.SSS0.Px1.p1">only the language model, leaving
 the vision tower and projector
-frozen</span><label id="note-32" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.11740v1#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026b, §4.2 (paragraph heading 1), ¶1</a></span></span>
+frozen</span><label id="note-32" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.11740v1#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026b, §4.2, ‘Stage 1: Supervised Fine-Tuning (SFT)’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2606.11740" target="_blank" rel="noopener" data-title="UniReason-Med: A Shared Grounded Reasoning Interface for 2D-to-3D Transfer in Medical VQA" data-authors="Mengzhuo Chen, Yan Shu, Chi Liu, and 4 others">Chen et al. 2026b</a>).
 Both start from a VLM whose encoder and projector were already aligned
 on general images.</p>
@@ -956,7 +955,7 @@ src="2507.05201v4#S2.SS2.SSS2.Px2.p1">mixed our medical image data with
 10% weight, trained for approximately 5 epochs on the medical mixture
 given the mixing ratio, and picked the checkpoint based on the
 validation set
-performance</span><label id="note-40" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.05201v4#S2.SS2.SSS2.Px2.p1" target="_blank" rel="noopener">Sellergren et al. 2025, §2.2.2 (paragraph heading 2), ¶1</a></span></span>
+performance</span><label id="note-40" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.05201v4#S2.SS2.SSS2.Px2.p1" target="_blank" rel="noopener">Sellergren et al. 2025, §2.2.2, ‘Multimodal Decoder Pretraining’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2507.05201" target="_blank" rel="noopener" data-title="MedGemma Technical Report" data-authors="Andrew Sellergren, Sahar Kazemzadeh, Tiam Jaroensri, and 78 others">Sellergren et al. 2025</a>).
 With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mtext mathvariant="normal">med</mtext></msub><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">p_{\text{med}} = 0.1</annotation></semantics></math>
@@ -1032,7 +1031,7 @@ general, and text versus multimodal. <span class="claim"
 src="2510.08668v2#Sx2.SSx1.SSS0.Px2.p1">The corpus comprises 9 million
 multimodal medical samples, 4.9 million medical text QA pairs, 1.3
 million multimodal general samples, and 1.5 million general text QA
-pairs</span><label id="note-44" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx2.SSx1.SSS0.Px2.p1" target="_blank" rel="noopener">Jiang et al. 2025, unnumbered section 2.1 (paragraph heading 2), ¶1</a></span></span>
+pairs</span><label id="note-44" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx2.SSx1.SSS0.Px2.p1" target="_blank" rel="noopener">Jiang et al. 2025, unnumbered section 2.1, ‘Training Dataset’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2510.08668" target="_blank" rel="noopener" data-title="Hulu-Med: A Transparent Generalist Model towards Holistic Medical Vision-Language Understanding" data-authors="Songtao Jiang, Yuan Wang, Sibo Song, and 22 others">Jiang et al. 2025</a>).
 Summed, that is 13.9M medical to 2.8M general (about 5:1) and 6.4M text
 to 10.3M multimodal (about 0.6:1). The paper reports an ablation in
@@ -1048,7 +1047,7 @@ cannot be read as a description of how Hulu-Med itself was trained.
 Hulu-Med also mixes general data inside stages: stage 2 includes <span
 class="claim" src="2510.08668v2#Sx4.SSx2.SSS0.Px2.p1">approximately 10%
 general-domain text to preserve core language
-capabilities</span><label id="note-46" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx4.SSx2.SSS0.Px2.p1" target="_blank" rel="noopener">Jiang et al. 2025, unnumbered section 4.2 (paragraph heading 2), ¶1</a></span></span>.</p>
+capabilities</span><label id="note-46" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx4.SSx2.SSS0.Px2.p1" target="_blank" rel="noopener">Jiang et al. 2025, unnumbered section 4.2, ‘Stage 2: Medical Multimodal Pre-training’, ¶1</a></span></span>.</p>
 <details class="deep" id="choosing-mixture-weights-automatically"><summary>Choosing mixture weights automatically <span class="lvl-tag">Research level</span></summary>
 <p>Outside medicine, mixture weights have been optimised rather than set
 by hand. DoReMi <span class="claim" src="2305.10429v4#abstract">trains a
@@ -1139,7 +1138,7 @@ VILA also found a cost to freezing: <span class="claim"
 src="2312.07533v4#S3.SS1.SSS0.Px1.p4">freezing the LLM during
 pre-training does not affect 0-shot performance, but degrades in-context
 learning
-capabilities</span><label id="note-56" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07533v4#S3.SS1.SSS0.Px1.p4" target="_blank" rel="noopener">Lin et al. 2023b, §3.1 (paragraph heading 1), ¶4</a></span></span>.
+capabilities</span><label id="note-56" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07533v4#S3.SS1.SSS0.Px1.p4" target="_blank" rel="noopener">Lin et al. 2023b, §3.1, ‘Fine-tuning vs . prompt tuning’, ¶4</a></span></span>.
 Freezing protects text skills at the price of some multimodal ones.</p>
 <h3 id="safety-behaviour">Safety behaviour</h3>
 <p>Prismatic VLMs ablated the 40K language-only ShareGPT conversations
@@ -1236,7 +1235,7 @@ MMMU</span><label id="note-59" for="sn-85" class="margin-toggle sidenote-number"
 which its authors describe as <span class="claim"
 src="2507.05201v4#S4.SS0.SSS0.Px6.p1">only minor decreases in
 performance relative to the general models of the same
-size</span><label id="note-60" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.05201v4#S4.SS0.SSS0.Px6.p1" target="_blank" rel="noopener">Sellergren et al. 2025, §4 (paragraph heading 6), ¶1</a></span></span>
+size</span><label id="note-60" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.05201v4#S4.SS0.SSS0.Px6.p1" target="_blank" rel="noopener">Sellergren et al. 2025, §4, ‘General purpose benchmarks’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2507.05201" target="_blank" rel="noopener" data-title="MedGemma Technical Report" data-authors="Andrew Sellergren, Sahar Kazemzadeh, Tiam Jaroensri, and 78 others">Sellergren et al. 2025</a>).
 MedGemma 1.5 4B, trained further with CT and MRI volumes and
 histopathology whole-slide images, fell to <span class="claim"
@@ -1406,7 +1405,7 @@ algorithm (proximal policy optimization), <span class="claim"
 src="2203.02155v1#S1.SS0.SSS0.Px4.p1">an example of an alignment tax
 since our alignment procedure comes at the cost of lower performance on
 certain
-tasks</span><label id="note-67" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.02155v1#S1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Ouyang et al. 2022, §1 (paragraph heading 4), ¶1</a></span></span>,
+tasks</span><label id="note-67" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.02155v1#S1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Ouyang et al. 2022, §1, ‘We can minimize performance regressions on public NLP datas…’, ¶1</a></span></span>,
 and found that it <span class="claim"
 src="2203.02155v1#S1.SS0.SSS0.Px4.p1">can greatly reduce the performance
 regressions by mixing PPO updates with updates that increase the log
@@ -1420,7 +1419,7 @@ scores</span><sup class="sn-ref"><a href="#note-67" title="Same source as note 6
 <p>where <span class="claim" src="2203.02155v1#S3.SS5.SSS0.Px3.p4">the
 KL reward coefficient β and the pretraining loss coefficient γ control
 the strength of the KL penalty and pretraining gradients
-respectively</span><label id="note-68" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.02155v1#S3.SS5.SSS0.Px3.p4" target="_blank" rel="noopener">Ouyang et al. 2022, §3.5 (paragraph heading 3), ¶4</a></span></span>.
+respectively</span><label id="note-68" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.02155v1#S3.SS5.SSS0.Px3.p4" target="_blank" rel="noopener">Ouyang et al. 2022, §3.5, ‘Reinforcement learning (RL)’, ¶4</a></span></span>.
 This is replay inside the RL stage. None of the CT RL stages read here
 mixes in pretraining or SFT data during RL.</p>
 <p><strong>Contrastive auxiliary loss.</strong> The MLMI model keeps an
@@ -1714,7 +1713,7 @@ so a larger mixture does not simply mean more training. On M3D-VQA,
 <span class="claim" src="2606.11740v1#S4.SS3.SSS0.Px1.p1">2D-only
 training degrades 3D performance; joint 2D+3D training boosts the 3D
 mean accuracy from 61.2 (3D-only) to
-70.2</span><label id="note-82" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.11740v1#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026b, §4.3 (paragraph heading 1), ¶1</a></span></span>,
+70.2</span><label id="note-82" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.11740v1#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026b, §4.3, ‘RQ1: Does joint 2D+3D grounded supervision improve 3D medic…’, ¶1</a></span></span>,
 from a base of <span class="claim"
 src="2606.11740v1#S4.T1">57.3</span><label id="note-83" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.11740v1#S4.T1" target="_blank" rel="noopener">Chen et al. 2026b, Table 1 (§4)</a></span></span>.
 The design supports the authors’ inference: <span class="claim"
@@ -1958,7 +1957,7 @@ Astra’s encoder</h3>
 encoder, <span class="claim" src="2507.05201v4#S2.SS2.SSS2.Px1.p1">to
 retain SigLIP’s existing performance, its original training data (e.g.,
 WebLI) were retained and medical data was mixed with 2%
-weight</span><label id="note-100" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.05201v4#S2.SS2.SSS2.Px1.p1" target="_blank" rel="noopener">Sellergren et al. 2025, §2.2.2 (paragraph heading 1), ¶1</a></span></span>;
+weight</span><label id="note-100" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.05201v4#S2.SS2.SSS2.Px1.p1" target="_blank" rel="noopener">Sellergren et al. 2025, §2.2.2, ‘Vision Encoder Enhancement for MedGemma’, ¶1</a></span></span>;
 for the language model, <span class="claim"
 src="2507.05201v4#S2.SS2.SSS2.Px2.p1">we did not introduce further
 medical text-only data in this step, as the original Gemma 3 mixture was
@@ -1972,7 +1971,7 @@ post-training stage the report states one comparative finding, about
 reinforcement learning (RL): <span class="claim"
 src="2507.05201v4#S2.SS2.SSS2.Px3.p1">for multimodal training, we found
 that RL enables better generalization compared to supervised
-fine-tuning</span><label id="note-101" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.05201v4#S2.SS2.SSS2.Px3.p1" target="_blank" rel="noopener">Sellergren et al. 2025, §2.2.2 (paragraph heading 3), ¶1</a></span></span>,
+fine-tuning</span><label id="note-101" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.05201v4#S2.SS2.SSS2.Px3.p1" target="_blank" rel="noopener">Sellergren et al. 2025, §2.2.2, ‘Post-training’, ¶1</a></span></span>,
 without numbers in the text. MedGemma 1.5’s encoder is frozen, so its
 weights cannot forget. This says nothing about whether the language
 model can still use general visual features after its own training.</p>

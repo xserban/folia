@@ -9,8 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>/* Learning-module page. Layout: one reading column with evidence sidenotes in a right margin (Tufte);
-   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml).
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-29 */
+   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml). */
 :root {
   --bg: #fbfbfa; --surface: #fbfbfa; --panel: #f3f4f3;
   --ink: #1c1f22; --ink-2: #3b4046; --ink-3: #6a7077; --muted: #9ba1a7; --rule: #d8dbde;
@@ -211,8 +210,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 /* P2.2 additions to kit/css/module.css. Role colours (figure-roles.yaml): teal --write = what is kept or selected
    (kept tokens, the selected token, rotary pairs still in phase); slate --decay = grids and the visual block; ochre --read =
    the question / a selected item; grey = text and context. fig-flatten's axis colours (w = slate, h = ochre, d = magenta)
-   mark directions only.
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-12-01 */
+   mark directions only. */
 canvas.hist { width: 100%; display: block; }
 .controls .ctl-name { margin-right: 0.4rem; }
 .content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
@@ -613,7 +611,7 @@ sense in which RoPE is said to favour nearby tokens. The RoFormer paper
 proves a related property for its frequencies, a <span class="claim"
 src="2104.09864v5#S3.SS3.SSS0.Px1.p1">long-term decay, which means the
 inner-product will decay when the relative position
-increase</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.09864v5#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Su et al. 2021, §3.3 (paragraph heading 1), ¶1</a></span></span>
+increase</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.09864v5#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Su et al. 2021, §3.3, ‘Long-term decay’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener" data-title="RoFormer: Enhanced Transformer with Rotary Position Embedding" data-authors="Jianlin Su, Yu Lu, Shengfeng Pan, and 3 others">Su et al. 2021</a>).</p>
 <div id="fig-rope" class="figure" data-widget="rope">
 <p><strong>Figure 1.</strong> Rotary embedding for a head of dimension
@@ -935,7 +933,7 @@ numbering.</p>
 later papers write MRoPE) by <span class="claim"
 src="2409.12191v2#S2.SS1.SSS0.Px2.p1">deconstructing the original rotary
 embedding into three components: temporal, height, and
-width</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.12191v2#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Wang et al. 2024, §2.1 (paragraph heading 2), ¶1</a></span></span>.
+width</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.12191v2#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Wang et al. 2024, §2.1, ‘Multimodal Rotary Position Embedding (M-RoPE)’, ¶1</a></span></span>.
 The rotary pairs of each head are divided into three sections, and each
 section rotates by the token’s index along its own axis (Background,
 axial RoPE). <span class="claim"
@@ -1135,7 +1133,7 @@ questions</span><label id="note-22" for="sn-37" class="margin-toggle sidenote-nu
 The reported measurements are of overall classification: <span
 class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p5">macro-F1 0.6140
 using generated binary answers and macro-AUROC
-0.8710</span><label id="note-23" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p5" target="_blank" rel="noopener">Myronenko et al. 2026, §5.1.1 (paragraph heading 1), ¶5</a></span></span>
+0.8710</span><label id="note-23" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p5" target="_blank" rel="noopener">Myronenko et al. 2026, §5.1.1, ‘Unified evaluation strategy’, ¶5</a></span></span>
 on CT-RATE. The paper reports no comparison with 1D positions and no
 laterality test, so the effect of MRoPE on left–right accuracy is not
 known. Since the training data teach laterality directly, a model with
@@ -1820,7 +1818,7 @@ without a loss in average performance
 transformer instead of dropping them, and <span class="claim"
 src="2210.09461v3#S3.SS0.SSS0.Px3.p2">focuses on matching rather than
 clustering, since matching leaves most of the tokens
-unmerged</span><label id="note-86" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px3.p2" target="_blank" rel="noopener">Bolya et al. 2022, §3 (paragraph heading 3), ¶2</a></span></span>
+unmerged</span><label id="note-86" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px3.p2" target="_blank" rel="noopener">Bolya et al. 2022, §3, ‘Bipartite Soft Matching’, ¶2</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2210.09461" target="_blank" rel="noopener" data-title="Token Merging: Your ViT But Faster" data-authors="Daniel Bolya, Cheng-Yang Fu, Xiaoliang Dai, and 3 others">Bolya et al. 2022</a>).</li>
 <li><em>SparseVLM</em> is <span class="claim"
 src="2410.04417v4#abstract">a text-guided,
@@ -2019,13 +2017,13 @@ correct-side sentence should score higher than its side-swapped
 version</span><label id="note-96" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S1.F1" target="_blank" rel="noopener">Liu et al. 2026b, Figure 1 (§1)</a></span></span>,
 and <span class="claim" src="2611.23529v1#S3.SS1.SSS0.Px4.p3">laterality
 accuracy is reported when evaluating the
-encoders</span><label id="note-97" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px4.p3" target="_blank" rel="noopener">Liu et al. 2026b, §3.1 (paragraph heading 4), ¶3</a></span></span>
+encoders</span><label id="note-97" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px4.p3" target="_blank" rel="noopener">Liu et al. 2026b, §3.1, ‘Laterality’, ¶3</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>).
 Public encoders score between chance and about two-thirds on CT-RATE:
 <span class="claim" src="2611.23529v1#S4.SS3.SSS0.Px3.p1">COLIPRI, the
 second-best public encoder on CT-RATE, can only detect the laterality of
 a finding within a scan by
-chance</span><label id="note-98" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener">Liu et al. 2026b, §4.3 (paragraph heading 3), ¶1</a></span></span>
+chance</span><label id="note-98" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener">Liu et al. 2026b, §4.3, ‘Accuracy does not imply alignment’, ¶1</a></span></span>
 (<span class="claim"
 src="2611.23529v1#S3.T1">51.0%</span><label id="note-99" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S3.T1" target="_blank" rel="noopener">Liu et al. 2026b, Table 1 (§3)</a></span></span>),
 <span class="claim" src="2611.23529v1#S3.T1">CT-CLIP reaches
@@ -2046,7 +2044,7 @@ Gating tokens by a segmentation model can also remove laterality: in the
 segmenter-gated encoder RADAR+, <span class="claim"
 src="2611.23529v1#S4.SS3.SSS0.Px4.p1">RADAR+ assigns left and right
 kidneys to one
-class</span><label id="note-101" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px4.p1" target="_blank" rel="noopener">Liu et al. 2026b, §4.3 (paragraph heading 4), ¶1</a></span></span>.
+class</span><label id="note-101" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px4.p1" target="_blank" rel="noopener">Liu et al. 2026b, §4.3, ‘Learned alignment matches gating without its costs’, ¶1</a></span></span>.
 This test probes the pooled image–text score, not the patch tokens a VLM
 reads. An encoder at chance here may still give a language model enough
 to infer side from token positions; whether it does is what the ablation

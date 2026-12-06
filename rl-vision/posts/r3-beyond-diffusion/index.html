@@ -9,8 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>/* Learning-module page. Layout: one reading column with evidence sidenotes in a right margin (Tufte);
-   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml).
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-29 */
+   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml). */
 :root {
   --bg: #fbfbfa; --surface: #fbfbfa; --panel: #f3f4f3;
   --ink: #1c1f22; --ink-2: #3b4046; --ink-3: #6a7077; --muted: #9ba1a7; --rule: #d8dbde;
@@ -210,8 +209,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .fig-panel .ctl select { max-width: 100%; }
 /* R3 additions to kit/css/module.css. Role colours: teal --write = positive credit, kept tokens, online policy gradient;
    magenta --erase = negative credit, remasked tokens; slate --decay = reference or pretrained values; ochre --read = the
-   selected item. Grey = context.
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-12-04 */
+   selected item. Grey = context. */
 canvas.hist { width: 100%; display: block; }
 .controls .ctl-name { margin-right: 0.4rem; }
 .content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
@@ -649,13 +647,13 @@ class="term"
 data-def="A sampling trick for conditional generators: run the network with and without the condition (for example the prompt) and extrapolate from the unconditional towards the conditional prediction, which strengthens adherence to the condition."
 tabindex="0">Classifier-free guidance</span> (CFG) is applied to the
 logits, <span class="claim"
-src="2406.06525v1#S2.SS3.SSS0.Px4.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>g</mi></msub><mo>=</mo><msub><mi>ℓ</mi><mi>u</mi></msub><mo>+</mo><mi>s</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>ℓ</mi><mi>c</mi></msub><mo>−</mo><msub><mi>ℓ</mi><mi>u</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ell_g = \ell_u + s(\ell_c - \ell_u)</annotation></semantics></math></span><label id="note-9" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06525v1#S2.SS3.SSS0.Px4.p1" target="_blank" rel="noopener">Sun et al. 2024, §2.3 (paragraph heading 4), ¶1</a></span></span>,
+src="2406.06525v1#S2.SS3.SSS0.Px4.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mi>g</mi></msub><mo>=</mo><msub><mi>ℓ</mi><mi>u</mi></msub><mo>+</mo><mi>s</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>ℓ</mi><mi>c</mi></msub><mo>−</mo><msub><mi>ℓ</mi><mi>u</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ell_g = \ell_u + s(\ell_c - \ell_u)</annotation></semantics></math></span><label id="note-9" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06525v1#S2.SS3.SSS0.Px4.p1" target="_blank" rel="noopener">Sun et al. 2024, §2.3, ‘Classifier-free guidance’, ¶1</a></span></span>,
 mixing a conditional and an unconditional prediction with scale
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>.
 Guidance trades diversity for fidelity: in LlamaGen <span class="claim"
 src="2406.06525v1#S3.SS2.SSS0.Px5.p1">the model achieves optimal FID at
 CFG =
-2.0</span><label id="note-10" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06525v1#S3.SS2.SSS0.Px5.p1" target="_blank" rel="noopener">Sun et al. 2024, §3.2 (paragraph heading 5), ¶1</a></span></span>.
+2.0</span><label id="note-10" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06525v1#S3.SS2.SSS0.Px5.p1" target="_blank" rel="noopener">Sun et al. 2024, §3.2, ‘Effect of classifier-free guidance (CFG)’, ¶1</a></span></span>.
 VAR
 (<a class="cite" href="https://arxiv.org/abs/2404.02905" target="_blank" rel="noopener" data-title="Visual Autoregressive Modeling: Scalable Image Generation via Next-Scale Prediction" data-authors="Keyu Tian, Yi Jiang, Zehuan Yuan, and 2 others">Tian et al. 2024</a>)
 changes the order rather than the principle: <span class="claim"
@@ -697,7 +695,7 @@ model that can predict multiple tokens
 simultaneously</span><label id="note-17" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.11838v3#S3.SS4.SSS0.Px3.p1" target="_blank" rel="noopener">Li et al. 2024e, §3.4 (paragraph heading 3), ¶1</a></span></span>,
 and each continuous token is drawn by a small diffusion head, <span
 class="claim" src="2406.11838v3#S3.SS2.SSS0.Px1.p1">a small MLP
-network</span><label id="note-18" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.11838v3#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Li et al. 2024e, §3.2 (paragraph heading 1), ¶1</a></span></span>.</p>
+network</span><label id="note-18" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.11838v3#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Li et al. 2024e, §3.2, ‘Loss function’, ¶1</a></span></span>.</p>
 <h3 id="metrics-for-sets-of-images">Metrics for sets of images</h3>
 <p>The class-conditional experiments report four numbers on ImageNet.
 <span class="term"
@@ -757,7 +755,7 @@ looks at frames and infers the action. VPT
 trained one on a small labelled set to label a large set of gameplay
 videos; unlike a policy, <span class="claim"
 src="2206.11795v1#S3.SS0.SSS0.Px1.p1">the IDM can be
-non-causal</span><label id="note-23" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.11795v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Baker et al. 2022, §3 (paragraph heading 1), ¶1</a></span></span>,
+non-causal</span><label id="note-23" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.11795v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Baker et al. 2022, §3, ‘Inverse Dynamics Models (IDM)’, ¶1</a></span></span>,
 using future as well as past frames, and <span class="claim"
 src="2206.11795v1#S4.SS1.p1">our best IDM trains on only 1962 hours of
 data</span><label id="note-24" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.11795v1#S4.SS1.p1" target="_blank" rel="noopener">Baker et al. 2022, §4.1, ¶1</a></span></span>
@@ -1051,7 +1049,7 @@ images</span><label id="note-58" for="sn-77" class="margin-toggle sidenote-numbe
 and scored by HPSv2, a unified reward model, <span class="claim"
 src="2507.22058v1#S3.SS2.SSS2.Px3.p1">the Qwen2.5-VL-32B vision-language
 model to compute an alignment
-reward</span><label id="note-59" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.22058v1#S3.SS2.SSS2.Px3.p1" target="_blank" rel="noopener">Geng et al. 2025, §3.2.2 (paragraph heading 3), ¶1</a></span></span>
+reward</span><label id="note-59" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.22058v1#S3.SS2.SSS2.Px3.p1" target="_blank" rel="noopener">Geng et al. 2025, §3.2.2, ‘Text-Image Alignment Score’, ¶1</a></span></span>
 and <span class="term"
 data-def="Optical character recognition: reading the text shown in an image. As a reward, the text read from a generated image is compared with the text the prompt asked for."
 tabindex="0">OCR</span> accuracy. Here RL has a second role besides
@@ -1059,7 +1057,7 @@ alignment: the authors attribute the gain over supervised best-of-N
 partly to the fact that supervised fine-tuning, or <span class="claim"
 src="2507.22058v1#S4.SS4.SSS0.Px2.p1">SFT trains the AR and diffusion
 modules
-separately</span><label id="note-60" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.22058v1#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener">Geng et al. 2025, §4.4 (paragraph heading 2), ¶1</a></span></span>,
+separately</span><label id="note-60" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.22058v1#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener">Geng et al. 2025, §4.4, ‘RL outperforms SFT with Best-of-N sampling’, ¶1</a></span></span>,
 while RL tunes the token generator to what the decoder expects.</p>
 </details>
 </section>
@@ -1093,7 +1091,7 @@ the sampled code keeps its own update. Simplifications: a 48-code
 codebook in two dimensions, cluster boundaries in place of GCPO’s
 entropy-gradient map, 6 Euclidean neighbours instead of GR-GRPO’s <span
 class="claim"
-src="url_media-eventhosts-cc-conferences-eccv2026-pdfs-6006-pdf#p63">64</span><label id="note-61" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://media.eventhosts.cc/Conferences/ECCV2026/pdfs/6006.pdf" target="_blank" rel="noopener">Zhang et al. 2026 (GR-GRPO), ¶63 of the extracted text</a></span></span>
+src="url_media-eventhosts-cc-conferences-eccv2026-pdfs-6006-pdf#p63">64</span><label id="note-61" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://media.eventhosts.cc/Conferences/ECCV2026/pdfs/6006.pdf" target="_blank" rel="noopener" title="paragraph 63 of the extracted text">Zhang et al. 2026 (GR-GRPO), ‘4.1 Experimental Setup’</a></span></span>
 by <span class="claim"
 src="url_media-eventhosts-cc-conferences-eccv2026-pdfs-6006-pdf#p42">cosine
 similarity</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.</p>
@@ -1604,7 +1602,7 @@ class="claim"
 src="url_raw-githubusercontent-com-mlresearch-v306-main-assets-cao26a#p9">as
 a final-stage policy refinement, rather than as the primary source of
 the
-architectural</span><label id="note-123" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/cao26ab/cao26ab.pdf" target="_blank" rel="noopener">Cao and Zhang 2026 (StructMAR), ¶9 of the extracted text</a></span></span>
+architectural</span><label id="note-123" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/cao26ab/cao26ab.pdf" target="_blank" rel="noopener" title="paragraph 9 of the extracted text">Cao and Zhang 2026 (StructMAR), ‘1. Introduction’</a></span></span>
 gain. It treats <span class="claim"
 src="url_raw-githubusercontent-com-mlresearch-v306-main-assets-cao26a#p53">the
 masked denoising generation of continuous latents as a stochastic
@@ -1673,7 +1671,7 @@ image</span><label id="note-124" for="sn-174" class="margin-toggle sidenote-numb
 and CLIPScore
 (<a class="cite" href="https://arxiv.org/abs/2104.08718" target="_blank" rel="noopener" data-title="CLIPScore: A Reference-free Evaluation Metric for Image Captioning" data-authors="Jack Hessel, Ari Holtzman, Maxwell Forbes, and 2 others">Hessel et al. 2021</a>)
 defines <span class="claim"
-src="2104.08718v3#S3.SS0.SSS0.Px2.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">CLIP-S</mtext><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>w</mi><mo>⋅</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{CLIP-S}(c, v) = w \cdot \max(\cos(c, v), 0)</annotation></semantics></math></span><label id="note-125" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.08718v3#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Hessel et al. 2021, §3 (paragraph heading 2), ¶1</a></span></span>
+src="2104.08718v3#S3.SS0.SSS0.Px2.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">CLIP-S</mtext><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>w</mi><mo>⋅</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{CLIP-S}(c, v) = w \cdot \max(\cos(c, v), 0)</annotation></semantics></math></span><label id="note-125" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.08718v3#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Hessel et al. 2021, §3, ‘Evaluating Caption Generations with CLIP’, ¶1</a></span></span>
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">w = 2.5</annotation></semantics></math>.
 It was proposed for captioning, where the authors list <span
@@ -1696,7 +1694,7 @@ v2</span><label id="note-127" for="sn-177" class="margin-toggle sidenote-number"
 HPSv3 replaces CLIP with a 7B vision–language model, <span class="claim"
 src="2508.03789v2#S4.SS1.SSS0.Px1.p1">QWen2-VL as the backbone to
 extract features from both images and
-text</span><label id="note-128" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.03789v2#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Ma et al. 2025a, §4.1 (paragraph heading 1), ¶1</a></span></span>.</li>
+text</span><label id="note-128" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.03789v2#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Ma et al. 2025a, §4.1, ‘Architecture’, ¶1</a></span></span>.</li>
 <li><em>Detectors checking the prompt.</em> GenEval
 (<a class="cite" href="https://arxiv.org/abs/2310.11513" target="_blank" rel="noopener" data-title="GenEval: An Object-Focused Framework for Evaluating Text-to-Image Alignment" data-authors="Dhruba Ghosh, Hanna Hajishirzi, Ludwig Schmidt">Ghosh et al. 2023</a>)
 uses <span class="claim" src="2310.11513v1#S1.p3">an object detection
@@ -1726,7 +1724,7 @@ src="2602.11146v2#S4.SS2.p1">takes a noisy latent together with
 prompt</span><label id="note-132" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.11146v2#S4.SS2.p1" target="_blank" rel="noopener">Liu et al. 2026e, §4.2, ¶1</a></span></span>,
 and its query head <span class="claim"
 src="2602.11146v2#S4.SS2.SSS0.Px3.p1">attends to visual and text
-tokens</span><label id="note-133" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.11146v2#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener">Liu et al. 2026e, §4.2 (paragraph heading 3), ¶1</a></span></span>.
+tokens</span><label id="note-133" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.11146v2#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener">Liu et al. 2026e, §4.2, ‘Q-Former Scoring’, ¶1</a></span></span>.
 It removes the vision–language model but keeps the prompt as an
 input.</p>
 <h3 id="reliability-of-language-based-rewards">Reliability of
@@ -1755,11 +1753,11 @@ baseline of
 the baseline is above 50% presumably because <span class="claim"
 src="2305.01569v2#S4.SS0.SSS0.Px1.p1">our metric assigns one point to
 the model for predicting the same label as the
-user</span><label id="note-139" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.01569v2#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Kirstain et al. 2023, §4 (paragraph heading 1), ¶1</a></span></span>
+user</span><label id="note-139" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.01569v2#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Kirstain et al. 2023, §4, ‘Metric’, ¶1</a></span></span>
 and half a point for ties. The authors note that <span class="claim"
 src="2305.01569v2#S4.SS0.SSS0.Px4.p3">PickScore often chooses more
 aesthetically pleasing images than CLIP-H; at times,
-at</span><label id="note-140" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.01569v2#S4.SS0.SSS0.Px4.p3" target="_blank" rel="noopener">Kirstain et al. 2023, §4 (paragraph heading 4), ¶3</a></span></span>
+at</span><label id="note-140" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.01569v2#S4.SS0.SSS0.Px4.p3" target="_blank" rel="noopener">Kirstain et al. 2023, §4, ‘Results’, ¶3</a></span></span>
 the cost of faithfulness to the prompt.</li>
 <li><em>Against each other.</em> On GenAI-Bench’s compositional prompts
 (its image subset), pairwise accuracy is <span class="claim"
@@ -1798,7 +1796,7 @@ near zero for LLaVA.</li>
 people directly: <span class="claim"
 src="2310.11513v1#S4.SS0.SSS0.Px2.p1">GenEval obtains 83% agreement with
 human
-annotators</span><label id="note-147" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.11513v1#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Ghosh et al. 2023, §4 (paragraph heading 2), ¶1</a></span></span>,
+annotators</span><label id="note-147" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.11513v1#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Ghosh et al. 2023, §4, ‘Analysis’, ¶1</a></span></span>,
 against 88% between annotators and <span class="claim"
 src="2310.11513v1#S4.SS0.SSS0.Px2.p1">80% for
 CLIPScore</span><sup class="sn-ref"><a href="#note-147" title="Same source as note 147">147</a></sup>
@@ -2026,7 +2024,7 @@ base</span><label id="note-162" for="sn-221" class="margin-toggle sidenote-numbe
 which the authors read as <span class="claim"
 src="2605.18365v1#S4.SS3.SSS0.Px1.p2">holistic assessment signals lack
 the geometric specificity
-needed</span><label id="note-163" for="sn-222" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-222" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.18365v1#S4.SS3.SSS0.Px1.p2" target="_blank" rel="noopener">Ackermann et al. 2026, §4.3 (paragraph heading 1), ¶2</a></span></span>.
+needed</span><label id="note-163" for="sn-222" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-222" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.18365v1#S4.SS3.SSS0.Px1.p2" target="_blank" rel="noopener">Ackermann et al. 2026, §4.3, ‘Reward Function’, ¶2</a></span></span>.
 It is the only direct comparison read here between a reward without
 language and a language judge for the same property. Two caveats: MEt3R
 is itself a geometric consistency measure, close to the reward; and
@@ -2134,7 +2132,7 @@ action</span><label id="note-179" for="sn-239" class="margin-toggle sidenote-num
 The IDM is VPT’s, <span class="claim"
 src="2509.23958v1#S5.SS1.SSS0.Px1.p2">trained on 2,000 hours of
 carefully curated gameplay
-videos</span><label id="note-180" for="sn-240" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-240" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.23958v1#S5.SS1.SSS0.Px1.p2" target="_blank" rel="noopener">Ye et al. 2025, §5.1 (paragraph heading 1), ¶2</a></span></span>,
+videos</span><label id="note-180" for="sn-240" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-240" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.23958v1#S5.SS1.SSS0.Px1.p2" target="_blank" rel="noopener">Ye et al. 2025, §5.1, ‘Implementation Detail’, ¶2</a></span></span>,
 run on 16-frame windows. The world models are MineWorld (autoregressive
 over VQ tokens, so GRPO applies as in §1) and NFD (a frame-by-frame
 diffusion model, for which <span class="claim"
@@ -2173,7 +2171,7 @@ own limitation is that <span class="claim"
 src="2509.23958v1#S7.SS0.SSS0.Px1.p1">as the IDM cannot achieve perfect
 accuracy, the attainable performance of our method is bounded by the
 IDM’s
-accuracy</span><label id="note-185" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.23958v1#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Ye et al. 2025, §7 (paragraph heading 1), ¶1</a></span></span>.
+accuracy</span><label id="note-185" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.23958v1#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Ye et al. 2025, §7, ‘Limitations’, ¶1</a></span></span>.
 <a class="figref" href="#fig-idm">Figure 5</a> shows the mechanism at
 the level of one group. With per-frame accuracy
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
@@ -2262,20 +2260,20 @@ which is online but does not use the policy’s likelihood.</p>
 trains token-based video world models on robot data with a reward of
 <span class="claim" src="2505.13934v2#S6.SS1.SSS0.Px2.p1">negative L1
 plus LPIPS between decoded predicted and ground-truth
-frames</span><label id="note-196" for="sn-261" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-261" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.13934v2#S6.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Wu et al. 2025b, §6.1 (paragraph heading 2), ¶1</a></span></span>.
+frames</span><label id="note-196" for="sn-261" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-261" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.13934v2#S6.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Wu et al. 2025b, §6.1, ‘World model’, ¶1</a></span></span>.
 On RT-1, multi-step LPIPS improves <span class="claim"
 src="2505.13934v2#S5.T3">from 14.8 to
 13.4</span><label id="note-197" for="sn-262" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-262" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.13934v2#S5.T3" target="_blank" rel="noopener">Wu et al. 2025b, Table 3 (§5)</a></span></span>,
 and <span class="claim" src="2505.13934v2#S6.SS3.SSS0.Px1.p1">the
 repetition rate from 48.6% to
-9.9%</span><label id="note-198" for="sn-263" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-263" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.13934v2#S6.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Wu et al. 2025b, §6.3 (paragraph heading 1), ¶1</a></span></span>:
+9.9%</span><label id="note-198" for="sn-263" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-263" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.13934v2#S6.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Wu et al. 2025b, §6.3, ‘Mitigating repetition’, ¶1</a></span></span>:
 RL mitigates a failure of likelihood training in which the model copies
 the previous frame. A limit is that <span class="claim"
 src="2505.13934v2#S6.SS3.SSS0.Px3.p1">as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 increases to 100, the base model catches up and eventually surpasses
 RLVR-trained
-models</span><label id="note-199" for="sn-264" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-264" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.13934v2#S6.SS3.SSS0.Px3.p1" target="_blank" rel="noopener">Wu et al. 2025b, §6.3 (paragraph heading 3), ¶1</a></span></span>
+models</span><label id="note-199" for="sn-264" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-264" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.13934v2#S6.SS3.SSS0.Px3.p1" target="_blank" rel="noopener">Wu et al. 2025b, §6.3, ‘Test-time scaling’, ¶1</a></span></span>
 under best-of-N selection. The authors caution that classical visual
 metrics do not capture physical rules or temporal consistency. RLIR
 re-ran this pixel reward on Minecraft and, among its explanations for
@@ -2295,7 +2293,7 @@ receive explicit force
 conditions</span><label id="note-202" for="sn-267" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-267" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.27164v1#A1.SS4.p1" target="_blank" rel="noopener">Xu et al. 2026a, Appendix 1.4, ¶1</a></span></span>;
 it uses <span class="claim" src="2611.27164v1#S3.SS3.SSS0.Px1.p1">the
 frozen V-JEPA
-predictor</span><label id="note-203" for="sn-268" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-268" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.27164v1#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Xu et al. 2026a, §3.3 (paragraph heading 1), ¶1</a></span></span>
+predictor</span><label id="note-203" for="sn-268" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-268" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.27164v1#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Xu et al. 2026a, §3.3, ‘Attribution-aligned physics reward’, ¶1</a></span></span>
 to reward physically plausible motion, but needs a gate that filters
 degenerate rollouts such as static videos; without it, the
 out-of-distribution score is <span class="claim"
@@ -2315,7 +2313,7 @@ combines a pose-based action reward with HPSv3 and reports that single
 rewards are hacked: the action reward alone degrades quality, <span
 class="claim" src="2602.09022v1#S4.SS3.SSS0.Px2.p1">using only the
 Visual Quality (VQ)
-Score</span><label id="note-206" for="sn-271" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-271" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.09022v1#S4.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Wang et al. 2026g, §4.3 (paragraph heading 2), ¶1</a></span></span>
+Score</span><label id="note-206" for="sn-271" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-271" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.09022v1#S4.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Wang et al. 2026g, §4.3, ‘Complementary Reward Functions’, ¶1</a></span></span>
 yields static content. With both, combined-action accuracy over long
 rollouts rises <span class="claim" src="2602.09022v1#S4.T1">from 19.70
 to
@@ -2329,7 +2327,7 @@ trajectory</span><label id="note-208" for="sn-273" class="margin-toggle sidenote
 but ignore the visual quality of the motion; its action-accuracy gain
 over WorldCompass is <span class="claim"
 src="2609.03952v1#S4.SS3.SSS0.Px2.p1">1.58 to 2.78
-points</span><label id="note-209" for="sn-274" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-274" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.03952v1#S4.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Wang et al. 2026k, §4.3 (paragraph heading 2), ¶1</a></span></span>,
+points</span><label id="note-209" for="sn-274" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-274" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.03952v1#S4.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Wang et al. 2026k, §4.3, ‘Quantitative comparison’, ¶1</a></span></span>,
 measured by a geometry estimator. In 3D generation, DSO
 (<a class="cite" href="https://arxiv.org/abs/2503.22677" target="_blank" rel="noopener" data-title="DSO: Aligning 3D Generators with Simulation Feedback for Physical Soundness" data-authors="Ruining Li, Chuanxia Zheng, Christian Rupprecht, Andrea Vedaldi">Li et al. 2025e</a>)
 uses <span class="claim" src="2503.22677v2#abstract">feedback from a
@@ -2416,7 +2414,7 @@ that <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2024-papers-miao-training#p29">it
 is intractable to design a reward function based on a single image to
 evaluate the
-diversity</span><label id="note-216" for="sn-285" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-285" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2024/papers/Miao_Training_Diffusion_Models_Towards_Diverse_Image_Generation_with_Reinforcement_Learning_CVPR_2024_paper.pdf" target="_blank" rel="noopener">Miao et al. 2024, ¶29 of the extracted text</a></span></span>
+diversity</span><label id="note-216" for="sn-285" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-285" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2024/papers/Miao_Training_Diffusion_Models_Towards_Diverse_Image_Generation_with_Reinforcement_Learning_CVPR_2024_paper.pdf" target="_blank" rel="noopener" title="paragraph 29 of the extracted text">Miao et al. 2024, ‘4.1. Diversity Reward’</a></span></span>
 and <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2024-papers-miao-training#p10">use
 the negative MMD value to indicate the coverage of the current
@@ -2474,14 +2472,14 @@ data to model density, and <span class="claim"
 src="2606.19162v1#S4.SS0.SSS0.Px1.p1">forcing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mo>*</mo></msup><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p^* = q</annotation></semantics></math>
 identifies the ideal
-reward</span><label id="note-220" for="sn-295" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-295" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Beltran-Velez et al. 2026, §4 (paragraph heading 1), ¶1</a></span></span>
+reward</span><label id="note-220" for="sn-295" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-295" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Beltran-Velez et al. 2026, §4, ‘From samples to rewards’, ¶1</a></span></span>
 as exactly that log-ratio under KL-regularised RL: the reward that would
 make the fine-tuned model equal to the data distribution. Restricting
 the discriminator to an encoder’s features means that <span
 class="claim" src="2606.19162v1#S4.SS0.SSS0.Px2.p2">DRL will generally
 never be able to target
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
-exactly</span><label id="note-221" for="sn-296" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-296" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px2.p2" target="_blank" rel="noopener">Beltran-Velez et al. 2026, §4 (paragraph heading 2), ¶2</a></span></span>;
+exactly</span><label id="note-221" for="sn-296" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-296" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px2.p2" target="_blank" rel="noopener">Beltran-Velez et al. 2026, §4, ‘Using representations’, ¶2</a></span></span>;
 it matches the data only in what the encoder sees. Without guidance, FID
 on SiT falls <span class="claim" src="2606.19162v1#abstract">from 9.38
 to
@@ -2489,16 +2487,16 @@ to
 But DRL optimises the objective with adjoint matching (R2), whose <span
 class="claim" src="2606.19162v1#A6.SS0.SSS0.Px3.p1">terminal condition
 is the reward
-gradient</span><label id="note-222" for="sn-298" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-298" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#A6.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Beltran-Velez et al. 2026, Appendix 6 (paragraph heading 3), ¶1</a></span></span>:
+gradient</span><label id="note-222" for="sn-298" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-298" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#A6.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Beltran-Velez et al. 2026, Appendix 6, ‘Adjoint methods and adjoint matching’, ¶1</a></span></span>:
 it differentiates the reward, rather than using a policy gradient. And
 the gain is smaller with guidance: <span class="claim"
 src="2606.19162v1#A2.SS0.SSS0.Px1.p1">the improvements of DRL over the
 base model are smaller when both are
-sampled</span><label id="note-223" for="sn-299" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-299" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#A2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Beltran-Velez et al. 2026, Appendix 2 (paragraph heading 1), ¶1</a></span></span>
+sampled</span><label id="note-223" for="sn-299" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-299" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#A2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Beltran-Velez et al. 2026, Appendix 2, ‘Classifier-free guidance’, ¶1</a></span></span>
 with their best guidance, and for SiT and REPA the Inception-space FD
 with guidance is worse than the base (<span class="claim"
 src="2606.19162v1#S5.SS0.SSS0.Px1.p2">the only clear
-exceptions</span><label id="note-224" for="sn-300" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-300" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#S5.SS0.SSS0.Px1.p2" target="_blank" rel="noopener">Beltran-Velez et al. 2026, §5 (paragraph heading 1), ¶2</a></span></span>
+exceptions</span><label id="note-224" for="sn-300" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-300" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#S5.SS0.SSS0.Px1.p2" target="_blank" rel="noopener">Beltran-Velez et al. 2026, §5, ‘DRL Reduces the Distributional Gap Along Semantically Meani…’, ¶2</a></span></span>
 among 16 model–space pairs) (<span class="claim"
 src="2606.19162v1#A10.T3">1.50</span><label id="note-225" for="sn-301" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-301" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#A10.T3" target="_blank" rel="noopener">Beltran-Velez et al. 2026, Table 3 (Appendix 10)</a></span></span>
 for the base).</p>
@@ -2653,7 +2651,7 @@ on VBench prompts, attributed to smoother camera paths.</li>
 <li>VideoGPA: <span class="claim"
 src="2601.23286v4#S4.SS1.SSS3.Px3.p1">static videos are filtered out
 during both training and
-evaluation</span><label id="note-234" for="sn-315" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-315" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.23286v4#S4.SS1.SSS3.Px3.p1" target="_blank" rel="noopener">Du et al. 2026, §4.1.3 (paragraph heading 3), ¶1</a></span></span>,
+evaluation</span><label id="note-234" for="sn-315" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-315" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.23286v4#S4.SS1.SSS3.Px3.p1" target="_blank" rel="noopener">Du et al. 2026, §4.1.3, ‘Human-Aligned Video Quality’, ¶1</a></span></span>,
 and training prompts ask for a static scene.</li>
 <li>PAVXploreRL: the V-JEPA prediction reward favours static
 predictions, and without its zero-action correction <span class="claim"
@@ -2663,7 +2661,7 @@ videos</span><label id="note-235" for="sn-316" class="margin-toggle sidenote-num
 <li>PhysForce: <span class="claim"
 src="2611.27164v1#S3.SS3.SSS0.Px2.p1">the physics reward may assign high
 scores to degenerate rollouts, including static
-videos</span><label id="note-236" for="sn-317" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-317" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.27164v1#S3.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Xu et al. 2026a, §3.3 (paragraph heading 2), ¶1</a></span></span>,
+videos</span><label id="note-236" for="sn-317" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-317" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.27164v1#S3.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Xu et al. 2026a, §3.3, ‘Dynamic Gate’, ¶1</a></span></span>,
 so a VBench-based gate filters them.</li>
 <li>WorldCompass, a camera-conditioned world model trained with a pose
 reward and the preference model HPSv3: with only the image-quality
@@ -2694,7 +2692,7 @@ the headline result uses DRO, a variant trained on single labelled
 samples rather than preference pairs) <span class="claim"
 src="2503.22677v2#S4.SS5.SSS0.Px1.p1">the model eventually “cheats” by
 generating a flat structure beneath the 3D
-asset</span><label id="note-238" for="sn-319" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-319" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.22677v2#S4.SS5.SSS0.Px1.p1" target="_blank" rel="noopener">Li et al. 2025e, §4.5 (paragraph heading 1), ¶1</a></span></span>.</li>
+asset</span><label id="note-238" for="sn-319" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-319" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.22677v2#S4.SS5.SSS0.Px1.p1" target="_blank" rel="noopener">Li et al. 2025e, §4.5, ‘Scaling with training compute’, ¶1</a></span></span>.</li>
 <li><em>Noise past the checker’s range.</em> In GrndCtrl, <span
 class="claim" src="2512.01952v2#A3.p2">when unconstrained in
 post-training iterations, the added visual
@@ -2822,7 +2820,7 @@ without a cold start. PixelDRL-MG
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="Pixel level deep reinforcement learning for accurate and robust medical image segmentation">PixelDRL-MG (2025)</a>),
 an actor-critic in which <span class="claim"
 src="pmc_PMC11894052#p7">each pixel is treated as an
-agent</span><label id="note-255" for="sn-338" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-338" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="" target="_blank" rel="noopener">PixelDRL-MG (2025), ¶7 of the extracted text</a></span></span>
+agent</span><label id="note-255" for="sn-338" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-338" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="" target="_blank" rel="noopener" title="paragraph 7 of the extracted text">PixelDRL-MG (2025), ‘Introduction’</a></span></span>
 on medical MRI, reports a cardiac <span class="term"
 data-def="The Dice coefficient: twice the overlap of a predicted and a true mask divided by the sum of their sizes; 1 is perfect overlap."
 tabindex="0">Dice</span> of <span class="claim"
@@ -2877,7 +2875,7 @@ The RL stage adds a little over a warm start that imitates heuristic
 pseudo-labels: <span class="claim"
 src="2611.05742v1#A3.SS0.SSS0.Px3.p1">mAP increases monotonically with
 RL iterations
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>58.06</mn><mo>→</mo><mn>58.84</mn></mrow><annotation encoding="application/x-tex">58.06 \rightarrow 58.84</annotation></semantics></math>)</span><label id="note-260" for="sn-352" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-352" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.05742v1#A3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Gupta et al. 2026, Appendix 3 (paragraph heading 3), ¶1</a></span></span>.</li>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>58.06</mn><mo>→</mo><mn>58.84</mn></mrow><annotation encoding="application/x-tex">58.06 \rightarrow 58.84</annotation></semantics></math>)</span><label id="note-260" for="sn-352" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-352" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.05742v1#A3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Gupta et al. 2026, Appendix 3, ‘Number of warm-start and RL iterations’, ¶1</a></span></span>.</li>
 <li><em>Gaze.</em> A position paper
 (<a class="cite" href="https://arxiv.org/abs/2508.16317" target="_blank" rel="noopener" data-title="Vision encoders should be image size agnostic and task driven" data-authors="Nedyalko Prisadnikov, Danda Pani Paudel, Yuqian Fu, Luc Van Gool">Prisadnikov et al. 2025</a>)
 trains a GRPO policy that picks where a frozen network looks next on
@@ -2918,18 +2916,18 @@ higher (<span class="claim" src="2511.15256v1#S4.T6">62.16 against
 as it is on STL-10 and VOC. DINO-R1
 (<a class="cite" href="https://arxiv.org/abs/2505.24025" target="_blank" rel="noopener" data-title="DINO-R1: Incentivizing Reasoning Capability in Vision Foundation Models" data-authors="Chenbin Pan, Wenbin He, Zhengzhong Tu, Liu Ren">Pan et al. 2025b</a>)
 scores every detection query by its matching cost, <span class="claim"
-src="2505.24025v2#S3.SS3.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mi>−</mi><msub><mi>γ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">r_i = -\gamma_i</annotation></semantics></math></span><label id="note-267" for="sn-360" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-360" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24025v2#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Pan et al. 2025b, §3.3 (paragraph heading 1), ¶1</a></span></span>,
+src="2505.24025v2#S3.SS3.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mi>−</mi><msub><mi>γ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">r_i = -\gamma_i</annotation></semantics></math></span><label id="note-267" for="sn-360" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-360" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24025v2#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Pan et al. 2025b, §3.3, ‘Query-level relative reward’, ¶1</a></span></span>,
 normalises across queries and applies the loss to these advantages
 directly; it improves zero-shot COCO <span class="claim"
 src="2505.24025v2#S4.SS2.SSS0.Px1.p1">from 19.9 to
-24.0</span><label id="note-268" for="sn-361" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-361" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24025v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Pan et al. 2025b, §4.2 (paragraph heading 1), ¶1</a></span></span>,
+24.0</span><label id="note-268" for="sn-361" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-361" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24025v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Pan et al. 2025b, §4.2, ‘Out-of-domain detection on COCO and LVIS’, ¶1</a></span></span>,
 while a text-prompted Grounding DINO <span class="claim"
 src="2505.24025v2#S4.T1">reaches
 50.4</span><label id="note-269" for="sn-362" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-362" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24025v2#S4.T1" target="_blank" rel="noopener">Pan et al. 2025b, Table 1 (§4)</a></span></span>
 zero-shot, and language enters training through <span class="claim"
 src="2505.24025v2#S3.SS2.SSS0.Px2.p1">region-level contrastive learning
 between visual prompts and their corresponding
-text</span><label id="note-270" for="sn-363" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-363" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24025v2#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Pan et al. 2025b, §3.2 (paragraph heading 2), ¶1</a></span></span>
+text</span><label id="note-270" for="sn-363" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-363" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24025v2#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Pan et al. 2025b, §3.2, ‘Semantic Alignment and Prompt Sampling’, ¶1</a></span></span>
 embeddings. Both are dense supervised objectives in GRPO’s notation.
 Restore-R1
 (<a class="cite" href="https://arxiv.org/abs/2512.18599" target="_blank" rel="noopener" data-title="Restore-R1: Efficient Image Restoration Agents via Reinforcement Learning with Multimodal LLM Perceptual Feedback" data-authors="Jianglin Lu, Yuanwei Wu, Ziyi Zhao, and 4 others">Lu et al. 2025</a>)
@@ -3189,7 +3187,7 @@ text-to-video variant is also trained)</td>
 <td style="text-align: left;">offline DPO</td>
 <td style="text-align: left;">epipolar <span class="claim"
 src="2601.23286v4#S4.SS2.SSS0.Px1.p1">0.585 →
-0.539</span><label id="note-287" for="sn-384" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-384" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.23286v4#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Du et al. 2026, §4.2 (paragraph heading 1), ¶1</a></span></span>;
+0.539</span><label id="note-287" for="sn-384" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-384" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.23286v4#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Du et al. 2026, §4.2, ‘Image-to-Video (I2V)’, ¶1</a></span></span>;
 VideoReward win rate <span class="claim"
 src="2601.23286v4#S4.SS2.SSS0.Px1.p1">76%</span><sup class="sn-ref"><a href="#note-287" title="Same source as note 287">287</a></sup></td>
 <td style="text-align: left;">partly</td>

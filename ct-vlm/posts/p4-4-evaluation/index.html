@@ -9,8 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>/* Learning-module page. Layout: one reading column with evidence sidenotes in a right margin (Tufte);
-   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml).
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-29 */
+   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml). */
 :root {
   --bg: #fbfbfa; --surface: #fbfbfa; --panel: #f3f4f3;
   --ink: #1c1f22; --ink-2: #3b4046; --ink-3: #6a7077; --muted: #9ba1a7; --rule: #d8dbde;
@@ -209,8 +208,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .fig-panel > .ctl { margin: 0.6rem 0 0.4rem; }
 .fig-panel .ctl select { max-width: 100%; }
 /* P2.3 additions to kit/css/module.css. Role colours: target organ / lesion = --erase, control organ = --read,
-   difference (the measured effect) = --write, other patient / pooled tokens = --decay.
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-12-01 (copied from P3.3 for P4.4, 2026-12-03) */
+   difference (the measured effect) = --write, other patient / pooled tokens = --decay. */
 canvas.plot { width: 100%; display: block; }
 .controls .ctl-name { margin-right: 0.4rem; }
 .content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); font: 0.82rem/1.38 var(--sans); }
@@ -795,12 +793,12 @@ The authors <span class="claim"
 src="1904.09675v3#S3.SS0.SSS0.Px3.p1">use greedy matching, where each
 token is matched to the most similar token in the other sentence, and
 combine precision and recall into an
-F1</span><label id="note-14" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.09675v3#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Zhang et al. 2019, §3 (paragraph heading 3), ¶1</a></span></span>
+F1</span><label id="note-14" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.09675v3#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Zhang et al. 2019, §3, ‘BERTScore’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/1904.09675" target="_blank" rel="noopener" data-title="BERTScore: Evaluating Text Generation with BERT" data-authors="Tianyi Zhang, Varsha Kishore, Felix Wu, and 2 others">Zhang et al. 2019</a>).</p>
 <p>Two properties matter for reports. First, <span class="claim"
 src="1904.09675v3#S3.SS0.SSS0.Px5.p1">in practice the scores fall in a
 limited range, potentially because of the learned geometry of contextual
-embeddings</span><label id="note-15" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.09675v3#S3.SS0.SSS0.Px5.p1" target="_blank" rel="noopener">Zhang et al. 2019, §3 (paragraph heading 5), ¶1</a></span></span>;
+embeddings</span><label id="note-15" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.09675v3#S3.SS0.SSS0.Px5.p1" target="_blank" rel="noopener">Zhang et al. 2019, §3, ‘Baseline Rescaling’, ¶1</a></span></span>;
 the authors note that <span class="claim"
 src="1904.09675v3#S3.SS0.SSS0.Px5.p1">this does not affect ranking but
 makes the score less
@@ -842,12 +840,12 @@ variants of CT-RATE reference reports with a language model: <span
 class="claim" src="2604.24001v1#S5.SS2.SSS0.Px2.p1">rewrites with
 different phrasing, sentence structures and synonyms, strictly
 preserving all clinical
-facts</span><label id="note-20" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24001v1#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Yuan et al. 2026a, §5.2 (paragraph heading 2), ¶1</a></span></span>
+facts</span><label id="note-20" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24001v1#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Yuan et al. 2026a, §5.2, ‘Paraphrased Report’, ¶1</a></span></span>
 (CT-RATE-pos), and <span class="claim"
 src="2604.24001v1#S5.SS2.SSS0.Px1.p1">“near-perfect” but factually
 incorrect reports made by introducing fine-grained clinical errors into
 the
-references</span><label id="note-21" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24001v1#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Yuan et al. 2026a, §5.2 (paragraph heading 1), ¶1</a></span></span>
+references</span><label id="note-21" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24001v1#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Yuan et al. 2026a, §5.2, ‘Adversarial Report’, ¶1</a></span></span>
 (CT-RATE-neg), limited to <span class="claim"
 src="2604.24001v1#S5.SS2.SSS0.Px1.p1">attribute errors such as location
 or
@@ -995,7 +993,7 @@ arguing that <span class="claim"
 src="1904.02633v2#S1.SS0.SSS0.Px1.p1">transplanting natural language
 generation techniques onto this task only guarantees the reports to look
 real rather than to predict
-right</span><label id="note-29" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.02633v2#S1.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Liu et al. 2019, §1 (paragraph heading 1), ¶1</a></span></span>
+right</span><label id="note-29" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.02633v2#S1.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Liu et al. 2019, §1, ‘Clinical Relevance’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/1904.02633" target="_blank" rel="noopener" data-title="Clinically Accurate Chest X-Ray Report Generation" data-authors="Guanxiong Liu, Tzu-Ming Harry Hsu, Matthew McDermott, and 4 others">Liu et al. 2019</a>).
 The general recipe: a <span class="term"
 data-def="A program (rules, a fine-tuned classifier or a language model) that turns report text into finding labels. Benchmark labels and report-generation scores both depend on it."
@@ -1058,13 +1056,13 @@ negative class dominates. NV-Reason-CT’s authors note that on CT-RATE
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p3">some papers
 average prevalence-weighted positive- and negative-class F1, whereas
 others report positive-class
-F1</span><label id="note-33" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p3" target="_blank" rel="noopener">Myronenko et al. 2026, §5.1.1 (paragraph heading 1), ¶3</a></span></span>:
+F1</span><label id="note-33" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p3" target="_blank" rel="noopener">Myronenko et al. 2026, §5.1.1, ‘Unified evaluation strategy’, ¶3</a></span></span>:
 CT-CLIP’s published <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p8">mean F1 of
-0.7069</span><label id="note-34" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p8" target="_blank" rel="noopener">Myronenko et al. 2026, §5.1.1 (paragraph heading 1), ¶8</a></span></span>
+0.7069</span><label id="note-34" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p8" target="_blank" rel="noopener">Myronenko et al. 2026, §5.1.1, ‘Unified evaluation strategy’, ¶8</a></span></span>
 is of the second kind, and the same checkpoint re-evaluated with
 positive-class macro F1 gives <span class="claim"
-src="2609.27511v2#S5.SS1.SSS1.Px1.p9">0.3976</span><label id="note-35" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p9" target="_blank" rel="noopener">Myronenko et al. 2026, §5.1.1 (paragraph heading 1), ¶9</a></span></span>
+src="2609.27511v2#S5.SS1.SSS1.Px1.p9">0.3976</span><label id="note-35" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p9" target="_blank" rel="noopener">Myronenko et al. 2026, §5.1.1, ‘Unified evaluation strategy’, ¶9</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
 In Rad-VL-JEPA’s protocol, <span class="claim"
 src="2611.29167v1#A2.SS4.p1">micro F1 pools all volume–finding
@@ -1227,7 +1225,7 @@ The original annotations are of chest X-ray reports. <span class="claim"
 src="acl_2024.findings-acl.765#p6">RadGraph-XL consists of 2,300
 radiology reports annotated with over 410,000 entities and relations by
 board-certified
-radiologists</span><label id="note-48" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2024.findings-acl.765.pdf" target="_blank" rel="noopener">Delbrouck et al. 2024 (RadGraph-XL), ¶6 of the extracted text</a></span></span>,
+radiologists</span><label id="note-48" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2024.findings-acl.765.pdf" target="_blank" rel="noopener" title="paragraph 6 of the extracted text">Delbrouck et al. 2024 (RadGraph-XL), ‘Abstract’</a></span></span>,
 and <span class="claim" src="acl_2024.findings-acl.765#p6">includes data
 from four anatomy–modality pairs: chest CT, abdomen/pelvis CT, brain MR
 and chest
@@ -1274,11 +1272,11 @@ questions about its existence and its attributes (location, size,
 density and so on); <span class="claim"
 src="2604.24001v1#S3.SS2.SSS0.Px2.p2">only the finding–attribute pairs
 of the positive findings of a report are
-used</span><label id="note-56" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24001v1#S3.SS2.SSS0.Px2.p2" target="_blank" rel="noopener">Yuan et al. 2026a, §3.2 (paragraph heading 2), ¶2</a></span></span>.
+used</span><label id="note-56" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24001v1#S3.SS2.SSS0.Px2.p2" target="_blank" rel="noopener">Yuan et al. 2026a, §3.2, ‘Question-Answer Pair Construction’, ¶2</a></span></span>.
 The generated report is asked the same questions, and a comparison
 module <span class="claim" src="2604.24001v1#S3.SS3.SSS0.Px2.p1">assigns
 a score of 0, 0.5 or
-1</span><label id="note-57" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24001v1#S3.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Yuan et al. 2026a, §3.3 (paragraph heading 2), ¶1</a></span></span>
+1</span><label id="note-57" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24001v1#S3.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Yuan et al. 2026a, §3.3, ‘Answer Comparison’, ¶1</a></span></span>
 per answer. Construction and scoring <span class="claim"
 src="2604.24001v1#S3.SS4.p1">use
 Qwen3-Max</span><label id="note-58" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24001v1#S3.SS4.p1" target="_blank" rel="noopener">Yuan et al. 2026a, §3.4, ¶1</a></span></span>
@@ -1403,7 +1401,7 @@ for the AMOS-MM challenge describe <em>naive normality</em>: <span
 class="claim" src="miccai_miccai-2025_2261#p20">they scan through the
 generated report and add a normality finding to organs or conditions not
 mentioned in
-it</span><label id="note-68" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener">Baharoon et al. 2025, ¶20 of the extracted text</a></span></span>.
+it</span><label id="note-68" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph 20 of the extracted text">Baharoon et al. 2025, ‘2.4 Knowledge-base Report Augmentation’</a></span></span>.
 Their method has two steps. The first, <span class="claim"
 src="miccai_miccai-2025_2261#p16">binary questioning about common
 findings</span><sup class="sn-ref"><a href="#note-68" title="Same source as note 68">68</a></sup>,
@@ -1468,7 +1466,7 @@ sentences</span><label id="note-72" for="sn-105" class="margin-toggle sidenote-n
 that they are <span class="claim"
 src="acl_2026.emnlp-main.2675#p9">polarity-blind, scoring abnormal
 findings the same as normal ones despite their different clinical risk
-profiles</span><label id="note-73" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.2675.pdf" target="_blank" rel="noopener">Buess et al. 2026 (POLAR), ¶9 of the extracted text</a></span></span>,
+profiles</span><label id="note-73" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.2675.pdf" target="_blank" rel="noopener" title="paragraph 9 of the extracted text">Buess et al. 2026 (POLAR), ‘1 Introduction’</a></span></span>,
 and that generative judges are <span class="claim"
 src="acl_2026.emnlp-main.2675#p9">slow, impractical to scale or to use
 as reward signals in reinforcement
@@ -1528,7 +1526,7 @@ general form of naive normality.</p>
 <p>A judge can also be too strict. Lu and colleagues evaluate metrics on
 ReEvalMed, a chest X-ray benchmark <span class="claim"
 src="2606.18797v1#S2.SS0.SSS0.Px2.p1">introduced by Li and
-colleagues</span><label id="note-79" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.18797v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Lu et al. 2026, §2 (paragraph heading 2), ¶1</a></span></span>,
+colleagues</span><label id="note-79" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.18797v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Lu et al. 2026, §2, ‘ReEvalMed benchmark’, ¶1</a></span></span>,
 with <span class="claim" src="2606.18797v1#S2.SS0.SSS0.Px2.p1">400
 report pairs drawn from
 MIMIC-CXR</span><sup class="sn-ref"><a href="#note-79" title="Same source as note 79">79</a></sup>
@@ -1542,12 +1540,12 @@ and point out that <span class="claim"
 src="2606.18797v1#S2.SS0.SSS0.Px1.p1">a scalar score cannot distinguish
 clinically significant errors from insignificant ones, as both may incur
 the same
-penalty</span><label id="note-81" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.18797v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Lu et al. 2026, §2 (paragraph heading 1), ¶1</a></span></span>
+penalty</span><label id="note-81" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.18797v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Lu et al. 2026, §2, ‘Task formulation’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2606.18797" target="_blank" rel="noopener" data-title="Beyond Scalar Scores: Exploring LLM-based Metrics for Clinical Significance Evaluation in Radiology Reports" data-authors="Qingyu Lu, Ruochen Li, Liang Ding, and 3 others">Lu et al. 2026</a>).
 For each score-based metric, the authors <span class="claim"
 src="2606.18797v1#S3.SS3.SSS0.Px1.p1">sweep all thresholds and pick the
 one that maximises the worse of the two
-accuracies</span><label id="note-82" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.18797v1#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Lu et al. 2026, §3.3 (paragraph heading 1), ¶1</a></span></span>,
+accuracies</span><label id="note-82" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.18797v1#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Lu et al. 2026, §3.3, ‘Score-based metrics’, ¶1</a></span></span>,
 on the same 400 pairs, so these are optimistic operating points. <span
 class="claim" src="2606.18797v1#S3.T2">GREEN reaches 53.5% on
 discrimination and 41.5% on
@@ -1555,7 +1553,7 @@ robustness</span><sup class="sn-ref"><a href="#note-26" title="Same source as no
 and <span class="claim" src="2606.18797v1#S3.T2">FineRadScore 86.5% and
 68.5%</span><sup class="sn-ref"><a href="#note-26" title="Same source as note 26">26</a></sup>,
 here <span class="claim" src="2606.18797v1#S3.SS2.SSS0.Px1.p1">run with
-GPT-5.1</span><label id="note-83" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.18797v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Lu et al. 2026, §3.2 (paragraph heading 1), ¶1</a></span></span>
+GPT-5.1</span><label id="note-83" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.18797v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Lu et al. 2026, §3.2, ‘Baselines’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2606.18797" target="_blank" rel="noopener" data-title="Beyond Scalar Scores: Exploring LLM-based Metrics for Clinical Significance Evaluation in Radiology Reports" data-authors="Qingyu Lu, Ruochen Li, Liang Ding, and 3 others">Lu et al. 2026</a>).
 Among the score-based metrics, only CRIMSON, <span class="claim"
 src="2606.18797v1#S3.SS2.SSS0.Px1.p1">a MedGemma judge fine-tuned on
@@ -1567,7 +1565,7 @@ is <span class="claim" src="2606.18797v1#S3.T2">both high and balanced
 Among the eight general and medical language models prompted as judges,
 <span class="claim" src="2606.18797v1#S3.SS4.SSS0.Px2.p1">Claude Sonnet
 4.5 is the only one strong on both (91.5% and
-84.0%)</span><label id="note-84" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.18797v1#S3.SS4.SSS0.Px2.p1" target="_blank" rel="noopener">Lu et al. 2026, §3.4 (paragraph heading 2), ¶1</a></span></span>,
+84.0%)</span><label id="note-84" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.18797v1#S3.SS4.SSS0.Px2.p1" target="_blank" rel="noopener">Lu et al. 2026, §3.4, ‘LLM-as-Evaluators detect errors but over-penalize harmless…’, ¶1</a></span></span>,
 and only with one-pass prompting; <span class="claim"
 src="2606.18797v1#S3.T3">with two passes its robustness falls to
 51.0%</span><label id="note-85" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.18797v1#S3.T3" target="_blank" rel="noopener">Lu et al. 2026, Table 3 (§3)</a></span></span>
@@ -1809,12 +1807,12 @@ numbers change with the random seed.</p>
 <p>The RadEval authors report both. Their expert set has <span
 class="claim" src="2509.18030v1#S6.SS0.SSS0.Px1.p1">208 studies, each
 with exactly three annotated candidate
-reports</span><label id="note-99" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.18030v1#S6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Xu et al. 2025, §6 (paragraph heading 1), ¶1</a></span></span>,
+reports</span><label id="note-99" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.18030v1#S6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Xu et al. 2025, §6, ‘Dataset’, ¶1</a></span></span>,
 written by three report generators, and they compute <span class="claim"
 src="2509.18030v1#S6.SS0.SSS0.Px2.p1">a pooled τ_b against total
 significant errors that ignores study grouping, and a blocked
 within-study τ_b with block-bootstrap confidence
-intervals</span><label id="note-100" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.18030v1#S6.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Xu et al. 2025, §6 (paragraph heading 2), ¶1</a></span></span>
+intervals</span><label id="note-100" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.18030v1#S6.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Xu et al. 2025, §6, ‘Methods’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2509.18030" target="_blank" rel="noopener" data-title="RadEval: A framework for radiology text evaluation" data-authors="Justin Xu, Xi Zhang, Javid Abderezaei, and 9 others">Xu et al. 2025</a>).
 Here negative values mean agreement (higher score, fewer errors):</p>
 <table>
@@ -1855,7 +1853,7 @@ X-ray report labeler). Pooled, <span class="claim"
 src="2509.18030v1#S6.SS0.SSS0.Px3.p1">GREEN, SRR-BERT, RadCliQ and
 RadEvalBERTScore show meaningful negative correlations, ROUGE,
 BERTScore, RadGraph and BLEU are not significant, and CheXbert is
-misaligned</span><label id="note-102" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.18030v1#S6.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Xu et al. 2025, §6 (paragraph heading 3), ¶1</a></span></span>.
+misaligned</span><label id="note-102" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.18030v1#S6.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Xu et al. 2025, §6, ‘Results’, ¶1</a></span></span>.
 Within studies, <span class="claim"
 src="2509.18030v1#S6.SS0.SSS0.Px3.p1">GREEN, BERTScore and BLEU are top
 for total significant errors, and no metric tracks total insignificant
@@ -1962,7 +1960,7 @@ src="acl_2026.emnlp-main.2402#p158">three board-certified radiologists
 scored 90 open-ended chest CT predictions on the same five-dimension
 rubric as a GPT-5.5 judge, with per-dimension Pearson correlations from
 0.764 to
-0.942</span><label id="note-107" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener">Qian et al. 2026 (ACTOR), ¶158 of the extracted text</a></span></span>,
+0.942</span><label id="note-107" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="paragraph 158 of the extracted text">Qian et al. 2026 (ACTOR), ‘D.5 LLM-Judge Human Agreement’</a></span></span>,
 lowest for faithfulness and hallucination
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="ACTOR: Agentic CT Reasoning with Radiologist-Aligned Actions">Qian et al. 2026 (ACTOR)</a>).
 The two metric studies above each propose a metric and validate it on
@@ -2216,7 +2214,7 @@ metrics</span><label id="note-123" for="sn-215" class="margin-toggle sidenote-nu
 For CT, ReXGroundingCT allocates <span class="claim"
 src="hf_datasets_rajpurkarlab_ReXGroundingCT#p8">2,992 scans for
 training, 50 for public validation, and 100 held privately for a public
-leaderboard</span><label id="note-124" for="sn-216" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/datasets/rajpurkarlab/ReXGroundingCT/raw/main/README.md" target="_blank" rel="noopener">rajpurkarlab/ReXGroundingCT, ¶8 of the extracted text</a></span></span>
+leaderboard</span><label id="note-124" for="sn-216" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/datasets/rajpurkarlab/ReXGroundingCT/raw/main/README.md" target="_blank" rel="noopener" title="paragraph 8 of the extracted text">rajpurkarlab/ReXGroundingCT, ‘You need to agree to share your Hugging Face information to access this dataset’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="rajpurkarlab/ReXGroundingCT">rajpurkarlab/ReXGroundingCT</a>).
 Its training masks are partial, its evaluation masks complete: <span
 class="claim" src="2507.22030v2#S2.SS4.p5">the validation and test sets
@@ -2411,7 +2409,7 @@ set’s vocabulary.</li>
 Rad-VL-JEPA’s training data include <span class="claim"
 src="2611.29167v1#S4.SS1.SSS0.Px1.p1">ReXGroundingCT finding lists and
 CT-FineBench
-attributes</span><label id="note-133" for="sn-240" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-240" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Wang et al. 2026d, §4.1 (paragraph heading 1), ¶1</a></span></span>,
+attributes</span><label id="note-133" for="sn-240" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-240" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Wang et al. 2026d, §4.1, ‘Implementation’, ¶1</a></span></span>,
 and its attribute results are scored <span class="claim"
 src="2611.29167v1#A2.SS1.p1">on the released validation questions with a
 Qwen3-32B
@@ -2443,7 +2441,7 @@ selection; to be checked against the data).</li>
 methods must exclude the test patient; Rad-VL-JEPA’s retrieval <span
 class="claim" src="2611.29167v1#S3.SS1.SSS0.Px3.p1">ranks training-set
 reports, excluding those from the same
-patient</span><label id="note-137" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener">Wang et al. 2026d, §3.1 (paragraph heading 3), ¶1</a></span></span>
+patient</span><label id="note-137" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener">Wang et al. 2026d, §3.1, ‘Inference’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2611.29167" target="_blank" rel="noopener" data-title="Decoupling Perception from Generation for Agentic 3D CT Report Generation" data-authors="Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich">Wang et al. 2026d</a>).
 CT-RATE has several reconstructions per study and several studies per
 patient, so a split by volume rather than by patient leaks.</li>

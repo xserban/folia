@@ -9,8 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>/* Learning-module page. Layout: one reading column with evidence sidenotes in a right margin (Tufte);
-   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml).
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-29 */
+   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml). */
 :root {
   --bg: #fbfbfa; --surface: #fbfbfa; --panel: #f3f4f3;
   --ink: #1c1f22; --ink-2: #3b4046; --ink-3: #6a7077; --muted: #9ba1a7; --rule: #d8dbde;
@@ -209,8 +208,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .fig-panel > .ctl { margin: 0.6rem 0 0.4rem; }
 .fig-panel .ctl select { max-width: 100%; }
 /* P2.3 additions (reused for P4.5) to kit/css/module.css. Role colours: target organ / lesion = --erase, control organ = --read,
-   difference (the measured effect) = --write, other patient / pooled tokens = --decay.
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-12-01 */
+   difference (the measured effect) = --write, other patient / pooled tokens = --decay. */
 canvas.plot { width: 100%; display: block; }
 .controls .ctl-name { margin-right: 0.4rem; }
 .content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); font: 0.82rem/1.38 var(--sans); }
@@ -715,7 +713,7 @@ time per CT for reading and preprocessing on the fly is of the order of
 seconds. DeepTumorVQA measured, while evaluating agents rather than
 training, that <span class="claim"
 src="2605.09679v1#A6.SS0.SSS0.Px1.p1">loading and processing one NIfTI
-file</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 6 (paragraph heading 1), ¶1</a></span></span>
+file</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 6, ‘Why pre-computation is needed’, ¶1</a></span></span>
 at native resolution takes about 3–4 s
 (<a class="cite" href="https://arxiv.org/abs/2605.09679" target="_blank" rel="noopener" data-title="DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents" data-authors="Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, and 7 others">Chen et al. 2026a</a>).
 We take 3.5 s as the order of magnitude for preprocessing one CT on the
@@ -790,14 +788,14 @@ still be decompressed up to the slice, though the whole volume need not
 be held in memory), since <span class="claim"
 src="url_nipy-org-nibabel-images-and-memory-html#p31">the slicing call
 will only load the data from disk that you
-need</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nipy.org/nibabel/images_and_memory.html" target="_blank" rel="noopener">Images and memory#, ¶31 of the extracted text</a></span></span>
+need</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nipy.org/nibabel/images_and_memory.html" target="_blank" rel="noopener" title="paragraph 31 of the extracted text">Images and memory#, ‘Saving time and memory’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="Images and memory#">Images and memory#</a>),
 and <span class="term"
 data-def="A simple file format for tensors that can be memory-mapped and read lazily."
 tabindex="0">safetensors</span> is <span class="claim"
 src="hf_docs_safetensors#p4">a new simple format for storing tensors
 safely (as opposed to pickle) and that is still fast
-(zero-copy)</span><label id="note-16" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/docs/safetensors/raw/main/README.md" target="_blank" rel="noopener">Safetensors, ¶4 of the extracted text</a></span></span>
+(zero-copy)</span><label id="note-16" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/docs/safetensors/raw/main/README.md" target="_blank" rel="noopener" title="paragraph 4 of the extracted text">Safetensors, ‘Safetensors’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="Safetensors">Safetensors</a>).</p>
 <h3 id="precomputed-visual-tokens">Precomputed visual tokens</h3>
 <p>If the encoder is frozen, its output for a given CT never changes, so
@@ -811,7 +809,7 @@ The VoxForge blog gives the same advice for its frozen encoder: <span
 class="claim"
 src="url_pycad-co-blog-voxforge-frozen-3d-encoder-mri-ct-pet#p10">run
 the encoder once per series, cache the tokens, and attach small
-heads</span><label id="note-18" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pycad.co/blog/voxforge-frozen-3d-encoder-mri-ct-pet/" target="_blank" rel="noopener">PYCAD blog on VoxForge, ¶10 of the extracted text</a></span></span>
+heads</span><label id="note-18" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pycad.co/blog/voxforge-frozen-3d-encoder-mri-ct-pet/" target="_blank" rel="noopener" title="paragraph 10 of the extracted text">PYCAD blog on VoxForge, ‘Where it fits in a product’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="VoxForge: Frozen 3D Foundation Model for MRI, CT, PET">PYCAD blog on VoxForge</a>);
 this is the blog’s recommendation, not a measured result.</p>
 <p>Precomputation saves the encoder’s forward pass and its activations
@@ -847,7 +845,7 @@ src="hf_yipengsun_lightalign-ctrate#p16">voxels are read from
 <code>dataobj</code> with no rescale slope or intercept. The CT-RATE
 fixed release already stores corrected Hounsfield units. A file that
 still stores unscaled values in <code>dataobj</code> will be
-wrong.</span><label id="note-21" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md" target="_blank" rel="noopener">LightAlign model card, ¶16 of the extracted text</a></span></span>
+wrong.</span><label id="note-21" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md" target="_blank" rel="noopener" title="paragraph 16 of the extracted text">LightAlign model card, ‘Limitations’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="yipengsun/lightalign-ctrate">LightAlign model card</a>).
 Nibabel itself does apply the NIfTI header’s scaling when data are read
 through the array proxy: the slope and intercept are <span class="claim"
@@ -1163,7 +1161,7 @@ src="2305.14314v1#abstract">backpropagates gradients through a frozen,
 With its double quantization the quantization constants cost <span
 class="claim"
 src="2305.14314v1#S3.SS0.SSS0.Px2.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><mn>64</mn><mo>+</mo><mn>32</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>64</mn><mo>⋅</mo><mn>256</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.127</mn></mrow><annotation encoding="application/x-tex">8/64+32/(64\cdot 256)=0.127</annotation></semantics></math>
-bits</span><label id="note-35" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener">Dettmers et al. 2023, §3 (paragraph heading 2), ¶2</a></span></span>
+bits</span><label id="note-35" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener">Dettmers et al. 2023, §3, ‘Double Quantization’, ¶2</a></span></span>
 per parameter
 (<a class="cite" href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener" data-title="QLoRA: Efficient Finetuning of Quantized LLMs" data-authors="Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, Luke Zettlemoyer">Dettmers et al. 2023</a>),
 so a 4-bit weight costs 4.127 bits. With the linear layers at 4.127 bits
@@ -1411,7 +1409,7 @@ BF16</span><label id="note-47" for="sn-53" class="margin-toggle sidenote-number"
 (<a class="cite" href="https://arxiv.org/abs/2607.22293" target="_blank" rel="noopener" data-title="RadSight: Towards Perceptually Reliable Multimodal Radiology Image Understanding" data-authors="Jianqin Liu, Weiwei Cao, Wanxing Chang, and 7 others">Liu et al. 2026a</a>);
 the BTB3D study’s report-generation training <span class="claim"
 src="2510.20639v1#S4.SS2.SSS0.Px3.p1">DeepSpeed ZeRO-3 on 40 NVIDIA H100
-GPUs</span><label id="note-48" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener">Hamamci et al. 2025a, §4.2 (paragraph heading 3), ¶1</a></span></span>
+GPUs</span><label id="note-48" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener">Hamamci et al. 2025a, §4.2, ‘Dataset and implementation’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2510.20639" target="_blank" rel="noopener" data-title="Better Tokens for Better 3D: Advancing Vision-Language Modeling in 3D Medical Imaging" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Suprosanna Shit, and 7 others">Hamamci et al. 2025a</a>);
 RadFM and ClinFusion as quoted in §2.</p>
 <p>Three observations. First, ZeRO in some stage is the default; tensor
@@ -1540,7 +1538,7 @@ class="claim"
 src="url_docs-vllm-ai-en-latest-design-prefix-caching-html#p1">caches
 the kv-cache blocks of processed requests, and reuses these blocks when
 a new request comes in with the same
-prefix</span><label id="note-60" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html" target="_blank" rel="noopener">Automatic Prefix Caching¶, ¶1 of the extracted text</a></span></span>,
+prefix</span><label id="note-60" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html" target="_blank" rel="noopener" title="paragraph 1 of the extracted text">Automatic Prefix Caching¶, ‘Automatic Prefix Caching’</a></span></span>,
 and it <span class="claim"
 src="url_docs-vllm-ai-en-latest-design-prefix-caching-html#p2">hashes
 each kv-cache block by the tokens in the block and the tokens in the
@@ -1712,7 +1710,7 @@ src="url_ihe-net-uploadedfiles-documents-radiology-ihe-rad-suppl-air#p42">addres
 the capture, distribution, and display of medical imaging analysis
 results. The central use case involves results generated by artificial
 intelligence (AI Model)
-algorithms.</span><label id="note-67" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener">Integrating the Healthcare Enterprise, ¶42 of the extracted text</a></span></span>
+algorithms.</span><label id="note-67" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="paragraph 42 of the extracted text">Integrating the Healthcare Enterprise, ‘Introduction to This Supplement 200’</a></span></span>
 Among its design considerations, <span class="claim"
 src="url_ihe-net-uploadedfiles-documents-radiology-ihe-rad-suppl-air#p44">the
 results need to be presented to radiologists in their reading
@@ -1757,7 +1755,7 @@ generating structured findings alongside the text (P4.4).</p>
 review states that <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p3">no
 deployed system generates complete radiology reports from raw imaging
-volumes</span><label id="note-68" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener">5C Network report 2026, ¶3 of the extracted text</a></span></span>
+volumes</span><label id="note-68" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="paragraph 3 of the extracted text">5C Network report 2026, ‘Abstract’</a></span></span>
 and that <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p35">no
 FDA-cleared system generates complete radiology reports
@@ -1793,7 +1791,7 @@ Each call adds a model load or a prefill, and the I/O of §1: in
 DeepTumorVQA’s agent benchmark, <span class="claim"
 src="2605.09679v1#A6.SS0.SSS0.Px4.p1">with pre-computation, each tool
 call reduces from 3–4 seconds (NIfTI loading) to &lt; 1
-millisecond</span><label id="note-70" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A6.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 6 (paragraph heading 4), ¶1</a></span></span>
+millisecond</span><label id="note-70" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A6.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Chen et al. 2026a, Appendix 6, ‘Speed improvement’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.09679" target="_blank" rel="noopener" data-title="DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents" data-authors="Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, and 7 others">Chen et al. 2026a</a>).</li>
 </ul>
 <h3 id="serving-software">Serving software</h3>
@@ -1808,7 +1806,7 @@ A vendor overview advises that <span class="claim"
 src="url_vdf-ai-blog-best-medical-llm#p19">for a shared service with
 many clinicians, vLLM or SGLang gives better throughput and an
 OpenAI-compatible
-API</span><label id="note-72" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vdf.ai/blog/best-medical-llm/" target="_blank" rel="noopener">Best Medical LLM (2026): Open-Source Models Compared, ¶19 of the extracted text</a></span></span>
+API</span><label id="note-72" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vdf.ai/blog/best-medical-llm/" target="_blank" rel="noopener" title="paragraph 19 of the extracted text">Best Medical LLM (2026): Open-Source Models Compared, ‘Running medical models with vLLM, llama.cpp and Ollama’</a></span></span>
 and Ollama for a single workstation
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="Best Medical LLM (2026): Open-Source Models Compared">Best Medical LLM (2026): Open-Source Models Compared</a>);
 that is a recommendation, not a measurement. A 3D CT model is not a
@@ -1817,7 +1815,7 @@ encoder. CheapCT shows a simple split: it <span class="claim"
 src="github_renjie-liang_cheapct#p16">serves generation through vLLM via
 the <code>prompt_embeds</code> path, so the frozen vision stack stays
 outside
-vLLM</span><label id="note-73" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/renjie-liang/CheapCT" target="_blank" rel="noopener">renjie-liang/CheapCT, ¶16 of the extracted text</a></span></span>
+vLLM</span><label id="note-73" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/renjie-liang/CheapCT" target="_blank" rel="noopener" title="paragraph 16 of the extracted text">renjie-liang/CheapCT, ‘vLLM Inference and vLLM GREEN’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="renjie-liang/CheapCT">renjie-liang/CheapCT</a>).
 The encoder runs in its own process and hands the engine projected
 embeddings.</p>
@@ -1983,7 +1981,7 @@ calibration. It found, for four 7–8B models, that <span class="claim"
 src="acl_2026.emnlp-main.1828#p4">while a same-calibration OSTQuant
 baseline preserves task accuracy, it can substantially weaken
 answer-supporting
-rationales</span><label id="note-83" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener">When Quantization Preserves Accuracy but Not Evidence: Expla, ¶4 of the extracted text</a></span></span>:
+rationales</span><label id="note-83" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="paragraph 4 of the extracted text">When Quantization Preserves Accuracy but Not Evidence: Expla, ‘Abstract’</a></span></span>:
 <span class="claim" src="acl_2026.emnlp-main.1828#p60">on MedExpQA,
 OSTQuant raises average accuracy from 31.80 to 36.80 but reduces
 full-precision agreement to
@@ -2112,7 +2110,7 @@ of AI-enabled devices that it has authorised. P2.4 noted that <span
 class="claim"
 src="url_fda-gov-medical-devices-software-medical-device-samd-artific#p3">the
 list is not a comprehensive resource of AI-enabled medical
-devices</span><label id="note-93" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices" target="_blank" rel="noopener">List of Artificial Intelligence-Enabled Medical Devices, ¶3 of the extracted text</a></span></span>
+devices</span><label id="note-93" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices" target="_blank" rel="noopener" title="paragraph 3 of the extracted text">List of Artificial Intelligence-Enabled Medical Devices, ‘Contents of the AI-Enabled Medical Devices List’</a></span></span>
 and that <span class="claim"
 src="url_fda-gov-medical-devices-software-medical-device-samd-artific#p3">the
 FDA will explore methods to identify and tag medical devices that
@@ -2149,7 +2147,7 @@ should contain; <span class="claim"
 src="url_fda-gov-regulatory-information-search-fda-guidance-documents#p4">the
 recommendations reflect a comprehensive approach to the management of
 risk throughout the device total product life cycle
-(TPLC)</span><label id="note-95" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/artificial-intelligence-enabled-device-software-functions-lifecycle-management-and-marketing" target="_blank" rel="noopener">AI-Enabled Device Software Functions, ¶4 of the extracted text</a></span></span>.
+(TPLC)</span><label id="note-95" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/artificial-intelligence-enabled-device-software-functions-lifecycle-management-and-marketing" target="_blank" rel="noopener" title="paragraph 4 of the extracted text">AI-Enabled Device Software Functions, ‘Artificial Intelligence-Enabled Device Software Functions: Lifecycle Management and Marke…’</a></span></span>.
 It is a draft: <span class="claim"
 src="url_fda-gov-regulatory-information-search-fda-guidance-documents#p2">not
 for implementation. Contains non-binding
@@ -2164,7 +2162,7 @@ src="url_ai-act-service-desk-ec-europa-eu-en-ai-act-article-6#p1">is
 intended to be used as a safety component of a product, or is itself a
 product, covered by the EU legislation listed in Annex I, and that
 product is required to undergo a third-party conformity
-assessment</span><label id="note-96" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-6" target="_blank" rel="noopener">AI Act Service Desk - Article 6: Classification rules for hi, ¶1 of the extracted text</a></span></span>
+assessment</span><label id="note-96" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-6" target="_blank" rel="noopener" title="paragraph 1 of the extracted text">AI Act Service Desk - Article 6: Classification rules for hi, ‘Summary’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="AI Act Service Desk - Article 6: Classification rules for high-risk AI systems">AI Act Service Desk - Article 6: Classification rules for hi</a>).
 The MDR is among the Annex I legislation, and medical-device software
 for diagnosis normally requires assessment by a notified body, so a CT
@@ -2182,7 +2180,7 @@ components</span><sup class="sn-ref"><a href="#note-96" title="Same source as no
 src="url_ai-act-service-desk-ec-europa-eu-en-ai-act-article-113#p12">2
 August 2028 as regards AI systems classified as high-risk pursuant to
 Article 6(1) and Annex
-I</span><label id="note-97" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113" target="_blank" rel="noopener">AI Act Service Desk - Article 113: Entry into force and appl, ¶12 of the extracted text</a></span></span>,
+I</span><label id="note-97" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113" target="_blank" rel="noopener" title="paragraph 12 of the extracted text">AI Act Service Desk - Article 113: Entry into force and appl, ‘Article 113: Entry into force and application’</a></span></span>,
 and from <span class="claim"
 src="url_ai-act-service-desk-ec-europa-eu-en-ai-act-article-113#p10">2
 December 2027 as regards AI systems classified as high-risk pursuant to
@@ -2197,7 +2195,7 @@ from. Three cases from this series:</p>
 states that <span class="claim"
 src="hf_datasets_ibrahimhamamci_CT-RATE#p54">all elements of the CT-RATE
 dataset are released under a Creative Commons Attribution (CC-BY-NC-SA)
-license</span><label id="note-98" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/datasets/ibrahimhamamci/CT-RATE/raw/main/README.md" target="_blank" rel="noopener">ibrahimhamamci/CT-RATE, ¶54 of the extracted text</a></span></span>
+license</span><label id="note-98" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/datasets/ibrahimhamamci/CT-RATE/raw/main/README.md" target="_blank" rel="noopener" title="paragraph 54 of the extracted text">ibrahimhamamci/CT-RATE, ‘Terms and Conditions for Using the CT-RATE Dataset’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="ibrahimhamamci/CT-RATE">ibrahimhamamci/CT-RATE</a>),
 a non-commercial, share-alike licence. Whether weights trained on such
 data are bound by it is not settled in general; some authors apply it to
@@ -2211,7 +2209,7 @@ class="claim" src="hf_raidium_curia#p4">the model in this repository is
 provided for research use only (Research-only RAIL-M license). The
 model(s) and/or software are not intended for use in clinical
 decision-making or for any other clinical
-use</span><label id="note-99" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/raidium/curia/raw/main/README.md" target="_blank" rel="noopener">Curia model card, ¶4 of the extracted text</a></span></span>
+use</span><label id="note-99" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/raidium/curia/raw/main/README.md" target="_blank" rel="noopener" title="paragraph 4 of the extracted text">Curia model card, ‘You need to agree to share your Hugging Face information to access this model’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/nil" target="_blank" rel="noopener" data-title="raidium/curia">Curia model card</a>).</li>
 <li><em>Language-model terms.</em> MedGemma is distributed under
 Google’s Health AI Developer Foundations (HAI-DEF) terms, which define
@@ -2219,7 +2217,7 @@ Google’s Health AI Developer Foundations (HAI-DEF) terms, which define
 src="url_developers-google-com-health-ai-developer-foundations-terms#p3">Clinical
 Use as any use in diagnosis or treatment of patients (including as part
 of a research
-study)</span><label id="note-100" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developers.google.com/health-ai-developer-foundations/terms" target="_blank" rel="noopener">Health AI Developer Foundations Terms of Use, ¶3 of the extracted text</a></span></span>
+study)</span><label id="note-100" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developers.google.com/health-ai-developer-foundations/terms" target="_blank" rel="noopener" title="paragraph 3 of the extracted text">Health AI Developer Foundations Terms of Use, ‘1.1 Definitions’</a></span></span>
 and require, when the models or their derivatives are distributed, which
 the terms define to include <span class="claim"
 src="url_developers-google-com-health-ai-developer-foundations-terms#p4">providing

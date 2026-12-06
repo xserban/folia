@@ -9,8 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>/* Learning-module page. Layout: one reading column with evidence sidenotes in a right margin (Tufte);
-   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml).
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-29 */
+   figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml). */
 :root {
   --bg: #fbfbfa; --surface: #fbfbfa; --panel: #f3f4f3;
   --ink: #1c1f22; --ink-2: #3b4046; --ink-3: #6a7077; --muted: #9ba1a7; --rule: #d8dbde;
@@ -210,8 +209,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .fig-panel .ctl select { max-width: 100%; }
 /* r2 additions to kit/css/module.css. Role colours (figure-roles.yaml): slate --decay = the reverse-process / per-step
    likelihood side (SDE steps, ratios); teal --write = the forward-process side and a rewarded outcome; ochre --read = the
-   selected item and the quantity reached; magenta --erase = a wrong-direction update or a clipped ratio; grey = context.
-   produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-12-04 */
+   selected item and the quantity reached; magenta --erase = a wrong-direction update or a clipped ratio; grey = context. */
 canvas.hist { width: 100%; display: block; }
 .controls .ctl-name { margin-right: 0.4rem; }
 .content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
@@ -423,7 +421,7 @@ class="claim" src="2505.05470v5#S5.T1">SD3.5-M went from 0.63 to
 <p>Each part of the recipe has since been questioned. <span
 class="claim" src="2505.05470v5#S4.SS0.SSS0.Px1.p3">Every step of a
 trajectory gets the same
-advantage</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S4.SS0.SSS0.Px1.p3" target="_blank" rel="noopener">Liu et al. 2025b, §4 (paragraph heading 1), ¶3</a></span></span>,
+advantage</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S4.SS0.SSS0.Px1.p3" target="_blank" rel="noopener">Liu et al. 2025b, §4, ‘GRPO on Flow Matching’, ¶3</a></span></span>,
 although the first steps fix the layout and the last ones refine
 texture. The importance ratio is a ratio of Gaussian densities whose
 width shrinks toward the end of sampling, so a clip window that suits
@@ -680,7 +678,7 @@ Flow-GRPO <span class="claim"
 src="2505.05470v5#S4.SS0.SSS0.Px2.p3">converts the deterministic
 Flow-ODE into an equivalent SDE that matches the original model’s
 marginal density at all
-timesteps</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S4.SS0.SSS0.Px2.p3" target="_blank" rel="noopener">Liu et al. 2025b, §4 (paragraph heading 2), ¶3</a></span></span>
+timesteps</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S4.SS0.SSS0.Px2.p3" target="_blank" rel="noopener">Liu et al. 2025b, §4, ‘From ODE to SDE’, ¶3</a></span></span>
 and discretises it with an Euler–Maruyama step of size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta t &gt; 0</annotation></semantics></math>
 from
@@ -695,7 +693,7 @@ src="2505.05470v5#S4.SS0.SSS0.Px2.p4"><math display="inline" xmlns="http://www.w
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
 a scalar hyperparameter that controls the noise
-level</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S4.SS0.SSS0.Px2.p4" target="_blank" rel="noopener">Liu et al. 2025b, §4 (paragraph heading 2), ¶4</a></span></span>.
+level</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S4.SS0.SSS0.Px2.p4" target="_blank" rel="noopener">Liu et al. 2025b, §4, ‘From ODE to SDE’, ¶4</a></span></span>.
 (Flow-GRPO writes the step as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>→</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">x_t \to x_{t+\Delta t}</annotation></semantics></math>
 with
@@ -713,7 +711,7 @@ to the ODE step.</p>
 <p>Each step is therefore <span class="claim"
 src="2505.05470v5#S4.SS0.SSS0.Px2.p5">an isotropic Gaussian, with a
 closed-form KL divergence to the reference
-policy</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S4.SS0.SSS0.Px2.p5" target="_blank" rel="noopener">Liu et al. 2025b, §4 (paragraph heading 2), ¶5</a></span></span>,
+policy</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S4.SS0.SSS0.Px2.p5" target="_blank" rel="noopener">Liu et al. 2025b, §4, ‘From ODE to SDE’, ¶5</a></span></span>,
 and its log-likelihood is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>μ</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac><mo>+</mo><mtext mathvariant="normal">const</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \log \pi_\theta(x_{t-\Delta t}\mid x_t) = -\frac{\lVert x_{t-\Delta t} - \mu_\theta(x_t, t)\rVert^2}{2\sigma_t^2\Delta t} + \text{const}.
@@ -743,7 +741,7 @@ is its reward standardised within the group,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>i</mi></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>R</mi><mi>i</mi></msup><mo>−</mo><msub><mrow><mi mathvariant="normal">mean</mi><mo>&#8289;</mo></mrow><mi>j</mi></msub><msup><mi>R</mi><mi>j</mi></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mrow><mi mathvariant="normal">std</mi><mo>&#8289;</mo></mrow><mi>j</mi></msub><msup><mi>R</mi><mi>j</mi></msup></mrow><annotation encoding="application/x-tex">\hat A^i = (R^i - \operatorname{mean}_j R^j)/\operatorname{std}_j R^j</annotation></semantics></math>;
 <span class="claim" src="2505.05470v5#S3.SS0.SSS0.Px2.p1">the denoising
 process is cast as an MDP in which the reward is only given at the final
-step</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Liu et al. 2025b, §3 (paragraph heading 2), ¶1</a></span></span>,
+step</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Liu et al. 2025b, §3, ‘Denoising as an MDP’, ¶1</a></span></span>,
 so the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>i</mi></msup><annotation encoding="application/x-tex">\hat A^i</annotation></semantics></math>
 is used for every step of image
@@ -765,7 +763,7 @@ To make rollouts cheap, Flow-GRPO <span class="claim"
 src="2505.05470v5#S4.SS0.SSS0.Px3.p1">sets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">T = 10</annotation></semantics></math>
 in training while keeping the original 40 steps at
-inference</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Liu et al. 2025b, §4 (paragraph heading 3), ¶1</a></span></span>,
+inference</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Liu et al. 2025b, §4, ‘Denoising Reduction’, ¶1</a></span></span>,
 and the paper’s settings are <span class="claim"
 src="2505.05470v5#A2.SS3.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">T = 10</annotation></semantics></math>
 for sampling,
@@ -779,7 +777,7 @@ The Flow-GRPO paper does not state the clip range
 GRPO-Guard, <span class="claim"
 src="2510.22319v2#S4.SS1.SSS0.Px1.p1">following the Flow-GRPO setting,
 uses a clip range of 1e-4 for its
-baselines</span><label id="note-10" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.22319v2#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Wang et al. 2025a, §4.1 (paragraph heading 1), ¶1</a></span></span>
+baselines</span><label id="note-10" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.22319v2#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Wang et al. 2025a, §4.1, ‘Implementation Details’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2510.22319" target="_blank" rel="noopener" data-title="GRPO-Guard: Mitigating Implicit Over-Optimization in Flow Matching via Regulated Clipping" data-authors="Jing Wang, Jiajun Liang, Jie Liu, and 10 others">Wang et al. 2025a</a>).
 DanceGRPO applies the same structure to <span class="claim"
 src="2505.07818v4#S2.SS3.p1">Stable Diffusion, HunyuanVideo, FLUX and
@@ -972,7 +970,7 @@ BranchGRPO <span class="claim"
 src="2509.06040v5#S3.SS2.SSS0.Px2.p1">expands the state into
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 children at designated split
-steps</span><label id="note-26" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.06040v5#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Li et al. 2025c, §3.2 (paragraph heading 2), ¶1</a></span></span>
+steps</span><label id="note-26" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.06040v5#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Li et al. 2025c, §3.2, ‘Branch sampling’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2509.06040" target="_blank" rel="noopener" data-title="BranchGRPO: Stable and Efficient GRPO with Structured Branching in Diffusion Models" data-authors="Yuming Li, Yikai Wang, Yuying Zhu, and 4 others">Li et al. 2025c</a>).
 Each leaf of the tree is a finished image with a reward, and an internal
 edge (a segment of steps between two branch points) needs a value. The
@@ -994,7 +992,7 @@ log-probabilities)</span><sup class="sn-ref"><a href="#note-27" title="Same sour
 <li><em>BranchGRPO, depth-wise standardisation.</em> <span class="claim"
 src="2509.06040v5#S3.SS3.SSS0.Px1.p1">An internal node’s value is a
 softmax-weighted average of its descendant leaves’
-rewards</span><label id="note-28" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.06040v5#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Li et al. 2025c, §3.3 (paragraph heading 1), ¶1</a></span></span>,
+rewards</span><label id="note-28" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.06040v5#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Li et al. 2025c, §3.3, ‘Reward fusion’, ¶1</a></span></span>,
 where <span class="claim"
 src="2509.06040v5#S3.SS3.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta = 0</annotation></semantics></math>
 reduces to uniform averaging and
@@ -1005,7 +1003,7 @@ These values are then standardised over all nodes at the same depth,
 because, in the authors’ words, <span class="claim"
 src="2509.06040v5#S3.SS3.SSS0.Px2.p1">nodes at the same depth share the
 same noise
-level</span><label id="note-29" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.06040v5#S3.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Li et al. 2025c, §3.3 (paragraph heading 2), ¶1</a></span></span>;
+level</span><label id="note-29" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.06040v5#S3.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Li et al. 2025c, §3.3, ‘Depth-wise normalization’, ¶1</a></span></span>;
 <span class="claim" src="2509.06040v5#S3.SS3.SSS0.Px2.p1">this per-depth
 standardisation prevents late denoising steps from
 dominating</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>.
@@ -1065,7 +1063,7 @@ prompt</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 2
 and its default uses one tree per prompt (<span class="claim"
 src="2512.08153v1#S6.SS3.SSS0.Px1.p1">two trees are an ablation that
 doubles computation
-time</span><label id="note-30" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.08153v1#S6.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Ding and Ye 2025, §6.3 (paragraph heading 1), ¶1</a></span></span>),
+time</span><label id="note-30" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.08153v1#S6.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Ding and Ye 2025, §6.3, ‘Tree Structure Analysis’, ¶1</a></span></span>),
 so in the default the root of the tree receives no credit of its own.
 Below the root, with a balanced tree and uniform weights, the tree
 backup gives each shared segment the average of what flat GRPO gives it;
@@ -1142,7 +1140,7 @@ the paper reports no measured effective sample size. BranchGRPO’s
 appendix describes its weights as <span class="claim"
 src="2509.06040v5#A2.SS2.SSS0.Px2.p2">a temperature-smoothed variant of
 self-normalised importance
-sampling</span><label id="note-36" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.06040v5#A2.SS2.SSS0.Px2.p2" target="_blank" rel="noopener">Li et al. 2025c, Appendix 2.2 (paragraph heading 2), ¶2</a></span></span>
+sampling</span><label id="note-36" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.06040v5#A2.SS2.SSS0.Px2.p2" target="_blank" rel="noopener">Li et al. 2025c, Appendix 2.2, ‘Path-probability weighted fusion’, ¶2</a></span></span>
 that is no longer strictly unbiased, and its ablation finds <span
 class="claim" src="2509.06040v5#S4.SS4.p5">uniform averaging with higher
 variance and a clear late-stage
@@ -1185,7 +1183,7 @@ what images the critic considers correct, and the critic has its own
 preferences: the authors find that <span class="claim"
 src="2611.28265v1#S4.SS3.SSS0.Px5.p1">it scores its reference images
 0.97 and the GRPO policy 0.96, while the SD3.5-M base gets
-lower</span><label id="note-43" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28265v1#S4.SS3.SSS0.Px5.p1" target="_blank" rel="noopener">Khan et al. 2026, §4.3 (paragraph heading 5), ¶1</a></span></span>,
+lower</span><label id="note-43" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28265v1#S4.SS3.SSS0.Px5.p1" target="_blank" rel="noopener">Khan et al. 2026, §4.3, ‘Critic’, ¶1</a></span></span>,
 and conclude that <span class="claim"
 src="2611.28265v1#S4.SS3.SSS0.Px5.p1">the critic favours images from a
 distribution close to its
@@ -1263,10 +1261,10 @@ against 173.5 for DanceGRPO and 145.4 for
 MixGRPO</span><label id="note-53" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.08153v1#S6.T1" target="_blank" rel="noopener">Ding and Ye 2025, Table 1 (§6)</a></span></span>,
 all <span class="claim" src="2512.08153v1#S6.SS1.SSS0.Px4.p1">baselines
 re-implemented and trained under identical
-conditions</span><label id="note-54" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.08153v1#S6.SS1.SSS0.Px4.p1" target="_blank" rel="noopener">Ding and Ye 2025, §6.1 (paragraph heading 4), ¶1</a></span></span>,
+conditions</span><label id="note-54" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.08153v1#S6.SS1.SSS0.Px4.p1" target="_blank" rel="noopener">Ding and Ye 2025, §6.1, ‘Baselines’, ¶1</a></span></span>,
 for <span class="claim" src="2512.08153v1#S6.SS1.SSS0.Px3.p1">250 epochs
 on 8×A100 GPUs with one random
-seed</span><label id="note-55" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.08153v1#S6.SS1.SSS0.Px3.p1" target="_blank" rel="noopener">Ding and Ye 2025, §6.1 (paragraph heading 3), ¶1</a></span></span>.
+seed</span><label id="note-55" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.08153v1#S6.SS1.SSS0.Px3.p1" target="_blank" rel="noopener">Ding and Ye 2025, §6.1, ‘Training Configuration’, ¶1</a></span></span>.
 The comparison is at equal epochs, not at equal reward, so it does not
 measure time to a target. In the default tree, with branching factor and
 depth 3, each prompt yields
@@ -1322,14 +1320,14 @@ time</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60"
 <li>DeFlowCritic reports <span class="claim"
 src="2611.28265v1#S4.SS2.SSS0.Px2.p1">a 10× training speed-up over
 standard
-Flow-GRPO</span><label id="note-61" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28265v1#S4.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Khan et al. 2026, §4.2 (paragraph heading 2), ¶1</a></span></span>,
+Flow-GRPO</span><label id="note-61" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28265v1#S4.SS2.SSS0.Px2.p1" target="_blank" rel="noopener">Khan et al. 2026, §4.2, ‘Comparison with GRPO methods’, ¶1</a></span></span>,
 but in its own table <span class="claim" src="2611.28265v1#S4.T1">fast
 Flow-GRPO with the GenEval reward alone also runs at 0.1× relative
 time</span><label id="note-62" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28265v1#S4.T1" target="_blank" rel="noopener">Khan et al. 2026, Table 1 (§4)</a></span></span>:
 the speed-up comes from the “fast” setting, in which <span class="claim"
 src="2611.28265v1#S4.SS1.SSS0.Px2.p1">classifier-free guidance and KL
 regularisation are
-disabled</span><label id="note-63" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28265v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Khan et al. 2026, §4.1 (paragraph heading 2), ¶1</a></span></span>,
+disabled</span><label id="note-63" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28265v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener">Khan et al. 2026, §4.1, ‘GRPO training’, ¶1</a></span></span>,
 rather than from the critic. Its HPSv3 gains, <span class="claim"
 src="2611.28265v1#S4.SS2.SSS0.Px2.p1">7.13 to 8.07 on GenEval2 and 9.26
 to 10.34 on
@@ -1514,7 +1512,7 @@ with ratios below
 only at the final step, while clipping above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">1+\varepsilon</annotation></semantics></math>
 stays at
-zero</span><label id="note-72" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.22319v2#S4.SS5.SSS0.Px2.p1" target="_blank" rel="noopener">Wang et al. 2025a, §4.5 (paragraph heading 2), ¶1</a></span></span>.
+zero</span><label id="note-72" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.22319v2#S4.SS5.SSS0.Px2.p1" target="_blank" rel="noopener">Wang et al. 2025a, §4.5, ‘Clip Fraction’, ¶1</a></span></span>.
 The authors link this to <span class="claim"
 src="2510.22319v2#abstract">implicit over-optimization, in which the
 proxy reward keeps rising while image quality and text–prompt alignment
@@ -1609,7 +1607,7 @@ earlier</span><label id="note-77" for="sn-100" class="margin-toggle sidenote-num
 The authors list as a limitation that <span class="claim"
 src="2510.22319v2#S5.SS0.SSS0.Px1.p1">the approach cannot fully
 eliminate reward hacking caused by the reward model
-itself</span><label id="note-78" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.22319v2#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Wang et al. 2025a, §5 (paragraph heading 1), ¶1</a></span></span>.</p>
+itself</span><label id="note-78" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.22319v2#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Wang et al. 2025a, §5, ‘Limitation’, ¶1</a></span></span>.</p>
 <h3 id="per-step-reweighting-schemes">Per-step reweighting schemes</h3>
 <p>GRPO-Guard is one of three published fixes for the same per-step
 imbalance, each a different scale factor on the per-step term.</p>
@@ -1811,7 +1809,7 @@ reward gap finds the opposite sign for the two samplers: <span
 class="claim" src="2608.05600v2#S5.SS2.SSS0.Px1.p1">Flow-GRPO’s blurry
 rollouts score below the evaluation samples, while CPS’s rollouts score
 above
-them</span><label id="note-94" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05600v2#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Guo et al. 2026b, §5.2 (paragraph heading 1), ¶1</a></span></span>.
+them</span><label id="note-94" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05600v2#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Guo et al. 2026b, §5.2, ‘Gap between Training and Evaluation’, ¶1</a></span></span>.
 We found no independent study that measures the artifacts of both
 samplers on the same model.</p>
 <h3 id="fewer-stochastic-steps-mixgrpo">Fewer stochastic steps:
@@ -1948,7 +1946,7 @@ noise; <span class="claim" src="2608.05600v2#S4.SS0.SSS0.Px2.p3">driven
 by the score at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">t - \Delta t</annotation></semantics></math>,
 it leaves that marginal
-invariant</span><label id="note-110" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05600v2#S4.SS0.SSS0.Px2.p3" target="_blank" rel="noopener">Guo et al. 2026b, §4 (paragraph heading 2), ¶3</a></span></span>.
+invariant</span><label id="note-110" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05600v2#S4.SS0.SSS0.Px2.p3" target="_blank" rel="noopener">Guo et al. 2026b, §4, ‘Langevin Step: Distribution-Preserving Stochastic Correction’, ¶3</a></span></span>.
 <span class="claim" src="2608.05600v2#abstract">The score comes from the
 flow velocity, so no extra score model is needed, and the transition
 stays an isotropic Gaussian with tractable
@@ -1970,7 +1968,7 @@ so the transition is again a Gaussian with mean
 <p>Each corrected step costs two network evaluations, so the authors
 <span class="claim" src="2608.05600v2#S5.SS1.SSS0.Px5.p1">run baselines
 at the same and at twice the step count and report the better
-result</span><label id="note-112" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05600v2#S5.SS1.SSS0.Px5.p1" target="_blank" rel="noopener">Guo et al. 2026b, §5.1 (paragraph heading 5), ¶1</a></span></span>,
+result</span><label id="note-112" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05600v2#S5.SS1.SSS0.Px5.p1" target="_blank" rel="noopener">Guo et al. 2026b, §5.1, ‘Fair Comparison on Computation’, ¶1</a></span></span>,
 and <span class="claim" src="2608.05600v2#S5.SS1.SSS0.Px5.p1">all
 methods are evaluated with the same ODE
 sampler</span><sup class="sn-ref"><a href="#note-112" title="Same source as note 112">112</a></sup>.
@@ -2139,7 +2137,7 @@ find that
 or
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">w(t) = t</annotation></semantics></math>
 works better in
-practice</span><label id="note-130" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.25050v2#S3.SS0.SSS0.Px1.p3" target="_blank" rel="noopener">Xue et al. 2025b, §3 (paragraph heading 1), ¶3</a></span></span>,
+practice</span><label id="note-130" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.25050v2#S3.SS0.SSS0.Px1.p3" target="_blank" rel="noopener">Xue et al. 2025b, §3, ‘Problem Setup Comparison’, ¶3</a></span></span>,
 so the loss is an ELBO in form, not exactly. The KL to the reference
 model becomes a weighted squared difference of velocities. Training uses
 <span class="claim" src="2509.25050v2#S4.p2">6 Monte Carlo samples to
@@ -2156,7 +2154,7 @@ negative velocities: DiffusionNFT</h3>
 images per prompt is scored by a reward
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">r \in [0,1]</annotation></semantics></math>,
 interpreted as the probability that the image is
-optimal</span><label id="note-132" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16117v2#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Zheng et al. 2025a, §3.1 (paragraph heading 1), ¶1</a></span></span>.
+optimal</span><label id="note-132" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16117v2#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Zheng et al. 2025a, §3.1, ‘Online RL’, ¶1</a></span></span>.
 The method defines two implicit velocity fields from the trained
 velocity
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">v_\theta</annotation></semantics></math>
@@ -2184,7 +2182,7 @@ close to their training target, which has strength
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">1/\beta</annotation></semantics></math>
 and which they <span class="claim"
 src="2509.16117v2#S3.SS1.SSS0.Px3.p1">liken to classifier-free
-guidance</span><label id="note-134" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16117v2#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener">Zheng et al. 2025a, §3.1 (paragraph heading 3), ¶1</a></span></span>.</p>
+guidance</span><label id="note-134" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16117v2#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener">Zheng et al. 2025a, §3.1, ‘Reinforcement Guidance’, ¶1</a></span></span>.</p>
 <p>Expanding the two squares shows how close this is to AWM. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>2</mn><mi>r</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\hat A = 2r - 1</annotation></semantics></math>,</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">NFT</mtext></msub><mo>=</mo><mi>β</mi><mspace width="0.167em"></mspace><mover><mi>A</mi><mo accent="true">̂</mo></mover><mspace width="0.167em"></mspace><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>v</mi><mi>θ</mi></msub><mo>−</mo><mi>v</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>β</mi><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>−</mo><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>v</mi><mi>θ</mi></msub><mo>−</mo><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mtext mathvariant="normal">const</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -2308,13 +2306,13 @@ the random kicks. <span class="claim"
 src="2608.14430v3#S3.SS3.SSS0.Px1.p1">Both one-sample estimators keep
 the full conditional variance per rollout, and a larger group does not
 change
-that</span><label id="note-147" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Xu et al. 2026b, §3.3 (paragraph heading 1), ¶1</a></span></span>;
+that</span><label id="note-147" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener">Xu et al. 2026b, §3.3, ‘Estimator axis: from one-sample to multi-sample’, ¶1</a></span></span>;
 but the forward-process estimator replaces the noise kicks by a
 deterministic regression target computed from the clean image. The
 authors measure the difference directly: <span class="claim"
 src="2608.14430v3#S4.SS1.SSS0.Px3.p1">the stochastic estimator has 13.8×
 the variance of the deterministic one-sample
-estimator</span><label id="note-148" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px3.p1" target="_blank" rel="noopener">Xu et al. 2026b, §4.1 (paragraph heading 3), ¶1</a></span></span>,
+estimator</span><label id="note-148" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px3.p1" target="_blank" rel="noopener">Xu et al. 2026b, §4.1, ‘Direct bias–variance measurement’, ¶1</a></span></span>,
 with <span class="claim" src="2608.14430v3#S4.SS1.SSS0.Px3.p1">squared
 bias under 2% of the MSE in every
 setting</span><sup class="sn-ref"><a href="#note-148" title="Same source as note 148">148</a></sup>,
@@ -2343,7 +2341,7 @@ approximate. And lower variance alone did not help: with the inherited
 weighting, the deterministic one-sample estimator <span class="claim"
 src="2608.14430v3#S4.SS1.SSS0.Px2.p2">becomes unstable, indicating that
 variance reduction alone cannot speed up
-training</span><label id="note-152" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px2.p2" target="_blank" rel="noopener">Xu et al. 2026b, §4.1 (paragraph heading 2), ¶2</a></span></span>,
+training</span><label id="note-152" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px2.p2" target="_blank" rel="noopener">Xu et al. 2026b, §4.1, ‘How the variance-reduction trick works’, ¶2</a></span></span>,
 and it needed a reweighting to converge faster.</p>
 <div id="fig-estimator" class="figure" data-widget="estimator">
 <p><strong>Figure 3.</strong> Two estimates of the direction in which to
@@ -2589,7 +2587,7 @@ so that its velocity equals the reference velocity plus a correction
 proportional to the adjoint at each visited state. <span class="claim"
 src="2409.08861v5#S5.SS2.SSS0.Px1.p1">The lean adjoint drops terms that
 have zero expectation at the
-optimum</span><label id="note-168" for="sn-220" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-220" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.08861v5#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Domingo-Enrich et al. 2024, §5.2 (paragraph heading 1), ¶1</a></span></span>,
+optimum</span><label id="note-168" for="sn-220" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-220" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.08861v5#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener">Domingo-Enrich et al. 2024, §5.2, ‘The “Lean” Adjoint’, ¶1</a></span></span>,
 and <span class="claim" src="2409.08861v5#S5.SS2.SSS0.Px1.p1">the unique
 critical point of the expected Adjoint Matching loss is the optimal
 control</span><sup class="sn-ref"><a href="#note-168" title="Same source as note 168">168</a></sup>.</p>
@@ -2604,7 +2602,7 @@ src="2409.08861v5#S7.p3">DPO, ReFL and
 DRaFT</span><label id="note-170" for="sn-223" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.08861v5#S7.p3" target="_blank" rel="noopener">Domingo-Enrich et al. 2024, §7, ¶3</a></span></span>,
 <span class="claim" src="2409.08861v5#S7.SS0.SSS0.Px1.p1">compared at
 roughly the same wall-clock
-time</span><label id="note-171" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.08861v5#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Domingo-Enrich et al. 2024, §7 (paragraph heading 1), ¶1</a></span></span>.
+time</span><label id="note-171" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.08861v5#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Domingo-Enrich et al. 2024, §7, ‘Evaluation results’, ¶1</a></span></span>.
 There is no policy-gradient baseline and no SD3.5-M, GenEval or OCR
 experiment, so Adjoint Matching has no direct comparison with any other
 method of this lecture. Its role here is the theory and the regression
@@ -2626,7 +2624,7 @@ The reward gradient in the adjoint is replaced by the REINFORCE
 identity, a reward-weighted score, which gives <span class="claim"
 src="2605.10759v2#S4.SS0.SSS0.Px3.p2">the reference velocity plus the
 reward times the gap between the pretraining target and the current
-velocity</span><label id="note-173" for="sn-227" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-227" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S4.SS0.SSS0.Px3.p2" target="_blank" rel="noopener">Bergmeister et al. 2026, §4 (paragraph heading 3), ¶2</a></span></span>
+velocity</span><label id="note-173" for="sn-227" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-227" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S4.SS0.SSS0.Px3.p2" target="_blank" rel="noopener">Bergmeister et al. 2026, §4, ‘RAM objective’, ¶2</a></span></span>
 as regression target:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">RAM</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>t</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">∥</mo><msub><mi>v</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">sg</mi><mo>&#8289;</mo></mrow><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><msup><mi>v</mi><mtext mathvariant="normal">ref</mtext></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>v</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><msup><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">∥</mo><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \mathcal L_{\text{RAM}}(\theta) = \mathbb E_{t}\Big\lVert v_\theta(x_t,t) - \operatorname{sg}\Big[v^{\text{ref}}(x_t,t) + r(x_0)\big((x_1 - x_0) - v_\theta(x_t,t)\big)\Big]\Big\rVert^2 ,
@@ -2658,7 +2656,7 @@ only. The paper <span class="claim"
 src="2605.10759v2#S7.SS0.SSS0.Px3.p1">argues that RAM is substantially
 more efficient than Adjoint Matching because it avoids the SDE rollout
 and the adjoint
-sweep</span><label id="note-176" for="sn-232" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-232" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S7.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Bergmeister et al. 2026, §7 (paragraph heading 3), ¶1</a></span></span>;
+sweep</span><label id="note-176" for="sn-232" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-232" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S7.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Bergmeister et al. 2026, §7, ‘Stochastic optimal control and adjoint methods’, ¶1</a></span></span>;
 its experiments compare against Flow-GRPO, AWM and DiffusionNFT
 only.</p>
 <p>The headline is that <span class="claim" src="2605.10759v2#S1.p6">RAM
@@ -2668,14 +2666,14 @@ on GenEval, OCR and PickScore. The unit is training steps, and <span
 class="claim" src="2605.10759v2#S6.SS0.SSS0.Px5.p1">per-step cost is
 reported as comparable, 0.66 GPU-hours for RAM against 0.70 for
 Flow-GRPO on
-GenEval</span><label id="note-178" for="sn-234" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-234" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S6.SS0.SSS0.Px5.p1" target="_blank" rel="noopener">Bergmeister et al. 2026, §6 (paragraph heading 5), ¶1</a></span></span>.
+GenEval</span><label id="note-178" for="sn-234" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-234" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S6.SS0.SSS0.Px5.p1" target="_blank" rel="noopener">Bergmeister et al. 2026, §6, ‘Training efficiency’, ¶1</a></span></span>.
 The comparison has several asymmetries, all stated in the paper. <span
 class="claim" src="2605.10759v2#S6.p1">Flow-GRPO numbers are copied from
 its paper, while DiffusionNFT and AWM were retrained by the RAM
 authors</span><label id="note-179" for="sn-235" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-235" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S6.p1" target="_blank" rel="noopener">Bergmeister et al. 2026, §6, ¶1</a></span></span>.
 <span class="claim" src="2605.10759v2#S6.SS0.SSS0.Px4.p1">RAM is
 evaluated with CFG and the two retrained baselines
-without</span><label id="note-180" for="sn-236" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-236" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S6.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Bergmeister et al. 2026, §6 (paragraph heading 4), ¶1</a></span></span>,
+without</span><label id="note-180" for="sn-236" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-236" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S6.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Bergmeister et al. 2026, §6, ‘Results’, ¶1</a></span></span>,
 because CFG lowered their reward. And <span class="claim"
 src="2605.10759v2#S6.SS0.SSS0.Px5.p1">AWM is run with 48 prompts per
 step instead of its original
@@ -2739,12 +2737,12 @@ reward</span><label id="note-188" for="sn-247" class="margin-toggle sidenote-num
 at unit KL weight, <span class="claim"
 src="2606.19162v1#S4.SS0.SSS0.Px1.p1">setting the tilted optimum equal
 to the data distribution makes the ideal reward the log density
-ratio</span><label id="note-189" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Beltran-Velez et al. 2026, §4 (paragraph heading 1), ¶1</a></span></span>
+ratio</span><label id="note-189" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Beltran-Velez et al. 2026, §4, ‘From samples to rewards’, ¶1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2606.19162" target="_blank" rel="noopener" data-title="The Reward Was in Your Data All Along: Correcting Flow Matching with Discriminator-Guided RL" data-authors="Nicolas Beltran-Velez, Felix Friedrich, Zhang Xiaofeng, and 4 others">Beltran-Velez et al. 2026</a>).
 Because the discriminator is differentiable, <span class="claim"
 src="2606.19162v1#S4.SS0.SSS0.Px3.p1">the RL stage uses adjoint matching
 to exploit reward
-gradients</span><label id="note-190" for="sn-249" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-249" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Beltran-Velez et al. 2026, §4 (paragraph heading 3), ¶1</a></span></span>,
+gradients</span><label id="note-190" for="sn-249" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-249" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Beltran-Velez et al. 2026, §4, ‘The DRL pipeline’, ¶1</a></span></span>,
 for <span class="claim" src="2606.19162v1#S5.p1">3k
 steps</span><label id="note-191" for="sn-250" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19162v1#S5.p1" target="_blank" rel="noopener">Beltran-Velez et al. 2026, §5, ¶1</a></span></span>.
 On SiT (a flow-matching transformer for class-conditional ImageNet),
@@ -2792,7 +2790,7 @@ resolutions (§1), DeFlowCritic’s relative total training time of 0.1×
 (not a time to a reward level), and Flow-GRPO’s own <span class="claim"
 src="2505.05470v5#S5.SS3.SSS0.Px2.p1">4× from going from 40 to 10
 rollout steps, measured without
-KL</span><label id="note-192" for="sn-252" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-252" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S5.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Liu et al. 2025b, §5.3 (paragraph heading 2), ¶1</a></span></span>.</li>
+KL</span><label id="note-192" for="sn-252" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-252" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S5.SS3.SSS0.Px2.p1" target="_blank" rel="noopener">Liu et al. 2025b, §5.3, ‘Effect of Denoising Reduction’, ¶1</a></span></span>.</li>
 <li><em>GPU-hours to a reward level.</em> The closest to a cost; still
 depends on implementation and hardware. AWM’s 16.5–34.7× (SD3.5-M) and
 Choi et al.’s 4.6×.</li>
@@ -2903,7 +2901,7 @@ fixed</span><sup class="sn-ref"><a href="#note-140" title="Same source as note 1
 so the loss matters less than the estimator (§4). <span class="claim"
 src="2602.04663v3#A3.SS0.SSS0.Px6.p1">All methods are evaluated on
 GenEval and OCR with CFG scale
-4.5</span><label id="note-193" for="sn-254" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-254" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.04663v3#A3.SS0.SSS0.Px6.p1" target="_blank" rel="noopener">Choi et al. 2026, Appendix 3 (paragraph heading 6), ¶1</a></span></span>,
+4.5</span><label id="note-193" for="sn-254" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-254" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.04663v3#A3.SS0.SSS0.Px6.p1" target="_blank" rel="noopener">Choi et al. 2026, Appendix 3, ‘Evaluation Metrics’, ¶1</a></span></span>,
 their Flow-GRPO score is <span class="claim" src="2602.04663v3#S3.T2">an
 evaluation of the official
 checkpoint</span><label id="note-194" for="sn-255" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-255" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.04663v3#S3.T2" target="_blank" rel="noopener">Choi et al. 2026, Table 2 (§3)</a></span></span>,
@@ -2914,7 +2912,7 @@ ODE</span><label id="note-195" for="sn-256" class="margin-toggle sidenote-number
 without saying which run the 423 GPU-hours come from, and <span
 class="claim" src="2602.04663v3#A3.SS0.SSS0.Px4.p1">AWM was run with its
 reported hyperparameters but CFG
-disabled</span><label id="note-196" for="sn-257" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-257" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.04663v3#A3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Choi et al. 2026, Appendix 3 (paragraph heading 4), ¶1</a></span></span>,
+disabled</span><label id="note-196" for="sn-257" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-257" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.04663v3#A3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener">Choi et al. 2026, Appendix 3, ‘Other Benchmarks’, ¶1</a></span></span>,
 reaching <span class="claim" src="2602.04663v3#S3.T2">0.89 on GenEval
 against DiffusionNFT’s
 0.95</span><sup class="sn-ref"><a href="#note-194" title="Same source as note 194">194</a></sup>,
@@ -2932,7 +2930,7 @@ like those of the papers they compare.</li>
 <li><em>Path-space analysis.</em> <span class="claim"
 src="2608.14430v3#S4.SS1.SSS0.Px1.p1">CFG is disabled in training and
 evaluation for fair
-comparison</span><label id="note-197" for="sn-262" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-262" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Xu et al. 2026b, §4.1 (paragraph heading 1), ¶1</a></span></span>.
+comparison</span><label id="note-197" for="sn-262" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-262" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener">Xu et al. 2026b, §4.1, ‘Setup’, ¶1</a></span></span>.
 On OCR the authors report <span class="claim"
 src="2608.14430v3#S4.SS3.p1">2× faster convergence than AWM and 3×
 faster than
@@ -2972,17 +2970,17 @@ The authors list the confounds themselves, beginning with <span
 class="claim" src="2610.22282v2#A4.SS0.SSS0.Px2.p1">DanceGRPO as
 full-model GRPO with G = 8 and an SDE sampler against RPO’s single
 routed transition with G =
-2</span><label id="note-203" for="sn-271" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-271" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Shen et al. 2026, Appendix 4 (paragraph heading 2), ¶1</a></span></span>,
+2</span><label id="note-203" for="sn-271" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-271" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener">Shen et al. 2026, Appendix 4, ‘Comparison with DanceGRPO’, ¶1</a></span></span>,
 and <span class="claim" src="2610.22282v2#A4.SS0.SSS0.Px1.p1">the runs
 differ in rollout backend, numerical precision and validation
-seeding</span><label id="note-204" for="sn-272" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-272" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Shen et al. 2026, Appendix 4 (paragraph heading 1), ¶1</a></span></span>.
+seeding</span><label id="note-204" for="sn-272" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-272" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Shen et al. 2026, Appendix 4, ‘Wan2.2 dense probe’, ¶1</a></span></span>.
 Over training, <span class="claim" src="2610.22282v2#A4.T4">Flow-GRPO
 dips to −3.05 at step 10 and rises to +3.80 at step
 80</span><label id="note-205" for="sn-273" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-273" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22282v2#A4.T4" target="_blank" rel="noopener">Shen et al. 2026, Table 4 (Appendix 4)</a></span></span>
 in HPSv3 gain over its own start, while DanceGRPO <span class="claim"
 src="2610.22282v2#A4.SS0.SSS0.Px3.p1">peaks at +0.32 at step 55 and
 falls to −2.32 at step
-85</span><label id="note-206" for="sn-274" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-274" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Shen et al. 2026, Appendix 4 (paragraph heading 3), ¶1</a></span></span>.
+85</span><label id="note-206" for="sn-274" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-274" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener">Shen et al. 2026, Appendix 4, ‘Full training schedules’, ¶1</a></span></span>.
 The authors do not claim a higher final reward: <span class="claim"
 src="2610.22282v2#S6.p2">with a much larger budget, Flow-GRPO reaches a
 higher HPSv3
@@ -3012,7 +3010,7 @@ papers</span><label id="note-210" for="sn-279" class="margin-toggle sidenote-num
 not reproduced under identical evaluation conditions, so <span
 class="claim" src="2610.16275v2#S10.SS5.SSS0.Px4.p1">cross-row
 comparisons should be treated as indicative rather than
-definitive</span><label id="note-211" for="sn-280" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-280" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16275v2#S10.SS5.SSS0.Px4.p1" target="_blank" rel="noopener">Nahim et al. 2026, §10.5 (paragraph heading 4), ¶1</a></span></span>.</li>
+definitive</span><label id="note-211" for="sn-280" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-280" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16275v2#S10.SS5.SSS0.Px4.p1" target="_blank" rel="noopener">Nahim et al. 2026, §10.5, ‘Reading Table 7’, ¶1</a></span></span>.</li>
 </ul>
 <h3 id="the-largest-reported-factors">The largest reported factors</h3>
 <p>Three of the largest factors compare a new method with Flow-GRPO, and
@@ -3054,7 +3052,7 @@ baseline</span><label id="note-220" for="sn-291" class="margin-toggle sidenote-n
 without saying whether that baseline was run by the authors. The authors
 state that <span class="claim" src="2509.25050v2#S3.SS0.SSS0.Px5.p1">AWM
 avoids the use of CFG in training, as pretraining
-does</span><label id="note-221" for="sn-292" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-292" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.25050v2#S3.SS0.SSS0.Px5.p1" target="_blank" rel="noopener">Xue et al. 2025b, §3 (paragraph heading 5), ¶1</a></span></span>,
+does</span><label id="note-221" for="sn-292" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-292" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.25050v2#S3.SS0.SSS0.Px5.p1" target="_blank" rel="noopener">Xue et al. 2025b, §3, ‘Alignment with Pretraining’, ¶1</a></span></span>,
 and their later configuration <span class="claim"
 src="2509.25050v2#A6.SS1.p3">samples with a guidance scale of
 1.0</span><label id="note-222" for="sn-293" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-293" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.25050v2#A6.SS1.p3" target="_blank" rel="noopener">Xue et al. 2025b, Appendix 6.1, ¶3</a></span></span>,
