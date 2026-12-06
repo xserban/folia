@@ -320,9 +320,15 @@ code { font-size: 0.85em; }
 .depth button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--ink-3); padding: 0.25rem 0.55rem; }
 .depth button:hover { color: var(--ink); }
 .depth button[aria-pressed="true"] { color: var(--ink); background: none; border-bottom-color: var(--accent); }
-/* secondary navbar: the depth tabs sit on their own row under the wordmark and controls */
+/* secondary navbar: the depth tabs (centred, as a segmented control) and the Markdown tools on their own row */
 .bar-inner { row-gap: 0; }
-.depth { order: 3; flex: 0 0 100%; margin-top: 0.4rem; padding-top: 0.1rem; border-top: 1px solid var(--rule); }
+.subnav { order: 3; flex: 0 0 100%; position: relative; display: flex; justify-content: center; align-items: center; margin-top: 0.45rem; }
+.subnav .depth { gap: 2px; padding: 3px; background: var(--panel); border-radius: 9px; }
+.subnav .depth button { border: 0; border-radius: 7px; padding: 0.28rem 1rem; font-size: 0.8rem; color: var(--ink-3); }
+.subnav .depth button:hover { color: var(--ink); }
+.subnav .depth button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.14), 0 0 0 1px var(--rule); }
+.subnav .mdgrp { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; gap: 0.15rem; align-items: center; }
+@media (max-width: 640px) { .subnav { flex-wrap: wrap; gap: 0.4rem; } .subnav .mdgrp { position: static; transform: none; } }
 html { scroll-padding-top: 5.5rem; }
 
 /* ---- notes: accent numbers, calmer type */
@@ -399,12 +405,12 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <body>
 <header class="bar"><div class="bar-inner">
   <span class="bar-home"><span class="logo-group" style="display:inline-flex;align-items:baseline;gap:.4rem"><a class="logo" href="https://xserban.github.io/">alex serban</a><span class="logo-sep" style="color:var(--ink-3);font:700 1.2rem var(--sans);letter-spacing:-.04em" aria-hidden="true">/</span><a class="logo" href="../../../index.html" title="Folia">folia</a></span><a class="bar-up" href="../../index.html">All lectures</a></span>
-  <div class="depth" role="group" aria-label="Depth level"><span>Depth</span>
+  <div class="subnav"><div class="depth" role="group" aria-label="Depth level"><span>Depth</span>
     <button type="button" data-level="1" aria-pressed="false" title="No equations: the ideas and figures">Intuition</button>
     <button type="button" data-level="2" aria-pressed="true" title="The mechanism with equations (default)">Mechanism</button>
     <button type="button" data-level="3" aria-pressed="false" title="Adds derivations and research details">Research</button>
-  </div>
-<div class="rd-tools"><a class="rd-btn rd-md" href="lecture.md" download="p2-1-projectors.md" title="Download this lecture as Markdown">MD ↓</a><button type="button" class="rd-btn rd-md" id="rd-copy" title="Copy this lecture as Markdown, for pasting into a chat">Copy</button>
+  </div><div class="mdgrp"><a class="rd-btn rd-md" href="lecture.md" download="p2-1-projectors.md" title="Download this lecture as Markdown, to chat about it with an LLM">MD ↓</a><button type="button" class="rd-btn rd-md" id="rd-copy" title="Copy this lecture as Markdown, to paste into a chat with an LLM about it">Copy</button></div></div>
+<div class="rd-tools">
     <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
       <div class="rd-panel" id="rd-panel" hidden>
         <div class="rd-row"><span>Text size</span><span class="rd-seg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
