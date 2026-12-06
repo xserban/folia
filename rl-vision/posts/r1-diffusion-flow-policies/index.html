@@ -421,6 +421,17 @@ thead th { border-bottom-color: var(--ink); }
 @media (max-width: 640px) { .bar-title { display: none; } .rd-tools { margin-left: auto; } }
 @media print { .rd-tools, .rd-rail { display: none; } }
 </style>
+<style>/* Section toggle. At Intuition a section whose body is hidden keeps its heading and gets a caret that opens it (kit/js/sections.js).
+   Opening shows the section as the Mechanism depth would; Research-only blocks (data-min-level="3") stay hidden. */
+.sec-toggle{display:none;align-items:center;justify-content:center;width:1.4rem;height:1.4rem;margin:0 .35rem 0 -.1rem;padding:0;border:0;background:none;color:var(--ink-3);cursor:pointer;vertical-align:middle}
+.sec-toggle::before{content:"";border:.32rem solid transparent;border-left:.5rem solid currentColor;border-right:0;transition:transform .15s}
+[data-level="1"] .core.has-hidden>h2{cursor:pointer}
+[data-level="1"] .core.has-hidden>h2 .sec-toggle{display:inline-flex}
+.core[data-open]>h2 .sec-toggle::before{transform:rotate(90deg)}
+[data-level="1"] .core[data-open]>:not(h2):not(.l1):not(.figure):not([data-min-level="3"]){display:block!important}
+[data-level="1"] .core[data-open]>table{display:table!important}
+[data-level="1"] .core[data-open] [data-min-level="2"]{display:revert!important}
+</style>
 <style>
 a.cite{position:relative}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -3297,6 +3308,39 @@ PickScore, removing KL collapses diversity.</li>
       hs.forEach(function (h) { io.observe(h); });
     }
   }
+})();
+</script>
+<script>/* Section toggle: at the Intuition depth, a section whose body is hidden keeps its heading with a caret that opens it.
+   Opened sections close again when the depth changes. Pairs with css/sections.css. Deterministic; no dependencies. */
+(function () {
+  var root = document.documentElement;
+  function hasBody(sec) {
+    for (var i = 0; i < sec.children.length; i++) {
+      var c = sec.children[i];
+      if (c.tagName !== "H2" && !c.classList.contains("l1") && !c.classList.contains("figure")) return true;
+    }
+    return false;
+  }
+  function setOpen(sec, on) {
+    if (on) sec.setAttribute("data-open", ""); else sec.removeAttribute("data-open");
+    var b = sec.querySelector(":scope > h2 .sec-toggle");
+    if (b) b.setAttribute("aria-expanded", on ? "true" : "false");
+  }
+  document.querySelectorAll("section.core").forEach(function (sec) {
+    var h = sec.querySelector(":scope > h2");
+    if (!h || h.querySelector(".sec-toggle") || !hasBody(sec)) return;
+    sec.classList.add("has-hidden");
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "sec-toggle"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Show this section");
+    h.insertBefore(b, h.firstChild);
+    h.addEventListener("click", function (e) {
+      if (root.dataset.level !== "1" || e.target.closest("a")) return;
+      setOpen(sec, !sec.hasAttribute("data-open"));
+    });
+  });
+  new MutationObserver(function () {
+    document.querySelectorAll("section.core[data-open]").forEach(function (s) { setOpen(s, false); });
+  }).observe(root, { attributes: true, attributeFilter: ["data-level"] });
 })();
 </script>
 <footer class="pubfoot">Version v0.6 · 2026-12-06 · 218 sourced claims · preview: not approved · Text and figures CC BY-SA 4.0; code MIT</footer>
