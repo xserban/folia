@@ -13,7 +13,7 @@
   try {
     var d = document.documentElement, s = JSON.parse(localStorage.getItem("folia-reader") || "{}");
     var dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    var m = (s.pref || "auto") === "auto" ? (dark ? "dark" : "light") : s.pref;
+    var m = (s.pref || "light") === "auto" ? (dark ? "dark" : "light") : s.pref;
     var t = ((s.tones || {})[m] | 0), n = m === "dark" ? 3 : 4;
     if (t > 0 && t < n) d.setAttribute("data-tone", t);
     d.setAttribute("data-theme", m);
@@ -3956,7 +3956,7 @@ level.</p>
 (function () {
   var d = document.documentElement, KEY = "folia-reader", NT = { light: 4, dark: 3 };
   var mq = matchMedia("(prefers-color-scheme: dark)");
-  var S = { pref: "auto", tones: { light: 0, dark: 0 }, size: 0, font: "serif" };
+  var S = { pref: "light", tones: { light: 0, dark: 0 }, size: 0, font: "serif" };
   try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); S = Object.assign(S, o); S.tones = Object.assign({ light: 0, dark: 0 }, o.tones || {}); } catch (e) {}
   var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   var MOON = '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>';
