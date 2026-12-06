@@ -7,7 +7,7 @@
 <title>CT report evaluation</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>/* Learning-module page. Layout: one reading column with evidence sidenotes in a right margin (Tufte);
    figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml).
    produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-29 */
@@ -230,23 +230,152 @@ canvas.plot { width: 100%; display: block; }
 canvas.plot { cursor: default; }
 </style>
 <style>body{margin:0}</style>
+<script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
+(function () {
+  try {
+    var d = document.documentElement, s = JSON.parse(localStorage.getItem("folia-reader") || "{}");
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    var m = (s.pref || "auto") === "auto" ? (dark ? "dark" : "light") : s.pref;
+    var t = ((s.tones || {})[m] | 0), n = m === "dark" ? 3 : 4;
+    if (t > 0 && t < n) d.setAttribute("data-tone", t);
+    d.setAttribute("data-theme", m);
+    if (s.size) d.style.fontSize = (100 + s.size * 8) + "%";
+    if (s.font === "sans") d.style.setProperty("--serif", "'Space Grotesk', system-ui, sans-serif");
+  } catch (e) {}
+})();
+</script>
+<style>/* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
+   Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
+   rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
+   To roll back: remove the reader.css line in build.py.
+   Palettes: the default is white + blue (light) and Ink (dark, follows the system). The data-tone rules below
+   are dormant until a control sets data-tone on <html>; a control must also keep setting data-theme
+   (light|dark), because the figure scripts recolour from it (js/common.js). */
+
+/* TOKENS-START (shared with css/reader-site.css via reader.py) */
+:root {
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "Space Grotesk", system-ui, "Helvetica Neue", Arial, sans-serif;
+  /* never redefine --write/--erase/--decay/--read: they are figure role colours (module.css) */
+  --size: clamp(1.1rem, 1.02rem + 0.3vw, 1.22rem);
+  --accent: #2447c9;
+  --bg: #ffffff; --surface: #ffffff; --panel: #f4f5f7;
+  --ink: #1c2025; --ink-2: #3b4046; --ink-3: #5b6270; --muted: #9ba1a7; --rule: #e1e3e8;
+  --col: 39rem; --margin: 16rem; --gap: 2.5rem;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
+  --ink: #dfe3ea; --ink-2: #c3c8d0; --ink-3: #99a1b0; --muted: #6c7177; --rule: #2b303b; } }
+:root[data-theme="dark"] {
+  --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
+  --ink: #dfe3ea; --ink-2: #c3c8d0; --ink-3: #99a1b0; --muted: #6c7177; --rule: #2b303b; }
+/* palettes (dormant until data-tone is set) */
+:root[data-theme="light"][data-tone="1"] { --accent: #1c4a9c; --bg: #f5eddc; --surface: #f5eddc; --panel: #ece2cb; --ink: #2a2418; --ink-2: #4a4030; --ink-3: #6b604a; --rule: #d8cbaa; }
+:root[data-theme="light"][data-tone="2"] { --accent: #1741c4; --bg: #e9eef5; --surface: #e9eef5; --panel: #dce4ef; --ink: #0f1722; --ink-2: #2f3b4b; --ink-3: #4f5d70; --rule: #c4cfdf; }
+:root[data-theme="light"][data-tone="3"] { --accent: #c2410c; --bg: #fffdf9; --surface: #fffdf9; --panel: #f5f0e8; --ink: #1a1512; --ink-2: #3f3731; --ink-3: #6a5f56; --rule: #e2d9cc; }
+:root[data-theme="dark"][data-tone="1"]  { --accent: #58b4ff; --bg: #0b1220; --surface: #0b1220; --panel: #131d31; --ink: #dbe4f3; --ink-2: #b8c4d8; --ink-3: #8fa0bd; --rule: #243350; }
+:root[data-theme="dark"][data-tone="2"]  { --accent: #e8a64f; --bg: #17130d; --surface: #17130d; --panel: #221c13; --ink: #eadfc8; --ink-2: #cfc3a9; --ink-3: #a89a80; --rule: #3a3122; }
+
+/* TOKENS-END */
+
+/* ---- type */
+body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
+a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.cite, .sidenote .src a { color: inherit; }
+:focus-visible { outline-color: var(--accent); }
+p, li { text-wrap: pretty; }
+h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
+.subtitle { font: italic 400 1.2rem/1.4 var(--serif); color: var(--ink-3); margin: 0 0 1rem; }
+h2 { font: 700 1.4rem/1.2 var(--sans); letter-spacing: -0.03em; margin: 2.6em 0 0.6em; }
+h3 { font: 700 1.05rem/1.3 var(--sans); font-style: normal; letter-spacing: -0.015em; margin: 2em 0 0.4em; }
+.notice { font: 0.85rem/1.5 var(--sans); color: var(--ink-3); border: 0; padding: 0; margin: 0 0 2.5rem; }
+code { font-size: 0.85em; }
+
+/* ---- top bar: quiet, text-only depth switch */
+.bar { border-bottom-color: var(--rule); }
+.bar-inner { font: 0.85rem/1.3 var(--sans); }
+.bar-title { color: var(--ink-3); }
+.depth span { display: none; }
+.depth { gap: 0.15rem; }
+.depth button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--ink-3); padding: 0.25rem 0.55rem; }
+.depth button:hover { color: var(--ink); }
+.depth button[aria-pressed="true"] { color: var(--ink); background: none; border-bottom-color: var(--accent); }
+
+/* ---- notes: accent numbers, calmer type */
+.sidenote, .marginnote { font: 0.8rem/1.5 var(--sans); }
+.sidenote-number::after { color: var(--accent); font-weight: 700; }
+.sidenote::before { color: var(--accent); font-weight: 700; }
+.claim:hover { background: var(--panel); }
+
+/* ---- depth blocks and details */
+.l1 { border-left-color: var(--accent); color: var(--ink-2); }
+details.deep { border-color: var(--rule); }
+details.deep summary, details:not(.deep) summary { font: 600 0.95rem var(--sans); font-style: normal; }
+.figure > p { font: 0.82rem/1.5 var(--sans); color: var(--ink-3); }
+.term { border-bottom-color: var(--ink-3); }
+.term-pop { font: 0.8rem/1.45 var(--sans); }
+thead th { border-bottom-color: var(--ink); }
+
+@media (max-width: 1080px) { :root { --size: 1.1rem; } }
+@media print { .bar { display: none; } body { background: #fff; color: #000; } }
+
+/* ---- reader controls (classes prefixed rd- : module.css already uses .ctl and .seg for figure controls) */
+.bar-inner { gap: 0.4rem 1.2rem; }
+.rd-tools { display: flex; align-items: center; gap: 0.3rem; }
+.rd-aa { position: relative; }
+.rd-btn { font: 700 0.9rem var(--sans); background: none; color: var(--ink-3); border: 0; border-radius: 4px; cursor: pointer; }
+.rd-btn:hover, .rd-btn[aria-expanded="true"] { background: var(--panel); color: var(--ink); }
+.rd-aab { border: 1px solid var(--rule); padding: 0.25rem 0.6rem; }
+.rd-icon { width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; }
+.rd-icon svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.rd-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--accent); }
+.rd-panel { position: absolute; z-index: 30; right: 0; top: calc(100% + 0.5rem); width: 17rem; background: var(--bg); border: 1px solid var(--rule); box-shadow: 0 10px 30px rgb(0 0 0 / 0.14); padding: 0.6rem 1rem; text-align: left; font: 0.82rem/1.3 var(--sans); }
+.rd-panel[hidden] { display: none; }
+.rd-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0; color: var(--ink-3); }
+.rd-seg { display: flex; }
+.rd-seg button { font: 500 0.8rem var(--sans); background: none; color: var(--ink); border: 1px solid var(--rule); margin-left: -1px; padding: 0.25rem 0.55rem; cursor: pointer; }
+.rd-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.rd-seg button:disabled { opacity: 0.35; cursor: default; }
+.rd-rail { display: none; }
+@media (min-width: 1320px) {
+  .rd-rail { display: block; position: fixed; top: 7rem; right: max(1.2rem, calc((100vw - 76rem) / 2)); width: 9rem; font: 0.7rem/1.3 var(--sans); opacity: 0.5; transition: opacity 0.2s; z-index: 2; }
+  .rd-rail:hover, .rd-rail:focus-within { opacity: 1; }
+  .rd-rail ol { list-style: none; margin: 0; padding: 0; }
+  .rd-rail li { margin: 0; }
+  .rd-rail a { display: block; padding: 0.28rem 0 0.28rem 0.6rem; border-left: 2px solid var(--rule); color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-rail a:hover, .rd-rail a.on { color: var(--accent); }
+  .rd-rail a.on { border-left-color: var(--accent); }
+}
+@media (max-width: 640px) { .bar-title { display: none; } .rd-tools { margin-left: auto; } }
+@media print { .rd-tools, .rd-rail { display: none; } }
+</style>
 <style>
 a.cite{position:relative}
-.sn-ref{line-height:0}.sn-ref a{font:.68rem 'Source Sans 3',system-ui,sans-serif;vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
 a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
 position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
-background:#1d1d1b;color:#fdfcf8;font:400 14px/1.35 'Source Sans 3',system-ui,sans-serif;box-shadow:0 2px 10px #0004;pointer-events:none}
-.pubfoot{font:14px/1.5 'Source Sans 3',system-ui,sans-serif;color:#6a665b;border-top:1px solid #d8d4c8;margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
+background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
+.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
 .pubfoot a{color:inherit}
 </style>
 </head>
 <body>
-<div style="padding:10px max(5vw,16px);font:15px/1.4 'Source Sans 3',system-ui,sans-serif;color:inherit;opacity:.75"><a href="../../../index.html" style="color:inherit">Folia</a> › <a href="../../index.html" style="color:inherit">All lectures</a></div><header class="bar"><div class="bar-inner">
+<div style="padding:10px max(5vw,16px);font:15px/1.4 var(--sans,'Source Sans 3',system-ui,sans-serif);color:inherit;opacity:.75"><a href="../../../index.html" style="color:inherit">Folia</a> › <a href="../../index.html" style="color:inherit">All lectures</a></div><header class="bar"><div class="bar-inner">
   <span class="bar-title">Evaluating generated CT reports and 3D CT vision–language benchmarks</span>
   <div class="depth" role="group" aria-label="Depth level"><span>Depth</span>
     <button type="button" data-level="1" aria-pressed="false" title="No equations: the ideas and figures">Intuition</button>
     <button type="button" data-level="2" aria-pressed="true" title="The mechanism with equations (default)">Mechanism</button>
     <button type="button" data-level="3" aria-pressed="false" title="Adds derivations and research details">Research</button>
+  </div>
+<div class="rd-tools">
+    <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
+      <div class="rd-panel" id="rd-panel" hidden>
+        <div class="rd-row"><span>Text size</span><span class="rd-seg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+        <div class="rd-row"><span>Body font</span><span class="rd-seg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div>
+      </div></div>
+    <button type="button" class="rd-btn rd-icon" id="rd-tone" aria-label="Change colour palette" title="Colour"><span class="rd-dot"></span></button>
+    <button type="button" class="rd-btn rd-icon" id="rd-mode" aria-label="Switch light or dark" title="Light / dark"><svg viewBox="0 0 24 24" id="rd-ico" aria-hidden="true"></svg></button>
   </div>
 </div></header>
 <main class="page"><article class="content">
@@ -2568,6 +2697,71 @@ the image (§6).</li>
 
 </article><section id="references" class="core"><h2>References</h2><ol><li><span>Mohammed Baharoon, Luyang Luo, Michael Moritz, Abhinav Kumar, Sung Eun Kim, Xiaoman Zhang, Miao Zhu, Mahmoud Hussain Alabbad, Maha Sbayel Alhazmi, Neel P. Mistry, Lucas Bijnens, Kent Ryan Kleinschmidt, Brady Chrisler, Sathvik Suryadevara, Sri Sai Dinesh Jaliparthi, Noah Michael Prudlo, Mark David Marino, Jeremy Palacio, Rithvik Akula, Di Zhou, Hong-Yu Zhou, Ibrahim Ethem Hamamci, Scott J. Adams, Hassan Rayhan AlOmaish, Pranav Rajpurkar. </span>Baharoon et al. 2025. <a href="https://arxiv.org/abs/2507.22030" rel="noopener">https://arxiv.org/abs/2507.22030</a></li><li><span>Fan Bai, Yuxin Du, Tiejun Huang, Max Q. -H. Meng, Bo Zhao. </span>Bai et al. 2024. <a href="https://arxiv.org/abs/2404.00578" rel="noopener">https://arxiv.org/abs/2404.00578</a></li><li><span>Mariano Barone, Francesco Di Serio, Giuseppe Riccio, Antonio Romano, Marco Postiglione, Antonino Ferraro, Vincenzo Moscato. </span>Barone et al. 2026. <a href="https://arxiv.org/abs/2602.22098" rel="noopener">https://arxiv.org/abs/2602.22098</a></li><li><span>Juan Manuel Zambrano Chaves, Shih-Cheng Huang, Yanbo Xu, Hanwen Xu, Naoto Usuyama, Sheng Zhang, Fei Wang, Yujia Xie, Mahmoud Khademi, Ziyi Yang, Hany Awadalla, Julia Gong, Houdong Hu, Jianwei Yang, Chunyuan Li, Jianfeng Gao, Yu Gu, Cliff Wong, Mu Wei, Tristan Naumann, Muhao Chen, Matthew P. Lungren, Akshay Chaudhari, Serena Yeung-Levy, Curtis P. Langlotz, Sheng Wang, Hoifung Poon. </span>Chaves et al. 2024. <a href="https://arxiv.org/abs/2403.08002" rel="noopener">https://arxiv.org/abs/2403.08002</a></li><li><span>Yinda Chen, Che Liu, Xiaoyu Liu, Rossella Arcucci, Zhiwei Xiong. </span>Chen et al. 2024a. <a href="https://arxiv.org/abs/2403.15992" rel="noopener">https://arxiv.org/abs/2403.15992</a></li><li><span>Lin Chen, Jinsong Li, Xiaoyi Dong, Pan Zhang, Yuhang Zang, Zehui Chen, Haodong Duan, Jiaqi Wang, Yu Qiao, Dahua Lin, Feng Zhao. </span>Chen et al. 2024e. <a href="https://arxiv.org/abs/2403.20330" rel="noopener">https://arxiv.org/abs/2403.20330</a></li><li><span>Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, Boyan Wang, Liang He, Xinze Zhou, Sezgin Er, Ibrahim Ethem Hamamci, Zongwei Zhou, Alan Yuille. </span>Chen et al. 2026a. <a href="https://arxiv.org/abs/2605.09679" rel="noopener">https://arxiv.org/abs/2605.09679</a></li><li><span>Jean-Benoit Delbrouck, Pierre Chambon, Christian Bluethgen, Emily Tsai, Omar Almusa, Curtis P. Langlotz. </span>Delbrouck et al. 2022. <a href="https://arxiv.org/abs/2210.12186" rel="noopener">https://arxiv.org/abs/2210.12186</a></li><li><span>Robert Geirhos, Jörn-Henrik Jacobsen, Claudio Michaelis, Richard Zemel, Wieland Brendel, Matthias Bethge, Felix A. Wichmann. </span>Geirhos et al. 2020. <a href="https://arxiv.org/abs/2004.07780" rel="noopener">https://arxiv.org/abs/2004.07780</a></li><li><span>Shahriar Golchin, Mihai Surdeanu. </span>Golchin and Surdeanu 2023. <a href="https://arxiv.org/abs/2308.08493" rel="noopener">https://arxiv.org/abs/2308.08493</a></li><li><span>Ibrahim Ethem Hamamci, Sezgin Er, Suprosanna Shit, Hadrien Reynaud, Bernhard Kainz, Bjoern Menze. </span>Hamamci et al. 2025b. <a href="https://arxiv.org/abs/2505.17167" rel="noopener">https://arxiv.org/abs/2505.17167</a></li><li><span>Alyssa Huang, Oishi Banerjee, Kay Wu, Eduardo Pontes Reis, Pranav Rajpurkar. </span>Huang et al. 2024. <a href="https://arxiv.org/abs/2405.20613" rel="noopener">https://arxiv.org/abs/2405.20613</a></li><li><span>Sayash Kapoor, Arvind Narayanan. </span>Kapoor and Narayanan 2022. <a href="https://arxiv.org/abs/2207.07048" rel="noopener">https://arxiv.org/abs/2207.07048</a></li><li><span>Sunggu Kyung, Hyungbin Park, Jinyoung Seo, Jimin Sung, Jihyun Kim, Dongyeong Kim, Wooyoung Jo, Yoojin Nam, Sangah Park, Taehee Kwon, Sang Min Lee, Namkug Kim. </span>Kyung et al. 2025a. <a href="https://arxiv.org/abs/2506.19217" rel="noopener">https://arxiv.org/abs/2506.19217</a></li><li><span>Renjie Liang, Zijian Xu, Jinqian Pan, Chengkun Sun, Zhengkang Fan, Shawn Li, You Qin, Mei Liu, Jie Xu. </span>Liang et al. 2026b. <a href="https://arxiv.org/abs/2607.22771" rel="noopener">https://arxiv.org/abs/2607.22771</a></li><li><span>Guanxiong Liu, Tzu-Ming Harry Hsu, Matthew McDermott, Willie Boag, Wei-Hung Weng, Peter Szolovits, Marzyeh Ghassemi. </span>Liu et al. 2019. <a href="https://arxiv.org/abs/1904.02633" rel="noopener">https://arxiv.org/abs/1904.02633</a></li><li><span>Qingyu Lu, Ruochen Li, Liang Ding, Yufei Xia, Youxiang Zhu, Dacheng Tao. </span>Lu et al. 2026. <a href="https://arxiv.org/abs/2606.18797" rel="noopener">https://arxiv.org/abs/2606.18797</a></li><li><span>Tom Maye-Lasserre, Yitong Li, Bailiang Jian, Morteza Ghahremani, Benedikt Wiestler, Christian Wachinger. </span>Maye-Lasserre et al. 2026. <a href="https://arxiv.org/abs/2605.30984" rel="noopener">https://arxiv.org/abs/2605.30984</a></li><li><span>Andriy Myronenko, Dong Yang, Yucheng Tang, Baris Turkbey, Benjamin Simon, Stephanie Harmon, Rikhil Makwana, Mariam Aboian, Sena Azamat, Ibrahim Ethem Hamamci, Sezgin Er, Bjoern Menze, Zongwei Zhou, Wenxuan Li, Marc Edgar, Yufan He, Pengfei Guo, Daguang Xu. </span>Myronenko et al. 2026. <a href="https://arxiv.org/abs/2609.27511" rel="noopener">https://arxiv.org/abs/2609.27511</a></li><li><span>Sophie Ostmeier, Justin Xu, Zhihong Chen, Maya Varma, Louis Blankemeier, Christian Bluethgen, Arne Edward Michalson, Michael Moseley, Curtis Langlotz, Akshay S Chaudhari, Jean-Benoit Delbrouck. </span>Ostmeier et al. 2024. <a href="https://arxiv.org/abs/2405.03595" rel="noopener">https://arxiv.org/abs/2405.03595</a></li><li><span>Oscar Sainz, Jon Ander Campos, Iker García-Ferrero, Julen Etxaniz, Oier Lopez de Lacalle, Eneko Agirre. </span>Sainz et al. 2023. <a href="https://arxiv.org/abs/2310.18018" rel="noopener">https://arxiv.org/abs/2310.18018</a></li><li><span>Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, David Zimmerer, Kim-Celine Kahl, Stefan Denner, Yannick Kirchhoff, Karol Gotkowski, Maximilian Rokuss, Jeremias Traub, Tassilo Wald, Constantin Ulrich, Klaus Maier-Hein. </span>Suprijadi et al. 2026. <a href="https://arxiv.org/abs/2608.08713" rel="noopener">https://arxiv.org/abs/2608.08713</a></li><li><span>Yuan Wang, Wanxing Chang, Songtao Jiang, Shujian Gao, Xiaotian Zhang, Ruifeng Yuan, Weiwei Cao, Bowen Shi, Ling Zhang, Zuozhu Liu, Jianpeng Zhang. </span>Wang et al. 2026c. <a href="https://arxiv.org/abs/2606.31292" rel="noopener">https://arxiv.org/abs/2606.31292</a></li><li><span>Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich. </span>Wang et al. 2026d. <a href="https://arxiv.org/abs/2611.29167" rel="noopener">https://arxiv.org/abs/2611.29167</a></li><li><span>Yu Xin, Gorkem Can Ates, Kuang Gong, Wei Shao. </span>Xin et al. 2025. <a href="https://arxiv.org/abs/2503.20047" rel="noopener">https://arxiv.org/abs/2503.20047</a></li><li><span>Justin Xu, Xi Zhang, Javid Abderezaei, Julie Bauml, Roger Boodoo, Fatemeh Haghighi, Ali Ganjizadeh, Eric Brattain, Dave Van Veen, Zaiqiao Meng, David Eyre, Jean-Benoit Delbrouck. </span>Xu et al. 2025. <a href="https://arxiv.org/abs/2509.18030" rel="noopener">https://arxiv.org/abs/2509.18030</a></li><li><span>Qianqi Yan, Xuehai He, Xiang Yue, Xin Eric Wang. </span>Yan et al. 2024. <a href="https://arxiv.org/abs/2405.20421" rel="noopener">https://arxiv.org/abs/2405.20421</a></li><li><span>Yu et al. 2023 (RadCliQ, Patterns). </span>Yu et al. 2023 (RadCliQ, Patterns). <a href="https://arxiv.org/abs/nil" rel="noopener">https://arxiv.org/abs/nil</a></li><li><span>Ruifeng Yuan, Wanxing Chang, Weiwei Cao, Bowen Shi, Zhongyu Wei, Ling Zhang, Jianpeng Zhang. </span>Yuan et al. 2026a. <a href="https://arxiv.org/abs/2604.24001" rel="noopener">https://arxiv.org/abs/2604.24001</a></li><li><span>Tianyi Zhang, Varsha Kishore, Felix Wu, Kilian Q. Weinberger, Yoav Artzi. </span>Zhang et al. 2019. <a href="https://arxiv.org/abs/1904.09675" rel="noopener">https://arxiv.org/abs/1904.09675</a></li><li><span>Xiaoman Zhang, Hong-Yu Zhou, Xiaoli Yang, Oishi Banerjee, Julián N. Acosta, Mohammed Baharoon, Josh Miller, Ouwen Huang, Pranav Rajpurkar. </span>Zhang et al. 2024c. <a href="https://arxiv.org/abs/2411.15122" rel="noopener">https://arxiv.org/abs/2411.15122</a></li><li><span>Weike Zhao, Chaoyi Wu, Xiaoman Zhang, Ya Zhang, Yanfeng Wang, Weidi Xie. </span>Zhao et al. 2024. <a href="https://arxiv.org/abs/2406.16845" rel="noopener">https://arxiv.org/abs/2406.16845</a></li><li><span>Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi Lin, Zhuohan Li, Dacheng Li, Eric P. Xing, Hao Zhang, Joseph E. Gonzalez, Ion Stoica. </span>Zheng et al. 2023b. <a href="https://arxiv.org/abs/2306.05685" rel="noopener">https://arxiv.org/abs/2306.05685</a></li></ol></section></main>
 <script>(()=>{var le=Object.defineProperty;var B=(e,t)=>{for(var o in t)le(e,o,{get:t[o],enumerable:!0})};var _={};B(_,{mount:()=>be});function x(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function C(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let o;window.addEventListener("resize",()=>{clearTimeout(o),o=setTimeout(e,120)})}function p(e,t={},...o){let a=document.createElement(e);for(let[n,r]of Object.entries(t))n==="class"?a.className=r:n.startsWith("on")?a.addEventListener(n.slice(2),r):r!==!1&&r!=null&&a.setAttribute(n,r===!0?"":r);for(let n of o.flat())n!=null&&a.append(n.nodeType?n:document.createTextNode(n));return a}function N(e,t,{min:o,max:a,step:n,value:r,fmt:l=s=>s},i){let s=p("output",{for:e},l(r)),c=p("input",{type:"range",id:e,min:o,max:a,step:n,value:r});return c.addEventListener("input",()=>{s.textContent=l(+c.value),i(+c.value)}),{el:p("label",{class:"ctl",for:e},p("span",{class:"ctl-name"},t),c,s),input:c,value:()=>+c.value}}function P(e,t,o,a){let n=p("div",{class:"seg",role:"radiogroup"});for(let[r,l]of t){let i=`${e}-${r}`,s=p("input",{type:"radio",name:e,id:i,value:r,checked:r===o});s.addEventListener("change",()=>s.checked&&a(r)),n.append(s,p("label",{for:i},l))}return n}var E="A 6 mm nodule is seen in the right lower lobe. Coronary artery calcifications are present. There is a small left pleural effusion. A small pericardial effusion is noted. The heart size is normal. No consolidation is seen.",ce=[{id:"para",name:"A. Correct paraphrase",text:"Right lower lobe: 6 mm pulmonary nodule. Calcified plaques in the coronary arteries. Minimal fluid in the left pleural space. Thin rim of pericardial fluid. Cardiac dimensions within normal limits. Lungs without consolidation."},{id:"side",name:"B. Effusion on the wrong side",text:"A 6 mm nodule is seen in the right lower lobe. Coronary artery calcifications are present. There is a small right pleural effusion. A small pericardial effusion is noted. The heart size is normal. No consolidation is seen."},{id:"deny",name:"C. Pericardial effusion denied",text:"A 6 mm nodule is seen in the right lower lobe. Coronary artery calcifications are present. There is a small left pleural effusion. No pericardial effusion is noted. The heart size is normal. No consolidation is seen."},{id:"template",name:"D. Normal template",text:"No pulmonary nodule is seen. The coronary arteries are unremarkable. No pleural or pericardial effusion. The heart size is normal. No consolidation is seen."},{id:"padded",name:"E. One finding, padded with normal sentences",text:"A 6 mm nodule is seen in the right lower lobe. The heart size is normal. No consolidation is seen. The aorta is normal in calibre. The trachea and main bronchi are patent. No mediastinal lymphadenopathy."}],q=e=>e.toLowerCase().replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(Boolean),K=(e,t)=>{let o=new Map;for(let a=0;a+t<=e.length;a++){let n=e.slice(a,a+t).join(" ");o.set(n,(o.get(n)||0)+1)}return o};function de(e,t,o=4,a=.1){let n=q(e),r=q(t),l=0,i=[];for(let c=1;c<=o;c++){let m=K(n,c),f=K(r,c),d=0,g=0;for(let[b,u]of m)g+=u,d+=Math.min(u,f.get(b)||0);let y=g?(d||a)/g:0;i.push(d/Math.max(g,1)),l+=Math.log(y)/o}let s=n.length>r.length?1:Math.exp(1-r.length/n.length);return{score:s*Math.exp(l),p:i,bp:s}}function fe(e,t){let o=q(e),a=q(t),n=Array.from({length:o.length+1},()=>new Array(a.length+1).fill(0));for(let s=1;s<=o.length;s++)for(let c=1;c<=a.length;c++)n[s][c]=o[s-1]===a[c-1]?n[s-1][c-1]+1:Math.max(n[s-1][c],n[s][c-1]);let r=n[o.length][a.length],l=r/o.length,i=r/a.length;return{score:l+i?2*l*i/(l+i):0,lcs:r,P:l,R:i}}var ue=[{key:"nodule",label:"Lung nodule",any:[["nodule"]]},{key:"cac",label:"Coronary artery wall calcification",any:[["coronary","calcif"]]},{key:"pleural",label:"Pleural effusion",any:[["pleural","effusion"],["pleural","fluid"]]},{key:"pericardial",label:"Pericardial effusion",any:[["pericardial","effusion"],["pericardial","fluid"]]},{key:"consolidation",label:"Consolidation",any:[["consolidation"]]}],me=[{key:"heart-normal",label:"normal heart size",any:[["heart","normal"],["cardiac","normal"]]},{key:"no-consolidation",label:"no consolidation",any:[["consolidation"]],negated:!0}],Q=/\b(no|not|without|absent|negative for)\b/,pe=e=>e.split(/(?<=\.)\s+/).map(t=>t.toLowerCase()),Z=(e,t)=>t.every(o=>e.includes(o)),he=e=>/\bleft\b/.test(e)?"left":/\bright\b/.test(e)?"right":null;function I(e){let t=new Map,o=new Set,a=new Set;for(let n of pe(e)){for(let r of ue){let l=r.any.find(c=>Z(n,c));if(!l)continue;let i=n.indexOf(l[0]);Q.test(n.slice(0,i+l[0].length))?o.add(r.key):t.set(r.key,r.key==="pleural"?he(n):null)}for(let r of me){if(!r.any.find(s=>Z(n,s)))continue;let i=Q.test(n);(r.negated?i:!/(effusion|nodule|calcif)/.test(n))&&a.add(r.key)}}return{pos:t,neg:o,normals:a}}function ee(e,t){let o=I(e).pos,a=I(t).pos,n=0;for(let i of o.keys())a.has(i)&&n++;let r=o.size-n,l=a.size-n;return{score:n+r+l?2*n/(2*n+r+l):1,tp:n,fp:r,fn:l}}function te(e,t,o=!0){let a=I(e),n=I(t),r=0,l=0,i=0,s=0;for(let[m,f]of n.pos){if(!a.pos.has(m)){i++;continue}let d=a.pos.get(m);f&&d&&d!==f?s++:r++}for(let m of a.pos.keys())n.pos.has(m)||l++;if(o)for(let m of a.normals)n.normals.has(m)&&r++;let c=l+i+s;return{score:r>0?r/(r+c):0,matched:r,a:l,b:i,c:s}}function D(e=!0){return ce.map(t=>({...t,bleu:de(t.text,E).score,rouge:fe(t.text,E).score,f1:ee(t.text,E).score,green:te(t.text,E,e).score,detail:{lf:ee(t.text,E),gs:te(t.text,E,e)}}))}var H=(e,t)=>1/(3-2*e+2*t),Y=(e,t,o)=>2*e*o/(2*e*o+t*(1-o)+(1-e)*o),j=(e,t,o)=>e*o+(1-t)*(1-o),G=[{name:"RadFM",tp:550,fn:9985,fp:1766,tn:42401,crg:.335,f1:.059,acc:.786},{name:"CT2Rep",tp:1561,fn:8974,fp:1804,tn:42363,crg:.359,f1:.16,acc:.812},{name:"CT-CHAT",tp:2224,fn:8311,fp:3081,tn:41086,crg:.368,f1:.184,acc:.791},{name:"Merlin",tp:1504,fn:9031,fp:2694,tn:41473,crg:.352,f1:.16,acc:.787}].map(e=>({...e,tpr:e.tp/(e.tp+e.fn),fpr:e.fp/(e.fp+e.tn),pi:(e.tp+e.fn)/(e.tp+e.fn+e.fp+e.tn)}));function ne(e,t,o=null){let a=0,n=0,r=0,l=0,i=0,s=e.length;for(let m=0;m<s;m++)for(let f=m+1;f<s;f++){if(o&&o[m]!==o[f])continue;i++;let d=Math.sign(e[m]-e[f]),g=Math.sign(t[m]-t[f]);d===0&&r++,g===0&&l++,d&&g&&(d===g?a++:n++)}let c=Math.sqrt((i-r)*(i-l));return{tau:c?(a-n)/c:0,C:a,D:n,n0:i,tx:r,ty:l}}function ge(e=7){let t=e>>>0,o=()=>{t=t+1831565813>>>0;let n=t;return n=Math.imul(n^n>>>15,n|1),n^=n+Math.imul(n^n>>>7,n|61),((n^n>>>14)>>>0)/4294967296};return{u:o,n:()=>{let n=Math.max(o(),1e-12),r=o();return Math.sqrt(-2*Math.log(n))*Math.cos(2*Math.PI*r)}}}function oe({S:e=50,K:t=3,a:o=1,b:a=0,sigma:n=.5,seed:r=7}){let l=ge(r),i=[],s=[],c=[];for(let f=0;f<e;f++){let d=l.n();for(let g=0;g<t;g++){let y=l.n(),b=Math.max(0,Math.round(2+1.2*d+.8*y));i.push(-(o*d+a*y)+n*l.n()),s.push(b),c.push(f)}}let m=s.map(f=>-f);return{m:i,e:s,blk:c,pooled:ne(i,m),blocked:ne(i,m,c)}}var xe=(e,t)=>{let o=0;for(let a=1;a<=t;a++)o+=Math.log((e-t+a)/a);return o};function O(e,t=8,o=.6){let a=Math.floor(o*t+1e-9),n=0;for(let r=0;r<=a;r++)n+=Math.exp(xe(t,r)+r*Math.log(Math.max(e,1e-12))+(t-r)*Math.log(Math.max(1-e,1e-12)));return Math.min(1,n)}function re({f:e=.4,p1:t=.85,c:o=.25,n:a=8,tau:n=.6}){let r=O(t,a,n),l=O(o,a,n),i=e*r,s=(1-e)*l,c=i+s;return{s1:r,s0:l,keptShare:c,textShareAfter:i/c,blindBefore:e*t+(1-e)*o,blindAfter:(i*t+s*o)/c}}function T(e,{aspect:t=.6,height:o=null}={}){let a=window.devicePixelRatio||1,n=e.clientWidth||300,r=o??Math.round(n*t);e.style.height=r+"px",e.width=Math.round(n*a),e.height=Math.round(r*a);let l=e.getContext("2d");return l.setTransform(a,0,0,a,0,0),l.clearRect(0,0,n,r),{ctx:l,W:n,H:r}}var k=(e=11,t=400)=>`${t} ${e}px ${x("--sans")||"sans-serif"}`;function W(e,t,{x0:o,x1:a,y0:n,y1:r,xticks:l=[],yticks:i=[],xlabel:s="",ylabel:c="",fmt:m=f=>f.toFixed(1)}){let{l:f,t:d,w:g,h:y}=t,b=h=>f+(h-o)/(a-o)*g,u=h=>d+y-(h-n)/(r-n)*y;e.strokeStyle=x("--rule"),e.lineWidth=1,e.beginPath(),e.moveTo(f,d),e.lineTo(f,d+y),e.lineTo(f+g,d+y),e.stroke(),e.fillStyle=x("--muted"),e.font=k(10),e.textAlign="center",e.textBaseline="top";for(let h of l)e.fillText(m(h),b(h),d+y+4);e.textAlign="right",e.textBaseline="middle";for(let h of i)e.fillText(m(h),f-4,u(h));return e.font=k(11),e.textAlign="center",e.textBaseline="top",s&&e.fillText(s,f+g/2,d+y+18),c&&(e.save(),e.translate(f-34,d+y/2),e.rotate(-Math.PI/2),e.textBaseline="middle",e.fillText(c,0,0),e.restore()),{X:b,Y:u}}function S(e,t,o,a,n,r=2,l=[]){e.strokeStyle=n,e.lineWidth=r,e.setLineDash(l),e.beginPath(),t.forEach(([i,s],c)=>c?e.lineTo(o(i),a(s)):e.moveTo(o(i),a(s))),e.stroke(),e.setLineDash([])}function R(e,t,o,a,n,r=!0){e.beginPath(),e.arc(t,o,a,0,2*Math.PI),r&&(e.fillStyle=n,e.fill()),e.lineWidth=2,e.strokeStyle=n,e.stroke()}var X=[["bleu","BLEU-4"],["rouge","ROUGE-L"],["f1","Label F1"],["green","GREEN-style"]],ye={bleu:"--decay",rouge:"--decay",f1:"--read",green:"--write"};function be(e){let t={normals:"on",pick:"side"},o=p("canvas",{class:"plot",role:"img"}),a=p("p",{class:"fig-readout","aria-live":"polite"}),n=p("div",{class:"sc-texts"});e.append(p("div",{class:"controls"},p("span",{class:"ctl-name"},"Judge counts matched normal sentences"),P("sc-n",[["on","yes"],["off","no"]],t.normals,i=>{t.normals=i,l()})),p("div",{class:"fig-panel"},o,a,n)),o.addEventListener("click",i=>{let s=o.getBoundingClientRect(),c=i.clientY-s.top,m=Math.floor((c-22)/r),f=D();m>=0&&m<f.length&&(t.pick=f[m].id,l())});let r=40;function l(){let i=D(t.normals==="on"),{ctx:s,W:c}=T(o,{height:22+i.length*r+8}),m=Math.min(250,c*.38),f=(c-m-8)/X.length;s.font=k(11,600),s.fillStyle=x("--ink-2"),s.textAlign="center",s.textBaseline="middle",X.forEach(([,u],h)=>s.fillText(u,m+f*h+f/2,10)),i.forEach((u,h)=>{let M=22+h*r;u.id===t.pick&&(s.fillStyle=x("--panel"),s.fillRect(0,M,c,r-4)),s.fillStyle=x("--ink"),s.font=k(11,u.id===t.pick?600:400),s.textAlign="left",s.fillText(u.name,4,M+r/2-2,m-8),X.forEach(([w],$)=>{let F=m+f*$+6,L=f-44,v=L*u[w];s.fillStyle=x("--rule"),s.fillRect(F,M+8,L,r-20),s.fillStyle=x(ye[w]),s.fillRect(F,M+8,v,r-20),s.fillStyle=x("--ink"),s.font=k(10),s.textAlign="left",s.fillText(u[w].toFixed(2),F+L+4,M+r/2-2)})});let d=i.find(u=>u.id===t.pick),g=d.detail.gs,y=d.detail.lf,b=new Set(q(E));n.replaceChildren(p("p",{class:"sc-ref"},p("strong",{},"Reference. "),E),p("p",{class:"sc-cand"},p("strong",{},d.name+". "),...d.text.split(/(\s+)/).map(u=>{let h=u.toLowerCase().replace(/[^a-z0-9]/g,"");return h&&!b.has(h)?p("mark",{},u):u}))),a.textContent=`${d.name}: BLEU-4 ${d.bleu.toFixed(2)}, ROUGE-L ${d.rouge.toFixed(2)}, label F1 ${d.f1.toFixed(2)} (${y.tp} findings matched, ${y.fn} missed, ${y.fp} extra; side ignored), GREEN-style ${d.green.toFixed(2)} (${g.matched} matched${t.normals==="on"?" including normal statements":""}; errors: ${g.a} false, ${g.b} missing, ${g.c} wrong location). Click a row to show its text; words not in the reference are highlighted.`,o.setAttribute("aria-label",a.textContent)}l(),C(l)}var U={};B(U,{mount:()=>ve});var ie=[...G.map(e=>[e.name,e.name]),["normal","Always normal"],["abnormal","Always abnormal"]],we=e=>e==="normal"?{tpr:0,fpr:0}:e==="abnormal"?{tpr:1,fpr:1}:G.find(t=>t.name===e),A=G[0].pi;function ve(e){let t={k:"CT-CHAT"},o=p("canvas",{class:"plot",role:"img"}),a=p("p",{class:"fig-readout","aria-live":"polite"});e.append(p("div",{class:"controls"},P("crg-m",ie,t.k,r=>{t.k=r,n()})),p("div",{class:"fig-panel"},o,a));function n(){let{tpr:r,fpr:l}=we(t.k),{ctx:i,W:s,H:c}=T(o,{aspect:.5}),m={l:50,t:12,w:s-140,h:c-50},{X:f,Y:d}=W(i,m,{x0:0,x1:.5,y0:0,y1:1,xticks:[0,.1,.2,.3,.4,.5],yticks:[0,.25,.5,.75,1],xlabel:"prevalence: share of (scan, finding) pairs that are positive",ylabel:"score",fmt:u=>u.toFixed(2)}),g=Array.from({length:99},(u,h)=>.005+h*.005),y=[["Accuracy","--decay",u=>j(r,l,u)],["F1","--read",u=>Y(r,l,u)||0],["CRG","--write",()=>H(r,l)]];S(i,[[0,1/3],[.5,1/3]],f,d,x("--muted"),1,[4,4]),i.fillStyle=x("--muted"),i.font=k(10),i.textAlign="left",i.fillText("CRG of trivial reports, 1/3",f(.3),d(1/3)+10),S(i,[[A,0],[A,1]],f,d,x("--rule"),1,[2,3]),i.fillText("CT-RATE validation, "+(100*A).toFixed(1)+"%",f(A)+4,d(.97)),y.forEach(([u,h,M],w)=>{S(i,g.map($=>[$,M($)]),f,d,x(h),2.5),R(i,f(A),d(M(A)),3.5,x(h)),i.fillStyle=x(h),i.font=k(11),i.textAlign="left",i.fillText(u,m.l+m.w+10,m.t+10+18*w)});let b=G.find(u=>u.name===t.k);a.textContent=`${ie.find(u=>u[0]===t.k)[1]}: sensitivity ${(100*r).toFixed(1)}%, false-positive rate ${(100*l).toFixed(1)}% (held fixed). At the CT-RATE validation prevalence: accuracy ${j(r,l,A).toFixed(3)}, F1 ${(Y(r,l,A)||0).toFixed(3)}, CRG ${H(r,l).toFixed(3)}. `+(b?`Published for ${b.name}: accuracy ${b.acc.toFixed(3)}, F1 ${b.f1.toFixed(3)} (the paper's F1, precision, recall and accuracy are averaged in a way it does not state, so they differ from the pooled values here; the CRG uses the pooled counts), CRG ${b.crg.toFixed(3)}.`:"A trivial report scores CRG = 1/3 at every prevalence."),o.setAttribute("aria-label",a.textContent)}n(),C(n)}var V={};B(V,{mount:()=>ke});function ke(e){let t={a:1,b:0},o=p("canvas",{class:"plot",role:"img"}),a=p("p",{class:"fig-readout","aria-live":"polite"}),n=N("kt-a","metric follows the study (how hard the case is)",{min:0,max:1,step:.1,value:t.a,fmt:i=>i.toFixed(1)},i=>{t.a=i,l()}),r=N("kt-b","metric follows the candidate (which report is better)",{min:0,max:1,step:.1,value:t.b,fmt:i=>i.toFixed(1)},i=>{t.b=i,l()});e.append(p("div",{class:"controls"},n.el,r.el),p("div",{class:"fig-panel"},o,a));function l(){let i=oe({a:t.a,b:t.b,sigma:.5}),{ctx:s,W:c,H:m}=T(o,{aspect:.55}),f={l:50,t:12,w:c-70,h:m-50},d=i.m,g=Math.min(...d),y=Math.max(...d),b=Math.max(...i.e)+.5,{X:u,Y:h}=W(s,f,{x0:g-.1,x1:y+.1,y0:-.5,y1:b,xticks:[],yticks:[0,2,4,6].filter(w=>w<b),xlabel:"metric score (higher should mean better)",ylabel:"errors counted by readers",fmt:w=>String(w)}),M=[3,17,31,44];for(let w=0;w<d.length;w++)R(s,u(d[w]),h(i.e[w]+(w%3-1)*.08),2.5,x("--muted"));M.forEach((w,$)=>{let F=x(["--write","--read","--erase","--decay"][$]),L=[0,1,2].map(v=>3*w+v);s.strokeStyle=F,s.lineWidth=1.5,s.beginPath(),[...L].sort((v,z)=>d[v]-d[z]).forEach((v,z)=>z?s.lineTo(u(d[v]),h(i.e[v])):s.moveTo(u(d[v]),h(i.e[v]))),s.stroke();for(let v of L)R(s,u(d[v]),h(i.e[v]),4,F)}),s.fillStyle=x("--ink-2"),s.font=k(10),s.textAlign="right",s.fillText("coloured: four studies, their three candidates joined",f.l+f.w,f.t+6),a.textContent=`Pooled \u03C4_b (all ${i.pooled.n0} pairs of reports) = ${i.pooled.tau.toFixed(2)}; within-study \u03C4_b (only the ${i.blocked.n0} pairs from the same study) = ${i.blocked.tau.toFixed(2)}. Positive values mean higher scores go with fewer errors. Simulated data (our model): 50 studies, 3 candidates each; errors depend on study difficulty and candidate quality.`,o.setAttribute("aria-label",a.textContent)}l(),C(l)}var J={};B(J,{mount:()=>Me});function Me(e){let t={n:8,fmt:"mcq4",f:.4},o=p("canvas",{class:"plot",role:"img"}),a=p("p",{class:"fig-readout","aria-live":"polite"}),n=N("bl-n","text-only rollouts per item",{min:1,max:16,step:1,value:t.n},i=>{t.n=i,l()}),r=N("bl-f","share of items answerable from text",{min:0,max:.8,step:.05,value:t.f,fmt:i=>Math.round(100*i)+"%"},i=>{t.f=i,l()});e.append(p("div",{class:"controls"},P("bl-fmt",[["mcq4","4 options, \u03C4 = 0.6"],["yn","yes/no, \u03C4 = 0.7"]],t.fmt,i=>{t.fmt=i,l()}),n.el,r.el),p("div",{class:"fig-panel"},o,a));function l(){let i=t.fmt==="mcq4"?.6:.7,s=t.fmt==="mcq4"?.25:.5,{ctx:c,W:m,H:f}=T(o,{aspect:.5}),d={l:50,t:12,w:m-70,h:f-50},{X:g,Y:y}=W(c,d,{x0:0,x1:1,y0:0,y1:1,xticks:[0,.25,.5,.75,1],yticks:[0,.5,1],xlabel:"probability the language model alone answers the item correctly",ylabel:"chance the item is kept",fmt:h=>h.toFixed(2)}),b=Array.from({length:101},(h,M)=>M/100);S(c,[[i,0],[i,1]],g,y,x("--rule"),1,[4,4]),S(c,b.map(h=>[h,O(h,t.n,i)]),g,y,x("--write"),2.5);let u=re({f:t.f,p1:.85,c:s,n:t.n,tau:i});R(c,g(s),y(u.s0),4,x("--read")),R(c,g(.85),y(u.s1),4,x("--erase")),c.font=k(10),c.textAlign="left",c.fillStyle=x("--read"),c.fillText("needs the image (chance)",g(s)+6,y(u.s0)-8),c.fillStyle=x("--erase"),c.textAlign="right",c.fillText("answerable from text (0.85)",g(.85)+4,y(u.s1)-12),a.textContent=`With ${t.n} rollouts and threshold ${i}: an item the language model answers 85% of the time from text is kept with probability ${(100*u.s1).toFixed(1)}%; an item it can only guess (${s}) is kept with probability ${(100*u.s0).toFixed(1)}%. If ${Math.round(100*t.f)}% of items are answerable from text, blind accuracy is ${(100*u.blindBefore).toFixed(0)}% before the filter and ${(100*u.blindAfter).toFixed(0)}% after; ${(100*u.keptShare).toFixed(0)}% of items survive. Our model: two kinds of item, independent rollouts.`,o.setAttribute("aria-label",a.textContent)}l(),C(l)}var Ee={scorecard:_,crg:U,kendall:V,blind:J},Ce={1:"Intuition",2:"Mechanism",3:"Research"},ae="ctvlm-level";function se(e,t=!0){document.documentElement.dataset.level=e;for(let o of document.querySelectorAll(".depth button"))o.setAttribute("aria-pressed",String(o.dataset.level===String(e)));for(let o of document.querySelectorAll("details.deep"))o.open=e===3;if(t)try{localStorage.setItem(ae,String(e))}catch{}}function Te(){let e=2;try{let t=+localStorage.getItem(ae);Ce[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>se(+t.dataset.level));se(e,!1)}function Re(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=Ee[e.dataset.widget];if(!t)continue;let o=document.createElement("div");o.className="widget",e.prepend(o);try{t.mount(o,{variant:e.dataset.variant})}catch(a){o.textContent="This figure could not be drawn.",console.error(a)}}}function Ae(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,o=n=>{if(document.documentElement.dataset.level==="3")return;e.textContent=n.dataset.def,e.hidden=!1;let r=n.getBoundingClientRect(),l=Math.min(320,window.innerWidth-32);e.style.width=l+"px",e.style.left=Math.max(16,Math.min(r.left+window.scrollX,window.scrollX+window.innerWidth-l-16))+"px",e.style.top=r.bottom+window.scrollY+6+"px",n.setAttribute("aria-describedby","term-pop")},a=n=>{t||(e.hidden=!0,n?.removeAttribute("aria-describedby"))};for(let n of document.querySelectorAll(".term"))n.addEventListener("mouseenter",()=>o(n)),n.addEventListener("mouseleave",()=>a(n)),n.addEventListener("focus",()=>o(n)),n.addEventListener("blur",()=>{t=null,a(n)}),n.addEventListener("click",r=>{r.stopPropagation(),t=t===n?null:n,t?o(n):a(n)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",n=>{n.key==="Escape"&&(t=null,e.hidden=!0)})}Te();Ae();Re();})();
+</script>
+<script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
+   Inlined by build.py after the page script. Always set data-tone BEFORE data-theme: the figure scripts redraw on
+   data-theme mutations only (js/common.js onRedraw), so re-setting data-theme is what recolours the canvases. */
+(function () {
+  var d = document.documentElement, KEY = "folia-reader", NT = { light: 4, dark: 3 };
+  var mq = matchMedia("(prefers-color-scheme: dark)");
+  var S = { pref: "auto", tones: { light: 0, dark: 0 }, size: 0, font: "serif" };
+  try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); S = Object.assign(S, o); S.tones = Object.assign({ light: 0, dark: 0 }, o.tones || {}); } catch (e) {}
+  var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var MOON = '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>';
+  function mode() { return S.pref === "auto" ? (mq.matches ? "dark" : "light") : S.pref; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function paint() {
+    var i = document.getElementById("rd-ico"); if (i) i.innerHTML = mode() === "dark" ? SUN : MOON;
+    document.querySelectorAll("#rd-panel [data-font]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.font === S.font); });
+    document.querySelectorAll("#rd-panel [data-size]").forEach(function (b) { b.disabled = (+b.dataset.size < 0 && S.size <= -2) || (+b.dataset.size > 0 && S.size >= 3); });
+  }
+  function apply(resize) {
+    var m = mode(), t = S.tones[m] < NT[m] ? S.tones[m] : 0;
+    if (t) d.setAttribute("data-tone", t); else d.removeAttribute("data-tone");
+    d.style.fontSize = S.size ? (100 + S.size * 8) + "%" : "";
+    if (S.font === "sans") d.style.setProperty("--serif", "'Space Grotesk', system-ui, sans-serif"); else d.style.removeProperty("--serif");
+    d.setAttribute("data-theme", m);                       // after data-tone: triggers the figures' redraw
+    paint();
+    if (resize) window.dispatchEvent(new Event("resize")); // canvases re-measure after a text-size change
+  }
+  mq.addEventListener && mq.addEventListener("change", function () { if (S.pref === "auto") apply(); });
+
+  var btn = document.getElementById("rd-aa"), pan = document.getElementById("rd-panel");
+  function open(o) { pan.hidden = !o; btn.setAttribute("aria-expanded", o); }
+  if (btn && pan) {
+    btn.addEventListener("click", function (e) { e.stopPropagation(); open(pan.hidden); });
+    pan.addEventListener("click", function (e) {
+      e.stopPropagation(); var b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.size) S.size = Math.max(-2, Math.min(3, S.size + +b.dataset.size));
+      else if (b.dataset.font) S.font = b.dataset.font;
+      save(); apply(true);
+    });
+    document.addEventListener("click", function () { open(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pan.hidden) { open(false); btn.focus(); } });
+  }
+  var tb = document.getElementById("rd-tone"), mb = document.getElementById("rd-mode");
+  if (tb) tb.addEventListener("click", function () { var m = mode(); S.tones[m] = (S.tones[m] + 1) % NT[m]; save(); apply(); });
+  if (mb) mb.addEventListener("click", function () { S.pref = mode() === "dark" ? "light" : "dark"; save(); apply(); });
+  paint();
+
+  /* tiny contents rail from the h2s (wide screens only; hidden by CSS below 1320px) */
+  var hs = [].slice.call(document.querySelectorAll(".content h2")), used = {};
+  if (hs.length > 2) {
+    var nav = document.createElement("nav"); nav.className = "rd-rail"; nav.setAttribute("aria-label", "Contents");
+    var ol = document.createElement("ol"), links = [];
+    hs.forEach(function (h) {
+      if (!h.id) { var base = (h.textContent || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "section"; if (/^\d/.test(base)) base = "s-" + base; var id = base, k = 2; while (used[id] || document.getElementById(id)) id = base + "-" + k++; h.id = id; }
+      used[h.id] = 1;
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#" + h.id; a.textContent = h.textContent.replace(/^\s*\d+\.\s*/, ""); li.appendChild(a); ol.appendChild(li); links.push(a);
+    });
+    nav.appendChild(ol); document.body.appendChild(nav);
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("on", a.hash === "#" + e.target.id); }); }); }, { rootMargin: "0px 0px -70% 0px" });
+      hs.forEach(function (h) { io.observe(h); });
+    }
+  }
+})();
 </script>
 <footer class="pubfoot">Version v0.5 · 2026-12-04 · 254 sourced claims · preview: not approved · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>

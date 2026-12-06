@@ -5,44 +5,230 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D chest CT vision–language models</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
-<style>body{font:18px/1.55 'Source Serif 4',Georgia,serif;margin:0;color:#1d1d1b;background:#fdfcf8}
-main{max-width:46rem;margin:0 auto;padding:2.5rem max(5vw,16px) 4rem}
-h1{font-weight:600;font-size:2rem;line-height:1.15;letter-spacing:-.01em;margin:.2em 0 .4em}
-h2{font-weight:600;font-size:1.25rem;margin:2.2em 0 .3em;border-bottom:1px solid #d8d4c8}
-h3{font:600 .8rem 'Source Sans 3',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6a665b;margin:1.6em 0 .2em}
-a{color:#1a4f8b}.m{color:#6a665b;font:15px/1.4 'Source Sans 3',system-ui,sans-serif}
-.post{margin:.9em 0}.post b{font-weight:600}.post p{margin:.15em 0}.post.planned{color:#6a665b}
-.role{font:600 .72rem 'Source Sans 3',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6a665b;margin-left:.4em}
-.intro{border:1px solid #d8d4c8;border-radius:4px;padding:.2rem 1.2rem 1rem;margin:1.5rem 0 2.5rem}
-.intro h2{border:0;margin-top:.8em}.intro h3{margin-top:1.3em}.intro p{margin:.3em 0}.intro .ol{font-weight:600}
-.intro .gmap{font:16px/1.5 'Source Sans 3',system-ui,sans-serif;color:#6a665b}.licence-missing{color:#a0522d;font-style:italic}
-@media (prefers-color-scheme:dark){body{background:#161614;color:#e4e1d8}a{color:#8bb8ef}.m,.role,.intro .gmap{color:#a6a293}h2,.intro{border-color:#3a3934}}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
+(function () {
+  try {
+    var d = document.documentElement, s = JSON.parse(localStorage.getItem("folia-reader") || "{}");
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    var m = (s.pref || "auto") === "auto" ? (dark ? "dark" : "light") : s.pref;
+    var t = ((s.tones || {})[m] | 0), n = m === "dark" ? 3 : 4;
+    if (t > 0 && t < n) d.setAttribute("data-tone", t);
+    d.setAttribute("data-theme", m);
+    if (s.size) d.style.fontSize = (100 + s.size * 8) + "%";
+    if (s.font === "sans") d.style.setProperty("--serif", "'Space Grotesk', system-ui, sans-serif");
+  } catch (e) {}
+})();
+</script>
+<style>/* TOKENS-START (shared with css/reader-site.css via reader.py) */
+:root {
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "Space Grotesk", system-ui, "Helvetica Neue", Arial, sans-serif;
+  /* never redefine --write/--erase/--decay/--read: they are figure role colours (module.css) */
+  --size: clamp(1.1rem, 1.02rem + 0.3vw, 1.22rem);
+  --accent: #2447c9;
+  --bg: #ffffff; --surface: #ffffff; --panel: #f4f5f7;
+  --ink: #1c2025; --ink-2: #3b4046; --ink-3: #5b6270; --muted: #9ba1a7; --rule: #e1e3e8;
+  --col: 39rem; --margin: 16rem; --gap: 2.5rem;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
+  --ink: #dfe3ea; --ink-2: #c3c8d0; --ink-3: #99a1b0; --muted: #6c7177; --rule: #2b303b; } }
+:root[data-theme="dark"] {
+  --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
+  --ink: #dfe3ea; --ink-2: #c3c8d0; --ink-3: #99a1b0; --muted: #6c7177; --rule: #2b303b; }
+/* palettes (dormant until data-tone is set) */
+:root[data-theme="light"][data-tone="1"] { --accent: #1c4a9c; --bg: #f5eddc; --surface: #f5eddc; --panel: #ece2cb; --ink: #2a2418; --ink-2: #4a4030; --ink-3: #6b604a; --rule: #d8cbaa; }
+:root[data-theme="light"][data-tone="2"] { --accent: #1741c4; --bg: #e9eef5; --surface: #e9eef5; --panel: #dce4ef; --ink: #0f1722; --ink-2: #2f3b4b; --ink-3: #4f5d70; --rule: #c4cfdf; }
+:root[data-theme="light"][data-tone="3"] { --accent: #c2410c; --bg: #fffdf9; --surface: #fffdf9; --panel: #f5f0e8; --ink: #1a1512; --ink-2: #3f3731; --ink-3: #6a5f56; --rule: #e2d9cc; }
+:root[data-theme="dark"][data-tone="1"]  { --accent: #58b4ff; --bg: #0b1220; --surface: #0b1220; --panel: #131d31; --ink: #dbe4f3; --ink-2: #b8c4d8; --ink-3: #8fa0bd; --rule: #243350; }
+:root[data-theme="dark"][data-tone="2"]  { --accent: #e8a64f; --bg: #17130d; --surface: #17130d; --panel: #221c13; --ink: #eadfc8; --ink-2: #cfc3a9; --ink-3: #a89a80; --rule: #3a3122; }
+
+/* Reader layer for the site pages (series index, landing page, about): tokens come from reader.css (TOKENS block),
+   so lecture pages and site pages always share one palette. Controls: reader-tools.html + js/reader.js. */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--size)/1.65 var(--serif);font-variant-numeric:lining-nums proportional-nums;transition:background-color .25s,color .25s}
+a{color:var(--accent);text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-decoration-thickness:1px;text-underline-offset:.2em}
+a:hover{text-decoration-color:var(--accent);text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:76rem;margin:0 auto;padding:0 max(5vw,16px)}
+.m{color:var(--ink-3);font:.85rem/1.5 var(--sans)}
+.lab{font:500 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top{display:flex;align-items:center;gap:1.5rem;padding:1rem 0;border-bottom:1px solid var(--rule)}
+.logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
+.logo::after{content:".";color:var(--accent)}
+.top .rd-tools{margin-left:auto}
+.crumbs{padding:1rem 0 0;font:.85rem var(--sans);color:var(--ink-3)}
+.crumbs a{color:var(--ink-3)}.crumbs a:hover{color:var(--accent)}
+.intro{padding:clamp(2.5rem,6vw,4.5rem) 0 2rem;max-width:46rem}
+h1{font:700 clamp(1.9rem,4vw,2.7rem)/1.1 var(--sans);letter-spacing:-.04em;margin:0 0 .5rem;text-wrap:balance}
+.lede{margin:0 0 .8rem}
+/* series list (landing page) */
+.list{max-width:46rem;margin:0 0 3rem;padding:0;list-style:none}
+.list>li{border-top:1px solid var(--rule)}
+.item{display:block;padding:1.2rem 0;color:var(--ink);text-decoration:none}
+.item h2{margin:0;font:700 1.3rem/1.2 var(--sans);letter-spacing:-.03em}
+.item:hover h2{color:var(--accent)}
+.item p{margin:.35rem 0 .3rem;font:1rem/1.55 var(--serif);color:var(--ink-3);max-width:42rem}
+/* contents page (series index) */
+.group{max-width:46rem;margin:2.5rem 0 .2rem}.group h2{margin:0;font:700 .95rem var(--sans);letter-spacing:-.01em}
+.group .lab{display:block;margin-bottom:.1rem}
+h2.series{max-width:46rem;margin:3rem 0 0;font:700 1.4rem/1.2 var(--sans);letter-spacing:-.03em}
+.toc{list-style:none;margin:0 0 1rem;padding:0;max-width:46rem;border-top:1px solid var(--rule)}
+.toc li{border-bottom:1px solid var(--rule)}
+.toc .row{display:flex;align-items:baseline;gap:.7rem;padding:.7rem 0;color:var(--ink);text-decoration:none}
+.toc .n{font:700 .95rem var(--sans);color:var(--accent);min-width:2rem;flex:none}
+.toc .t{flex:1;font:1.12rem/1.35 var(--serif)}
+a.row:hover .t{color:var(--accent)}
+.toc .pg{font:.8rem var(--sans);color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.role{font:500 .66rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--rule);padding:.1rem .4rem;margin-left:.5rem;white-space:nowrap}
+.planned .t,.planned .n{color:var(--ink-3)}
+.foot{max-width:46rem;margin:3rem 0 3rem;padding-top:1rem;border-top:1px solid var(--rule)}.foot p{margin:0 0 .5rem}
+.licence-missing{color:var(--ink-3);font-style:italic}
+@media (max-width:640px){.toc .row{flex-wrap:wrap}.toc .pg{flex-basis:100%;text-align:left;padding-left:2.7rem}.top .logo+.rd-tools{margin-left:auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- reader controls (classes prefixed rd- : module.css already uses .ctl and .seg for figure controls) */
+.bar-inner { gap: 0.4rem 1.2rem; }
+.rd-tools { display: flex; align-items: center; gap: 0.3rem; }
+.rd-aa { position: relative; }
+.rd-btn { font: 700 0.9rem var(--sans); background: none; color: var(--ink-3); border: 0; border-radius: 4px; cursor: pointer; }
+.rd-btn:hover, .rd-btn[aria-expanded="true"] { background: var(--panel); color: var(--ink); }
+.rd-aab { border: 1px solid var(--rule); padding: 0.25rem 0.6rem; }
+.rd-icon { width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; }
+.rd-icon svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.rd-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--accent); }
+.rd-panel { position: absolute; z-index: 30; right: 0; top: calc(100% + 0.5rem); width: 17rem; background: var(--bg); border: 1px solid var(--rule); box-shadow: 0 10px 30px rgb(0 0 0 / 0.14); padding: 0.6rem 1rem; text-align: left; font: 0.82rem/1.3 var(--sans); }
+.rd-panel[hidden] { display: none; }
+.rd-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0; color: var(--ink-3); }
+.rd-seg { display: flex; }
+.rd-seg button { font: 500 0.8rem var(--sans); background: none; color: var(--ink); border: 1px solid var(--rule); margin-left: -1px; padding: 0.25rem 0.55rem; cursor: pointer; }
+.rd-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.rd-seg button:disabled { opacity: 0.35; cursor: default; }
+.rd-rail { display: none; }
+@media (min-width: 1320px) {
+  .rd-rail { display: block; position: fixed; top: 7rem; right: max(1.2rem, calc((100vw - 76rem) / 2)); width: 9rem; font: 0.7rem/1.3 var(--sans); opacity: 0.5; transition: opacity 0.2s; z-index: 2; }
+  .rd-rail:hover, .rd-rail:focus-within { opacity: 1; }
+  .rd-rail ol { list-style: none; margin: 0; padding: 0; }
+  .rd-rail li { margin: 0; }
+  .rd-rail a { display: block; padding: 0.28rem 0 0.28rem 0.6rem; border-left: 2px solid var(--rule); color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-rail a:hover, .rd-rail a.on { color: var(--accent); }
+  .rd-rail a.on { border-left-color: var(--accent); }
+}
+@media (max-width: 640px) { .bar-title { display: none; } .rd-tools { margin-left: auto; } }
+@media print { .rd-tools, .rd-rail { display: none; } }
+</style>
 </head>
-<body><main>
-<p class="m"><a href="../index.html">← Folia</a></p>
-<h1>3D chest CT vision–language models</h1>
-<p class="m">Lecture notes written from the primary papers.</p>
-<h2>3D chest CT vision–language models</h2>
-<h3>Prerequisite: intensities and volumetric preprocessing</h3>
-<div class="post"><p><b>1.1</b> <a href="posts/p1-preprocessing/index.html">Preprocessing CT for vision–language models: Hounsfield units, windows, spacing and patches</a> <span class="role">prerequisite</span></p><p class="m">v0.7 · 2026-12-04 · about 60</p><p>A CT scan is a stack of numbers that measure how strongly each small box of tissue absorbs X-rays. Before a neural network can read it, those numbers must be converted to a standard unit, squeezed into a fixed range, put in a fixed left/right and head/foot order, put on a fixed grid of boxes, and cut to a fixed size. Each step is a choice that loses some information, and the published models choose very differently. This lecture goes through the steps on one example scan containing two small lung nodules.</p></div>
-<h3>Phase 1 · Vision encoders</h3>
-<div class="post"><p><b>1.2</b> <a href="posts/p1-2-pretraining/index.html">Pretraining 3D CT encoders: report alignment, masked modelling and organ-level grounding</a></p><p class="m">v0.4 · 2026-12-01 · about 75</p><p>An encoder turns a scan into a list of numbers, an embedding; a text encoder does the same for a report. Two embeddings that point in the same direction count as similar. Pretraining adjusts the encoders so that the right things end up similar: a scan and its own report, or two views of the same scan. Afterwards, the encoder is tested in one of a few standard ways, and which way is used changes which encoder looks best.</p></div>
-<div class="post"><p><b>1.3</b> <a href="posts/p1-3-benchmarks/index.html">Comparing CT encoders: benchmarks, evaluation protocols and reported metrics</a></p><p class="m">v0.6 · 2026-12-04 · about 70</p><p>Papers compare CT encoders with tables of numbers, but the same released model gets very different numbers in different papers: CT-CLIP&#x27;s AUROC on the same dataset ranges from 0.57 to 0.76, and its F1 from 0.28 to 0.71. The model is the same; the test differs: with text prompts or with a trained classifier on top, on which set of scans, with which cut-off for &quot;yes&quot;, and which kind of average. This lecture explains each of these choices, so that you can read a results table and say which differences come from the models and which from the way they were tested.</p></div>
-<h3>Phase 2 · Image to language model</h3>
-<div class="post"><p><b>2.1</b> <a href="posts/p2-1-projectors/index.html">Projectors and token compression: from 3D encoder features to language-model tokens</a></p><p class="m">v0.6 · 2026-12-04 · about 60</p><p>A vision–language model for CT has three parts: an image encoder that turns the scan into many feature vectors (often more than 10,000), a language model that writes the report, and between them a small &quot;projector&quot; that translates the image features into the language model&#x27;s input format. The projector can also shorten the list of image vectors, for instance by averaging groups of neighbours or by letting a few learned &quot;query&quot; vectors summarise the whole scan. Shorter lists are cheaper, but averaging can wash out a small finding. This lecture explains the main kinds of projector and what the experiments say about how much shortening is safe.</p></div>
-<div class="post"><p><b>2.2</b> <a href="posts/p2-2-position/index.html">Position across the vision–language boundary: 3D positional encoding, 2D/3D fusion and token pruning for CT</a></p><p class="m">v0.5 · 2026-12-02 · about 60</p><p>Self-attention compares every token with every other token, but by itself it ignores their order: shuffle the inputs and each output is shuffled the same way. Position has to be added. The first transformers added a fixed pattern of sine waves to each token; others learn one vector per position. Most current language models instead rotate parts of each query and key by an angle proportional to the position, so that the comparison between two tokens depends on how far apart they are. For images, the same idea is applied separately along each axis.</p></div>
-<div class="post"><p><b>2.3</b> <a href="posts/p2-3-region-tokens/index.html">Organ- and region-level tokens in 3D CT VLMs: grounding and counterfactual faithfulness</a></p><p class="m">v0.5 · 2026-12-02 · about 75</p><p>A CT vision–language model (VLM) can write a correct-sounding report without having looked at the part of the scan the report talks about. This lecture asks two questions. First, how can the visual input to the language model be organised by anatomy, so that &quot;the right lower lobe&quot; corresponds to something the model can actually find among its inputs? Second, how can we test whether a sentence the model writes depends on the image evidence for it at all? The second question has a practical answer: change the image in a controlled way (erase an organ, swap in another patient&#x27;s scan) and see whether the sentence changes.</p></div>
-<div class="post"><p><b>2.4</b> <a href="posts/p2-4-inference-cost/index.html">Inference cost of 3D CT vision–language models: KV cache, prefill, decoding and quantization</a></p><p class="m">v0.6 · 2026-12-04 · about 60</p><p>A language model answers in two phases. In prefill it reads the whole prompt (the CT&#x27;s visual tokens and the question) in one pass and stores, for every token and every layer, two vectors called the key and the value. In decode it writes the answer one token at a time; each new token looks back at all stored keys and values. The stored vectors are the KV cache. Prefill is limited by how fast the GPU can multiply; decode is limited by how fast it can read its memory.</p></div>
-<h3>Phase 3 · The language model</h3>
-<div class="post"><p><b>3.1</b> <a href="posts/p3-1-backbones/index.html">Language backbones for 3D CT vision–language models: scale, attention, thinking modes and radiology tokenization</a></p><p class="m">v0.6 · 2026-12-04 · about 55</p><p>The language model in a CT vision–language model (VLM) reads a sequence of tokens and predicts the next one, again and again. Text enters through a tokenizer, which cuts it into pieces from a fixed list (the vocabulary), and an embedding table, which turns each piece into a vector. A stack of identical blocks then mixes information between positions (attention) and transforms each position on its own (a feed-forward network). At the end, an output layer scores every entry of the vocabulary as the possible next token. Visual tokens from the projector skip the tokenizer and the embedding table and enter the stack directly. Backbones are released as a base model, an instruction-tuned model and, increasingly, a &quot;thinking&quot; model that writes out its reasoning before the answer.</p></div>
-<div class="post"><p><b>3.2</b> <a href="posts/p3-2-adaptation/index.html">Adapting the language model of a 3D CT vision–language model: frozen, LoRA, QLoRA, DoRA and full fine-tuning across dataset scales</a></p><p class="m">v0.6 · 2026-12-04 · about 60</p><p>Training a network means repeatedly nudging its weights to make the correct next word more likely. Each nudge needs more memory than the model itself: besides the weights, the computer keeps a gradient for every trained weight and, with the usual optimizer, two running averages plus a high-precision copy. For a model trained in full this comes to about eight times the memory of the weights alone. Weights that are not trained need none of this extra memory, which is the main reason adapters exist. Two risks grow with the number of trained weights: memorising a small training set (overfitting) and losing abilities the model had before (forgetting).</p></div>
-<div class="post"><p><b>3.3</b> <a href="posts/p3-3-failure-modes/index.html">Clinical failure modes on the language side of 3D CT VLMs, and their remedies</a></p><p class="m">v0.5 · 2026-12-03 · about 75</p><p>A 3D CT vision–language model (VLM) can see a finding and still not write it. Two 2026 studies measured this on the same public chest CT dataset. In one, report generators whose image encoders could classify findings well wrote reports that caught fewer than one in five of them and often repeated the same normal report for very different patients. In the other, the language model&#x27;s internal state still ranked scans by their findings almost as well as the image encoder did, and the loss appeared only at the moment the internal state was turned into words. This lecture names the errors that arise at that step (missed findings, invented findings, denied findings, findings on the wrong side, normal templates, unwarranted certainty), explains why the usual way of choosing words produces them, and goes through the remedies: changing how words are chosen, changing how the model is trained, and checking the report afterwards against independent evidence.</p></div>
-<h3>Phase 4 · Whole systems</h3>
-<div class="post"><p><b>4.1</b> <a href="posts/p4-1-curricula/index.html">Staged training curricula and anti-drift data mixtures for 3D CT vision–language models</a></p><p class="m">v0.5 · 2026-12-04 · about 60</p><p>A network trained on one task and then on another tends to lose the first; this is called catastrophic forgetting. Three remedies recur. Keep some old examples in the new training data (replay). Penalise changes to the weights that mattered for the old task. Or do not change those weights at all (freezing). A separate idea is the curriculum: present easier material before harder material, much as a school does. One more point concerns vision–language models in particular. If a new, randomly initialised part is attached to a good pretrained part and both are trained at once, the large early errors of the new part can damage the pretrained one. Training the new part first, alone, avoids this.</p></div>
-<div class="post"><p><b>4.2</b> <a href="posts/p4-2-rl/index.html">Reinforcement-learning post-training for radiology report generation: GRPO, DPO, reward design, reward hacking and calibrated confidence</a></p><p class="m">v0.5 · 2026-12-04 · about 65</p><p>In RL language, the report generator is a policy: given a scan and a prompt, it assigns a probability to every possible report and samples one. A reward is a number that a program gives to a whole report, for example the fraction of the reference findings it mentions. RL changes the model so that reports with high rewards become more probable. One update works as follows: sample a report, compare its reward with what was expected, and push the probability of that report up if it did better than expected and down if it did worse. To stop the model from drifting into strange text that happens to score well, the training also penalises it for moving far from the model it started from.</p></div>
-<div class="post"><p><b>4.3</b> <a href="posts/p4-3-agents/index.html">Hybrid and agentic 3D CT systems: tool use, retrieval and verification, and what their evaluations measure</a></p><p class="m">v0.5 · 2026-12-04 · about 70</p><p>A report generator for 3D chest CT, usually a vision–language model (VLM: an image encoder connected to a language model), writes its report in one pass, and nobody can see why it wrote each sentence. Since 2025, several groups have placed such a model inside a larger system: a language model that plans, calls specialised tools (an organ segmenter, a disease classifier, a slice viewer, a database of earlier reports), and checks or rewrites the first draft. The papers claim that these systems are more accurate, harder to mislead, more transparent and easier to verify. This lecture explains how the systems work and then asks, for each claim, what was actually measured, against which baseline and on which data. The gains in finding detection are real but mostly come from one component that decides which findings are present, and several of the headline numbers depend on weak baselines or on test sets built with the same tools the system uses.</p></div>
-<div class="post"><p><b>4.4</b> <a href="posts/p4-4-evaluation/index.html">Evaluating generated CT reports and 3D CT vision–language benchmarks</a></p><p class="m">v0.5 · 2026-12-04 · about 75</p><p>Every number in a CT report-generation paper comes from a metric, and most of these metrics were designed and checked on chest X-ray reports, then reused on CT. This lecture asks what each metric measures, how well its scores agree with radiologists, and how much of that agreement survives the move to CT. It then turns to benchmarks for 3D CT vision–language models (VLMs): where their answers come from, whether the questions can be answered without looking at the scan, and whether the test data has already been seen in training. It ends with a protocol for reporting results that a reader can check.</p></div>
-<div class="post"><p><b>4.5</b> <a href="posts/p4-5-production/index.html">Production systems for 3D CT vision–language models: data loading, distributed training, hospital serving, quantization audits and regulation</a></p><p class="m">v0.5 · 2026-12-04 · about 70</p><p>One thin-slice CT occupies about a quarter of a gigabyte on disk; the model sees a much smaller resampled volume or a grid of tokens. Turning one into the other takes seconds of processor time per scan. Whether this slows training depends on how long the GPU spends on each scan. For a vision–language model with an 8-billion-parameter language model and 15,000 tokens per scan, the GPU needs a few seconds per scan, and one or two loader processes per GPU keep up. Smaller models, frozen encoders and encoder pretraining consume scans much faster, and then the slow steps must be done once and stored. Storing the encoder&#x27;s output tokens instead of the images saves the encoder&#x27;s computation, but the tokens take about as much space as the images and fix the encoder and the augmentations.</p></div>
-</main></body>
+<body><div class="wrap">
+<header class="top"><a class="logo" href="../index.html">folia</a>
+<div class="rd-tools">
+    <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
+      <div class="rd-panel" id="rd-panel" hidden>
+        <div class="rd-row"><span>Text size</span><span class="rd-seg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+        <div class="rd-row"><span>Body font</span><span class="rd-seg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div>
+      </div></div>
+    <button type="button" class="rd-btn rd-icon" id="rd-tone" aria-label="Change colour palette" title="Colour"><span class="rd-dot"></span></button>
+    <button type="button" class="rd-btn rd-icon" id="rd-mode" aria-label="Switch light or dark" title="Light / dark"><svg viewBox="0 0 24 24" id="rd-ico" aria-hidden="true"></svg></button>
+  </div></header>
+<div class="crumbs"><a href="../index.html">Folia</a> › 3D chest CT vision–language models</div>
+<main>
+<section class="intro"><h1>3D chest CT vision–language models</h1><p class="lede">Lecture notes written from the primary papers.</p></section>
+<div class="group"><h2>Prerequisite: intensities and volumetric preprocessing</h2></div>
+<ol class="toc">
+<li><a class="row" href="posts/p1-preprocessing/index.html"><span class="n">1.1</span><span class="t">Preprocessing CT for vision–language models: Hounsfield units, windows, spacing and patches<span class="role">prerequisite</span></span><span class="pg">v0.7 · 4 Dec 2026 · about 60 min</span></a></li>
+</ol>
+<div class="group"><h2>Phase 1 · Vision encoders</h2></div>
+<ol class="toc">
+<li><a class="row" href="posts/p1-2-pretraining/index.html"><span class="n">1.2</span><span class="t">Pretraining 3D CT encoders: report alignment, masked modelling and organ-level grounding</span><span class="pg">v0.4 · 1 Dec 2026 · about 75 min</span></a></li>
+<li><a class="row" href="posts/p1-3-benchmarks/index.html"><span class="n">1.3</span><span class="t">Comparing CT encoders: benchmarks, evaluation protocols and reported metrics</span><span class="pg">v0.6 · 4 Dec 2026 · about 70 min</span></a></li>
+</ol>
+<div class="group"><h2>Phase 2 · Image to language model</h2></div>
+<ol class="toc">
+<li><a class="row" href="posts/p2-1-projectors/index.html"><span class="n">2.1</span><span class="t">Projectors and token compression: from 3D encoder features to language-model tokens</span><span class="pg">v0.6 · 4 Dec 2026 · about 60 min</span></a></li>
+<li><a class="row" href="posts/p2-2-position/index.html"><span class="n">2.2</span><span class="t">Position across the vision–language boundary: 3D positional encoding, 2D/3D fusion and token pruning for CT</span><span class="pg">v0.5 · 2 Dec 2026 · about 60 min</span></a></li>
+<li><a class="row" href="posts/p2-3-region-tokens/index.html"><span class="n">2.3</span><span class="t">Organ- and region-level tokens in 3D CT VLMs: grounding and counterfactual faithfulness</span><span class="pg">v0.5 · 2 Dec 2026 · about 75 min</span></a></li>
+<li><a class="row" href="posts/p2-4-inference-cost/index.html"><span class="n">2.4</span><span class="t">Inference cost of 3D CT vision–language models: KV cache, prefill, decoding and quantization</span><span class="pg">v0.6 · 4 Dec 2026 · about 60 min</span></a></li>
+</ol>
+<div class="group"><h2>Phase 3 · The language model</h2></div>
+<ol class="toc">
+<li><a class="row" href="posts/p3-1-backbones/index.html"><span class="n">3.1</span><span class="t">Language backbones for 3D CT vision–language models: scale, attention, thinking modes and radiology tokenization</span><span class="pg">v0.6 · 4 Dec 2026 · about 55 min</span></a></li>
+<li><a class="row" href="posts/p3-2-adaptation/index.html"><span class="n">3.2</span><span class="t">Adapting the language model of a 3D CT vision–language model: frozen, LoRA, QLoRA, DoRA and full fine-tuning across dataset scales</span><span class="pg">v0.6 · 4 Dec 2026 · about 60 min</span></a></li>
+<li><a class="row" href="posts/p3-3-failure-modes/index.html"><span class="n">3.3</span><span class="t">Clinical failure modes on the language side of 3D CT VLMs, and their remedies</span><span class="pg">v0.5 · 3 Dec 2026 · about 75 min</span></a></li>
+</ol>
+<div class="group"><h2>Phase 4 · Whole systems</h2></div>
+<ol class="toc">
+<li><a class="row" href="posts/p4-1-curricula/index.html"><span class="n">4.1</span><span class="t">Staged training curricula and anti-drift data mixtures for 3D CT vision–language models</span><span class="pg">v0.5 · 4 Dec 2026 · about 60 min</span></a></li>
+<li><a class="row" href="posts/p4-2-rl/index.html"><span class="n">4.2</span><span class="t">Reinforcement-learning post-training for radiology report generation: GRPO, DPO, reward design, reward hacking and calibrated confidence</span><span class="pg">v0.5 · 4 Dec 2026 · about 65 min</span></a></li>
+<li><a class="row" href="posts/p4-3-agents/index.html"><span class="n">4.3</span><span class="t">Hybrid and agentic 3D CT systems: tool use, retrieval and verification, and what their evaluations measure</span><span class="pg">v0.5 · 4 Dec 2026 · about 70 min</span></a></li>
+<li><a class="row" href="posts/p4-4-evaluation/index.html"><span class="n">4.4</span><span class="t">Evaluating generated CT reports and 3D CT vision–language benchmarks</span><span class="pg">v0.5 · 4 Dec 2026 · about 75 min</span></a></li>
+<li><a class="row" href="posts/p4-5-production/index.html"><span class="n">4.5</span><span class="t">Production systems for 3D CT vision–language models: data loading, distributed training, hospital serving, quantization audits and regulation</span><span class="pg">v0.5 · 4 Dec 2026 · about 70 min</span></a></li>
+</ol>
+</main>
+</div>
+<script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
+   Inlined by build.py after the page script. Always set data-tone BEFORE data-theme: the figure scripts redraw on
+   data-theme mutations only (js/common.js onRedraw), so re-setting data-theme is what recolours the canvases. */
+(function () {
+  var d = document.documentElement, KEY = "folia-reader", NT = { light: 4, dark: 3 };
+  var mq = matchMedia("(prefers-color-scheme: dark)");
+  var S = { pref: "auto", tones: { light: 0, dark: 0 }, size: 0, font: "serif" };
+  try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); S = Object.assign(S, o); S.tones = Object.assign({ light: 0, dark: 0 }, o.tones || {}); } catch (e) {}
+  var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var MOON = '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>';
+  function mode() { return S.pref === "auto" ? (mq.matches ? "dark" : "light") : S.pref; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function paint() {
+    var i = document.getElementById("rd-ico"); if (i) i.innerHTML = mode() === "dark" ? SUN : MOON;
+    document.querySelectorAll("#rd-panel [data-font]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.font === S.font); });
+    document.querySelectorAll("#rd-panel [data-size]").forEach(function (b) { b.disabled = (+b.dataset.size < 0 && S.size <= -2) || (+b.dataset.size > 0 && S.size >= 3); });
+  }
+  function apply(resize) {
+    var m = mode(), t = S.tones[m] < NT[m] ? S.tones[m] : 0;
+    if (t) d.setAttribute("data-tone", t); else d.removeAttribute("data-tone");
+    d.style.fontSize = S.size ? (100 + S.size * 8) + "%" : "";
+    if (S.font === "sans") d.style.setProperty("--serif", "'Space Grotesk', system-ui, sans-serif"); else d.style.removeProperty("--serif");
+    d.setAttribute("data-theme", m);                       // after data-tone: triggers the figures' redraw
+    paint();
+    if (resize) window.dispatchEvent(new Event("resize")); // canvases re-measure after a text-size change
+  }
+  mq.addEventListener && mq.addEventListener("change", function () { if (S.pref === "auto") apply(); });
+
+  var btn = document.getElementById("rd-aa"), pan = document.getElementById("rd-panel");
+  function open(o) { pan.hidden = !o; btn.setAttribute("aria-expanded", o); }
+  if (btn && pan) {
+    btn.addEventListener("click", function (e) { e.stopPropagation(); open(pan.hidden); });
+    pan.addEventListener("click", function (e) {
+      e.stopPropagation(); var b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.size) S.size = Math.max(-2, Math.min(3, S.size + +b.dataset.size));
+      else if (b.dataset.font) S.font = b.dataset.font;
+      save(); apply(true);
+    });
+    document.addEventListener("click", function () { open(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pan.hidden) { open(false); btn.focus(); } });
+  }
+  var tb = document.getElementById("rd-tone"), mb = document.getElementById("rd-mode");
+  if (tb) tb.addEventListener("click", function () { var m = mode(); S.tones[m] = (S.tones[m] + 1) % NT[m]; save(); apply(); });
+  if (mb) mb.addEventListener("click", function () { S.pref = mode() === "dark" ? "light" : "dark"; save(); apply(); });
+  paint();
+
+  /* tiny contents rail from the h2s (wide screens only; hidden by CSS below 1320px) */
+  var hs = [].slice.call(document.querySelectorAll(".content h2")), used = {};
+  if (hs.length > 2) {
+    var nav = document.createElement("nav"); nav.className = "rd-rail"; nav.setAttribute("aria-label", "Contents");
+    var ol = document.createElement("ol"), links = [];
+    hs.forEach(function (h) {
+      if (!h.id) { var base = (h.textContent || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "section"; if (/^\d/.test(base)) base = "s-" + base; var id = base, k = 2; while (used[id] || document.getElementById(id)) id = base + "-" + k++; h.id = id; }
+      used[h.id] = 1;
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#" + h.id; a.textContent = h.textContent.replace(/^\s*\d+\.\s*/, ""); li.appendChild(a); ol.appendChild(li); links.push(a);
+    });
+    nav.appendChild(ol); document.body.appendChild(nav);
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("on", a.hash === "#" + e.target.id); }); }); }, { rootMargin: "0px 0px -70% 0px" });
+      hs.forEach(function (h) { io.observe(h); });
+    }
+  }
+})();
+</script>
+</body>
 </html>

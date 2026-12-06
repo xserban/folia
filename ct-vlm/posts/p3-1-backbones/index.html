@@ -7,7 +7,7 @@
 <title>CT language backbones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>/* Learning-module page. Layout: one reading column with evidence sidenotes in a right margin (Tufte);
    figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml).
    produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-29 */
@@ -223,23 +223,152 @@ canvas.hist { width: 100%; display: block; }
 .bpe-merges { font-family: var(--sans); font-size: 0.8rem; color: var(--ink-3); margin: 0; }
 </style>
 <style>body{margin:0}</style>
+<script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
+(function () {
+  try {
+    var d = document.documentElement, s = JSON.parse(localStorage.getItem("folia-reader") || "{}");
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    var m = (s.pref || "auto") === "auto" ? (dark ? "dark" : "light") : s.pref;
+    var t = ((s.tones || {})[m] | 0), n = m === "dark" ? 3 : 4;
+    if (t > 0 && t < n) d.setAttribute("data-tone", t);
+    d.setAttribute("data-theme", m);
+    if (s.size) d.style.fontSize = (100 + s.size * 8) + "%";
+    if (s.font === "sans") d.style.setProperty("--serif", "'Space Grotesk', system-ui, sans-serif");
+  } catch (e) {}
+})();
+</script>
+<style>/* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
+   Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
+   rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
+   To roll back: remove the reader.css line in build.py.
+   Palettes: the default is white + blue (light) and Ink (dark, follows the system). The data-tone rules below
+   are dormant until a control sets data-tone on <html>; a control must also keep setting data-theme
+   (light|dark), because the figure scripts recolour from it (js/common.js). */
+
+/* TOKENS-START (shared with css/reader-site.css via reader.py) */
+:root {
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "Space Grotesk", system-ui, "Helvetica Neue", Arial, sans-serif;
+  /* never redefine --write/--erase/--decay/--read: they are figure role colours (module.css) */
+  --size: clamp(1.1rem, 1.02rem + 0.3vw, 1.22rem);
+  --accent: #2447c9;
+  --bg: #ffffff; --surface: #ffffff; --panel: #f4f5f7;
+  --ink: #1c2025; --ink-2: #3b4046; --ink-3: #5b6270; --muted: #9ba1a7; --rule: #e1e3e8;
+  --col: 39rem; --margin: 16rem; --gap: 2.5rem;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
+  --ink: #dfe3ea; --ink-2: #c3c8d0; --ink-3: #99a1b0; --muted: #6c7177; --rule: #2b303b; } }
+:root[data-theme="dark"] {
+  --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
+  --ink: #dfe3ea; --ink-2: #c3c8d0; --ink-3: #99a1b0; --muted: #6c7177; --rule: #2b303b; }
+/* palettes (dormant until data-tone is set) */
+:root[data-theme="light"][data-tone="1"] { --accent: #1c4a9c; --bg: #f5eddc; --surface: #f5eddc; --panel: #ece2cb; --ink: #2a2418; --ink-2: #4a4030; --ink-3: #6b604a; --rule: #d8cbaa; }
+:root[data-theme="light"][data-tone="2"] { --accent: #1741c4; --bg: #e9eef5; --surface: #e9eef5; --panel: #dce4ef; --ink: #0f1722; --ink-2: #2f3b4b; --ink-3: #4f5d70; --rule: #c4cfdf; }
+:root[data-theme="light"][data-tone="3"] { --accent: #c2410c; --bg: #fffdf9; --surface: #fffdf9; --panel: #f5f0e8; --ink: #1a1512; --ink-2: #3f3731; --ink-3: #6a5f56; --rule: #e2d9cc; }
+:root[data-theme="dark"][data-tone="1"]  { --accent: #58b4ff; --bg: #0b1220; --surface: #0b1220; --panel: #131d31; --ink: #dbe4f3; --ink-2: #b8c4d8; --ink-3: #8fa0bd; --rule: #243350; }
+:root[data-theme="dark"][data-tone="2"]  { --accent: #e8a64f; --bg: #17130d; --surface: #17130d; --panel: #221c13; --ink: #eadfc8; --ink-2: #cfc3a9; --ink-3: #a89a80; --rule: #3a3122; }
+
+/* TOKENS-END */
+
+/* ---- type */
+body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
+a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.cite, .sidenote .src a { color: inherit; }
+:focus-visible { outline-color: var(--accent); }
+p, li { text-wrap: pretty; }
+h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
+.subtitle { font: italic 400 1.2rem/1.4 var(--serif); color: var(--ink-3); margin: 0 0 1rem; }
+h2 { font: 700 1.4rem/1.2 var(--sans); letter-spacing: -0.03em; margin: 2.6em 0 0.6em; }
+h3 { font: 700 1.05rem/1.3 var(--sans); font-style: normal; letter-spacing: -0.015em; margin: 2em 0 0.4em; }
+.notice { font: 0.85rem/1.5 var(--sans); color: var(--ink-3); border: 0; padding: 0; margin: 0 0 2.5rem; }
+code { font-size: 0.85em; }
+
+/* ---- top bar: quiet, text-only depth switch */
+.bar { border-bottom-color: var(--rule); }
+.bar-inner { font: 0.85rem/1.3 var(--sans); }
+.bar-title { color: var(--ink-3); }
+.depth span { display: none; }
+.depth { gap: 0.15rem; }
+.depth button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--ink-3); padding: 0.25rem 0.55rem; }
+.depth button:hover { color: var(--ink); }
+.depth button[aria-pressed="true"] { color: var(--ink); background: none; border-bottom-color: var(--accent); }
+
+/* ---- notes: accent numbers, calmer type */
+.sidenote, .marginnote { font: 0.8rem/1.5 var(--sans); }
+.sidenote-number::after { color: var(--accent); font-weight: 700; }
+.sidenote::before { color: var(--accent); font-weight: 700; }
+.claim:hover { background: var(--panel); }
+
+/* ---- depth blocks and details */
+.l1 { border-left-color: var(--accent); color: var(--ink-2); }
+details.deep { border-color: var(--rule); }
+details.deep summary, details:not(.deep) summary { font: 600 0.95rem var(--sans); font-style: normal; }
+.figure > p { font: 0.82rem/1.5 var(--sans); color: var(--ink-3); }
+.term { border-bottom-color: var(--ink-3); }
+.term-pop { font: 0.8rem/1.45 var(--sans); }
+thead th { border-bottom-color: var(--ink); }
+
+@media (max-width: 1080px) { :root { --size: 1.1rem; } }
+@media print { .bar { display: none; } body { background: #fff; color: #000; } }
+
+/* ---- reader controls (classes prefixed rd- : module.css already uses .ctl and .seg for figure controls) */
+.bar-inner { gap: 0.4rem 1.2rem; }
+.rd-tools { display: flex; align-items: center; gap: 0.3rem; }
+.rd-aa { position: relative; }
+.rd-btn { font: 700 0.9rem var(--sans); background: none; color: var(--ink-3); border: 0; border-radius: 4px; cursor: pointer; }
+.rd-btn:hover, .rd-btn[aria-expanded="true"] { background: var(--panel); color: var(--ink); }
+.rd-aab { border: 1px solid var(--rule); padding: 0.25rem 0.6rem; }
+.rd-icon { width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; }
+.rd-icon svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.rd-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--accent); }
+.rd-panel { position: absolute; z-index: 30; right: 0; top: calc(100% + 0.5rem); width: 17rem; background: var(--bg); border: 1px solid var(--rule); box-shadow: 0 10px 30px rgb(0 0 0 / 0.14); padding: 0.6rem 1rem; text-align: left; font: 0.82rem/1.3 var(--sans); }
+.rd-panel[hidden] { display: none; }
+.rd-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0; color: var(--ink-3); }
+.rd-seg { display: flex; }
+.rd-seg button { font: 500 0.8rem var(--sans); background: none; color: var(--ink); border: 1px solid var(--rule); margin-left: -1px; padding: 0.25rem 0.55rem; cursor: pointer; }
+.rd-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.rd-seg button:disabled { opacity: 0.35; cursor: default; }
+.rd-rail { display: none; }
+@media (min-width: 1320px) {
+  .rd-rail { display: block; position: fixed; top: 7rem; right: max(1.2rem, calc((100vw - 76rem) / 2)); width: 9rem; font: 0.7rem/1.3 var(--sans); opacity: 0.5; transition: opacity 0.2s; z-index: 2; }
+  .rd-rail:hover, .rd-rail:focus-within { opacity: 1; }
+  .rd-rail ol { list-style: none; margin: 0; padding: 0; }
+  .rd-rail li { margin: 0; }
+  .rd-rail a { display: block; padding: 0.28rem 0 0.28rem 0.6rem; border-left: 2px solid var(--rule); color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-rail a:hover, .rd-rail a.on { color: var(--accent); }
+  .rd-rail a.on { border-left-color: var(--accent); }
+}
+@media (max-width: 640px) { .bar-title { display: none; } .rd-tools { margin-left: auto; } }
+@media print { .rd-tools, .rd-rail { display: none; } }
+</style>
 <style>
 a.cite{position:relative}
-.sn-ref{line-height:0}.sn-ref a{font:.68rem 'Source Sans 3',system-ui,sans-serif;vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
 a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
 position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
-background:#1d1d1b;color:#fdfcf8;font:400 14px/1.35 'Source Sans 3',system-ui,sans-serif;box-shadow:0 2px 10px #0004;pointer-events:none}
-.pubfoot{font:14px/1.5 'Source Sans 3',system-ui,sans-serif;color:#6a665b;border-top:1px solid #d8d4c8;margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
+background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
+.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
 .pubfoot a{color:inherit}
 </style>
 </head>
 <body>
-<div style="padding:10px max(5vw,16px);font:15px/1.4 'Source Sans 3',system-ui,sans-serif;color:inherit;opacity:.75"><a href="../../../index.html" style="color:inherit">Folia</a> › <a href="../../index.html" style="color:inherit">All lectures</a></div><header class="bar"><div class="bar-inner">
+<div style="padding:10px max(5vw,16px);font:15px/1.4 var(--sans,'Source Sans 3',system-ui,sans-serif);color:inherit;opacity:.75"><a href="../../../index.html" style="color:inherit">Folia</a> › <a href="../../index.html" style="color:inherit">All lectures</a></div><header class="bar"><div class="bar-inner">
   <span class="bar-title">Language backbones for 3D CT vision–language models</span>
   <div class="depth" role="group" aria-label="Depth level"><span>Depth</span>
     <button type="button" data-level="1" aria-pressed="false" title="No equations: the ideas and figures">Intuition</button>
     <button type="button" data-level="2" aria-pressed="true" title="The mechanism with equations (default)">Mechanism</button>
     <button type="button" data-level="3" aria-pressed="false" title="Adds derivations and research details">Research</button>
+  </div>
+<div class="rd-tools">
+    <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
+      <div class="rd-panel" id="rd-panel" hidden>
+        <div class="rd-row"><span>Text size</span><span class="rd-seg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+        <div class="rd-row"><span>Body font</span><span class="rd-seg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div>
+      </div></div>
+    <button type="button" class="rd-btn rd-icon" id="rd-tone" aria-label="Change colour palette" title="Colour"><span class="rd-dot"></span></button>
+    <button type="button" class="rd-btn rd-icon" id="rd-mode" aria-label="Switch light or dark" title="Light / dark"><svg viewBox="0 0 24 24" id="rd-ico" aria-hidden="true"></svg></button>
   </div>
 </div></header>
 <main class="page"><article class="content">
@@ -2236,6 +2365,71 @@ No hilar or mediastinal lymphadenopathy. Bronchovasculature is unremarkable.
 Calcified nodule in the left lower lobe, likely granuloma.
 Opacification of the left lower lobe with air bronchograms, consistent with consolidation.
 No pneumothorax. The pulmonary arteries are normal in calibre.`;var Z="Patchy opacification and consolidation in the right lower lobe; small left pleural effusion; no new nodule.";function ee(t,e){return(t.toLowerCase().match(/[a-z]+/g)||[]).map(i=>he(i,e))}function ke(t){let e={n:100},n=X(fe),i=X(ue),o=r("div",{class:"fig-readout"}),l=r("div",{class:"bpe-out"}),f=A("bpe-n","merges",{min:0,max:200,step:5,value:e.n},s=>{e.n=s,m()});t.append(r("div",{class:"fig-panel"},l,o),r("div",{class:"controls"},f.el));function c(s,d,h){let a=d.reduce((u,x)=>u+x.length,0),w=r("p",{class:"bpe-line"},...d.map(u=>r("span",{class:"bpe-word"},...u.map(x=>r("span",{class:x.length>2?"bpe-tok long":"bpe-tok"},x.replace(/_$/,"\xB7")))))),v=h.slice(0,6).map(([u,x])=>`${u}+${x}`.replace(/_/g,"\xB7")).join(", ");return{n:a,el:r("div",{class:"bpe-row"},r("p",{class:"bpe-label"},s),w,r("p",{class:"bpe-merges","data-min-level":"2"},h.length?`first merges: ${v}`:"no merges: characters only"))}}function m(){let s=Y(n,e.n),d=Y(i,e.n),h=ee(Z,s),a=ee(Z,d),w=h.length,v=c(`trained on everyday English (${Object.keys(n).length} word types)`,h,s),u=c(`trained on CT report sentences (${Object.keys(i).length} word types)`,a,d);l.replaceChildren(v.el,u.el),o.replaceChildren(r("p",{},`${e.n} merges. The test sentence has ${w} words: ${v.n} tokens with the general tokenizer (fertility ${(v.n/w).toFixed(2)}), ${u.n} with the radiology one (fertility ${(u.n/w).toFixed(2)}). Each word ends with an end-of-word symbol, drawn as \xB7, which merges with the last piece.`),r("p",{"data-min-level":"2"},"Toy corpora of 15 sentences each, written for this figure; real tokenizers learn tens of thousands of merges from billions of words, so their fertility on radiology text is lower than here. The point is the direction: which words stay whole depends on what the tokenizer was trained on."))}m(),R(()=>{})}var ne={};W(ne,{mount:()=>Te});var Be=[["32064","Phi-3-mini 32,064"],["128000","Llama 3 128,000"],["151669","Qwen3 151,669"],["200064","Phi-4-mini 200,064"],["248320","Qwen3.5 248,320"],["262144","Gemma 3 262,144"]];function Te(t){let e={words:196,f:2.7,vis:13824,V:248320},n=r("canvas",{class:"hist",role:"img"}),i=r("div",{class:"fig-readout"}),o=A("tc-words","report words",{min:20,max:500,step:2,value:e.words},s=>{e.words=s,m()}),l=A("tc-f","fertility",{min:1,max:3,step:.05,value:e.f,fmt:s=>s.toFixed(2)},s=>{e.f=s,m()}),f=N("tc-vis","visual tokens",[["13824","NV-Reason-CT 13,824"],["21760","MedGemma 1.5 21,760"],["256","CT-CHAT 256"],["5","AdaRAG-CT 5"]],"13824",s=>{e.vis=+s,m()}),c=N("tc-V","vocabulary",Be,"248320",s=>{e.V=+s,m()});t.append(r("div",{class:"fig-panel"},n,i),r("div",{class:"controls"},o.el,l.el,f.el,c.el));function m(){let s=ce(e.words,e.f),d=de(s,e.vis),h=H(s,e.V),a=H(s+e.vis,e.V),{ctx:w,W:v,H:u}=P(n,.18),x=s+e.vis,y=8,b=v-16,S=14,k=u-28;w.fillStyle=g("--decay"),w.fillRect(y,S,b*(e.vis/x),k),w.fillStyle=g("--read"),w.fillRect(y+b*(e.vis/x),S,Math.max(2,b*(s/x)),k),w.font=`12px ${g("--sans")}`,w.fillStyle=g("--ink-2"),w.textBaseline="top",w.fillText(`visual ${e.vis.toLocaleString("en")} | text ${s.toLocaleString("en")}`,y,0),i.replaceChildren(r("p",{},`${e.words} words at fertility ${e.f.toFixed(2)}: ${s.toLocaleString("en")} text tokens, ${(100*d).toFixed(1)}% of a sequence with ${e.vis.toLocaleString("en")} visual tokens; ${s.toLocaleString("en")} decode steps to generate it.`),r("p",{"data-min-level":"2"},`Logits at the report positions, 2 bytes each: ${(h/1e6).toFixed(h>=1e7?0:1)} MB per example; at every position of the sequence: ${a>=1e9?(a/1e9).toFixed(2)+" GB":(a/1e6).toFixed(a>=1e7?0:1)+" MB"} (vocabulary ${e.V.toLocaleString("en")}). Warr et al.'s 2BSV term with B = 1; our arithmetic.`)),n.setAttribute("aria-label",i.textContent)}m(),R(m),V(n,m)}var $e={params:K,scaling:U,window:J,bpe:te,tokcost:ne},Ee={1:"Intuition",2:"Mechanism",3:"Research"},ge="ctvlm-level";function we(t,e=!0){document.documentElement.dataset.level=t;for(let n of document.querySelectorAll(".depth button"))n.setAttribute("aria-pressed",String(n.dataset.level===String(t)));for(let n of document.querySelectorAll("details.deep"))n.open=t===3;if(e)try{localStorage.setItem(ge,String(t))}catch{}}function Le(){let t=2;try{let e=+localStorage.getItem(ge);Ee[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>we(+e.dataset.level));we(t,!1)}function Re(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=$e[t.dataset.widget];if(!e)continue;let n=document.createElement("div");n.className="widget",t.prepend(n);try{e.mount(n,{variant:t.dataset.variant})}catch(i){n.textContent="This figure could not be drawn.",console.error(i)}}}function Ae(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,n=o=>{if(document.documentElement.dataset.level==="3")return;t.textContent=o.dataset.def,t.hidden=!1;let l=o.getBoundingClientRect(),f=Math.min(320,window.innerWidth-32);t.style.width=f+"px",t.style.left=Math.max(16,Math.min(l.left+window.scrollX,window.scrollX+window.innerWidth-f-16))+"px",t.style.top=l.bottom+window.scrollY+6+"px",o.setAttribute("aria-describedby","term-pop")},i=o=>{e||(t.hidden=!0,o?.removeAttribute("aria-describedby"))};for(let o of document.querySelectorAll(".term"))o.addEventListener("mouseenter",()=>n(o)),o.addEventListener("mouseleave",()=>i(o)),o.addEventListener("focus",()=>n(o)),o.addEventListener("blur",()=>{e=null,i(o)}),o.addEventListener("click",l=>{l.stopPropagation(),e=e===o?null:o,e?n(o):i(o)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",o=>{o.key==="Escape"&&(e=null,t.hidden=!0)})}Le();Ae();Re();})();
+</script>
+<script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
+   Inlined by build.py after the page script. Always set data-tone BEFORE data-theme: the figure scripts redraw on
+   data-theme mutations only (js/common.js onRedraw), so re-setting data-theme is what recolours the canvases. */
+(function () {
+  var d = document.documentElement, KEY = "folia-reader", NT = { light: 4, dark: 3 };
+  var mq = matchMedia("(prefers-color-scheme: dark)");
+  var S = { pref: "auto", tones: { light: 0, dark: 0 }, size: 0, font: "serif" };
+  try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); S = Object.assign(S, o); S.tones = Object.assign({ light: 0, dark: 0 }, o.tones || {}); } catch (e) {}
+  var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var MOON = '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>';
+  function mode() { return S.pref === "auto" ? (mq.matches ? "dark" : "light") : S.pref; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function paint() {
+    var i = document.getElementById("rd-ico"); if (i) i.innerHTML = mode() === "dark" ? SUN : MOON;
+    document.querySelectorAll("#rd-panel [data-font]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.font === S.font); });
+    document.querySelectorAll("#rd-panel [data-size]").forEach(function (b) { b.disabled = (+b.dataset.size < 0 && S.size <= -2) || (+b.dataset.size > 0 && S.size >= 3); });
+  }
+  function apply(resize) {
+    var m = mode(), t = S.tones[m] < NT[m] ? S.tones[m] : 0;
+    if (t) d.setAttribute("data-tone", t); else d.removeAttribute("data-tone");
+    d.style.fontSize = S.size ? (100 + S.size * 8) + "%" : "";
+    if (S.font === "sans") d.style.setProperty("--serif", "'Space Grotesk', system-ui, sans-serif"); else d.style.removeProperty("--serif");
+    d.setAttribute("data-theme", m);                       // after data-tone: triggers the figures' redraw
+    paint();
+    if (resize) window.dispatchEvent(new Event("resize")); // canvases re-measure after a text-size change
+  }
+  mq.addEventListener && mq.addEventListener("change", function () { if (S.pref === "auto") apply(); });
+
+  var btn = document.getElementById("rd-aa"), pan = document.getElementById("rd-panel");
+  function open(o) { pan.hidden = !o; btn.setAttribute("aria-expanded", o); }
+  if (btn && pan) {
+    btn.addEventListener("click", function (e) { e.stopPropagation(); open(pan.hidden); });
+    pan.addEventListener("click", function (e) {
+      e.stopPropagation(); var b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.size) S.size = Math.max(-2, Math.min(3, S.size + +b.dataset.size));
+      else if (b.dataset.font) S.font = b.dataset.font;
+      save(); apply(true);
+    });
+    document.addEventListener("click", function () { open(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pan.hidden) { open(false); btn.focus(); } });
+  }
+  var tb = document.getElementById("rd-tone"), mb = document.getElementById("rd-mode");
+  if (tb) tb.addEventListener("click", function () { var m = mode(); S.tones[m] = (S.tones[m] + 1) % NT[m]; save(); apply(); });
+  if (mb) mb.addEventListener("click", function () { S.pref = mode() === "dark" ? "light" : "dark"; save(); apply(); });
+  paint();
+
+  /* tiny contents rail from the h2s (wide screens only; hidden by CSS below 1320px) */
+  var hs = [].slice.call(document.querySelectorAll(".content h2")), used = {};
+  if (hs.length > 2) {
+    var nav = document.createElement("nav"); nav.className = "rd-rail"; nav.setAttribute("aria-label", "Contents");
+    var ol = document.createElement("ol"), links = [];
+    hs.forEach(function (h) {
+      if (!h.id) { var base = (h.textContent || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "section"; if (/^\d/.test(base)) base = "s-" + base; var id = base, k = 2; while (used[id] || document.getElementById(id)) id = base + "-" + k++; h.id = id; }
+      used[h.id] = 1;
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#" + h.id; a.textContent = h.textContent.replace(/^\s*\d+\.\s*/, ""); li.appendChild(a); ol.appendChild(li); links.push(a);
+    });
+    nav.appendChild(ol); document.body.appendChild(nav);
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("on", a.hash === "#" + e.target.id); }); }); }, { rootMargin: "0px 0px -70% 0px" });
+      hs.forEach(function (h) { io.observe(h); });
+    }
+  }
+})();
 </script>
 <footer class="pubfoot">Version v0.6 · 2026-12-04 · 161 sourced claims · preview: not approved · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>

@@ -7,7 +7,7 @@
 <title>CT VLM production systems</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>/* Learning-module page. Layout: one reading column with evidence sidenotes in a right margin (Tufte);
    figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml).
    produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-29 */
@@ -225,23 +225,152 @@ canvas.plot { width: 100%; display: block; }
 .content table .sidenote-number { cursor: help; }
 </style>
 <style>body{margin:0}</style>
+<script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
+(function () {
+  try {
+    var d = document.documentElement, s = JSON.parse(localStorage.getItem("folia-reader") || "{}");
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    var m = (s.pref || "auto") === "auto" ? (dark ? "dark" : "light") : s.pref;
+    var t = ((s.tones || {})[m] | 0), n = m === "dark" ? 3 : 4;
+    if (t > 0 && t < n) d.setAttribute("data-tone", t);
+    d.setAttribute("data-theme", m);
+    if (s.size) d.style.fontSize = (100 + s.size * 8) + "%";
+    if (s.font === "sans") d.style.setProperty("--serif", "'Space Grotesk', system-ui, sans-serif");
+  } catch (e) {}
+})();
+</script>
+<style>/* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
+   Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
+   rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
+   To roll back: remove the reader.css line in build.py.
+   Palettes: the default is white + blue (light) and Ink (dark, follows the system). The data-tone rules below
+   are dormant until a control sets data-tone on <html>; a control must also keep setting data-theme
+   (light|dark), because the figure scripts recolour from it (js/common.js). */
+
+/* TOKENS-START (shared with css/reader-site.css via reader.py) */
+:root {
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "Space Grotesk", system-ui, "Helvetica Neue", Arial, sans-serif;
+  /* never redefine --write/--erase/--decay/--read: they are figure role colours (module.css) */
+  --size: clamp(1.1rem, 1.02rem + 0.3vw, 1.22rem);
+  --accent: #2447c9;
+  --bg: #ffffff; --surface: #ffffff; --panel: #f4f5f7;
+  --ink: #1c2025; --ink-2: #3b4046; --ink-3: #5b6270; --muted: #9ba1a7; --rule: #e1e3e8;
+  --col: 39rem; --margin: 16rem; --gap: 2.5rem;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
+  --ink: #dfe3ea; --ink-2: #c3c8d0; --ink-3: #99a1b0; --muted: #6c7177; --rule: #2b303b; } }
+:root[data-theme="dark"] {
+  --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
+  --ink: #dfe3ea; --ink-2: #c3c8d0; --ink-3: #99a1b0; --muted: #6c7177; --rule: #2b303b; }
+/* palettes (dormant until data-tone is set) */
+:root[data-theme="light"][data-tone="1"] { --accent: #1c4a9c; --bg: #f5eddc; --surface: #f5eddc; --panel: #ece2cb; --ink: #2a2418; --ink-2: #4a4030; --ink-3: #6b604a; --rule: #d8cbaa; }
+:root[data-theme="light"][data-tone="2"] { --accent: #1741c4; --bg: #e9eef5; --surface: #e9eef5; --panel: #dce4ef; --ink: #0f1722; --ink-2: #2f3b4b; --ink-3: #4f5d70; --rule: #c4cfdf; }
+:root[data-theme="light"][data-tone="3"] { --accent: #c2410c; --bg: #fffdf9; --surface: #fffdf9; --panel: #f5f0e8; --ink: #1a1512; --ink-2: #3f3731; --ink-3: #6a5f56; --rule: #e2d9cc; }
+:root[data-theme="dark"][data-tone="1"]  { --accent: #58b4ff; --bg: #0b1220; --surface: #0b1220; --panel: #131d31; --ink: #dbe4f3; --ink-2: #b8c4d8; --ink-3: #8fa0bd; --rule: #243350; }
+:root[data-theme="dark"][data-tone="2"]  { --accent: #e8a64f; --bg: #17130d; --surface: #17130d; --panel: #221c13; --ink: #eadfc8; --ink-2: #cfc3a9; --ink-3: #a89a80; --rule: #3a3122; }
+
+/* TOKENS-END */
+
+/* ---- type */
+body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
+a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.cite, .sidenote .src a { color: inherit; }
+:focus-visible { outline-color: var(--accent); }
+p, li { text-wrap: pretty; }
+h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
+.subtitle { font: italic 400 1.2rem/1.4 var(--serif); color: var(--ink-3); margin: 0 0 1rem; }
+h2 { font: 700 1.4rem/1.2 var(--sans); letter-spacing: -0.03em; margin: 2.6em 0 0.6em; }
+h3 { font: 700 1.05rem/1.3 var(--sans); font-style: normal; letter-spacing: -0.015em; margin: 2em 0 0.4em; }
+.notice { font: 0.85rem/1.5 var(--sans); color: var(--ink-3); border: 0; padding: 0; margin: 0 0 2.5rem; }
+code { font-size: 0.85em; }
+
+/* ---- top bar: quiet, text-only depth switch */
+.bar { border-bottom-color: var(--rule); }
+.bar-inner { font: 0.85rem/1.3 var(--sans); }
+.bar-title { color: var(--ink-3); }
+.depth span { display: none; }
+.depth { gap: 0.15rem; }
+.depth button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--ink-3); padding: 0.25rem 0.55rem; }
+.depth button:hover { color: var(--ink); }
+.depth button[aria-pressed="true"] { color: var(--ink); background: none; border-bottom-color: var(--accent); }
+
+/* ---- notes: accent numbers, calmer type */
+.sidenote, .marginnote { font: 0.8rem/1.5 var(--sans); }
+.sidenote-number::after { color: var(--accent); font-weight: 700; }
+.sidenote::before { color: var(--accent); font-weight: 700; }
+.claim:hover { background: var(--panel); }
+
+/* ---- depth blocks and details */
+.l1 { border-left-color: var(--accent); color: var(--ink-2); }
+details.deep { border-color: var(--rule); }
+details.deep summary, details:not(.deep) summary { font: 600 0.95rem var(--sans); font-style: normal; }
+.figure > p { font: 0.82rem/1.5 var(--sans); color: var(--ink-3); }
+.term { border-bottom-color: var(--ink-3); }
+.term-pop { font: 0.8rem/1.45 var(--sans); }
+thead th { border-bottom-color: var(--ink); }
+
+@media (max-width: 1080px) { :root { --size: 1.1rem; } }
+@media print { .bar { display: none; } body { background: #fff; color: #000; } }
+
+/* ---- reader controls (classes prefixed rd- : module.css already uses .ctl and .seg for figure controls) */
+.bar-inner { gap: 0.4rem 1.2rem; }
+.rd-tools { display: flex; align-items: center; gap: 0.3rem; }
+.rd-aa { position: relative; }
+.rd-btn { font: 700 0.9rem var(--sans); background: none; color: var(--ink-3); border: 0; border-radius: 4px; cursor: pointer; }
+.rd-btn:hover, .rd-btn[aria-expanded="true"] { background: var(--panel); color: var(--ink); }
+.rd-aab { border: 1px solid var(--rule); padding: 0.25rem 0.6rem; }
+.rd-icon { width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; }
+.rd-icon svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.rd-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--accent); }
+.rd-panel { position: absolute; z-index: 30; right: 0; top: calc(100% + 0.5rem); width: 17rem; background: var(--bg); border: 1px solid var(--rule); box-shadow: 0 10px 30px rgb(0 0 0 / 0.14); padding: 0.6rem 1rem; text-align: left; font: 0.82rem/1.3 var(--sans); }
+.rd-panel[hidden] { display: none; }
+.rd-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0; color: var(--ink-3); }
+.rd-seg { display: flex; }
+.rd-seg button { font: 500 0.8rem var(--sans); background: none; color: var(--ink); border: 1px solid var(--rule); margin-left: -1px; padding: 0.25rem 0.55rem; cursor: pointer; }
+.rd-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.rd-seg button:disabled { opacity: 0.35; cursor: default; }
+.rd-rail { display: none; }
+@media (min-width: 1320px) {
+  .rd-rail { display: block; position: fixed; top: 7rem; right: max(1.2rem, calc((100vw - 76rem) / 2)); width: 9rem; font: 0.7rem/1.3 var(--sans); opacity: 0.5; transition: opacity 0.2s; z-index: 2; }
+  .rd-rail:hover, .rd-rail:focus-within { opacity: 1; }
+  .rd-rail ol { list-style: none; margin: 0; padding: 0; }
+  .rd-rail li { margin: 0; }
+  .rd-rail a { display: block; padding: 0.28rem 0 0.28rem 0.6rem; border-left: 2px solid var(--rule); color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-rail a:hover, .rd-rail a.on { color: var(--accent); }
+  .rd-rail a.on { border-left-color: var(--accent); }
+}
+@media (max-width: 640px) { .bar-title { display: none; } .rd-tools { margin-left: auto; } }
+@media print { .rd-tools, .rd-rail { display: none; } }
+</style>
 <style>
 a.cite{position:relative}
-.sn-ref{line-height:0}.sn-ref a{font:.68rem 'Source Sans 3',system-ui,sans-serif;vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
 a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
 position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
-background:#1d1d1b;color:#fdfcf8;font:400 14px/1.35 'Source Sans 3',system-ui,sans-serif;box-shadow:0 2px 10px #0004;pointer-events:none}
-.pubfoot{font:14px/1.5 'Source Sans 3',system-ui,sans-serif;color:#6a665b;border-top:1px solid #d8d4c8;margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
+background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
+.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
 .pubfoot a{color:inherit}
 </style>
 </head>
 <body>
-<div style="padding:10px max(5vw,16px);font:15px/1.4 'Source Sans 3',system-ui,sans-serif;color:inherit;opacity:.75"><a href="../../../index.html" style="color:inherit">Folia</a> › <a href="../../index.html" style="color:inherit">All lectures</a></div><header class="bar"><div class="bar-inner">
+<div style="padding:10px max(5vw,16px);font:15px/1.4 var(--sans,'Source Sans 3',system-ui,sans-serif);color:inherit;opacity:.75"><a href="../../../index.html" style="color:inherit">Folia</a> › <a href="../../index.html" style="color:inherit">All lectures</a></div><header class="bar"><div class="bar-inner">
   <span class="bar-title">Production systems for 3D CT vision–language models</span>
   <div class="depth" role="group" aria-label="Depth level"><span>Depth</span>
     <button type="button" data-level="1" aria-pressed="false" title="No equations: the ideas and figures">Intuition</button>
     <button type="button" data-level="2" aria-pressed="true" title="The mechanism with equations (default)">Mechanism</button>
     <button type="button" data-level="3" aria-pressed="false" title="Adds derivations and research details">Research</button>
+  </div>
+<div class="rd-tools">
+    <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
+      <div class="rd-panel" id="rd-panel" hidden>
+        <div class="rd-row"><span>Text size</span><span class="rd-seg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+        <div class="rd-row"><span>Body font</span><span class="rd-seg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div>
+      </div></div>
+    <button type="button" class="rd-btn rd-icon" id="rd-tone" aria-label="Change colour palette" title="Colour"><span class="rd-dot"></span></button>
+    <button type="button" class="rd-btn rd-icon" id="rd-mode" aria-label="Switch light or dark" title="Light / dark"><svg viewBox="0 0 24 24" id="rd-ico" aria-hidden="true"></svg></button>
   </div>
 </div></header>
 <main class="page"><article class="content">
@@ -2289,6 +2418,71 @@ obligations apply from 2 August 2028 (§7).</li>
 
 </article><section id="references" class="core"><h2>References</h2><ol><li><span>Fan Bai, Yuxin Du, Tiejun Huang, Max Q. -H. Meng, Bo Zhao. </span>Bai et al. 2024. <a href="https://arxiv.org/abs/2404.00578" rel="noopener">https://arxiv.org/abs/2404.00578</a></li><li><span>M. Jorge Cardoso, Wenqi Li, Richard Brown, Nic Ma, Eric Kerfoot, Yiheng Wang, Benjamin Murrey, Andriy Myronenko, Can Zhao, Dong Yang, Vishwesh Nath, Yufan He, Ziyue Xu, Ali Hatamizadeh, Andriy Myronenko, Wentao Zhu, Yun Liu, Mingxin Zheng, Yucheng Tang, Isaac Yang, Michael Zephyr, Behrooz Hashemian, Sachidanand Alle, Mohammad Zalbagi Darestani, Charlie Budd, Marc Modat, Tom Vercauteren, Guotai Wang, Yiwen Li, Yipeng Hu, Yunguan Fu, Benjamin Gorman, Hans Johnson, Brad Genereaux, Barbaros S. Erdal, Vikash Gupta, Andres Diaz-Pinto, Andre Dourson, Lena Maier-Hein, Paul F. Jaeger, Michael Baumgartner, Jayashree Kalpathy-Cramer, Mona Flores, Justin Kirby, Lee A. D. Cooper, Holger R. Roth, Daguang Xu, David Bericat, Ralf Floca, S. Kevin Zhou, Haris Shuaib, Keyvan Farahani, Klaus H. Maier-Hein, Stephen Aylward, Prerna Dogra, Sebastien Ourselin, Andrew Feng. </span>Cardoso et al. 2022. <a href="https://arxiv.org/abs/2211.02701" rel="noopener">https://arxiv.org/abs/2211.02701</a></li><li><span>Tianqi Chen, Bing Xu, Chiyuan Zhang, Carlos Guestrin. </span>Chen et al. 2016. <a href="https://arxiv.org/abs/1604.06174" rel="noopener">https://arxiv.org/abs/1604.06174</a></li><li><span>Zhixuan Chen, Luyang Luo, Yequan Bie, Hao Chen. </span>Chen et al. 2024b. <a href="https://arxiv.org/abs/2403.16386" rel="noopener">https://arxiv.org/abs/2403.16386</a></li><li><span>Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, Boyan Wang, Liang He, Xinze Zhou, Sezgin Er, Ibrahim Ethem Hamamci, Zongwei Zhou, Alan Yuille. </span>Chen et al. 2026a. <a href="https://arxiv.org/abs/2605.09679" rel="noopener">https://arxiv.org/abs/2605.09679</a></li><li><span>Tri Dao. </span>Dao 2023. <a href="https://arxiv.org/abs/2307.08691" rel="noopener">https://arxiv.org/abs/2307.08691</a></li><li><span>Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, Christopher Ré. </span>Dao et al. 2022. <a href="https://arxiv.org/abs/2205.14135" rel="noopener">https://arxiv.org/abs/2205.14135</a></li><li><span>Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, Luke Zettlemoyer. </span>Dettmers et al. 2023. <a href="https://arxiv.org/abs/2305.14314" rel="noopener">https://arxiv.org/abs/2305.14314</a></li><li><span>Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, Furkan Almas, Ayse Gulnihan Simsek, Sevval Nil Esirgun, Irem Dogan, Omer Faruk Durugol, Benjamin Hou, Suprosanna Shit, Weicheng Dai, Murong Xu, Hadrien Reynaud, Muhammed Furkan Dasdelen, Bastian Wittmann, Tamaz Amiranashvili, Enis Simsar, Mehmet Simsar, Emine Bensu Erdemir, Abdullah Alanbay, Anjany Sekuboyina, Berkan Lafci, Ahmet Kaplan, Zhiyong Lu, Malgorzata Polacin, Bernhard Kainz, Christian Bluethgen, Kayhan Batmanghelich, Mehmet Kemal Ozdemir, Bjoern Menze. </span>Hamamci et al. 2024b. <a href="https://arxiv.org/abs/2403.17834" rel="noopener">https://arxiv.org/abs/2403.17834</a></li><li><span>Ibrahim Ethem Hamamci, Sezgin Er, Suprosanna Shit, Hadrien Reynaud, Dong Yang, Pengfei Guo, Marc Edgar, Daguang Xu, Bernhard Kainz, Bjoern Menze. </span>Hamamci et al. 2025a. <a href="https://arxiv.org/abs/2510.20639" rel="noopener">https://arxiv.org/abs/2510.20639</a></li><li><span>Constantin Ulrich Harsy, Tassilo Wald, Karol Gotkowski, Yannick Kirchhoff, Marcel Knopp, Maximilian Rokuss, Elisa Stegmeier, Philipp Schader, Dasha Trofimova, Raphael Stock, Kim-Celine Kahl, Stephen Schaumann, Selen Erkan, David Zimmerer, Stefan Denner, Moritz Langenberg, Sebastian Ziegler, Katharina Eckstein, Maximilian Fischer, Jonathan Suprijadi, Bálint Kovács, Benjamin Hamm, Anand Deshpande, Dimitrios Bounias, Nico Disch, Shuhan Xiao, Jessica Kächele, Jan Sellner, Rajesh Baidya, Jeremias Traub, Lars Krämer, Maximilian Zenk, Tim Rädsch, Stefan Dvoretskii, Robin Peretzke, Jonathan Deissler, Alexandra Ertl, Partha Ghosh, Kris Dreher, Stefan Dinkelacker, Annika Reinke, Evangelia Christodoulou, Numan Saeed, Yoland Savriama, Santiago Estrada, David Kügler, Laura Alexandra Daza Barragan, Cristina Isabel Gonzalez Osorio, Jan Peeken, Michael Baumgartner, Marvin Teichmann, Guillaume Chabin, Matthias Kirchler, Valentin Koch, for the ALFA study, Markus Hohenhaus, Dimitri Koslov, Nina Decker, Mohammad Yaqub, Arnd Heuser, Martin Reuter, Julia A. Schnabel, Tobias Heimann, Florin Ghesu, Paul Brachmann, Claus P. Heußel, Alexander Radbruch, Gianluca Brugnara, Aditya Rastogi, Martha Foltyn-Dumitru, Heinz-Peter Schlemmer, Ignaz Reicht, Julius C. Holzschuh, Michael Bach, Bram Stieltjes, Kai Schlamp, Lena Maier-Hein, Marco Nolden, Ralf Floca, Paul F. Jäger, Philipp Vollmuth, Fabian Isensee, Klaus H. Maier-Hein. </span>Harsy et al. 2026. <a href="https://arxiv.org/abs/2609.26924" rel="noopener">https://arxiv.org/abs/2609.26924</a></li><li><span>Sam Ade Jacobs, Masahiro Tanaka, Chengming Zhang, Minjia Zhang, Shuaiwen Leon Song, Samyam Rajbhandari, Yuxiong He. </span>Jacobs et al. 2023. <a href="https://arxiv.org/abs/2309.14509" rel="noopener">https://arxiv.org/abs/2309.14509</a></li><li><span>Vijay Korthikanti, Jared Casper, Sangkug Lym, Lawrence McAfee, Michael Andersch, Mohammad Shoeybi, Bryan Catanzaro. </span>Korthikanti et al. 2022. <a href="https://arxiv.org/abs/2205.05198" rel="noopener">https://arxiv.org/abs/2205.05198</a></li><li><span>Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, Ion Stoica. </span>Kwon et al. 2023. <a href="https://arxiv.org/abs/2309.06180" rel="noopener">https://arxiv.org/abs/2309.06180</a></li><li><span>Renjie Liang, Zijian Xu, Jinqian Pan, Chengkun Sun, Zhengkang Fan, Shawn Li, You Qin, Mei Liu, Jie Xu. </span>Liang et al. 2026b. <a href="https://arxiv.org/abs/2607.22771" rel="noopener">https://arxiv.org/abs/2607.22771</a></li><li><span>Renjie Liang, Zijian Xu, Jinqian Pan, Chengkun Sun, Zhengkang Fan, Shawn Li, You Qin, Mei Liu, Jie Xu. </span>Liang et al. 2026c. <a href="https://arxiv.org/abs/2608.00345" rel="noopener">https://arxiv.org/abs/2608.00345</a></li><li><span>Hao Liu, Matei Zaharia, Pieter Abbeel. </span>Liu et al. 2023d. <a href="https://arxiv.org/abs/2310.01889" rel="noopener">https://arxiv.org/abs/2310.01889</a></li><li><span>Jianqin Liu, Weiwei Cao, Wanxing Chang, Ruifeng Yuan, Bowen Shi, Zhilin Zheng, Xianjie Zhang, Ling Zhang, Peng Wang, Jianpeng Zhang. </span>Liu et al. 2026a. <a href="https://arxiv.org/abs/2607.22293" rel="noopener">https://arxiv.org/abs/2607.22293</a></li><li><span>MONAI 1.0.0 documentation, Data. </span>MONAI 1.0.0 documentation, Data. <a href="https://arxiv.org/abs/nil" rel="noopener">https://arxiv.org/abs/nil</a></li><li><span>Andriy Myronenko, Dong Yang, Yucheng Tang, Baris Turkbey, Benjamin Simon, Stephanie Harmon, Rikhil Makwana, Mariam Aboian, Sena Azamat, Ibrahim Ethem Hamamci, Sezgin Er, Bjoern Menze, Zongwei Zhou, Wenxuan Li, Marc Edgar, Yufan He, Pengfei Guo, Daguang Xu. </span>Myronenko et al. 2026. <a href="https://arxiv.org/abs/2609.27511" rel="noopener">https://arxiv.org/abs/2609.27511</a></li><li><span>Chongyu Qu, Ritchie Zhao, Ye Yu, Bin Liu, Tianyuan Yao, Junchao Zhu, Bennett A. Landman, Yucheng Tang, Yuankai Huo. </span>Qu et al. 2025. <a href="https://arxiv.org/abs/2501.17343" rel="noopener">https://arxiv.org/abs/2501.17343</a></li><li><span>Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He. </span>Rajbhandari et al. 2019. <a href="https://arxiv.org/abs/1910.02054" rel="noopener">https://arxiv.org/abs/1910.02054</a></li><li><span>Anton Rasmussen, Hong Qin. </span>Rasmussen and Qin 2026. <a href="https://arxiv.org/abs/2608.03854" rel="noopener">https://arxiv.org/abs/2608.03854</a></li><li><span>Antoine Saporta, Baptiste Callard, Corentin Dancette, Julien Khlaut, Charles Corbière, Leo Butsanets, Amaury Prat, Pierre Manceron. </span>Saporta et al. 2026. <a href="https://arxiv.org/abs/2604.01987" rel="noopener">https://arxiv.org/abs/2604.01987</a></li><li><span>Andrew Sellergren, Sahar Kazemzadeh, Tiam Jaroensri, Atilla Kiraly, Madeleine Traverse, Timo Kohlberger, Shawn Xu, Fayaz Jamil, Cían Hughes, Charles Lau, Justin Chen, Fereshteh Mahvar, Liron Yatziv, Tiffany Chen, Bram Sterling, Stefanie Anna Baby, Susanna Maria Baby, Jeremy Lai, Samuel Schmidgall, Lu Yang, Kejia Chen, Per Bjornsson, Shashir Reddy, Ryan Brush, Kenneth Philbrick, Mercy Asiedu, Ines Mezerreg, Howard Hu, Howard Yang, Richa Tiwari, Sunny Jansen, Preeti Singh, Yun Liu, Shekoofeh Azizi, Aishwarya Kamath, Johan Ferret, Shreya Pathak, Nino Vieillard, Ramona Merhej, Sarah Perrin, Tatiana Matejovicova, Alexandre Ramé, Morgane Riviere, Louis Rouillard, Thomas Mesnard, Geoffrey Cideron, Jean-bastien Grill, Sabela Ramos, Edouard Yvinec, Michelle Casbon, Elena Buchatskaya, Jean-Baptiste Alayrac, Dmitry Lepikhin, Vlad Feinberg, Sebastian Borgeaud, Alek Andreev, Cassidy Hardin, Robert Dadashi, Léonard Hussenot, Armand Joulin, Olivier Bachem, Yossi Matias, Katherine Chou, Avinatan Hassidim, Kavi Goel, Clement Farabet, Joelle Barral, Tris Warkentin, Jonathon Shlens, David Fleet, Victor Cotruta, Omar Sanseviero, Gus Martins, Phoebe Kirk, Anand Rao, Shravya Shetty, David F. Steiner, Can Kirmizibayrak, Rory Pilgrim, Daniel Golden, Lin Yang. </span>Sellergren et al. 2025. <a href="https://arxiv.org/abs/2507.05201" rel="noopener">https://arxiv.org/abs/2507.05201</a></li><li><span>Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y. K. Li, Y. Wu, Daya Guo. </span>Shao et al. 2024. <a href="https://arxiv.org/abs/2402.03300" rel="noopener">https://arxiv.org/abs/2402.03300</a></li><li><span>Guangming Sheng, Chi Zhang, Zilingfeng Ye, Xibin Wu, Wang Zhang, Ru Zhang, Yanghua Peng, Haibin Lin, Chuan Wu. </span>Sheng et al. 2024. <a href="https://arxiv.org/abs/2409.19256" rel="noopener">https://arxiv.org/abs/2409.19256</a></li><li><span>Yiming Shi, Xun Zhu, Kaiwen Wang, Ying Hu, Chenyi Guo, Miao Li, Ji Wu. </span>Shi et al. 2024. <a href="https://arxiv.org/abs/2411.12783" rel="noopener">https://arxiv.org/abs/2411.12783</a></li><li><span>Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, Bryan Catanzaro. </span>Shoeybi et al. 2019. <a href="https://arxiv.org/abs/1909.08053" rel="noopener">https://arxiv.org/abs/1909.08053</a></li><li><span>Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, David Zimmerer, Kim-Celine Kahl, Stefan Denner, Yannick Kirchhoff, Karol Gotkowski, Maximilian Rokuss, Jeremias Traub, Tassilo Wald, Constantin Ulrich, Klaus Maier-Hein. </span>Suprijadi et al. 2026. <a href="https://arxiv.org/abs/2608.08713" rel="noopener">https://arxiv.org/abs/2608.08713</a></li><li><span>Leonard Twagirayezu, Prasenjit Mitra. </span>Twagirayezu and Mitra 2026. <a href="https://arxiv.org/abs/2609.22216" rel="noopener">https://arxiv.org/abs/2609.22216</a></li><li><span>Tim Veenboer, George Yiasemis, Eric Marcus, Vivien Van Veldhuizen, Cees G. M. Snoek, Jonas Teuwen, Kevin B. W. Groot Lipman. </span>Veenboer et al. 2025. <a href="https://arxiv.org/abs/2512.00872" rel="noopener">https://arxiv.org/abs/2512.00872</a></li><li><span>Chaoyi Wu, Xiaoman Zhang, Ya Zhang, Yanfeng Wang, Weidi Xie. </span>Wu et al. 2023. <a href="https://arxiv.org/abs/2308.02463" rel="noopener">https://arxiv.org/abs/2308.02463</a></li><li><span>Yu Xin, Gorkem Can Ates, Kuang Gong, Wei Shao. </span>Xin et al. 2025. <a href="https://arxiv.org/abs/2503.20047" rel="noopener">https://arxiv.org/abs/2503.20047</a></li><li><span>Hangjie Yuan, Yichen Qian, Zhiwei Tang, Xianzhe Xu, Sicheng Yang, Lirong Wu, Jinwang Wang, Pengju Wang, Zhitao Zeng, Yizeng Han, Yan Xing, Shengxuan Luo, Tao Feng, Qing Xie, Weigen Yao, Yi Yang, Zuozhu Liu, Jiasheng Tang, Xiaomao Yu, Shaocheng Wang, Jitao Wang, Jiahong Dong, Weihua Chen, Feng Xu, Fan Wang. </span>Yuan et al. 2026b. <a href="https://arxiv.org/abs/2607.24743" rel="noopener">https://arxiv.org/abs/2607.24743</a></li><li><span>Yanli Zhao, Andrew Gu, Rohan Varma, Liang Luo, Chien-Chin Huang, Min Xu, Less Wright, Hamid Shojanazeri, Myle Ott, Sam Shleifer, Alban Desmaison, Can Balioglu, Pritam Damania, Bernard Nguyen, Geeta Chauhan, Yuchen Hao, Ajit Mathews, Shen Li. </span>Zhao et al. 2023b. <a href="https://arxiv.org/abs/2304.11277" rel="noopener">https://arxiv.org/abs/2304.11277</a></li><li><span>Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, Chuyue Sun, Jeff Huang, Cody Hao Yu, Shiyi Cao, Christos Kozyrakis, Ion Stoica, Joseph E. Gonzalez, Clark Barrett, Ying Sheng. </span>Zheng et al. 2023a. <a href="https://arxiv.org/abs/2312.07104" rel="noopener">https://arxiv.org/abs/2312.07104</a></li></ol></section></main>
 <script>(()=>{var ne=Object.defineProperty;var N=(e,o)=>{for(var r in o)ne(e,r,{get:o[r],enumerable:!0})};var U={};N(U,{mount:()=>ce});function h(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function M(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let r;window.addEventListener("resize",()=>{clearTimeout(r),r=setTimeout(e,120)})}function f(e,o={},...r){let s=document.createElement(e);for(let[n,t]of Object.entries(o))n==="class"?s.className=t:n.startsWith("on")?s.addEventListener(n.slice(2),t):t!==!1&&t!=null&&s.setAttribute(n,t===!0?"":t);for(let n of r.flat())n!=null&&s.append(n.nodeType?n:document.createTextNode(n));return s}function T(e,o,{min:r,max:s,step:n,value:t,fmt:l=a=>a},i){let a=f("output",{for:e},l(t)),u=f("input",{type:"range",id:e,min:r,max:s,step:n,value:t});return u.addEventListener("input",()=>{a.textContent=l(+u.value),i(+u.value)}),{el:f("label",{class:"ctl",for:e},f("span",{class:"ctl-name"},o),u,a),input:u,value:()=>+u.value}}function A(e,o,r,s,n){let t=f("select",{id:e},r.map(([l,i])=>f("option",{value:l,selected:l===s},i)));return t.addEventListener("change",()=>n(t.value)),{el:f("label",{class:"ctl",for:e},f("span",{class:"ctl-name"},o),t),input:t}}function K(e,o,r,s){let n=f("div",{class:"seg",role:"radiogroup"});for(let[t,l]of o){let i=`${e}-${t}`,a=f("input",{type:"radio",name:e,id:i,value:t,checked:t===r});a.addEventListener("change",()=>a.checked&&s(t)),n.append(a,f("label",{for:i},l))}return n}var C={llama8b:{name:"Llama-3.1-8B",L:32,Lattn:32,d:4096,f:14336,a:32,kv:8,dh:128,V:128256,tied:!1},llama70b:{name:"Llama-3.1-70B",L:80,Lattn:80,d:8192,f:28672,a:64,kv:8,dh:128,V:128256,tied:!1},qwen35_4b:{name:"Qwen3.5-4B (8 attention layers)",L:32,Lattn:8,d:2560,f:9216,a:16,kv:4,dh:256,V:248320,tied:!0},qwen3_4b_layout:{name:"36 full-attention layers \xD7 8 KV heads \xD7 128",L:36,Lattn:36,d:2560,f:9728,a:32,kv:8,dh:128,V:151936,tied:!0}};function X(e){return 2*e.d*e.a*e.dh+2*e.d*e.kv*e.dh+3*e.d*e.f}function le(e){return e.L*X(e)+e.V*e.d*(e.tied?1:2)}function re(e){return e.V*e.d*(e.tied?1:2)}function se(e,o=16){let r=2*o*(e.d+e.a*e.dh),s=2*o*(e.d+e.kv*e.dh),n=3*o*(e.d+e.f);return e.L*(r+s+n)}var R=[{key:"raw16",label:"512\xB3 int16 (thin-slice volume as stored)",n:512**3,b:2},{key:"raw32",label:"512\xB3 float32",n:512**3,b:4},{key:"in32",label:"192\xB3 float32 (NV-Reason-CT input)",n:192**3,b:4},{key:"in16",label:"192\xB3 bfloat16",n:192**3,b:2},{key:"tok",label:"13,824 \xD7 864 encoder tokens, bfloat16",n:13824*864,b:2},{key:"proj",label:"13,824 \xD7 2,560 projected tokens, bfloat16",n:13824*2560,b:2}],q=e=>e.n*e.b;function Y({G:e,t:o,bytes:r,cpu:s}){let n=e/o;return{ctPerSec:n,bw:n*r,workers:n*s,workersPerGpu:s/o}}function ie(e,o,r=!0){let s=2*(4*e.d+2*e.kv*e.dh)+4*e.a,n=2*(2*e.d+3*e.f);return s-(r?0:4*e.a)+n+(r?0:2*e.a*o)}function ae(e,{trainable:o="full",zero:r=3,N:s=8,r:n=16}){let t=le(e),l=(m,p)=>r>=p?m/s:m;if(o==="full")return l(2*t,3)+l(2*t,2)+l(12*t,1);let i=se(e,n),a=l(2*i,3)+l(2*i,2)+l(12*i,1),u=e.L*X(e),d=o==="qlora"?u*(4.127/8)+2*re(e):2*t;return l(d,3)+a}function Q(e,o,r={}){let{trainable:s="full",zero:n=3,N:t=8,fused:l=!0,recompute:i="full",cp:a=1,lossPos:u=1024,r:d=16}=r,m=o/a,p=ae(e,{trainable:s,zero:n,N:t,r:d}),v=ie(e,o,l)*m,g,c;i==="full"?(g=e.L*2*e.d*m,c=v):(g=e.L*v,c=0);let y=u/a*e.V*8;return{states:p,acts:g,buffer:c,logits:y,total:p+g+c+y}}var O=(e,o=2)=>2*e.Lattn*e.kv*e.dh*o;function F(e,{G:o=8,Nv:r=13824,T:s=1024,b:n=2}){let t=O(e,n),l=o*(r+s)*t,i=(r+o*s)*t;return{naive:l,shared:i,saving:1-i/l}}var S=e=>(e/1073741824).toFixed(e>=100*1073741824?0:e>=10*1073741824?1:2)+" GiB";function G(e,{aspect:o=.6,height:r=null}={}){let s=window.devicePixelRatio||1,n=e.clientWidth||300,t=r??Math.round(n*o);e.style.height=t+"px",e.width=Math.round(n*s),e.height=Math.round(t*s);let l=e.getContext("2d");return l.setTransform(s,0,0,s,0,0),l.clearRect(0,0,n,t),{ctx:l,W:n,H:t}}var L=(e=11,o=400)=>`${o} ${e}px ${h("--sans")||"sans-serif"}`;function Z(e,o,{x0:r,x1:s,y0:n,y1:t,xticks:l=[],yticks:i=[],xlabel:a="",ylabel:u="",fmt:d=m=>m.toFixed(1)}){let{l:m,t:p,w:v,h:g}=o,c=x=>m+(x-r)/(s-r)*v,y=x=>p+g-(x-n)/(t-n)*g;e.strokeStyle=h("--rule"),e.lineWidth=1,e.beginPath(),e.moveTo(m,p),e.lineTo(m,p+g),e.lineTo(m+v,p+g),e.stroke(),e.fillStyle=h("--muted"),e.font=L(10),e.textAlign="center",e.textBaseline="top";for(let x of l)e.fillText(d(x),c(x),p+g+4);e.textAlign="right",e.textBaseline="middle";for(let x of i)e.fillText(d(x),m-4,y(x));return e.font=L(11),e.textAlign="center",e.textBaseline="top",a&&e.fillText(a,m+v/2,p+g+18),u&&(e.save(),e.translate(m-34,p+g/2),e.rotate(-Math.PI/2),e.textBaseline="middle",e.fillText(u,0,0),e.restore()),{X:c,Y:y}}function V(e,o,r,s,n,t=2,l=[]){e.strokeStyle=n,e.lineWidth=t,e.setLineDash(l),e.beginPath(),o.forEach(([i,a],u)=>u?e.lineTo(r(i),s(a)):e.moveTo(r(i),s(a))),e.stroke(),e.setLineDash([])}function D(e,o,r,s,n,t=!0){e.beginPath(),e.arc(o,r,s,0,2*Math.PI),t&&(e.fillStyle=n,e.fill()),e.lineWidth=2,e.strokeStyle=n,e.stroke()}var I=e=>10**e;function ce(e){let o={G:128,lt:Math.log10(2.7),cpu:3.5,rep:"raw16"},r=f("canvas",{class:"plot",role:"img"}),s=f("p",{class:"fig-readout","aria-live":"polite"}),n=f("div",{class:"controls"},T("io-g","GPUs",{min:8,max:256,step:8,value:o.G},l=>{o.G=l,t()}).el,T("io-t","GPU time per CT (s)",{min:-1.3,max:1,step:.01,value:o.lt,fmt:l=>I(l).toFixed(I(l)<1?2:1)},l=>{o.lt=l,t()}).el,T("io-c","processor time per CT (s)",{min:.1,max:10,step:.1,value:o.cpu,fmt:l=>l.toFixed(1)},l=>{o.cpu=l,t()}).el,A("io-r","the loader reads",R.map(l=>[l.key,l.label]),o.rep,l=>{o.rep=l,t()}).el);e.append(n,f("div",{class:"fig-panel"},r,s));function t(){let{ctx:l,W:i,H:a}=G(r,{aspect:.42}),u=Math.min(300,i*.48),d=70,m=10,p=(a-m-10)/R.length,v=Math.max(...R.map(q));l.font=L(11),l.textBaseline="middle",R.forEach((x,w)=>{let b=m+w*p,k=q(x),E=(i-u-d)*k/v,P=x.key===o.rep;l.fillStyle=h(P?"--write":"--decay"),l.globalAlpha=P?1:.55,l.fillRect(u,b+p*.18,E,p*.64),l.globalAlpha=1,l.fillStyle=h(P?"--ink":"--ink-3"),l.textAlign="right",l.fillText(x.label,u-8,b+p/2),l.textAlign="left",l.fillText((k/1e6).toFixed(1)+" MB",u+E+6,b+p/2)});let g=I(o.lt),c=R.find(x=>x.key===o.rep),y=Y({G:o.G,t:g,bytes:q(c),cpu:o.cpu});s.textContent=`Bars: bytes per CT (our derivation from shape \xD7 bytes per number). ${o.G} GPUs at ${g.toFixed(g<1?2:1)} s of GPU time per CT consume ${y.ctPerSec.toFixed(1)} CTs per second. Reading "${c.label}" then needs ${(y.bw/1e9).toFixed(2)} GB/s, and at ${o.cpu.toFixed(1)} s of processor time per CT, ${y.workersPerGpu.toFixed(1)} loader processes per GPU (${Math.ceil(y.workers)} in all). `+(y.workersPerGpu>8?"More than a typical node's cores per GPU: cache the deterministic steps or precompute.":"Within a typical node's cores per GPU."),r.setAttribute("aria-label",s.textContent)}t(),M(t)}var H={};N(H,{mount:()=>de});var $=80,J=[["states","model states","--decay"],["acts","stored activations","--read"],["buffer","layer being recomputed","--read"],["logits","logits (1,024 positions)","--muted"]];function ee(e,o,r,s){let n=f("input",{type:"checkbox",id:e,checked:r});return n.addEventListener("change",()=>s(n.checked)),f("label",{class:"ctl",for:e},n,f("span",{class:"ctl-name"}," "+o))}function de(e){let o={m:"llama8b",Nv:13824,tr:"full",zero:3,fused:!0,rc:!0,cp:1},r=f("canvas",{class:"plot",role:"img"}),s=f("p",{class:"fig-readout","aria-live":"polite"});e.append(f("div",{class:"controls"},A("tm-m","language model",[["llama8b","Llama-3.1-8B"],["llama70b","Llama-3.1-70B"]],o.m,t=>{o.m=t,n()}).el,T("tm-v","visual tokens",{min:1024,max:65536,step:512,value:o.Nv,fmt:t=>t.toLocaleString("en")},t=>{o.Nv=t,n()}).el,K("tm-tr",[["full","full"],["lora","LoRA r=16"],["qlora","QLoRA"]],o.tr,t=>{o.tr=t,n()}),A("tm-z","sharding over 8 GPUs",[["0","none (data parallel)"],["1","ZeRO-1"],["2","ZeRO-2"],["3","ZeRO-3 / FSDP"]],"3",t=>{o.zero=+t,n()}).el,ee("tm-f","fused attention",o.fused,t=>{o.fused=t,n()}),ee("tm-r","full recomputation",o.rc,t=>{o.rc=t,n()}),A("tm-c","context-parallel degree",[["1","1"],["2","2"],["4","4"],["8","8"]],"1",t=>{o.cp=+t,n()}).el),f("div",{class:"fig-panel"},r,s));function n(){let{ctx:t,W:l,H:i}=G(r,{height:130}),a=o.Nv+1024,u=C[o.m],d=Q(u,a,{trainable:o.tr,zero:o.zero,N:8,fused:o.fused,recompute:o.rc?"full":"none",cp:o.cp}),m=d.total/1073741824,p=Math.max(m,$)*1.08,v=16,g=l-32,c=28,y=Math.min(46,i*.3),x=k=>v+k/p*g,w=0;for(let[k,,E]of J){let P=d[k]/1073741824;t.fillStyle=h(E),t.globalAlpha=k==="buffer"?.5:1,t.fillRect(x(w),c,Math.max(0,x(w+P)-x(w)),y),t.globalAlpha=1,w+=P}t.strokeStyle=h("--erase"),t.setLineDash([4,3]),t.lineWidth=1.5,t.beginPath(),t.moveTo(x($),c-14),t.lineTo(x($),c+y+8),t.stroke(),t.setLineDash([]),t.font=L(11),t.fillStyle=h("--erase"),t.textAlign=x($)>l-120?"right":"left",t.textBaseline="bottom",t.fillText("H100: 80 GiB",x($)+(t.textAlign==="left"?4:-4),c-2);let b=v;t.textBaseline="top",t.textAlign="left";for(let[k,E,P]of J){t.fillStyle=h(P),t.globalAlpha=k==="buffer"?.5:1,t.fillRect(b,c+y+16,10,10),t.globalAlpha=1,t.fillStyle=h("--ink-2");let j=`${E} ${S(d[k])}`;t.fillText(j,b+14,c+y+14),b+=t.measureText(j).width+30}s.textContent=`${u.name}, S = ${a.toLocaleString("en")} tokens (${o.Nv.toLocaleString("en")} visual + 1,024 text), batch of one CT per GPU, ${o.tr==="full"?"full fine-tuning":o.tr==="lora"?"LoRA r = 16 on all linear maps":"QLoRA (NF4 base, LoRA r = 16)"}: ${S(d.total)} per GPU (model states ${S(d.states)}, activations ${S(d.acts+d.buffer)}, logits ${S(d.logits)}). ${m<=$?"Fits":"Does not fit"} an 80 GB (80 GiB) GPU before temporary buffers and fragmentation. Our derivation (\xA72).`,r.setAttribute("aria-label",s.textContent)}n(),M(n)}var z={};N(z,{mount:()=>pe});var fe=["llama8b","llama70b","qwen35_4b","qwen3_4b_layout"];function pe(e){let o={m:"llama8b",Nv:13824,T:1024},r=f("canvas",{class:"plot",role:"img"}),s=f("p",{class:"fig-readout","aria-live":"polite"});e.append(f("div",{class:"controls"},A("ro-m","model",fe.map(t=>[t,C[t].name]),o.m,t=>{o.m=t,n()}).el,T("ro-v","visual tokens",{min:1024,max:32768,step:512,value:o.Nv,fmt:t=>t.toLocaleString("en")},t=>{o.Nv=t,n()}).el,T("ro-t","text tokens per sample",{min:128,max:4096,step:128,value:o.T,fmt:t=>t.toLocaleString("en")},t=>{o.T=t,n()}).el),f("div",{class:"fig-panel"},r,s));function n(){let{ctx:t,W:l,H:i}=G(r,{aspect:.5}),a=C[o.m],u=Array.from({length:16},(b,k)=>k+1),d=F(a,{G:16,Nv:o.Nv,T:o.T}).naive/1073741824,m=10**Math.floor(Math.log10(d)),p=Math.ceil(d/m)*m,v={l:52,t:12,w:l-190,h:i-52},{X:g,Y:c}=Z(t,v,{x0:1,x1:16,y0:0,y1:p,xticks:[1,2,4,8,12,16],yticks:[0,p/4,p/2,3*p/4,p],xlabel:"group size G (sampled reports per CT)",ylabel:"GiB",fmt:b=>b>=10?b.toFixed(0):b.toFixed(1)}),y=u.map(b=>[b,F(a,{G:b,Nv:o.Nv,T:o.T}).naive/1073741824]),x=u.map(b=>[b,F(a,{G:b,Nv:o.Nv,T:o.T}).shared/1073741824]);V(t,y,g,c,h("--erase"),2.5),V(t,x,g,c,h("--write"),2.5);let w=F(a,{G:8,Nv:o.Nv,T:o.T});D(t,g(8),c(w.naive/1073741824),4,h("--erase")),D(t,g(8),c(w.shared/1073741824),4,h("--write")),t.font=L(11),t.textAlign="left",t.textBaseline="middle",t.fillStyle=h("--erase"),t.fillText("separate cache per sample",v.l+v.w+10,v.t+10),t.fillStyle=h("--write"),t.fillText("visual prefix shared",v.l+v.w+10,v.t+30),s.textContent=`${a.name}: ${O(a).toLocaleString("en")} bytes of BF16 cache per token. At G = 8 with ${o.Nv.toLocaleString("en")} visual and ${o.T.toLocaleString("en")} text tokens per sample: ${S(w.naive)} with separate caches, ${S(w.shared)} with the prefix shared, a saving of ${(100*w.saving).toFixed(1)}%. The saving does not depend on the model. Our derivation.`+(o.m==="qwen35_4b"?" Qwen3.5-4B also keeps a fixed-size linear-attention state per sequence, not shown.":""),r.setAttribute("aria-label",s.textContent)}n(),M(n)}var _={};N(_,{mount:()=>me});var W=[["1 Arrival","scanner \u2192 PACS \u2192 DICOM router","\xA75","sys"],["2 Series selection","rules on DICOM headers","P1.1","sys"],["3 Preprocessing","HU, orientation, 2 mm, 192\xB3; checks","P1.1, \xA71","model"],["4 Encoder","encoder and projector: 13,824 tokens \xD7 2,560","P2.1, P2.2","model"],["5 Language model","prefill, then decode the draft","P2.4, \xA76","model"],["6 Storage","display of results beside the images (IHE AIR)","\xA75","sys"],["7 Sign-off","radiologist edits and signs","\xA77","person"]],ue={sys:"--decay",model:"--write",person:"--read"};function me(e){let o=f("canvas",{class:"plot",role:"img"}),r=f("p",{class:"fig-readout"});e.append(f("div",{class:"fig-panel"},o,r));function s(){let n=(o.clientWidth||300)<640,{ctx:t,W:l,H:i}=G(o,n?{height:W.length*62+10}:{aspect:.36}),a=W.length,u=d=>{if(n)return{x:12,y:8+d*62,w:l-24,h:46};let m=d<4?0:1,p=m?3-(d-4):d,v=(l-24-3*28)/4;return{x:12+p*(v+28),y:10+m*(i/2),w:v,h:i/2-34}};for(let d=0;d<a;d++){let[m,p,v,g]=W[d],c=u(d);t.fillStyle=h("--panel"),t.fillRect(c.x,c.y,c.w,c.h),t.strokeStyle=h(ue[g]),t.lineWidth=2.5,t.strokeRect(c.x,c.y,c.w,c.h),t.fillStyle=h("--ink"),t.font=L(12,600),t.textAlign="left",t.textBaseline="top",t.fillText(m,c.x+8,c.y+6),t.font=L(11),t.fillStyle=h("--ink-2"),he(t,p,c.x+8,c.y+24,c.w-16,14),t.fillStyle=h("--ink-3"),t.textAlign="right",t.textBaseline="bottom",t.fillText(v,c.x+c.w-6,c.y+c.h-4),d<a-1&&ge(t,c,u(d+1),n)}r.textContent="Outline: hospital systems (slate), the model's part (teal; stage 3 preprocessing on processors, \xA71, then stages 4\u20135, seconds on one GPU, P2.4), the radiologist (ochre). Each box names the lecture or section that covers the stage. Stage 6 follows the IHE AI Results profile for results shown next to the images; stage 7 is required, since no cleared system writes complete reports on its own (\xA75).",o.setAttribute("aria-label","Pipeline: "+W.map(d=>d[0]+" ("+d[1]+")").join("; ")+". "+r.textContent)}s(),M(s)}function he(e,o,r,s,n,t){let l="";for(let i of o.split(" ")){let a=l?l+" "+i:i;e.measureText(a).width>n&&l?(e.fillText(l,r,s),s+=t,l=i):l=a}l&&e.fillText(l,r,s)}function ge(e,o,r,s){let n,t,l,i;s||Math.abs(o.y-r.y)>1?(n=o.x+o.w/2,t=o.y+o.h,l=r.x+r.w/2,i=r.y,s||(n=o.x+o.w/2,l=n)):r.x>o.x?(n=o.x+o.w,t=o.y+o.h/2,l=r.x,i=t):(n=o.x,t=o.y+o.h/2,l=r.x+r.w,i=t),e.strokeStyle=h("--ink-3"),e.fillStyle=h("--ink-3"),e.lineWidth=1.5,e.beginPath(),e.moveTo(n,t),e.lineTo(l,i),e.stroke();let a=Math.atan2(i-t,l-n);e.beginPath(),e.moveTo(l,i),e.lineTo(l-8*Math.cos(a-.4),i-8*Math.sin(a-.4)),e.lineTo(l-8*Math.cos(a+.4),i-8*Math.sin(a+.4)),e.closePath(),e.fill()}var xe={io:U,trainmem:H,rollout:z,pipeline:_},ve={1:"Intuition",2:"Mechanism",3:"Research"},oe="ctvlm-level";function te(e,o=!0){document.documentElement.dataset.level=e;for(let r of document.querySelectorAll(".depth button"))r.setAttribute("aria-pressed",String(r.dataset.level===String(e)));for(let r of document.querySelectorAll("details.deep"))r.open=e===3;if(o)try{localStorage.setItem(oe,String(e))}catch{}}function ye(){let e=2;try{let o=+localStorage.getItem(oe);ve[o]&&(e=o)}catch{}for(let o of document.querySelectorAll(".depth button"))o.addEventListener("click",()=>te(+o.dataset.level));te(e,!1)}function be(){for(let e of document.querySelectorAll(".figure[data-widget]")){let o=xe[e.dataset.widget];if(!o)continue;let r=document.createElement("div");r.className="widget",e.prepend(r);try{o.mount(r,{variant:e.dataset.variant})}catch(s){r.textContent="This figure could not be drawn.",console.error(s)}}}function we(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let o=null,r=n=>{if(document.documentElement.dataset.level==="3")return;e.textContent=n.dataset.def,e.hidden=!1;let t=n.getBoundingClientRect(),l=Math.min(320,window.innerWidth-32);e.style.width=l+"px",e.style.left=Math.max(16,Math.min(t.left+window.scrollX,window.scrollX+window.innerWidth-l-16))+"px",e.style.top=t.bottom+window.scrollY+6+"px",n.setAttribute("aria-describedby","term-pop")},s=n=>{o||(e.hidden=!0,n?.removeAttribute("aria-describedby"))};for(let n of document.querySelectorAll(".term"))n.addEventListener("mouseenter",()=>r(n)),n.addEventListener("mouseleave",()=>s(n)),n.addEventListener("focus",()=>r(n)),n.addEventListener("blur",()=>{o=null,s(n)}),n.addEventListener("click",t=>{t.stopPropagation(),o=o===n?null:n,o?r(n):s(n)});document.addEventListener("click",()=>{o=null,e.hidden=!0}),document.addEventListener("keydown",n=>{n.key==="Escape"&&(o=null,e.hidden=!0)})}ye();we();be();})();
+</script>
+<script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
+   Inlined by build.py after the page script. Always set data-tone BEFORE data-theme: the figure scripts redraw on
+   data-theme mutations only (js/common.js onRedraw), so re-setting data-theme is what recolours the canvases. */
+(function () {
+  var d = document.documentElement, KEY = "folia-reader", NT = { light: 4, dark: 3 };
+  var mq = matchMedia("(prefers-color-scheme: dark)");
+  var S = { pref: "auto", tones: { light: 0, dark: 0 }, size: 0, font: "serif" };
+  try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); S = Object.assign(S, o); S.tones = Object.assign({ light: 0, dark: 0 }, o.tones || {}); } catch (e) {}
+  var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var MOON = '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>';
+  function mode() { return S.pref === "auto" ? (mq.matches ? "dark" : "light") : S.pref; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function paint() {
+    var i = document.getElementById("rd-ico"); if (i) i.innerHTML = mode() === "dark" ? SUN : MOON;
+    document.querySelectorAll("#rd-panel [data-font]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.font === S.font); });
+    document.querySelectorAll("#rd-panel [data-size]").forEach(function (b) { b.disabled = (+b.dataset.size < 0 && S.size <= -2) || (+b.dataset.size > 0 && S.size >= 3); });
+  }
+  function apply(resize) {
+    var m = mode(), t = S.tones[m] < NT[m] ? S.tones[m] : 0;
+    if (t) d.setAttribute("data-tone", t); else d.removeAttribute("data-tone");
+    d.style.fontSize = S.size ? (100 + S.size * 8) + "%" : "";
+    if (S.font === "sans") d.style.setProperty("--serif", "'Space Grotesk', system-ui, sans-serif"); else d.style.removeProperty("--serif");
+    d.setAttribute("data-theme", m);                       // after data-tone: triggers the figures' redraw
+    paint();
+    if (resize) window.dispatchEvent(new Event("resize")); // canvases re-measure after a text-size change
+  }
+  mq.addEventListener && mq.addEventListener("change", function () { if (S.pref === "auto") apply(); });
+
+  var btn = document.getElementById("rd-aa"), pan = document.getElementById("rd-panel");
+  function open(o) { pan.hidden = !o; btn.setAttribute("aria-expanded", o); }
+  if (btn && pan) {
+    btn.addEventListener("click", function (e) { e.stopPropagation(); open(pan.hidden); });
+    pan.addEventListener("click", function (e) {
+      e.stopPropagation(); var b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.size) S.size = Math.max(-2, Math.min(3, S.size + +b.dataset.size));
+      else if (b.dataset.font) S.font = b.dataset.font;
+      save(); apply(true);
+    });
+    document.addEventListener("click", function () { open(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pan.hidden) { open(false); btn.focus(); } });
+  }
+  var tb = document.getElementById("rd-tone"), mb = document.getElementById("rd-mode");
+  if (tb) tb.addEventListener("click", function () { var m = mode(); S.tones[m] = (S.tones[m] + 1) % NT[m]; save(); apply(); });
+  if (mb) mb.addEventListener("click", function () { S.pref = mode() === "dark" ? "light" : "dark"; save(); apply(); });
+  paint();
+
+  /* tiny contents rail from the h2s (wide screens only; hidden by CSS below 1320px) */
+  var hs = [].slice.call(document.querySelectorAll(".content h2")), used = {};
+  if (hs.length > 2) {
+    var nav = document.createElement("nav"); nav.className = "rd-rail"; nav.setAttribute("aria-label", "Contents");
+    var ol = document.createElement("ol"), links = [];
+    hs.forEach(function (h) {
+      if (!h.id) { var base = (h.textContent || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "section"; if (/^\d/.test(base)) base = "s-" + base; var id = base, k = 2; while (used[id] || document.getElementById(id)) id = base + "-" + k++; h.id = id; }
+      used[h.id] = 1;
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#" + h.id; a.textContent = h.textContent.replace(/^\s*\d+\.\s*/, ""); li.appendChild(a); ol.appendChild(li); links.push(a);
+    });
+    nav.appendChild(ol); document.body.appendChild(nav);
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("on", a.hash === "#" + e.target.id); }); }); }, { rootMargin: "0px 0px -70% 0px" });
+      hs.forEach(function (h) { io.observe(h); });
+    }
+  }
+})();
 </script>
 <footer class="pubfoot">Version v0.5 · 2026-12-04 · 141 sourced claims · preview: not approved · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>

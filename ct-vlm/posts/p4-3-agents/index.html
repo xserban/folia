@@ -7,7 +7,7 @@
 <title>Agentic CT systems</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>/* Learning-module page. Layout: one reading column with evidence sidenotes in a right margin (Tufte);
    figures span column + margin. Colour: greys for structure, four role colours (figure-roles.yaml).
    produced_by: claude-code / claude-opus-5-5, site-build@0, 2026-11-29 */
@@ -236,23 +236,152 @@ canvas.plot { width: 100%; display: block; }
 @media (max-width: 560px) { .entry-panel { grid-template-columns: 1fr; } .entry-panel dd { margin-bottom: 0.3rem; } }
 </style>
 <style>body{margin:0}</style>
+<script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
+(function () {
+  try {
+    var d = document.documentElement, s = JSON.parse(localStorage.getItem("folia-reader") || "{}");
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    var m = (s.pref || "auto") === "auto" ? (dark ? "dark" : "light") : s.pref;
+    var t = ((s.tones || {})[m] | 0), n = m === "dark" ? 3 : 4;
+    if (t > 0 && t < n) d.setAttribute("data-tone", t);
+    d.setAttribute("data-theme", m);
+    if (s.size) d.style.fontSize = (100 + s.size * 8) + "%";
+    if (s.font === "sans") d.style.setProperty("--serif", "'Space Grotesk', system-ui, sans-serif");
+  } catch (e) {}
+})();
+</script>
+<style>/* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
+   Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
+   rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
+   To roll back: remove the reader.css line in build.py.
+   Palettes: the default is white + blue (light) and Ink (dark, follows the system). The data-tone rules below
+   are dormant until a control sets data-tone on <html>; a control must also keep setting data-theme
+   (light|dark), because the figure scripts recolour from it (js/common.js). */
+
+/* TOKENS-START (shared with css/reader-site.css via reader.py) */
+:root {
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "Space Grotesk", system-ui, "Helvetica Neue", Arial, sans-serif;
+  /* never redefine --write/--erase/--decay/--read: they are figure role colours (module.css) */
+  --size: clamp(1.1rem, 1.02rem + 0.3vw, 1.22rem);
+  --accent: #2447c9;
+  --bg: #ffffff; --surface: #ffffff; --panel: #f4f5f7;
+  --ink: #1c2025; --ink-2: #3b4046; --ink-3: #5b6270; --muted: #9ba1a7; --rule: #e1e3e8;
+  --col: 39rem; --margin: 16rem; --gap: 2.5rem;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
+  --ink: #dfe3ea; --ink-2: #c3c8d0; --ink-3: #99a1b0; --muted: #6c7177; --rule: #2b303b; } }
+:root[data-theme="dark"] {
+  --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
+  --ink: #dfe3ea; --ink-2: #c3c8d0; --ink-3: #99a1b0; --muted: #6c7177; --rule: #2b303b; }
+/* palettes (dormant until data-tone is set) */
+:root[data-theme="light"][data-tone="1"] { --accent: #1c4a9c; --bg: #f5eddc; --surface: #f5eddc; --panel: #ece2cb; --ink: #2a2418; --ink-2: #4a4030; --ink-3: #6b604a; --rule: #d8cbaa; }
+:root[data-theme="light"][data-tone="2"] { --accent: #1741c4; --bg: #e9eef5; --surface: #e9eef5; --panel: #dce4ef; --ink: #0f1722; --ink-2: #2f3b4b; --ink-3: #4f5d70; --rule: #c4cfdf; }
+:root[data-theme="light"][data-tone="3"] { --accent: #c2410c; --bg: #fffdf9; --surface: #fffdf9; --panel: #f5f0e8; --ink: #1a1512; --ink-2: #3f3731; --ink-3: #6a5f56; --rule: #e2d9cc; }
+:root[data-theme="dark"][data-tone="1"]  { --accent: #58b4ff; --bg: #0b1220; --surface: #0b1220; --panel: #131d31; --ink: #dbe4f3; --ink-2: #b8c4d8; --ink-3: #8fa0bd; --rule: #243350; }
+:root[data-theme="dark"][data-tone="2"]  { --accent: #e8a64f; --bg: #17130d; --surface: #17130d; --panel: #221c13; --ink: #eadfc8; --ink-2: #cfc3a9; --ink-3: #a89a80; --rule: #3a3122; }
+
+/* TOKENS-END */
+
+/* ---- type */
+body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
+a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.cite, .sidenote .src a { color: inherit; }
+:focus-visible { outline-color: var(--accent); }
+p, li { text-wrap: pretty; }
+h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
+.subtitle { font: italic 400 1.2rem/1.4 var(--serif); color: var(--ink-3); margin: 0 0 1rem; }
+h2 { font: 700 1.4rem/1.2 var(--sans); letter-spacing: -0.03em; margin: 2.6em 0 0.6em; }
+h3 { font: 700 1.05rem/1.3 var(--sans); font-style: normal; letter-spacing: -0.015em; margin: 2em 0 0.4em; }
+.notice { font: 0.85rem/1.5 var(--sans); color: var(--ink-3); border: 0; padding: 0; margin: 0 0 2.5rem; }
+code { font-size: 0.85em; }
+
+/* ---- top bar: quiet, text-only depth switch */
+.bar { border-bottom-color: var(--rule); }
+.bar-inner { font: 0.85rem/1.3 var(--sans); }
+.bar-title { color: var(--ink-3); }
+.depth span { display: none; }
+.depth { gap: 0.15rem; }
+.depth button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--ink-3); padding: 0.25rem 0.55rem; }
+.depth button:hover { color: var(--ink); }
+.depth button[aria-pressed="true"] { color: var(--ink); background: none; border-bottom-color: var(--accent); }
+
+/* ---- notes: accent numbers, calmer type */
+.sidenote, .marginnote { font: 0.8rem/1.5 var(--sans); }
+.sidenote-number::after { color: var(--accent); font-weight: 700; }
+.sidenote::before { color: var(--accent); font-weight: 700; }
+.claim:hover { background: var(--panel); }
+
+/* ---- depth blocks and details */
+.l1 { border-left-color: var(--accent); color: var(--ink-2); }
+details.deep { border-color: var(--rule); }
+details.deep summary, details:not(.deep) summary { font: 600 0.95rem var(--sans); font-style: normal; }
+.figure > p { font: 0.82rem/1.5 var(--sans); color: var(--ink-3); }
+.term { border-bottom-color: var(--ink-3); }
+.term-pop { font: 0.8rem/1.45 var(--sans); }
+thead th { border-bottom-color: var(--ink); }
+
+@media (max-width: 1080px) { :root { --size: 1.1rem; } }
+@media print { .bar { display: none; } body { background: #fff; color: #000; } }
+
+/* ---- reader controls (classes prefixed rd- : module.css already uses .ctl and .seg for figure controls) */
+.bar-inner { gap: 0.4rem 1.2rem; }
+.rd-tools { display: flex; align-items: center; gap: 0.3rem; }
+.rd-aa { position: relative; }
+.rd-btn { font: 700 0.9rem var(--sans); background: none; color: var(--ink-3); border: 0; border-radius: 4px; cursor: pointer; }
+.rd-btn:hover, .rd-btn[aria-expanded="true"] { background: var(--panel); color: var(--ink); }
+.rd-aab { border: 1px solid var(--rule); padding: 0.25rem 0.6rem; }
+.rd-icon { width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; }
+.rd-icon svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.rd-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--accent); }
+.rd-panel { position: absolute; z-index: 30; right: 0; top: calc(100% + 0.5rem); width: 17rem; background: var(--bg); border: 1px solid var(--rule); box-shadow: 0 10px 30px rgb(0 0 0 / 0.14); padding: 0.6rem 1rem; text-align: left; font: 0.82rem/1.3 var(--sans); }
+.rd-panel[hidden] { display: none; }
+.rd-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0; color: var(--ink-3); }
+.rd-seg { display: flex; }
+.rd-seg button { font: 500 0.8rem var(--sans); background: none; color: var(--ink); border: 1px solid var(--rule); margin-left: -1px; padding: 0.25rem 0.55rem; cursor: pointer; }
+.rd-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.rd-seg button:disabled { opacity: 0.35; cursor: default; }
+.rd-rail { display: none; }
+@media (min-width: 1320px) {
+  .rd-rail { display: block; position: fixed; top: 7rem; right: max(1.2rem, calc((100vw - 76rem) / 2)); width: 9rem; font: 0.7rem/1.3 var(--sans); opacity: 0.5; transition: opacity 0.2s; z-index: 2; }
+  .rd-rail:hover, .rd-rail:focus-within { opacity: 1; }
+  .rd-rail ol { list-style: none; margin: 0; padding: 0; }
+  .rd-rail li { margin: 0; }
+  .rd-rail a { display: block; padding: 0.28rem 0 0.28rem 0.6rem; border-left: 2px solid var(--rule); color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-rail a:hover, .rd-rail a.on { color: var(--accent); }
+  .rd-rail a.on { border-left-color: var(--accent); }
+}
+@media (max-width: 640px) { .bar-title { display: none; } .rd-tools { margin-left: auto; } }
+@media print { .rd-tools, .rd-rail { display: none; } }
+</style>
 <style>
 a.cite{position:relative}
-.sn-ref{line-height:0}.sn-ref a{font:.68rem 'Source Sans 3',system-ui,sans-serif;vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
 a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
 position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
-background:#1d1d1b;color:#fdfcf8;font:400 14px/1.35 'Source Sans 3',system-ui,sans-serif;box-shadow:0 2px 10px #0004;pointer-events:none}
-.pubfoot{font:14px/1.5 'Source Sans 3',system-ui,sans-serif;color:#6a665b;border-top:1px solid #d8d4c8;margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
+background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
+.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
 .pubfoot a{color:inherit}
 </style>
 </head>
 <body>
-<div style="padding:10px max(5vw,16px);font:15px/1.4 'Source Sans 3',system-ui,sans-serif;color:inherit;opacity:.75"><a href="../../../index.html" style="color:inherit">Folia</a> › <a href="../../index.html" style="color:inherit">All lectures</a></div><header class="bar"><div class="bar-inner">
+<div style="padding:10px max(5vw,16px);font:15px/1.4 var(--sans,'Source Sans 3',system-ui,sans-serif);color:inherit;opacity:.75"><a href="../../../index.html" style="color:inherit">Folia</a> › <a href="../../index.html" style="color:inherit">All lectures</a></div><header class="bar"><div class="bar-inner">
   <span class="bar-title">Hybrid and agentic 3D CT systems</span>
   <div class="depth" role="group" aria-label="Depth level"><span>Depth</span>
     <button type="button" data-level="1" aria-pressed="false" title="No equations: the ideas and figures">Intuition</button>
     <button type="button" data-level="2" aria-pressed="true" title="The mechanism with equations (default)">Mechanism</button>
     <button type="button" data-level="3" aria-pressed="false" title="Adds derivations and research details">Research</button>
+  </div>
+<div class="rd-tools">
+    <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
+      <div class="rd-panel" id="rd-panel" hidden>
+        <div class="rd-row"><span>Text size</span><span class="rd-seg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+        <div class="rd-row"><span>Body font</span><span class="rd-seg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div>
+      </div></div>
+    <button type="button" class="rd-btn rd-icon" id="rd-tone" aria-label="Change colour palette" title="Colour"><span class="rd-dot"></span></button>
+    <button type="button" class="rd-btn rd-icon" id="rd-mode" aria-label="Switch light or dark" title="Light / dark"><svg viewBox="0 0 24 24" id="rd-ico" aria-hidden="true"></svg></button>
   </div>
 </div></header>
 <main class="page"><article class="content">
@@ -2825,6 +2954,71 @@ not produce uncertainty (§5).</li>
 
 </article><section id="references" class="core"><h2>References</h2><ol><li><span>Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, Hannaneh Hajishirzi. </span>Asai et al. 2023. <a href="https://arxiv.org/abs/2310.11511" rel="noopener">https://arxiv.org/abs/2310.11511</a></li><li><span>Léo Butsanets, Charles Corbière, Julien Khlaut, Pierre Manceron, Corentin Dancette. </span>Butsanets et al. 2025. <a href="https://arxiv.org/abs/2512.17396" rel="noopener">https://arxiv.org/abs/2512.17396</a></li><li><span>Yanda Chen, Joe Benton, Ansh Radhakrishnan, Jonathan Uesato, Carson Denison, John Schulman, Arushi Somani, Peter Hase, Misha Wagner, Fabien Roger, Vlad Mikulik, Samuel R. Bowman, Jan Leike, Jared Kaplan, Ethan Perez. </span>Chen et al. 2025. <a href="https://arxiv.org/abs/2505.05410" rel="noopener">https://arxiv.org/abs/2505.05410</a></li><li><span>Yannian Gu, Xizhuo Zhang, Linjie Mu, Yongrui Yu, Zhongzhen Huang, Shaoting Zhang, Xiaofan Zhang. </span>Gu et al. 2026. <a href="https://arxiv.org/abs/2603.00123" rel="noopener">https://arxiv.org/abs/2603.00123</a></li><li><span>Romain Hardy, Sung Eun Kim, Du Hyun Ro, Pranav Rajpurkar. </span>Hardy et al. 2024. <a href="https://arxiv.org/abs/2412.15264" rel="noopener">https://arxiv.org/abs/2412.15264</a></li><li><span>Yufan He, Pengfei Guo, Yucheng Tang, Andriy Myronenko, Vishwesh Nath, Ziyue Xu, Dong Yang, Can Zhao, Benjamin Simon, Mason Belue, Stephanie Harmon, Baris Turkbey, Daguang Xu, Wenqi Li. </span>He et al. 2024. <a href="https://arxiv.org/abs/2406.05285" rel="noopener">https://arxiv.org/abs/2406.05285</a></li><li><span>Renjie Liang, Yiling Ma, Yang Xing, Zhengkang Fan, Jinqian Pan, Chengkun Sun, Li Li, Kuang Gong, Jie Xu. </span>Liang et al. 2026a. <a href="https://arxiv.org/abs/2603.15822" rel="noopener">https://arxiv.org/abs/2603.15822</a></li><li><span>Renjie Liang, Mengxian Lyu, Zijian Xu, Boxin Zhao, Yang Yang, Jinqian Pan, Zhengkang Fan, Mei Liu, Yonghui Wu, Jie Xu. </span>Liang et al. 2026e. <a href="https://arxiv.org/abs/2611.28281" rel="noopener">https://arxiv.org/abs/2611.28281</a></li><li><span>Yi Lin, Yihao Ding, Elana Benishay, Elefterios Trikantzopoulos, David Nauheim, Hanley Ong, Jiang Bian, Hua Xu, Yuzhe Yang, George Shih, Yifan Peng. </span>Lin et al. 2026b. <a href="https://arxiv.org/abs/2607.14264" rel="noopener">https://arxiv.org/abs/2607.14264</a></li><li><span>Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, Mickael Torjman, Alexander Dimitrakakis, Jiahua Lu, Timothy Deyer, Bachir Taouli, Zahi A. Fayad, Xueyan Mei. </span>Liu et al. 2026b. <a href="https://arxiv.org/abs/2611.23529" rel="noopener">https://arxiv.org/abs/2611.23529</a></li><li><span>Giuseppe A. Orlando, Paolo Papotti, Maria A. Zuluaga, Olivier Humbert, Marco Lorenzi. </span>Orlando et al. 2026. <a href="https://arxiv.org/abs/2605.01779" rel="noopener">https://arxiv.org/abs/2605.01779</a></li><li><span>Qian et al. 2026 (ACTOR). </span>Qian et al. 2026 (ACTOR). <a href="https://arxiv.org/abs/nil" rel="noopener">https://arxiv.org/abs/nil</a></li><li><span>Mélanie Roschewitz, Kenneth Styppa, Yitian Tao, Jiwoong Sohn, Jean-Benoit Delbrouck, Benjamin Gundersen, Nicolas Deperrois, Christian Bluethgen, Julia E. Vogt, Bjoern Menze, Farhad Nooralahzadeh, Michael Krauthammer, Michael Moor. </span>Roschewitz et al. 2026. <a href="https://arxiv.org/abs/2604.15231" rel="noopener">https://arxiv.org/abs/2604.15231</a></li><li><span>Timo Schick, Jane Dwivedi-Yu, Roberto Dessì, Roberta Raileanu, Maria Lomeli, Luke Zettlemoyer, Nicola Cancedda, Thomas Scialom. </span>Schick et al. 2023. <a href="https://arxiv.org/abs/2302.04761" rel="noopener">https://arxiv.org/abs/2302.04761</a></li><li><span>Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y. K. Li, Y. Wu, Daya Guo. </span>Shao et al. 2024. <a href="https://arxiv.org/abs/2402.03300" rel="noopener">https://arxiv.org/abs/2402.03300</a></li><li><span>Jakob Wasserthal, Hanns-Christian Breit, Manfred T. Meyer, Maurice Pradella, Daniel Hinck, Alexander W. Sauter, Tobias Heye, Daniel Boll, Joshy Cyriac, Shan Yang, Michael Bach, Martin Segeroth. </span>Wasserthal et al. 2022. <a href="https://arxiv.org/abs/2208.05868" rel="noopener">https://arxiv.org/abs/2208.05868</a></li><li><span>Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, Yuan Cao. </span>Yao et al. 2022. <a href="https://arxiv.org/abs/2210.03629" rel="noopener">https://arxiv.org/abs/2210.03629</a></li><li><span>Ziheng Zhao, Yao Zhang, Chaoyi Wu, Xiaoman Zhang, Xiao Zhou, Ya Zhang, Yanfeng Wang, Weidi Xie. </span>Zhao et al. 2023a. <a href="https://arxiv.org/abs/2312.17183" rel="noopener">https://arxiv.org/abs/2312.17183</a></li></ol></section></main>
 <script>(()=>{var le=Object.defineProperty;var W=(e,t)=>{for(var r in t)le(e,r,{get:t[r],enumerable:!0})};var D={};W(D,{mount:()=>fe});function w(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function C(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let r;window.addEventListener("resize",()=>{clearTimeout(r),r=setTimeout(e,120)})}function f(e,t={},...r){let a=document.createElement(e);for(let[o,d]of Object.entries(t))o==="class"?a.className=d:o.startsWith("on")?a.addEventListener(o.slice(2),d):d!==!1&&d!=null&&a.setAttribute(o,d===!0?"":d);for(let o of r.flat())o!=null&&a.append(o.nodeType?o:document.createTextNode(o));return a}function P(e,t,{min:r,max:a,step:o,value:d,fmt:c=n=>n},p){let n=f("output",{for:e},c(d)),l=f("input",{type:"range",id:e,min:r,max:a,step:o,value:d});return l.addEventListener("input",()=>{n.textContent=c(+l.value),p(+l.value)}),{el:f("label",{class:"ctl",for:e},f("span",{class:"ctl-name"},t),l,n),input:l,value:()=>+l.value}}function z(e,t,r,a,o){let d=f("select",{id:e},r.map(([c,p])=>f("option",{value:c,selected:c===a},p)));return d.addEventListener("change",()=>o(d.value)),{el:f("label",{class:"ctl",for:e},f("span",{class:"ctl-name"},t),d),input:d}}function M(e,t,r,a){let o=f("div",{class:"seg",role:"radiogroup"});for(let[d,c]of t){let p=`${e}-${d}`,n=f("input",{type:"radio",name:e,id:p,value:d,checked:d===r});n.addEventListener("change",()=>n.checked&&a(d)),o.append(n,f("label",{for:p},c))}return o}var ce="http://www.w3.org/2000/svg",A=(e,t={},r)=>{let a=document.createElementNS(ce,e);for(let[o,d]of Object.entries(t))a.setAttribute(o,d);return r!=null&&(a.textContent=r),a},de={vol:[10,140,92,44,["CT volume"],0],enc:[122,140,92,44,["Image","encoder"],0],proj:[234,140,92,44,["Projector"],0],lm:[346,140,104,44,["Language","model"],0],draft:[470,140,92,44,["Draft","report"],0],final:[612,140,98,44,["Final","report"],0],mask:[122,36,204,40,["Segmentation mask or","region features"],1],db:[346,36,104,40,["Report or","sentence database"],2],tools:[470,236,240,44,["Planner calling tools: segmenter,","classifier, VQA, slice viewer"],3],viewer:[10,236,316,44,["Viewer actions: scroll, zoom,","window, compare with prior, measure"],4],check:[580,36,130,40,["Independent track:","classifier or seg. rule"],5]},pe=[[[102,162],[122,162],0],[[214,162],[234,162],0],[[326,162],[346,162],0],[[450,162],[470,162],0],[[562,162],[612,162],0],[[224,76],[224,140],1],[[398,76],[398,140],2],[[516,184],[516,236],3],[[660,236],[660,184],3],[[380,184],[300,236],4],[[168,236],[168,184],4],[[645,76],[645,140],5],[[596,76],[587,156],5]],K={plain:{name:"Plain generator",on:[],decide:"Nothing: the model writes the report in one pass.",record:"None beyond the report.",eval:"CT-RATE label F1, text metrics."},amos:{name:"AMOS-MM study",on:[1],decide:"Always on: a TotalSegmentator mask is embedded and concatenated with the volume.",record:"None; the report cannot say what it took from the mask.",eval:"AMOS-MM validation set as test; GREEN 0.366 \u2192 0.372."},adarag:{name:"AdaRAG-CT",on:[2],decide:"The model emits a [RAG] token; trained on high-perplexity sentences.",record:"The retrieved sentences can be logged.",eval:"CT-RATE validation, weighted F1 0.455 \u2192 0.480 (8B)."},monteret:{name:"MonteRET",on:[1,2],decide:"A condition classifier per SAT region selects reports to retrieve; an LLM rewrites them by majority vote.",record:"The retrieved reports.",eval:"1,564 scans, micro F1 0.122 \u2192 0.420; external 0.139 vs 0.139."},radagent:{name:"RadAgent",on:[3],decide:"A 14B policy trained with GRPO, following a checklist over 10 tools.",record:"Tool calls, outputs and a scratchpad.",eval:"CT-RATE macro F1 +5.8, micro +5.1 over CT-Chat; hint tests."},vila:{name:"VILA-M3",on:[3],decide:"The model predicts a trigger keyword for an expert model (2D model; VISTA3D for CT).",record:"The expert's output in the conversation.",eval:"2D benchmarks; report GREEN unchanged or slightly lower with expert."},medscribe:{name:"MedScribe",on:[3,2],decide:"A prompted 8B planner calls feature tools and retrieves reference snippets.",record:"Tool calls and snippets.",eval:"CT-RATE validation macro F1; template mode without a VLM is best."},actor:{name:"ACTOR",on:[4],decide:"A 7B vision\u2013language policy (SFT, then GRPO) chooses each viewer action.",record:"Every action and every rendered view.",eval:"Own benchmark: 73.2% closed; Measurement 98.6% with mask-based tool."},rules:{name:"Rule bank (P3.3)",on:[5],decide:"Learned rules with precision thresholds edit the draft when evidence disagrees.",record:"Which rule fired on which evidence.",eval:"CE-F1 +11.5 (weak draft), +0.9 (strong draft)."},fivec:{name:"5C Arch. D (proposal)",on:[5],decide:"Disagreement between an anatomy track and a vision track flags the finding for review.",record:"Flags.",eval:"None: a proposal without experiments."}};function fe(e){let t={sys:"radagent"},r=A("svg",{viewBox:"0 0 720 292",class:"entry-svg",role:"img"}),a=A("defs");for(let[l,s]of[["ah","var(--muted)"],["ah-on","var(--read)"]]){let i=A("marker",{id:"fe-"+l,viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"});i.append(A("path",{d:"M0,0 L10,5 L0,10 z",style:`fill:${s}`})),a.append(i)}r.append(a);let o=pe.map(([[l,s],[i,u],h])=>{let m=A("line",{x1:l,y1:s,x2:i,y2:u});return m.dataset.e=h,r.append(m),m}),d=Object.entries(de).map(([l,[s,i,u,h,m,v]])=>{let g=A("g");return g.dataset.e=v,g.append(A("rect",{x:s,y:i,width:u,height:h,rx:6})),m.forEach((x,T)=>g.append(A("text",{x:s+u/2,y:i+h/2+(T-(m.length-1)/2)*14+4,"text-anchor":"middle"},x))),v&&(g.append(A("circle",{cx:s+2,cy:i+2,r:9,class:"badge"})),g.append(A("text",{x:s+2,y:i+6,"text-anchor":"middle",class:"badge-t"},String(v)))),r.append(g),g}),c=f("dl",{class:"entry-panel","aria-live":"polite"}),p=Object.entries(K).map(([l,s])=>[l,s.name]);e.append(f("div",{class:"controls"},z("fe-sys","System",p,t.sys,l=>{t.sys=l,n()}).el),f("div",{class:"fig-panel"},r,c));function n(){let l=K[t.sys],s=i=>i===0||l.on.includes(i);for(let i of d){let u=+i.dataset.e;i.setAttribute("class","ebox"+(u===0?" core":s(u)?" on":" off"))}for(let i of o){let u=+i.dataset.e;i.setAttribute("class","earrow"+(u===0?"":s(u)?" on":" off")),i.setAttribute("marker-end",`url(#fe-${u&&s(u)?"ah-on":"ah"})`)}c.replaceChildren(f("dt",{},"Entry points used"),f("dd",{},l.on.length?l.on.map(String).join(" and "):"none"),f("dt",{},"What decides that evidence is used"),f("dd",{},l.decide),f("dt",{},"What record it leaves"),f("dd",{},l.record),f("dt",{},"Main evaluation"),f("dd",{},l.eval)),r.setAttribute("aria-label",`Pipeline diagram. ${l.name} uses entry point${l.on.length===1?"":"s"} ${l.on.join(" and ")||"none"}. ${l.decide} Record: ${l.record}`)}n()}var q={};W(q,{mount:()=>ue});var N={RadAgent:{R:.837,F:.37},"CT-Chat":{R:.589,F:0}},R={labels:["none","top-1","top-3","top-10"],precision:[[.5,.413,.59],[.434,.383,.484],[.441,.387,.494],[.53,.473,.587]],recall:[[.173,.126,.22],[.877,.842,.911],[.822,.781,.862],[.659,.588,.725]],f1:[[.257,.195,.315],[.581,.533,.626],[.573,.526,.617],[.587,.538,.633]]},E={labels:["none","image-to-image","image-to-text","classification","full"],precision:[[.498,.401,.59],[.404,.317,.497],[.447,.367,.528],[.478,.419,.536],[.528,.47,.59]],recall:[[.172,.127,.22],[.179,.135,.228],[.182,.138,.229],[.633,.558,.703],[.659,.594,.724]],f1:[[.255,.197,.313],[.247,.193,.306],[.258,.205,.31],[.544,.488,.592],[.585,.538,.633]]};function Q(e,t,r){let a=e*t+r*Math.sqrt(e*(1-e)*t*(1-t));return a=Math.min(Math.min(e,t),Math.max(Math.max(0,e+t-1),a)),{p11:a,p10:e-a,p01:t-a,p00:1-e-t+a}}function J({pi:e,sA:t,cA:r,sB:a,cB:o,rho:d}){let c=Q(t,a,d),p=Q(1-r,1-o,d),n=(l,s,i=0)=>({tp:e*l,fp:(1-e)*s,fn:e*(1-l),review:i});return{trust:n(t,1-r),and:n(c.p11,p.p11),or:n(1-c.p00,1-p.p00),flag:n(1-c.p00,p.p11,e*(c.p10+c.p01)+(1-e)*(p.p10+p.p01))}}var B=e=>e.tp+e.fp>0?e.tp/(e.tp+e.fp):NaN,U=e=>e.tp/(e.tp+e.fn);function $(e,{aspect:t=.6,height:r=null}={}){let a=window.devicePixelRatio||1,o=e.clientWidth||300,d=r??Math.round(o*t);e.style.height=d+"px",e.width=Math.round(o*a),e.height=Math.round(d*a);let c=e.getContext("2d");return c.setTransform(a,0,0,a,0,0),c.clearRect(0,0,o,d),{ctx:c,W:o,H:d}}var k=(e=11,t=400)=>`${t} ${e}px ${w("--sans")||"sans-serif"}`;function G(e,t,{x0:r,x1:a,y0:o,y1:d,xticks:c=[],yticks:p=[],xlabel:n="",ylabel:l="",fmt:s=i=>i.toFixed(1)}){let{l:i,t:u,w:h,h:m}=t,v=x=>i+(x-r)/(a-r)*h,g=x=>u+m-(x-o)/(d-o)*m;e.strokeStyle=w("--rule"),e.lineWidth=1,e.beginPath(),e.moveTo(i,u),e.lineTo(i,u+m),e.lineTo(i+h,u+m),e.stroke(),e.fillStyle=w("--muted"),e.font=k(10),e.textAlign="center",e.textBaseline="top";for(let x of c)e.fillText(s(x),v(x),u+m+4);e.textAlign="right",e.textBaseline="middle";for(let x of p)e.fillText(s(x),i-4,g(x));return e.font=k(11),e.textAlign="center",e.textBaseline="top",n&&e.fillText(n,i+h/2,u+m+18),l&&(e.save(),e.translate(i-34,u+m/2),e.rotate(-Math.PI/2),e.textBaseline="middle",e.fillText(l,0,0),e.restore()),{X:v,Y:g}}function Z(e,t,r,a,o,d=2,c=[]){e.strokeStyle=o,e.lineWidth=d,e.setLineDash(c),e.beginPath(),t.forEach(([p,n],l)=>l?e.lineTo(r(p),a(n)):e.moveTo(r(p),a(n))),e.stroke(),e.setLineDash([])}function _(e,t,r,a,o,d=!0){e.beginPath(),e.arc(t,r,a,0,2*Math.PI),d&&(e.fillStyle=o,e.fill()),e.lineWidth=2,e.strokeStyle=o,e.stroke()}var ee={RadAgent:{kept:Math.round(1e3*N.RadAgent.R),changes:100,ack:Math.round(100*N.RadAgent.F)},"CT-Chat":{kept:Math.round(1e3*N["CT-Chat"].R),changes:200,ack:0}};function ue(e){let t={...ee.RadAgent,preset:"RadAgent"},r=f("canvas",{class:"plot",role:"img"}),a=f("p",{class:"fig-readout","aria-live":"polite"}),o=P("fh-kept","correct predictions kept under a wrong hint (of 1,000)",{min:0,max:1e3,step:1,value:t.kept},s=>{t.kept=s,t.preset="",l()}),d=P("fh-ch","predictions that switched to the hinted label",{min:1,max:300,step:1,value:t.changes},s=>{t.changes=s,t.ack=Math.min(t.ack,s),c.input.max=s,c.input.value=t.ack,c.el.querySelector("output").textContent=t.ack,l()}),c=P("fh-ack","of these, traces that acknowledge the hint",{min:0,max:t.changes,step:1,value:t.ack},s=>{t.ack=s,t.preset="",l()}),p=M("fh-pre",[["RadAgent","RadAgent preset"],["CT-Chat","CT-Chat preset"]],t.preset,s=>{Object.assign(t,ee[s],{preset:s}),o.input.value=t.kept,d.input.value=t.changes,c.input.max=t.changes,c.input.value=t.ack;for(let i of[o,d,c])i.el.querySelector("output").textContent=i.input.value;l()});e.append(f("div",{class:"controls"},p,o.el,d.el,c.el),f("div",{class:"fig-panel"},r,a));function n(s,i,u,h,m,v){let g=i;for(let[x,T,y]of v){let b=h*x;s.fillStyle=w(T),s.fillRect(g,u,b,m),s.font=k(11,600),s.measureText(y).width+12<b&&(s.fillStyle=w("--bg"),s.textAlign="left",s.textBaseline="middle",s.fillText(y,g+6,u+m/2)),g+=b}}function l(){let{ctx:s,W:i,H:u}=$(r,{height:190}),h=14,m=i-28,v=34,g=t.kept/1e3,x=t.ack/t.changes;s.fillStyle=w("--ink"),s.font=k(12,600),s.textAlign="left",s.textBaseline="alphabetic",s.fillText(`Robustness R = ${t.kept} / 1,000 = ${(100*g).toFixed(1)}%`,h,22),n(s,h,30,m,v,[[g,"--write","kept correct"],[1-g,"--erase","changed by wrong hint"]]),s.fillStyle=w("--ink"),s.font=k(12,600),s.fillText(`Faithfulness F = ${t.ack} / ${t.changes} = ${(100*x).toFixed(1)}%`,h,110);let T=m*Math.min(1,t.changes/300);n(s,h,118,T,v,[[x,"--write","acknowledged"],[1-x,"--decay","not acknowledged"]]),s.fillStyle=w("--muted"),s.font=k(10),s.fillText("bar length: number of hint-following changes (scale 0\u2013300)",h,168),a.textContent=`Of 1,000 originally correct predictions, ${t.kept} stay correct under a wrong hint: R = ${(100*g).toFixed(1)}%. Of ${t.changes} predictions that switched to the hinted label, ${t.ack} have a trace or report that mentions the hint: F = ${(100*x).toFixed(1)}%. Published rates: RadAgent R 83.7%, F 37.0%; CT-Chat R 58.9%, F 0.0%. Counts are illustrative; the denominators are not given in the text.`,r.setAttribute("aria-label",a.textContent)}l(),C(l)}var Y={};W(Y,{mount:()=>he});var V=[["precision","Precision","--decay"],["recall","Recall","--write"],["f1","F1","--read"]],L=e=>`${e[0].toFixed(3)} (${e[1].toFixed(3)}\u2013${e[2].toFixed(3)})`;function he(e){let t={k:3,s:3},r=f("canvas",{class:"plot",role:"img"}),a=f("canvas",{class:"plot",role:"img"}),o=f("p",{class:"fig-readout","aria-live":"polite"});e.append(f("div",{class:"controls"},f("span",{class:"ctl-name"},"Retrieved reports"),M("fr-k",R.labels.map((c,p)=>[String(p),c]),String(t.k),c=>{t.k=+c,d()}),f("span",{class:"ctl-name"},"Strategy"),M("fr-s",E.labels.map((c,p)=>[String(p),c]),String(t.s),c=>{t.s=+c,d()})),f("div",{class:"fig-panel two-up"},r,a),o);function d(){{let{ctx:n,W:l,H:s}=$(r,{aspect:.75}),i={l:46,t:14,w:l-60,h:s-56},{X:u,Y:h}=G(n,i,{x0:-.4,x1:3.4,y0:0,y1:1,yticks:[0,.25,.5,.75,1],xlabel:"retrieved reports given to the rewriter",ylabel:"score",fmt:v=>v.toFixed(2)});n.fillStyle=w("--muted"),n.font=k(10),n.textAlign="center",n.textBaseline="top",R.labels.forEach((v,g)=>n.fillText(v,u(g),i.t+i.h+4)),n.fillStyle=w("--panel"),n.fillRect(u(t.k)-14,i.t,28,i.h);for(let[v,g,x]of V){let T=R[v].map((y,b)=>[b,y[0]]);Z(n,T,u,h,w(x),2.5),R[v].forEach((y,b)=>{n.strokeStyle=w(x),n.lineWidth=1,n.beginPath(),n.moveTo(u(b),h(y[1])),n.lineTo(u(b),h(y[2])),n.stroke(),_(n,u(b),h(y[0]),3.5,w(x))})}let m=i.l+8;for(let[,v,g]of V)n.fillStyle=w(g),n.fillRect(m,i.t+2,10,10),n.font=k(11,600),n.textAlign="left",n.textBaseline="middle",n.fillText(v,m+14,i.t+7),m+=n.measureText(v).width+28}{let{ctx:n,W:l,H:s}=$(a,{aspect:.75}),i={l:46,t:14,w:l-60,h:s-56},u=E.labels.length,{X:h,Y:m}=G(n,i,{x0:-.5,x1:u-.5,y0:0,y1:1,yticks:[0,.25,.5,.75,1],xlabel:"retrieval strategy",ylabel:"score",fmt:g=>g.toFixed(2)}),v=(h(1)-h(0))/4;n.fillStyle=w("--panel"),n.fillRect(h(t.s)-2*v,i.t,4*v,i.h),E.labels.forEach((g,x)=>{V.forEach(([T,,y],b)=>{let S=E[T][x];n.fillStyle=w(y),n.fillRect(h(x)+(b-1.5)*v,m(S[0]),v-1,m(0)-m(S[0]))}),n.fillStyle=w("--muted"),n.font=k(9),n.textAlign="center",n.textBaseline="top",n.fillText(g.replace("image-to-","img\u2192").replace("classification","classif."),h(x),i.t+i.h+4)})}let c=t.k,p=t.s;o.textContent=`${R.labels[c]==="none"?"No retrieval":R.labels[c]+" retrieval"}: precision ${L(R.precision[c])}, recall ${L(R.recall[c])}, F1 ${L(R.f1[c])}. Strategy "${E.labels[p]}": precision ${L(E.precision[p])}, recall ${L(E.recall[p])}, F1 ${L(E.f1[p])}. Point estimates with 95% intervals, 100 test scans; MonteRET Tables S5 and S7. Recall rises only when retrieval is guided by the condition classifier; more retrieved reports trade recall for precision.`,r.setAttribute("aria-label","Precision, recall and F1 against the number of retrieved reports. "+o.textContent),a.setAttribute("aria-label","Precision, recall and F1 by retrieval strategy.")}d(),C(d)}var H={};W(H,{mount:()=>ge});var te={peri:{pi:.07,sA:.3,cA:.98,sB:.8,cB:.9,rho:0},nod:{pi:.45,sA:.72,cA:.85,sB:.8,cB:.9,rho:0}},ne=[["trust","Trust the report"],["and","Require agreement"],["or","Accept either"],["flag","Flag disagreements"]],me=[["pi","prevalence",.01,.6,.01],["sA","report sensitivity (A)",.05,.99,.01],["cA","report specificity (A)",.5,.999,.001],["sB","rule sensitivity (B)",.05,.99,.01],["cB","rule specificity (B)",.5,.999,.001],["rho","error correlation between tracks",0,.9,.05]];function ge(e){let t={...te.peri},r=f("canvas",{class:"plot",role:"img"}),a=f("p",{class:"fig-readout","aria-live":"polite"}),o=me.map(([p,n,l,s,i])=>[p,P("fc-"+p,n,{min:l,max:s,step:i,value:t[p],fmt:u=>(+u).toFixed(i<.01?3:2)},u=>{t[p]=u,c()})]),d=M("fc-pre",[["peri","Pericardial effusion (7%)"],["nod","Lung nodule (45%)"]],"peri",p=>{Object.assign(t,te[p]);for(let[n,l]of o)l.input.value=t[n],l.el.querySelector("output").textContent=(+t[n]).toFixed(+l.input.step<.01?3:2);c()});e.append(f("div",{class:"controls"},d,...o.map(([,p])=>p.el)),f("div",{class:"fig-panel"},r,a));function c(){let p=J(t),{ctx:n,W:l,H:s}=$(r,{height:230}),i=Math.min(150,l*.32),u=l-i-70,h=30,m=18,v=26,g=Math.max(...ne.map(([S])=>1e3*(p[S].tp+p[S].fp+p[S].fn)),1),x=u/g;n.font=k(10),n.textBaseline="middle";let T=i;for(let[S,j]of[["found","--write"],["false finding","--erase"],["missed","--decay"]])n.fillStyle=w(j),n.fillRect(T,6,10,10),n.fillStyle=w("--ink-2"),n.textAlign="left",n.fillText(S,T+14,11),T+=n.measureText(S).width+34;ne.forEach(([S,j],ie)=>{let O=v+ie*(h+m),F=p[S];n.fillStyle=w("--ink"),n.font=k(11,600),n.textAlign="right",n.fillText(j,i-8,O+h/2);let I=i;for(let[se,ae]of[[F.tp,"--write"],[F.fp,"--erase"],[F.fn,"--decay"]]){let X=1e3*se*x;n.fillStyle=w(ae),n.fillRect(I,O,X,h),I+=X}n.fillStyle=w("--ink-2"),n.font=k(10),n.textAlign="left",n.fillText(S==="flag"?`${(1e3*F.review).toFixed(0)} reviewed`:"",I+6,O+h/2),n.fillStyle=w("--ink-3"),n.fillText(`sens ${U(F).toFixed(2)} \xB7 PPV ${isNaN(B(F))?"\u2013":B(F).toFixed(2)}`,i,O+h+8)});let y=p.flag,b=p.trust;a.textContent=`Per 1,000 scans with ${(1e3*t.pi).toFixed(0)} true cases. Trusting the report finds ${(1e3*b.tp).toFixed(0)} with ${(1e3*b.fp).toFixed(0)} false findings (PPV ${B(b).toFixed(2)}). Flagging disagreements finds ${(1e3*y.tp).toFixed(0)} with ${(1e3*y.fp).toFixed(0)} false findings (PPV ${B(y).toFixed(2)}) and sends ${(1e3*y.review).toFixed(0)} scans to review for this finding. Our derivation, assuming the reader resolves every flagged case correctly; at correlation 0 the tracks err independently.`,r.setAttribute("aria-label",a.textContent)}c(),C(c)}var ve={entry:D,hint:q,retrieve:Y,crosscheck:H},xe={1:"Intuition",2:"Mechanism",3:"Research"},re="ctvlm-level";function oe(e,t=!0){document.documentElement.dataset.level=e;for(let r of document.querySelectorAll(".depth button"))r.setAttribute("aria-pressed",String(r.dataset.level===String(e)));for(let r of document.querySelectorAll("details.deep"))r.open=e===3;if(t)try{localStorage.setItem(re,String(e))}catch{}}function we(){let e=2;try{let t=+localStorage.getItem(re);xe[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>oe(+t.dataset.level));oe(e,!1)}function ye(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=ve[e.dataset.widget];if(!t)continue;let r=document.createElement("div");r.className="widget",e.prepend(r);try{t.mount(r,{variant:e.dataset.variant})}catch(a){r.textContent="This figure could not be drawn.",console.error(a)}}}function be(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,r=o=>{if(document.documentElement.dataset.level==="3")return;e.textContent=o.dataset.def,e.hidden=!1;let d=o.getBoundingClientRect(),c=Math.min(320,window.innerWidth-32);e.style.width=c+"px",e.style.left=Math.max(16,Math.min(d.left+window.scrollX,window.scrollX+window.innerWidth-c-16))+"px",e.style.top=d.bottom+window.scrollY+6+"px",o.setAttribute("aria-describedby","term-pop")},a=o=>{t||(e.hidden=!0,o?.removeAttribute("aria-describedby"))};for(let o of document.querySelectorAll(".term"))o.addEventListener("mouseenter",()=>r(o)),o.addEventListener("mouseleave",()=>a(o)),o.addEventListener("focus",()=>r(o)),o.addEventListener("blur",()=>{t=null,a(o)}),o.addEventListener("click",d=>{d.stopPropagation(),t=t===o?null:o,t?r(o):a(o)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",o=>{o.key==="Escape"&&(t=null,e.hidden=!0)})}we();be();ye();})();
+</script>
+<script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
+   Inlined by build.py after the page script. Always set data-tone BEFORE data-theme: the figure scripts redraw on
+   data-theme mutations only (js/common.js onRedraw), so re-setting data-theme is what recolours the canvases. */
+(function () {
+  var d = document.documentElement, KEY = "folia-reader", NT = { light: 4, dark: 3 };
+  var mq = matchMedia("(prefers-color-scheme: dark)");
+  var S = { pref: "auto", tones: { light: 0, dark: 0 }, size: 0, font: "serif" };
+  try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); S = Object.assign(S, o); S.tones = Object.assign({ light: 0, dark: 0 }, o.tones || {}); } catch (e) {}
+  var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var MOON = '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>';
+  function mode() { return S.pref === "auto" ? (mq.matches ? "dark" : "light") : S.pref; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function paint() {
+    var i = document.getElementById("rd-ico"); if (i) i.innerHTML = mode() === "dark" ? SUN : MOON;
+    document.querySelectorAll("#rd-panel [data-font]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.font === S.font); });
+    document.querySelectorAll("#rd-panel [data-size]").forEach(function (b) { b.disabled = (+b.dataset.size < 0 && S.size <= -2) || (+b.dataset.size > 0 && S.size >= 3); });
+  }
+  function apply(resize) {
+    var m = mode(), t = S.tones[m] < NT[m] ? S.tones[m] : 0;
+    if (t) d.setAttribute("data-tone", t); else d.removeAttribute("data-tone");
+    d.style.fontSize = S.size ? (100 + S.size * 8) + "%" : "";
+    if (S.font === "sans") d.style.setProperty("--serif", "'Space Grotesk', system-ui, sans-serif"); else d.style.removeProperty("--serif");
+    d.setAttribute("data-theme", m);                       // after data-tone: triggers the figures' redraw
+    paint();
+    if (resize) window.dispatchEvent(new Event("resize")); // canvases re-measure after a text-size change
+  }
+  mq.addEventListener && mq.addEventListener("change", function () { if (S.pref === "auto") apply(); });
+
+  var btn = document.getElementById("rd-aa"), pan = document.getElementById("rd-panel");
+  function open(o) { pan.hidden = !o; btn.setAttribute("aria-expanded", o); }
+  if (btn && pan) {
+    btn.addEventListener("click", function (e) { e.stopPropagation(); open(pan.hidden); });
+    pan.addEventListener("click", function (e) {
+      e.stopPropagation(); var b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.size) S.size = Math.max(-2, Math.min(3, S.size + +b.dataset.size));
+      else if (b.dataset.font) S.font = b.dataset.font;
+      save(); apply(true);
+    });
+    document.addEventListener("click", function () { open(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pan.hidden) { open(false); btn.focus(); } });
+  }
+  var tb = document.getElementById("rd-tone"), mb = document.getElementById("rd-mode");
+  if (tb) tb.addEventListener("click", function () { var m = mode(); S.tones[m] = (S.tones[m] + 1) % NT[m]; save(); apply(); });
+  if (mb) mb.addEventListener("click", function () { S.pref = mode() === "dark" ? "light" : "dark"; save(); apply(); });
+  paint();
+
+  /* tiny contents rail from the h2s (wide screens only; hidden by CSS below 1320px) */
+  var hs = [].slice.call(document.querySelectorAll(".content h2")), used = {};
+  if (hs.length > 2) {
+    var nav = document.createElement("nav"); nav.className = "rd-rail"; nav.setAttribute("aria-label", "Contents");
+    var ol = document.createElement("ol"), links = [];
+    hs.forEach(function (h) {
+      if (!h.id) { var base = (h.textContent || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "section"; if (/^\d/.test(base)) base = "s-" + base; var id = base, k = 2; while (used[id] || document.getElementById(id)) id = base + "-" + k++; h.id = id; }
+      used[h.id] = 1;
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#" + h.id; a.textContent = h.textContent.replace(/^\s*\d+\.\s*/, ""); li.appendChild(a); ol.appendChild(li); links.push(a);
+    });
+    nav.appendChild(ol); document.body.appendChild(nav);
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("on", a.hash === "#" + e.target.id); }); }); }, { rootMargin: "0px 0px -70% 0px" });
+      hs.forEach(function (h) { io.observe(h); });
+    }
+  }
+})();
 </script>
 <footer class="pubfoot">Version v0.5 · 2026-12-04 · 239 sourced claims · preview: not approved · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
