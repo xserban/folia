@@ -302,7 +302,8 @@ code { font-size: 0.85em; }
 .depth button[aria-pressed="true"] { color: var(--ink); background: none; border-bottom-color: var(--accent); }
 /* secondary navbar: the depth tabs (centred, as a segmented control) and the Markdown tools on their own row */
 .bar { border-bottom: 0; }  /* the rule sits under the title row, at content width, like the site pages; none under the tabs */
-.bar-inner { row-gap: 0; }
+.bar { padding: 0 max(5vw, 16px); }  /* same width, side padding and top padding as the site pages' header */
+.bar-inner { row-gap: 0; max-width: calc(76rem - 2 * max(5vw, 16px)); padding: 1rem 0 0.6rem; }
 .subnav { order: 3; flex: 0 0 100%; position: relative; display: flex; justify-content: center; align-items: center; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--rule); }
 .subnav .depth { gap: 2px; padding: 3px; background: var(--panel); border-radius: 9px; }
 .subnav .depth button { border: 0; border-radius: 7px; padding: 0.28rem 1rem; font-size: 0.8rem; color: var(--ink-3); }
