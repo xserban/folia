@@ -354,6 +354,7 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="1"] .core[data-open]>table{display:table!important}
 [data-level="1"] .core[data-open] [data-min-level="2"]{display:revert!important}
 </style>
+<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
 <style>
 a.cite{position:relative}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -374,7 +375,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
     <button type="button" data-level="2" aria-pressed="true" title="The mechanism with equations (default)">Mechanism</button>
     <button type="button" data-level="3" aria-pressed="false" title="Adds derivations and research details">Research</button>
   </div>
-<div class="rd-tools">
+<div class="rd-tools"><a class="rd-btn rd-md" href="lecture.md" download="p3-1-backbones.md" title="Download this lecture as Markdown">MD ↓</a><button type="button" class="rd-btn rd-md" id="rd-copy" title="Copy this lecture as Markdown, for pasting into a chat">Copy</button>
     <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
       <div class="rd-panel" id="rd-panel" hidden>
         <div class="rd-row"><span>Text size</span><span class="rd-seg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
@@ -2477,6 +2478,7 @@ No pneumothorax. The pulmonary arteries are normal in calibre.`;var Z="Patchy op
   }).observe(root, { attributes: true, attributeFilter: ["data-level"] });
 })();
 </script>
+<script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
 <footer class="pubfoot">Version v0.6 · 2026-12-04 · 161 sourced claims · preview: not approved · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
