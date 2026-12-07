@@ -395,7 +395,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Surrogates and neural operators for faster thrombosis simulation</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds notes on
@@ -488,9 +488,9 @@ reported speed-ups. §10 summarises, §11 lists open questions and §12 has
 questions to check yourself.</p>
 <p><strong>Related lectures.</strong> Lecture 1 gives the five layers
 and the shear regimes. Physics-informed networks as such, differentiable
-solvers and inverse estimation are in lecture 3; learned constitutive
+solvers, and inverse estimation are in lecture 3; learned constitutive
 laws and graph networks on meshes in lecture 4; multi-fidelity methods,
-uncertainty quantification and the full audit of failure modes in
+uncertainty quantification, and the full audit of failure modes in
 lecture 5; the devices and diseases in lectures 6 and 7.</p>
 <section id="background-particles-time-steps-shear-flow-and-operators"
 class="primer core">
@@ -524,7 +524,7 @@ becomes a network of particles connected by springs. In <span
 class="term"
 data-def="Dissipative particle dynamics: a particle method in which soft particles interacting by repulsive, friction and random forces together behave like a fluid."
 tabindex="0">dissipative particle dynamics</span> (DPD) the plasma
-itself is made of soft particles that repel, rub against and randomly
+itself is made of soft particles that repel, rub against, and randomly
 kick each other, so that together they flow like a liquid. In the
 simulations of this lecture, <span class="claim"
 src="2205.14121v1#p10">DPD is used to model the hydrodynamics of blood
@@ -691,7 +691,7 @@ spaces” of the literature. §5 makes this concrete.</p>
 <h2>1. The cost of a particle time step</h2>
 <div class="l1">
 <p><strong>In short.</strong> The largest particle simulation of a clot
-holds 102 million particles: plasma, vessel wall and 250 platelets of
+holds 102 million particles: plasma, vessel wall, and 250 platelets of
 about 140,000 particles each, 180 of them in two pre-formed clots that
 narrow a microchannel and 70 flowing past. Each time step costs 135
 billion floating-point operations, and the platelets need steps of 52
@@ -818,7 +818,7 @@ must be and how many steps to take before it is asked again. The physics
 is still computed by the original equations; the network only chooses
 the step. Against single time stepping, the authors report speed-ups of
 194 to 282 times on 32 to 64 nodes, and 500 times on 192 nodes with
-GPUs, while temperature, pressure and membrane stresses stay within 0.7
+GPUs, while temperature, pressure, and membrane stresses stay within 0.7
 to 3% of the single-step result over a 50 µs comparison. The millisecond
 figures of both methods are projections from these measured speeds.
 <a class="figref" href="#fig-mts">Figure 1</a> shows what is being
@@ -1081,7 +1081,7 @@ preprint (2022) became a Computer Physics Communications article
 (vol. 287, 2023, article 108718)
 (<a class="cite" href="https://impact.ornl.gov/en/publications/ai-aided-multiscale-modeling-of-physiologically-significant-blood/" target="_blank" rel="noopener" data-title="AI-aided multiscale modeling of physiologically-significant blood clots">Zhu et al. 2023 (Comput Phys Commun)</a>);
 the numbers here are the preprint’s, and the journal version may differ.
-The 192-node, 11-petaflop, 423 µs/day and 500× figures belong to the J.
+The 192-node, 11-petaflop, 423 µs/day, and 500× figures belong to the J.
 Supercomputing paper, not to the preprint. Two inconsistencies inside
 that paper
 (<a class="cite" href="https://www.osti.gov/servlets/purl/1876268" target="_blank" rel="noopener" data-title="Scalable multiscale modeling of platelets with 100 million particles">Han et al. 2022 (100 million particles, J Supercomputing)</a>):
@@ -1253,7 +1253,7 @@ is the matrix of kernel values between training designs,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒄</mi><mo>*</mo></msub><annotation encoding="application/x-tex">\mathbf{c}_*</annotation></semantics></math>
 the kernel values between a new design and the training designs,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mn>2</mn></msup><annotation encoding="application/x-tex">s^2</annotation></semantics></math>
-the noise variance and
+the noise variance, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒚</mi><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math>
 the vector of the simulated efficiencies) and gives an uncertainty with
 each prediction. The alternative was a Bayesian-regularised neural
@@ -1368,7 +1368,7 @@ neural network surrogate models were used to predict blood velocity and
 hemolysis</span><label id="note-49" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.comsol.com/blogs/predicting-blood-damage-with-surrogate-modeling" target="_blank" rel="noopener" title="paragraph p7">COMSOL blog on Veryst hemolysis surrogates, Building and Training Surrogate Models</a></span></span>
 (<a class="cite" href="https://www.comsol.com/blogs/predicting-blood-damage-with-surrogate-modeling" target="_blank" rel="noopener" data-title="Predicting Blood Damage with Surrogate Modeling">COMSOL blog on Veryst hemolysis surrogates</a>),
 with four inputs: the flow rate, the converging length, the neck
-diameter and the diverging length. <span class="term"
+diameter, and the diverging length. <span class="term"
 data-def="Damage to red blood cells that releases haemoglobin into the plasma; in devices it is caused mainly by high shear stress acting over time."
 tabindex="0">Haemolysis</span>, the release of haemoglobin from damaged
 red cells, was <span class="claim"
@@ -1393,8 +1393,8 @@ a further velocity model. The velocity network was trained on values at
 src="url_comsol-com-blogs-predicting-blood-damage-with-surrogate-mode#p13">all
 mesh points after expansion, with the diverging length set to
 0</span><sup class="sn-ref"><a href="#note-51" title="Same source as note 51">51</a></sup>,
-so its inputs are in effect the flow rate, the converging length and the
-neck diameter, plus the position in the nozzle (our reading): it
+so its inputs are in effect the flow rate, the converging length, and
+the neck diameter, plus the position in the nozzle (our reading): it
 predicts a field, not a single number.</p>
 <p>The velocity network was given <span class="claim"
 src="url_comsol-com-blogs-predicting-blood-damage-with-surrogate-mode#p14">a
@@ -1522,7 +1522,7 @@ regression</span><label id="note-65" for="sn-101" class="margin-toggle sidenote-
 to cope with labels at 0.7–2% of cells; <span class="claim"
 src="2512.15761v1#p31">14 base features were expanded to 126 engineered
 variables</span><label id="note-66" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p31" target="_blank" rel="noopener" title="paragraph p31">Blum and Neidlin 2025, Section 2.2 Machine learning pipeline</a></span></span>
-(squares, logarithms and pairwise products); and <span class="claim"
+(squares, logarithms, and pairwise products); and <span class="claim"
 src="2512.15761v1#p46">recursive feature elimination used
 leave-one-feature-out cross-validation with five stratified
 folds</span><label id="note-67" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p46" target="_blank" rel="noopener" title="paragraph p46">Blum and Neidlin 2025, Section 2.2 Machine learning pipeline</a></span></span>.
@@ -1674,8 +1674,8 @@ class="term"
 data-def="A lattice model in which each cell occupies a set of sites; cells move and change shape by random site copies accepted according to an energy (a Monte Carlo rule)."
 tabindex="0">Cellular Potts model</span> (CPM), a lattice model in which
 cells move by random copies of lattice sites, used in lecture 1 (§7) for
-platelet activation, migration and binding. The model surrogated here is
-not a thrombus model: the authors <span class="claim"
+platelet activation, migration, and binding. The model surrogated here
+is not a thrombus model: the authors <span class="claim"
 src="pmc_PMC12611147#p35">selected the previously published model of
 vasculogenesis by Merks et
 al.</span><label id="note-74" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12611147/" target="_blank" rel="noopener" title="paragraph p35">Comlekoglu et al. 2025 (Cellular Potts surrogate), Cellular-Potts agent-based mechanistic model</a></span></span>
@@ -2100,8 +2100,8 @@ whether a given operator generalises is an empirical question, as in
 <div class="l1">
 <p><strong>In short.</strong> Laudato trained a DeepONet on particle
 simulations of one platelet tumbling in shear flow, for ten membrane
-stiffnesses. Given a stiffness, a starting particle position and a time,
-it returns where that particle is. On complete trajectories at the
+stiffnesses. Given a stiffness, a starting particle position, and a
+time, it returns where that particle is. On complete trajectories at the
 trained stiffnesses, about nine in ten of whose points were also
 training points, its median error is below 1% and its worst error below
 4%; on the held-out tenth of the points, pooled over all stiffnesses,
@@ -2407,10 +2407,10 @@ operators would compose with the solver’s.</p>
 inconsistencies in the paper.</strong> All results are for one platelet
 model (a hollow shell, ~18,000 particles; the 102-million-particle
 simulation of §1 used 140,303 particles per platelet), one flow
-(Couette, 50 Pa) and one tumble. The capillary number was varied through
-stiffness only. The paper uses ReLU activations in its networks, <span
-class="claim" src="2506.20341v1#S3.p3">the linear activation function is
-reserved for the
+(Couette, 50 Pa), and one tumble. The capillary number was varied
+through stiffness only. The paper uses ReLU activations in its networks,
+<span class="claim" src="2506.20341v1#S3.p3">the linear activation
+function is reserved for the
 outputs</span><sup class="sn-ref"><a href="#note-109" title="Same source as note 109">109</a></sup>,
 so its branch is piecewise linear in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>,
@@ -2465,7 +2465,7 @@ class="core">
 <div class="l1">
 <p><strong>In short.</strong> A Fourier neural operator processes a
 field by taking its Fourier transform, keeping only the slowest few
-oscillation modes, multiplying each by learned weights and transforming
+oscillation modes, multiplying each by learned weights, and transforming
 back. Because the weights belong to the modes, not to grid points, the
 same trained layer can be applied to the field sampled at a different
 resolution, provided the grid resolves the field
@@ -2802,11 +2802,11 @@ set</span><label id="note-157" for="sn-241" class="margin-toggle sidenote-number
 No unit or normalisation is given, so 0.76 is not 76%, the size of the
 error relative to the stress itself is unknown, and the numbers cannot
 be compared with the velocity errors or with the percentages elsewhere
-in this lecture. LoFNO’s error is 0.76 at factor 4, 0.36 at factor 3 and
-0.41 at factor 2, against 1.09, 0.57 and 0.84 for linear interpolation:
-30%, 36% and 51% lower (our arithmetic). The paper’s own summary is that
-<span class="claim" src="2507.13789v1#S3.p6">none of the methods
-achieved perfect
+in this lecture. LoFNO’s error is 0.76 at factor 4, 0.36 at factor 3,
+and 0.41 at factor 2, against 1.09, 0.57, and 0.84 for linear
+interpolation: 30%, 36%, and 51% lower (our arithmetic). The paper’s own
+summary is that <span class="claim" src="2507.13789v1#S3.p6">none of the
+methods achieved perfect
 reconstruction</span><sup class="sn-ref"><a href="#note-154" title="Same source as note 154">154</a></sup>.
 The time column compares training (about an hour, once) and evaluation
 (about 10 seconds) of LoFNO with the evaluation of interpolation
@@ -2825,7 +2825,7 @@ simulations</span><label id="note-158" for="sn-244" class="margin-toggle sidenot
 src="2507.13789v1#S3.p11">LoFNO depends on CFD data for training, as no
 real data exist for this task, which may not capture real-world
 variability</span><label id="note-159" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.13789v1#S3.p11" target="_blank" rel="noopener" title="paragraph S3.p11">Flouris et al. 2025, Section 3 Experiments and Results</a></span></span>.
-Real 4D flow images have noise that is not white, artefacts near walls
+Real 4D flow images have noise that is not white, artefacts near walls,
 and partial-volume effects that synthetic noise at SNR 10 does not
 reproduce. A physics-informed neural network (PINN), which fits one
 solution with the governing equations added to its loss, was considered
@@ -3587,9 +3587,9 @@ bound, for reasons the papers do not report (§2).</li>
 optimum with a new simulation. In one pump study, a small network fitted
 its training designs almost exactly; when the optimiser left the
 simulated designs, the design proposed with the network was mispredicted
-by 51%, the one proposed with a linear model by 47% and the one proposed
-with the Gaussian process by 10% (one checked design per model, with the
-same ordering at two levels of extrapolation).</li>
+by 51%, the one proposed with a linear model by 47%, and the one
+proposed with the Gaussian process by 10% (one checked design per model,
+with the same ordering at two levels of extrapolation).</li>
 <li><em>With thousands of runs,</em> a multilayer perceptron works;
 build known constraints (no-slip walls, positive or log-scaled targets)
 into its form.</li>
@@ -3719,7 +3719,7 @@ further evidence is the optimisation: at constraint iteration 3, the
 widest parameter range for which the text gives errors (at iteration 4
 none of the proposed pumps operated optimally), the design proposed with
 each model was checked by a new CFD run, and its efficiency had been
-mispredicted by 47% (linear), 51% (network) and 10% (Gaussian process).
+mispredicted by 47% (linear), 51% (network), and 10% (Gaussian process).
 That is one design per model, so it is not an error rate, but the same
 ordering appears at iteration 2.</li>
 <li>0.99³ ≈ 0.97 and 0.99¹⁰⁰ ≈ 0.37. Validate by rollout over the
@@ -3859,6 +3859,6 @@ from it). In a patient those inputs would have to be measured.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-07 · 306 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-07 · 306 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -398,7 +398,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Applications I</h1>
 <p class="subtitle">the left atrial appendage, aortic dissection, abdominal aortic aneurysm, coronary and carotid arteries, and cerebral aneurysms</p>
-<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the exact
@@ -430,7 +430,7 @@ which they can travel to the brain and cause a <span class="term"
 data-def="Sudden loss of brain function caused by a blocked artery (ischaemic stroke, for example by a clot carried from the heart) or by bleeding into the brain (haemorrhagic stroke)."
 tabindex="0">stroke</span> (§1).</li>
 <li>The <strong>false lumen of an aortic dissection</strong>: a channel
-that blood opens inside the wall of the aorta, whose complete, partial
+that blood opens inside the wall of the aorta, whose complete, partial,
 or absent clotting changes the patient’s prognosis (§2).</li>
 <li>The <strong>abdominal aortic aneurysm</strong> and its intraluminal
 thrombus: a bulge of the aorta lined with a layer of clot that alters
@@ -468,17 +468,17 @@ diverters (§5).</p>
 <p><strong>Overview.</strong> The background section defines the wall
 indices and residence time that all five settings use, and the tools
 that compute them. §1 to §5 take the settings in turn. §6 collects the
-evidence, §7 summarises defaults, §8 lists open questions and §9 has
+evidence, §7 summarises defaults, §8 lists open questions, and §9 has
 questions to check yourself.</p>
 <p><strong>Related lectures.</strong> Lecture 1 defines the shear
-regimes, the five layers and the wall indices (its §3, §4 and §8);
+regimes, the five layers and the wall indices (its §3, §4, and §8);
 lecture 2 covers surrogates and neural operators; lecture 3
 physics-informed networks and differentiable physics, including the
 warm-start networks of §2; lecture 4 equivariant networks on vessel
 meshes and the image-to-simulation pipeline (its §5 to §8); lecture 5
 the multi-fidelity coagulation model used in §1 and the failure modes of
 surrogates. Lecture 7 covers veins, heart valves, blood pumps,
-oxygenators and drugs, and lecture 8 the credibility and regulatory
+oxygenators, and drugs, and lecture 8 the credibility and regulatory
 frameworks that the clinical uses here would have to meet.</p>
 <section id="background-wall-indices-residence-time-and-tools"
 class="primer core">
@@ -489,7 +489,7 @@ settings</h3>
 <p><span class="term"
 data-def="The three classical conditions that favour thrombosis: stasis of blood flow, damage to the vessel wall, and hypercoagulability of the blood."
 tabindex="0">Virchow’s triad</span> names three conditions for a clot:
-abnormal flow, a damaged vessel wall and blood that clots more readily.
+abnormal flow, a damaged vessel wall, and blood that clots more readily.
 The digital-twin statement that frames this series lists, for the left
 atrium, that <span class="claim"
 src="url_livrepository-liverpool-ac-uk-3200530-1-1009539-pdf#p22">factors
@@ -562,7 +562,7 @@ forward with magnitude
 for part of the cycle and backward with magnitude
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
 for the rest (ochre), with its mean magnitude TAWSS (slate, dashed) and
-the mean of the signed stress (teal, dotted); bars give OSI, ECAP and
+the mean of the signed stress (teal, dotted); bars give OSI, ECAP, and
 TAWSS. <em>Try:</em> start at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">a = 0.5</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">b = 0.3</annotation></semantics></math>
@@ -1109,13 +1109,13 @@ decision.</p>
 <p><strong>In short.</strong> In an aortic dissection a tear in the
 inner layer of the aortic wall lets blood open a second channel, the
 false lumen, inside the wall. Whether that channel clots completely,
-partly or not at all is linked to how the aorta evolves: complete
+partly, or not at all is linked to how the aorta evolves: complete
 clotting helps it heal, partial clotting is associated with
 complications. Three kinds of model have been applied. A segmentation
 network measures the false-lumen volume on CT in minutes; at two
 hospitals the volume near the widest point had a higher AUC than the
 diameter for adverse remodelling (enlargement, re-operation,
-malperfusion or rupture), though the paper reports no test of the
+malperfusion, or rupture), though the paper reports no test of the
 difference. A mechanistic model of thrombus growth was checked against
 one laboratory experiment and then reproduces where clots form in
 idealised two-dimensional dissections, but only qualitatively and over
@@ -1184,7 +1184,7 @@ increase the training sample size, as they share phenotypic similarities
 in key segmentation
 features.</span><label id="note-40" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://backend.orbit.dtu.dk/ws/files/419172585/s00330-025-12116-9.pdf" target="_blank" rel="noopener" title="paragraph p44">Fournel et al. 2025 (false-lumen volumes), Population and data</a></span></span>
 The network separates the true lumen, the circulating part of the false
-lumen and its thrombus: <span class="claim"
+lumen, and its thrombus: <span class="claim"
 src="url_backend-orbit-dtu-dk-ws-files-419172585-s00330-025-12116-9-p#p24">Center
 1, DSC: 0.93 TL, 0.93 CFL, 0.87 Th; Center 2, DSC: 0.92 TL, 0.93 CFL,
 0.84
@@ -1395,7 +1395,7 @@ an error, and the decisive threshold was set for that experiment.</p>
 src="doi_10.1007_s00285-016-0986-4#p15">six different 2D phantom models
 of aortic
 dissection</span><label id="note-59" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s00285-016-0986-4.pdf" target="_blank" rel="noopener" title="paragraph p15">Menichini and Xu 2016, Section 2.1 Geometry</a></span></span>
-with different numbers, sizes and positions of tears. The results match
+with different numbers, sizes, and positions of tears. The results match
 the compartment picture. <span class="claim"
 src="doi_10.1007_s00285-016-0986-4#p63">Smaller tears increase the
 likelihood for thrombosis, as the percentage of flow diverted into the
@@ -1478,9 +1478,10 @@ with angiotensin II
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11824901/" target="_blank" rel="noopener" data-title="Transfer learning on physics-informed neural networks for tracking the hemodynamics in the evolving false lumen of dissected aorta">Daneker et al. 2024</a>),
 a mouse model of dissection, in three geometries. The network
 reconstructs the flow in the false lumen alone, without the true lumen,
-the side branches or boundary conditions; the “measurements” are samples
-of a CFD solution. Against that solution the reconstruction reached
-<span class="claim" src="pmc_PMC11824901#p10">a relative error of
+the side branches, or boundary conditions; the “measurements” are
+samples of a CFD solution. Against that solution the reconstruction
+reached <span class="claim" src="pmc_PMC11824901#p10">a relative error
+of
 2.78%</span><label id="note-67" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11824901/" target="_blank" rel="noopener" title="paragraph p10">Daneker et al. 2024, WS-PINNs provide flow field predictions comparable to the CFD simulations</a></span></span>.
 To mimic disease progression, the authors <span class="claim"
 src="pmc_PMC11824901#p17">stretch the original geometry along the
@@ -1577,7 +1578,7 @@ direct consequence of ILT
 development</span><label id="note-74" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.biomech.tugraz.at/research?view=article&id=100:modeling-of-intraluminal-thrombus-formation&catid=20" target="_blank" rel="noopener" title="paragraph t1">TU Graz Institute of Biomechanics (ILT project page), Modeling of Intraluminal Thrombus Formation</a></span></span>
 (<a class="cite" href="https://www.biomech.tugraz.at/research?view=article&amp;id=100:modeling-of-intraluminal-thrombus-formation&amp;catid=20" target="_blank" rel="noopener" data-title="Modeling of Intraluminal Thrombus Formation">TU Graz Institute of Biomechanics (ILT project page)</a>).</p>
 <p>In lecture 1’s terms the relevant layers are the clot as a material
-(layer 3), the vessel and its flow (layer 4) and the patient (layer 5).
+(layer 3), the vessel and its flow (layer 4), and the patient (layer 5).
 The flow in the sac is slow and disturbed; the time scale of interest is
 years.</p>
 <h3 id="wall-stress-by-finite-elements">Wall stress by finite
@@ -1794,7 +1795,7 @@ volume; it is negative when growth is underestimated), and beyond two
 years <span class="claim" src="2506.08729v2#S3.SS5.p3">these errors
 increase in both
 datasets</span><label id="note-94" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.08729v2#S3.SS5.p3" target="_blank" rel="noopener" title="paragraph S3.SS5.p3">Alblas et al. 2025, Section 3.5 External validation set</a></span></span>.</p>
-<p>One result concerns the role of flow. The hemodynamic features came
+<p>One result concerns the role of flow. The haemodynamic features came
 from CFD in which <span class="claim"
 src="2506.08729v2#S2.SS4.SSS2.p2">we assume rigid walls with no-slip
 boundary conditions and impose a standardized pulsatile, parabolic
@@ -2209,7 +2210,7 @@ network variants, <span class="claim" src="2408.07110v2#S3.T1">0.72 for
 a plain multilayer
 perceptron</span><label id="note-128" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.07110v2#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Suk et al. 2024b, Table 1</a></span></span>,
 <span class="claim" src="2408.07110v2#S3.T1">0.73 for
-PointNet++</span><sup class="sn-ref"><a href="#note-128" title="Same source as note 128">128</a></sup>
+PointNet++</span><sup class="sn-ref"><a href="#note-128" title="Same source as note 128">128</a></sup>,
 and <span class="claim" src="2408.07110v2#S3.T1">0.75 for the
 equivariant physics-informed
 variant</span><sup class="sn-ref"><a href="#note-128" title="Same source as note 128">128</a></sup>;
@@ -2298,7 +2299,7 @@ not modelled by any paper discussed here.</p>
 <div class="l1">
 <p><strong>In short.</strong> A flow diverter is a fine-mesh stent
 placed across the neck of a brain aneurysm. It slows the flow into the
-sac so that the blood there stays, clots and seals the aneurysm; stasis
+sac so that the blood there stays, clots, and seals the aneurysm; stasis
 is the intended effect. Simulation enters at three points. A
 porous-surface model of the device replaces its thousands of meshed
 wires and makes each simulation about five times faster in three
@@ -2418,7 +2419,7 @@ from 21.6% to
 internal-carotid-artery (ICA) aneurysms treated by the Pipeline
 Embolization
 Device</span><label id="note-143" for="sn-215" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.05994v1#p23" target="_blank" rel="noopener" title="paragraph p23">Abdehkakha et al. 2021, Testing the Workflow for Three Patient-specific FD-treated Aneurysms</a></span></span>,
-the averaged velocity, inflow, shear rate and turnover time in the sac
+the averaged velocity, inflow, shear rate, and turnover time in the sac
 <span class="claim" src="2106.05994v1#p31">differed by 1%-6% from the
 explicit-device
 results.</span><label id="note-144" for="sn-216" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.05994v1#p31" target="_blank" rel="noopener" title="paragraph p31">Abdehkakha et al. 2021, iPM Captures Post-treatment Hemodynamics</a></span></span>
@@ -2430,11 +2431,12 @@ The abstract states this as <span class="claim"
 src="2106.05994v1#p2">500% faster than the explicit CFD while achieving
 94%-99%
 accuracy</span><sup class="sn-ref"><a href="#note-139" title="Same source as note 139">139</a></sup>.
-From the runtime table, the runtime ratios are 4.5, 5.1 and 5.4, that is
-350% to 440% faster (our arithmetic); “500% faster” would mean six times
-as fast, so the abstract overstates its own table, which matches “about
-five times as fast”. <span class="claim" src="2106.05994v1#p34">These
-results were acquired using steady-state flow
+From the runtime table, the runtime ratios are 4.5, 5.1, and 5.4, that
+is 350% to 440% faster (our arithmetic); “500% faster” would mean six
+times as fast, so the abstract overstates its own table, which matches
+“about five times as fast”. <span class="claim"
+src="2106.05994v1#p34">These results were acquired using steady-state
+flow
 conditions.</span><sup class="sn-ref"><a href="#note-145" title="Same source as note 145">145</a></sup>
 The iPM is a physics-based reduction of the device, not a learned
 model.</p>
@@ -2442,11 +2444,12 @@ model.</p>
 <p><strong>Figure 5.</strong> Runtime and mesh size of CFD with the
 flow-diverter wires meshed explicitly (slate) and with the device as a
 thin inhomogeneous porous surface (teal), in three aneurysms.
-<em>Try:</em> in the runtime view the explicit runs take 98, 87 and 69
-minutes and the porous-surface runs 22, 17 and 13, ratios of 4.5 to 5.4,
-which is what “500% faster” summarises, although these ratios mean 350%
-to 440% faster; switch to mesh cells (7.5 to 8.1 million against 1.6 to
-2.0 million). Steady inflow; the values are the paper’s table.</p>
+<em>Try:</em> in the runtime view the explicit runs take 98, 87, and 69
+minutes and the porous-surface runs 22, 17, and 13, ratios of 4.5 to
+5.4, which is what “500% faster” summarises, although these ratios mean
+350% to 440% faster; switch to mesh cells (7.5 to 8.1 million against
+1.6 to 2.0 million). Steady inflow; the values are the paper’s
+table.</p>
 </div>
 <h3 id="fd-pass-an-in-silico-trial-of-flow-diversion">FD-PASS: an in
 silico trial of flow diversion</h3>
@@ -2776,7 +2779,7 @@ reported to find that diastolic turnover time in the sac rises from 2.1
 s untreated to 6.8 s after flow diversion; Paliwal and colleagues’
 machine-learning prediction of six-month occlusion from virtual stenting
 and CFD, reported to reach AUCs of 0.967 (neural network, all
-parameters), 0.875 (nearest neighbours) and 0.854 (neural network,
+parameters), 0.875 (nearest neighbours), and 0.854 (neural network,
 significant parameters); and a 2024 review of machine learning for
 flow-diverter embolisation, reported to list accuracies of up to 90%.
 FD-PASS’s table, which gives 73.6% occlusion at six months in PUFS, is
@@ -2789,8 +2792,8 @@ anatomy twice.</p>
 </div>
 <h3 id="in-practice-4">In practice</h3>
 <p>Flow diverters are the setting where simulation is closest to a
-clinical trial: virtual deployment, a fast device model and an in silico
-cohort all exist. The endpoint is not validated: a 35% velocity
+clinical trial: virtual deployment, a fast device model, and an in
+silico cohort all exist. The endpoint is not validated: a 35% velocity
 reduction from 12 patients, known by its sensitivity alone, stands in
 for occlusion, and the virtual trial’s two predictions (82.9% and 67.1%)
 were set against trial rates of 74% to 87% at cohort level only, not
@@ -2972,7 +2975,7 @@ step)</td>
 <tr>
 <td style="text-align: left;">Cerebral</td>
 <td style="text-align: left;">iPM (Abdehkakha et al.)</td>
-<td style="text-align: left;">sac hemodynamics</td>
+<td style="text-align: left;">sac haemodynamics</td>
 <td style="text-align: left;">explicit-device CFD</td>
 <td style="text-align: left;">3 aneurysms</td>
 <td style="text-align: left;">against CFD</td>
@@ -3023,7 +3026,7 @@ on, not how well it did.</p>
 each study discussed in this lecture, grouped by setting: synthetic or
 idealised only, retrospective data from one source, a second centre or
 external set, and prospective (shaded). <em>Read:</em> three studies
-reach the third rung (the false-lumen volume, the AAA growth forecast
+reach the third rung (the false-lumen volume, the AAA growth forecast,
 and the AAA WSS surrogate), and none the fourth. Simplified: our
 grading; an external set of 7 patients counts the same as one of 79, and
 a test against CFD on patient shapes counts as patient data, so a single
@@ -3077,7 +3080,7 @@ an order of magnitude (79 patients for the false-lumen volume, 7 for the
 growth forecast, 29 for the WSS surrogate), and the WSS surrogate’s
 external test is still against CFD with a template inflow. Under the
 rule that a test against CFD on patient shapes counts as patient data,
-the aneurysm graph network, the SE(3) network, LoFNO and the
+the aneurysm graph network, the SE(3) network, LoFNO, and the
 differentiable-physics study reach the second rung on the strength of a
 few patient geometries each, and the meta-analysis on the second rung
 pools nine retrospective studies rather than validating one model.
@@ -3230,14 +3233,14 @@ that tested them.</li>
 <h2>8. Open questions</h2>
 <ol type="1">
 <li><strong>A risk index for the appendage.</strong> Does residence
-time, kinetic energy or ECAP in the appendage predict thrombus or stroke
-in a cohort large enough for a statistical test, among patients who all
-have atrial fibrillation? Which is measurable without simulation
+time, kinetic energy, or ECAP in the appendage predict thrombus or
+stroke in a cohort large enough for a statistical test, among patients
+who all have atrial fibrillation? Which is measurable without simulation
 (kinetic energy from phase-contrast MRI was suggested)? Could such an
 index guide how an occluder is sized and placed, which would need a
 prospective trial of model-guided closure?</li>
 <li><strong>Boundary conditions for surrogates.</strong> Every surrogate
-discussed here inherits generic, shared or template inflow. How much of
+discussed here inherits generic, shared, or template inflow. How much of
 a surrogate’s apparent accuracy on patients would survive
 patient-specific inflow, and can inflow be inferred from routine
 imaging?</li>
@@ -3281,7 +3284,7 @@ Checked against the papers, they may change several conclusions of
 <li>Why does a flow diverter cure an aneurysm by causing a clot, while a
 stent in a coronary artery must avoid one?</li>
 <li>A wall point feels 0.5 Pa forward for half the cycle and 0.3 Pa
-backward for the other half. Compute TAWSS, OSI and ECAP. What happens
+backward for the other half. Compute TAWSS, OSI, and ECAP. What happens
 to each if both stresses are five times smaller?</li>
 <li>A cavity exchanges 20% of its volume per beat. What is its mean
 residence time in the compartment model, and what does it become if a
@@ -3369,10 +3372,10 @@ explanation is redundancy: the geometry already determines much of the
 flow, so flow features add little to geometric ones. Their second is
 that features computed with standard rather than personalised boundary
 conditions may hide the influence of flow.</li>
-<li>Runtimes of 98, 87 and 69 minutes fell to 22, 17 and 13 (ratios 4.5
-to 5.4, about 80% less, that is 350% to 440% faster rather than 500%),
-meshes were about 78% smaller (7.5–8.1 million against 1.6–2.0 million
-cells), in steady flow, in three aneurysms.</li>
+<li>Runtimes of 98, 87, and 69 minutes fell to 22, 17, and 13 (ratios
+4.5 to 5.4, about 80% less, that is 350% to 440% faster rather than
+500%), meshes were about 78% smaller (7.5–8.1 million against 1.6–2.0
+million cells), in steady flow, in three aneurysms.</li>
 <li>The endpoint is a simulated aneurysm mean velocity reduction above
 35%, taken from a study of 12 patients reported with 99% sensitivity
 (not an observable proportion in 12 patients) and no specificity; the
@@ -3500,6 +3503,6 @@ peak-systolic frame from 4D flow MRI.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.6 · 2026-12-07 · 267 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.7 · 2026-12-07 · 267 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

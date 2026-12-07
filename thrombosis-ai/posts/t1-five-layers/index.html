@@ -395,7 +395,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Five modelling layers and three shear regimes in thrombosis</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds notes on
@@ -431,7 +431,7 @@ cells, and it sits in an artery or a heart chamber centimetres across,
 in a flow that changes with every heartbeat. Its consequences for a
 patient play out over days to years. No single set of equations covers
 all of this at an affordable cost, so models are built in layers, each
-with its own equations, its own scales and its own reason for being
+with its own equations, its own scales, and its own reason for being
 expensive or uncertain.</p>
 <p>This lecture asks what a thrombosis model has to compute at each
 layer, why it cannot be one model solved from first principles, and how
@@ -484,7 +484,7 @@ in larger vessels, heart chambers and devices (§3), not in this example.
 §2 and §3 use this vessel to place the shear regimes; the layer sections
 (§5 to §9) take their examples from other studies.</p>
 <p><strong>Overview.</strong> The background section introduces blood,
-clots and the flow near a wall. §1 states the classical conditions for
+clots, and the flow near a wall. §1 states the classical conditions for
 thrombosis (Virchow’s triad) and the variant that holds at high shear.
 §2 computes the wall shear rate in the running example. §3 describes the
 three shear regimes with the shear rates measured in the primary
@@ -502,7 +502,7 @@ vessel layers.</li>
 parameters such as rate constants and clot permeability.</li>
 <li>t4: learned constitutive laws and geometric deep learning for clot
 mechanics and patient anatomy.</li>
-<li>t5: multi-fidelity methods, uncertainty quantification and coupling
+<li>t5: multi-fidelity methods, uncertainty quantification, and coupling
 across layers.</li>
 <li>t6 and t7: the clinical sites and devices.</li>
 <li>t8: the credibility evidence a model needs before it informs a
@@ -510,7 +510,7 @@ decision.</li>
 </ul>
 <section id="background-blood-clots-and-flow-near-a-wall"
 class="primer core">
-<h2 class="primer">Background: blood, clots and flow near a wall</h2>
+<h2 class="primer">Background: blood, clots, and flow near a wall</h2>
 <div class="l1">
 <p><strong>In short.</strong> Blood is a liquid, plasma, carrying red
 cells, which make up much of its volume, and platelets, small cell
@@ -578,7 +578,7 @@ enhances the formation of factor Xa about
 10⁵-fold</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3321613/" target="_blank" rel="noopener" title="paragraph p3">Okorie et al. 2008, Introduction</a></span></span>
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3321613/" target="_blank" rel="noopener" data-title="Determination of surface tissue factor thresholds that trigger coagulation at venous and arterial shear rates: amplification of 100 fM circulating tissue factor requires flow">Okorie et al. 2008</a>).
 Factor Xa then makes thrombin, and thrombin, besides making fibrin,
-activates platelets and accelerates its own production. This positive
+activates platelets, and accelerates its own production. This positive
 feedback makes the cascade behave like a switch: below a threshold of
 stimulus little happens, above it thrombin bursts. Inhibitors in plasma
 and on healthy walls hold the switch off. The cascade is the subject of
@@ -709,7 +709,7 @@ factor are exposed. A foreign surface, such as the metal or polymer of a
 device, plays the same role. A model needs a reactive boundary
 condition: where the wall triggers clotting, and how strongly.</li>
 <li><strong>Hypercoagulability</strong> is a property of the blood.
-Inherited or acquired changes in clotting factors, inhibitors or
+Inherited or acquired changes in clotting factors, inhibitors, or
 platelets shift the threshold of the cascade. A model needs
 patient-specific concentrations and rate constants.</li>
 </ul>
@@ -936,9 +936,10 @@ diffusor</span><label id="note-12" for="sn-19" class="margin-toggle sidenote-num
 so high and low shear act one after the other (t7). §3 lists the
 low-shear sites.</p>
 <p>The geometry downstream of a narrowing also matters at high shear,
-through a different mechanism. Mohammadi Bagheri, Hoekstra and Závodszky
-simulated platelet aggregation in a microfluidic double stenosis with a
-large expansion ratio, with a model that <span class="claim"
+through a different mechanism. Mohammadi Bagheri, Hoekstra, and
+Závodszky simulated platelet aggregation in a microfluidic double
+stenosis with a large expansion ratio, with a model that <span
+class="claim"
 src="url_prognia-nl-articles-doi-10-3390-app16199541#p3">resolves
 free-flowing, rolling, and stabilised
 platelets</span><label id="note-13" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.prognia.nl/articles/doi-10-3390-app16199541" target="_blank" rel="noopener" title="paragraph p3">Mohammadi Bagheri, Hoekstra and Závodszky (shear-regime mapping, Applied Sciences), abstract</a></span></span>
@@ -1079,7 +1080,7 @@ there, which aggregation pathway operates, how much tissue factor starts
 coagulation, and where VWF unfolds. The shaded bands are the review’s
 three regimes; the lowest (100–1,000 s⁻¹) is shaded down to the axis,
 over the venous rates below it. At the caption state, 300 s⁻¹, the
-marker lies in the ranges of veins, capillaries and arteries, of
+marker lies in the ranges of veins, capillaries, and arteries, of
 integrin–fibrinogen binding and of activation-dependent aggregation, and
 outside GPIbα–VWF binding. <em>Try:</em> drag the marker to 20,000 s⁻¹:
 it now lies in the ranges of coronary stenoses and assist devices, of
@@ -1278,8 +1279,8 @@ closure</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 
 </ul>
 <p>Only the abstract of that paper was read for this lecture. The full
 paper is reported to place numerical boundaries between these settings
-(below 200, 200–1,000 and above 1,000 s⁻¹, rising to 5,000–8,000 s⁻¹ and
-beyond); they were not checked and are not used here. The list shows
+(below 200, 200–1,000, and above 1,000 s⁻¹, rising to 5,000–8,000 s⁻¹
+and beyond); they were not checked and are not used here. The list shows
 what the regimes mean for a model: each step up the shear axis adds
 model components, and a model calibrated in one setting omits what
 governs the next.</p>
@@ -1347,7 +1348,7 @@ number; unidentifiable rates and wall TF</td>
 </tr>
 <tr>
 <td style="text-align: left;">2. Cells (§6)</td>
-<td style="text-align: left;">motion, deformation, activation and
+<td style="text-align: left;">motion, deformation, activation, and
 binding of platelets</td>
 <td style="text-align: left;">particle models (coarse-grained platelets
 in dissipative particle dynamics), kinetic Monte Carlo with neural
@@ -1358,7 +1359,7 @@ growth; particle counts</td>
 <tr>
 <td style="text-align: left;">3. Clot material (§7)</td>
 <td style="text-align: left;">structure, permeability, stiffness,
-contraction and breakup of the clot</td>
+contraction, and breakup of the clot</td>
 <td style="text-align: left;">porous-medium and phase-field models,
 Cellular Potts models, viscoelastic constitutive laws</td>
 <td style="text-align: left;">unknown, spatially varying material
@@ -1428,8 +1429,8 @@ examples are from the papers read.</p>
 in its own setting, and its behaviour is condensed into a simpler rule
 for the layer above. The wormlike-chain spring that replaces a fibrin
 monomer (§5) is one example. Another is a trained network: in a later
-multiscale model by Shankar, Sinno and Diamond, a neural network trained
-on calcium measurements of individual donors’ platelets predicts
+multiscale model by Shankar, Sinno, and Diamond, a neural network
+trained on calcium measurements of individual donors’ platelets predicts
 platelet activation, and <span class="claim"
 src="pmc_PMC12080932#p5">the multiscale approach enables the seamless
 integration of individual-specific models for platelet signaling and
@@ -1508,7 +1509,7 @@ and
 says how much of species
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
 it makes or uses. The standard reference for the extrinsic pathway, the
-one started by tissue factor, is the model of Hockin, Mann and
+one started by tissue factor, is the model of Hockin, Mann, and
 colleagues: <span class="claim" src="pmc_PMC12562087#p20">its original
 form comprises 34 differential equations, 42 rate constants, and 34
 species</span><label id="note-40" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p20">Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.1. Detailed Coagulation Model by Hockin</a></span></span>
@@ -1522,7 +1523,7 @@ cascade off: the reaction list of the version used in that study
 includes <span class="claim" src="pmc_PMC12562087#p25">TFPI (tissue
 factor pathway inhibitor) and AT
 (antithrombin)</span><label id="note-41" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p25">Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.1. Detailed Coagulation Model by Hockin</a></span></span>,
-which bind and inactivate factor Xa, the TF–VIIa complex and thrombin.
+which bind and inactivate factor Xa, the TF–VIIa complex, and thrombin.
 The cascade also has a second entry, the intrinsic or contact pathway,
 which starts from factor XII rather than tissue factor. Experiments on
 the tissue-factor route often block it; in the flow study of §3, for
@@ -1585,8 +1586,8 @@ two-step chain.</p>
 <div id="fig-stiff" class="figure" data-widget="stiff">
 <p><strong>Figure 4.</strong> The intermediate B of a two-step chain A →
 B → out, made by a fast first step (50 s⁻¹) and removed by a slow second
-one (0.5 s⁻¹), computed exactly (grey), by explicit Euler (ochre) and by
-implicit Euler (slate). At the caption state, Δt = 0.05 s, just above
+one (0.5 s⁻¹), computed exactly (grey), by explicit Euler (ochre), and
+by implicit Euler (slate). At the caption state, Δt = 0.05 s, just above
 the explicit limit 2/50 = 0.04 s, the explicit solution oscillates with
 growing amplitude while the implicit one follows the exact curve.
 <em>Try:</em> move the step below 0.04 s and the explicit solution
@@ -1772,7 +1773,7 @@ without a figure.</p>
 <div class="l1">
 <p><strong>In short.</strong> The second layer follows individual cells:
 how the red cells crowd platelets towards the wall (margination), how
-platelets deform, activate and bind, and how their bonds break under
+platelets deform, activate, and bind, and how their bonds break under
 force. The most detailed models represent each platelet as tens of
 thousands of particles connected by springs, in a fluid that is itself
 made of particles. They are faithful and extremely expensive: the
@@ -1789,7 +1790,7 @@ platelets</h3>
 <p>In <span class="term"
 data-def="Dissipative particle dynamics: a particle method in which soft particles interacting by repulsive, friction and random forces together behave like a fluid."
 tabindex="0">dissipative particle dynamics</span> (DPD) the plasma is
-represented by particles that interact through soft repulsive, friction
+represented by particles that interact through soft repulsive, friction,
 and random forces, so that together they behave like a fluid; a platelet
 is a network of <span class="term"
 data-def="Describing a molecule or cell with fewer, larger particles than atoms, to reach longer lengths and times at lower cost."
@@ -1874,7 +1875,7 @@ minutes over which a clot grows (§3). This gap between the time step and
 the growth time of a clot motivates surrogates of single platelets (t2)
 and adaptive time stepping.</p>
 <h3 id="margination-bond-kinetics-and-deformable-cells">Margination,
-bond kinetics and deformable cells</h3>
+bond kinetics, and deformable cells</h3>
 <p>Before a platelet can stick it has to reach the wall. In flowing
 blood the red cells, far more numerous, gather in the centre of the
 vessel and push platelets outwards. This is <span class="term"
@@ -2026,15 +2027,15 @@ platelets instead; t7 returns to devices.</p>
 <p><strong>Research note: qualifications to the layer-2
 figures.</strong> The 52 ps step is the finest of four adaptive platelet
 steps, not a fixed step of the whole simulation; the fluid step is 1.664
-ns. The 91 years, 3 months, 3.7 years and 3 days for one millisecond are
-projections from measured speeds in µs/day, not run times of completed
-millisecond simulations. The force-dependent off rates above are often
-written in the form proposed by Bell, but that name and formula do not
-appear in the texts read here. The 102-million-particle system’s figure
-caption gives a 14.6 µm stenosis, its text 14.3 µm. The single-platelet
-models of about 18,000 to 20,000 particles are simplified hollow shells;
-the platelets of the 102-million-particle run have about 140,000
-particles each.</p>
+ns. The 91 years, 3 months, 3.7 years, and 3 days for one millisecond
+are projections from measured speeds in µs/day, not run times of
+completed millisecond simulations. The force-dependent off rates above
+are often written in the form proposed by Bell, but that name and
+formula do not appear in the texts read here. The 102-million-particle
+system’s figure caption gives a 14.6 µm stenosis, its text 14.3 µm. The
+single-platelet models of about 18,000 to 20,000 particles are
+simplified hollow shells; the platelets of the 102-million-particle run
+have about 140,000 particles each.</p>
 </div>
 </section>
 <section id="layer-3-the-clot-as-a-material" class="core">
@@ -2368,7 +2369,7 @@ computed in the whole computational domain by solving the forced passive
 scalar
 equation</span><label id="note-121" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.596596/full" target="_blank" rel="noopener" title="paragraph p21">García-Villalba et al. 2021, Computational Fluid Dynamics</a></span></span>.
 In these terms, the wall shear rate of §2 and §3 is the local quantity
-that selects mechanisms, and TAWSS, OSI, ECAP, RRT and
+that selects mechanisms, and TAWSS, OSI, ECAP, RRT, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>R</mi></msub><annotation encoding="application/x-tex">T_R</annotation></semantics></math>
 are the cycle-level summaries the clinical studies correlate with
 clots.</p>
@@ -2743,7 +2744,7 @@ case below 4% over the entire calibrated
 range</span><sup class="sn-ref"><a href="#note-36" title="Same source as note 36">36</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2506.20341" target="_blank" rel="noopener" data-title="A Neural-Operator Surrogate for Platelet Deformation Across Capillary Numbers" data-authors="Marco Laudato">Laudato 2025 (capillary numbers)</a>).
 The network was trained on a random 90% of the sampled points (initial
-position, time, stress and stiffness) at all ten stiffnesses, and the
+position, time, stress, and stiffness) at all ten stiffnesses, and the
 error study <span class="claim" src="2506.20341v1#S4.p1">evaluates the
 fully trained network on complete platelet
 trajectories</span><label id="note-158" for="sn-221" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-221" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Laudato 2025 (capillary numbers), Section 4 Per-capillary Number Analysis</a></span></span>,
@@ -2897,7 +2898,7 @@ different papers; the values above are each paper’s own.</p>
 <section id="evidence-for-the-numbers-in-this-lecture" class="core">
 <h2>10. Evidence for the numbers in this lecture</h2>
 <div class="l1">
-<p><strong>In short.</strong> The shear rates, binding ranges and
+<p><strong>In short.</strong> The shear rates, binding ranges, and
 thresholds of §2–§3 come from measurements and simulations in specific
 settings: VWF unfolding in buffer, tissue-factor thresholds in
 microfluidic channels, adhesion rules fitted inside one model. The
@@ -3063,10 +3064,10 @@ retrospective; both reviews report limited external validation</td>
 <p>Three kinds of gap remain. First, several regime boundaries and
 composition figures that circulate in the literature could not be traced
 to a primary source that was read for this lecture (the research notes
-of §3, §5, §7, §8 and §9 name them); they are not used here. Second, the
-regime boundaries are measured in vitro, mostly in straight channels
-with steady flow, while real thrombosis happens in pulsatile, curved and
-branching flow. Third, the cost figures for layers 2 and 4 describe
+of §3, §5, §7, §8, and §9 name them); they are not used here. Second,
+the regime boundaries are measured in vitro, mostly in straight channels
+with steady flow, while real thrombosis happens in pulsatile, curved,
+and branching flow. Third, the cost figures for layers 2 and 4 describe
 single studies, and costs change quickly with hardware and solvers; they
 show where the bottlenecks are, not how large they will remain.</p>
 </section>
@@ -3103,7 +3104,7 @@ appendage, aortic-dissection false lumens, recirculation regions in
 larger arteries and devices</td>
 <td style="text-align: left;">low: deep-vein-thrombosis sites 0–200 s⁻¹;
 no measured figure in the texts read for the left atrial appendage,
-false lumens or recirculation regions</td>
+false lumens, or recirculation regions</td>
 <td style="text-align: left;">transport of clotting factors, thrombin
 generation with a TF threshold, fibrin formation; residence time</td>
 </tr>
@@ -3133,7 +3134,7 @@ aggregation; mechanical activation (stress accumulation)</td>
 under a drug or a coagulation disorder: layer 1, well-mixed or 1D first.
 How platelets respond to a stress history or a receptor change: layer 2,
 with a surrogate if many conditions are needed. Whether a clot
-obstructs, deforms or embolises: layer 3 coupled to flow. Where clots
+obstructs, deforms, or embolises: layer 3 coupled to flow. Where clots
 are likely in a patient’s anatomy or a device design: layer 4 indices
 (wall shear stress, ECAP, residence time), with the regime of §3
 deciding which thrombosis model to add. Risk for a patient over months:
@@ -3391,6 +3392,6 @@ device.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.6 · 2026-12-07 · 237 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.7 · 2026-12-07 · 237 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
