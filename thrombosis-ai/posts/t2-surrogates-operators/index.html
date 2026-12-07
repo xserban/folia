@@ -395,7 +395,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Surrogates and neural operators for faster thrombosis simulation</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds notes on
@@ -414,7 +414,7 @@ resolves the membrane of each platelet has to take time steps of tens of
 picoseconds, so that one millisecond of clotting takes months of
 supercomputer time. At the vessel layer, one simulation of blood flow
 through an aneurysm or a blood pump takes hours, and a design study, an
-uncertainty analysis or a patient-specific prediction needs many of
+uncertainty analysis, or a patient-specific prediction needs many of
 them. Machine learning is used to make such simulations cheaper, and the
 methods differ in what they keep of the original simulation and in what
 they need to be trained.</p>
@@ -484,17 +484,18 @@ happens when a surrogate is applied to its own output. §5 introduces
 operators and the DeepONet, §6 the platelet DeepONet’s evidence, §7
 Fourier neural operators and irregular vessel domains, §8 operators with
 several input functions and physics in the loss. §9 compares the
-reported speed-ups. §10 summarises, §11 lists open questions and §12 has
-questions to check yourself.</p>
+reported speed-ups. §10 summarises, §11 lists open questions, and §12
+has questions to check yourself.</p>
 <p><strong>Related lectures.</strong> Lecture 1 gives the five layers
-and the shear regimes. Physics-informed networks as such, differentiable
-solvers, and inverse estimation are in lecture 3; learned constitutive
-laws and graph networks on meshes in lecture 4; multi-fidelity methods,
-uncertainty quantification, and the full audit of failure modes in
-lecture 5; the devices and diseases in lectures 6 and 7.</p>
+and the shear regimes. (i) Physics-informed networks as such,
+differentiable solvers, and inverse estimation are in lecture 3, (ii)
+learned constitutive laws and graph networks on meshes in lecture 4,
+(iii) multi-fidelity methods, uncertainty quantification, and the full
+audit of failure modes in lecture 5, and (iv) the devices and diseases
+in lectures 6 and 7.</p>
 <section id="background-particles-time-steps-shear-flow-and-operators"
 class="primer core">
-<h2 class="primer">Background: particles, time steps, shear flow and
+<h2 class="primer">Background: particles, time steps, shear flow, and
 operators</h2>
 <div class="l1">
 <p><strong>In short.</strong> Blood can be simulated in two ways: as
@@ -502,7 +503,7 @@ many particles that push on each other, which resolves single cells, or
 as a continuous fluid on a mesh, which reaches whole vessels. Both
 advance in time steps, and the size of the step is limited by the
 fastest thing in the simulation. A platelet sheared between two moving
-walls tumbles and deforms; how much it deforms depends on the ratio of
+walls tumbles and deforms. How much it deforms depends on the ratio of
 the flow’s pull to its own stiffness, the capillary number. A solver of
 such a problem can be seen as a machine that turns one function (a
 stiffness, a waveform, an initial shape) into another (the shape at
@@ -549,8 +550,8 @@ explicit integrators</h3>
 <p>A simulation advances its state by a <span class="term"
 data-def="The interval by which a simulation advances its state in one update. Explicit methods are stable only below a limit set by the fastest motion in the system."
 tabindex="0">time step</span>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math>;
-to cover a time
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math>.
+To cover a time
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
 it takes</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mtext mathvariant="normal">steps</mtext></msub><mo>=</mo><mfrac><mi>T</mi><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
@@ -567,7 +568,7 @@ around it changes over microseconds. This ratio sets the cost computed
 in §1 and the saving used in §2. (Lecture 1, §5, shows the same effect
 for stiff reaction equations.)</p>
 <h3 id="shear-flow-the-capillary-number-and-the-jeffery-orbit">Shear
-flow, the capillary number and the Jeffery orbit</h3>
+flow, the capillary number, and the Jeffery orbit</h3>
 <p>Between two parallel walls that slide in opposite directions, the
 fluid velocity changes linearly across the gap: this is <span
 class="term"
@@ -600,7 +601,7 @@ at a wall shear stress of 50 Pa.</p>
 most of the time nearly aligned with the flow and flipping quickly
 between alignments. One such period is a <span class="term"
 data-def="The periodic tumbling of a rigid ellipsoidal particle in shear flow: it spends most of the period aligned with the flow and flips quickly between alignments."
-tabindex="0">Jeffery orbit</span>; the platelet studies <span
+tabindex="0">Jeffery orbit</span>. The platelet studies <span
 class="claim" src="2503.12074v1#S2.p3">collect the platelet’s
 configuration at each time step over one Jeffery’s
 orbit</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.12074v1#S2.p3" target="_blank" rel="noopener" title="paragraph S2.p3">Laudato et al. 2025 (platelet geometry and stress), Section 2 Generating the training dataset</a></span></span>
@@ -624,7 +625,7 @@ the shear modulus of its membrane. A large
 means a soft platelet in a strong flow. <span class="claim"
 src="2506.20341v1#S1.p4">As Ca increases, platelets undergo
 tank-treading motions and flattening that enhance their lateral drift
-toward the vessel wall (margination), whereas at low Ca they retain a
+towards the vessel wall (margination), whereas at low Ca they retain a
 more rigid, discoidal
 shape</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Laudato 2025 (capillary numbers), Section 1 Introduction</a></span></span>.
 In <span class="term"
@@ -653,7 +654,7 @@ runs; with ten levels each it would be
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>5</mn></msup><annotation encoding="application/x-tex">10^5</annotation></semantics></math>.
 The size of affordable ensembles, tens of runs for a pump, thousands for
 a nozzle, decides which regressor can be used (§3).</p>
-<h3 id="functions-operators-and-function-spaces">Functions, operators
+<h3 id="functions-operators-and-function-spaces">Functions, operators,
 and function spaces</h3>
 <p>A neural network used as a regressor maps a vector to a vector: five
 impeller and diffuser parameters of a pump to one efficiency. Many
@@ -683,8 +684,8 @@ at a time. A neural operator is trained on many pairs
 to approximate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
 itself, so that it can be applied to a new
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>;
-the sets of admissible input and output functions are the “function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>.
+The sets of admissible input and output functions are the “function
 spaces” of the literature. §5 makes this concrete.</p>
 </section>
 <section id="the-cost-of-a-particle-time-step" class="core">
@@ -698,11 +699,11 @@ billion floating-point operations, and the platelets need steps of 52
 picoseconds when they stick to each other. At that step, one millisecond
 of clotting is about 19 million steps. With one step size for
 everything, the authors measured a speed of less than 0.03 simulated
-microseconds per day of computing; projected to one millisecond, that is
-a 91-year computation (a projection, not a completed run); the papers do
+microseconds per day of computing. Projected to one millisecond, that is
+a 91-year computation (a projection, not a completed run). The papers do
 not say which step that single-step run used, and it may be smaller than
-52 ps. The flow around the platelets does not need such small steps;
-that mismatch is what the method of §2 exploits.</p>
+52 ps. The flow around the platelets does not need such small steps.
+That mismatch is what the method of §2 exploits.</p>
 </div>
 <h3 id="the-102-million-particle-clot">The 102-million-particle
 clot</h3>
@@ -720,8 +721,8 @@ platelets</span><sup class="sn-ref"><a href="#note-8" title="Same source as note
 102,300,840 particles in all, of which platelets are about one third
 (our arithmetic: 0.343). Of the platelets, <span class="claim"
 src="2205.14121v1#p6">70 are flowing and 180
-aggregating</span><label id="note-9" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p6" target="_blank" rel="noopener" title="paragraph p6">Zhu et al. 2022, abstract</a></span></span>;
-the 180 aggregating platelets are those of the two clots (2 × 90). The
+aggregating</span><label id="note-9" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p6" target="_blank" rel="noopener" title="paragraph p6">Zhu et al. 2022, abstract</a></span></span>.
+The 180 aggregating platelets are those of the two clots (2 × 90). The
 flow is DPD and the platelets CGMD (Background), so <span class="claim"
 src="2205.14121v1#p27">the model spans 6 orders of magnitude in space
 and 9 in
@@ -744,9 +745,9 @@ ns</span><sup class="sn-ref"><a href="#note-12" title="Same source as note 12">1
 would need
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6.0</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">6.0 \times 10^{5}</annotation></semantics></math>
 (our arithmetic). The flow is driven by a constant pressure and changes
-slowly; the factor of 32 between the two step sizes is time spent
+slowly. The factor of 32 between the two step sizes is time spent
 resolving fluid motion that does not need it. These counts assume the
-finest platelet step; the single-step reference that the authors timed
+finest platelet step. The single-step reference that the authors timed
 may use a smaller one, which the papers do not give (research note
 below).</p>
 <h3 id="single-time-stepping">Single time stepping</h3>
@@ -765,7 +766,7 @@ that is, less than 0.03 microseconds of simulated time per day of
 computing. At 0.03 µs/day, one millisecond takes 33,000 days, 91.3 years
 (our arithmetic). This is the paper’s projection from that measured
 speed, not a consequence of the step count above, and not the duration
-of a completed run; the 3 months of the same headline are likewise
+of a completed run. The 3 months of the same headline are likewise
 projected from the measured speed of AI-MTS (§2): <span class="claim"
 src="2205.14121v1#p13">AI-MTS can reduce the simulation time from 91
 years to 3 months for a 1 millisecond simulated
@@ -773,7 +774,7 @@ time</span><label id="note-14" for="sn-17" class="margin-toggle sidenote-number"
 <p>One millisecond is still far short of the minutes over which a clot
 grows (lecture 1, §3). Particle simulations of this size answer
 questions about the first moments of aggregation, the stresses on
-platelets in the shell of a clot, or the mechanics of one cell; they do
+platelets in the shell of a clot, or the mechanics of one cell. They do
 not simulate a thrombus forming. That gap is the reason for both the
 adaptive stepping of §2 and the single-platelet surrogates of §5–§6.</p>
 <div class="details deep">
@@ -785,12 +786,12 @@ and that it integrates at the finest resolution, but neither the
 preprint nor the companion paper gives its value. A consistency check
 suggests it is smaller than 52 ps (our arithmetic throughout). At 0.03
 µs/day and 52 ps, STS would complete about 577 steps a day, 150 s per
-step; with 135 GFLOP per step that is 0.9 GFLOP/s on 64 nodes rated at
+step. With 135 GFLOP per step that is 0.9 GFLOP/s on 64 nodes rated at
 <span class="claim" src="2205.14121v1#p38">0.97 TFlop/s for 2
 CPUs</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p38" target="_blank" rel="noopener" title="paragraph p38">Zhu et al. 2022, 4.1. Implementation</a></span></span>
 each (62 TFLOP/s in all), about 0.0015% of peak. AI-MTS on the same 64
 nodes (8.78 µs/day at the 1.664 ns fluid step) completes about 5,280
-fluid steps a day, 16 s each; by the work count of
+fluid steps a day, 16 s each. By the work count of
 <a class="figref" href="#fig-mts">Figure 1</a> each fluid step costs
 about 32/3.6 ≈ 9 single-step updates of work, about 1.2 TFLOP, or 74
 GFLOP/s. STS at 52 ps would then use the same machine about 80 times
@@ -809,8 +810,8 @@ of why measured speeds and step counts do not track each other (§2).</p>
 <h2>2. Adaptive multiple time stepping (AI-MTS)</h2>
 <div class="l1">
 <p><strong>In short.</strong> Not every part of the clot simulation
-needs the smallest step. The plasma can advance in steps of 1.664 ns; a
-platelet that is only flowing can take 416 ps; only platelets that are
+needs the smallest step. The plasma can advance in steps of 1.664 ns. A
+platelet that is only flowing can take 416 ps. Only platelets that are
 touching and binding need 52 ps. AI-MTS splits the simulation into
 levels with different steps and uses a small trained network to decide,
 from the recent motion of the platelets, how fine each platelet’s step
@@ -832,7 +833,7 @@ tabindex="0">Multiple time stepping</span> advances each part of a
 simulation at the step its fastest motion requires. AI-MTS <span
 class="claim" src="2205.14121v1#p30">applies a larger static timestep
 size in the range of microseconds to nanoseconds to the fluid
-hemodynamics, and a smaller adaptive timestep size at picoseconds to
+haemodynamics, and a smaller adaptive timestep size at picoseconds to
 nanoseconds to the
 platelet</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p30" target="_blank" rel="noopener" title="paragraph p30">Zhu et al. 2022, 3.3. The AI-MTS algorithm</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2205.14121" target="_blank" rel="noopener" data-title="AI-aided multiscale modeling of physiologically-significant blood clots" data-authors="Yicong Zhu, Changnian Han, Peng Zhang, and 5 others">Zhu et al. 2022</a>).
@@ -864,26 +865,26 @@ instead of 32: an eight-fold cut for that platelet (our arithmetic).</p>
 <p><strong>Figure 1.</strong> One fluid step of AI-MTS (1.664 ns) and
 the platelet updates inside it, with the work per fluid step drawn to
 scale: single time stepping at 52 ps for every particle (grey) against
-AI-MTS (slate: fluid and wall, once; ochre: aggregating platelets, 32
-times; teal: flowing platelets, at the chosen step). At the paper’s mix
-of 180 aggregating and 70 flowing platelets, with the flowing ones at
-416 ps, the count falls by a factor of 3.6. <em>Try:</em> move all 250
-platelets to flowing; the factor reaches 15.8, and it can never exceed
-32, the ratio of the fluid step to the finest platelet step. Simplified:
-our count assumes every particle costs the same per update and ignores
-the interface level and communication; the measured speed-ups in the
-text are larger than this count, for reasons the papers do not spell
-out.</p>
+AI-MTS (slate: fluid and wall once, ochre: aggregating platelets 32
+times, and teal: flowing platelets at the chosen step). At the paper’s
+mix of 180 aggregating and 70 flowing platelets, with the flowing ones
+at 416 ps, the count falls by a factor of 3.6. <em>Try:</em> move all
+250 platelets to flowing. The factor reaches 15.8, and it can never
+exceed 32, the ratio of the fluid step to the finest platelet step.
+Simplified: our count assumes every particle costs the same per update
+and ignores the interface level and communication. The measured
+speed-ups in the text are larger than this count, for reasons the papers
+do not spell out.</p>
 </div>
 <h3 id="the-step-size-predictor">The step-size predictor</h3>
 <p>The step of each platelet is decided from its recent motion. <span
 class="claim" src="2205.14121v1#p35">The platelet motion is
 characterised by six physics measurements, calculated during the
 simulation, in time series including angular velocity components,
-kinetic energies, and the surrounding flow speed at the platelet center
+kinetic energies, and the surrounding flow speed at the platelet centre
 of
 mass</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>.
-The pipeline has three stages: denoising filters; <span class="claim"
+The pipeline has three stages: denoising filters, <span class="claim"
 src="2205.14121v1#p35">two-layer LSTM autoencoders (16 and 4 units)
 taking the most recent 50 data points of 200 µs as input and producing 8
 latent features; and 4-layer feedforward networks (32, 16, 8, 1 neurons)
@@ -905,9 +906,9 @@ the number of steps until it is run again. <span class="claim"
 src="2205.14121v1#p36">Each training sample is a 50 × 6 matrix, with
 1,600 samples in total, and the timestep labels were found by trial and
 error by examining possible
-values</span><label id="note-20" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p36" target="_blank" rel="noopener" title="paragraph p36">Zhu et al. 2022, 3.3. The AI-MTS algorithm</a></span></span>;
-<span class="claim" src="2205.14121v1#p36">the label is categorized in
-terms of the factor
+values</span><label id="note-20" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p36" target="_blank" rel="noopener" title="paragraph p36">Zhu et al. 2022, 3.3. The AI-MTS algorithm</a></span></span>,
+and <span class="claim" src="2205.14121v1#p36">the label is categorised
+in terms of the factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>.</p>
 <p>The network runs beside the simulator, not inside it. <span
 class="claim" src="2205.14121v1#p42">The inference outputs are
@@ -965,8 +966,8 @@ The companion paper in the Journal of Supercomputing ran the same
 102-million-particle system on two machines, <span class="claim"
 src="doi_10.1007_s11227-022-04648-4#p18">AiMOS, a Summit-like system,
 and SeaWulf, a conventional multi-core
-cluster</span><label id="note-28" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.osti.gov/servlets/purl/1876268" target="_blank" rel="noopener" title="paragraph p18">Han et al. 2022 (100 million particles, J Supercomputing), Section 1 Introduction</a></span></span>;
-on AiMOS with GPUs, <span class="claim"
+cluster</span><label id="note-28" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.osti.gov/servlets/purl/1876268" target="_blank" rel="noopener" title="paragraph p18">Han et al. 2022 (100 million particles, J Supercomputing), Section 1 Introduction</a></span></span>.
+On AiMOS with GPUs, <span class="claim"
 src="doi_10.1007_s11227-022-04648-4#p12">scaling up to 192 nodes with a
 peak speed of 11 petaflops, the simulation achieved a rate of 423
 µs/day, 500 times faster than the conventional algorithm using a static
@@ -1039,7 +1040,7 @@ src="doi_10.1007_s11227-022-04648-4#t3">SeaWulf 0.04 and 24.77
 µs/day</span><label id="note-31" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.osti.gov/servlets/purl/1876268" target="_blank" rel="noopener" title="paragraph t3">Han et al. 2022 (100 million particles, J Supercomputing), Section 5 Conclusion</a></span></span>,
 <span class="claim" src="doi_10.1007_s11227-022-04648-4#t3">AiMOS CPU
 only 0.10 and
-81.94</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>
+81.94</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>,
 and <span class="claim" src="doi_10.1007_s11227-022-04648-4#t3">AiMOS
 with GPUs 0.73 and
 423.36</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>.
@@ -1065,7 +1066,7 @@ balancing</span><label id="note-33" for="sn-47" class="margin-toggle sidenote-nu
 in the companion paper’s text, and 819 from the maxima of its table (our
 ratio). So either the single-step reference runs at a smaller step than
 52 ps, or its cost per step is higher (load imbalance from the uneven
-particle density, communication), or both; the papers do not give the
+particle density, communication), or both. The papers do not give the
 reference step, and the speed-ups cannot be reconstructed from the step
 sizes. The FLOP check in the research note of §1 makes the first
 explanation the more plausible one. They are measured wall-clock ratios
@@ -1079,8 +1080,8 @@ although the fastest results used one.</p>
 <p><strong>Research note: versions and attributions.</strong> The arXiv
 preprint (2022) became a Computer Physics Communications article
 (vol. 287, 2023, article 108718)
-(<a class="cite" href="https://impact.ornl.gov/en/publications/ai-aided-multiscale-modeling-of-physiologically-significant-blood/" target="_blank" rel="noopener" data-title="AI-aided multiscale modeling of physiologically-significant blood clots">Zhu et al. 2023 (Comput Phys Commun)</a>);
-the numbers here are the preprint’s, and the journal version may differ.
+(<a class="cite" href="https://impact.ornl.gov/en/publications/ai-aided-multiscale-modeling-of-physiologically-significant-blood/" target="_blank" rel="noopener" data-title="AI-aided multiscale modeling of physiologically-significant blood clots">Zhu et al. 2023 (Comput Phys Commun)</a>).
+The numbers here are the preprint’s, and the journal version may differ.
 The 192-node, 11-petaflop, 423 µs/day, and 500× figures belong to the J.
 Supercomputing paper, not to the preprint. Two inconsistencies inside
 that paper
@@ -1097,14 +1098,14 @@ for
 AiMOS-C</span><sup class="sn-ref"><a href="#note-33" title="Same source as note 33">33</a></sup>,
 which are not all consistent with the table’s maximum speeds. The step
 predictor is described as choosing the step “for the platelet component”
-from the latest platelet dynamics; whether each of the 250 platelets has
+from the latest platelet dynamics. Whether each of the 250 platelets has
 its own step or the platelets are grouped into a flowing and an
 aggregating sublevel is not stated unambiguously. The step predictor was
 trained on <span class="claim" src="2205.14121v1#p36">simulations of
 flowing platelets under shear
 blood</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2205.14121" target="_blank" rel="noopener" data-title="AI-aided multiscale modeling of physiologically-significant blood clots" data-authors="Yicong Zhu, Changnian Han, Peng Zhang, and 5 others">Zhu et al. 2022</a>),
-yet it must assign the finest step to aggregating platelets; how it
+yet it must assign the finest step to aggregating platelets. How it
 recognises them is not described. The text also describes the last
 network layer as having a single neuron, while the pseudocode has it
 return both a step and the number of steps
@@ -1120,7 +1121,7 @@ run a planned set of them once, fit a regressor from their inputs to the
 output of interest, and use the regressor afterwards. Which regressor
 works depends on how many runs can be afforded. For a blood pump with 32
 simulated designs, a Gaussian process let an optimiser search designs in
-minutes instead of an estimated 12 million CPU hours; when the optimiser
+minutes instead of an estimated 12 million CPU hours. When the optimiser
 was allowed well outside the simulated designs, the one design it
 proposed was predicted within about 10%, against about 50% for the
 designs proposed with a linear model and a small neural network (one
@@ -1195,7 +1196,7 @@ described)</td>
 <td style="text-align: left;">Aorta shapes</td>
 <td style="text-align: left;">1,000 synthetic shapes, each compressed to
 a few shape coefficients</td>
-<td style="text-align: left;">velocity, pressure and wall shear stress
+<td style="text-align: left;">velocity, pressure, and wall shear stress
 fields</td>
 <td style="text-align: right;">1,000 (train and test)</td>
 <td style="text-align: left;">principal components of shape and field,
@@ -1258,9 +1259,10 @@ the noise variance, and
 the vector of the simulated efficiencies) and gives an uncertainty with
 each prediction. The alternative was a Bayesian-regularised neural
 network (BRANN), a network whose weight penalty is set from the data
-rather than by hand; <span class="claim" src="pmc_PMC10156814#p37">it
-used a holdout set of 5 of the 32 designs and a single hidden layer of
-five neurons, as more neurons failed to improve the
+rather than by hand, and <span class="claim"
+src="pmc_PMC10156814#p37">it used a holdout set of 5 of the 32 designs
+and a single hidden layer of five neurons, as more neurons failed to
+improve the
 model</span><label id="note-39" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10156814/" target="_blank" rel="noopener" title="paragraph p37">Nissim et al. 2023 (NeoVAD blade optimisation), Surrogate model</a></span></span>.
 The third was a multilinear regression (MLR). The errors, in units of
 efficiency, measure different things for the three:</p>
@@ -1270,12 +1272,12 @@ fitted to, since <span class="claim" src="pmc_PMC10156814#p56">there is
 no specific validation or testing
 set</span><label id="note-40" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10156814/" target="_blank" rel="noopener" title="paragraph p56">Nissim et al. 2023 (NeoVAD blade optimisation), Surrogate model</a></span></span>:
 <span class="claim" src="pmc_PMC10156814#p56">RMSE
-0.0104</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>;</li>
+0.0104</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>,</li>
 <li>Gaussian process, five-fold <span class="term"
 data-def="Estimating a model’s performance by splitting the data into k parts, training on k − 1 and testing on the remaining one, and repeating so each part is tested once."
 tabindex="0">cross-validation</span> (each design predicted by a model
 that did not see it): <span class="claim" src="pmc_PMC10156814#p58">RMSE
-0.009541</span><label id="note-41" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10156814/" target="_blank" rel="noopener" title="paragraph p58">Nissim et al. 2023 (NeoVAD blade optimisation), Surrogate model</a></span></span>;</li>
+0.009541</span><label id="note-41" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10156814/" target="_blank" rel="noopener" title="paragraph p58">Nissim et al. 2023 (NeoVAD blade optimisation), Surrogate model</a></span></span>,</li>
 <li>BRANN, 5 held-out designs: <span class="claim"
 src="pmc_PMC10156814#p59">RMSE 0.01079 on the test set and 5.760 × 10⁻⁹
 on the training
@@ -1284,7 +1286,7 @@ set</span><label id="note-42" for="sn-61" class="margin-toggle sidenote-number">
 <p>The network fits its 27 training designs almost exactly (a ratio of
 about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">2 \times 10^6</annotation></semantics></math>
-between test and training error, our arithmetic); its error on the 5
+between test and training error, our arithmetic). Its error on the 5
 held-out designs is similar to the linear model’s error on the designs
 it was fitted to. With 5 test designs and three different kinds of
 error, these numbers do not separate the methods. The paper’s conclusion
@@ -1348,7 +1350,7 @@ extrapolate further from this region, the predictions and resulting
 simulations deviate from one
 another</span><sup class="sn-ref"><a href="#note-45" title="Same source as note 45">45</a></sup>.
 The surrogate predicts efficiency only. Blood damage and thrombus
-potential were not evaluated; the authors name them as future objectives
+potential were not evaluated. The authors name them as future objectives
 and note that the scaling laws their method relies on <span
 class="claim" src="pmc_PMC10156814#p72">are not so easily utilised for
 blood
@@ -1365,7 +1367,7 @@ expansion</span><label id="note-48" for="sn-75" class="margin-toggle sidenote-nu
 used to validate blood-damage simulations. <span class="claim"
 src="url_comsol-com-blogs-predicting-blood-damage-with-surrogate-mode#p7">Deep
 neural network surrogate models were used to predict blood velocity and
-hemolysis</span><label id="note-49" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.comsol.com/blogs/predicting-blood-damage-with-surrogate-modeling" target="_blank" rel="noopener" title="paragraph p7">COMSOL blog on Veryst hemolysis surrogates, Building and Training Surrogate Models</a></span></span>
+haemolysis</span><label id="note-49" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.comsol.com/blogs/predicting-blood-damage-with-surrogate-modeling" target="_blank" rel="noopener" title="paragraph p7">COMSOL blog on Veryst hemolysis surrogates, Building and Training Surrogate Models</a></span></span>
 (<a class="cite" href="https://www.comsol.com/blogs/predicting-blood-damage-with-surrogate-modeling" target="_blank" rel="noopener" data-title="Predicting Blood Damage with Surrogate Modeling">COMSOL blog on Veryst hemolysis surrogates</a>),
 with four inputs: the flow rate, the converging length, the neck
 diameter, and the diverging length. <span class="term"
@@ -1386,15 +1388,15 @@ layers</span><sup class="sn-ref"><a href="#note-51" title="Same source as note 5
 The same paragraph describes a second network with <span class="claim"
 src="url_comsol-com-blogs-predicting-blood-damage-with-surrogate-mode#p13">3
 hidden layers, each with 20 nodes using tanh activation
-functions</span><sup class="sn-ref"><a href="#note-51" title="Same source as note 51">51</a></sup>;
-from the wording it is not clear whether this is the haemolysis model or
+functions</span><sup class="sn-ref"><a href="#note-51" title="Same source as note 51">51</a></sup>.
+From the wording it is not clear whether this is the haemolysis model or
 a further velocity model. The velocity network was trained on values at
 <span class="claim"
 src="url_comsol-com-blogs-predicting-blood-damage-with-surrogate-mode#p13">all
 mesh points after expansion, with the diverging length set to
 0</span><sup class="sn-ref"><a href="#note-51" title="Same source as note 51">51</a></sup>,
-so its inputs are in effect the flow rate, the converging length, and
-the neck diameter, plus the position in the nozzle (our reading): it
+so its inputs are in effect the flow rate, the converging length and the
+neck diameter, plus the position in the nozzle (our reading): it
 predicts a field, not a single number.</p>
 <p>The velocity network was given <span class="claim"
 src="url_comsol-com-blogs-predicting-blood-damage-with-surrogate-mode#p14">a
@@ -1410,7 +1412,7 @@ the network’s output is not described. The haemolysis network was
 trained on a logarithm, because haemolysis spans orders of magnitude:
 <span class="claim"
 src="url_comsol-com-blogs-predicting-blood-damage-with-surrogate-mode#p17">trained
-to match the log of hemolysis, the results are within 10% accuracy
+to match the log of haemolysis, the results are within 10% accuracy
 across a wide range of
 inputs</span><label id="note-53" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.comsol.com/blogs/predicting-blood-damage-with-surrogate-modeling" target="_blank" rel="noopener" title="paragraph p17">COMSOL blog on Veryst hemolysis surrogates, Predictions Align with Previous Data</a></span></span>.
 The networks were <span class="claim"
@@ -1477,7 +1479,7 @@ class="claim" src="2204.08939v1#S3.SS2.p2">all CFD simulations were run
 in parallel, 4 CPUs per
 case</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>,
 while the networks were trained on a GPU (an RTX A6000 in one passage,
-an RTX 3090 in another); the hardware of the inference is not stated.
+an RTX 3090 in another). The hardware of the inference is not stated.
 The authors add that <span class="claim" src="2204.08939v1#S3.SS2.p6">a
 fair comparison should also consider the offline cost of constructing
 the
@@ -1515,15 +1517,15 @@ with 178 candidate flow features and a thrombus label rate of about 2%
 and
 0.7%</span><label id="note-64" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p27" target="_blank" rel="noopener" title="paragraph p27">Blum and Neidlin 2025, Section 2.1 Reference thrombosis model</a></span></span>.</p>
 <p>The pipeline is ordinary machine learning chosen for
-interpretability. Geometric features were removed, so that the model
-sees only local flow; <span class="claim" src="2512.15761v1#p34">all
-models employed class-balanced logistic
+interpretability. (i) Geometric features were removed, so that the model
+sees only local flow, (ii) <span class="claim"
+src="2512.15761v1#p34">all models employed class-balanced logistic
 regression</span><label id="note-65" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p34" target="_blank" rel="noopener" title="paragraph p34">Blum and Neidlin 2025, Section 2.2 Machine learning pipeline</a></span></span>
-to cope with labels at 0.7–2% of cells; <span class="claim"
+to cope with labels at 0.7–2% of cells, (iii) <span class="claim"
 src="2512.15761v1#p31">14 base features were expanded to 126 engineered
 variables</span><label id="note-66" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p31" target="_blank" rel="noopener" title="paragraph p31">Blum and Neidlin 2025, Section 2.2 Machine learning pipeline</a></span></span>
-(squares, logarithms, and pairwise products); and <span class="claim"
-src="2512.15761v1#p46">recursive feature elimination used
+(squares, logarithms, and pairwise products), and (iv) <span
+class="claim" src="2512.15761v1#p46">recursive feature elimination used
 leave-one-feature-out cross-validation with five stratified
 folds</span><label id="note-67" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p46" target="_blank" rel="noopener" title="paragraph p46">Blum and Neidlin 2025, Section 2.2 Machine learning pipeline</a></span></span>.
 For testing, <span class="claim" src="2512.15761v1#p34">20% of the data
@@ -1563,11 +1565,11 @@ thrombosis.</p>
 <h3 id="choosing-a-regressor">Choosing a regressor</h3>
 <p>The four cases suggest a rule of thumb. With tens of runs, use a
 Gaussian process (or a linear model) and its uncertainty, and check the
-optimum with a new simulation; in the one pump study read here, the
+optimum with a new simulation. In the one pump study read here, the
 design proposed with the Gaussian process was predicted within about 10%
 when the optimiser left the simulated designs, against about 50% for the
 designs proposed with the other two regressors (one checked design per
-model; the same ordering at two levels of extrapolation). With
+model, the same ordering at two levels of extrapolation). With
 thousands, a neural network works, and constraints built into its form
 (a no-slip wall, a log target) are worth more than size. When the input
 is a shape, compress the family of shapes first, and test on shapes
@@ -1586,7 +1588,7 @@ none of its numbers is used elsewhere in this lecture.</p>
 initiation under flow (Axioms, 2023), trained on 7,675 two-dimensional
 simulations of coagulation under flow, mapping thrombin-generation
 descriptors (endogenous thrombin potential, peak thrombin, time to peak,
-lag time), injury size and flow speed to whether coagulation is
+lag time), injury size, and flow speed to whether coagulation is
 initiated, reported at 94% test accuracy, with endogenous thrombin
 potential and peak thrombin as the main drivers. Unverified.</li>
 <li>An autoencoder predicting deformed transcatheter aortic valve
@@ -1660,11 +1662,11 @@ diffusion coefficient and a loss of ε = 1% per step. Left: the fields at
 the current step; right: the total amount over the rollout. At step 100
 the surrogate keeps 36.6% of the total and its field differs from the
 truth by 64%, against 1.2% after one step. <em>Try:</em> step back to t
-= 1 and t = 10 to see how small the early errors are; then switch on
+= 1 and t = 10 to see how small the early errors are. Then switch on
 “rescale to true total”, which enforces conservation as a hard
 constraint: the total is exact and the field error at step 100 falls to
 3.3%, the part due to the wrong diffusion coefficient. Simplified: our
-own toy, not the Cellular Potts model of the text; a learned surrogate’s
+own toy, not the Cellular Potts model of the text. A learned surrogate’s
 errors are not a fixed fraction per step.</p>
 </div>
 <h3 id="a-u-net-surrogate-of-a-cellular-potts-model">A U-Net surrogate
@@ -1683,7 +1685,7 @@ al.</span><label id="note-74" for="sn-112" class="margin-toggle sidenote-number"
 in which endothelial cells and a diffusing chemical they secrete form a
 network of vessels. Its cost is in the random site copies: <span
 class="claim" src="pmc_PMC12611147#p40">at each Monte Carlo step, the
-model creates cell movement by selecting random pairs of neighboring
+model creates cell movement by selecting random pairs of neighbouring
 voxels</span><label id="note-75" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12611147/" target="_blank" rel="noopener" title="paragraph p40">Comlekoglu et al. 2025 (Cellular Potts surrogate), Cellular-Potts agent-based mechanistic model</a></span></span>.</p>
 <p>The surrogate is an image-to-image U-Net. <span class="claim"
 src="pmc_PMC12611147#p56">Training pairs were a saved model
@@ -1696,16 +1698,16 @@ data-def="In a Cellular Potts model, the unit of time: as many random site-copy 
 tabindex="0">Monte Carlo steps</span> (MCS) is the surrogate’s step.</p>
 <p>For one step the surrogate beats a meaningful baseline on two of the
 three measures used below. Over 100 steps of the CPM the configuration
-changes only a little, so “predict no change” is already a good guess;
-<span class="claim" src="pmc_PMC12611147#p15">the surrogate predictions
-reached a mean Dice score of 0.82 against 0.77 for the input
+changes only a little, so “predict no change” is already a good guess,
+and <span class="claim" src="pmc_PMC12611147#p15">the surrogate
+predictions reached a mean Dice score of 0.82 against 0.77 for the input
 configuration itself, compared with ground truth, for a single
 prediction step of 100
 MCS</span><label id="note-77" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12611147/" target="_blank" rel="noopener" title="paragraph p15">Comlekoglu et al. 2025 (Cellular Potts surrogate), Surrogate predictive performance evaluation</a></span></span>,
 and <span class="claim" src="pmc_PMC12611147#p15">the chemical field’s
 mean squared error was 0.021 against
-0.038</span><sup class="sn-ref"><a href="#note-77" title="Same source as note 77">77</a></sup>;
-the distance between the size distributions of the lacunae (defined
+0.038</span><sup class="sn-ref"><a href="#note-77" title="Same source as note 77">77</a></sup>.
+The distance between the size distributions of the lacunae (defined
 below) did not separate them, <span class="claim"
 src="pmc_PMC12611147#p15">20.41 (s.d. 9.72) for the surrogate against
 21.09 (s.d. 7.77) for the input
@@ -1751,7 +1753,7 @@ and it <span class="claim" src="pmc_PMC12611147#p16">appears to predict
 lower diffusive field concentrations
 overall</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>.
 That a deterministic network trained with a pixel-wise loss drifts
-toward an averaged, smoother configuration is our reading, not the
+towards an averaged, smoother configuration is our reading, not the
 paper’s statement. In use, <span class="claim"
 src="pmc_PMC12611147#p32">the surrogate is best suited for single
 prediction steps but retains predictive ability up to 3 steps (300 MCS)
@@ -1771,7 +1773,7 @@ s</span><sup class="sn-ref"><a href="#note-84" title="Same source as note 84">84
 a speed-up of 3.6, and the GPU surrogate against the 32-core native code
 is 146× (our arithmetic). The “32 cores” are hardware threads: <span
 class="claim" src="pmc_PMC12611147#p21">32-core runs represent full
-utilization of the 5950x 16-core, 32-thread
+utilisation of the 5950x 16-core, 32-thread
 processor</span><sup class="sn-ref"><a href="#note-83" title="Same source as note 83">83</a></sup>.
 Most of the 562× is the GPU. The authors suggest <span class="claim"
 src="pmc_PMC12611147#p32">alternating between the surrogate and the
@@ -1800,8 +1802,8 @@ Models that predict any time directly, without feeding back their
 output, avoid the compounding, but <span class="claim"
 src="2310.05963v2#S5.SS2.p3">they are outperformed by autoregressive
 baselines most of the
-time</span><label id="note-87" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.05963v2#S5.SS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS2.p3">Luo et al. 2023, Section 5.2 Multi-Step Prediction</a></span></span>;
-<span class="claim" src="2310.05963v2#S5.SS2.p3">in the worst case,
+time</span><label id="note-87" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.05963v2#S5.SS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS2.p3">Luo et al. 2023, Section 5.2 Multi-Step Prediction</a></span></span>,
+and <span class="claim" src="2310.05963v2#S5.SS2.p3">in the worst case,
 DeepONet is consistently worse than all other baselines, even after 20
 steps of error
 accumulation</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>.
@@ -1810,14 +1812,14 @@ src="2310.05963v2#S5.SS2.p4">to train multiple models with varying step
 sizes</span><label id="note-88" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.05963v2#S5.SS2.p4" target="_blank" rel="noopener" title="paragraph S5.SS2.p4">Luo et al. 2023, Section 5.2 Multi-Step Prediction</a></span></span>,
 or <span class="claim" src="2310.05963v2#S5.SS2.p4">imposing physical
 constraints on the model, effectively rendering it
-physics-informed</span><sup class="sn-ref"><a href="#note-88" title="Same source as note 88">88</a></sup>;
-physics-informed losses are the subject of lecture 3.</p>
+physics-informed</span><sup class="sn-ref"><a href="#note-88" title="Same source as note 88">88</a></sup>.
+Physics-informed losses are the subject of lecture 3.</p>
 <p>Mesh-based graph networks show the same pattern. A study of
 intracranial aneurysms compares MeshGraphNet (MGN), a graph network that
 passes messages between neighbouring mesh nodes, with PI-MGN, the same
 network trained with an added physics loss. Its 105 geometries are <span
-class="claim" src="pmc_PMC12987941#p10">semi-idealized geometries, as
-they combine an idealized toroidal parent artery with a patient-specific
+class="claim" src="pmc_PMC12987941#p10">semi-idealised geometries, as
+they combine an idealised toroidal parent artery with a patient-specific
 aneurysm
 bulge</span><label id="note-89" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p10">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Dataset</a></span></span>.
 On these semi-idealised aneurysms, <span class="claim"
@@ -1849,7 +1851,7 @@ where possible, as <a class="figref" href="#fig-rollout">Figure 2</a>
 does by rescaling. Where the horizon is long, compare the options over
 that horizon: a model that takes time as an input (§5–§6) cannot
 compound errors through feedback, but in CFDBench such models were less
-accurate than autoregressive ones most of the time; a hybrid that
+accurate than autoregressive ones most of the time. A hybrid that
 returns to the solver periodically, or several models with different
 step sizes, are the other options.</p>
 </section>
@@ -1865,7 +1867,7 @@ neural operator learns that map, so a new input function needs one
 evaluation, not a new simulation or a new training run. A DeepONet does
 it with two networks: one reads the input function and returns a short
 list of coefficients, the other reads the point where the output is
-wanted and returns the same number of basis values; the output is the
+wanted and returns the same number of basis values. The output is the
 sum of their products. For a platelet, the first network reads the
 stiffness, the second a membrane particle’s starting position and the
 time. <a class="figref" href="#fig-deeponet">Figure 3</a> builds such a
@@ -1941,13 +1943,13 @@ data-def="In a DeepONet, the sub-network that reads the input function (its valu
 tabindex="0">branch network</span> returns
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 numbers
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>b</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b_1(u), \dots, b_p(u)</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>b</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b_1(u), \dots, b_p(u)</annotation></semantics></math>,
 the <span class="term"
 data-def="In a DeepONet, the sub-network that reads the query coordinate (a position, a time) and returns p basis-function values; the output is the sum of coefficient times basis value."
 tabindex="0">trunk network</span> returns
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 numbers
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>τ</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tau_1(y), \dots, \tau_p(y)</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>τ</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tau_1(y), \dots, \tau_p(y)</annotation></semantics></math>,
 and the output is their inner product,</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></munderover><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>τ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
 G(u)(y) \approx \sum_{k=1}^{p} b_k(u)\, \tau_k(y),
@@ -1956,8 +1958,8 @@ G(u)(y) \approx \sum_{k=1}^{p} b_k(u)\, \tau_k(y),
 Eq.
 1</span><label id="note-98" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.03193v3#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Lu et al. 2019, Section 2.1 Deep operator networks (DeepONets)</a></span></span>
 (the paper writes the trunk outputs as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>k</mi></msub><annotation encoding="application/x-tex">t_k</annotation></semantics></math>;
-we write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>k</mi></msub><annotation encoding="application/x-tex">t_k</annotation></semantics></math>.
+We write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\tau_k</annotation></semantics></math>
 to keep
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
@@ -2008,7 +2010,7 @@ functions
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\tau_k</annotation></semantics></math>
 are extracted from 10 training outlines with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
-evenly spaced between 0.07 and 0.77; the coefficients
+evenly spaced between 0.07 and 0.77. The coefficients
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b_k(c)</annotation></semantics></math>
 are interpolated linearly between those 10 values and extended linearly
 beyond them, roughly as a ReLU network would. Left: the true outline
@@ -2038,9 +2040,9 @@ size: the toy’s held-out step on the soft side is 11% in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><msup><mi>a</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">Ca^*</annotation></semantics></math>.
 At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0.77</mn></mrow><annotation encoding="application/x-tex">c = 0.77</annotation></semantics></math>
-the error is 8.7% (basis alone 1.2%). Simplified: our own toy; the basis
+the error is 8.7% (basis alone 1.2%). Simplified: our own toy. The basis
 is computed from the training outlines (proper orthogonal decomposition)
-rather than learned by a trunk network; the errors are relative to the
+rather than learned by a trunk network. The errors are relative to the
 size of the deformation, which is tiny at the stiff end (at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0.07</mn></mrow><annotation encoding="application/x-tex">c = 0.07</annotation></semantics></math>
 with the ends left out the error is 38% of a very small deformation), so
@@ -2072,11 +2074,11 @@ variant called POD-DeepONet uses exactly that). The two error sources
 remain. §6 shows both in the platelet operator: errors that grow with
 deformation inside the range, and a measured extrapolation test.</p>
 <div class="details deep">
-<p><strong>Research note: sensors, stacking and conditioning.</strong>
+<p><strong>Research note: sensors, stacking, and conditioning.</strong>
 The DeepONet paper requires only that <span class="claim"
 src="1910.03193v3#S2.SS1.p1">the sensors are the same for all input
-functions</span><label id="note-103" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.03193v3#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Lu et al. 2019, Section 2.1 Deep operator networks (DeepONets)</a></span></span>;
-the output points
+functions</span><label id="note-103" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.03193v3#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Lu et al. 2019, Section 2.1 Deep operator networks (DeepONets)</a></span></span>.
+The output points
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
 may differ between samples. It describes a “stacked” version with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
@@ -2084,14 +2086,14 @@ separate branch networks and the usual “unstacked” one with a single
 branch returning all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 coefficients. In the platelet operator the input “function” is two
-scalars, so the branch is an ordinary small network; the operator view
+scalars, so the branch is an ordinary small network. The operator view
 matters for the output, which is a function of particle and time. The
 theorem behind the architecture <span class="claim"
 src="1910.03193v3#abstract">guarantees only a small approximation error
-for a sufficiently large network and does not consider optimization and
-generalization
-errors</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 96">96</a></sup>;
-whether a given operator generalises is an empirical question, as in
+for a sufficiently large network and does not consider optimisation and
+generalisation
+errors</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 96">96</a></sup>.
+Whether a given operator generalises is an empirical question, as in
 §6.</p>
 </div>
 </section>
@@ -2104,13 +2106,13 @@ stiffnesses. Given a stiffness, a starting particle position, and a
 time, it returns where that particle is. On complete trajectories at the
 trained stiffnesses, about nine in ten of whose points were also
 training points, its median error is below 1% and its worst error below
-4%; on the held-out tenth of the points, pooled over all stiffnesses,
-the paper gives only a histogram, peaked below 1% with a tail to 5%; the
+4%. On the held-out tenth of the points, pooled over all stiffnesses,
+the paper gives only a histogram, peaked below 1% with a tail to 5%. The
 error grows as the platelet gets softer and deforms more, and it peaks
 when the hollow model membrane folds and touches itself, and drifts
 upward late in the tumble. Retrained without the stiffest and softest
 platelets and then tested on them, it kept median errors below 3% and a
-maximum of 8%; on the soft side that test doubles the capillary number.
+maximum of 8%. On the soft side that test doubles the capillary number.
 The papers state that it is four to five orders of magnitude faster than
 the particle simulation, but do not time it. A companion study predicts
 the accumulated stress on each membrane particle as well, with typical
@@ -2118,7 +2120,7 @@ errors of 0.3 to 0.7%.</p>
 </div>
 <h3 id="the-data-and-the-operator">The data and the operator</h3>
 <p>The training simulations are those of the running example: a platelet
-<span class="claim" src="2506.20341v1#S2.SS2.p1">initialized as a hollow
+<span class="claim" src="2506.20341v1#S2.SS2.p1">initialised as a hollow
 ellipsoid 4 × 4 × 1 µm discretised into ≈ 18,000
 particles</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2506.20341" target="_blank" rel="noopener" data-title="A Neural-Operator Surrogate for Platelet Deformation Across Capillary Numbers" data-authors="Marco Laudato">Laudato 2025 (capillary numbers)</a>)
@@ -2134,7 +2136,7 @@ That step, 240 ps, lies between the 208 and 416 ps levels that AI-MTS
 gives flowing platelets (§2), which fits a single platelet that never
 binds to another. The model platelet is simpler than those of the clot
 simulation in §1: <span class="claim"
-src="2506.20341v1#S2.SS2.p1">nearest neighbors are linked by harmonic
+src="2506.20341v1#S2.SS2.p1">nearest neighbours are linked by harmonic
 bonds</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
 on a hollow shell, with no cytoplasm or cytoskeleton inside. The
 stiffness of the membrane bonds was varied: <span class="claim"
@@ -2171,13 +2173,13 @@ form the branch input, while
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mn>0</mn></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathbf{x}_0, t)</annotation></semantics></math>
 is supplied to the trunk, and the outputs are combined by an inner
 product into the particle’s absolute position
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{x}(t)</annotation></semantics></math></span><label id="note-109" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S3.p3" target="_blank" rel="noopener" title="paragraph S3.p3">Laudato 2025 (capillary numbers), Section 3 Neural Operator Surrogate Model</a></span></span>;</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{x}(t)</annotation></semantics></math></span><label id="note-109" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S3.p3" target="_blank" rel="noopener" title="paragraph S3.p3">Laudato 2025 (capillary numbers), Section 3 Neural Operator Surrogate Model</a></span></span>,</li>
 <li>sizes: <span class="claim" src="2506.20341v1#S3.p3">the branch net
 has 2 hidden layers with 32 and 16 nodes, the trunk 3 hidden layers with
 32, 32 and 16 nodes, and the latent dimension is
 32</span><sup class="sn-ref"><a href="#note-109" title="Same source as note 109">109</a></sup>,
 so
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">p = 32</annotation></semantics></math>;</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">p = 32</annotation></semantics></math>,</li>
 <li>training: <span class="claim" src="2506.20341v1#S3.p4">Adam over 100
 epochs, learning rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><annotation encoding="application/x-tex">10^{-3}</annotation></semantics></math>
@@ -2191,7 +2193,7 @@ tuples, with ReLU activations in both networks.</li>
 </ul>
 <p>Two things follow from this form. Time is an input, so the operator
 gives the shape at any moment directly, without stepping through the
-ones before; no prediction is fed back, so errors cannot compound as
+ones before. No prediction is fed back, so errors cannot compound as
 they do in §4. This does not make the error constant in time: the paper
 reports <span class="claim" src="2506.20341v1#S5.p2">a slow drift in the
 non-periodic post-contact
@@ -2202,13 +2204,13 @@ such as zero net hydrodynamic torque. And since
 is the same in every training run, the branch in effect learns a
 function of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
-alone; varying the shear stress would need new training data.</p>
+alone. Varying the shear stress would need new training data.</p>
 <h3 id="accuracy-inside-the-trained-range">Accuracy inside the trained
 range</h3>
 <p>Because the 90% training sample is drawn from all tuples, <span
 class="claim" src="2506.20341v1#S4.p1">every value of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
-appears in the optimizer
+appears in the optimiser
 mini-batches</span><label id="note-112" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Laudato 2025 (capillary numbers), Section 4 Per-capillary Number Analysis</a></span></span>:
 the main test is not a prediction for an unseen stiffness. Nor is it a
 test on unseen points alone: <span class="claim"
@@ -2310,12 +2312,12 @@ A trunk that is a plain multilayer perceptron of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mn>0</mn></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathbf{x}_0, t)</annotation></semantics></math>
 represents smooth functions well and sudden contacts badly. The authors
 note that <span class="claim" src="2506.20341v1#S4.p5">such self-contact
-is an artifact of the hollow-shell idealization; a realistic platelet,
+is an artefact of the hollow-shell idealisation; a realistic platelet,
 with cytoplasm and spectrin cytoskeleton, would not experience
 it</span><sup class="sn-ref"><a href="#note-117" title="Same source as note 117">117</a></sup>,
 and propose <span class="claim" src="2506.20341v1#abstract">graph neural
 trunks and physics-informed torque
-regularization</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>.</p>
+regularisation</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>.</p>
 <h3 id="extrapolation-to-unseen-stiffnesses">Extrapolation to unseen
 stiffnesses</h3>
 <p>A test on unseen inputs needs retraining. The authors note that <span
@@ -2329,9 +2331,9 @@ each</span><label id="note-119" for="sn-185" class="margin-toggle sidenote-numbe
 and instead retrained once without the two extremes. <span class="claim"
 src="2506.20341v1#abstract">The held-out stiffest and most compliant
 platelets retain sub-3% median error and an 8%
-maximum</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>;
-<span class="claim" src="2506.20341v1#S4.SS1.p1">most particles incur
-errors between 1% and
+maximum</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>,
+and <span class="claim" src="2506.20341v1#S4.SS1.p1">most particles
+incur errors between 1% and
 3%</span><label id="note-120" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Laudato 2025 (capillary numbers), Section 4.1 Extrapolation Study</a></span></span>.
 The worst error is about twice that of the in-range test (below 8%
 against below 4%), but the two figures are not of the same kind: the
@@ -2379,7 +2381,7 @@ which is the trunk-basis limit of §5 again.</p>
 src="2506.20341v1#abstract">while accelerating computation by four to
 five orders of
 magnitude</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>.
-The paper reports no timing of its own; its introduction attributes the
+The paper reports no timing of its own. Its introduction attributes the
 figure to earlier work: <span class="claim"
 src="2506.20341v1#S1.p1">recent platelet-specific implementations show
 that a single DeepONet evaluation reproduces full platelet dynamics with
@@ -2400,12 +2402,12 @@ In such a model, a CFD solver would pass the local shear to the operator
 and receive the platelet’s deformation or stress in return, many
 thousands of times per heartbeat, which is affordable only if the
 operator is cheap. That coupling is announced, not yet demonstrated in
-the texts read here; lecture 5 discusses how errors of such embedded
+the texts read here. Lecture 5 discusses how errors of such embedded
 operators would compose with the solver’s.</p>
 <div class="details deep">
 <p><strong>Research note: scope of the platelet results and
 inconsistencies in the paper.</strong> All results are for one platelet
-model (a hollow shell, ~18,000 particles; the 102-million-particle
+model (a hollow shell, ~18,000 particles. The 102-million-particle
 simulation of §1 used 140,303 particles per platelet), one flow
 (Couette, 50 Pa), and one tumble. The capillary number was varied
 through stiffness only. The paper uses ReLU activations in its networks,
@@ -2421,13 +2423,13 @@ these operators is the companion paper’s description of the authors’
 earlier work on end-state shapes: <span class="claim"
 src="2503.12074v1#S1.p2">the learned surrogate reproduces complex
 membrane deformations with 0.5% mode
-error</span><sup class="sn-ref"><a href="#note-93" title="Same source as note 93">93</a></sup>;
-that earlier study <span class="claim" src="2506.20341v1#S2.p1">sampled
+error</span><sup class="sn-ref"><a href="#note-93" title="Same source as note 93">93</a></sup>.
+That earlier study <span class="claim" src="2506.20341v1#S2.p1">sampled
 101 discrete shear stresses (50–250 Pa) but recorded only the end-state
 platelet shapes after one Jeffery
-orbit</span><sup class="sn-ref"><a href="#note-106" title="Same source as note 106">106</a></sup>;
-we have not read that study. This lecture uses the arXiv preprint of the
-capillary-number study; its journal version (Bioengineering 2025) may
+orbit</span><sup class="sn-ref"><a href="#note-106" title="Same source as note 106">106</a></sup>.
+We have not read that study. This lecture uses the arXiv preprint of the
+capillary-number study. Its journal version (Bioengineering 2025) may
 differ. The ten capillary numbers in the paper’s table are 0.0770 to
 0.7698, while its text gives the range as <span class="claim"
 src="2506.20341v1#S2.p3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.07</mn><mo>&lt;</mo><mi>C</mi><msup><mi>a</mi><mo>*</mo></msup><mo>&lt;</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">0.07 &lt; Ca^* &lt; 0.7</annotation></semantics></math></span><label id="note-127" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S2.p3" target="_blank" rel="noopener" title="paragraph S2.p3">Laudato 2025 (capillary numbers), Section 2 Particle–based platelet model</a></span></span>.
@@ -2443,7 +2445,7 @@ src="2506.20341v1#S4.T3">Validation-set relative displacement errors for
 each bond
 stiffness</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>,
 while the text before it says that the same study is evaluated on
-complete trajectories; we follow the text, which describes the
+complete trajectories. We follow the text, which describes the
 procedure, and the table may hold either. Ten trajectories of about
 18,000 particles at 101 times make about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.8</mn><mo>×</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">1.8 \times 10^7</annotation></semantics></math>
@@ -2451,7 +2453,7 @@ samples (our arithmetic), while the paper says a
 leave-one-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 study would need data sets exceeding
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>8</mn></msup><annotation encoding="application/x-tex">10^8</annotation></semantics></math>
-samples each; more time steps may have been recorded than the 101 used.
+samples each. More time steps may have been recorded than the 101 used.
 And the conclusion states the extrapolation result more strongly than
 the abstract: <span class="claim" src="2506.20341v1#S5.p1">90% of the
 predictions for the held-out stiff and compliant platelets remain within
@@ -2471,17 +2473,17 @@ same trained layer can be applied to the field sampled at a different
 resolution, provided the grid resolves the field
 (<a class="figref" href="#fig-fourier">Figure 4</a>). The fast Fourier
 transform needs a rectangular, regular grid, while vessels are curved
-tubes; one fix is to embed the vessel in a box and tell every layer,
+tubes. One fix is to embed the vessel in a box and tell every layer,
 through a mask, which voxels belong to the vessel. LoFNO uses that fix,
 plus eigenvectors of the shape’s graph Laplacian as extra input, to
 sharpen coarse, noisy velocity fields in brain aneurysms. Its test data
 were simulated, not measured. Its 10-second evaluation is compared with
-interpolation methods, not with a CFD run; the fastest of them, linear
+interpolation methods, not with a CFD run. The fastest of them, linear
 interpolation, takes under a minute and at fourfold upsampling is nearly
 as accurate as an FNO with a super-resolution layer, though not at two-
 or threefold. For wall shear stress, the quantity that matters most for
 thrombosis, the paper reports its errors as absolute norms without a
-stated scale, so their size relative to the stress itself is unknown;
+stated scale, so their size relative to the stress itself is unknown.
 LoFNO’s are 30 to 50% lower than those of linear interpolation.</p>
 </div>
 <h3 id="the-fourier-layer">The Fourier layer</h3>
@@ -2498,8 +2500,8 @@ v_{\ell+1}(x) = \sigma\!\Big(W v_\ell(x) + \mathcal{F}^{-1}\big(R \cdot \mathcal
 src="2010.08895v3#Thmdefinition1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>W</mi><msub><mi>v</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒦</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>;</mo><mi>ϕ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>v</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v_{t+1}(x) = \sigma(Wv_t(x) + (\mathcal{K}(a;\phi)v_t)(x))</annotation></semantics></math></span><label id="note-129" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2010.08895v3#Thmdefinition1.p1" target="_blank" rel="noopener" title="paragraph Thmdefinition1.p1">Li et al. 2020, Section 3 Neural Operator</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2010.08895" target="_blank" rel="noopener" data-title="Fourier Neural Operator for Parametric Partial Differential Equations" data-authors="Zongyi Li, Nikola Kovachki, Kamyar Azizzadenesheli, and 4 others">Li et al. 2020</a>)
 (the paper indexes layers by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>;
-we write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
+We write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math>
 to keep
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
@@ -2507,7 +2509,7 @@ for time) with the integral operator
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒦</mi><annotation encoding="application/x-tex">\mathcal{K}</annotation></semantics></math>
 chosen to be a convolution and computed in Fourier space: <span
 class="claim" src="2010.08895v3#S4.p1">we propose to directly
-parameterize
+parameterise
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>ϕ</mi></msub><annotation encoding="application/x-tex">\kappa_\phi</annotation></semantics></math>
 in Fourier
 space</span><label id="note-130" for="sn-204" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-204" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2010.08895v3#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Li et al. 2020, Section 4 Fourier Neural Operator</a></span></span>.
@@ -2517,14 +2519,14 @@ is the activation function (not a stress),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
 is an ordinary per-point linear map,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
-a learned bias (the FNO paper’s general form leaves it out; we write it
+a learned bias (the FNO paper’s general form leaves it out. We write it
 so that the masked layer below differs only where the models differ),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℱ</mi><annotation encoding="application/x-tex">\mathcal{F}</annotation></semantics></math>
 the Fourier transform, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
 a set of learned complex weights, one matrix per Fourier mode. Only the
 slowest modes are kept: <span class="claim" src="2010.08895v3#S4.p2">a
-finite-dimensional parameterization truncates the Fourier series at a
+finite-dimensional parameterisation truncates the Fourier series at a
 maximal number of modes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi mathvariant="normal">max</mi></msub><annotation encoding="application/x-tex">k_{\max}</annotation></semantics></math></span><label id="note-131" for="sn-205" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-205" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2010.08895v3#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Li et al. 2020, Section 4 Fourier Neural Operator</a></span></span>,
 and on a grid <span class="claim"
@@ -2537,8 +2539,8 @@ many channels and after the last projected back, both by small pointwise
 networks.</p>
 <p>Two properties follow. The layer is resolution-free: <span
 class="claim" src="2010.08895v3#S4.SS0.SSS0.Px3.p1">the Fourier layers
-are discretization-invariant because they can learn from and evaluate
-functions which are discretized in an arbitrary
+are discretisation-invariant because they can learn from and evaluate
+functions which are discretised in an arbitrary
 way</span><label id="note-133" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2010.08895v3#S4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px3.p1">Li et al. 2020, Section 4 Fourier Neural Operator, ‘Invariance to discretization’</a></span></span>,
 the <span class="term"
 data-def="The property that a model’s parameters do not depend on the grid on which its input and output functions are sampled, so a model trained on one resolution can be evaluated on another."
@@ -2550,7 +2552,7 @@ literature. The FNO paper shows this as “zero-shot super-resolution”:
 And it is cheap, but only on a regular grid: <span class="claim"
 src="2010.08895v3#S4.SS0.SSS0.Px4.p1">the FFT has complexity
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n \log n)</annotation></semantics></math>;
-however a uniform discretization is
+however a uniform discretisation is
 required</span><label id="note-135" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2010.08895v3#S4.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px4.p1">Li et al. 2020, Section 4 Fourier Neural Operator, ‘Quasi-linear complexity’</a></span></span>.
 Keeping few modes does not limit the output to smooth functions, because
 <span class="claim" src="2010.08895v3#S5.SS5.SSS0.Px1.p1">the activation
@@ -2566,7 +2568,7 @@ boundary</span><label id="note-137" for="sn-211" class="margin-toggle sidenote-n
 <p><strong>Figure 4.</strong> One spectral convolution, with fixed
 weights on the modes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>k</mi><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><msub><mi>k</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">|k| \le k_{\max} = 4</annotation></semantics></math>,
-applied to the same input function sampled at 16, 32 and 64 points. Top
+applied to the same input function sampled at 16, 32, and 64 points. Top
 of each panel: the input (grey) and its samples (dots); bottom: the
 layer’s output (teal) against the output computed from 256 samples
 (slate). At 32 and 64 points the outputs coincide with the fine one: the
@@ -2575,19 +2577,19 @@ differs by 19%, because the input’s fastest component (15 oscillations)
 cannot be represented on 16 points and folds onto a slow mode that the
 layer keeps. <em>Try:</em> change
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi mathvariant="normal">max</mi></msub><annotation encoding="application/x-tex">k_{\max}</annotation></semantics></math>
-(up to 7, the highest mode a 16-point grid holds unambiguously); the
+(up to 7, the highest mode a 16-point grid holds unambiguously). The
 agreement at 32 and 64 points does not depend on it. Simplified: one
-layer with made-up weights, no activation, a 1D periodic signal; our own
+layer with made-up weights, no activation, a 1D periodic signal, our own
 example.</p>
 </div>
 <p><a class="figref" href="#fig-fourier">Figure 4</a> shows the property
 and its condition. A layer trained at one resolution gives the same
-answer at another, as long as both grids resolve the function; on a grid
+answer at another, as long as both grids resolve the function. On a grid
 too coarse for the input, the samples misrepresent it (aliasing) and no
 operator can recover what was not sampled. The FNO paper phrases the
 condition as <span class="claim"
 src="2010.08895v3#S5.SS0.SSS0.Px1.p1">operator approximation being
-independent of the ways its data is discretized as long as all relevant
+independent of the ways its data is discretised as long as all relevant
 information is
 resolved</span><label id="note-138" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2010.08895v3#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px1.p1">Li et al. 2020, Section 5 Numerical experiments, ‘Remark on Resolution’</a></span></span>.</p>
 <h3 id="cost-of-the-fno-against-a-solver">Cost of the FNO against a
@@ -2605,14 +2607,14 @@ s</span><label id="note-140" for="sn-214" class="margin-toggle sidenote-number">
 a ratio of 440 (our arithmetic). <span class="claim"
 src="2010.08895v3#S5.SS5.p1">Both run on a
 GPU</span><label id="note-141" for="sn-215" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2010.08895v3#S5.SS5.p1" target="_blank" rel="noopener" title="paragraph S5.SS5.p1">Li et al. 2020, Section 5.5 Bayesian Inverse Problem</a></span></span>,
-which makes this the most like-for-like timing in this lecture; and
+which makes this the most like-for-like timing in this lecture, and
 <span class="claim" src="2010.08895v3#S5.SS5.p2">even accounting for
 data generation and training time, which take 12 hours, using FNO is
 still
 faster</span><sup class="sn-ref"><a href="#note-140" title="Same source as note 140">140</a></sup>,
 because the solver would need over 18 hours for the 30,000 runs. With 12
 hours of offline cost, the FNO pays off after about 19,700 evaluations
-(our arithmetic; <a class="figref" href="#fig-speedups">Figure 5</a>).
+(our arithmetic, <a class="figref" href="#fig-speedups">Figure 5</a>).
 The speed is paid for with training data: <span class="claim"
 src="2010.08895v3#S6.p1">to learn the Navier–Stokes equation at
 viscosity
@@ -2625,7 +2627,7 @@ solver</span><label id="note-142" for="sn-217" class="margin-toggle sidenote-num
 naively, the FFT treats the voxels outside the vessel as part of the
 field. Domain-agnostic FNOs (DAFNO) address this: <span class="claim"
 src="2305.00478v2#abstract">FNOs rely on the FFT, which is restricted to
-modeling problems on rectangular
+modelling problems on rectangular
 domains</span><label id="note-143" for="sn-218" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.00478v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2023, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2305.00478" target="_blank" rel="noopener" data-title="Domain Agnostic Fourier Neural Operators" data-authors="Ning Liu, Siavash Jafarzadeh, Yue Yu">Liu et al. 2023</a>),
 and the remedy is to <span class="claim"
@@ -2660,7 +2662,7 @@ a correction term subtracts what the convolution of the mask itself
 contributes, and the factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\chi(x)</annotation></semantics></math>
 in front of the bracket switches the convolution term off outside the
-vessel;
+vessel.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><msub><mi>v</mi><mi>ℓ</mi></msub><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">W v_\ell + c</annotation></semantics></math>
 is not masked and acts pointwise as before. DAFNO also smooths
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>χ</mi><annotation encoding="application/x-tex">\chi</annotation></semantics></math>,
@@ -2668,7 +2670,7 @@ because <span class="claim" src="2305.00478v2#S3.p4">the characteristic
 function is not continuous on the domain boundary, so the FFT result
 would present fictitious wiggling near the
 discontinuities</span><label id="note-145" for="sn-221" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-221" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.00478v2#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Liu et al. 2023, Section 3 Domain Agnostic Fourier Neural Operators</a></span></span>,
-and the wall is exactly where wall shear stress is computed; LoFNO
+and the wall is exactly where wall shear stress is computed. LoFNO
 defines
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>χ</mi><annotation encoding="application/x-tex">\chi</annotation></semantics></math>
 as a sharp 0–1 mask.</p>
@@ -2686,24 +2688,24 @@ layer for robust
 upsampling</span><label id="note-146" for="sn-222" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-222" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.13789v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Flouris et al. 2025, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2507.13789" target="_blank" rel="noopener" data-title="Localized FNO for Spatiotemporal Hemodynamic Upsampling in Aneurysm MRI" data-authors="Kyriakos Flouris, Moritz Halter, Yolanne Y. R. Lee, and 6 others">Flouris et al. 2025</a>).
 The starting point is that <span class="claim"
-src="2507.13789v1#S2.p2">the neural operator maintains discretization
+src="2507.13789v1#S2.p2">the neural operator maintains discretisation
 invariance, allowing evaluation at arbitrary
 resolutions</span><label id="note-147" for="sn-223" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.13789v1#S2.p2" target="_blank" rel="noopener" title="paragraph S2.p2">Flouris et al. 2025, Section 2 Method</a></span></span>,
 but plain FNO <span class="claim" src="2507.13789v1#S2.p3">requires
 inputs on a regular grid, making it unsuitable for irregular aneurysm
 geometries</span><label id="note-148" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.13789v1#S2.p3" target="_blank" rel="noopener" title="paragraph S2.p3">Flouris et al. 2025, Section 2 Method</a></span></span>.
-LoFNO adds three things: the characteristic function of DAFNO, <span
+LoFNO adds three things: (i) the characteristic function of DAFNO, <span
 class="claim" src="2507.13789v1#S2.p5">defined as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\chi(x) = 1</annotation></semantics></math>
 inside the vessel and 0
-elsewhere</span><sup class="sn-ref"><a href="#note-144" title="Same source as note 144">144</a></sup>;
-<span class="claim" src="2507.13789v1#S2.p6">the first 32 eigenvectors
-of the Laplacian of the shape, which capture key geometric
+elsewhere</span><sup class="sn-ref"><a href="#note-144" title="Same source as note 144">144</a></sup>,
+(ii) <span class="claim" src="2507.13789v1#S2.p6">the first 32
+eigenvectors of the Laplacian of the shape, which capture key geometric
 features</span><label id="note-149" for="sn-226" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-226" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.13789v1#S2.p6" target="_blank" rel="noopener" title="paragraph S2.p6">Flouris et al. 2025, Section 2 Method</a></span></span>
 (eigenvectors of the normalised graph Laplacian of the vessel’s surface
-mesh, given as extra input channels; the paper takes those with the
-largest nonzero eigenvalues, which vary fastest over the shape); and an
-image super-resolution layer.</p>
+mesh, given as extra input channels. The paper takes those with the
+largest nonzero eigenvalues, which vary fastest over the shape), and
+(iii) an image super-resolution layer.</p>
 <p>The data are simulations, not scans. The authors <span class="claim"
 src="2507.13789v1#S3.p1">solved the Navier–Stokes equations by large
 eddy simulation in
@@ -2789,7 +2791,7 @@ achieved by LoFNO without the eigenvectors, and the results improve with
 the
 eigenvectors</span><label id="note-156" for="sn-240" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-240" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.13789v1#S3.p8" target="_blank" rel="noopener" title="paragraph S3.p8">Flouris et al. 2025, Section 3 Experiments and Results</a></span></span>.
 The ~25% matches the factors 3 and 2, where LoFNO without eigenvectors
-is 24.7% and 26.1% below FNO with EDSR in velocity error; at factor 4 it
+is 24.7% and 26.1% below FNO with EDSR in velocity error. At factor 4 it
 is 28%, and the eigenvectors lower the error by a further 2.6% (our
 arithmetic). Against linear interpolation, LoFNO’s velocity error at
 factor 4 is 34% lower.</p>
@@ -2810,7 +2812,7 @@ methods achieved perfect
 reconstruction</span><sup class="sn-ref"><a href="#note-154" title="Same source as note 154">154</a></sup>.
 The time column compares training (about an hour, once) and evaluation
 (about 10 seconds) of LoFNO with the evaluation of interpolation
-methods; <span class="claim" src="2507.13789v1#S3.p8">interpolation
+methods, and <span class="claim" src="2507.13789v1#S3.p8">interpolation
 techniques are slower during
 evaluation</span><sup class="sn-ref"><a href="#note-156" title="Same source as note 156">156</a></sup>,
 but the fastest of them, linear interpolation, takes under a minute, so
@@ -2847,16 +2849,16 @@ degradation in accuracy even under zero-shot
 super-resolution</span><sup class="sn-ref"><a href="#note-161" title="Same source as note 161">161</a></sup>,
 and PINO <span class="claim" src="2111.03794v4#abstract">succeeds where
 no training data is available and only PDE constraints are imposed,
-while PINNs fail due to optimization challenges, for example in
+while PINNs fail due to optimisation challenges, for example in
 multi-scale systems such as Kolmogorov
 flows</span><sup class="sn-ref"><a href="#note-161" title="Same source as note 161">161</a></sup>.
 Operator learning does not remove the dependence on the training
 distribution: <span class="claim"
 src="2111.03794v4#S2.SS4.SSS0.Px1.p1">an FNO trained on one coefficient,
 such as a Reynolds number, or one geometry cannot be easily
-generalized</span><label id="note-162" for="sn-250" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.03794v4#S2.SS4.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS0.Px1.p1">Li et al. 2021, Section 2.4 Neural operators, ‘Challenges of operator learning’</a></span></span>
+generalised</span><label id="note-162" for="sn-250" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.03794v4#S2.SS4.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS0.Px1.p1">Li et al. 2021, Section 2.4 Neural operators, ‘Challenges of operator learning’</a></span></span>
 to another. §8 shows physics-informed training of a DeepONet in an
-aneurysm; lecture 3 treats physics-informed losses in general.</p>
+aneurysm. Lecture 3 treats physics-informed losses in general.</p>
 <div class="details deep">
 <p><strong>Research note: operators for arterial networks.</strong> Ryan
 and colleagues compare the three operator families of this lecture on
@@ -2867,8 +2869,8 @@ src="url_eprints-gla-ac-uk-387530-2-387530-pdf#p4">neural operator
 surrogates for a 17-vessel 1D systemic arterial network with prescribed
 inflow and structured-tree outflow, using DeepONet, POD-DeepONet and
 Fourier Neural Operator (FNO)
-architectures</span><label id="note-163" for="sn-251" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-251" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eprints.gla.ac.uk/387530/2/387530.pdf" target="_blank" rel="noopener" title="paragraph p4">Ryan et al. 2026 (physics-informed neural operators, Fontan), abstract</a></span></span>;
-a POD-DeepONet replaces the learned trunk by a basis from proper
+architectures</span><label id="note-163" for="sn-251" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-251" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eprints.gla.ac.uk/387530/2/387530.pdf" target="_blank" rel="noopener" title="paragraph p4">Ryan et al. 2026 (physics-informed neural operators, Fontan), abstract</a></span></span>.
+A POD-DeepONet replaces the learned trunk by a basis from proper
 orthogonal decomposition of simulated fields, and the structured tree
 models the small vessels beyond each terminal artery. The operators map
 <span class="claim"
@@ -2919,14 +2921,14 @@ class="core">
 <p><strong>In short.</strong> Blood flow in a vessel depends on several
 functions at once: the inflow waveform at the inlet, the pressure at the
 outlet, the state of the flow at the start. Operators with one branch
-network per input function handle this; M3PI-DeepONet goes further and
+network per input function handle this. M3PI-DeepONet goes further and
 lets the combined inputs reshape the trunk’s basis functions, and trains
 with the flow equations in the loss and only 0.3% of the simulated
 interior points (velocity and pressure) as labels. In one idealised
 abdominal aneurysm, for three inflow waveforms it had not seen, it
 reproduced velocities with errors of about 3.6% and pressures about 5%,
 and evaluated a cardiac cycle about 36 times faster than the CFD that
-produced its data; the authors attribute the CFD time largely to writing
+produced its data. The authors attribute the CFD time largely to writing
 snapshots to disk, on a CPU, against inference on a GPU. The authors are
 explicit about what the 36× leaves out: training time, the CFD runs
 needed to train it, and inputs that were themselves taken from the
@@ -2996,8 +2998,8 @@ and in the paper’s Eq. 11 with our symbols:</p>
 G^{(\zeta)}(u_1, \dots, u_n)(y) \approx \sum_{k=q_{\zeta-1}+1}^{q_\zeta} \tau_k(y;\, u_1, \dots, u_n) \prod_{\xi=1}^{n} b^{(\xi)}_k(u_\xi;\, y), \qquad y = (x_1, x_2, x_3, t).
 </annotation></semantics></math></p>
 <p>The paper’s Eq. 11 writes the branch factors without
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>;
-we add it because each branch layer also receives the trunk embedding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.
+We add it because each branch layer also receives the trunk embedding
 (Eq. 14, next paragraph).</p>
 <p>Compared with MIONet, the basis now depends on the inputs: a
 different waveform can change the shape of the patterns, not only their
@@ -3013,8 +3015,8 @@ outputs depend on
 as well, and in M3PI neither factor depends on only one of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>;
-the clean reading of §5, branch as coefficients and trunk as basis,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.
+The clean reading of §5, branch as coefficients and trunk as basis,
 holds only approximately. The design <span class="claim"
 src="2608.13629v1#S2.SS2.SSS2.p5">bridges the layer-wise gated
 architecture for single inputs of Wang et al. and the multi-branch
@@ -3026,13 +3028,13 @@ four-dimensional input
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x_1, x_2, x_3, t)</annotation></semantics></math></span><label id="note-175" for="sn-266" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-266" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S2.SS2.SSS2.p9" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p9">Cruz-Gonzalez et al. 2026, Section 2.2 The M 3 PI-DeepONet Formulation, ‘2.2.2 Proposed Architecture’</a></span></span>.</p>
 <p>The training loss mixes physics and data. The model <span
 class="claim" src="2608.13629v1#abstract">is trained on physics-informed
-residuals, initial and boundary conditions, and only 0.3% of the labeled
-internal data together with the selected branch-conditioning
+residuals, initial and boundary conditions, and only 0.3% of the
+labelled internal data together with the selected branch-conditioning
 signals</span><sup class="sn-ref"><a href="#note-170" title="Same source as note 170">170</a></sup>.
 “Physics-informed residuals” means that the Navier–Stokes equations,
 evaluated on the network’s output by automatic differentiation, are
 added to the loss as penalties (lecture 3). Physics-informed DeepONets
-were introduced by the Perdikaris group; in a later paper they describe
+were introduced by the Perdikaris group. In a later paper they describe
 them as <span class="claim" src="2110.13297v1#abstract">a
 self-supervised framework for learning the solution operator of
 parametric
@@ -3047,10 +3049,10 @@ src="2608.13629v1#S2.SS3.p9">a random spatial sampling of 0.3% of the
 available volume
 points</span><label id="note-177" for="sn-270" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-270" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S2.SS3.p9" target="_blank" rel="noopener" title="paragraph S2.SS3.p9">Cruz-Gonzalez et al. 2026, Section 2.3 Dataset Construction</a></span></span>.
 The candidate input functions are boundary and initial conditions: the
-inlet velocity waveform, the outlet pressure, the initial velocity field
-and, in one variant, the initial pressure field. The final model uses
-two of them, <span class="claim" src="2608.13629v1#S3.SS2.p1">the inlet
-velocity and the initial velocity
+inlet velocity waveform, the outlet pressure, the initial velocity
+field, and, in one variant, the initial pressure field. The final model
+uses two of them, <span class="claim" src="2608.13629v1#S3.SS2.p1">the
+inlet velocity and the initial velocity
 field</span><label id="note-178" for="sn-271" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-271" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Cruz-Gonzalez et al. 2026, Section 3.2 Ablation Study: Aggregated Injection and Training Techniques</a></span></span>.
 Fifteen inlet waveforms were simulated by CFD, and <span class="claim"
 src="2608.13629v1#S2.SS3.p12">12 of the 15 inlet profiles are used for
@@ -3139,8 +3141,8 @@ src="2608.13629v1#S3.T3">6.15%</span><label id="note-184" for="sn-281" class="ma
 </tbody>
 </table>
 <p>All the steps use fixed loss weights. Until A3 every term of the loss
-has weight 1; A4 switches to the setting in which <span class="claim"
-src="2608.13629v1#A1.p9">the sparse supervised data term is emphasized
+has weight 1. A4 switches to the setting in which <span class="claim"
+src="2608.13629v1#A1.p9">the sparse supervised data term is emphasised
 by setting
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mtext mathvariant="normal">data</mtext></msub><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\lambda_{\text{data}}=100</annotation></semantics></math>,
 while all remaining weights stay equal to
@@ -3157,8 +3159,8 @@ A6 the velocity error falls by 70% (our arithmetic). Without the
 input-adaptive trunk (A5), the training refinements alone leave the
 velocity error at the baseline level, which the authors read as <span
 class="claim" src="2608.13629v1#S3.SS2.p4">components working
-synergistically</span><sup class="sn-ref"><a href="#note-183" title="Same source as note 183">183</a></sup>;
-the pressure error does fall, from 9.17% to 6.15%, so the refinements
+synergistically</span><sup class="sn-ref"><a href="#note-183" title="Same source as note 183">183</a></sup>.
+The pressure error does fall, from 9.17% to 6.15%, so the refinements
 help pressure without the new architecture. The architecture has a cost:
 in the same table, training time rises from <span class="claim"
 src="2608.13629v1#S3.T3">2.58 h for
@@ -3176,12 +3178,12 @@ steps</span><label id="note-186" for="sn-288" class="margin-toggle sidenote-numb
 and the model is trained on <span class="claim"
 src="2608.13629v1#S2.SS3.p4">68% of the spatial points evaluated over
 the 51 training time
-steps</span><label id="note-187" for="sn-289" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-289" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Cruz-Gonzalez et al. 2026, Section 2.3 Dataset Construction</a></span></span>;
-<span class="claim" src="2608.13629v1#S2.SS3.p4">the Hard Test evaluates
-predictions at unseen spatial locations and time steps
+steps</span><label id="note-187" for="sn-289" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-289" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Cruz-Gonzalez et al. 2026, Section 2.3 Dataset Construction</a></span></span>,
+and <span class="claim" src="2608.13629v1#S2.SS3.p4">the Hard Test
+evaluates predictions at unseen spatial locations and time steps
 simultaneously</span><sup class="sn-ref"><a href="#note-187" title="Same source as note 187">187</a></sup>.
 The branch-input and ablation tables report a block the paper calls Full
-Test, averaged over the three held-out waveforms; the per-waveform table
+Test, averaged over the three held-out waveforms. The per-waveform table
 reports Hard-test errors. The final model therefore appears with 3.37%
 (Full Test, A6 above) and 3.63% (Hard) on the same three waveforms. On
 the three unseen waveforms, <span class="claim"
@@ -3216,8 +3218,8 @@ itself</span><label id="note-192" for="sn-296" class="margin-toggle sidenote-num
 while another says that <span class="claim"
 src="2608.13629v1#S3.SS4.p2">the ~12 h cost is governed by the time
 integration together with the writing of the 101 retained
-snapshots</span><sup class="sn-ref"><a href="#note-190" title="Same source as note 190">190</a></sup>;
-the operator runs on an NVIDIA RTX A6000 GPU. The 36× is therefore a
+snapshots</span><sup class="sn-ref"><a href="#note-190" title="Same source as note 190">190</a></sup>.
+The operator runs on an NVIDIA RTX A6000 GPU. The 36× is therefore a
 ratio of two workflows, not of a solver’s and a network’s arithmetic.
 Not included: <span class="claim" src="2608.13629v1#S3.SS4.p3">the
 one-time training cost of 8–15 h, depending on the number of
@@ -3228,7 +3230,7 @@ offline
 cost</span><sup class="sn-ref"><a href="#note-193" title="Same source as note 193">193</a></sup>.
 If each training waveform costs at least one 12-hour cycle, the offline
 cost is at least 8.65 h + 12 × 12 h ≈ 153 h, and the model repays it
-after about 13 new predictions (our arithmetic;
+after about 13 new predictions (our arithmetic,
 <a class="figref" href="#fig-speedups">Figure 5</a>), provided that the
 branch inputs of each new prediction are available without a CFD run,
 which in this benchmark they are not (next subsection).</p>
@@ -3240,8 +3242,8 @@ prescribed waveform, but for the initial velocity field <span
 class="claim" src="2608.13629v1#S4.p7">only its outlet trace at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t=0</annotation></semantics></math>
 stems from
-CFD</span><label id="note-194" for="sn-300" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-300" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S4.p7" target="_blank" rel="noopener" title="paragraph S4.p7">Cruz-Gonzalez et al. 2026, Section 4 Discussion and conclusions</a></span></span>;
-the outlet and initial pressures of other variants come entirely from
+CFD</span><label id="note-194" for="sn-300" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-300" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S4.p7" target="_blank" rel="noopener" title="paragraph S4.p7">Cruz-Gonzalez et al. 2026, Section 4 Discussion and conclusions</a></span></span>.
+The outlet and initial pressures of other variants come entirely from
 it. The authors say so: <span class="claim"
 src="2608.13629v1#S2.SS2.SSS2.p3">configurations that use such inputs
 should be interpreted as measurement-conditioned or data-assimilation
@@ -3254,20 +3256,20 @@ measurement-conditioned operator assessment rather than as a
 waveform-only surrogate
 evaluation</span><label id="note-196" for="sn-302" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-302" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S3.SS3.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.p3">Cruz-Gonzalez et al. 2026, Section 3.3 Final Model Performance</a></span></span>.
 In a patient, those inputs would have to come from measurements (4D flow
-MRI, pressure catheters); <span class="claim"
+MRI, pressure catheters), and <span class="claim"
 src="2608.13629v1#S4.p4">the study demonstrates the conditional
 reconstruction step rather than the complete prospective clinical
 pipeline</span><label id="note-197" for="sn-303" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-303" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Cruz-Gonzalez et al. 2026, Section 4 Discussion and conclusions</a></span></span>.</p>
 <p>The limitations listed by the authors bound the claim of generality:
-<span class="claim" src="2608.13629v1#S4.p7">the operator was trained
-and tested on a single idealized abdominal aortic aneurysm geometry, so
-generalization to patient-specific anatomies remains to be
-demonstrated</span><sup class="sn-ref"><a href="#note-194" title="Same source as note 194">194</a></sup>;
-<span class="claim" src="2608.13629v1#S4.p7">the vessel wall was modeled
-as
-rigid</span><sup class="sn-ref"><a href="#note-194" title="Same source as note 194">194</a></sup>;
-and <span class="claim" src="2608.13629v1#S4.p7">the training dataset
-comprises 15 inlet waveforms, a modest
+(i) <span class="claim" src="2608.13629v1#S4.p7">the operator was
+trained and tested on a single idealised abdominal aortic aneurysm
+geometry, so generalisation to patient-specific anatomies remains to be
+demonstrated</span><sup class="sn-ref"><a href="#note-194" title="Same source as note 194">194</a></sup>,
+(ii) <span class="claim" src="2608.13629v1#S4.p7">the vessel wall was
+modelled as
+rigid</span><sup class="sn-ref"><a href="#note-194" title="Same source as note 194">194</a></sup>,
+and (iii) <span class="claim" src="2608.13629v1#S4.p7">the training
+dataset comprises 15 inlet waveforms, a modest
 diversity</span><sup class="sn-ref"><a href="#note-194" title="Same source as note 194">194</a></sup>.
 Generalisation across waveforms in one geometry is shown; across
 patients, not yet.</p>
@@ -3278,10 +3280,10 @@ patients, not yet.</p>
 <p><strong>In short.</strong> The speed-ups reported in this lecture
 range from a few times to a hundred thousand times, but they are not
 measurements of one thing. Some compare wall-clock time of a whole
-simulation on a given computer; some compare one network evaluation with
-one solver run, often on different hardware; one is stated without being
+simulation on a given computer. Some compare one network evaluation with
+one solver run, often on different hardware. One is stated without being
 timed. Only the Fourier operator paper counts its offline cost in its
-comparison; the others leave out the simulations that produced the
+comparison. The others leave out the simulations that produced the
 training data, and most leave out training. Counting those offline costs
 turns a large per-prediction speed-up into a break-even point: the
 aneurysm operator of §8 repays its cost after about 13 new predictions
@@ -3402,8 +3404,8 @@ same with the surrogate</td>
 </table>
 <p>The third column shows why the figures are not comparable. AI-MTS
 keeps its solver and reports the end-to-end speed of a full simulation
-on fixed hardware; its ratio depends on the machine (§2). The U-Net
-ratio compares a GPU with one CPU core; on equal hardware (32 CPU
+on fixed hardware. Its ratio depends on the machine (§2). The U-Net
+ratio compares a GPU with one CPU core. On equal hardware (32 CPU
 threads each) it is 3.6. The DeepONet and FNO ratios compare one
 evaluation with one solver run on the same problem, which is the fair
 per-prediction comparison but says nothing about the offline cost. The
@@ -3411,32 +3413,32 @@ LoFNO ratio is against another reconstruction method, not against the
 CFD that would otherwise provide high-resolution flow, and against the
 fastest such method it is at most about 6. The M3PI reference, by the
 authors’ account largely the writing of snapshots to disk, runs on a
-CPU, against inference on a GPU; the aorta surrogate’s CFD runs on 4
+CPU, against inference on a GPU. The aorta surrogate’s CFD runs on 4
 CPUs per case, and its inference hardware is not stated.</p>
 <div id="fig-speedups" class="figure" data-widget="speedups">
 <p><strong>Figure 5.</strong> Upper panel: the speed-ups of this lecture
-on one logarithmic axis (filled teal: timed in the paper; open ochre:
-our ratio of the paper’s timings; magenta bar: stated in the paper but
-not timed there). The aorta surrogate is drawn at our ratio of its two
-stated times, at least 10⁶; the paper itself gives 100,000×. Lower
+on one logarithmic axis (filled teal: timed in the paper, open ochre:
+our ratio of the paper’s timings, and magenta bar: stated in the paper
+but not timed there). The aorta surrogate is drawn at our ratio of its
+two stated times, at least 10⁶. The paper itself gives 100,000×. Lower
 panel: the speed-up once the offline cost is counted,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mspace width="0.167em"></mspace><msub><mi>t</mi><mtext mathvariant="normal">ref</mtext></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mtext mathvariant="normal">offline</mtext></msub><mo>+</mo><mi>N</mi><mspace width="0.167em"></mspace><msub><mi>t</mi><mtext mathvariant="normal">sur</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N\,t_{\text{ref}} / (C_{\text{offline}} + N\,t_{\text{sur}})</annotation></semantics></math>,
 against the number
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 of new predictions, for the FNO (12 h offline, 2.2 s against 0.005 s per
 run) and M3PI-DeepONet (at least 153 h offline: 8.65 h training plus, by
-our assumption, one 12-hour CFD cycle for each of 12 training waveforms;
-12 h against 20 min per cycle; and assuming that the branch inputs of
+our assumption, one 12-hour CFD cycle for each of 12 training waveforms,
+12 h against 20 min per cycle, and assuming that the branch inputs of
 each new prediction come without a CFD run, which in the paper’s
 benchmark they do not). At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">N = 10</annotation></semantics></math>
 both are below break-even (M3PI 0.8×, FNO 0.0005×). <em>Try:</em> move
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
-to 1,000 and to 1,000,000: M3PI reaches 25× and then 36×, its ceiling;
-the FNO reaches 0.05× and then 46×, still far from its per-run 440×.
-Simplified: offline costs as stated in or bounded from the papers;
-hardware differs between rows. The AI-MTS point at 500× is the
-abstract’s figure; the maxima in the same paper’s table give 580×.</p>
+to 1,000 and to 1,000,000: M3PI reaches 25× and then 36×, its ceiling.
+The FNO reaches 0.05× and then 46×, still far from its per-run 440×.
+Simplified: offline costs as stated in or bounded from the papers.
+Hardware differs between rows. The AI-MTS point at 500× is the
+abstract’s figure. The maxima in the same paper’s table give 580×.</p>
 </div>
 <h3 id="offline-cost-and-break-even">Offline cost and break-even</h3>
 <p>A surrogate’s offline cost
@@ -3457,18 +3459,18 @@ is the break-even number of predictions. For M3PI-DeepONet,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">offline</mtext></msub><mo>≥</mo><mn>153</mn></mrow><annotation encoding="application/x-tex">C_{\text{offline}} \ge 153</annotation></semantics></math>
 h,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mtext mathvariant="normal">ref</mtext></msub><mo>≈</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">t_{\text{ref}} \approx 12</annotation></semantics></math>
-h and
+h, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mtext mathvariant="normal">sur</mtext></msub><mo>≈</mo><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">t_{\text{sur}} \approx 1/3</annotation></semantics></math>
 h give
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>N</mi><mo>*</mo></msup><mo>≈</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">N^* \approx 13</annotation></semantics></math>,
 if the conditioning inputs of each new prediction are available without
-a CFD run; for the FNO’s Navier–Stokes example, 12 h, 2.2 s and 0.005 s
+a CFD run. For the FNO’s Navier–Stokes example, 12 h, 2.2 s, and 0.005 s
 give
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>N</mi><mo>*</mo></msup><mo>≈</mo><mn>19</mn><mo>,</mo><mn>700</mn></mrow><annotation encoding="application/x-tex">N^* \approx 19{,}700</annotation></semantics></math>
 (our arithmetic). The first is a small number because each solver run is
 expensive and the operator is trained on few of them; the second is
-large because each solver run is cheap. Neither number is in the papers;
-both follow from their stated timings, and the M3PI one from our
+large because each solver run is cheap. Neither number is in the papers.
+Both follow from their stated timings, and the M3PI one from our
 assumption that each training waveform needs at least one 12-hour
 cycle.</p>
 <p>A speed-up therefore means little without the number of predictions
@@ -3485,16 +3487,16 @@ magnitude. The numbers in the table span a wider range, from 3.6× (the
 U-Net on equal hardware) and 36× (M3PI), less than two orders of
 magnitude, to the 100,000× stated for the steady aorta surrogate and the
 10⁴–10⁵ stated for the platelet DeepONet. The summary hides four things:
-that one of the largest figures was not timed in the paper that states
-it; that the per-prediction ratios exclude offline cost; that several
-compare different hardware; and that the errors attached to them (from
-below 1% to about 10%, depending on the method, the quantity and whether
-the input lies inside the training range; the wall-shear-stress errors
-of §7 have no stated scale and are left out, and the aorta surrogate’s
-percentages are squared ratios, about 10% to 14% once the square root is
-taken) are errors against the simulator, not against measurements.
-Lecture 5 takes up how such errors compose when a surrogate is placed
-inside a larger model.</p>
+(i) that one of the largest figures was not timed in the paper that
+states it, (ii) that the per-prediction ratios exclude offline cost,
+(iii) that several compare different hardware, and (iv) that the errors
+attached to them (from below 1% to about 10%, depending on the method,
+the quantity, and whether the input lies inside the training range. The
+wall-shear-stress errors of §7 have no stated scale and are left out,
+and the aorta surrogate’s percentages are squared ratios, about 10% to
+14% once the square root is taken) are errors against the simulator, not
+against measurements. Lecture 5 takes up how such errors compose when a
+surrogate is placed inside a larger model.</p>
 </section>
 <section id="summary-and-defaults" class="core">
 <h2>10. Summary and defaults</h2>
@@ -3581,23 +3583,23 @@ space</td>
 <ul>
 <li><em>If every particle’s physics must be kept,</em> adapt time steps
 rather than replace the solver. The step ratio bounds the reduction in
-the number of updates; the measured wall-clock gains have exceeded that
+the number of updates. The measured wall-clock gains have exceeded that
 bound, for reasons the papers do not report (§2).</li>
 <li><em>With tens of runs,</em> use a Gaussian process and check its
 optimum with a new simulation. In one pump study, a small network fitted
-its training designs almost exactly; when the optimiser left the
+its training designs almost exactly. When the optimiser left the
 simulated designs, the design proposed with the network was mispredicted
 by 51%, the one proposed with a linear model by 47%, and the one
 proposed with the Gaussian process by 10% (one checked design per model,
 with the same ordering at two levels of extrapolation).</li>
-<li><em>With thousands of runs,</em> a multilayer perceptron works;
-build known constraints (no-slip walls, positive or log-scaled targets)
+<li><em>With thousands of runs,</em> a multilayer perceptron works.
+Build known constraints (no-slip walls, positive or log-scaled targets)
 into its form.</li>
 <li><em>For long time horizons,</em> do not chain a one-step surrogate
 without testing the rollout. A model with time as an input cannot
 compound errors through feedback, but in one benchmark it was less
 accurate than autoregressive models most of the time, and the platelet
-operator still drifted late in its tumble; test both kinds over the
+operator still drifted late in its tumble. Test both kinds over the
 horizon of use, enforce conserved quantities, or return to the solver
 periodically.</li>
 <li><em>For function inputs,</em> use a DeepONet when the output must be
@@ -3610,11 +3612,11 @@ every speed-up (including its hardware), and the offline cost.</li>
 </ul>
 <p><strong>Common pitfalls.</strong></p>
 <ul>
-<li>Quoting a per-evaluation speed-up as if it were the cost of a study;
-the break-even number of predictions can be in the tens or the tens of
+<li>Quoting a per-evaluation speed-up as if it were the cost of a study.
+The break-even number of predictions can be in the tens or the tens of
 thousands (§9).</li>
 <li>Validating a one-step surrogate only on one step (§4).</li>
-<li>Calling inputs taken from the reference simulation “unseen”; they
+<li>Calling inputs taken from the reference simulation “unseen”. They
 make the test measurement-conditioned (§8).</li>
 <li>Treating a surrogate’s error as the model’s error: it is measured
 against the simulator, whose own error against the patient is a separate
@@ -3634,23 +3636,23 @@ implementation.</li>
 <li><strong>Platelet operators far outside their training
 range.</strong> The leave-extremes test moves one stiffness step beyond
 the range, which on the soft side doubles the capillary number (0.385 →
-0.770); capillary numbers beyond 0.77, values between 0.385 and 0.77
+0.770). Capillary numbers beyond 0.77, values between 0.385 and 0.77
 where no training run lies, other shear stresses, and platelets with
 cytoplasm rather than a hollow shell are untested.</li>
 <li><strong>Operators embedded in a flow solver.</strong> Coupling the
-platelet DeepONet to CFD is announced; how its 1–8% errors compose with
+platelet DeepONet to CFD is announced. How its 1–8% errors compose with
 the solver’s over many calls is not known (lecture 5).</li>
 <li><strong>Transfer of vessel-scale operators across patients.</strong>
 M3PI-DeepONet was tested on one idealised geometry, LoFNO on synthetic
 noise, and the aorta surrogate of §3 on synthetic shapes from eight
-patients; none has been tested on real 4D flow data or on patient
+patients. None has been tested on real 4D flow data or on patient
 anatomies outside its training family.</li>
 <li><strong>Operators for red-cell suspensions.</strong> Red cells are
-deformable too, and in flowing blood they push platelets toward the wall
-(lecture 1, §6); no study read here learns a dense red-cell suspension,
-or the cell-free layer near the wall, as an operator, and the red-cell
-surrogates reported in the literature (§3, research note) have not been
-read for this lecture.</li>
+deformable too, and in flowing blood they push platelets towards the
+wall (lecture 1, §6). No study read here learns a dense red-cell
+suspension, or the cell-free layer near the wall, as an operator, and
+the red-cell surrogates reported in the literature (§3, research note)
+have not been read for this lecture.</li>
 <li><strong>Offline costs worth paying.</strong> Break-even counts
 depend on the use: design studies and embedded calls repay large offline
 costs, single patient predictions in new anatomies may not. No study
@@ -3664,7 +3666,7 @@ read here reports its total cost per useful prediction.</li>
 of millions of steps at the finest platelet step, and which part of the
 system sets that step? Does the 91-year figure follow from that
 count?</li>
-<li>Which of AI-MTS, the NeoVAD Gaussian process and the platelet
+<li>Which of AI-MTS, the NeoVAD Gaussian process, and the platelet
 DeepONet still computes the original equations when it is used?</li>
 <li>With the fluid at 1.664 ns and a flowing platelet at 416 ps instead
 of 52 ps, how many platelet updates per fluid step are saved for that
@@ -3697,18 +3699,18 @@ Answers
 </summary>
 <ol type="1">
 <li>1 ms / 52 ps ≈ 1.9 × 10⁷ steps. The finest step is set by platelets
-binding to each other; with single time stepping one step is applied to
+binding to each other. With single time stepping one step is applied to
 every particle, including the plasma, which could advance at 1.664 ns.
 The 91 years is a projection, the authors’ measured speed (less than
 0.03 µs/day) extrapolated to 1 ms, not a completed run and not a
-consequence of the step count; the single-step reference may use a step
+consequence of the step count. The single-step reference may use a step
 smaller than 52 ps, which the papers do not give.</li>
-<li>Only AI-MTS; its network chooses step sizes, and all forces are
+<li>Only AI-MTS. Its network chooses step sizes, and all forces are
 still computed. The other two replace the solver by a fitted
 function.</li>
 <li>32 against 4 updates, 28 saved, an eight-fold cut for that platelet.
 Even with every particle at the fluid step the count falls at most
-32-fold against a 52 ps single step; the reported 194–282× (and the
+32-fold against a 52 ps single step. The reported 194–282× (and the
 600–800× in the companion paper’s text) must also reflect a different
 reference step or cost per step, which the papers do not state.</li>
 <li>No. The three numbers measure different things (cross-validation,
@@ -3727,15 +3729,15 @@ intended horizon, add the conserved quantity to the loss or enforce it
 (as by rescaling in <a class="figref" href="#fig-rollout">Figure 2</a>),
 or alternate with the solver.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></msubsup><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>τ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(u)(y) \approx \sum_{k=1}^{p} b_k(u)\,\tau_k(y)</annotation></semantics></math>.
-Branch: wall shear stress σ (fixed at 50 Pa) and bond constant K; trunk:
-initial particle position x₀ and time t; p = 32.</li>
+Branch: wall shear stress σ (fixed at 50 Pa) and bond constant K. Trunk:
+initial particle position x₀ and time t. p = 32.</li>
 <li>Its weights are attached to Fourier modes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>k</mi><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><msub><mi>k</mi><mi mathvariant="normal">max</mi></msub></mrow><annotation encoding="application/x-tex">|k| \le k_{\max}</annotation></semantics></math>,
 which exist at any resolution, not to grid points. It fails when the
 grid is too coarse to represent the input (aliasing), as at 16 points in
 <a class="figref" href="#fig-fourier">Figure 4</a>, and the FFT needs a
 regular grid.</li>
-<li>The FFT works on a box; χ tells each layer which voxels are inside
+<li>The FFT works on a box. χ tells each layer which voxels are inside
 the vessel, so that empty voxels outside do not contaminate the field
 near the wall. A sharp χ makes the Fourier series ring near the boundary
 (Gibbs wiggles), which is why DAFNO smooths it; LoFNO uses a sharp 0–1
@@ -3859,6 +3861,6 @@ from it). In a patient those inputs would have to be measured.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-07 · 306 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-07 · 306 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

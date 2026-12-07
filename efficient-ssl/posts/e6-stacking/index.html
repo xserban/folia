@@ -413,7 +413,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Stacking efficiency levers in self-supervised vision pretraining</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -435,7 +435,7 @@ cheaper: distilling from a teacher (Lecture 1), changing the objective
 (Lecture 2), feeding the network fewer <span class="term"
 data-def="One vector in the sequence a transformer processes. In a Vision Transformer, one token per image patch (or per video tubelet), plus any special tokens such as [CLS]."
 tabindex="0">tokens</span> per image (Lecture 3), training on fewer or
-better samples (Lecture 4), and using cheaper architectures, optimizers
+better samples (Lecture 4), and using cheaper architectures, optimisers,
 and number formats (Lecture 5). A team that plans one pretraining run
 from scratch will want to use several of them at once. This raises two
 questions: how much faster the combination makes the run, and which
@@ -443,13 +443,13 @@ combination fits which budget.</p>
 <p>Figures commonly quoted for these levers answer the first question
 with three numbers. Multiplying five rounded per-lever speedups
 (progressive resolution 2.5×, token dropping or packing 2.5×, data
-pruning with InfoBatch 1.4×, the Muon or SOAP optimizer 1.3×, and
+pruning with InfoBatch 1.4×, the Muon or SOAP optimiser 1.3×, and
 arithmetic in 8-bit floating point (FP8) 1.25×) gives 14.2×. In
 practice, the usual argument goes, the gains stack
 <em>sub-multiplicatively</em>, to 4× to 8× end to end, because the
 levers compete for the same redundancy in the data, add gradient noise
 that costs extra steps, and leave work they do not touch (data loading,
-communication between GPUs, the optimizer update) to dominate the step.
+communication between GPUs, the optimiser update) to dominate the step.
 Replacing the objective itself is quoted as reaching 10× to about 39×.
 None of the three numbers has a published source: we found no document
 that reports them, and no paper we read measures a combined stack of
@@ -459,13 +459,14 @@ tabindex="0">ViT</span> pretrained without labels. This lecture treats
 them as estimates.</p>
 <p>We rebuild the argument with an explicit model of where the time of
 one training step goes, and check each number against the papers it
-rests on. For every lever we separate three things: what a paper
-measured, in which setting, in which unit and against which baseline;
-what is an estimate; and what has not been measured for self-supervised
-ViT pretraining (ViT SSL below) at all. The model’s inputs (how the step
-divides between matrix multiplies, attention, data loading,
-communication and the optimizer) are assumptions, labelled as such
-wherever they appear, and every figure lets the reader change them.</p>
+rests on. For every lever we separate three things: (i) what a paper
+measured, in which setting, in which unit, and against which baseline,
+(ii) what is an estimate, and (iii) what has not been measured for
+self-supervised ViT pretraining (ViT SSL below) at all. The model’s
+inputs (how the step divides between matrix multiplies, attention, data
+loading, communication, and the optimiser) are assumptions, labelled as
+such wherever they appear, and every figure lets the reader change
+them.</p>
 <p><strong>Running example.</strong> The V-JEPA 2 ViT-g video <span
 class="term"
 data-def="The network that maps an input (here, the patch tokens of an image) to features; after pretraining it is kept and reused, while decoders, predictors and heads are usually discarded."
@@ -494,50 +495,50 @@ steps and the cost per step at once, on the same footing. §5 gives a
 strategy for each of five resource regimes, with the evidence for each
 cell, and §6 the caveat that multimodal language models (MLLMs) trained
 end to end may not need a separately pretrained encoder. §7 to §10
-collect the evidence, the limits and the open questions.</p>
+collect the evidence, the limits, and the open questions.</p>
 <p><strong>Related lectures.</strong> The compute ledger and the
-distillation break-even are in Lecture 1; how LeJEPA, LeVJEPA, SALT and
-CAPI work is in Lecture 2; masking, token dropping, packing and
+distillation break-even are in Lecture 1. How LeJEPA, LeVJEPA, SALT, and
+CAPI work is in Lecture 2. Masking, token dropping, packing, and
 low-resolution curricula, including the V-JEPA 2 schedule, are in
-Lecture 3; deduplication, online selection, InfoBatch and dataset
-distillation are in Lecture 4; Muon, SOAP, FP8, FP4 (4-bit floating
-point), progressive growth and weight generation are in Lecture 5. This
+Lecture 3. Deduplication, online selection, InfoBatch, and dataset
+distillation are in Lecture 4. Muon, SOAP, FP8, FP4 (4-bit floating
+point), progressive growth, and weight generation are in Lecture 5. This
 lecture uses their results and keeps only how the levers combine.</p>
 <section id="background-compute-units-the-training-step-and-amdahls-law"
 class="primer core">
-<h2 class="primer">Background: compute units, the training step and
+<h2 class="primer">Background: compute units, the training step, and
 Amdahl’s law</h2>
 <div class="l1">
 <p><strong>In short.</strong> The cost of a pretraining run is reported
-in several units. A FLOP count says how much arithmetic the run needed;
-GPU-hours say how long how many accelerators were busy; a dollar figure
+in several units. A FLOP count says how much arithmetic the run needed.
+GPU-hours say how long how many accelerators were busy. A dollar figure
 adds a price. Converting one into another needs an assumption about how
 well the hardware was used. One training step has several parts: the
 matrix multiplies of the network, the attention products, loading and
-decoding the data, communication between GPUs, and the optimizer update.
+decoding the data, communication between GPUs, and the optimiser update.
 A lever that speeds up one part leaves the others as they were, so the
 untouched parts set a ceiling on the total gain. This is Amdahl’s law.
 If 30% of the step is work no lever touches, no combination of levers
 can make the step more than 1/0.3 ≈ 3.3 times faster. Levers of a second
-kind do not shorten the step but reduce how many steps are needed; those
+kind do not shorten the step but reduce how many steps are needed. Those
 multiply with the first kind only if they do not change each other’s
 step count.</p>
 </div>
 <p>This section defines what the rest of the lecture assumes. Readers
 who know these units and Amdahl’s law can go to §1.</p>
-<h3 id="flops-gpu-hours-and-utilisation">FLOPs, GPU-hours and
+<h3 id="flops-gpu-hours-and-utilisation">FLOPs, GPU-hours, and
 utilisation</h3>
 <p>A <span class="term"
 data-def="Floating-point operations. Here a multiply–add counts as two operations, so a matrix product of an a × b by a b × c matrix costs 2abc FLOPs."
-tabindex="0">FLOP</span> is one floating-point operation; training a
+tabindex="0">FLOP</span> is one floating-point operation. Training a
 network for one step costs a number of FLOPs fixed by the architecture,
-the number of tokens and the batch size. Hardware is rated in FLOP/s: an
-accelerator’s <em>peak</em> is the rate its matrix units reach on ideal
-inputs. A <span class="term"
+the number of tokens, and the batch size. Hardware is rated in FLOP/s:
+an accelerator’s <em>peak</em> is the rate its matrix units reach on
+ideal inputs. A <span class="term"
 data-def="One GPU busy for one hour; a unit of training cost that can be converted to money at a cloud price per GPU-hour."
 tabindex="0">GPU-hour</span> is one accelerator busy for one hour.
 Papers report the cost of a run mostly in GPU-hours, sometimes as a FLOP
-count and sometimes as money. <em>Model FLOPs utilisation</em> (MFU) is
+count, and sometimes as money. <em>Model FLOPs utilisation</em> (MFU) is
 the ratio of the FLOP/s a run achieves on the model’s own arithmetic to
 the hardware peak. The three are linked by</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>h</mi><mo>×</mo><mn>3600</mn><mo>×</mo><msub><mi>P</mi><mtext mathvariant="normal">peak</mtext></msub><mo>×</mo><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">U</mi></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
@@ -547,7 +548,7 @@ F = h \times 3600 \times P_{\text{peak}} \times \mathrm{MFU},
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
 the GPU-hours,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mtext mathvariant="normal">peak</mtext></msub><annotation encoding="application/x-tex">P_{\text{peak}}</annotation></semantics></math>
-in FLOP/s and
+in FLOP/s, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
 the FLOPs. Worked example: the DINOv3 ViT-7B pre-training took <span
 class="claim" src="2508.10104v1#S9.T20">61,440 H100
@@ -570,15 +571,15 @@ move by a factor of two or more with them.</p>
 training step costs about 6 FLOPs per parameter per token for the
 forward and backward passes, and a forward pass alone about 2. The
 ViT-7B has <span class="claim" src="2508.10104v1#S3.T2">6.7B
-parameters</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">Siméoni et al. 2025, Table 2</a></span></span>;
-the student sees <span class="claim"
+parameters</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">Siméoni et al. 2025, Table 2</a></span></span>.
+The student sees <span class="claim"
 src="2508.10104v1#S3.SS2.SSS0.Px3.p1">3.7M tokens per
-batch</span><label id="note-5" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S3.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px3.p1">Siméoni et al. 2025, Section 3.2 Large-Scale Training with Self-Supervision, ‘Optimization’</a></span></span>;
-<span class="claim" src="2508.10104v1#A3.p1">the teacher processes the
-global crops
+batch</span><label id="note-5" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S3.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px3.p1">Siméoni et al. 2025, Section 3.2 Large-Scale Training with Self-Supervision, ‘Optimization’</a></span></span>,
+while <span class="claim" src="2508.10104v1#A3.p1">the teacher processes
+the global crops
 only</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>,
 two crops of 256 tokens for each of the 4,096 images of a batch (2.1M
-tokens); and the run has 1M iterations
+tokens), and the run has 1M iterations
 (<a class="cite" href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener" data-title="DINOv3" data-authors="Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, and 23 others">Siméoni et al. 2025</a>).
 Then</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>6.7</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>×</mo><mn>3.7</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>×</mo><mn>6.7</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>×</mo><mn>2.1</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mn>1.49</mn><mo>×</mo><msup><mn>10</mn><mn>23</mn></msup><mo>+</mo><mn>0.28</mn><mo>×</mo><msup><mn>10</mn><mn>23</mn></msup><mspace width="0.278em"></mspace><mo>≈</mo><mspace width="0.278em"></mspace><mn>1.8</mn><mo>×</mo><msup><mn>10</mn><mn>23</mn></msup></mrow><annotation encoding="application/x-tex">
@@ -593,12 +594,12 @@ conversion, or equivalently an MFU well above 35% at the BF16 peak. It
 is still an estimate: the paper does not say which share of the matrix
 multiplies ran in FP8.</p>
 <h3 id="the-parts-of-a-training-step">The parts of a training step</h3>
-<p>One optimizer step of ViT pretraining consists of:</p>
+<p>One optimiser step of ViT pretraining consists of:</p>
 <ul>
 <li><strong>Matrix multiplies</strong> (<span class="term"
 data-def="General matrix-matrix multiplication. In a transformer, the linear layers (query, key, value and output projections, and the MLP) are GEMMs; they dominate the arithmetic of a training step."
 tabindex="0">GEMMs</span>, general matrix–matrix products): the query,
-key, value and output projections of attention and the two layers of
+key, value, and output projections of attention and the two layers of
 each <span class="term"
 data-def="Multilayer perceptron; in a transformer block, two linear layers with a nonlinearity between them, applied to every token separately. Its hidden size is usually four times the width."
 tabindex="0">MLP</span>, in the forward and backward passes. Their cost
@@ -606,7 +607,7 @@ grows linearly with the number of tokens.</li>
 <li><strong>Attention products</strong>: the token-by-token score matrix
 and its product with the values. Their cost grows with the square of the
 number of tokens per image.</li>
-<li><strong>Data loading</strong>: reading, decoding and augmenting
+<li><strong>Data loading</strong>: reading, decoding, and augmenting
 images or video clips, usually on the CPU.</li>
 <li><strong>Communication</strong> between GPUs: averaging gradients
 across data-parallel workers (<span class="term"
@@ -615,8 +616,8 @@ tabindex="0">all-reduce</span>) and, with <span class="term"
 data-def="Fully sharded data parallelism: each GPU stores only a shard of the parameters, gradients and optimizer state, and gathers the full parameters of a layer just before computing it."
 tabindex="0">FSDP</span>, gathering parameter shards before each
 layer.</li>
-<li><strong>Optimizer update</strong>: computing the new weights from
-the gradients (for AdamW, element-wise; for Muon, an extra
+<li><strong>Optimiser update</strong>: computing the new weights from
+the gradients (for AdamW, element-wise, and for Muon, an extra
 orthogonalisation of each weight matrix’s update).</li>
 </ul>
 <p>Some of these run <em>concurrently</em>. Data for the next step can
@@ -630,7 +631,7 @@ the step time.</p>
 <li><strong>FLOPs</strong>: the arithmetic needed to reach a result. A
 FLOP saving becomes a time saving only if utilisation stays the
 same.</li>
-<li><strong>Optimizer steps</strong> (iterations or epochs): fewer steps
+<li><strong>Optimiser steps</strong> (iterations or epochs): fewer steps
 at the same cost per step.</li>
 <li><strong>Wall-clock or GPU time</strong>: what a run actually took,
 including everything that is not arithmetic.</li>
@@ -681,7 +682,7 @@ kernels make the GEMMs faster. <em>Step-count levers</em> reduce the
 number of steps
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 needed to reach a target accuracy: pruning data that has been learnt, an
-optimizer that makes more progress per step, a better objective. With
+optimiser that makes more progress per step, a better objective. With
 both kinds, the end-to-end speedup is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mfrac><mrow><mi>n</mi><mi>/</mi><msup><mi>n</mi><mo>′</mo></msup></mrow><msup><mi>τ</mi><mo>′</mo></msup></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
 S = \frac{n / n&#39;}{\tau&#39;} ,
@@ -701,7 +702,7 @@ need extra steps that lower
 <div class="l1">
 <p><strong>In short.</strong> Flagship self-supervised runs cost tens of
 thousands of GPU-hours. The DINOv3 ViT-7B pre-training took 61,440
-H100-hours; the V-JEPA 2 ViT-g video encoder would have taken about 60
+H100-hours. The V-JEPA 2 ViT-g video encoder would have taken about 60
 A100-years at full resolution, a run that was never carried out, and
 took about 7 A100-years with the progressive schedule actually used. At
 the small end, distilling Theia from existing models took about 150
@@ -713,7 +714,7 @@ on an assumed utilisation.</p>
 </div>
 <p>The papers report the cost of their runs in GPU-hours, on different
 GPUs, and with different scopes. This section collects the anchors that
-later sections use; the full ledger, with the multi-view and teacher
+later sections use. The full ledger, with the multi-view and teacher
 overheads behind it, is in Lecture 1.</p>
 <h3 id="the-anchors">The anchors</h3>
 <table>
@@ -815,7 +816,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 (<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>; <a class="cite" href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener" data-title="DINOv3" data-authors="Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, and 23 others">Siméoni et al. 2025</a>; <a class="cite" href="https://arxiv.org/abs/2301.08243" target="_blank" rel="noopener" data-title="Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture" data-authors="Mahmoud Assran, Quentin Duval, Ishan Misra, and 5 others">Assran et al. 2023</a>; <a class="cite" href="https://arxiv.org/abs/2407.20179" target="_blank" rel="noopener" data-title="Theia: Distilling Diverse Vision Foundation Models for Robot Learning" data-authors="Jinghuan Shang, Karl Schmeckpeper, Brandon B. May, and 4 others">Shang et al. 2024</a>).
 The FLOP column uses the conversion of the Background section with an
 MFU of 35% and dense peaks of 312 TFLOP/s (A100, BF16) and 989.4 TFLOP/s
-(H100, BF16); all three numbers are our assumptions, not values from the
+(H100, BF16). All three numbers are our assumptions, not values from the
 papers.</p>
 <p><strong>DINOv3.</strong> The paper’s carbon table and the model card
 agree: the card states <span class="claim"
@@ -850,7 +851,7 @@ src="2506.09985v1#S2.F5">GPU-days for ViT-g on A100
 GPUs</span><label id="note-13" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.F5" target="_blank" rel="noopener" title="paragraph S2.F5">Assran et al. 2025, Figure 5</a></span></span>.
 Dividing gives 525,600 / 8.4 = 62,571 A100-hours, or 7.14 A100-years.
 This is the only anchor that has both a baseline and a lever measured in
-GPU time, which is why it is the running example; but its baseline is
+GPU time, which is why it is the running example, but its baseline is
 itself an estimate.</p>
 <p><strong>The spread.</strong> At 35% MFU, the largest figure in the
 table
@@ -862,7 +863,7 @@ marginal cost of a distillation whose teachers cost far more. Between
 two runs that were carried out and that both produce a general backbone,
 DINOv3 and Theia, the ratio is about 410, and Theia’s figure still
 excludes its teachers. Both ran on H100s, so 410 is their ratio of
-GPU-hours and holds for any peak and MFU applied to both; it would
+GPU-hours and holds for any peak and MFU applied to both. It would
 double, to about 820, only if DINOv3 ran at the FP8 peak and Theia at
 the BF16 peak, which neither paper reports. The architecture count of
 the Background section suggests that the DINOv3 bar at the BF16 peak is
@@ -881,10 +882,10 @@ DINOv3 row marks our architecture count (about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.8</mn><mo>×</mo><msup><mn>10</mn><mn>23</mn></msup></mrow><annotation encoding="application/x-tex">1.8 \times 10^{23}</annotation></semantics></math>
 FLOPs), which lies near the FP8-peak conversion. <em>Try:</em> at the
 mechanism level, move the MFU between 20% and 50% and see every bar
-shift together, so ratios do not change; at the research level, switch
+shift together, so ratios do not change. At the research level, switch
 the H100 rows to the FP8 peak and see DINOv3 and Theia double while the
 A100 rows stay. The peaks and the MFU are assumptions of the conversion,
-not values reported by the papers, and the tick is our estimate;
+not values reported by the papers, and the tick is our estimate.
 I-JEPA’s bar is an upper bound and Theia’s excludes its teachers.</p>
 </div>
 <details class="deep" id="step-counts-in-the-v-jepa-2-paper"><summary>Step counts in the V-JEPA 2 paper <span class="lvl-tag">Research level</span></summary>
@@ -907,7 +908,7 @@ at 384 × 384
 resolution</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup>:
 264K in total
 (<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>).
-We use the caption’s 12K of 264K in §3.5; with 252K the conclusions
+We use the caption’s 12K of 264K in §3.5. With 252K the conclusions
 change little (a per-step cost ratio of 13.3 instead of 13.0, a ceiling
 of 21× instead of 22×). The caption also states that <span class="claim"
 src="2506.09985v1#S2.F5">progressive training provides up to 8×
@@ -920,7 +921,7 @@ while the text gives 8.4×.</p>
 <div class="l1">
 <p><strong>In short.</strong> The quoted 14.2× multiplies five round
 numbers: 2.5 for progressive resolution, 2.5 for token dropping or
-packing, 1.4 for data pruning, 1.3 for a better optimizer and 1.25 for
+packing, 1.4 for data pruning, 1.3 for a better optimiser, and 1.25 for
 FP8. None of the five was measured end to end, in a run against a real
 baseline, on a ViT pretrained without labels. The papers behind them
 measured other things: a video model against a run that was never
@@ -936,10 +937,10 @@ iterations, cost. Multiplying them assumes they measure the same thing
 against the same baseline.</p>
 </div>
 <p>The quoted estimate multiplies progressive resolution (2.5×), token
-dropping or NaViT packing (2.5×; packing places several images of
+dropping or NaViT packing (2.5×: packing places several images of
 different sizes in one sequence so that no tokens are spent on padding),
-unbiased data pruning with InfoBatch (1.4×), the Muon or SOAP optimizer
-(1.3×) and FP8 arithmetic (1.25×):
+unbiased data pruning with InfoBatch (1.4×), the Muon or SOAP optimiser
+(1.3×), and FP8 arithmetic (1.25×):
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.5</mn><mo>×</mo><mn>2.5</mn><mo>×</mo><mn>1.4</mn><mo>×</mo><mn>1.3</mn><mo>×</mo><mn>1.25</mn><mo>=</mo><mn>14.22</mn></mrow><annotation encoding="application/x-tex">2.5 \times 2.5 \times 1.4 \times 1.3 \times 1.25 = 14.22</annotation></semantics></math>,
 rounded to 14.2×. We found no published source for the product, and the
 five factors are not quoted from any paper. The table compares each
@@ -1001,7 +1002,7 @@ image SSL</td>
 src="2303.04947v2#abstract">40% overall cost saved on CIFAR, ImageNet-1K
 and ADE20K; 24.8% for MAE pretraining and 27% for a diffusion
 model</span><label id="note-18" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Qin et al. 2023, abstract</a></span></span>;
-as factors 1.67×, 1.33× and 1.37× (ours). On ImageNet-1K the 40% is one
+as factors 1.67×, 1.33×, and 1.37× (ours). On ImageNet-1K the 40% is one
 recipe: the paper’s table lists prune ratios of <span class="claim"
 src="2303.04947v2#S3.T3.p2">40.5% for ResNet-50 with the PyTorch recipe,
 20.3% with the Timm recipe and 19.0% for
@@ -1031,7 +1032,7 @@ faster</span><label id="note-22" for="sn-35" class="margin-toggle sidenote-numbe
 on the NanoGPT speedrun</td>
 <td style="text-align: left;">quoted estimate, below the language-model
 measurements</td>
-<td style="text-align: left;">either optimizer at scale on SSL</td>
+<td style="text-align: left;">either optimiser at scale on SSL</td>
 </tr>
 <tr>
 <td style="text-align: left;">FP8 1.25×</td>
@@ -1091,22 +1092,22 @@ and then together.</p>
 <div class="l1">
 <p><strong>In short.</strong> Each lever shortens only the part of the
 step it acts on. Token levers make the matrix multiplies and attention
-cheaper, but loading the images, communicating between GPUs and updating
-the weights take as long as before, and soon take most of the step. A
-factor measured on one baseline therefore shrinks when it is applied
-after other levers: FP8 kernels that gave 24% on one step give only
-about 11% on a step whose matrix multiplies the token levers have
+cheaper, but loading the images, communicating between GPUs, and
+updating the weights take as long as before, and soon take most of the
+step. A factor measured on one baseline therefore shrinks when it is
+applied after other levers: FP8 kernels that gave 24% on one step give
+only about 11% on a step whose matrix multiplies the token levers have
 already shrunk (in our model, with an assumed kernel speedup and step
 breakdown). When data loading runs alongside computation, cutting the
 computation below the loading time gains nothing more. Two token levers
 that both remove redundant patches do not multiply freely, and
 aggressive dropping or pruning can cost extra steps to recover accuracy.
 In our model, with an assumed step breakdown, the five levers applied
-one at a time give speedups whose product is about 8.0×; the drop from
+one at a time give speedups whose product is about 8.0×. The drop from
 14.2× comes from treating quoted end-to-end factors as speedups of parts
 of this step. Applied together they give about 4.9×, and only this
 second drop, from 8.0×, comes from stacking. Three illustrative
-breakdowns give 3.1×, 4.9× and 10.3×; the quoted 4× to 8× lies among
+breakdowns give 3.1×, 4.9×, and 10.3×. The quoted 4× to 8× lies among
 them, but these numbers come from the assumptions, not from a
 measurement.</p>
 </div>
@@ -1124,7 +1125,7 @@ for the baseline in the serial case), is either the serial sum</p>
 </annotation></semantics></math></p>
 <p>over the parts
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
-of the step (GEMM, attention, loading, communication, optimizer), or,
+of the step (GEMM, attention, loading, communication, optimiser), or,
 when loading overlaps with computation, writing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>f</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\tau_i = f_i</annotation></semantics></math>
 for the time of part
@@ -1149,8 +1150,8 @@ law on work outside the matrix multiplies</h3>
 <p><strong>The assumed step.</strong> No paper we read reports how the
 step of a self-supervised ViT pretraining run divides between its parts.
 We assume a breakdown: GEMMs 0.55, attention 0.15, data loading 0.10,
-exposed communication 0.10, optimizer 0.10. These fractions are
-illustrative inputs, not measurements;
+exposed communication 0.10, optimiser 0.10. These fractions are
+illustrative inputs, not measurements.
 <a class="figref" href="#fig-stack">Figure 2</a> lets the reader change
 them. We treat the two token levers of the product (2.5× each) as
 reducing the tokens per image by 2.5 each,
@@ -1174,11 +1175,11 @@ do not touch now makes up three quarters of it.</p>
 and falls to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.088</mn><mi>/</mi><mn>1.8</mn><mo>=</mo><mn>0.049</mn></mrow><annotation encoding="application/x-tex">0.088 / 1.8 = 0.049</annotation></semantics></math>
 and the step to 0.353.</p>
-<p><strong>Optimizer.</strong> We assume Muon’s orthogonalisation makes
-the optimizer update 20% slower than AdamW’s (an assumption; §3.2
+<p><strong>Optimiser.</strong> We assume Muon’s orthogonalisation makes
+the optimiser update 20% slower than AdamW’s (an assumption: §3.2
 compares it with a FLOP bound and with measured times), adding 0.02: the
 step is 0.373.</p>
-<p><strong>Step-count levers.</strong> Data pruning and the optimizer
+<p><strong>Step-count levers.</strong> Data pruning and the optimiser
 reduce the number of steps by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.4</mn><mo>×</mo><mn>1.3</mn><mo>=</mo><mn>1.82</mn></mrow><annotation encoding="application/x-tex">1.4 \times 1.3 = 1.82</annotation></semantics></math>.
 The end-to-end speedup is</p>
@@ -1190,44 +1191,44 @@ S = \frac{1.82}{0.373} = 4.9 ,
 separate 14.2 from 4.9. Applied one at a time to the assumed step, the
 levers give 1.84 (each token lever, since a token factor of 2.5 speeds
 up only the 0.70 of the step spent in GEMMs and attention), 1.40
-(pruning), 1.27 (the optimizer’s 1.3 fewer steps, less its 0.02
-overhead) and 1.32 (FP8, above its quoted 1.25 because the assumed GEMM
+(pruning), 1.27 (the optimiser’s 1.3 fewer steps, less its 0.02
+overhead), and 1.32 (FP8, above its quoted 1.25 because the assumed GEMM
 share, 0.55, is larger than the 0.44 that the measured 1.24× implies
-with the same kernel speedup; §3.2). Their product is 8.0. The fall from
+with the same kernel speedup, §3.2). Their product is 8.0. The fall from
 14.2 to 8.0 comes from recasting quoted end-to-end factors as speedups
-of parts of this step; only the fall from 8.0 to 4.9 is the interaction
+of parts of this step. Only the fall from 8.0 to 4.9 is the interaction
 between levers, in which each lever shrinks the part of the step the
 others act on.</p>
 <p>With a leaner step (GEMMs 0.70, attention 0.20, loading 0.02,
-communication 0.03, optimizer 0.05, also assumed) the single-lever
+communication 0.03, optimiser 0.05, also assumed) the single-lever
 product is 15.4, above the naive 14.2, and the combination gives 10.3×.
 These breakdowns, and the overlap example of §3.3 (3.1×), are chosen to
 illustrate, not to bound: with no loading and no communication the model
-gives 8.4×, with no optimizer work either 24×, and step penalties (§3.4)
+gives 8.4×, with no optimiser work either 24×, and step penalties (§3.4)
 push it below 3.1×. The quoted 4× to 8× can follow from a plausible step
-breakdown; it is not a general result.</p>
+breakdown. It is not a general result.</p>
 <div id="fig-stack" class="figure" data-widget="stack">
 <p><strong>Figure 2.</strong> Stacking calculator. Left: the baseline
-step as a bar divided into GEMM, attention, data loading, communication
-and optimizer, with the fractions marked as assumed. Right: a waterfall
+step as a bar divided into GEMM, attention, data loading, communication,
+and optimiser, with the fractions marked as assumed. Right: a waterfall
 that adds one lever at a time, in the order the levers are switched on,
 with three bars per lever: the naive running product of the quoted
 factors (grey outline), the running product of each lever’s modelled
 speedup applied alone (hatched), and the speedup our model gives with
 the levers together (ink). At the caption state (default breakdown, all
 five levers on, serial step) the naive product is 14.2×, the
-single-lever product 8.0× and the model 4.9×: the gap between the first
+single-lever product 8.0×, and the model 4.9×: the gap between the first
 two is recasting, the gap between the last two is stacking. At the
 research level, switch on overlap and FP8 adds nothing, because the step
 waits for data loading. <em>Try:</em> switch the levers off and on in a
 different order and watch the naive bars grow geometrically while the
-modelled bars flatten; at the mechanism level, lower the loading,
-communication and optimizer fractions and see the modelled speedup rise
+modelled bars flatten. At the mechanism level, lower the loading,
+communication, and optimiser fractions and see the modelled speedup rise
 towards the naive product and, once nothing is left untouched, past it.
 The step fractions, the FP8 kernel speedup
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mtext mathvariant="normal">FP8</mtext></msub><mo>=</mo><mn>1.8</mn></mrow><annotation encoding="application/x-tex">s_{\text{FP8}} = 1.8</annotation></semantics></math>)
-and Muon’s 20% slowdown of the optimizer update are assumptions, not
-measurements of any published run; the model has a single step type and
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mtext mathvariant="normal">FP8</mtext></msub><mo>=</mo><mn>1.8</mn></mrow><annotation encoding="application/x-tex">s_{\text{FP8}} = 1.8</annotation></semantics></math>),
+and Muon’s 20% slowdown of the optimiser update are assumptions, not
+measurements of any published run. The model has a single step type and
 treats each lever as a fixed factor.</p>
 </div>
 <h3 id="transfer-of-factors-between-baselines">3.2 Transfer of factors
@@ -1257,7 +1258,7 @@ Its <span class="claim" src="2304.13013v2#S2.SS2.SSS3.p6">int8
 multiplies occupy just over half the time of standard fp16
 matmuls</span><label id="note-29" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.13013v2#S2.SS2.SSS3.p6" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.p6">Wortsman et al. 2023, Section 2.2 SwitchBack, ‘2.2.3 Results’</a></span></span>,
 but the whole layer, with the 16-bit weight-gradient multiply and the
-quantize operations, gains much less: over a standard fp16 layer, <span
+quantise operations, gains much less: over a standard fp16 layer, <span
 class="claim" src="2304.13013v2#S2.SS2.SSS3.p7">the speedup ranges from
 5% to
 35%</span><label id="note-30" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.13013v2#S2.SS2.SSS3.p7" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.p7">Wortsman et al. 2023, Section 2.2 SwitchBack, ‘2.2.3 Results’</a></span></span>,
@@ -1267,14 +1268,14 @@ gain is <span class="claim" src="2304.13013v2#S1.p2">13% to
 (<a class="cite" href="https://arxiv.org/abs/2304.13013" target="_blank" rel="noopener" data-title="Stable and low-precision training for large-scale vision-language models" data-authors="Mitchell Wortsman, Tim Dettmers, Luke Zettlemoyer, and 3 others">Wortsman et al. 2023</a>):
 13% against <span class="claim" src="2304.13013v2#S1.p2">the standard
 PyTorch layer which includes CUDA and C++
-optimizations</span><sup class="sn-ref"><a href="#note-24" title="Same source as note 24">24</a></sup>
-and 25% against a slower baseline layer written with PyTorch’s autograd;
-the two ends differ in the baseline implementation, not in the workload.
+optimisations</span><sup class="sn-ref"><a href="#note-24" title="Same source as note 24">24</a></sup>
+and 25% against a slower baseline layer written with PyTorch’s autograd.
+The two ends differ in the baseline implementation, not in the workload.
 The layer benchmark has a third baseline: <span class="claim"
 src="2304.13013v2#S2.SS2.SSS3.p6">for the baseline we profile
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="sans-serif">𝗍</mi><mi mathvariant="sans-serif">𝗈</mi><mi mathvariant="sans-serif">𝗋</mi><mi mathvariant="sans-serif">𝖼</mi><mi mathvariant="sans-serif">𝗁</mi><mi mathvariant="sans-serif">.</mi><mi mathvariant="sans-serif">𝗆</mi><mi mathvariant="sans-serif">𝖺</mi><mi mathvariant="sans-serif">𝗍</mi><mi mathvariant="sans-serif">𝗆</mi><mi mathvariant="sans-serif">𝗎</mi><mi mathvariant="sans-serif">𝗅</mi></mrow><annotation encoding="application/x-tex">\mathsf{torch.matmul}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>,
 summed over the operations of a layer. The paper does not say which
-end-to-end baseline this resembles; a sum of plain matrix-multiply calls
+end-to-end baseline this resembles. A sum of plain matrix-multiply calls
 is probably closer to the autograd layer, which is built from such
 calls, than to the optimised standard layer. The pairing changes the
 implied share. With the top of the layer range (1.35×), Amdahl’s law
@@ -1282,7 +1283,7 @@ gives a linear-layer share of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>1.13</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>1.35</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.44</mn></mrow><annotation encoding="application/x-tex">f = (1 - 1/1.13)/(1 - 1/1.35) = 0.44</annotation></semantics></math>
 of the step time against the 13%, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>1.25</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>1.35</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.77</mn></mrow><annotation encoding="application/x-tex">f = (1 - 1/1.25)/(1 - 1/1.35) = 0.77</annotation></semantics></math>
-against the 25% (both ours); a smaller layer speedup would require
+against the 25% (both ours). A smaller layer speedup would require
 larger shares. The paper also states that linear layers account for
 <span class="claim" src="2304.13013v2#S1.p2">usually more than
 90%</span><sup class="sn-ref"><a href="#note-24" title="Same source as note 24">24</a></sup>
@@ -1328,18 +1329,18 @@ batch</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">
 (DINOv3 itself uses AdamW). With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">T = 5</annotation></semantics></math>
 the overhead is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>4096</mn><mi>/</mi><mn>3.7</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mo>=</mo><mn>0.55</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">5 \times 4096 / 3.7 \times 10^6 = 0.55\%</annotation></semantics></math>;
-after token levers that cut the tokens 6.25-fold it is 3.5%. The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>4096</mn><mi>/</mi><mn>3.7</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mo>=</mo><mn>0.55</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">5 \times 4096 / 3.7 \times 10^6 = 0.55\%</annotation></semantics></math>.
+After token levers that cut the tokens 6.25-fold it is 3.5%. The
 overhead grows in proportion to the cut in tokens per batch.</p>
 <p>A FLOP bound is not a time bound. The orthogonalisation works on
 whole weight matrices, which must be gathered from their shards first,
 and Muon <span class="claim" src="2608.11612v1#S1.p1">is more difficult
-than traditional optimizers to parallelize, introducing additional
+than traditional optimisers to parallelise, introducing additional
 communication overhead in distributed
 settings</span><label id="note-33" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Amsel et al. 2026, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2608.11612" target="_blank" rel="noopener" data-title="Dion3: Full-Stack Orthogonal Updates" data-authors="Noah Amsel, Jack Zhang, Kwangjun Ahn, and 5 others">Amsel et al. 2026</a>).
 Measured in time, the authors of Dion3 report Muon’s <span class="claim"
-src="2608.11612v1#S0.F1">optimizer step time (excluding forward/backward
+src="2608.11612v1#S0.F1">optimiser step time (excluding forward/backward
 pass) relative to AdamW for a 7B-parameter language model trained on
 four
 GH200s</span><label id="note-34" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S0.F1" target="_blank" rel="noopener" title="paragraph S0.F1">Amsel et al. 2026, Figure 1</a></span></span>:
@@ -1350,7 +1351,7 @@ src="2608.11612v1#S0.F1">reduce Muon’s cost from 26× AdamW to just
 4×</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2608.11612" target="_blank" rel="noopener" data-title="Dion3: Full-Stack Orthogonal Updates" data-authors="Noah Amsel, Jack Zhang, Kwangjun Ahn, and 5 others">Amsel et al. 2026</a>).
 As a share of training time, their <span class="claim"
-src="2608.11612v1#S9.p1">estimates suggest that optimizer step time
+src="2608.11612v1#S9.p1">estimates suggest that optimiser step time
 accounts for between 1% and 17% of total training
 time</span><label id="note-35" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S9.p1" target="_blank" rel="noopener" title="paragraph S9.p1">Amsel et al. 2026, Section 9 Conclusion</a></span></span>
 of language models trained with Muon: about 2% for a large
@@ -1380,7 +1381,7 @@ and a batch of 131,072 tokens, the bound gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>8192</mn><mi>/</mi><mn>131</mn><mo>,</mo><mn>072</mn><mo>=</mo><mn>31</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">5 \times 8192 / 131{,}072 = 31\%</annotation></semantics></math>
 against the 17% estimated in time, because the work is sharded over the
 GPUs (our arithmetic). A FLOP bound can therefore lie above or below the
-time share. Our model’s assumption, an optimizer update taking 0.10 of
+time share. Our model’s assumption, an optimiser update taking 0.10 of
 the step under AdamW and 0.12 under Muon, puts Muon’s share inside the
 published range but its ratio to AdamW (1.2) far below the measured 26:
 the assumed AdamW share is generous, and Muon’s could be larger. With
@@ -1392,8 +1393,8 @@ overlapped with compute</h3>
 <p>When data loading runs concurrently with the GPU’s computation, it
 costs nothing as long as it finishes first. Assume a step in which
 loading takes 0.30 and runs behind 0.75 of computation (GEMMs 0.60,
-attention 0.15), with exposed communication 0.10 and the optimizer 0.15;
-the step is
+attention 0.15), with exposed communication 0.10 and the optimiser 0.15.
+The step is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.75</mn><mo>,</mo><mn>0.30</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0.10</mn><mo>+</mo><mn>0.15</mn><mo>=</mo><mn>1.0</mn></mrow><annotation encoding="application/x-tex">\max(0.75, 0.30) + 0.10 + 0.15 = 1.0</annotation></semantics></math>.
 After the token levers the computation falls to 0.10, and the loading,
 which nothing has shortened, becomes the longest branch: the step is
@@ -1403,7 +1404,7 @@ waits for the data, so it gains nothing. The total is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.82</mn><mi>/</mi><mn>0.58</mn><mo>=</mo><mn>3.1</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.82/0.58 = 3.1\times</annotation></semantics></math>.
 With a loader that takes 0.05 (for example, low-resolution shards
 decoded in advance, or decoding on the GPU), the computation (0.057 with
-FP8) is again the longer branch, so FP8 counts again; the step is
+FP8) is again the longer branch, so FP8 counts again. The step is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.057</mn><mo>+</mo><mn>0.10</mn><mo>+</mo><mn>0.18</mn><mo>=</mo><mn>0.337</mn></mrow><annotation encoding="application/x-tex">0.057 + 0.10 + 0.18 = 0.337</annotation></semantics></math>
 and the total rises to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.82</mn><mi>/</mi><mn>0.337</mn><mo>=</mo><mn>5.4</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.82/0.337 = 5.4\times</annotation></semantics></math>.</p>
@@ -1411,7 +1412,7 @@ and the total rises to
 LoongForge-Embodied profiles LingBot-VA, <span class="claim"
 src="2611.25460v1#A1.SS6.SSS0.Px1.p1">a Transformer-based architecture
 for joint video and action
-modeling</span><label id="note-38" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25460v1#A1.SS6.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A1.SS6.SSS0.Px1.p1">Team 2026, A.6 LingBot-VA, ‘Architecture and bottlenecks’</a></span></span>:
+modelling</span><label id="note-38" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25460v1#A1.SS6.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A1.SS6.SSS0.Px1.p1">Team 2026, A.6 LingBot-VA, ‘Architecture and bottlenecks’</a></span></span>:
 after optimisation, <span class="claim"
 src="2611.25460v1#A1.SS6.SSS0.Px5.p1">GEMM/MMA operators represent
 57.91% of cumulative GPU kernel
@@ -1436,7 +1437,7 @@ estimate total
 speedup</span><label id="note-41" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25460v1#A1.SS8.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph A1.SS8.SSS0.Px3.p2">Team 2026, A.8 Cosmos 3, ‘Optimization analysis’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2611.25460" target="_blank" rel="noopener" data-title="LoongForge-Embodied: A Unified Framework for Training Heterogeneous Embodied Models" data-authors="LoongForge Team">Team 2026</a>).
 This is a video world-model trainer, not ViT SSL, and its shares are of
-kernel time and of step wall time respectively; it shows that a
+kernel time and of step wall time respectively. It shows that a
 well-tuned trainer can keep exposed communication small, not what any
 SSL step looks like.</p>
 <h3 id="redundancy-overlap-and-variance-compounding">3.4 Redundancy
@@ -1456,7 +1457,7 @@ class="term"
 data-def="Large public collections of image–caption pairs scraped from the web (LAION-400M, LAION-2B); SemDeDup uses LAION-440M, a filtered subset of LAION-2B."
 tabindex="0">LAION-2B</span> and then <span class="term"
 data-def="Continuing to train a pretrained model, usually all its weights, on a target task or at a new setting such as a higher resolution."
-tabindex="0">fine-tunes</span> it at full resolution (224 × 224); its
+tabindex="0">fine-tunes</span> it at full resolution (224 × 224). Its
 ablation adds random masking to that fine-tuning stage only. Measured by
 <span class="term"
 data-def="Classification accuracy of an image–text model with no training on the target labels: each image is assigned the class whose text prompt has the most similar embedding."
@@ -1465,8 +1466,8 @@ masking gives <span class="claim"
 src="2306.15658v1#S1.T3">77.9%</span><label id="note-42" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S1.T3" target="_blank" rel="noopener" title="paragraph S1.T3">Li et al. 2023a, Table 2</a></span></span>,
 and random masking gives <span class="claim"
 src="2306.15658v1#S1.T3">78.2% at 25%, 77.7% at 50% and 76.2% at
-75%</span><sup class="sn-ref"><a href="#note-42" title="Same source as note 42">42</a></sup>;
-the authors note that <span class="claim"
+75%</span><sup class="sn-ref"><a href="#note-42" title="Same source as note 42">42</a></sup>.
+The authors note that <span class="claim"
 src="2306.15658v1#S3.SS0.SSS0.Px3.p1">with a larger masking ratio, all
 these masking strategies lead to worse performance than full-resolution
 fine-tuning</span><label id="note-43" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p1">Li et al. 2023a, Section 3 Experiments, ‘Ablation’</a></span></span>
@@ -1476,9 +1477,9 @@ low-resolution one, so it bounds the overlap only loosely. No paper we
 read measures resolution and dropping together at matched accuracy for
 SSL.</p>
 <p><strong>Variance compounding.</strong> Dropping tokens, pruning
-samples and lowering precision each make one step carry less information
-or more noise, and either can mean more steps to reach the same
-accuracy. LeVJEPA reports one instance of the first kind: <span
+samples, and lowering precision each make one step carry less
+information or more noise, and either can mean more steps to reach the
+same accuracy. LeVJEPA reports one instance of the first kind: <span
 class="claim" src="2608.27395v1#S4.SS1.p2">on Something-Something-v2,
 which primarily probes motion understanding, accuracy declines for
 dropping ratios beyond
@@ -1538,7 +1539,7 @@ tokens</span><label id="note-46" for="sn-72" class="margin-toggle sidenote-numbe
 before the encoder: with fewer tokens per clip, the attention term,
 which grows with the square of the token count, weighs less. Lecture 1
 bounds the saving with the same two counts but takes the step counts of
-the paper’s text (240K + 12K) rather than the caption’s; the two
+the paper’s text (240K + 12K) rather than the caption’s. The two
 schedules give nearly the same results (§1). The ceiling is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>c</mi><mo>=</mo><mn>22</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1/c = 22\times</annotation></semantics></math>,
 and the 12K full-resolution steps take
@@ -1562,13 +1563,13 @@ with the ceiling
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">1/c</annotation></semantics></math>
 (dashed) and V-JEPA 2’s point
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>12</mn><mi>/</mi><mn>264</mn></mrow><annotation encoding="application/x-tex">c = 12/264</annotation></semantics></math>,
-8.4×). At the caption state the point sits at 38% of the ceiling of 22×;
-the short full-resolution phase, not the long low-resolution one, sets
+8.4×). At the caption state the point sits at 38% of the ceiling of 22×.
+The short full-resolution phase, not the long low-resolution one, sets
 the limit. <em>Try:</em> at the mechanism level, raise
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
-and see the curve approach the ceiling but not cross it; double the
+and see the curve approach the ceiling but not cross it. Double the
 full-resolution phase and see the saving fall to about 6.4×. The model
-has two step types only, low and full resolution; the value
+has two step types only, low and full resolution. The value
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">r = 13</annotation></semantics></math>
 is derived from the paper’s 8.4× and step counts, not reported by
 it.</p>
@@ -1596,7 +1597,7 @@ overlaps with the token levers of §3 and cannot be stacked on them as an
 independent factor.</p>
 </div>
 <p>The quoted estimate states that when the objective is redesigned, for
-example by replacing MAE or V-JEPA 2 with LeVJEPA, SALT or CLIPA-v2,
+example by replacing MAE or V-JEPA 2 with LeVJEPA, SALT, or CLIPA-v2,
 total compute reductions “routinely reach 10× to ~39×”. Each number in
 that sentence comes from a different comparison.</p>
 <p><strong>LeVJEPA against V-JEPA 2, in FLOPs at matched
@@ -1613,14 +1614,14 @@ the same number of epochs (240) and at the same effective batch size
 accuracy comparable to V-JEPA 2 at a small fraction of the total
 pretraining compute, with the efficiency advantage ranging from 5.6× at
 ViT-L to 20.8× at
-ViT-S</span><label id="note-48" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Kuhn et al. 2026, Section 5.1 Comparison to Video Models</a></span></span>;
-at ViT-B, <span class="claim" src="2608.27395v1#S5.SS1.p2">LeVJEPA
+ViT-S</span><label id="note-48" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Kuhn et al. 2026, Section 5.1 Comparison to Video Models</a></span></span>.
+At ViT-B, <span class="claim" src="2608.27395v1#S5.SS1.p2">LeVJEPA
 requires 4.8 rather than 36.4
 ExaFLOPs</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>)
 (one ExaFLOP is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>18</mn></msup><annotation encoding="application/x-tex">10^{18}</annotation></semantics></math>
-FLOPs). The unit is total pretraining FLOPs; the comparison is at
+FLOPs). The unit is total pretraining FLOPs. The comparison is at
 matched epochs, and accuracy is “comparable”, measured with a frozen
 attentive probe (a small attention-pooling classifier trained on the
 frozen encoder’s features) on ImageNet. The saving falls as the model
@@ -1645,7 +1646,7 @@ to <span class="claim"
 src="2509.24317v1#A8.T16">71.8%</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>).
 As the table counts it, that is a saving of 1.39× to 1.59× in FLOPs
-(ours), with higher accuracy; at the 120k-step budget of the same table,
+(ours), with higher accuracy. At the 120k-step budget of the same table,
 SALT’s cheapest schedule uses <span class="claim"
 src="2509.24317v1#A8.T16">0.479</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
 against V-JEPA 2’s <span class="claim" src="2509.24317v1#A8.T16">0.951 ×
@@ -1667,7 +1668,7 @@ which corresponds to
 (<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>)
 (Lecture 2, §5, shows the scaling). With about 1.43 in place of 1.9 (the
 unrounded count of the same table, 1.863, scaled by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>224</mn><mi>/</mi><mn>256</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(224/256)^2</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>224</mn><mi>/</mi><mn>256</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(224/256)^2</annotation></semantics></math>,
 close to the 1.4 listed), the 240k-step saving is about 1.04× to 1.2×
 and the 120k-step one about 1.5× (ours). Part of the saving comes from
 the inputs rather than the objective: the authors name as the main
@@ -1757,23 +1758,23 @@ in the sense of this series, since it learns from captions. Its cost and
 training recipe are discussed in Lecture 3.</p>
 <p><strong>The three comparisons together.</strong> The paper the range
 is attributed to, LeVJEPA, gives 5.6× to 20.8×, so the lower bound of
-10× is not supported; the 39× is from a different paper and a different
-kind of comparison; and “routinely” is not supported by any of the
+10× is not supported. The 39× is from a different paper and a different
+kind of comparison, and “routinely” is not supported by any of the
 texts. <a class="figref" href="#fig-units">Figure 4</a> places every
 factor of this lecture on one logarithmic axis, one row per unit.</p>
 <div id="fig-units" class="figure" data-widget="units">
 <p><strong>Figure 4.</strong> Reported speedup factors on a logarithmic
 axis, one row per unit (FLOPs, steps, wall-clock or GPU time, money),
 with the three quoted estimates in a separate row. A bar marks a range,
-a dot a single value; hovering or focusing a mark shows its baseline. At
+a dot a single value. Hovering or focusing a mark shows its baseline. At
 the caption state all marks are shown: LeVJEPA’s 5.6× to 20.8× sits in
 the FLOP row, CLIPA-v2’s 39× in the money row (estimated GPU-hours at
 one cloud price), and the quoted 10× to 39× spans both. <em>Try:</em> at
 the mechanism level, select a unit to grey out the others and read which
-factors could, at best, be compared with each other. The SALT, InfoBatch
-and SOAP factors are our conversions of the papers’ FLOP counts and
-percentages; InfoBatch’s “cost” is a share of sample passes pruned and
-sits in the steps row.</p>
+factors could, at best, be compared with each other. The SALT,
+InfoBatch, and SOAP factors are our conversions of the papers’ FLOP
+counts and percentages. InfoBatch’s “cost” is a share of sample passes
+pruned and sits in the steps row.</p>
 </div>
 <p><strong>Overlap between objectives and token levers.</strong> A new
 objective is not an independent factor that can be multiplied onto the
@@ -1803,7 +1804,7 @@ predictor passes. Removing a teacher’s forward pass is a per-step
 saving, and fewer epochs are a step-count saving. Stacking a new
 objective on top of token dropping counts the dropping twice.</p>
 <details class="deep" id="scope-of-the-levjepa-comparison"><summary>Scope of the LeVJEPA comparison <span class="lvl-tag">Research level</span></summary>
-<p>The comparison is controlled in data, epochs and batch size, which
+<p>The comparison is controlled in data, epochs, and batch size, which
 makes it the cleanest objective comparison behind the quoted range. It
 does not hold accuracy fixed: <span class="claim"
 src="2608.27395v1#S4.SS1.p1">ImageNet accuracy increases monotonically
@@ -1818,7 +1819,7 @@ The pretraining set is a 20% subsample of K710, much smaller than V-JEPA
 2’s own data, and the largest model compared is a ViT-L, not the ViT-g
 of the running example. The paper also reports that <span class="claim"
 src="2608.27395v1#S1.p4">a ViT-Tiny pretrained for 12 hours on a single
-consumer GPU on unlabeled walking videos attains non-trivial ImageNet
+consumer GPU on unlabelled walking videos attains non-trivial ImageNet
 accuracy</span><label id="note-62" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Kuhn et al. 2026, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>),
 which supports the feasibility of small-budget video pretraining but not
@@ -1831,9 +1832,9 @@ a speedup factor.</p>
 <p><strong>In short.</strong> Which levers to combine depends on what a
 team has: whether a strong pretrained model exists to distil from, how
 many GPUs, and whether the data are natural images, domain images,
-video, image–text pairs or no real images at all. A commonly quoted
+video, image–text pairs, or no real images at all. A commonly quoted
 decision matrix gives one recommended strategy for each of five such
-regimes, with stackable levers, an expected gain and a failure mode. We
+regimes, with stackable levers, an expected gain, and a failure mode. We
 keep its five rows and mark each cell with the strength of its evidence:
 measured in a paper (and in which setting), a quoted estimate without a
 source, not found in the paper it is attributed to (replaced here by
@@ -1849,21 +1850,21 @@ been measured as a combination.</p>
 regimes. Each cell carries a badge: <strong>measured</strong> (a paper
 reports the number, in the setting named), <strong>estimate</strong> (a
 quoted number with no published source), <strong>not found</strong> (the
-quoted number is not in the paper it is attributed to; the cell gives
-what the paper reports instead) and <strong>unknown</strong> (not
+quoted number is not in the paper it is attributed to, and the cell
+gives what the paper reports instead), and <strong>unknown</strong> (not
 measured for ViT SSL in any text we read). The paragraphs below give the
 evidence for each row.</p>
 <div id="fig-matrix" class="figure" data-widget="matrix">
 <p><strong>Figure 5.</strong> Strategy by resource regime, after a
 commonly quoted decision matrix, with every cell badged by its evidence.
-At the caption state all five rows are shown with strategy and badges;
-the filter (number of GPUs, whether a pretrained teacher is available,
+At the caption state all five rows are shown with strategy and badges.
+The filter (number of GPUs, whether a pretrained teacher is available,
 kind of data) highlights the row that applies. <em>Try:</em> set 1–8
 GPUs, no teacher, domain images, and, at the mechanism level, read which
-parts of that row rest on a measurement; at the research level, open a
+parts of that row rest on a measurement. At the research level, open a
 cell to read the passage it rests on and the lecture that covers the
 lever. Two expected gains are rewritten from the papers (domain images,
-no real data) and SALT’s quoted gain is confirmed with its setting; the
+no real data) and SALT’s quoted gain is confirmed with its setting. The
 strategy and lever cells are as quoted, and no row’s combination of
 levers has been measured together.</p>
 </div>
@@ -1888,9 +1889,9 @@ distillation has not been measured.</p>
 <p><strong>From-scratch domain images (medical, satellite, industrial),
 1 to 8 GPUs.</strong> The matrix recommends a teacher-free objective
 such as LeJEPA (Lecture 2) with deduplication, data pruning, patch
-dropout, a cautious optimizer and FP8, and expects “4× to 10× faster
+dropout, a cautious optimiser, and FP8, and expects “4× to 10× faster
 than DINOv2/MAE”. That range is not in the LeJEPA paper or any other
-text we read; LeJEPA reports <span class="claim"
+text we read. LeJEPA reports <span class="claim"
 src="2511.08544v3#S6.T2">100 pretraining epochs compared to I-JEPA’s
 300</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>
 on ImageNet-1K, with a smaller model (ViT-L against ViT-H) and few-shot
@@ -1931,7 +1932,7 @@ for ViT-L, and <span class="claim"
 src="2509.24317v1#A8.T12">72.6</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
 against <span class="claim"
 src="2509.24317v1#A8.T12">68.9</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
-for a ViT-H student with a ViT-L teacher; ViT-B gives +4.7
+for a ViT-H student with a ViT-L teacher. ViT-B gives +4.7
 (<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>).
 Under fixed budgets of total steps for ViT-L, SALT gains between 1.6
 points (<span class="claim"
@@ -1945,7 +1946,7 @@ src="2509.24317v1#A8.T16">68.4</span><sup class="sn-ref"><a href="#note-50" titl
 at 240k), with at most about 1.2× fewer FLOPs at 240k once both are
 charged at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>224</mn><mn>2</mn></msup><annotation encoding="application/x-tex">224^2</annotation></semantics></math>
-(1.4× to 1.6× as the paper’s table charges the baseline; §4)
+(1.4× to 1.6× as the paper’s table charges the baseline, §4)
 (<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>).
 The failure mode, weaker motion cues under heavy dropping, matches
 LeVJEPA’s finding that SSv2 accuracy <span class="claim"
@@ -1956,7 +1957,7 @@ src="2608.27395v1#S4.SS1.p2">declines for dropping ratios beyond
 CLIPA-v2 or a captioning objective, with deduplication, JEST-style
 selection (choosing whole training batches by how much they are expected
 to help, scored with a pretrained reference model), packing, progressive
-resolution and FP8. CLIPA-v2 reaches 81.1% zero-shot ImageNet accuracy
+resolution, and FP8. CLIPA-v2 reaches 81.1% zero-shot ImageNet accuracy
 for an estimated 10,000 dollars, about 39× cheaper in estimated cost
 than OpenCLIP G/14, a larger model trained on other data and itself with
 FLIP at 50% masking (§4), and <span class="claim"
@@ -1974,7 +1975,7 @@ computation</span><label id="note-66" for="sn-129" class="margin-toggle sidenote
 (<a class="cite" href="https://arxiv.org/abs/2406.17711" target="_blank" rel="noopener" data-title="Data curation via joint example selection further accelerates multimodal learning" data-authors="Talfan Evans, Nikhil Parthasarathy, Hamza Merzic, Olivier J. Henaff">Evans et al. 2024</a>),
 where the 10× belongs to Flexi-JEST, which scores at low resolution,
 while full-resolution JEST++ uses 4× less compute, and neither figure
-includes training the reference model; it needs a curated reference set
+includes training the reference model. It needs a curated reference set
 (Lecture 4). Their combination is unmeasured. The failure mode the
 matrix adds points to §6.</p>
 <p><strong>No real data (privacy or licensing constraints), fine-tuning
@@ -1986,8 +1987,8 @@ src="url_cvpr-thecvf-com-virtual-2023-poster-22854#p1">0.5% difference
 from the top-1 accuracy (84.2%) achieved by the JFT-300M pre-training,
 even though the scale of images is
 1/14</span><label id="note-67" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cvpr.thecvf.com/virtual/2023/poster/22854" target="_blank" rel="noopener" title="paragraph p1">Visual Atoms: Pre-Training Vision Transformers With Sinusoid, abstract</a></span></span>
-(<a class="cite" href="https://cvpr.thecvf.com/virtual/2023/poster/22854" target="_blank" rel="noopener" data-title="Visual Atoms: Pre-Training Vision Transformers With Sinusoidal Waves">Visual Atoms: Pre-Training Vision Transformers With Sinusoid</a>);
-with the 21M images of VisualAtom-21k (Lecture 4; the page itself gives
+(<a class="cite" href="https://cvpr.thecvf.com/virtual/2023/poster/22854" target="_blank" rel="noopener" data-title="Visual Atoms: Pre-Training Vision Transformers With Sinusoidal Waves">Visual Atoms: Pre-Training Vision Transformers With Sinusoid</a>).
+With the 21M images of VisualAtom-21k (Lecture 4: the page itself gives
 only the ratio), 300M / 21M = 14.3 (ours). The result is after
 fine-tuning on ImageNet-1k. Progressive growth, listed as a lever for
 this row, has been validated only on language models (§2).</p>
@@ -2002,7 +2003,7 @@ models trained from scratch, a controlled study finds that this stage
 may be unnecessary. When all models are trained on the same data and
 compared at equal total compute, counting the encoder’s pretraining, an
 encoder trained from scratch together with the language model is on par
-with a pretrained one on visual question answering (VQA); with a 4B
+with a pretrained one on visual question answering (VQA). With a 4B
 language backbone it does better, by 1.8 to 6.4 points over the three
 budgets, against a MetaCLIP encoder. What matters is that some
 parameters are reserved for vision, not that they are pretrained
@@ -2075,14 +2076,14 @@ for the scratch encoder
 (<a class="cite" href="https://arxiv.org/abs/2611.17334" target="_blank" rel="noopener" data-title="Unbundling Multimodal Vision Encoding" data-authors="Ellis Brown, Chris Hoang, Shengyi Qian, and 9 others">Brown et al. 2026</a>).
 With a backbone trained from scratch and pretraining treated as free,
 MetaCLIP thus trails the scratch encoder by 0.3 to 1.9 points depending
-on the pretraining length (1.7B backbone; ours, from the table), and
-separate pretraining brings no gain; the quoted 1.8 points comes from a
+on the pretraining length (1.7B backbone, ours, from the table), and
+separate pretraining brings no gain. The quoted 1.8 points comes from a
 different setting (4B backbone, matched lifetime compute). For
 self-supervised encoders specifically, at the 1.7B backbone <span
 class="claim" src="2611.17334v1#A3.SS2.p1">the from-scratch encoder and
 WebSSL lead on Avg. VQA, with the other objectives 0.7 to 1.8 points
 behind</span><label id="note-74" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#A3.SS2.p1" target="_blank" rel="noopener" title="paragraph A3.SS2.p1">Brown et al. 2026, C.2 Comparison of encoder objectives</a></span></span>,
-so a WebSSL encoder was not worse than the scratch encoder there; at 4B,
+so a WebSSL encoder was not worse than the scratch encoder there. At 4B,
 <span class="claim" src="2611.17334v1#A3.SS2.SSS0.Px1.p1">the
 from-scratch encoder leads all three on Avg. VQA and Avg. Text, and on
 every VQA
@@ -2096,11 +2097,11 @@ Avg. VQA, at
 FLOPs, with MetaCLIP at <span class="claim"
 src="2611.17334v1#A3.T16">46.5</span><sup class="sn-ref"><a href="#note-76" title="Same source as note 76">76</a></sup>)
 (<a class="cite" href="https://arxiv.org/abs/2611.17334" target="_blank" rel="noopener" data-title="Unbundling Multimodal Vision Encoding" data-authors="Ellis Brown, Chris Hoang, Shengyi Qian, and 9 others">Brown et al. 2026</a>).
-Over the three 4B budgets (2.90, 5.79 and
+Over the three 4B budgets (2.90, 5.79, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.6</mn><mo>×</mo><msup><mn>10</mn><mn>21</mn></msup></mrow><annotation encoding="application/x-tex">11.6 \times 10^{21}</annotation></semantics></math>
-FLOPs) the scratch encoder scores 47.8, 51.2 and 51.9 Avg. VQA against
-MetaCLIP’s 41.4, 46.5 and 50.1, a lead of 6.4, 4.7 and 1.8 points (Table
-38 of the paper; differences ours).</p>
+FLOPs) the scratch encoder scores 47.8, 51.2, and 51.9 Avg. VQA against
+MetaCLIP’s 41.4, 46.5, and 50.1, a lead of 6.4, 4.7, and 1.8 points
+(Table 38 of the paper, differences ours).</p>
 <p><strong>Scope of the study.</strong> The study trains encoders
 jointly with a language model for question answering. It does not test
 frozen backbones used as general feature extractors, dense prediction
@@ -2114,7 +2115,7 @@ does not saturate even after scaling up to 7B
 parameters</span><label id="note-77" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.01017v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Fan et al. 2025, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2504.01017" target="_blank" rel="noopener" data-title="Scaling Language-Free Visual Representation Learning" data-authors="David Fan, Shengbang Tong, Jiachen Zhu, and 8 others">Fan et al. 2025</a>).
 For a team whose end product is a multimodal language model trained from
-scratch, the cheapest pretraining of a separate encoder may be none; for
+scratch, the cheapest pretraining of a separate encoder may be none. For
 a team that needs a standalone backbone, the levers of §3 to §5 still
 apply. Captioning objectives, which sit between the two, are discussed
 in Lecture 2.</p>
@@ -2127,7 +2128,7 @@ measured somewhere, but almost never on self-supervised ViT pretraining,
 and never in combination. The headline numbers of the stacking argument
 (14.2×, 4× to 8×, 10× to 39×) are estimates without a source. The
 mechanisms that make stacking sub-multiplicative follow from Amdahl’s
-law, and one measured trainer profile illustrates them; how large each
+law, and one measured trainer profile illustrates them. How large each
 effect is for a ViT SSL run is unknown, because no step-time profile of
 such a run is published in the texts we read.</p>
 </div>
@@ -2162,7 +2163,7 @@ such a run is published in the texts we read.</p>
 <td style="text-align: left;">none given</td>
 <td style="text-align: left;">wall-clock</td>
 <td style="text-align: left;">estimate; three illustrative breakdowns of
-our model give 3.1×, 4.9× and 10.3×, and other inputs give less or more
+our model give 3.1×, 4.9×, and 10.3×, and other inputs give less or more
 (§3)</td>
 </tr>
 <tr>
@@ -2225,18 +2226,18 @@ without a reported speedup</td>
 differ in the baseline layer</td>
 </tr>
 <tr>
-<td style="text-align: left;">Muon’s optimizer step 26× AdamW’s, 4× with
+<td style="text-align: left;">Muon’s optimiser step 26× AdamW’s, 4× with
 Dion3; 1% to 17% of training time</td>
 <td style="text-align: left;">Dion3</td>
 <td style="text-align: left;">language models (7B for the 26×)</td>
-<td style="text-align: left;">optimizer step time; share of training
+<td style="text-align: left;">optimiser step time; share of training
 time</td>
 <td style="text-align: left;">measured (26×, 4×); estimated (1% to
 17%)</td>
 </tr>
 <tr>
-<td style="text-align: left;">4-bit Muon optimizer state: up to 7.3×
-less optimizer memory, +10.7% step time</td>
+<td style="text-align: left;">4-bit Muon optimiser state: up to 7.3×
+less optimiser memory, +10.7% step time</td>
 <td style="text-align: left;">MuonQ</td>
 <td style="text-align: left;">language models up to 1.1B</td>
 <td style="text-align: left;">memory; step time</td>
@@ -2285,7 +2286,7 @@ for MLLMs</td>
 (0.6B to 6.4B for capacity placement)</td>
 <td style="text-align: left;">VQA at matched lifetime compute</td>
 <td style="text-align: left;">measured; not frozen backbones, dense
-tasks or domain transfer</td>
+tasks, or domain transfer</td>
 </tr>
 </tbody>
 </table>
@@ -2324,35 +2325,35 @@ language-model or CLIP runs. No text we read measures a combined stack
 of two or more of these levers on ViT SSL at matched accuracy, and none
 publishes a step-time breakdown of a ViT SSL run, so the fractions of §3
 remain assumptions. We found no published source for the product, the 4×
-to 8× range or the size of each mechanism. Several numbers in the
+to 8× range, or the size of each mechanism. Several numbers in the
 decision matrix rest on secondary pages or were not found in the paper
 they are attributed to (§5). Where FLOP counts appear, they are either
 the papers’ own (LeVJEPA, SALT) or our conversions from GPU-hours at an
-assumed utilisation (§1); the two kinds should not be compared
+assumed utilisation (§1). The two kinds should not be compared
 directly.</p>
 </section>
 <section id="open-limits-and-research-frontiers" class="core">
 <h2>8. Open limits and research frontiers</h2>
 <div class="l1">
 <p><strong>In short.</strong> A common argument holds that no lever can
-remove the need to see enough examples of rare objects and events; this
+remove the need to see enough examples of rare objects and events. This
 is an argument, not a measured result. Three directions for research are
-proposed: teacher-free objectives that keep LeVJEPA’s savings while also
-serving dense and multi-task use; compressed datasets that do not depend
-on gigabytes of soft labels from a teacher; and 4-bit training combined
-with distributed versions of Muon-style optimizers on large ViTs. To
-these, Lecture 5 adds generating network weights instead of training
-them, growing a network during training, and Muon at scale on SSL. The
-experiment that would settle the stacking question would combine two or
-three levers on one ViT SSL recipe, measure accuracy and step-time
-profiles for every combination, and compare the gains with their
-product.</p>
+proposed: (i) teacher-free objectives that keep LeVJEPA’s savings while
+also serving dense and multi-task use, (ii) compressed datasets that do
+not depend on gigabytes of soft labels from a teacher, and (iii) 4-bit
+training combined with distributed versions of Muon-style optimisers on
+large ViTs. To these, Lecture 5 adds generating network weights instead
+of training them, growing a network during training, and Muon at scale
+on SSL. The experiment that would settle the stacking question would
+combine two or three levers on one ViT SSL recipe, measure accuracy and
+step-time profiles for every combination, and compare the gains with
+their product.</p>
 </div>
 <p><strong>An information floor.</strong> The argument is that however
 well redundancy is removed, a model trained without a teacher must still
 see enough examples of rare, long-tail concepts and physical edge cases,
 which sets a floor on the data and compute a run needs. No text we read
-quantifies this floor; we report it as an argument. Web-SSL’s finding
+quantifies this floor. We report it as an argument. Web-SSL’s finding
 that visual SSL <span class="claim" src="2504.01017v1#abstract">does not
 saturate even after scaling up to 7B
 parameters</span><sup class="sn-ref"><a href="#note-77" title="Same source as note 77">77</a></sup>
@@ -2362,7 +2363,7 @@ is consistent with it, but does not measure it.</p>
 <ol type="1">
 <li><em>Teacher-free structured regularisers.</em> Objectives that keep
 the savings of LeVJEPA (the 5.6× to 20.8× is sometimes attributed to
-LeJEPA; it is LeVJEPA’s result, §4) while capturing data with several
+LeJEPA. It is LeVJEPA’s result, §4) while capturing data with several
 modes, for dense perception and multi-task world models. The open part
 is whether a single isotropic Gaussian target suits these uses (Lecture
 2).</li>
@@ -2376,11 +2377,11 @@ the required soft labels from 113 GB to 2.8
 GB</span><label id="note-78" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1da9ca7e9cef4b1af63913f05d1630a4-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p4">Xiao and He 2024 (LPLD), abstract</a></span></span>
 (<a class="cite" href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1da9ca7e9cef4b1af63913f05d1630a4-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="Are Large-scale Soft Labels Necessary for Large-scale Dataset Distillation?">Xiao and He 2024 (LPLD)</a>)
 (Lecture 4).</li>
-<li><em>4-bit training with distributed orthogonalised optimizers on
-large ViTs.</em> Two optimizers are named for this frontier. Dion3 is a
-revision of Muon that cuts the cost of its optimizer step: <span
+<li><em>4-bit training with distributed orthogonalised optimisers on
+large ViTs.</em> Two optimisers are named for this frontier. Dion3 is a
+revision of Muon that cuts the cost of its optimiser step: <span
 class="claim" src="2608.11612v1#abstract">Dion3 matches or improves on
-the loss achieved by Muon but reduces optimizer step time by up to
+the loss achieved by Muon but reduces optimiser step time by up to
 6×</span><label id="note-79" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Amsel et al. 2026, abstract</a></span></span>,
 measured on language models of <span class="claim"
 src="2608.11612v1#S8.SS1.p3">1B</span><label id="note-80" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S8.SS1.p3" target="_blank" rel="noopener" title="paragraph S8.SS1.p3">Amsel et al. 2026, Section 8.1 Model Quality Is Preserved</a></span></span>
@@ -2389,9 +2390,9 @@ src="2608.11612v1#S8.SS1.SSS0.Px2.p2">3B to 14B
 parameters</span><label id="note-81" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S8.SS1.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS0.Px2.p2">Amsel et al. 2026, Section 8.1 Model Quality Is Preserved, ‘Dion3 improves the loss’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2608.11612" target="_blank" rel="noopener" data-title="Dion3: Full-Stack Orthogonal Updates" data-authors="Noah Amsel, Jack Zhang, Kwangjun Ahn, and 5 others">Amsel et al. 2026</a>)
 (§3.2). MuonQ <span class="claim" src="2605.11396v2#abstract">enables
-stable 4-bit quantization of Muon’s optimizer
+stable 4-bit quantisation of Muon’s optimiser
 states</span><label id="note-82" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Su et al. 2026, abstract</a></span></span>,
-<span class="claim" src="2605.11396v2#abstract">reducing optimizer-state
+<span class="claim" src="2605.11396v2#abstract">reducing optimiser-state
 memory by up to
 7.3×</span><sup class="sn-ref"><a href="#note-82" title="Same source as note 82">82</a></sup>,
 at a cost in step time, <span class="claim"
@@ -2404,16 +2405,16 @@ against <span class="claim"
 src="2605.11396v2#S4.T3">11.47</span><sup class="sn-ref"><a href="#note-84" title="Same source as note 84">84</a></sup>
 on LLaMA-1.1B
 (<a class="cite" href="https://arxiv.org/abs/2605.11396" target="_blank" rel="noopener" data-title="MuonQ: Enhancing Low-Bit Muon Quantization via Directional Fidelity Optimization" data-authors="Yupeng Su, Ruijie Zhang, Ziyue Liu, and 2 others">Su et al. 2026</a>).
-Its 4 bits are a storage format for the optimizer state, not 4-bit
+Its 4 bits are a storage format for the optimiser state, not 4-bit
 matrix multiplies, so it saves memory rather than time. Neither paper
-trains a vision model; <span class="claim"
+trains a vision model. <span class="claim"
 src="2605.11396v2#S4.p1">MuonQ’s models are GPT-2 Medium and Large and
 LLaMA at 350M and
 1.1B</span><label id="note-85" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Su et al. 2026, Section 4 Experiments</a></span></span>.
 That no large-ViT FP4 benchmark exists agrees with §2: the FP4
 measurements are on a language model, and the ViT example is a small
 model on MNIST without a speedup. Combining 4-bit arithmetic, 4-bit
-optimizer state and a distributed orthogonalised optimizer on a large
+optimiser state, and a distributed orthogonalised optimiser on a large
 ViT is untested.</li>
 </ol>
 <p><strong>Frontiers from Lecture 5.</strong> Weight generation trains a
@@ -2422,12 +2423,12 @@ training them. p-diff worked on <span class="claim"
 src="2402.13144v3#S3.SS2.SSS0.Px2.p1">5 small, hand-designed
 architectures (ranging from 24K to 81K parameters due to GPU memory
 constraints)</span><label id="note-86" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.13144v3#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px2.p1">Wang et al. 2024, Section 3.2 Results, ‘Generalization to full parameter generation’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.13144" target="_blank" rel="noopener" data-title="Neural Network Diffusion" data-authors="Kai Wang, Dongwen Tang, Boya Zeng, and 7 others">Wang et al. 2024</a>);
+(<a class="cite" href="https://arxiv.org/abs/2402.13144" target="_blank" rel="noopener" data-title="Neural Network Diffusion" data-authors="Kai Wang, Dongwen Tang, Boya Zeng, and 7 others">Wang et al. 2024</a>).
 D2NWG conditions the generator on the dataset, using <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2025-file-f74d79573d71#p18">a
 Set Transformer-based encoder to encode the pretraining
 datasets</span><label id="note-87" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2025/file/f74d79573d71078848973009d0e99bdb-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p18">D2NWG (ICLR 2025), Section 3.3 DATASET ENCODING</a></span></span>
-(<a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2025/file/f74d79573d71078848973009d0e99bdb-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="DIFFUSION-BASED NEURAL NETWORK WEIGHTS GENERATION">D2NWG (ICLR 2025)</a>);
+(<a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2025/file/f74d79573d71078848973009d0e99bdb-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="DIFFUSION-BASED NEURAL NETWORK WEIGHTS GENERATION">D2NWG (ICLR 2025)</a>).
 RPG synthesises <span class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2025-file-85de6d417#p15">up
 to about 200M weights in a single
@@ -2443,18 +2444,18 @@ have about 3,349M parameters for that size (ours, from its table)
 A generator larger than the networks it produces is an amortisation over
 many generated models, like distillation (Lecture 1), not a replacement
 for pretraining one backbone. Progressive growth (Apollo) on ViT SSL,
-FP4 for ViTs and Muon or SOAP at scale on SSL are open for the reasons
+FP4 for ViTs, and Muon or SOAP at scale on SSL are open for the reasons
 given in §2.</p>
 <p><strong>A factorial stacking experiment.</strong> A factorial
 ablation of two or three levers (for example token dropping, a
-resolution schedule and InfoBatch) on one ViT SSL recipe, at matched
+resolution schedule, and InfoBatch) on one ViT SSL recipe, at matched
 downstream accuracy, with a step-time profile (GEMM, attention, loading,
-exposed communication, optimizer) for each cell. It would replace the
+exposed communication, optimiser) for each cell. It would replace the
 assumed fractions of §3 with measured ones and show directly how far the
 combined speedup falls below the product. LoongForge-Embodied’s profiles
 show that such measurements are routine for a systems paper
-(<a class="cite" href="https://arxiv.org/abs/2611.25460" target="_blank" rel="noopener" data-title="LoongForge-Embodied: A Unified Framework for Training Heterogeneous Embodied Models" data-authors="LoongForge Team">Team 2026</a>);
-what is missing is a study that reports them for an SSL objective.</p>
+(<a class="cite" href="https://arxiv.org/abs/2611.25460" target="_blank" rel="noopener" data-title="LoongForge-Embodied: A Unified Framework for Training Heterogeneous Embodied Models" data-authors="LoongForge Team">Team 2026</a>).
+What is missing is a study that reports them for an SSL objective.</p>
 </section>
 <section id="summary-and-defaults" class="core">
 <h2>9. Summary and defaults</h2>
@@ -2464,7 +2465,7 @@ multiply. Each lever shortens only the part of the step it touches,
 factors measured on one baseline shrink on another, overlapping work
 hides some gains entirely, and levers that remove the same redundancy or
 add noise give back part of their savings. The commonly quoted 14.2×, 4×
-to 8× and 10× to 39× are estimates without a published source; the
+to 8×, and 10× to 39× are estimates without a published source. The
 papers measure each lever separately, mostly outside self-supervised ViT
 pretraining. The practical consequence is to measure where the step time
 goes before choosing levers, to re-measure after each one, and to report
@@ -2472,25 +2473,25 @@ every speedup with its unit and baseline.</p>
 </div>
 <ul>
 <li>The five factors of the naive product (2.5, 2.5, 1.4, 1.3, 1.25) are
-round numbers. The papers behind them measured other settings, units and
-baselines; only InfoBatch was measured on a self-supervised image
+round numbers. The papers behind them measured other settings, units,
+and baselines. Only InfoBatch was measured on a self-supervised image
 objective (24.8% on MAE, about 1.33×), and V-JEPA 2’s 8.4× for
 progressive resolution is a self-supervised video measurement against a
 projected baseline (§2).</li>
 <li>With an assumed step of GEMM 0.55, attention 0.15, loading 0.10,
-communication 0.10 and optimizer 0.10, the five levers give 4.9× instead
-of 14.2×. Applied one at a time they give 8.0×: the fall from 14.2× to
-8.0× comes from recasting quoted end-to-end factors as speedups of parts
-of the step, and only the fall from 8.0× to 4.9× from stacking. A leaner
-step gives 10.3× and a step waiting for data loading 3.1×; these are
-illustrative breakdowns, and the quoted 4× to 8× lies among them (§3.1,
-§3.3).</li>
+communication 0.10, and optimiser 0.10, the five levers give 4.9×
+instead of 14.2×. Applied one at a time they give 8.0×: the fall from
+14.2× to 8.0× comes from recasting quoted end-to-end factors as speedups
+of parts of the step, and only the fall from 8.0× to 4.9× from stacking.
+A leaner step gives 10.3× and a step waiting for data loading 3.1×.
+These are illustrative breakdowns, and the quoted 4× to 8× lies among
+them (§3.1, §3.3).</li>
 <li>An end-to-end factor shrinks when it is applied after other levers:
 FP8’s 1.24× becomes about 1.11× once token levers have cut the GEMM
 share of the step to about 22% (in our model, with an assumed kernel
 speedup). The bound on Muon’s orthogonalisation overhead for a
 hypothetical ViT-7B grows from 0.55% to 3.5% of the training FLOPs when
-the tokens per batch fall 6.25-fold; measured in time, Muon’s optimizer
+the tokens per batch fall 6.25-fold. Measured in time, Muon’s optimiser
 step on a 7B language model took 26 times as long as AdamW’s, and 4
 times with Dion3 (§3.2).</li>
 <li>V-JEPA 2’s progressive schedule saves 8.4× in GPU time, with a
@@ -2498,10 +2499,10 @@ ceiling of 22× set by its 12K full-resolution steps, which take about
 38% of the run’s GPU time (§3.5).</li>
 <li>Objective redesign saves 5.6× to 20.8× in FLOPs for LeVJEPA against
 V-JEPA 2 at matched epochs, and at most about 1.2× for SALT at 240k
-matched steps and equal resolution (ViT-L; 1.4× to 1.6× with the paper’s
+matched steps and equal resolution (ViT-L: 1.4× to 1.6× with the paper’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>256</mn><mn>2</mn></msup><annotation encoding="application/x-tex">256^2</annotation></semantics></math>
 charge for the baseline), with 2.9 to 3.7 points more on SSv2 for its
-ViT-L and ViT-H students on the same data; CLIPA-v2’s 39× is a cost
+ViT-L and ViT-H students on the same data. CLIPA-v2’s 39× is a cost
 ratio against a different model. A new objective overlaps with the token
 levers (§4).</li>
 <li>In the decision matrix, two expected gains (domain images, no real
@@ -2510,19 +2511,19 @@ confirmed with its setting, and no row’s combination of levers has been
 measured together (§5).</li>
 <li>For multimodal language models trained from scratch, a jointly
 trained encoder matches a separately pretrained one at matched lifetime
-compute; the study did not test frozen backbones, dense tasks or domain
+compute. The study did not test frozen backbones, dense tasks, or domain
 transfer (§6).</li>
 </ul>
 <p><strong>Defaults for planning a run.</strong></p>
 <ol type="1">
 <li>Profile the baseline step (GEMM, attention, data loading, exposed
-communication, optimizer) before choosing levers; the untouched share
+communication, optimiser) before choosing levers. The untouched share
 bounds every per-step lever.</li>
 <li>Start with the levers that act on the whole run: step-count levers
 that cost little per step (deduplication, a cheaper objective), and the
 lever that removes the largest exposed part of the step (in our model,
-the data pipeline once token levers are on; profile to check).</li>
-<li>After each lever, re-measure; do not multiply factors from
+the data pipeline once token levers are on. Profile to check).</li>
+<li>After each lever, re-measure. Do not multiply factors from
 papers.</li>
 <li>Report each speedup with its unit (FLOPs, steps, wall-clock, cost)
 and its baseline, and keep accuracy matched or state the
@@ -2537,35 +2538,35 @@ first.</li>
 <div class="l1">
 <p><strong>In short.</strong> The central open question is how large a
 combination of levers is on a real self-supervised ViT run, measured at
-matched accuracy and with a step-time profile. Others: whether Muon,
-SOAP and 4-bit arithmetic keep their language-model gains on vision;
-whether low resolution and token dropping remove the same redundancy;
-and whether multimodal models can do without separately pretrained
-encoders for dense and domain tasks too.</p>
+matched accuracy and with a step-time profile. Others: (i) whether Muon,
+SOAP, and 4-bit arithmetic keep their language-model gains on vision,
+(ii) whether low resolution and token dropping remove the same
+redundancy, and (iii) whether multimodal models can do without
+separately pretrained encoders for dense and domain tasks too.</p>
 </div>
 <ul>
 <li><strong>Combined stacks on ViT SSL.</strong> No text we read
 measures two or more of progressive resolution, token dropping, data
-pruning, a matrix optimizer and FP8 together on one self-supervised ViT
+pruning, a matrix optimiser, and FP8 together on one self-supervised ViT
 recipe at matched accuracy, or publishes the step-time breakdown of such
 a run.</li>
 <li><strong>Muon or SOAP at scale for SSL.</strong> Both are measured on
-language models; whether their step-count gains survive the
+language models. Whether their step-count gains survive the
 augmentations, <span class="term"
 data-def="Cutting each training image into several crops of different sizes, typically two large global crops and several small local crops, all of which a self-distillation student must relate to each other."
-tabindex="0">multi-crop</span> views and large batches of SSL, and what
+tabindex="0">multi-crop</span> views, and large batches of SSL, and what
 their orthogonalisation costs once token levers shrink the batch, is not
-known; the measured cost of Muon’s optimizer step, and its reduction by
+known. The measured cost of Muon’s optimiser step, and its reduction by
 Dion3, are for language models only.</li>
 <li><strong>FP4 for ViT SSL.</strong> The only ViT measurement is a
-small model on MNIST without a speedup; how 4-bit matrix multiplies
+small model on MNIST without a speedup. How 4-bit matrix multiplies
 affect a self-supervised objective’s stability is untested.</li>
 <li><strong>Resolution and dropping together.</strong> Whether the two
 remove the same redundancy, fully or in part, and how the answer depends
 on the objective (contrastive, masked prediction, joint embedding).</li>
 <li><strong>Encoders inside multimodal models.</strong> Whether the
 unbundling result, that a jointly trained encoder matches a pretrained
-one, extends to dense prediction, frozen-backbone use and data-scarce
+one, extends to dense prediction, frozen-backbone use, and data-scarce
 domains.</li>
 </ul>
 </section>
@@ -2573,16 +2574,16 @@ domains.</li>
 <h2>11. Check yourself</h2>
 <ol type="1">
 <li>In a pretraining step, 30% of the time goes to data loading, exposed
-communication and the optimizer update, which no token or precision
+communication, and the optimiser update, which no token or precision
 lever touches. What is the largest speedup any combination of such
 levers can give?</li>
 <li>Which of the five factors in the 14.2× product was measured end to
 end on ViT self-supervised pretraining?</li>
 <li>Step fractions: GEMM 0.55, attention 0.15, data loading 0.10,
-communication 0.10, optimizer 0.10. Token levers cut tokens per image
+communication 0.10, optimiser 0.10. Token levers cut tokens per image
 6.25×, attention cost falls with the square, FP8 makes GEMMs 1.8×
-faster, the optimizer gains 0.02 of overhead, and data pruning and the
-optimizer reduce the number of steps 1.4× and 1.3×. What is the
+faster, the optimiser gains 0.02 of overhead, and data pruning and the
+optimiser reduce the number of steps 1.4× and 1.3×. What is the
 end-to-end speedup?</li>
 <li>FP8 gave 1.24× on a baseline where, with an assumed GEMM kernel
 speedup of 1.8×, GEMMs would have taken about 44% of the step. After
@@ -2595,8 +2596,8 @@ largest saving the schedule could give?</li>
 <li>DINOv3 ViT-7B pretraining took 61,440 H100-hours. How many FLOPs is
 that at 35% MFU against the BF16 dense peak (989.4 TFLOP/s), and against
 the FP8 peak (1,978.9 TFLOP/s)?</li>
-<li>Why can LeVJEPA’s 20.8×, CLIPA-v2’s 39× and the 14.2× product not be
-placed on one axis?</li>
+<li>Why can LeVJEPA’s 20.8×, CLIPA-v2’s 39×, and the 14.2× product not
+be placed on one axis?</li>
 <li>A medical-imaging team has 4 GPUs and no teacher. Which row of the
 decision matrix applies, and which parts of its expected gain rest on a
 measurement?</li>
@@ -2623,11 +2624,11 @@ quoted 2.5×. The FP8 1.24× is from a language-model run, the Muon and
 SOAP gains from language models, and the two 2.5× token and resolution
 factors are quoted round numbers without a source.</li>
 <li>Step time
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.088</mn><mi>/</mi><mn>1.8</mn><mo>+</mo><mn>0.15</mn><mi>/</mi><mn>39.06</mn><mo>+</mo><mn>0.30</mn><mo>+</mo><mn>0.02</mn><mo>=</mo><mn>0.049</mn><mo>+</mo><mn>0.004</mn><mo>+</mo><mn>0.32</mn><mo>=</mo><mn>0.373</mn></mrow><annotation encoding="application/x-tex">0.088/1.8 + 0.15/39.06 + 0.30 + 0.02 = 0.049 + 0.004 + 0.32 = 0.373</annotation></semantics></math>;
-speedup
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.088</mn><mi>/</mi><mn>1.8</mn><mo>+</mo><mn>0.15</mn><mi>/</mi><mn>39.06</mn><mo>+</mo><mn>0.30</mn><mo>+</mo><mn>0.02</mn><mo>=</mo><mn>0.049</mn><mo>+</mo><mn>0.004</mn><mo>+</mo><mn>0.32</mn><mo>=</mo><mn>0.373</mn></mrow><annotation encoding="application/x-tex">0.088/1.8 + 0.15/39.06 + 0.30 + 0.02 = 0.049 + 0.004 + 0.32 = 0.373</annotation></semantics></math>.
+Speedup
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.82</mn><mi>/</mi><mn>0.373</mn><mo>≈</mo><mn>4.9</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.82/0.373 \approx 4.9\times</annotation></semantics></math>,
 against the naive 14.2×. Applied one at a time, the same levers give
-1.84, 1.84, 1.40, 1.27 and 1.32, product 8.0×; the fall from 8.0× to
+1.84, 1.84, 1.40, 1.27, and 1.32, product 8.0×. The fall from 8.0× to
 4.9× is the loss from stacking, the fall from 14.2× to 8.0× the
 recasting of quoted factors as part speedups.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>0.78</mn><mo>+</mo><mn>0.22</mn><mi>/</mi><mn>1.8</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>1.11</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1/(0.78 + 0.22/1.8) \approx 1.11\times</annotation></semantics></math>.</li>
@@ -2640,11 +2641,11 @@ The ceiling is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>c</mi><mo>=</mo><mn>22</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1/c = 22\times</annotation></semantics></math>,
 and the full-resolution cooldown is about 38% of the progressive run’s
 GPU time. (The question uses the step counts of the paper’s figure
-caption; its text gives 252K steps in total, which changes
+caption. Its text gives 252K steps in total, which changes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 to 13.3 and the ceiling to 21×.)</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>61</mn><mo>,</mo><mn>440</mn><mo>×</mo><mn>3600</mn><mo>×</mo><mn>989.4</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup><mo>×</mo><mn>0.35</mn><mo>=</mo><mn>7.7</mn><mo>×</mo><msup><mn>10</mn><mn>22</mn></msup></mrow><annotation encoding="application/x-tex">61{,}440 \times 3600 \times 989.4 \times 10^{12} \times 0.35 = 7.7 \times 10^{22}</annotation></semantics></math>
-FLOPs; with the FP8 peak,
+FLOPs. With the FP8 peak,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.5</mn><mo>×</mo><msup><mn>10</mn><mn>23</mn></msup></mrow><annotation encoding="application/x-tex">1.5 \times 10^{23}</annotation></semantics></math>.
 The choice of peak doubles the figure, and DINOv3 used both BF16 and FP8
 matrix multiplications. A count of about 6 FLOPs per parameter per token
@@ -2653,25 +2654,25 @@ gives about
 which favours the FP8-peak figure (it would need 81% of the BF16
 peak).</li>
 <li>LeVJEPA’s 20.8× is a ratio of pretraining FLOPs at matched epochs
-against V-JEPA 2, at ViT-S; CLIPA-v2’s 39× is a ratio of estimated
+against V-JEPA 2, at ViT-S. CLIPA-v2’s 39× is a ratio of estimated
 training cost against a different and larger OpenCLIP G/14 model trained
-on other data; the 14.2× is a product of factors measured in different
+on other data. The 14.2× is a product of factors measured in different
 units on different baselines, mostly not on ViT SSL.</li>
 <li>The from-scratch domain-images row. Its “4× to 10× faster than
 DINOv2/MAE” is not in any text we read. The LeJEPA paper reports 100
 instead of 300 epochs against I-JEPA on ImageNet-1K, with a smaller
-model; SemDeDup and InfoBatch savings were measured on LAION and on
-ImageNet and MAE separately; their combination with LeJEPA is
+model. SemDeDup and InfoBatch savings were measured on LAION and on
+ImageNet and MAE separately. Their combination with LeJEPA is
 unmeasured.</li>
 <li>It trailed by 1.8 average VQA points at the largest 4B budget. The
 study covers encoders trained jointly with a language model for question
-answering, not frozen backbones, dense prediction or data-scarce
-transfer; and with encoder pretraining treated as free and the backbone
+answering, not frozen backbones, dense prediction, or data-scarce
+transfer, and with encoder pretraining treated as free and the backbone
 trained from scratch, a pretrained MetaCLIP matched the scratch encoder
 after the shortest pretraining tested (0.3 points behind) and trailed it
 by up to 1.9 points after longer pretraining.</li>
 <li>After the token levers, the computation (0.10) is already shorter
-than data loading (0.30), which runs concurrently; the step waits for
+than data loading (0.30), which runs concurrently. The step waits for
 the data, so making the computation faster does not shorten the
 step.</li>
 <li>V-JEPA 2’s 60 A100-years at full resolution, a projection against
@@ -2783,6 +2784,6 @@ which the 8.4× was measured.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-07 · 165 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-07 · 165 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

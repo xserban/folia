@@ -405,7 +405,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Constitutive and geometric learning</h1>
 <p class="subtitle">admissible material laws, sparse kinetics, symmetric mesh networks and image-to-simulation pipelines for thrombosis</p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 65 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the exact
@@ -425,10 +425,10 @@ under load, which decides whether a clot holds, compacts, or breaks off.
 The other is a geometry: the shape of the patient’s vessel, on which the
 flow is computed and from which the wall shear stress, the drag of blood
 on the wall, is read. Material laws are traditionally closed-form energy
-functions with a handful of parameters fitted to a few tests; geometries
+functions with a handful of parameters fitted to a few tests. Geometries
 are segmented from CT or MRI, meshed, and handed to a flow solver that
-runs for minutes to days. Lecture 1 (§7 and §8) describes both layers;
-lectures 2 and 3 introduced surrogates trained on data and physics added
+runs for minutes to days. Lecture 1 (§7 and §8) describes both layers.
+Lectures 2 and 3 introduced surrogates trained on data and physics added
 to the loss.</p>
 <p>This lecture is about physical structure that is built into the
 architecture of a network, instead of being learned from data or added
@@ -438,7 +438,7 @@ structure recur.</p>
 <li><strong>Admissible energy.</strong> A network whose inputs are
 deformation invariants, whose output is a stored energy, and whose
 weights are non-negative can only represent material laws that are
-independent of the observer, stress-free at rest and stable (§1,
+independent of the observer, stress-free at rest, and stable (§1,
 §2).</li>
 <li><strong>Non-negative dissipation.</strong> A viscoelastic law whose
 dissipation is built from a convex potential can never create energy,
@@ -462,24 +462,30 @@ stretch to relax (<a class="figref" href="#fig-relax">Figure 3</a>). (B)
 A synthetic coronary artery, its wall a triangle mesh of about 8,000
 points carrying wall shear stress vectors from steady CFD, the dataset
 of Suk and colleagues
-(<a class="cite" href="https://arxiv.org/abs/2212.05023" target="_blank" rel="noopener" data-title="Mesh Neural Networks for SE(3)-Equivariant Hemodynamics Estimation on the Artery Wall" data-authors="Julian Suk, Pim de Haan, Phillip Lippe, and 2 others">Suk et al. 2022</a>);
-it carries §5 to §7, and a two-dimensional cousin of it shows what
+(<a class="cite" href="https://arxiv.org/abs/2212.05023" target="_blank" rel="noopener" data-title="Mesh Neural Networks for SE(3)-Equivariant Hemodynamics Estimation on the Artery Wall" data-authors="Julian Suk, Pim de Haan, Phillip Lippe, and 2 others">Suk et al. 2022</a>).
+It carries §5 to §7, and a two-dimensional cousin of it shows what
 rotation does to a model that reads coordinates
 (<a class="figref" href="#fig-rotate">Figure 5</a>). A third, smaller
 example, a mass-action enzyme reaction, carries §4
 (<a class="figref" href="#fig-sindy">Figure 4</a>).</p>
 <p><strong>Overview.</strong> The background section defines stretch,
 stress, strain energy, invariants, viscoelastic dissipation, wall shear
-stress and the symmetry vocabulary. §1 lists the physical conditions a
-material law must satisfy and shows what fails without them; §2 builds
-constitutive artificial neural networks and their successors for veins,
-full-field data, and spline networks; §3 covers dissipation and the
-neural-ODE law fitted to clot relaxation; §4 sparse discovery of kinetic
-equations; §5 networks on vessel meshes; §6 invariance, equivariance,
-and canonical alignment; §7 rollouts in time and centreline graphs; §8
-the pipeline from image to simulation. §9 gathers the evidence by
-setting, §10 summarises defaults, §11 lists open questions, and §12 has
-questions to check yourself.</p>
+stress, and the symmetry vocabulary:</p>
+<ul>
+<li>§1 lists the physical conditions a material law must satisfy and
+shows what fails without them.</li>
+<li>§2 builds constitutive artificial neural networks and their
+successors for veins, full-field data, and spline networks.</li>
+<li>§3 covers dissipation and the neural-ODE law fitted to clot
+relaxation.</li>
+<li>§4: sparse discovery of kinetic equations.</li>
+<li>§5: networks on vessel meshes.</li>
+<li>§6: invariance, equivariance, and canonical alignment.</li>
+<li>§7: rollouts in time and centreline graphs.</li>
+<li>§8: the pipeline from image to simulation.</li>
+</ul>
+<p>§9 gathers the evidence by setting, §10 summarises defaults, §11
+lists open questions, and §12 has questions to check yourself.</p>
 <p><strong>Related lectures.</strong> Lecture 1 places the clot and
 vessel layers in the five-layer hierarchy and defines TAWSS, OSI, and
 ECAP. Lecture 2 covers surrogates and neural operators on grids,
@@ -492,20 +498,21 @@ appendage, aortic dissection, aneurysms, coronary arteries, venous
 thrombosis) in which these models are used.</p>
 <section id="background-stretch-stress-energy-and-symmetry"
 class="primer core">
-<h2 class="primer">Background: stretch, stress, energy and symmetry</h2>
+<h2 class="primer">Background: stretch, stress, energy, and
+symmetry</h2>
 <div class="l1">
 <p><strong>In short.</strong> A <span class="term"
 data-def="The relation between how a material deforms and the stress it carries; for an elastic material it is usually written as a strain energy function."
 tabindex="0">constitutive law</span> says how a material answers
 deformation with force. For rubber-like soft materials, including vessel
 walls and clots, the usual form starts from a stored energy: stretch the
-material and it stores energy; the stress is how fast that energy rises
+material and it stores energy. The stress is how fast that energy rises
 with the stretch. Writing the energy as a function of quantities that do
 not depend on how the sample is turned (its invariants) makes the law
 the same for every observer. A clot also flows a little: held at a fixed
 stretch, its stress decays as internal friction turns stored energy into
 heat. That loss can only be positive. Wall shear stress, the drag of
-blood on the wall, is a vector on a curved surface; turning the vessel
+blood on the wall, is a vector on a curved surface. Turning the vessel
 turns the vector with it. These four facts are the structure that the
 rest of the lecture builds into networks.</p>
 </div>
@@ -572,8 +579,8 @@ at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\lambda = 1.5</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mo>=</mo><mn>3.583</mn></mrow><annotation encoding="application/x-tex">I_1 = 3.583</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>2</mn></msub><mo>=</mo><mn>3.444</mn></mrow><annotation encoding="application/x-tex">I_2 = 3.444</annotation></semantics></math>;
-at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>2</mn></msub><mo>=</mo><mn>3.444</mn></mrow><annotation encoding="application/x-tex">I_2 = 3.444</annotation></semantics></math>.
+At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda = 2</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mo>=</mo><mn>5.000</mn></mrow><annotation encoding="application/x-tex">I_1 = 5.000</annotation></semantics></math>
 and
@@ -622,7 +629,7 @@ kPa at
 that measure the stretch of fibres in a given direction (the
 Holzapfel–Gasser–Ogden law, HGO, used for arterial walls). Choosing
 among them, and fitting their few parameters to experiments, is the
-traditional way to build a constitutive law; §1 and §2 describe networks
+traditional way to build a constitutive law. §1 and §2 describe networks
 that make the choice from data.</p>
 <h3 id="viscoelasticity-and-dissipation">Viscoelasticity and
 dissipation</h3>
@@ -634,7 +641,7 @@ tabindex="0">viscoelastic</span> material held at a fixed stretch shows
 <span class="term"
 data-def="The fall of stress over time in a material held at a fixed deformation; a signature of viscoelasticity."
 tabindex="0">stress relaxation</span>: the force needed to hold it
-decays toward a lower, equilibrium value. The standard picture is a
+decays towards a lower, equilibrium value. The standard picture is a
 spring in parallel with one or more <span class="term"
 data-def="A spring and a dashpot (viscous damper) in series; with a parallel spring it forms the standard linear solid, the simplest model that relaxes."
 tabindex="0">Maxwell branches</span>, each a spring in series with a
@@ -649,7 +656,7 @@ D = \eta\, \dot\varepsilon_v^{\,2} \ \ge\ 0 \quad \text{when } \eta \ge 0 .
 </annotation></semantics></math></p>
 <p>The second law of thermodynamics requires
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D \ge 0</annotation></semantics></math>
-for any process; a law that allowed
+for any process. A law that allowed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D &lt; 0</annotation></semantics></math>
 would let a material create energy. For a linear model the condition is
 just
@@ -662,7 +669,7 @@ network.</p>
 class="term"
 data-def="The tangential force per unit area that flowing blood exerts on a vessel wall; low or oscillating values are associated with clotting and disease."
 tabindex="0">Wall shear stress</span> (WSS) is the tangential force per
-unit area that flowing blood exerts on the vessel wall; lecture 1 (§8)
+unit area that flowing blood exerts on the vessel wall. Lecture 1 (§8)
 defines it and the indices computed from it over a heartbeat (TAWSS,
 OSI, ECAP). It is computed by <span class="term"
 data-def="Computational fluid dynamics: solving the equations of fluid flow (here the Navier–Stokes equations for blood) numerically on a mesh of the vessel or chamber."
@@ -680,11 +687,11 @@ not change when the input is transformed, and <span class="term"
 data-def="A function is equivariant to a transformation if transforming its input transforms its output in the corresponding way, for example f(Rx + t) = R f(x) for a vector output under rotation R and translation t."
 tabindex="0">equivariant</span> if the output transforms in the
 corresponding way. The relevant transformations here are rotations and
-translations of 3D space, which form the group SE(3); with reflections,
-E(3); rotations about a fixed point alone form SO(3). The energy
+translations of 3D space, which form the group SE(3) (with reflections,
+E(3)). Rotations about a fixed point alone form SO(3). The energy
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\psi(C)</annotation></semantics></math>
 is invariant under rotations of the deformed sample. TAWSS on a vessel
-is invariant under rotations and translations of the whole vessel; the
+is invariant under rotations and translations of the whole vessel. The
 WSS vector is equivariant: it rotates with the vessel. §6 builds this
 into networks.</p>
 </section>
@@ -703,7 +710,7 @@ how the sample is turned, and keep rising as the material is stretched
 further. <a class="figref" href="#fig-cann">Figure 1</a> shows the
 difference on synthetic data: a polynomial fitted up to a stretch of 1.6
 turns negative by a stretch of 2, while a fit built from admissible
-energy terms keeps rising. The constrained fit is not exact either; it
+energy terms keeps rising. The constrained fit is not exact either. It
 stays physically possible.</p>
 </div>
 <h3 id="failures-of-unconstrained-fits">Failures of unconstrained
@@ -715,8 +722,8 @@ to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
 will fit those points. Linka and Kuhl list what it ignores: <span
 class="claim" src="2210.02202v2#p2">classical Neural Networks entirely
-ignore a century of research in constitutive modeling, violate
-thermodynamic considerations, and fail to predict the behavior outside
+ignore a century of research in constitutive modelling, violate
+thermodynamic considerations, and fail to predict the behaviour outside
 the training
 regime</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.02202v2#p2" target="_blank" rel="noopener" title="paragraph p2">Linka and Kuhl 2022, ¶2</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2210.02202" target="_blank" rel="noopener" data-title="A new family of Constitutive Artificial Neural Networks towards automated model discovery" data-authors="Kevin Linka, Ellen Kuhl">Linka and Kuhl 2022</a>).
@@ -726,7 +733,7 @@ in uniaxial tension: networks with up to <span class="claim"
 src="2210.02202v2#S7.p3">97 network
 parameters</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.02202v2#S7.p3" target="_blank" rel="noopener" title="paragraph S7.p3">Linka and Kuhl 2022, Section 7 Results</a></span></span>
 fitted the data, but <span class="claim" src="2210.02202v2#S7.p3">all
-six networks do a poor job at predicting or extrapolating the behavior
+six networks do a poor job at predicting or extrapolating the behaviour
 outside the training regime for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;8</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>,
 where <span class="claim" src="2210.02202v2#S7.p6">the learned stresses
@@ -742,7 +749,7 @@ consistency, material objectivity, material symmetry, incompressibility,
 constitutive restrictions, and
 polyconvexity</span><label id="note-5" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.02202v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Linka and Kuhl 2022, Section 4 Classical Neural Networks</a></span></span>.
 These six conditions are the subject of this section. The paper
-demonstrates the extrapolation failure; the other violations are listed
+demonstrates the extrapolation failure. The other violations are listed
 as possible, not each shown.</p>
 <h3 id="six-conditions-on-an-admissible-law">Six conditions on an
 admissible law</h3>
@@ -793,7 +800,7 @@ class="claim" src="2210.02202v2#S5.p3">zero at the origin,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f(0)=0</annotation></semantics></math>,
 to ensure an energy- and stress-free reference
 configuration</span><label id="note-8" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.02202v2#S5.p3" target="_blank" rel="noopener" title="paragraph S5.p3">Linka and Kuhl 2022, Section 5 Constitutive Artificial Neural Networks</a></span></span>,
-monotonic, and unbounded.</li>
+monotonic and unbounded.</li>
 <li><strong>Polyconvexity.</strong> A convexity condition on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>
 that, together with growth (coercivity) conditions on the energy at
@@ -829,14 +836,14 @@ carry 2% noise. Two models are fitted by least squares:</p>
 <ul>
 <li>an unconstrained polynomial
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mn>5</mn></msubsup><msub><mi>a</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo>−</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">P(\lambda) = \sum_{k=1}^{5} a_k (\lambda - 1)^k</annotation></semantics></math>,
-which is zero at rest but otherwise free;</li>
+which is zero at rest but otherwise free,</li>
 <li>the eight-term library of §2, with the inner exponential weights
 fixed and the outer weights required to be non-negative.</li>
 </ul>
 <p>Inside the data both fit: at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1.6</mn></mrow><annotation encoding="application/x-tex">\lambda = 1.6</annotation></semantics></math>
-the true stress is 9.07 kPa, the polynomial 8.99 and the constrained fit
-9.07. Beyond the data the polynomial falls away: at
+the true stress is 9.07 kPa, the polynomial 8.99, and the constrained
+fit 9.07. Beyond the data the polynomial falls away: at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1.8</mn></mrow><annotation encoding="application/x-tex">\lambda = 1.8</annotation></semantics></math>
 it gives 4.7 kPa against a true 17.7, and at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>2.0</mn></mrow><annotation encoding="application/x-tex">\lambda = 2.0</annotation></semantics></math>
@@ -852,17 +859,17 @@ the polynomial’s prediction at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\lambda = 2</annotation></semantics></math>
 is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3</mn><mo>,</mo><mn>579</mn></mrow><annotation encoding="application/x-tex">-3{,}579</annotation></semantics></math>
-kPa; the constrained fit’s is 15.1.</p>
+kPa. The constrained fit’s is 15.1.</p>
 <div id="fig-cann" class="figure" data-widget="cann"
 data-variant="extrapolate">
 <p><strong>Figure 1.</strong> An unconstrained fit and a constrained
 one, on the same synthetic uniaxial data. Ochre dots: noisy measurements
-in the shaded range; thick slate: the true law; magenta: a fifth-order
-polynomial; teal: non-negative weights on the eight-term energy library
+in the shaded range. Thick slate: the true law. Magenta: a fifth-order
+polynomial. Teal: non-negative weights on the eight-term energy library
 of §2. <em>Try:</em> move the largest measured stretch from 1.8 down to
-1.3. The polynomial’s extrapolation swings wildly and turns negative;
-the constrained fit underestimates the stiffening but stays positive and
-increasing. The vertical axis runs from −60 to 80 kPa; values beyond it
+1.3. The polynomial’s extrapolation swings wildly and turns negative.
+The constrained fit underestimates the stiffening but stays positive and
+increasing. The vertical axis runs from −60 to 80 kPa. Values beyond it
 are drawn at its edge and given in the readout. Simplified: a synthetic
 material, inner exponential weights fixed at 0.5, least squares instead
 of gradient training.</p>
@@ -888,13 +895,13 @@ rubber (Treloar’s and others’ data), not on soft tissue, and list the
 other violations (objectivity, polyconvexity, dissipation) as possible,
 not each demonstrated. Built-in structure prevents unphysical behaviour
 in the sense of this section (no negative stiffness, no negative
-dissipation, no flatlining); it does not make extrapolation accurate,
+dissipation, no flatlining). It does not make extrapolation accurate,
 which the CANN-EUCLID authors state explicitly.</p>
 </div>
 <h3 id="in-practice">In practice</h3>
 <p>Before fitting a material law with a network, decide which conditions
 the application needs and build them in through the inputs (invariants),
-the output (an energy) and the activations (zero at the origin,
+the output (an energy), and the activations (zero at the origin,
 monotonic, convex where polyconvexity is required). Then measure in the
 range where the law will be used: no constraint replaces data in the
 strain range of interest, and for a clot that may stiffen sharply at
@@ -982,7 +989,7 @@ non-uniqueness under one loading mode</h3>
 class="claim" src="2210.02202v2#S7.p7">most of the weights between the
 last hidden layer and the output layer train to
 zero</span><label id="note-13" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.02202v2#S7.p7" target="_blank" rel="noopener" title="paragraph S7.p7">Linka and Kuhl 2022, Section 7 Results</a></span></span>.
-Sparsity here comes from the non-negativity constraint alone; the paper
+Sparsity here comes from the non-negativity constraint alone. The paper
 adds no penalty. With data from one type of test, it was not unique:
 <span class="claim" src="2210.02202v2#S7.p7">the selection of weights
 that best approximate the stress-stretch relation is
@@ -1004,7 +1011,7 @@ The selected terms resemble, but are not identical to, the classical
 laws: <span class="claim" src="2210.02202v2#S7.p8">some of the non-zero
 terms correlate well with the widely-used constitutive models for rubber
 elasticity</span><label id="note-15" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.02202v2#S7.p8" target="_blank" rel="noopener" title="paragraph S7.p8">Linka and Kuhl 2022, Section 7 Results</a></span></span>,
-among them neo-Hooke, Mooney–Rivlin and Demiray.</p>
+among them neo-Hooke, Mooney–Rivlin, and Demiray.</p>
 <p><a class="figref" href="#fig-sparse">Figure 2</a> shows why one test
 is not enough, on the synthetic material of §1 (ours). In uniaxial
 tension,
@@ -1035,16 +1042,16 @@ from 0.01 to 0.1: two terms,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.70</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">[</mo><msub><mi>I</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mn>0.62</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">[</mo><msub><mi>I</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><msup><mo stretchy="false" form="postfix">]</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">2.70\,[I_1 - 3] + 0.62\,[I_1 - 3]^2</annotation></semantics></math>
 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\beta = 0.01</annotation></semantics></math>
-(2.66 and 0.62 at 0.1); uniaxial error 1.9% against 0.9%, a shorter fit
-with twice the error but still close, and an equibiaxial error of 57%.
-The true law’s
+(2.66 and 0.62 at 0.1), with uniaxial error 1.9% against 0.9%, a shorter
+fit with twice the error but still close, and an equibiaxial error of
+57%. The true law’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mn>2</mn></msub><annotation encoding="application/x-tex">I_2</annotation></semantics></math>
 term and exponential have been replaced by terms that mimic them in
 uniaxial tension only.</li>
 <li>Larger penalties keep the same two terms but shrink their weights,
 so the uniaxial fit degrades as well: 2.6% at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\beta = 0.2</annotation></semantics></math>,
-6.3% at 0.5, 12.6% at 1 and 25% at 2.</li>
+6.3% at 0.5, 12.6% at 1, and 25% at 2.</li>
 </ul>
 <p>Sparsity makes a law readable but does not make it correct: selecting
 among terms needs data from several deformation modes, as Linka and Kuhl
@@ -1088,9 +1095,9 @@ class="claim" src="2610.15229v1#S2.SS2.SSS1.p4">passed through a final
 non-negative linear layer to get the
 SEF</span><label id="note-18" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15229v1#S2.SS2.SSS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p4">Bazzi et al. 2026, Section 2.2 Constitutive artificial neural network, ‘2.2.1 Architecture’</a></span></span>
 (SEF: the strain-energy function
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>);
-training <span class="claim" src="2610.15229v1#Sx1.SS1.SSS1.p4">included
-the standard L1 and L2 regularization
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>).
+Training <span class="claim" src="2610.15229v1#Sx1.SS1.SSS1.p4">included
+the standard L1 and L2 regularisation
 penalties</span><label id="note-19" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15229v1#Sx1.SS1.SSS1.p4" target="_blank" rel="noopener" title="paragraph Sx1.SS1.SSS1.p4">Bazzi et al. 2026, S.1 Additional Methods Details, ‘S.1.1 Loss function and training’</a></span></span>,
 and the terms were then reduced by sensitivity ranking, removal of
 correlated terms, and refitting, to <span class="claim"
@@ -1109,8 +1116,8 @@ polyconvexity due to the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>θ</mi></msub><msub><mi>E</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">E_{\theta}E_{z}</annotation></semantics></math>
 coupling term and the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mn>8</mn></msub><annotation encoding="application/x-tex">I_{8}</annotation></semantics></math>
-cross-fiber
-terms</span><label id="note-21" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15229v1#S4.p10" target="_blank" rel="noopener" title="paragraph S4.p10">Bazzi et al. 2026, Section 4 Discussion</a></span></span>;
+cross-fibre
+terms</span><label id="note-21" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15229v1#S4.p10" target="_blank" rel="noopener" title="paragraph S4.p10">Bazzi et al. 2026, Section 4 Discussion</a></span></span>,
 and the accuracy <span class="claim" src="2610.15229v1#S4.p11">should be
 described as evidence of compact descriptive adequacy, not as an
 estimate of out-of-sample predictive
@@ -1131,7 +1138,7 @@ stress labels are needed, and an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mi>p</mi></msup><annotation encoding="application/x-tex">L^p</annotation></semantics></math>
 penalty with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>p</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0 \le p \le 1</annotation></semantics></math>
-<span class="claim" src="2606.14565v2#S2.SSx2.p1">penalizes the number
+<span class="claim" src="2606.14565v2#S2.SSx2.p1">penalises the number
 of non-zero
 coefficients</span><label id="note-24" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.14565v2#S2.SSx2.p1" target="_blank" rel="noopener" title="paragraph S2.SSx2.p1">Alheit et al. 2026, Sparsity-promoting regularization</a></span></span>.
 On synthetic data from <span class="claim"
@@ -1154,27 +1161,27 @@ unseen deformations being below
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.6</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.6\times 10^{-4}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-26" title="Same source as note 26">26</a></sup>.
 The maximum errors are much larger: the Demiray and HGO models, whose
 energies contain exponentials, <span class="claim"
-src="2606.14565v2#S3.SS2.p5">still result in maximum normalized errors
+src="2606.14565v2#S3.SS2.p5">still result in maximum normalised errors
 of 0.42 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.4</mn><mo>×</mo><msup><mn>10</mn><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">4.4\times 10^{3}</annotation></semantics></math>
 on the unseen deformation
 domain</span><sup class="sn-ref"><a href="#note-26" title="Same source as note 26">26</a></sup>,
 which the authors call <span class="claim"
 src="2606.14565v2#S3.SS2.p5">a first indication of the challenges
-surrounding generalizability in the presence of such
+surrounding generalisability in the presence of such
 terms</span><sup class="sn-ref"><a href="#note-26" title="Same source as note 26">26</a></sup>.
 Two further results bound the method. When the true law is not in the
 library, <span class="claim" src="2606.14565v2#abstract">the method
 retains shared terms and approximates missing contributions using
 available
 functions</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>.
-And <span class="claim" src="2606.14565v2#abstract">generalization
+And <span class="claim" src="2606.14565v2#abstract">generalisation
 depends strongly on the deformation states sampled during
 discovery</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>:
 exponential stiffening is recovered when the data probe it and
 extrapolates badly when they do not. Hence <span class="claim"
 src="2606.14565v2#S4.p4">constitutive recovery and constitutive
-generalization must be evaluated
+generalisation must be evaluated
 separately</span><sup class="sn-ref"><a href="#note-9" title="Same source as note 9">9</a></sup>.</p>
 <p><strong>ICKAN: input-convex spline networks.</strong> Thakolkaran and
 colleagues replace the fixed library by learned one-dimensional
@@ -1207,11 +1214,11 @@ deteriorate at larger
 strains</span><label id="note-32" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.05617v2#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Thakolkaran et al. 2025, Section 4.2 Accuracy and generalizability beyond the training data</a></span></span>.
 All data were synthetic, from a simulated plate with a hole.</p>
 <div class="details deep">
-<p><strong>Research note: test materials, penalties and two studies not
+<p><strong>Research note: test materials, penalties, and two studies not
 read here.</strong> None of the CANN papers read here uses clot data:
-Linka and Kuhl use rubber; Bazzi et al. sheep veins; CANN-EUCLID and the
-ICKAN paper synthetic plates. Linka and Kuhl’s network has no penalty
-term (its sparsity comes from the non-negative weights); the
+Linka and Kuhl use rubber, Bazzi et al. sheep veins, and CANN-EUCLID and
+the ICKAN paper synthetic plates. Linka and Kuhl’s network has no
+penalty term (its sparsity comes from the non-negative weights). The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mn>1</mn></msup><annotation encoding="application/x-tex">L^1</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mn>2</mn></msup><annotation encoding="application/x-tex">L^2</annotation></semantics></math>
@@ -1230,15 +1237,15 @@ ventricle: a comparison of constitutive …”, doi
 CANNs and reports that compressive loading modes are needed to identify
 it. A study of hyperelastic material model discovery for human brain
 tissue (PMC12205915) applies automated model discovery of the same kind
-to brain; we know only its title.</p>
+to brain. We know only its title.</p>
 </div>
 <h3 id="in-practice-1">In practice</h3>
 <p>A CANN is a reasonable default when a material law is needed for a
 finite-element model and a closed form is wanted: the result can be
-read, checked against the classical laws and implemented in any solver.
+read, checked against the classical laws, and implemented in any solver.
 Test the material in at least two deformation modes before trusting the
 selected terms, report fit and prediction on held-out modes separately,
-and state which constraints the final law keeps; coupling terms, as in
+and state which constraints the final law keeps. Coupling terms, as in
 the vein law, can lose polyconvexity.</p>
 </section>
 <section id="dissipation-and-viscoelastic-clots" class="core">
@@ -1258,18 +1265,18 @@ the dissipation non-negative for any weights. Trained on relaxation
 tests of brain tissue, a blood clot, rubber, and myocardium, the model
 fitted the training data better than the closed-form law it generalises,
 and on rubber, tested on a different kind of loading, it was the more
-accurate of the two on three of four curves; on the clot, all evidence
+accurate of the two on three of four curves. On the clot, all evidence
 comes from one sample.</p>
 </div>
 <h3 id="relaxation-and-the-second-law">Relaxation and the second
 law</h3>
 <p>Lecture 1 (§7) describes clot mechanics: <span class="claim"
-src="pmc_PMC8979495#p5">individual fibrin fibers reveal extraordinary
+src="pmc_PMC8979495#p5">individual fibrin fibres reveal extraordinary
 extensibility and viscoelasticity, referred to as
 strain-stiffening</span><label id="note-34" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8979495/" target="_blank" rel="noopener" title="paragraph p5">Pancaldi et al. 2022 (fibrin network modelling review), 1. Introduction</a></span></span>
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8979495/" target="_blank" rel="noopener" data-title="Computational Biomechanical Modeling of Fibrin Networks and Platelet-Fiber Network Interactions">Pancaldi et al. 2022 (fibrin network modelling review)</a>),
 and <span class="claim" src="pmc_PMC8979495#p6">activated platelets use
-filopodia to pull on fibrin fibers of a blood clot, causing compaction
+filopodia to pull on fibrin fibres of a blood clot, causing compaction
 of the entire
 clot</span><label id="note-35" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8979495/" target="_blank" rel="noopener" title="paragraph p6">Pancaldi et al. 2022 (fibrin network modelling review), 1. Introduction</a></span></span>.
 Composition changes the response: in shear rheometry of porcine clots by
@@ -1277,13 +1284,13 @@ van Kempen et al., those formed from platelet-rich plasma had <span
 class="claim" src="pmc_PMC4792371#p122">moduli slightly higher than for
 those formed from
 WB</span><label id="note-36" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4792371/" target="_blank" rel="noopener" title="paragraph p122">van Kempen et al. 2016, Frequency response</a></span></span>
-(whole blood); the authors attribute this to red cells: <span
+(whole blood). The authors attribute this to red cells: <span
 class="claim" src="pmc_PMC4792371#p136">the high volume of red blood
 cells in WB prevents this by distorting the clot formation and platelet
 contraction</span><label id="note-37" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4792371/" target="_blank" rel="noopener" title="paragraph p136">van Kempen et al. 2016, Discussion</a></span></span>
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4792371/" target="_blank" rel="noopener" data-title="A constitutive model for developing blood clots with various compositions and their nonlinear viscoelastic behavior">van Kempen et al. 2016</a>).
 The closed-form model fitted in that study, <span class="claim"
-src="pmc_PMC4792371#p38">based on a generalized multi-mode Maxwell
+src="pmc_PMC4792371#p38">based on a generalised multi-mode Maxwell
 model</span><label id="note-38" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4792371/" target="_blank" rel="noopener" title="paragraph p38">van Kempen et al. 2016, Constitutive model</a></span></span>,
 includes <span class="claim" src="pmc_PMC4792371#p66">softening, strain
 stiffening and nonlinear viscous
@@ -1299,7 +1306,7 @@ Strain
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
 is ramped to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\varepsilon_0</annotation></semantics></math>
-and held; the viscous strain obeys
+and held. The viscous strain obeys
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>ε</mi><mo accent="true">̇</mo></mover><mi>v</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>E</mi><mn>1</mn></msub><mi>/</mi><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>ε</mi><mo>−</mo><msub><mi>ε</mi><mi>v</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\dot\varepsilon_v = (E_1/\eta)(\varepsilon - \varepsilon_v)</annotation></semantics></math>
 and</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><msub><mi>E</mi><mi>∞</mi></msub><mi>ε</mi><mo>+</mo><msub><mi>E</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>ε</mi><mo>−</mo><msub><mi>ε</mi><mi>v</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>D</mi><mo>=</mo><mi>η</mi><mspace width="0.167em"></mspace><msubsup><mover><mi>ε</mi><mo accent="true">̇</mo></mover><mi>v</mi><mrow><mspace width="0.167em"></mspace><mn>2</mn></mrow></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -1318,8 +1325,8 @@ the stress peaks at 0.515 at the end of the ramp, falls to 0.270 at
 and to the equilibrium value
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>∞</mi></msub><msub><mi>ε</mi><mn>0</mn></msub><mo>=</mo><mn>0.200</mn></mrow><annotation encoding="application/x-tex">E_\infty\varepsilon_0 = 0.200</annotation></semantics></math>
 by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">t = 10</annotation></semantics></math>;
-the branch has dissipated 0.034 units of energy, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">t = 10</annotation></semantics></math>.
+The branch has dissipated 0.034 units of energy, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
 was never negative. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\eta = -2</annotation></semantics></math>,
@@ -1337,11 +1344,12 @@ at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">t = 10</annotation></semantics></math>.</p>
 <div id="fig-relax" class="figure" data-widget="relax">
 <p><strong>Figure 3.</strong> A relaxation test on a spring in parallel
-with one Maxwell branch: left, the stress; right, the dissipation rate
+with one Maxwell branch: left, the stress, and right, the dissipation
+rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>η</mi><mspace width="0.167em"></mspace><msubsup><mover><mi>ε</mi><mo accent="true">̇</mo></mover><mi>v</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">D = \eta\,\dot\varepsilon_v^2</annotation></semantics></math>.
 Thick slate:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\eta = 2</annotation></semantics></math>
-for reference; teal: the selected viscosity; magenta when
+for reference. Teal: the selected viscosity. Magenta when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\eta &lt; 0</annotation></semantics></math>.
 <em>Try:</em> step
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
@@ -1349,7 +1357,7 @@ down through the positive values (faster relaxation, same final stress),
 then to negative values:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
 drops below zero and the stress grows during the hold. Simplified: a
-linear one-branch model in one dimension, our parameters; the clot
+linear one-branch model in one dimension, our parameters. The clot
 experiments are finite-strain and nonlinear.</p>
 </div>
 <p>For a linear branch, the second law reduces to
@@ -1379,7 +1387,7 @@ a function by integrating a learned vector field: the input is the
 initial state, the output the state at time 1
 (<a class="cite" href="https://arxiv.org/abs/1806.07366" target="_blank" rel="noopener" data-title="Neural Ordinary Differential Equations" data-authors="Ricky T. Q. Chen, Yulia Rubanova, Jesse Bettencourt, David Duvenaud">Chen et al. 2018</a>).
 Chen and colleagues introduced it as the limit of a residual network:
-<span class="claim" src="1806.07366v6#abstract">we parameterize the
+<span class="claim" src="1806.07366v6#abstract">we parameterise the
 derivative of the hidden state using a neural
 network</span><label id="note-42" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1806.07366v6#abstract" target="_blank" rel="noopener" title="paragraph abstract">Chen et al. 2018, abstract</a></span></span>.
 In one dimension, trajectories of an ODE cannot cross, so the map from
@@ -1402,7 +1410,7 @@ src="2302.03598v1#S1.p5">variational finite viscoelasticity from
 extended to fibres (anisotropy). The free energy is split into an
 equilibrium part and a non-equilibrium part (the springs and the Maxwell
 branches of the toy, at finite strain), and the dissipation into a
-matrix part and a fibre part; <span class="claim"
+matrix part and a fibre part: <span class="claim"
 src="2302.03598v1#S2.SS3.p2">we require that the two terms be
 non-negative
 individually</span><label id="note-46" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2302.03598v1#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">Tac et al. 2023, Section 2.3 Dissipation inequality</a></span></span>.
@@ -1447,7 +1455,7 @@ class="claim" src="2302.03598v1#S3.p5">the validation MAE is lowest at
 0.193 mN compared to MAEs of 0.437 mN and 0.209 mN of the other two
 cases</span><sup class="sn-ref"><a href="#note-51" title="Same source as note 51">51</a></sup>,
 the lowest being the case where the held-out test lies between the two
-training tests; <span class="claim" src="2302.03598v1#S3.p5">the model
+training tests: <span class="claim" src="2302.03598v1#S3.p5">the model
 performs better in interpolation than
 extrapolation</span><sup class="sn-ref"><a href="#note-51" title="Same source as note 51">51</a></sup>.</li>
 <li><strong>Brain tissue.</strong> <span class="claim"
@@ -1491,22 +1499,22 @@ flexibility is achieved while polyconvexity and positive energy
 dissipation are satisfied
 exactly</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>.
 The comparisons with the analytical model are training errors, except on
-rubber, where held-out compression curves were also compared; the
+rubber, where held-out compression curves were also compared. The
 guarantee is exact.</p>
 <div class="details deep">
-<p><strong>Research note: comparator, clot data and missing
+<p><strong>Research note: comparator, clot data, and missing
 experiments.</strong> The paper compares the NODE with the closed-form
 model of its own variational framework (quadratic creep potential,
 neo-Hookean energies): on training error for all materials, and on
 held-out compression curves for rubber. Prony series (relaxation
 functions written as a sum of decaying exponentials, one per Maxwell
 branch of a spring-and-dashpot model) appear only in its introduction,
-as other authors’ approach; no comparison with Prony or generalised
+as other authors’ approach. No comparison with Prony or generalised
 Maxwell fits is reported. The clot evidence is one sample in three
-relaxation tests; the framework allows fibres, but the paper does not
+relaxation tests. The framework allows fibres, but the paper does not
 say whether the clot fit used them (fibre directions are reported only
 for myocardium). Stress relaxation of clots rests on the clot
-experiments here and on van Kempen et al.; the fibrin-network review
+experiments here and on van Kempen et al. The fibrin-network review
 cited at the start of this section supports strain-stiffening and
 contraction. No text read demonstrates a chain from clot rheology
 through a learned law into a finite-element solver for clots, and the
@@ -1518,7 +1526,7 @@ data</span><label id="note-57" for="sn-82" class="margin-toggle sidenote-number"
 <h3 id="in-practice-2">In practice</h3>
 <p>For a clot or tissue law that must run inside a finite-element solver
 over long times, build the dissipation from a convex potential with its
-minimum at zero, as Tac et al. do; an unconstrained network can create
+minimum at zero, as Tac et al. do. An unconstrained network can create
 energy outside the data, and a solver will find that region. Hold out
 whole tests, not points, when validating, and report interpolation and
 extrapolation in strain separately. A single clot sample is a
@@ -1537,11 +1545,11 @@ identification of nonlinear dynamics (SINDy). Its weak point is the
 rates themselves: they must be estimated from the measured curves. When
 the samples are far apart compared with how fast the reaction moves, the
 difference between neighbouring samples is a poor estimate of the rate
-even on exact data; noise makes it worse. Neural SINDy first fits a
+even on exact data. Noise makes it worse. Neural SINDy first fits a
 neural ODE to the trajectories and reads the rates from it. On a
 textbook enzyme reaction without noise, sampled 30 to 50 times,
 conventional SINDy with finite-difference rates never found the right
-terms, and Neural SINDy found them in every one of 30 runs; with 1%
+terms, and Neural SINDy found them in every one of 30 runs. With 1%
 noise it found them in 14 of 30. No coagulation network has been treated
 this way in the papers read.</p>
 </div>
@@ -1599,7 +1607,7 @@ large noise
 magnitude</span><label id="note-61" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1509.03580v1#S3.SS1.p5" target="_blank" rel="noopener" title="paragraph S3.SS1.p5">Brunton et al. 2015, Section 3.1 Algorithm for sparse representation of dynamics with noise</a></span></span>,
 and Brunton and colleagues counter it with regularised differentiation:
 <span class="claim" src="1509.03580v1#S3.SS1.p5">we use the total
-variation regularized derivative [10] to de-noise the
+variation regularised derivative [10] to de-noise the
 derivative</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.
 When the rates are too poor, the method fails at the structure: <span
 class="claim" src="1509.03580v1#S4.SS2.p4">when the noise is too large,
@@ -1656,7 +1664,7 @@ neighbouring samples, one-sided at the ends.</li>
 <li><strong>Trajectories fitted first</strong>: a quadratic vector field
 with all twelve coefficients free is fitted to the three sampled curves
 by integrating it and adjusting its coefficients and starting points
-until the integrated curves match the samples; the rates are then read
+until the integrated curves match the samples. The rates are then read
 from the fitted field, and the library is evaluated at the fitted states
 rather than at the raw samples (which also smooths noisy samples, as the
 neural ODE does in the paper). This is the two-stage idea of Neural
@@ -1668,7 +1676,7 @@ than a neural ODE.</li>
 <ul>
 <li>exact rates: all six terms found, Jaccard index 1.00 (the Jaccard
 index of two sets of terms is the size of their intersection over the
-size of their union; 1 means exactly the right terms);</li>
+size of their union: 1 means exactly the right terms).</li>
 <li>no noise, finite differences: Jaccard 0.50, 0.60, and 0.67 with 30,
 40, and 50 samples per experiment, and 1.00 with 100. With 40 samples,
 0.26 time units apart, the difference quotient at
@@ -1678,23 +1686,23 @@ in the first experiment is
 against a true
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>S</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>−</mi><mn>2.00</mn></mrow><annotation encoding="application/x-tex">\dot S = -2.00</annotation></semantics></math>:
 the substrate falls fastest at the start, faster than the sampling can
-follow;</li>
+follow.</li>
 <li>no noise, trajectories fitted first: Jaccard 1.00 with 30 to 100
-samples;</li>
+samples.</li>
 <li>1% noise (relative, each sample multiplied by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>0.01</mn><mspace width="0.167em"></mspace><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">1 + 0.01\,\epsilon</annotation></semantics></math>
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
 standard normal), 20 noise draws: finite differences 0.50 to 0.71 with
-30 to 50 samples and the exact terms in none of the 20 draws;
-trajectories fitted first 0.86 to 0.91, exact in 5 to 10 of 20;</li>
-<li>2% noise: finite differences 0.50 to 0.71; trajectories fitted first
+30 to 50 samples and the exact terms in none of the 20 draws.
+Trajectories fitted first 0.86 to 0.91, exact in 5 to 10 of 20.</li>
+<li>2% noise: finite differences 0.50 to 0.71, trajectories fitted first
 0.78 to 0.81, exact in at most 3 of 20.</li>
 </ul>
 <div id="fig-sindy" class="figure" data-widget="sindy">
 <p><strong>Figure 4.</strong> Sparse regression on sampled
 concentrations of an enzyme reaction. Left: substrate concentration of
-the first experiment, true curve (thick slate), samples (ochre) and,
+the first experiment, true curve (thick slate), samples (ochre), and,
 when the trajectories are fitted first, the fitted curve (teal). Middle:
 its rate of change, true (thick slate) and estimated at the samples, by
 finite differences (magenta) or from the fitted vector field (teal).
@@ -1702,13 +1710,13 @@ Right: the recovered coefficients of the two equations (teal where the
 term is truly present, magenta where it is spurious, a dot where it was
 set to zero), with the true values in grey, and the Jaccard index.
 <em>Try:</em> without noise, switch between the two ways of estimating
-the rate; then raise the samples to 100 and watch finite differences
+the rate. Then raise the samples to 100 and watch finite differences
 succeed. Add 1% noise and step through the draws. Simplified, and not
 comparable with the paper’s numbers: two states instead of four, a
 quadratic six-term library instead of all monomials up to third order, a
 fixed threshold instead of an adaptive search with validation data,
 three starting points of our choice, and a quadratic vector field in
-place of the neural ODE. The rate constants, the time span and the
+place of the neural ODE. The rate constants, the time span, and the
 multiplicative form of the noise follow the paper.</p>
 </div>
 <h3 id="neural-sindy">Neural SINDy</h3>
@@ -1736,7 +1744,7 @@ src="doi_10.1007_s11071-026-13122-2#p75">to mitigate non-identifiability
 issues that may arise from a single
 trajectory</span><label id="note-66" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s11071-026-13122-2.pdf" target="_blank" rel="noopener" title="paragraph p75">Jeon et al. 2026 (Neural SINDy), Section 2.5 Simulation setting</a></span></span>,
 and a threshold chosen on validation trajectories.</p>
-<p>The main comparison is free of noise; it varies the number of
+<p>The main comparison is free of noise. It varies the number of
 samples: <span class="claim" src="doi_10.1007_s11071-026-13122-2#p86">we
 first evaluate identification performance as the sampling density
 decreases in the noise-free
@@ -1747,7 +1755,7 @@ Noise is a second, separate test.</p>
 src="doi_10.1007_s11071-026-13122-2#p88">nSINDy achieved exact support
 recovery (Jaccard = 1) in at least 26 of 30
 runs</span><label id="note-68" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s11071-026-13122-2.pdf" target="_blank" rel="noopener" title="paragraph p88">Jeon et al. 2026 (Neural SINDy), Section 3.1 nSINDy reliably identifies the true governing equations with fewer data point…</a></span></span>
-in every condition; on enzyme kinetics, in <span class="claim"
+in every condition. On enzyme kinetics, in <span class="claim"
 src="doi_10.1007_s11071-026-13122-2#t2">30 of 30 runs with 30
 samples</span><label id="note-69" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s11071-026-13122-2.pdf" target="_blank" rel="noopener" title="paragraph t2">Jeon et al. 2026 (Neural SINDy), Section 3.3 nSINDy is more robust to measurement noise than SINDy</a></span></span>,
 and likewise with 40 and 50.</li>
@@ -1756,7 +1764,7 @@ src="doi_10.1007_s11071-026-13122-2#p94">conventional SINDy fails to
 recover the ground-truth support at all tested sampling densities, with
 Jaccard indices of 0.05, 0.05, and 0.14 at 50, 40, and 30
 points</span><label id="note-70" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s11071-026-13122-2.pdf" target="_blank" rel="noopener" title="paragraph p94">Jeon et al. 2026 (Neural SINDy), Section 3.1 nSINDy reliably identifies the true governing equations with fewer data point…</a></span></span>,
-yet its fitted trajectories still followed the data closely; <span
+yet its fitted trajectories still followed the data closely: <span
 class="claim" src="doi_10.1007_s11071-026-13122-2#p94">close trajectory
 agreement can mask substantial errors in the identified equation
 structure</span><sup class="sn-ref"><a href="#note-70" title="Same source as note 70">70</a></sup>.
@@ -1781,7 +1789,7 @@ src="doi_10.1007_s11071-026-13122-2#p107">conventional SINDy failed to
 recover the exact support for all three systems, yielding Jaccard
 indices of 0.36, 0.12, and
 0.31</span><label id="note-74" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s11071-026-13122-2.pdf" target="_blank" rel="noopener" title="paragraph p107">Jeon et al. 2026 (Neural SINDy), Section 3.3 nSINDy is more robust to measurement noise than SINDy</a></span></span>
-for the Lotka–Volterra, epidemic and enzyme models.</li>
+for the Lotka–Volterra, epidemic, and enzyme models.</li>
 </ul>
 <p>The authors note a limit of the first stage: <span class="claim"
 src="doi_10.1007_s11071-026-13122-2#p140">this argument does not
@@ -1790,17 +1798,17 @@ converge</span><label id="note-75" for="sn-103" class="margin-toggle sidenote-nu
 <a class="figref" href="#fig-sindy">Figure 4</a> shows the same
 mechanism in a smaller setting: without noise, finite differences on 30
 to 50 samples select wrong terms, and fitting the trajectories first
-recovers the right ones; with noise, both lose ground. Its numbers are
+recovers the right ones. With noise, both lose ground. Its numbers are
 not comparable with the paper’s, because the systems, libraries,
-thresholds and the model fitted in the first stage differ.</p>
+thresholds, and the model fitted in the first stage differ.</p>
 <div class="details deep">
 <p><strong>Research note: enzyme benchmarks and coagulation
 models.</strong> The paper’s only biochemical case is the three-rate
-enzyme reaction; no coagulation model is identified. A study of sparse
+enzyme reaction. No coagulation model is identified. A study of sparse
 identification of mass-action reaction networks, a reactive variant of
 SINDy (“Identification of dynamic mass-action biochemical reaction
-networks …”, PMC8830701), treats biochemical reaction networks directly;
-we have not read it, so this is an unverified lead, and it is not the
+networks …”, PMC8830701), treats biochemical reaction networks directly.
+We have not read it, so this is an unverified lead, and it is not the
 baseline of the Neural SINDy paper. A coagulation cascade has tens of
 species and rate constants (lecture 1, §5), most of them unmeasured in a
 given experiment, and terms such as Michaelis–Menten fractions or Hill
@@ -1824,8 +1832,8 @@ open.</p>
 library you can write down and the states are all measured. Sample
 densely compared with the fastest reaction, or estimate rates from a
 model of the dynamics fitted to the trajectories (a neural ODE), not
-from raw differences; use several experiments from different starting
-conditions so that the library columns are not collinear; and check the
+from raw differences. Use several experiments from different starting
+conditions so that the library columns are not collinear, and check the
 recovered equation by integrating it from new starting points, since
 trajectory fit alone can hide wrong terms.</p>
 </section>
@@ -1863,11 +1871,12 @@ force exerted on the lumen wall by the blood flow in tangential
 direction</span><label id="note-78" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.05023v2#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Suk et al. 2022, Section 2.2 Blood-flow simulation</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2212.05023" target="_blank" rel="noopener" data-title="Mesh Neural Networks for SE(3)-Equivariant Hemodynamics Estimation on the Artery Wall" data-authors="Julian Suk, Pim de Haan, Phillip Lippe, and 2 others">Suk et al. 2022</a>).
 Lecture 1 (§8) defines the indices derived from it over a cardiac cycle:
-TAWSS, the time average of its magnitude; OSI, which measures how often
-it reverses; and ECAP = OSI/TAWSS, which is high where the wall shear
-stress is both weak and oscillating. OSI is a fraction between 0 and 0.5
-and TAWSS is in pascals, so ECAP has units of Pa⁻¹ (the LAA paper below
-calls it dimensionless); its errors below are in these units.</p>
+(i) TAWSS, the time average of its magnitude, (ii) OSI, which measures
+how often it reverses, and (iii) ECAP = OSI/TAWSS, which is high where
+the wall shear stress is both weak and oscillating. OSI is a fraction
+between 0 and 0.5 and TAWSS is in pascals, so ECAP has units of Pa⁻¹
+(the LAA paper below calls it dimensionless). Its errors below are in
+these units.</p>
 <p>The mesh is a graph: points are nodes and triangle edges are graph
 edges. A <span class="term"
 data-def="A neural network that operates on a graph: each node holds a feature vector that is updated from its neighbours’ features through learned functions."
@@ -1889,7 +1898,7 @@ between the two points) and
 are small networks shared by all nodes. One such layer is one round of
 <span class="term"
 data-def="The update step of a graph neural network: each node gathers learned messages from its neighbours along the edges and combines them with its own state."
-tabindex="0">message passing</span>;
+tabindex="0">message passing</span>.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 layers let information travel
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
@@ -1904,15 +1913,15 @@ and <span class="claim" src="2010.03409v4#S3.SS1.p3">positional features
 are provided as relative edge
 features</span><label id="note-80" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2010.03409v4#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Pfaff et al. 2020, Section 3.1 Learning Forward Dynamics</a></span></span>.
 Relative offsets make the network independent of where the mesh sits
-(translation invariance); they are still written in the global axes, so
+(translation invariance). They are still written in the global axes, so
 they do not make it independent of how the mesh is turned.</p>
 <p>Two design choices matter for what follows. The first is how the
 network sees direction. A graph has <span class="claim"
 src="2003.05425v3#S1.p3">no notion of angle between or ordering of two
 of a node’s incident
 edges</span><label id="note-81" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2003.05425v3#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">de Haan et al. 2020, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2003.05425" target="_blank" rel="noopener" data-title="Gauge Equivariant Mesh CNNs: Anisotropic convolutions on geometric graphs" data-authors="Pim de Haan, Maurice Weiler, Taco Cohen, Max Welling">de Haan et al. 2020</a>);
-a convolution that sums neighbours with one shared weight is isotropic,
+(<a class="cite" href="https://arxiv.org/abs/2003.05425" target="_blank" rel="noopener" data-title="Gauge Equivariant Mesh CNNs: Anisotropic convolutions on geometric graphs" data-authors="Pim de Haan, Maurice Weiler, Taco Cohen, Max Welling">de Haan et al. 2020</a>).
+A convolution that sums neighbours with one shared weight is isotropic,
 and <span class="claim" src="2003.05425v3#S1.p3">isotropic filters are
 insensitive to the orientation of input patterns, so their features are
 strictly less
@@ -1933,8 +1942,8 @@ alone
 Their first dataset <span class="claim"
 src="doi_10.3389_fphys.2021.694945#p9">was comprised of 256 LAA,
 combining 54 real patients and 202 synthetic LA
-geometries</span><label id="note-82" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph p9">Morales Ferez et al. 2021, 2.1. Data</a></span></span>;
-the second came <span class="claim"
+geometries</span><label id="note-82" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph p9">Morales Ferez et al. 2021, 2.1. Data</a></span></span>.
+The second came <span class="claim"
 src="doi_10.3389_fphys.2021.694945#p10">from pre-procedural high-quality
 CT scans from 114 AF patients that underwent a left atrial appendage
 occlusion (LAAO)
@@ -1946,7 +1955,7 @@ being a spatial method, it offers several advantages when dealing with
 meshes</span><label id="note-84" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph p24">Morales Ferez et al. 2021, 2.3. Deep Learning Architectures, ‘2.3.3. Geometric Deep Learning’</a></span></span>,
 with <span class="claim"
 src="doi_10.3389_fphys.2021.694945#p27">curvature and surface normal
-vectors, totaling four input feature
+vectors, totalling four input feature
 channels</span><label id="note-85" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph p27">Morales Ferez et al. 2021, 2.3. Deep Learning Architectures, ‘2.3.3. Geometric Deep Learning’</a></span></span>
 per point. Its edges carry <span class="claim"
 src="doi_10.3389_fphys.2021.694945#p24">the relative distance in
@@ -1959,8 +1968,8 @@ src="doi_10.3389_fphys.2021.694945#p34">the geometric DL network
 outperformed the remaining approaches in all cross-validation
 experiments for both
 metrics</span><label id="note-86" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph p34">Morales Ferez et al. 2021, 3. Results</a></span></span>,
-which were a principal-component model and a U-Net on flattened maps;
-its mean absolute error (MAE) of ECAP was <span class="claim"
+which were a principal-component model and a U-Net on flattened maps.
+Its mean absolute error (MAE) of ECAP was <span class="claim"
 src="doi_10.3389_fphys.2021.694945#t1">0.521 with 77% of the high-ECAP
 areas
 found</span><label id="note-87" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph t1">Morales Ferez et al. 2021, 3. Results</a></span></span>
@@ -1978,7 +1987,7 @@ src="doi_10.3389_fphys.2021.694945#p51">the MAE results effectively
 tripled in this second dataset relative to dataset 1; it was to be
 expected given the skewed nature of the data and the extremely high
 values at given
-spots</span><label id="note-89" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph p51">Morales Ferez et al. 2021, 4.2. Dataset 2—Complete LA Dataset</a></span></span>;
+spots</span><label id="note-89" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph p51">Morales Ferez et al. 2021, 4.2. Dataset 2—Complete LA Dataset</a></span></span>.
 ECAP had to be learned on a log scale, <span class="claim"
 src="doi_10.3389_fphys.2021.694945#p45">resulting in an almost
 symmetrical data
@@ -1987,7 +1996,7 @@ In the same paragraph they add that in complete atria <span
 class="claim" src="doi_10.3389_fphys.2021.694945#p51">the orientation of
 the pulmonary veins will play a role in shaping the variability of the
 risk
-index</span><sup class="sn-ref"><a href="#note-89" title="Same source as note 89">89</a></sup>;
+index</span><sup class="sn-ref"><a href="#note-89" title="Same source as note 89">89</a></sup>,
 and that <span class="claim" src="doi_10.3389_fphys.2021.694945#p51">the
 more complex boundary conditions used in dataset 2 have strengthened the
 washout in the proximal portion of the
@@ -1999,8 +2008,8 @@ as measured causes of the larger error.</li>
 src="doi_10.3389_fphys.2021.694945#p33">each simulation in the synthetic
 LA dataset lasted around 3–4 h, whereas it took at least 24 h to
 complete every single dataset 2
-simulation</span><label id="note-91" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph p33">Morales Ferez et al. 2021, 3. Results</a></span></span>;
-training took 15–20 minutes and <span class="claim"
+simulation</span><label id="note-91" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph p33">Morales Ferez et al. 2021, 3. Results</a></span></span>.
+Training took 15–20 minutes and <span class="claim"
 src="doi_10.3389_fphys.2021.694945#p33">the prediction of ECAP maps
 pertaining to new unseen cases was
 instantaneous</span><sup class="sn-ref"><a href="#note-91" title="Same source as note 91">91</a></sup>.</li>
@@ -2026,10 +2035,10 @@ CFD</span><label id="note-94" for="sn-128" class="margin-toggle sidenote-number"
 The data: <span class="claim" src="2109.04797v3#S3.SS1.p1">2000
 idealised 3D coronary artery
 models</span><label id="note-95" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2109.04797v3#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Suk et al. 2021, Section 3.1 Single arteries</a></span></span>
-with up to two stenoses each, and 2,000 left main bifurcation models;
-steady flow, <span class="claim" src="2109.04797v3#S3.SS1.p1">rigid
-walls, and no-slip boundary condition, with a constant and uniform inlet
-velocity of 20
+with up to two stenoses each, and 2,000 left main bifurcation models,
+under steady flow, <span class="claim"
+src="2109.04797v3#S3.SS1.p1">rigid walls, and no-slip boundary
+condition, with a constant and uniform inlet velocity of 20
 cm/s</span><sup class="sn-ref"><a href="#note-95" title="Same source as note 95">95</a></sup>.
 A steady simulation <span class="claim"
 src="2109.04797v3#S3.SS1.p1">takes between 10 and 15 min on 16 CPU
@@ -2049,15 +2058,15 @@ the speed-up per prediction is paid for in advance.</p>
 mean absolute error (NMAE) is the <span class="claim"
 src="2109.04797v3#S4.p2">mean absolute error normalised by the maximum
 WSS magnitude across the test
-set</span><label id="note-97" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2109.04797v3#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Suk et al. 2021, Section 4 Experiments</a></span></span>;
-the approximation error
+set</span><label id="note-97" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2109.04797v3#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Suk et al. 2021, Section 4 Experiments</a></span></span>.
+The approximation error
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
 is the relative
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mn>2</mn></msup><annotation encoding="application/x-tex">L^2</annotation></semantics></math>
 norm of the vector error over the mesh. The two divide by different
 things. NMAE divides the mean error by the largest WSS magnitude in the
 whole test split, so it depends on what else is in the split and stays
-small even when the error is large where WSS is small;
+small even when the error is large where WSS is small.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
 divides by the norm of the case’s own WSS. In the journal version’s
 definitions, with
@@ -2082,7 +2091,7 @@ for every model (aligned tests of the journal version: mean NMAE
 training, the journal version reports <span class="claim"
 src="2212.05023v2#abstract">an approximation error of 7.6% and NMAE of
 0.4%</span><label id="note-99" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.05023v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Suk et al. 2022, abstract</a></span></span>
-for its gauge-equivariant network, GEM-GCN; these are medians, and the
+for its gauge-equivariant network, GEM-GCN. These are medians, and the
 means are <span class="claim" src="2212.05023v2#S4.T1">0.5% and
 7.8%</span><label id="note-100" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.05023v2#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Suk et al. 2022, Table 1</a></span></span>.
 On bifurcations the advantage disappears: <span class="claim"
@@ -2128,12 +2137,12 @@ is at most the largest
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>i</mi></msub><annotation encoding="application/x-tex">L_i</annotation></semantics></math>,
 for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-mesh points; our arithmetic). It is probably a misprint or a different
+mesh points, our arithmetic). It is probably a misprint or a different
 normalisation, which the paper does not explain. We do not build on it
 and keep the comparison on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>:
 12.1% on the patient case, against a mean of 11.9% on the synthetic
-bifurcation test set; the authors nevertheless call the patient error
+bifurcation test set. The authors nevertheless call the patient error
 considerable, and with a single case the comparison says little.</p>
 <div class="details deep">
 <p><strong>Research note: speed-up comparisons and ground
@@ -2141,18 +2150,18 @@ truths.</strong> The LAA paper’s “orders of magnitude” compares <span
 class="claim" src="doi_10.3389_fphys.2021.694945#p44">tens of minutes
 vs. several
 hours</span><label id="note-105" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph p44">Morales Ferez et al. 2021, 4. Discussion</a></span></span>
-for training plus prediction against one CFD run; the coronary papers
+for training plus prediction against one CFD run. The coronary papers
 compare inference (under 5 s) with one steady run (10–24 min), excluding
 the 2,800 h of training simulations. All ground truths are rigid-wall or
 prescribed-motion CFD with one inflow condition per geometry in the
-workshop version; the journal version adds inflow conditioning and a
+workshop version. The journal version adds inflow conditioning and a
 pulsatile set. None of these networks has been compared with measured
 wall shear stress. The two versions of the coronary paper report
 different statistics for GEM on single arteries: means of <span
 class="claim" src="2109.04797v3#S4.T1">0.6% NMAE and 9.9% approximation
 error</span><label id="note-106" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2109.04797v3#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Suk et al. 2021, Table 1</a></span></span>
 in the workshop version against 0.5% and 7.8% in the journal version
-(medians 0.6% and 9.5% against 0.4% and 7.6%); their CFD times also
+(medians 0.6% and 9.5% against 0.4% and 7.6%). Their CFD times also
 differ (10–15 against 10–24 min).</p>
 </div>
 <h3 id="in-practice-4">In practice</h3>
@@ -2170,7 +2179,7 @@ accuracy.</p>
 </section>
 <section id="symmetry-invariance-equivariance-and-canonical-alignment"
 class="core">
-<h2>6. Symmetry: invariance, equivariance and canonical alignment</h2>
+<h2>6. Symmetry: invariance, equivariance, and canonical alignment</h2>
 <div class="l1">
 <p><strong>In short.</strong> Wall shear stress does not depend on where
 the patient lay in the scanner or which way the scanner’s axes pointed:
@@ -2231,7 +2240,7 @@ tangent-plane frame, uses kernels that depend on the angle to each
 neighbour, and <span class="term"
 data-def="Moving a tangent vector along a curved surface from one point to another without turning it relative to the surface; used to compare features at neighbouring mesh vertices in gauge-equivariant networks."
 tabindex="0">parallel transports</span> neighbours’ features into the
-receiving point’s frame before summing; it <span class="claim"
+receiving point’s frame before summing. It <span class="claim"
 src="2003.05425v3#S2.p8">depends only on the intrinsic shape of the 2D
 mesh, not on the embedding of the mesh in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">ℝ</mi><mn>3</mn></msup><annotation encoding="application/x-tex">\mathbb{R}^{3}</annotation></semantics></math></span><label id="note-108" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2003.05425v3#S2.p8" target="_blank" rel="noopener" title="paragraph S2.p8">de Haan et al. 2020, Section 2 Convolutions on Graphs with Geometry</a></span></span>
@@ -2274,29 +2283,29 @@ depends on the local curvature. A model that predicts the vector from
 the position of a point (a nearest-neighbour lookup in global
 coordinates, the simplest “learned” model) does well on a new vessel in
 the training orientation: 9% error (ours, <code>js/math/t4.js</code>).
-Rotate the test vessel by 30° and its error is 66%; by 90°, 128%; it
+Rotate the test vessel by 30° and its error is 66%, and by 90°, 128%. It
 predicts vectors along
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 wherever it saw them in training. A model that predicts the size from
 the curvature and takes the direction from the local tangent of the wall
-is equivariant by construction; its error does not change with rotation
+is equivariant by construction. Its error does not change with rotation
 (it is zero here because the toy’s target is exactly of that form).</p>
 <div id="fig-rotate" class="figure" data-widget="rotate">
 <p><strong>Figure 5.</strong> A model that learned positions in the
 training frame against one that predicts in the local frame of the wall.
 Faint grey: the 19 training vessels, all along
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
-Thick slate: the true wall vectors of a new vessel; magenta: the
-coordinate model; teal: the local-frame model. Right: reported mean NMAE
+Thick slate: the true wall vectors of a new vessel. Magenta: the
+coordinate model. Teal: the local-frame model. Right: reported mean NMAE
 on single synthetic coronary arteries, in the training orientation
-(slate) and randomly rotated (magenta); a switch shows the approximation
+(slate) and randomly rotated (magenta). A switch shows the approximation
 error
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
 instead. <em>Try:</em> rotate the test vessel by 15° steps and watch the
-magenta arrows keep pointing along the old axis; then switch the bars to
+magenta arrows keep pointing along the old axis. Then switch the bars to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
 and compare PointNet++ with augmentation (12.3%) with its aligned value
-(8.6%). Simplified: synthetic 2D vessels and a synthetic target; the
+(8.6%). Simplified: synthetic 2D vessels and a synthetic target. The
 error measure is ours (mean vector error over mean magnitude), not
 NMAE.</p>
 </div>
@@ -2307,8 +2316,8 @@ src="2109.04797v3#S4.T1">2.2% to 10.5%
 NMAE</span><sup class="sn-ref"><a href="#note-106" title="Same source as note 106">106</a></sup>
 and FeaSt from 1.2% to 8.3%, while the gauge-equivariant network stayed
 at 0.6%
-(<a class="cite" href="https://arxiv.org/abs/2109.04797" target="_blank" rel="noopener" data-title="Mesh convolutional neural networks for wall shear stress estimation in 3D artery models" data-authors="Julian Suk, Pim de Haan, Phillip Lippe, and 2 others">Suk et al. 2021</a>);
-the authors’ explanation is that <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2109.04797" target="_blank" rel="noopener" data-title="Mesh convolutional neural networks for wall shear stress estimation in 3D artery models" data-authors="Julian Suk, Pim de Haan, Phillip Lippe, and 2 others">Suk et al. 2021</a>).
+The authors’ explanation is that <span class="claim"
 src="2109.04797v3#S4.SS2.p1">their signals are expressed in Euclidean
 space which makes the networks implicitly learn a reference
 orientation</span><label id="note-112" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2109.04797v3#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Suk et al. 2021, Section 4.2 Equivariance</a></span></span>.
@@ -2327,7 +2336,7 @@ longer</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 
 The recovery is not complete on single arteries, and the two error
 measures agree on how much is left. On NMAE, PointNet++ goes from 0.5%
 (aligned) to 10.1% (rotated) to 0.7% (rotated, trained with
-augmentation); on
+augmentation), and on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>,
 from 8.6% to 154.4% to <span class="claim"
 src="2212.05023v2#S4.T1">12.3%</span><sup class="sn-ref"><a href="#note-100" title="Same source as note 100">100</a></sup>,
@@ -2344,7 +2353,7 @@ src="2212.05023v2#S4.T1"><math display="inline" xmlns="http://www.w3.org/1998/Ma
 11.2% against
 11.9%</span><sup class="sn-ref"><a href="#note-100" title="Same source as note 100">100</a></sup>,
 and with augmentation 12.3% against GEM-GCN’s 12.1% on rotated test
-meshes; there the augmented model’s NMAE returned to its aligned value
+meshes. There the augmented model’s NMAE returned to its aligned value
 (0.6%) while its
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
 rose from 11.2% to 12.3%. The authors’ summary is cautious: <span
@@ -2363,9 +2372,9 @@ meshes: GATr and LaB-GATr</h3>
 src="2305.18415v3#S4.SS2.p1">around 7000
 nodes</span><label id="note-116" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.18415v3#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Brehmer et al. 2023, Section 4.2 Wall-shear-stress estimation on large meshes of human arteries</a></span></span>
 per mesh by the GATr authors’ count, about 8,000 by the dataset
-authors’; 1,600 training meshes), GATr reached a mean approximation
+authors’, 1,600 training meshes), GATr reached a mean approximation
 error of 5.6% on randomly oriented meshes and 5.5% on canonically
-oriented ones; a plain transformer reached <span class="claim"
+oriented ones. A plain transformer reached <span class="claim"
 src="2305.18415v3#A3.T2">10.5% and
 6.0%</span><label id="note-117" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.18415v3#A3.T2" target="_blank" rel="noopener" title="paragraph A3.T2">Brehmer et al. 2023, Table 2</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2305.18415" target="_blank" rel="noopener" data-title="Geometric Algebra Transformer" data-authors="Johann Brehmer, Pim de Haan, Sönke Behrends, Taco Cohen">Brehmer et al. 2023</a>).
@@ -2373,8 +2382,8 @@ In this experiment the training and the test meshes were both randomly
 oriented, so the transformer’s 10.5% is the result of training on
 rotated copies (augmentation), not of a model trained on aligned meshes
 and tested rotated. It is therefore not comparable with PointNet++’s
-10.1% above, which is also an NMAE rather than an approximation error;
-the comparable figure is the 12.3% of PointNet++ trained with
+10.1% above, which is also an NMAE rather than an approximation error.
+The comparable figure is the 12.3% of PointNet++ trained with
 augmentation, which the GATr table lists in the same column.
 Canonicalisation, <span class="claim"
 src="2305.18415v3#S4.SS2.p4">rotating the arteries such that blood
@@ -2386,7 +2395,7 @@ src="2305.18415v3#S4.SS2.p4">is only feasible for relatively straight
 arteries as in this dataset, not in more complex scenarios with
 branching and turning
 arteries</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>.</p>
-<p>GATr attends over all points, which fails on large meshes; even with
+<p>GATr attends over all points, which fails on large meshes. Even with
 memory-efficient attention, <span class="claim"
 src="2403.07536v2#S1.p2">large 3D meshes still cause it to exceed GPU
 memory during
@@ -2401,8 +2410,8 @@ GATr on the tokens, and interpolates back. With a tenth as many tokens
 as points, <span class="claim"
 src="2403.07536v2#S3.SS1.SSSx1.p1">LaB-GATr matches GATr’s accuracy ε =
 5.5% despite its 10-fold compression of the token
-sequence</span><label id="note-120" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.07536v2#S3.SS1.SSSx1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSSx1.p1">Suk et al. 2024a, Section 3.1 Coronary artery models, ‘Surface-based WSS estimation’</a></span></span>;
-on volume meshes of <span class="claim"
+sequence</span><label id="note-120" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.07536v2#S3.SS1.SSSx1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSSx1.p1">Suk et al. 2024a, Section 3.1 Coronary artery models, ‘Surface-based WSS estimation’</a></span></span>.
+On volume meshes of <span class="claim"
 src="2403.07536v2#S3.SS1.SSSx2.p1">around 175,000
 vertices</span><label id="note-121" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.07536v2#S3.SS1.SSSx2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSSx2.p1">Suk et al. 2024a, Section 3.1 Coronary artery models, ‘Volume-based velocity field estimation’</a></span></span>,
 where GATr ran out of memory, it predicted velocity <span class="claim"
@@ -2515,17 +2524,17 @@ only on local flow quantities that do not depend on coordinates, has
 been used for thrombus classifiers in blood pumps; lecture 7 covers
 it.</p>
 <div class="details deep">
-<p><strong>Research note: errors on patient anatomies, symmetry groups
+<p><strong>Research note: errors on patient anatomies, symmetry groups,
 and STEP.</strong> On the AAA benchmark, the median relative
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mn>2</mn></msup><annotation encoding="application/x-tex">L^2</annotation></semantics></math>
 error of the best model was <span class="claim"
 src="2605.18816v2#S3.T1">39.0% for velocity and 38.4% for
 WSS</span><sup class="sn-ref"><a href="#note-134" title="Same source as note 134">134</a></sup>,
 against 0.98% and 6.87% on synthetic coronary bifurcations: equivariance
-does not make pulsatile flow in patient aneurysms easy. GATr, LaB-GATr
+does not make pulsatile flow in patient aneurysms easy. GATr, LaB-GATr,
 and AB-GATr are equivariant to the full Euclidean group E(3), which
-includes reflections; the GEM networks to rotations and translations,
-SE(3). Since SE(3) is part of E(3), the GATr models are
+includes reflections. The GEM networks are equivariant to rotations and
+translations, SE(3). Since SE(3) is part of E(3), the GATr models are
 SE(3)-equivariant as well, and LaB-GATr’s authors describe GATr’s
 symmetry that way (<span class="claim"
 src="2403.07536v2#S1.p2">task-specific symmetries (
@@ -2533,8 +2542,8 @@ src="2403.07536v2#S1.p2">task-specific symmetries (
 -equivariance)</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>).
 The evidence that equivariance beats augmentation consistently rests on
 three benchmarks in one study and on the coronary studies before it. All
-the work in this section comes from one group of collaborating authors;
-no independent replication was found among the texts read.</p>
+the work in this section comes from one group of collaborating authors.
+No independent replication was found among the texts read.</p>
 <p>A 2026 bioRxiv preprint, STEP (“Deep learning-based prediction of
 wall shear stress …”, doi 10.64898/2026.10.12.758700), extends LaB-GATr
 to pulsatile coronary flow in two stages: pretraining on 11,656 steady
@@ -2543,7 +2552,7 @@ modulation blocks on 449 transient cases, to predict wall shear stress
 vectors at 80 time steps of the cardiac cycle on meshes of 13,902
 vertices, with an MAE of 1.688 Pa and an RMSE of 2.877 Pa, together with
 TAWSS, OSI, and relative residence time. We have not read the preprint,
-so these figures are unverified leads; they are not used elsewhere in
+so these figures are unverified leads. They are not used elsewhere in
 this lecture. The nearest work of the same group read here, which is not
 STEP, also builds pulsatile estimates on a steady-state prior: Suk and
 colleagues estimate pulsatile velocity and pressure in <span
@@ -2569,7 +2578,7 @@ coronary arteries a coordinate-based model was marginally more accurate
 in one study, whereas in the most recent study the equivariant model was
 more accurate on aligned coronary and aortic data and lost only on
 aligned car shapes. Augmentation is the fallback for an architecture
-that cannot be made equivariant; budget about 1.5 times the training
+that cannot be made equivariant. Budget about 1.5 times the training
 time, expect some error to remain (about 40% more than aligned training
 on single coronary arteries), report
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>,
@@ -2635,22 +2644,22 @@ trajectories</span><label id="note-142" for="sn-196" class="margin-toggle sideno
 aneurysm</h3>
 <p>A physics-constrained graph network (Lannelongue et al. 2026) was
 trained for <span class="claim" src="pmc_PMC12987941#p1">time-resolved
-hemodynamic fields throughout the cardiac
+haemodynamic fields throughout the cardiac
 cycle</span><label id="note-143" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p1">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), abstract</a></span></span>
 in aneurysms
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" data-title="Physics constrained graph neural network for real time prediction of intracranial aneurysm hemodynamics">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics)</a>).
 The geometries <span class="claim" src="pmc_PMC12987941#p10">combine an
-idealized toroidal parent artery with a patient-specific aneurysm
+idealised toroidal parent artery with a patient-specific aneurysm
 bulge</span><label id="note-144" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p10">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Dataset</a></span></span>,
 representing <span class="claim" src="pmc_PMC12987941#p11">sidewall
 aneurysms located on the internal carotid artery
-(ICA)</span><label id="note-145" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p11">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Dataset</a></span></span>;
-105 geometries in total. Four variants were compared: a plain
-MeshGraphNet (MGN); MGN with a physics penalty on the residuals of mass
-and momentum (PI-MGN); MGN given information about the inflow at the
-next step at every node, together with the local acceleration between
-the previous and the current step (In-MGN); and both (In-PI-MGN). The
-inflow feature adds <span class="claim"
+(ICA)</span><label id="note-145" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p11">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Dataset</a></span></span>,
+105 geometries in total. Four variants were compared: (i) a plain
+MeshGraphNet (MGN), (ii) MGN with a physics penalty on the residuals of
+mass and momentum (PI-MGN), (iii) MGN given information about the inflow
+at the next step at every node, together with the local acceleration
+between the previous and the current step (In-MGN), and (iv) both
+(In-PI-MGN). The inflow feature adds <span class="claim"
 src="pmc_PMC12987941#p72">statistical information about the inflow
 acceleration at <em>t</em> + 1 to every node of the
 mesh</span><label id="note-146" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p72">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Node feature enhancement with contextual inflow information—In-GNN</a></span></span>,
@@ -2665,8 +2674,8 @@ from their physics-informed graph network for <span class="claim"
 src="2408.07110v2#abstract">flow field estimation in unseen carotid
 artery
 geometries</span><label id="note-149" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.07110v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Suk et al. 2024b, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2408.07110" target="_blank" rel="noopener" data-title="Physics-informed graph neural networks for flow field estimation in carotid arteries" data-authors="Julian Suk, Dieuwertje Alblas, Barbara A. Hutten, and 4 others">Suk et al. 2024b</a>);
-it is not the finite-element PI-MGN of Würth et al.
+(<a class="cite" href="https://arxiv.org/abs/2408.07110" target="_blank" rel="noopener" data-title="Physics-informed graph neural networks for flow field estimation in carotid arteries" data-authors="Julian Suk, Dieuwertje Alblas, Barbara A. Hutten, and 4 others">Suk et al. 2024b</a>).
+It is not the finite-element PI-MGN of Würth et al.
 (<a class="cite" href="https://arxiv.org/abs/2402.10681" target="_blank" rel="noopener" data-title="Physics-informed MeshGraphNets (PI-MGNs): Neural finite element solvers for non-stationary and nonlinear simulations on arbitrary meshes" data-authors="Tobias Würth, Niklas Freymuth, Clemens Zimmerling, and 2 others">Würth et al. 2024</a>).
 The root-mean-square velocity error after 1 and 50 steps:</p>
 <table>
@@ -2720,9 +2729,9 @@ show discrepancies in order-of-magnitude for cases 3 and
 4</span><label id="note-152" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p35">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Generalization to unseen cases, ‘Table 3’</a></span></span>
 while matching the spatial pattern, and it <span class="claim"
 src="pmc_PMC12987941#p36">can simulate 80 timesteps in under a
-minute</span><label id="note-153" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p36">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Discussion</a></span></span>;
-the authors note that it was <span class="claim"
-src="pmc_PMC12987941#p42">trained on idealized vessel
+minute</span><label id="note-153" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p36">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Discussion</a></span></span>.
+The authors note that it was <span class="claim"
+src="pmc_PMC12987941#p42">trained on idealised vessel
 geometries</span><sup class="sn-ref"><a href="#note-151" title="Same source as note 151">151</a></sup>.</p>
 <h3 id="multi-node-prediction-and-temporal-correction">Multi-node
 prediction and temporal correction</h3>
@@ -2731,11 +2740,11 @@ prediction and temporal correction</h3>
 In multi-node prediction, each sampled node <span class="claim"
 src="2605.01542v1#S1.p6">predicts the next state for a node and its
 topological
-neighbors</span><label id="note-154" for="sn-210" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-210" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Garnier et al. 2026, Section 1 Introduction</a></span></span>,
+neighbours</span><label id="note-154" for="sn-210" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-210" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Garnier et al. 2026, Section 1 Introduction</a></span></span>,
 which penalises errors in differences between neighbours, that is, in
-gradients and fluxes; their analysis <span class="claim"
-src="2605.01542v1#A2.SS1.p8">formalizes MNP as a Sobolev-type
-regularizer</span><label id="note-155" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#A2.SS1.p8" target="_blank" rel="noopener" title="paragraph A2.SS1.p8">Garnier et al. 2026, B.1 Multi Node Prediction as Sobolev Regularization</a></span></span>.
+gradients and fluxes. Their analysis <span class="claim"
+src="2605.01542v1#A2.SS1.p8">formalises MNP as a Sobolev-type
+regulariser</span><label id="note-155" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#A2.SS1.p8" target="_blank" rel="noopener" title="paragraph A2.SS1.p8">Garnier et al. 2026, B.1 Multi Node Prediction as Sobolev Regularization</a></span></span>.
 The temporal correction replaces the explicit Euler update with <span
 class="claim" src="2605.01542v1#S1.p6">a multi-step Cross-Attention
 mechanism</span><sup class="sn-ref"><a href="#note-154" title="Same source as note 154">154</a></sup>
@@ -2751,7 +2760,7 @@ unlike explicit Euler
 <span class="claim" src="2605.01542v1#A2.SS2.p1">for stiff semi-discrete
 PDE systems this produces long-horizon
 drift</span><label id="note-156" for="sn-213" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-213" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#A2.SS2.p1" target="_blank" rel="noopener" title="paragraph A2.SS2.p1">Garnier et al. 2026, B.2 Temporal Correction as Predictor-Corrector Integration</a></span></span>.
-The network does not solve an implicit equation; it learns a correction
+The network does not solve an implicit equation. It learns a correction
 that can behave like one. On three datasets (flow past a cylinder, a
 coarse brain-aneurysm set, a deforming plate) and three backbones
 (MeshGraphNet, a transformer, and Transolver, a transformer that attends
@@ -2777,13 +2786,13 @@ arterial trees</h3>
 needed. Pegolotti, Pfaller, and Marsden build the graph on the vessel
 centrelines, so that <span class="claim" src="2303.07310v1#abstract">the
 network iteratively predicts the pressure and flow rate at the vessel
-centerline
+centreline
 nodes</span><label id="note-160" for="sn-217" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-217" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.07310v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Pegolotti et al. 2023, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2303.07310" target="_blank" rel="noopener" data-title="Learning Reduced-Order Models for Cardiovascular Simulations with Graph Neural Networks" data-authors="Luca Pegolotti, Martin R. Pfaller, Natalia L. Rubio, and 4 others">Pegolotti et al. 2023</a>),
 trained on 3D simulations of eight models from a public repository
 (aortas, an aorto-femoral aneurysm, a pulmonary tree, an aortic
 coarctation). A centreline node has about two neighbours, so information
-would take many layers to cross the tree; <span class="claim"
+would take many layers to cross the tree: <span class="claim"
 src="2303.07310v1#S3.SS2.p6">we add artificial edges connecting each
 interior node to the closest node on the
 boundary</span><label id="note-161" for="sn-218" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.07310v1#S3.SS2.p6" target="_blank" rel="noopener" title="paragraph S3.SS2.p6">Pegolotti et al. 2023, Section 3.2 Extension of MeshGraphNet to support cardiovascular boundary conditions</a></span></span>,
@@ -2817,17 +2826,17 @@ a physics-based one-dimensional model.</p>
 <p><strong>Research note: reported rollout results and overlapping
 datasets.</strong> The centreline paper gives errors below 2% for
 pressure and below 3% for flow, and compares with physics-based
-one-dimensional models and with its own ablations; it reports no
+one-dimensional models and with its own ablations. It reports no
 percentage reduction of error or training time relative to MeshGraphNet
 baselines. Error accumulation is described in general terms in the
 finite-element PI-MGN paper of Würth et al., which treats heat
 conduction (<span class="claim" src="2402.10681v1#S1.p4">next-step
 models depend on their previous output and thus struggle with error
-accumulation</span><label id="note-166" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.10681v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Würth et al. 2024, Section 1 Introduction</a></span></span>);
-no text read reports MeshGraphNet rollouts collapsing to zero, and
+accumulation</span><label id="note-166" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.10681v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Würth et al. 2024, Section 1 Introduction</a></span></span>).
+No text read reports MeshGraphNet rollouts collapsing to zero, and
 MeshGraphNets’ own paper shows stable 40,000-step rollouts. The aneurysm
 geometries of the In-PI-MGN study are sidewall aneurysms on an idealised
-internal carotid siphon, not carotid bifurcations; the carotid-artery
+internal carotid siphon, not carotid bifurcations. The carotid-artery
 work in this line is the physics-informed graph network of Suk et
 al. whose loss the study borrows. The “implicit θ-method” of Garnier et
 al. is the authors’ interpretation of what their correction can emulate.
@@ -2876,13 +2885,13 @@ errors</h3>
 stress indices, and what is known about how the error of one stage
 reaches the next. Solid arrows (magenta): carry-over measured in one
 study, which ran CFD on learned and on manual segmentations of 10
-abdominal aortic aneurysms; the bottom row follows its one systematic
+abdominal aortic aneurysms. The bottom row follows its one systematic
 bias, a lumen that is too large, to a lower average WSS and a larger
 low-WSS area. Dashed (teal): a learned flow surrogate in place of CFD,
 whose error is measured only against CFD on given geometries and never
 in a chain with a learned segmentation. <em>Try:</em> select each stage
 below the drawing to read its model, time, and reported error.
-Simplified: one study per link; the numbers of different stages come
+Simplified: one study per link. The numbers of different stages come
 from different data and cannot be added.</p>
 </div>
 <p><strong>Segmentation.</strong> Segmentation labels each voxel of the
@@ -2901,8 +2910,8 @@ remaining 10 cases were used for
 testing</span><sup class="sn-ref"><a href="#note-169" title="Same source as note 169">169</a></sup>.
 <span class="claim" src="pmc_PMC11772085#p3">The DICE score for both
 networks was 0.916, and the correlation value was above
-0.95</span><label id="note-170" for="sn-230" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-230" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11772085/" target="_blank" rel="noopener" title="paragraph p3">Lyu et al. 2023 (deep-learning segmentation for AAA hemodynamics), abstract</a></span></span>;
-the <span class="term"
+0.95</span><label id="note-170" for="sn-230" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-230" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11772085/" target="_blank" rel="noopener" title="paragraph p3">Lyu et al. 2023 (deep-learning segmentation for AAA hemodynamics), abstract</a></span></span>.
+The <span class="term"
 data-def="Overlap between a predicted and a reference segmentation: twice the shared volume divided by the sum of the two volumes; 1 is perfect agreement, 0 none."
 tabindex="0">Dice score</span> measures overlap with the manual
 segmentation (1 is perfect), and the correlation is averaged over twelve
@@ -2939,8 +2948,8 @@ manual masks, 1 for perfect agreement) and <span class="claim"
 src="url_backend-orbit-dtu-dk-ws-files-419172585-s00330-025-12116-9-p#p58">the
 segmentation time was drastically reduced (5 ± 2 min vs. 35 ± 10 min
 manually)</span><label id="note-176" for="sn-237" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://backend.orbit.dtu.dk/ws/files/419172585/s00330-025-12116-9.pdf" target="_blank" rel="noopener" title="paragraph p58">Fournel et al. 2025 (false-lumen volumes), Segmentation model performance</a></span></span>
-(<a class="cite" href="https://backend.orbit.dtu.dk/ws/files/419172585/s00330-025-12116-9.pdf" target="_blank" rel="noopener" data-title="Deep learning-driven false-lumen volumes predict adverse remodeling better than diameter in patients with residual aortic dissection on CT">Fournel et al. 2025 (false-lumen volumes)</a>);
-lecture 6 covers what its volumes predict clinically.</p>
+(<a class="cite" href="https://backend.orbit.dtu.dk/ws/files/419172585/s00330-025-12116-9.pdf" target="_blank" rel="noopener" data-title="Deep learning-driven false-lumen volumes predict adverse remodeling better than diameter in patients with residual aortic dissection on CT">Fournel et al. 2025 (false-lumen volumes)</a>).
+Lecture 6 covers what its volumes predict clinically.</p>
 <p><strong>Propagation of segmentation error.</strong> The aneurysm
 study is the one read that runs CFD on both the learned and the manual
 segmentations. The direction of the error is systematic: <span
@@ -2951,7 +2960,7 @@ and <span class="claim" src="pmc_PMC11772085#p50">as a result, the
 average WSS and low WSS area (LSA) are underestimated and overestimated,
 respectively</span><label id="note-178" for="sn-239" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-239" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11772085/" target="_blank" rel="noopener" title="paragraph p50">Lyu et al. 2023 (deep-learning segmentation for AAA hemodynamics), Table 3</a></span></span>.
 A larger lumen carries the same flow more slowly, so the wall is sheared
-less; for a thrombosis index built on low WSS, this bias points toward
+less. For a thrombosis index built on low WSS, this bias points towards
 more apparent risk. <span class="claim" src="pmc_PMC11772085#p33">Only 2
 out of 10 cases have some degree of surface
 error</span><label id="note-179" for="sn-240" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-240" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11772085/" target="_blank" rel="noopener" title="paragraph p33">Lyu et al. 2023 (deep-learning segmentation for AAA hemodynamics), 4.1. Image Segmentation Performance, ‘Table 1’</a></span></span>
@@ -2967,12 +2976,12 @@ for target
 prediction</span><label id="note-181" for="sn-242" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-242" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.19107v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Ni et al. 2023, Section 2 Proposed Method</a></span></span>,
 and <span class="claim" src="2305.19107v1#S2.p1">during training, the
 three models were jointly
-optimized</span><sup class="sn-ref"><a href="#note-181" title="Same source as note 181">181</a></sup>
+optimised</span><sup class="sn-ref"><a href="#note-181" title="Same source as note 181">181</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2305.19107" target="_blank" rel="noopener" data-title="Voxel2Hemodynamics: An End-to-end Deep Learning Method for Predicting Coronary Artery Hemodynamics" data-authors="Ziyu Ni, Linda Wei, Lijian Xu, and 4 others">Ni et al. 2023</a>).
 It predicts <span class="claim" src="2305.19107v1#abstract">the
 fractional flow reserve with an average error of 0.5% and 2.5% for the
 synthetic dataset and real
-dataset</span><label id="note-182" for="sn-244" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-244" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.19107v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Ni et al. 2023, abstract</a></span></span>;
+dataset</span><label id="note-182" for="sn-244" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-244" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.19107v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Ni et al. 2023, abstract</a></span></span>:
 <span class="term"
 data-def="Fractional flow reserve: the ratio of blood pressure beyond a coronary narrowing to the pressure before it, under maximal flow; values below about 0.8 indicate a narrowing that limits flow."
 tabindex="0">fractional flow reserve</span> is the ratio of pressure
@@ -2985,7 +2994,7 @@ The “real” dataset is 150 clinical scans in which <span class="claim"
 src="2305.19107v1#S3.SS1.SSSx1.p1">the stenoses were randomly generated
 at three main
 branches</span><label id="note-184" for="sn-246" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-246" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.19107v1#S3.SS1.SSSx1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSSx1.p1">Ni et al. 2023, Section 3.1 Datasets, ‘Synthetic and Real Dataset’</a></span></span>,
-with labels from CFD; the comparison model <span class="claim"
+with labels from CFD. The comparison model <span class="claim"
 src="2305.19107v1#abstract">PointNet++ with the point cloud
 input</span><sup class="sn-ref"><a href="#note-182" title="Same source as note 182">182</a></sup>
 is the authors’ own ablation. <span class="claim"
@@ -3021,12 +3030,12 @@ decibels</span><label id="note-189" for="sn-252" class="margin-toggle sidenote-n
 The network is a residual convolutional network (<span class="claim"
 src="doi_10.3389_fphy.2020.00138#p32">eight residual blocks before the
 upsampling layer and four residual blocks in HR
-space</span><label id="note-190" for="sn-253" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-253" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2020.00138/full" target="_blank" rel="noopener" title="paragraph p32">Ferdian et al. 2020 (4DFlowNet, Front. Phys.), Network Architecture and Training</a></span></span>;
+space</span><label id="note-190" for="sn-253" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-253" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2020.00138/full" target="_blank" rel="noopener" title="paragraph p32">Ferdian et al. 2020 (4DFlowNet, Front. Phys.), Network Architecture and Training</a></span></span>,
 HR: high resolution), trained with <span class="claim"
 src="doi_10.3389_fphy.2020.00138#p40">the mean squared error (MSE) and a
 weighted velocity gradient (VG) loss
-term</span><label id="note-191" for="sn-254" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-254" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2020.00138/full" target="_blank" rel="noopener" title="paragraph p40">Ferdian et al. 2020 (4DFlowNet, Front. Phys.), Loss Function and Accuracy Metrics</a></span></span>;
-because the CFD fields are nearly divergence-free, <span class="claim"
+term</span><label id="note-191" for="sn-254" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-254" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2020.00138/full" target="_blank" rel="noopener" title="paragraph p40">Ferdian et al. 2020 (4DFlowNet, Front. Phys.), Loss Function and Accuracy Metrics</a></span></span>.
+Because the CFD fields are nearly divergence-free, <span class="claim"
 src="doi_10.3389_fphy.2020.00138#p41">this term helps the network learn
 to reproduce low divergence
 solutions</span><label id="note-192" for="sn-255" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-255" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2020.00138/full" target="_blank" rel="noopener" title="paragraph p41">Ferdian et al. 2020 (4DFlowNet, Front. Phys.), Loss Function and Accuracy Metrics</a></span></span>.
@@ -3067,11 +3076,11 @@ false-lumen volumes from segmentation</h3>
 aortic dissection study, the false-lumen volume in a 30 mm section
 around the largest diameter <span class="claim"
 src="url_backend-orbit-dtu-dk-ws-files-419172585-s00330-025-12116-9-p#p64">was
-a stronger predictor of adverse aortic remodeling than Dmax and FLGlo
+a stronger predictor of adverse aortic remodelling than Dmax and FLGlo
 with AUC of 0.83, 0.73, and
 0.76</span><label id="note-197" for="sn-263" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-263" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://backend.orbit.dtu.dk/ws/files/419172585/s00330-025-12116-9.pdf" target="_blank" rel="noopener" title="paragraph p64">Fournel et al. 2025 (false-lumen volumes), Predictive value of automatic aortic measures on RAD patients</a></span></span>
 in the internal centre (Dmax is the maximal aortic diameter, FLGlo the
-global false-lumen volume, circulating false lumen plus thrombus); the
+global false-lumen volume, circulating false lumen plus thrombus). The
 <span class="term"
 data-def="Area under the receiver operating characteristic curve: the probability that a model ranks a random patient with the outcome above a random patient without it. 0.5 is chance, 1.0 perfect ranking. It measures discrimination, not calibration."
 tabindex="0">AUC</span> measures how well a score ranks patients with
@@ -3091,13 +3100,13 @@ src="url_scholar-unair-ac-id-en-publications-deep-vein-thrombosis-seg#p11">a
 mean absolute percentage error (MAPE) of
 27.5%</span><sup class="sn-ref"><a href="#note-198" title="Same source as note 198">198</a></sup>
 for volume
-(<a class="cite" href="https://scholar.unair.ac.id/en/publications/deep-vein-thrombosis-segmentation-using-deep-learning-for-volume-/" target="_blank" rel="noopener" data-title="Deep Vein Thrombosis Segmentation Using Deep Learning for Volume Reconstruction from 3D Freehand Ultrasound Images">Shodiq et al. 2024 (DVT ultrasound segmentation)</a>);
-the patient data come <span class="claim"
+(<a class="cite" href="https://scholar.unair.ac.id/en/publications/deep-vein-thrombosis-segmentation-using-deep-learning-for-volume-/" target="_blank" rel="noopener" data-title="Deep Vein Thrombosis Segmentation Using Deep Learning for Volume Reconstruction from 3D Freehand Ultrasound Images">Shodiq et al. 2024 (DVT ultrasound segmentation)</a>).
+The patient data come <span class="claim"
 src="url_scholar-unair-ac-id-en-publications-deep-vein-thrombosis-seg#p11">from
 a DVT
 patient</span><sup class="sn-ref"><a href="#note-198" title="Same source as note 198">198</a></sup>
 and the volumes from balloon phantoms. The source is the bibliographic
-record and abstract of a 2024 journal article (Shodiq et al.); the full
+record and abstract of a 2024 journal article (Shodiq et al.). The full
 article was not read.</p>
 <div class="details deep">
 <p><strong>Research note: error propagation through the
@@ -3116,7 +3125,7 @@ freehand-ultrasound DVT abstract does not state whether the network is
 budgets across coupled models. Segmented AAA geometries can also feed
 networks that predict wall stress rather than flow, as in a 2022 study
 titled “Artificial intelligence framework to predict wall stress in
-abdominal aortic aneurysm” (doi 10.1016/j.apples.2022.100104); we have
+abdominal aortic aneurysm” (doi 10.1016/j.apples.2022.100104). We have
 not read it, so this is an unverified lead. Lecture 6 (§3) covers
 finite-element wall stress in AAAs.</p>
 </div>
@@ -3126,7 +3135,7 @@ downstream quantity (WSS, low-shear area), not only overlap scores,
 against manual segmentations, and check the direction of its bias.
 Report inference time and the time of the remaining manual editing
 separately. For super-resolved flow data, test against a
-higher-resolution acquisition where possible; agreement of flow rates
+higher-resolution acquisition where possible. Agreement of flow rates
 between planes is a consistency check, not accuracy.</p>
 </section>
 <section id="evidence-by-method-and-setting" class="core">
@@ -3338,7 +3347,7 @@ index, NMAE, relative
 error, Jaccard index, Dice) and are computed on different data, so the
 rows cannot be ranked against each other. Within studies, the
 comparisons are careful: the rotation experiments change only the
-orientation of the test set; the rollout comparison holds the data fixed
+orientation of the test set. The rollout comparison holds the data fixed
 and varies the inputs and loss. Across studies, the main confounders are
 synthetic against patient geometries, steady against pulsatile flow, and
 the size of the dataset (from 9 veins to 10,660 aneurysms).</p>
@@ -3349,17 +3358,17 @@ fitted to one loading mode were not unique. The viscoelastic NODE was
 worse than the closed-form law on one of four held-out rubber curves
 (better on the other three). On aligned bifurcating arteries a
 coordinate-based model was slightly more accurate than the equivariant
-one in one study; in the most recent study the equivariant model was
+one in one study. In the most recent study the equivariant model was
 more accurate on aligned coronary and aortic data and lost only on
 aligned car shapes. Augmentation left about 40% more error than aligned
 training on single coronary arteries. Conventional SINDy failed on
 noise-free enzyme data sampled 30 to 50 times. On patient AAAs the best
 surrogate’s errors were near 40%.</p>
-<p><strong>Missing experiments.</strong> A learned constitutive law
-trained on clot data and used inside a flow or fracture simulation;
-sparse identification of any coagulation model; a mesh surrogate
-validated against measured wall shear stress or flow; the error of a
-full image-to-index pipeline with each stage’s contribution
+<p><strong>Missing experiments.</strong> (i) A learned constitutive law
+trained on clot data and used inside a flow or fracture simulation, (ii)
+sparse identification of any coagulation model, (iii) a mesh surrogate
+validated against measured wall shear stress or flow, and (iv) the error
+of a full image-to-index pipeline with each stage’s contribution
 separated.</p>
 </section>
 <section id="summary-and-defaults" class="core">
@@ -3369,7 +3378,7 @@ separated.</p>
 for certain (the stress comes from an energy, dissipation is never
 negative, the answer does not depend on the scanner’s frame) and learn
 the rest from data. Structure of this kind removes impossible
-predictions; it does not make extrapolation accurate, and it does not
+predictions. It does not make extrapolation accurate, and it does not
 replace data in the range and loading modes that matter.</p>
 </div>
 <table>
@@ -3496,7 +3505,7 @@ samples, wall shear stress from imaging, outcomes in patients.</p>
 <h2>11. Open questions</h2>
 <ul>
 <li><strong>Evolving clot laws.</strong> A clot contracts, densifies, is
-lysed, and fractures; the learned laws read here describe a fixed
+lysed, and fractures. The learned laws read here describe a fixed
 material. How to build admissibility into a law whose parameters evolve
 with composition and time, and what data would train it, is open. The
 fibrin review names fracture data as the missing input.</li>
@@ -3511,7 +3520,7 @@ fractions or Hill functions, from partial measurements of a few species,
 and how should the library be chosen?</li>
 <li><strong>Conditions under which equivariance helps.</strong> The
 evidence for equivariance on blood-flow tasks is consistent but comes
-from one group and mostly from synthetic or CFD data; the aligned-car
+from one group and mostly from synthetic or CFD data. The aligned-car
 counter-example shows the answer depends on the data. A criterion that
 predicts the gain from a dataset’s orientation spread is not yet
 available.</li>
@@ -3595,7 +3604,7 @@ energy, differentiated to give stress): thermodynamic consistency.
 Activations and wiring (zero at the origin, monotonic, unbounded,
 non-negative weights, one invariant per term): constitutive restrictions
 and polyconvexity.</li>
-<li>The polynomial’s coefficients are free; fitted to noisy data on a
+<li>The polynomial’s coefficients are free. Fitted to noisy data on a
 short range, its higher powers dominate beyond it. Each library term is
 non-negative, zero at rest, and increasing, and the weights are
 non-negative, so the stress can only rise. It is too low because the
@@ -3610,8 +3619,8 @@ move differently. With all three modes, the network converged to the
 same set of weights from any initialisation and reduced to a three-term
 law.</li>
 <li>The fit is in-sample (the authors call it descriptive adequacy),
-with specimen-specific parameters for each of nine healthy sheep veins;
-no held-out vein or species was tested. The coupling term
+with specimen-specific parameters for each of nine healthy sheep veins.
+No held-out vein or species was tested. The coupling term
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>θ</mi></msub><msub><mi>E</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">E_\theta E_z</annotation></semantics></math>
 and the cross-fibre
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mn>8</mn></msub><annotation encoding="application/x-tex">I_8</annotation></semantics></math>
@@ -3626,14 +3635,14 @@ NODE-based convex functions with their minimum at zero stress, which
 makes the dissipation non-negative for any weights, for the matrix and
 the fibres separately.</li>
 <li>One clot sample, three relaxation tests (10%, 20%, 30%), each held
-300 s; trained on two, validated on the third. 0.193 mN is the case
-where the held-out test lies between the training tests (interpolation);
+300 s, trained on two, validated on the third. 0.193 mN is the case
+where the held-out test lies between the training tests (interpolation).
 0.437 mN and 0.209 mN are extrapolations. The model interpolates better
 than it extrapolates.</li>
 <li>The rates were estimated by finite differences between samples
 spaced too far apart for the fast parts of the reaction, so even exact
 samples gave wrong rates (truncation error) and the regression picked
-wrong terms; noise, tested separately, makes it worse. nSINDy fits a
+wrong terms. Noise, tested separately, makes it worse. nSINDy fits a
 neural ODE to the trajectories, which follows the dynamics between the
 samples, and reads the rates from its vector field. Conventional SINDy’s
 trajectories correlated closely with the data (0.98 to 1.00) although
@@ -3641,7 +3650,7 @@ its terms were wrong. <a class="figref" href="#fig-sindy">Figure 4</a>
 shows the same truncation failure: noise-free finite differences give
 Jaccard 0.50 to 0.67 at 30 to 50 samples and 1.00 at 100.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mi>x</mi><mo>+</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>R</mi><mspace width="0.167em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(Rx + t) = R\,f(x)</annotation></semantics></math>.
-PointNet++ reads coordinates; trained on arteries in one orientation, it
+PointNet++ reads coordinates. Trained on arteries in one orientation, it
 learns that orientation, and on randomly rotated arteries its NMAE rises
 to 10.1%.</li>
 <li>It became almost competitive with GATr (6.0% against 5.5%).
@@ -3761,6 +3770,6 @@ people.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-07 · 267 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-07 · 267 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -398,7 +398,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Applications II</h1>
 <p class="subtitle">venous thromboembolism, heart valves, blood pumps, oxygenators and antithrombotic drugs</p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds research
@@ -418,7 +418,7 @@ device and drug term where it is first needed.</em></p>
 where clots form in cavities and narrowings of the patient’s own
 vessels. This lecture covers the remaining five settings of the series.
 In three of them the clot forms on or in a device that blood flows
-through; in one it forms in the veins; and in the last the question is
+through, in one it forms in the veins, and in the last the question is
 how drugs shift the balance between clotting and bleeding.</p>
 <ol type="1">
 <li><strong>Venous thromboembolism</strong>: clots in the deep veins of
@@ -439,28 +439,28 @@ fibres, used when the lungs or heart fail (§4).</li>
 drugs, and clot-dissolving drugs, whose dose and choice are the
 decisions a model would inform (§5).</li>
 </ol>
-<p>For each setting the lecture asks the questions lecture 6 asked: what
-the clinical or device question is; which layers of lecture 1 and which
-shear regime apply; which method of lectures 2 to 5 has been used; what
-the papers report, with their validation, cohort size, and what was not
-validated; and what remains open.</p>
+<p>For each setting the lecture asks the questions lecture 6 asked: (i)
+what the clinical or device question is, (ii) which layers of lecture 1
+and which shear regime apply, (iii) which method of lectures 2 to 5 has
+been used, (iv) what the papers report, with their validation, cohort
+size, and what was not validated, and (v) what remains open.</p>
 <p>Machine learning appears here in four roles, and the evidence can
 only be read correctly if they are kept apart:</p>
 <ul>
 <li>a <strong>surrogate</strong> that reproduces a simulation faster
-(lecture 2);</li>
+(lecture 2),</li>
 <li>a <strong>classifier trained on labels produced by a
 simulation</strong>, which learns where a thrombosis model predicts clot
-rather than where clot was observed;</li>
+rather than where clot was observed,</li>
 <li>a <strong>clinical risk or dosing model</strong> fitted to patient
-records;</li>
+records, and</li>
 <li>a <strong>learned sub-model inside a mechanistic one</strong>, such
 as a network standing in for a donor’s platelet chemistry (lecture
 3).</li>
 </ul>
 <p>A number reported for one role does not transfer to another. An
 accuracy against simulated labels says how well the simulator is
-imitated; an area under the curve (AUC) on hospital records says how
+imitated. An area under the curve (AUC) on hospital records says how
 well patients are ranked in that hospital.</p>
 <p><strong>Running example.</strong> No single system spans the five
 settings, so the lecture follows two quantities that almost every model
@@ -483,35 +483,35 @@ residence time, stress accumulation, and the reading of classifiers at
 low prevalence. §1 to §5 take the settings in turn. §6 collects the
 evidence, §7 summarises defaults, §8 lists open questions, and §9 has
 questions to check yourself. Research notes, shown at the research
-depth, give the exact settings, thresholds and statistical checks behind
-the main numbers.</p>
+depth, give the exact settings, thresholds, and statistical checks
+behind the main numbers.</p>
 <div class="details deep" data-min-level="3">
 <p><strong>Research note: the background section at this depth.</strong>
 At the Research depth the background section is hidden. It defines
 residence time and stress accumulation, holds
 <a class="figref" href="#fig-plane">Figure 1</a>, and gives the
-precision and majority-class formulas used in §2, §3, §4 and §6; the
+precision and majority-class formulas used in §2, §3, §4, and §6. The
 Mechanism depth shows it.</p>
 </div>
-<p><strong>Related lectures.</strong> Lecture 1 defines the shear
+<p><strong>Related lectures.</strong> (i) Lecture 1 defines the shear
 regimes and the five layers and introduces stress accumulation in
-devices (its §3 and §6); lecture 2 covers surrogates, including the
+devices (its §3 and §6), (ii) lecture 2 covers surrogates, including the
 interpretable pump classifier of §3 and the platelet-deformation
-operator; lecture 3 the embedded donor-specific platelet networks of §1
-and §5; lecture 5 the multi-fidelity reduction and coupling of flow and
-clot; lecture 6 the first five settings and the residence-time
-machinery; lecture 8 the credibility frameworks that device and drug
-models must meet.</p>
+operator, (iii) lecture 3 the embedded donor-specific platelet networks
+of §1 and §5, (iv) lecture 5 the multi-fidelity reduction and coupling
+of flow and clot, (v) lecture 6 the first five settings and the
+residence-time machinery, and (vi) lecture 8 the credibility frameworks
+that device and drug models must meet.</p>
 <section
 id="background-residence-time-stress-accumulation-and-classifier-metrics"
 class="primer core">
-<h2 class="primer">Background: residence time, stress accumulation and
+<h2 class="primer">Background: residence time, stress accumulation, and
 classifier metrics</h2>
 <h3 id="two-routes-to-a-clot">Two routes to a clot</h3>
 <p>Lecture 1 (§1 to §3) described two routes by which flowing blood
 clots, and the settings of this lecture sit at their two ends. In slow
 flow, activated clotting factors are not carried away, thrombin builds
-up near the wall, and fibrin forms; the review of platelet mechanics
+up near the wall, and fibrin forms. The review of platelet mechanics
 used in lecture 1 describes such low-shear thrombosis, deep venous
 thrombosis among it, as <span class="claim"
 src="pmc_PMC11083691#p3">mostly governed by the Virchow Triad, which
@@ -528,7 +528,7 @@ adsorb (§4).</p>
 data-def="How long the blood at a point has been inside the simulated domain; high values mark stagnant regions."
 tabindex="0">residence time</span> of a parcel of blood is how long it
 has been inside a region. Lecture 6 (background) computed it as a field
-from a transport equation with a unit source; §2 uses the same equation
+from a transport equation with a unit source. §2 uses the same equation
 in a heart valve. A long residence time means that clotting chemistry
 has had time to run in the same blood: in lecture 5 (§2), residence time
 even stood in for the whole coagulation cascade. Simulations often
@@ -556,8 +556,8 @@ for times
 <p>where <span class="claim"
 src="url_journals-plos-org-plosone-article#p20">the stress and the
 exposure time enter as a linear product of their instantaneous
-values</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0032463" target="_blank" rel="noopener" title="paragraph p20">Girdhar et al. 2012 (device thrombogenicity emulation), Stress Accumulation (SA) Model</a></span></span>;
-power-law forms exist, and the authors report that the linear one <span
+values</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0032463" target="_blank" rel="noopener" title="paragraph p20">Girdhar et al. 2012 (device thrombogenicity emulation), Stress Accumulation (SA) Model</a></span></span>.
+Power-law forms exist, and the authors report that the linear one <span
 class="claim" src="url_journals-plos-org-plosone-article#p20">seems to
 predict platelets stress accumulation in devices
 better</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>.
@@ -572,7 +572,7 @@ in a rotor gap and 50 ms at 20 Pa elsewhere collects
 Pa·s. A platelet at a venous wall with a shear rate of 200 s⁻¹ feels
 about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">a</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">s</mi></mrow><mo>×</mo><mn>200</mn><mspace width="0.222em"></mspace><msup><mi mathvariant="normal">s</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">4\times10^{-3}\ \mathrm{Pa\,s} \times 200\ \mathrm{s}^{-1} = 0.8</annotation></semantics></math>
-Pa (with the blood viscosity of the venous model in §1); over six
+Pa (with the blood viscosity of the venous model in §1). Over six
 minutes the same sum gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8</mn><mo>×</mo><mn>360</mn><mo>≈</mo><mn>290</mn></mrow><annotation encoding="application/x-tex">0.8 \times 360 \approx 290</annotation></semantics></math>
 Pa·s. The linear sum ranks the slow venous exposure far above the pump
@@ -596,16 +596,16 @@ donor-specific simulation of §1 runs at that rate (a point), and the 132
 s⁻¹ clotting limit of the venous model of §1 (a horizontal line, because
 it is a stress level with no exposure time attached). The ochre point is
 a passage the reader sets. <em>Try:</em> move the point along an
-iso-line: halving the time and doubling the stress leave SA unchanged;
-then move it to the venous point and compare its SA with the pump lines.
-Simplified: one stress per passage; wall stresses are converted from
-shear rates with a viscosity of 4 mPa·s (our arithmetic); a setting is
-drawn as a point only where a paper reports both its stress and its
+iso-line: halving the time and doubling the stress leave SA unchanged.
+Then move it to the venous point and compare its SA with the pump lines.
+Simplified: one stress per passage, wall stresses are converted from
+shear rates with a viscosity of 4 mPa·s (our arithmetic), and a setting
+is drawn as a point only where a paper reports both its stress and its
 time.</p>
 </div>
 <p>Two consequences follow for the models in this lecture. A model of a
-slow-flow setting needs residence time and chemistry (§1, §2); a model
-of a device needs stress histories and their distribution (§2, §3); an
+slow-flow setting needs residence time and chemistry (§1, §2). A model
+of a device needs stress histories and their distribution (§2, §3). An
 oxygenator needs both, plus the foreign surface (§4). And a learned
 model trained on one of these indices learns that index, with its
 assumptions.</p>
@@ -691,7 +691,7 @@ patient has such a clot and, afterwards, how long to give drugs that
 prevent new ones, which also cause bleeding. Three kinds of model
 address this. A flow simulation with a two-reaction clotting rule grows
 a clot in a vein reconstructed from one patient’s computed tomography
-(CT) scan; its clot volume came within 4% of the clot seen in the scan,
+(CT) scan. Its clot volume came within 4% of the clot seen in the scan,
 but the authors call the comparison qualitative, and the clot was seeded
 where the simulation predicted slow flow. A multiscale simulation in
 which a small neural network stands in for each donor’s platelet
@@ -771,7 +771,7 @@ essential, role. This is the situation during the formation of venous
 thrombi in the pockets behind venous
 valves.</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sites.google.com/view/aaronfogelsonutahmath/research/blood-clotting-modeling-and-simulation/earlier-modeling-of-blood-clotting" target="_blank" rel="noopener" title="paragraph p44">Fogelson group, Earlier modeling of blood clotting (web page), ¶44</a></span></span>
 (<a class="cite" href="https://sites.google.com/view/aaronfogelsonutahmath/research/blood-clotting-modeling-and-simulation/earlier-modeling-of-blood-clotting" target="_blank" rel="noopener" data-title="Earlier Modeling of Blood Clotting">Fogelson group, Earlier modeling of blood clotting (web page)</a>)
-Lecture 1 (§3) placed this regime below about 1,000 s⁻¹; no paper
+Lecture 1 (§3) placed this regime below about 1,000 s⁻¹. No paper
 discussed here gives a measured shear rate inside a valve pocket. A
 lower limit of 200 s⁻¹ for this venous regime is often attributed to a
 journal article on low-shear venous thrombosis; only its abstract was
@@ -804,7 +804,7 @@ used to represent the
 conversion</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>.
 In Michaelis–Menten kinetics an enzyme (here thrombin) converts a
 substrate (fibrinogen) at a rate that rises with the substrate
-concentration and levels off at a maximum; the <span class="term"
+concentration and levels off at a maximum. The <span class="term"
 data-def="K_M, the substrate concentration at which an enzyme works at half its maximal rate in Michaelis–Menten kinetics."
 tabindex="0">Michaelis constant</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>m</mi></msub><annotation encoding="application/x-tex">K_m</annotation></semantics></math>
@@ -815,8 +815,8 @@ class="claim" src="doi_10.3389_fphy.2022.886193#p14">with
 the catalytic rate constant and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>m</mi></msub><annotation encoding="application/x-tex">K_m</annotation></semantics></math>
 the Michaelis
-constant</span><label id="note-12" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2022.886193/full" target="_blank" rel="noopener" title="paragraph p14">Jimoh-Taiwo, Haffejee and Ngoepe 2022 (mechano-chemical DVT model), Section 2.1 Model Development Methods, ‘2.1.2 Biochemical Reactions’</a></span></span>;
-the explicit form below, first order in thrombin, is the standard
+constant</span><label id="note-12" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2022.886193/full" target="_blank" rel="noopener" title="paragraph p14">Jimoh-Taiwo, Haffejee and Ngoepe 2022 (mechano-chemical DVT model), Section 2.1 Model Development Methods, ‘2.1.2 Biochemical Reactions’</a></span></span>.
+The explicit form below, first order in thrombin, is the standard
 Michaelis–Menten rate and is our rendering of its Eq. 1. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[\mathrm{IIa}]</annotation></semantics></math>
 the thrombin and
@@ -853,8 +853,8 @@ clot feedback, <span class="claim"
 src="doi_10.3389_fphy.2022.886193#p26">clot formation in Models_4, 5,
 and 6 is initiated when fibrin concentration reaches a threshold value
 of 1000
-nMol</span><label id="note-14" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2022.886193/full" target="_blank" rel="noopener" title="paragraph p26">Jimoh-Taiwo, Haffejee and Ngoepe 2022 (mechano-chemical DVT model), Section 2.2 Model Development and Implementation, ‘2.2.2 Three-Dimensional Model’</a></span></span>;
-at 410 nM/s a still parcel reaches that threshold in about 2.5 s, and
+nMol</span><label id="note-14" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2022.886193/full" target="_blank" rel="noopener" title="paragraph p26">Jimoh-Taiwo, Haffejee and Ngoepe 2022 (mechano-chemical DVT model), Section 2.2 Model Development and Implementation, ‘2.2.2 Three-Dimensional Model’</a></span></span>.
+At 410 nM/s a still parcel reaches that threshold in about 2.5 s, and
 would convert all its fibrinogen in about 17 s if nothing were carried
 away (the model also <span class="claim"
 src="doi_10.3389_fphy.2022.886193#p26">limited fibrinogen to a minimum
@@ -867,7 +867,7 @@ chemistry alone. <span class="claim"
 src="doi_10.3389_fphy.2022.886193#p17">For clot formation to occur in a
 cell, thrombin concentration in that cell must be more than the
 threshold value. Another condition set for clot formation is that the
-computational cell must be at the injury site or the neighbor to an
+computational cell must be at the injury site or the neighbour to an
 already clotted
 cell.</span><label id="note-15" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2022.886193/full" target="_blank" rel="noopener" title="paragraph p17">Jimoh-Taiwo, Haffejee and Ngoepe 2022 (mechano-chemical DVT model), Section 2.1 Model Development Methods, ‘2.1.2 Biochemical Reactions’</a></span></span>
 In the two-dimensional runs, <span class="claim"
@@ -907,20 +907,20 @@ Left: the fraction of the thrombin-limited maximum rate reached at each
 fibrinogen concentration,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>K</mi><mi>m</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[\mathrm{I}]/(K_m + [\mathrm{I}])</annotation></semantics></math>
 (slate curve, with the paper’s
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>m</mi></msub><annotation encoding="application/x-tex">K_m</annotation></semantics></math>);
-the ochre marker is the inflow fibrinogen of 7,000 nM, at 69% of the
-maximum. Right: the plane of thrombin concentration and strain rate; a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>m</mi></msub><annotation encoding="application/x-tex">K_m</annotation></semantics></math>).
+The ochre marker is the inflow fibrinogen of 7,000 nM, at 69% of the
+maximum. Right: the plane of thrombin concentration and strain rate. A
 cell next to the injury or to clot may turn into clot only in the teal
 region (thrombin above 10 nM and strain rate below 132 s⁻¹, the
-two-dimensional runs); the dashed line is the 100 s⁻¹ limit used to
+two-dimensional runs). The dashed line is the 100 s⁻¹ limit used to
 choose the initiation site in the patient model, and the magenta tick
 the 200 s⁻¹ wall shear rate that a different study (Shankar et al.)
 calls venous. <em>Try:</em> raise the strain rate above 132 s⁻¹ at any
-thrombin level (no clot, however much thrombin); lower thrombin below 10
-nM (no clot, however slow the flow); read off the fibrin rate, the time
+thrombin level (no clot, however much thrombin). Lower thrombin below 10
+nM (no clot, however slow the flow). Read off the fibrin rate, the time
 to reach the 1,000 nM fibrin threshold of the three-dimensional models,
 and the time to convert the local fibrinogen. Simplified: one reaction
-with constant fibrinogen; the paper transports all three species and
+with constant fibrinogen. The paper transports all three species and
 changes porosity gradually.</p>
 </div>
 <p>The paper’s two-dimensional parametric study gives the direction of
@@ -942,7 +942,7 @@ times higher in Model_3 than in
 Model_2</span><label id="note-20" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2022.886193/full" target="_blank" rel="noopener" title="paragraph p42">Jimoh-Taiwo, Haffejee and Ngoepe 2022 (mechano-chemical DVT model), Section 3.2 Three-Dimensional Model Results</a></span></span>,
 and <span class="claim" src="doi_10.3389_fphy.2022.886193#p42">the clot
 begins to form at the downstream end of the injury zone where thrombin
-concentration is at its maximum and propagates toward the inlet over
+concentration is at its maximum and propagates towards the inlet over
 time.</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup></p>
 <h3 id="tests-of-the-venous-model">Tests of the venous model</h3>
 <p>Two comparisons were made, both small. A bench experiment with
@@ -989,7 +989,7 @@ evaluation performed using the developed model is purely qualitative and
 assumptions are made to achieve physiological
 results.</span><label id="note-25" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2022.886193/full" target="_blank" rel="noopener" title="paragraph p51">Jimoh-Taiwo, Haffejee and Ngoepe 2022 (mechano-chemical DVT model), Section 3.4 Patient-Specific Model Results</a></span></span>
 One volume in one patient, from a clot seeded where the model expected
-it and stopped at an arbitrary time, does not test prediction; a clot
+it and stopped at an arbitrary time, does not test prediction. A clot
 that keeps growing would match any volume at some time. <span
 class="claim" src="doi_10.3389_fphy.2022.886193#p60">The complex
 biochemical reaction is reduced to two
@@ -1006,7 +1006,7 @@ mechanistic one, as lecture 3 (§5) described in detail
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" data-title="Multiscale simulations that incorporate patient-specific neural network models of platelet calcium signaling predict diverse thrombotic outcomes under flow">Shankar, Sinno and Diamond 2025</a>).
 Four solvers run together: <span class="claim"
 src="pmc_PMC12080932#p4">a neural network model for platelet calcium
-signaling and activation, a lattice kinetic Monte Carlo module to track
+signalling and activation, a lattice kinetic Monte Carlo module to track
 platelet motion and deposition on a growing clot mass under
 flow</span><label id="note-27" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p4">Shankar, Sinno and Diamond 2025, Introduction</a></span></span>,
 a finite-volume solver for the agonists adenosine diphosphate (ADP) and
@@ -1029,7 +1029,7 @@ flow</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29"
 run <span class="claim" src="pmc_PMC12080932#p15">over a period of 6
 minutes</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>.
 A 0.12 mm tube is the size of a small venule, about a hundredth of the
-diameter of the 9.7–12 mm femoral vein of the model above; it has a
+diameter of the 9.7–12 mm femoral vein of the model above. It has a
 venous shear rate, not a valve pocket. Within it, <span class="claim"
 src="pmc_PMC12080932#p23">under venous flow conditions, platelets tend
 to aggregate towards the upstream end of the collagen surface. In
@@ -1051,14 +1051,14 @@ their granules ranged <span class="claim" src="pmc_PMC12080932#p19">from
 about ~60 seconds for Donor 3 to ~240 seconds for Donor
 4</span><label id="note-32" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p19">Shankar, Sinno and Diamond 2025, Donor-specific simulations of thrombus growth in response to antiplatelet treatment</a></span></span>.
 The comparison is with earlier microfluidic trends, not with clots in
-patients; §5 returns to its antiplatelet results.</p>
+patients. §5 returns to its antiplatelet results.</p>
 <h3 id="ultrasound-segmentation-of-venous-clot">Ultrasound segmentation
 of venous clot</h3>
 <p>Lecture 4 (§8) followed segmentation from image to simulation. For
 veins, one study segments DVT in <span class="term"
 data-def="The standard grey-scale ultrasound image, in which brightness shows how strongly tissue reflects sound."
 tabindex="0">B-mode ultrasound</span> sweeps, tracked optically and
-assembled into a volume; it is known here from its abstract, which
+assembled into a volume. It is known here from its abstract, which
 describes <span class="claim"
 src="url_scholar-unair-ac-id-en-publications-deep-vein-thrombosis-seg#p11">ultrasound
 data acquisition with a B-mode scanner and optical tracking system,
@@ -1081,14 +1081,14 @@ src="url_scholar-unair-ac-id-en-publications-deep-vein-thrombosis-seg#p11">throm
 volume estimation yielded a mean absolute percentage error (MAPE) of
 27.5%.</span><sup class="sn-ref"><a href="#note-33" title="Same source as note 33">33</a></sup>
 A specificity of 0.58 means that 42% of the non-clot pixels or regions
-in the test were called clot; the abstract does not say over what units
+in the test were called clot. The abstract does not say over what units
 these rates were counted. The motivation is radiation: <span
 class="claim"
 src="url_scholar-unair-ac-id-en-publications-deep-vein-thrombosis-seg#p11">traditional
 treatment involves suctioning the clot, monitored by X-ray angiography,
 which exposes patients and medical staff to
 radiation.</span><sup class="sn-ref"><a href="#note-33" title="Same source as note 33">33</a></sup>
-One patient and a set of phantoms is a feasibility study; a 27.5% volume
+One patient and a set of phantoms is a feasibility study. A 27.5% volume
 error is larger than the 4.2% model–image difference above, which is one
 reason to read that match with care.</p>
 <h3 id="risk-models-from-hospital-records">Risk models from hospital
@@ -1096,7 +1096,7 @@ records</h3>
 <p>The largest body of machine-learning work on VTE predicts who will
 develop it, from routine clinical data. Liu and colleagues reviewed
 <span class="claim" src="pmc_PMC13246386#p4">machine learning prediction
-models for deep vein thrombosis in hospitalized
+models for deep vein thrombosis in hospitalised
 patients</span><label id="note-34" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p4">Liu et al. 2026 (DVT prediction review), Introduction</a></span></span>
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" data-title="Machine learning prediction models for deep vein thrombosis in hospitalized patients: a systematic review and meta-analysis">Liu et al. 2026 (DVT prediction review)</a>).
 <span class="claim" src="pmc_PMC13246386#p12">The final number of
@@ -1107,8 +1107,8 @@ published between 2021 and 2025, with 14 conducted in China and three in
 the United
 States.</span><label id="note-36" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p14">Liu et al. 2026 (DVT prediction review), The general characteristics of the studies</a></span></span>
 <span class="claim" src="pmc_PMC13246386#p14">Of the included studies,
-only four studies were multicenter and the rest were
-single-center.</span><sup class="sn-ref"><a href="#note-36" title="Same source as note 36">36</a></sup>
+only four studies were multicentre and the rest were
+single-centre.</span><sup class="sn-ref"><a href="#note-36" title="Same source as note 36">36</a></sup>
 Most used data already collected: <span class="claim"
 src="pmc_PMC13246386#p14">seven were cross-sectional studies, six were
 retrospective cohort studies, two were prospective cohort studies, and
@@ -1120,7 +1120,7 @@ from another source was rare: <span class="claim"
 src="pmc_PMC13246386#p34">the models developed by Ma and Tabari
 underwent both internal and external
 validation</span><label id="note-37" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p34">Liu et al. 2026 (DVT prediction review), Model validation</a></span></span>,
-by the review’s text; its table of study characteristics instead lists
+by the review’s text. Its table of study characteristics instead lists
 an external cohort for a model of DVT after thoracic trauma (Liu et
 al.), <span class="claim" src="pmc_PMC13246386#p19">408 patients with
 thoracic trauma (external validation
@@ -1131,7 +1131,7 @@ to 94,642
 individuals.</span><sup class="sn-ref"><a href="#note-36" title="Same source as note 36">36</a></sup>
 The algorithms are standard tabular learners: <span class="claim"
 src="pmc_PMC13246386#p21">XGBoost, random forest, and logistic
-regression were the most frequently used modeling approaches among the
+regression were the most frequently used modelling approaches among the
 included prediction
 models.</span><label id="note-39" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p21">Liu et al. 2026 (DVT prediction review), The general characteristics of the studies</a></span></span>
 The incidence of DVT differs widely between the populations studied,
@@ -1149,7 +1149,7 @@ using validation rather than development estimates where both were
 given. The <span class="term"
 data-def="Area under the receiver operating characteristic curve: the probability that a model ranks a random patient with the outcome above a random patient without it. 0.5 is chance, 1.0 perfect ranking. It measures discrimination, not calibration."
 tabindex="0">AUC</span> is the probability that a randomly chosen
-patient who develops DVT gets a higher score than one who does not; it
+patient who develops DVT gets a higher score than one who does not. It
 says nothing about calibration or about how many alarms a threshold
 produces (§6 and <a class="figref" href="#fig-baseline">Figure 5</a>).
 The heterogeneity was large, <span class="claim"
@@ -1171,7 +1171,7 @@ handling of missing data or the procedures used to process categorical
 or continuous
 variables</span><label id="note-43" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p44">Liu et al. 2026 (DVT prediction review), Results of quality assessment</a></span></span>,
 and <span class="claim" src="pmc_PMC13246386#p54">some high AUC values
-were reported in relatively small or single-center datasets, where
+were reported in relatively small or single-centre datasets, where
 overfitting remains a
 concern</span><label id="note-44" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p54">Liu et al. 2026 (DVT prediction review), Discussion</a></span></span>.
 The predictors most often kept were <span class="claim"
@@ -1182,7 +1182,7 @@ src="pmc_PMC13246386#p57">at present, these models should be regarded as
 promising rather than
 practice-ready.</span><label id="note-46" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p57">Liu et al. 2026 (DVT prediction review), Discussion</a></span></span>
 They ask for <span class="claim" src="pmc_PMC13246386#p59">prospective,
-multi-center external validation and head-to-head comparisons with
+multi-centre external validation and head-to-head comparisons with
 established clinical
 scores</span><label id="note-47" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p59">Liu et al. 2026 (DVT prediction review), Conclusion</a></span></span>:
 no model in the review was validated prospectively or evaluated for its
@@ -1224,11 +1224,11 @@ with the caveat that this <span class="claim"
 src="url_livrepository-liverpool-ac-uk-3200530-1-1009539-pdf#p39">inevitably
 relies on a rigorous validation of the mechanistic models it
 uses</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>.
-The venous model above is the kind of mechanistic model meant; its
+The venous model above is the kind of mechanistic model meant. Its
 validation is one qualitative patient case.</p>
 <h3 id="in-practice">In practice</h3>
 <p>For risk prediction, a tabular model on records is the tool that has
-been tested most; read its AUC with the cohort’s incidence, its
+been tested most. Read its AUC with the cohort’s incidence, its
 calibration, and its risk of bias, and prefer models validated in
 another hospital, which two of seventeen were by the review’s count. For
 questions about where and how fast a clot grows, a flow model with a
@@ -1239,7 +1239,7 @@ proposes, mechanistic venous models feeding a learned risk model for the
 duration of anticoagulation, has not been taken in any study discussed
 here.</p>
 <div class="details deep" data-min-level="3">
-<p><strong>Research note: model variants, thresholds and the pooled
+<p><strong>Research note: model variants, thresholds, and the pooled
 estimate.</strong> The venous paper runs three families of model. The
 two-dimensional parametric study uses a rectangular channel, <span
 class="claim" src="doi_10.3389_fphy.2022.886193#p22">a constant zero
@@ -1247,8 +1247,8 @@ gauge
 pressure</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>
 at the outlet and a steady parabolic inflow, and <span class="claim"
 src="doi_10.3389_fphy.2022.886193#p22">simulated a time interval of 300
-s</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>;
-its rule is thrombin above 10 nM and strain rate below 132 s⁻¹. The
+s</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>.
+Its rule is thrombin above 10 nM and strain rate below 132 s⁻¹. The
 idealised three-dimensional models add features one at a time
 (pulsatility, valve motion through the inlet diameter, clot feedback),
 and only Models 4 to 6 start clot from the 1,000 nM fibrin threshold.
@@ -1260,7 +1260,7 @@ volume within 4.2% depends on all three and on the stopping time.</p>
 <p>The pooled AUC of 0.85 rests on ten of the seventeen studies. Seven
 were left out, among them both models the review’s text calls externally
 validated: Ma (2024), very probably the lymphoma model, which reports
-C-statistics (0.68 to 0.72; a concordance measure for its time-to-event
+C-statistics (0.68 to 0.72, a concordance measure for its time-to-event
 model) rather than AUCs, because <span class="claim"
 src="pmc_PMC13246386#p46">the studies by Li (2021) and Ma (2024) were
 excluded because they did not report validation AUC estimates suitable
@@ -1274,7 +1274,7 @@ The same paragraph reports that <span class="claim"
 src="pmc_PMC13246386#p46">the 95% prediction interval ranged from 0.81
 to
 0.90</span><sup class="sn-ref"><a href="#note-41" title="Same source as note 41">41</a></sup>,
-identical to the confidence interval; with I² = 91% a prediction
+identical to the confidence interval. With I² = 91% a prediction
 interval for a new setting should be much wider than the interval for
 the mean, so this is an inconsistency inside the paper, and the range of
 AUCs a new hospital should expect is not known from it. The review’s
@@ -1375,8 +1375,8 @@ millimetres deep. The paper comparing numerical approaches names two
 mechanical causes: <span class="claim" src="pmc_PMC7813235#p4">exposure
 of platelets to high flow stresses and platelet adhesion in stagnant
 flow regions are considered the two main mechanical
-causes</span><label id="note-54" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7813235/" target="_blank" rel="noopener" title="paragraph p4">Plitman Mayo et al. 2020 (valve-in-valve leaflet thrombosis), 1. Introduction</a></span></span>;
-for transcatheter valves the second dominates, and <span class="claim"
+causes</span><label id="note-54" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7813235/" target="_blank" rel="noopener" title="paragraph p4">Plitman Mayo et al. 2020 (valve-in-valve leaflet thrombosis), 1. Introduction</a></span></span>.
+For transcatheter valves the second dominates, and <span class="claim"
 src="pmc_PMC7813235#p5">the valve confinement by the previous leaflets
 increases blood stagnation within the neo-sinuses and near the
 leaflets.</span><label id="note-55" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7813235/" target="_blank" rel="noopener" title="paragraph p5">Plitman Mayo et al. 2020 (valve-in-valve leaflet thrombosis), 1. Introduction</a></span></span></p>
@@ -1434,7 +1434,7 @@ above. The page is a summary; the underlying articles (one in J Thorac
 Cardiovasc Surg 2020) were not read for this lecture, so methods and
 selection of the six are not known. The quantity correlated with
 thrombus volume at ρ = 0.621 is a washout time in 23 patients, not the
-stasis volume of the six; and the abstract it summarises describes flow
+stasis volume of the six, and the abstract it summarises describes flow
 stasis <span class="claim"
 src="url_sites-gatech-edu-cfm-predicting-post-tavr-thrombosis-2#p7">on
 an individual neosinus-specific
@@ -1444,7 +1444,7 @@ which may explain its
 with 23 independent pairs, ρ = 0.621 corresponds to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.002</mn></mrow><annotation encoding="application/x-tex">p \approx 0.002</annotation></semantics></math>,
 while three neo-sinuses per patient would give 69 points (our
-arithmetic; the page does not say).</p>
+arithmetic. The page does not say).</p>
 <h3 id="circulation-as-a-washout-index">Circulation as a washout
 index</h3>
 <p>Hatoum and colleagues, from the same group, built a washout index
@@ -1469,12 +1469,12 @@ a closed loop,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mo>∮</mo><mi mathvariant="bold-italic">𝒖</mi><mo>⋅</mo><mi>d</mi><mi mathvariant="bold-italic">ℓ</mi></mrow><annotation encoding="application/x-tex">\Gamma = \oint \mathbf u\cdot d\boldsymbol\ell</annotation></semantics></math>,
 equal to the <span class="term"
 data-def="The local rotation rate of a fluid, the curl of the velocity field."
-tabindex="0">vorticity</span> passing through the loop; a strongly
+tabindex="0">vorticity</span> passing through the loop. A strongly
 stirred pocket has a large
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Γ</mi><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math>.
 The paper’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Γ</mi><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math>
-is a dimensionless estimate built from patient anatomy, valve and flow;
+is a dimensionless estimate built from patient anatomy, valve, and flow.
 <span class="claim" src="url_doi-org-10-1007-s13239-021-00596-x#p2">Γ
 was assessed using dimensional scaling as well as computational fluid
 dynamics (CFD) respectively and correlated to the thrombosis
@@ -1550,13 +1550,13 @@ The two configurations are simulated implantations of <span
 class="claim" src="pmc_PMC7813235#p10">an Evolut PRO and a SAPIEN 3
 transcatheter valve, each implanted inside a 27 mm Sorin Mitroflow
 surgical
-valve</span><label id="note-60" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7813235/" target="_blank" rel="noopener" title="paragraph p10">Plitman Mayo et al. 2020 (valve-in-valve leaflet thrombosis), 2.1. Computational models</a></span></span>;
-no patients’ outcomes enter. The five approaches are the fixed points of
+valve</span><label id="note-60" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7813235/" target="_blank" rel="noopener" title="paragraph p10">Plitman Mayo et al. 2020 (valve-in-valve leaflet thrombosis), 2.1. Computational models</a></span></span>.
+No patients’ outcomes enter. The five approaches are the fixed points of
 the wall shear stress (WSS) on the leaflets (WSSfp, the points where the
 direction field of the shear stress has singularities), two Eulerian
 fields, species concentration (SC) and Eulerian residence time (ERT),
 and two Lagrangian particle measures, particle accumulation (PA) and
-vortex location identification (VLI); the magnitude of the wall shear
+vortex location identification (VLI). The magnitude of the wall shear
 stress is also read, as a simpler sixth reading. The residence time is
 the forced passive scalar of lecture 6:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>c</mi></mrow><mrow><mi>∂</mi><mi>t</mi></mrow></mfrac><mo>+</mo><mi mathvariant="bold-italic">𝒖</mi><mo>⋅</mo><mi>∇</mi><mi>c</mi><mo>=</mo><mi>D</mi><mspace width="0.167em"></mspace><msup><mi>∇</mi><mn>2</mn></msup><mi>c</mi><mo>+</mo><mn>1</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
@@ -1640,8 +1640,8 @@ described as PrecisionTAVI, is reported to combine automated meshing of
 the pre-procedural CT, a reduced-order model of valve expansion,
 automated left-ventricle segmentation, and a classifier of neo-sinus
 circulation, predicting HALT with 84.40% accuracy and an area under the
-curve (AUC) of 0.87. It was not read for this lecture; cohort,
-validation design and prevalence are unknown, and these figures are
+curve (AUC) of 0.87. It was not read for this lecture. Cohort,
+validation design, and prevalence are unknown, and these figures are
 unverified leads. Autoencoder networks that predict
 transcatheter-leaflet deformation and stress in under a second for valve
 design have also been reported (Bioengineering 2019); that study was not
@@ -1674,13 +1674,13 @@ thrombosis</span><label id="note-69" for="sn-120" class="margin-toggle sidenote-
 among the first devices studied with the <span class="term"
 data-def="DTE: a design method that combines a flow simulation of a device, the distribution of stress accumulated by simulated platelets, replay of the extreme stress histories on real platelets in a shearing device, and redesign to lower that distribution."
 tabindex="0">device thrombogenicity emulation</span> (DTE) method of the
-primer. The method has four steps: a flow simulation of the device;
-tracking of thousands of platelets and their stress histories, collapsed
-into the distribution of stress accumulation (SA); replay of the most
-extreme histories (the “hot-spot” trajectories) on real platelets in a
-programmable shearing device, with the platelet activity state (PAS)
-assay as read-out; and redesign until the distribution shifts to lower
-SA
+primer. The method has four steps: (i) a flow simulation of the device,
+(ii) tracking of thousands of platelets and their stress histories,
+collapsed into the distribution of stress accumulation (SA), (iii)
+replay of the most extreme histories (the “hot-spot” trajectories) on
+real platelets in a programmable shearing device, with the platelet
+activity state (PAS) assay as read-out, and (iv) redesign until the
+distribution shifts to lower SA
 (<a class="cite" href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0032463" target="_blank" rel="noopener" data-title="Device Thrombogenicity Emulation: A Novel Method for Optimizing Mechanical Circulatory Support Device Thromboresistance">Girdhar et al. 2012 (device thrombogenicity emulation)</a>).
 For mechanical valves the overview reports that <span class="claim"
 src="pmc_PMC3552051#p6">leakage gap width within bileaflet MHV pivots
@@ -1693,12 +1693,12 @@ demonstrated that the ATS open pivot hinges offer a better design
 solution than the SJM recessed
 hinges</span><label id="note-71" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0032463" target="_blank" rel="noopener" title="paragraph p35">Girdhar et al. 2012 (device thrombogenicity emulation), Discussion</a></span></span>.
 The overview also mentions <span class="claim" src="pmc_PMC3552051#p5">a
-significant effect of valve hemodynamics on platelet activation for two
+significant effect of valve haemodynamics on platelet activation for two
 differing valve designs (bileaflet. vs. monoleaflet) was also observed
 in
 patients</span><label id="note-72" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3552051/" target="_blank" rel="noopener" title="paragraph p5">Bluestein, Einav and Slepian 2012 (device thrombogenicity emulation methodology), 1. Introduction</a></span></span>,
 without a size of the effect. The valve pilot papers themselves are not
-discussed here; the full four-step method, with numbers, is set out for
+discussed here. The full four-step method, with numbers, is set out for
 pumps in §3.</p>
 <p>No learned model of mechanical-valve thrombosis was found among the
 works discussed here. Three statements about mechanical valves often
@@ -1728,20 +1728,21 @@ on the leaflets (WSSfp), (ii) species concentration (SC) and (iii)
 Eulerian residence time (ERT), the two Eulerian fields, and (iv)
 particle accumulation (PA) and (v) vortex location identification (VLI),
 the two Lagrangian measures. The leaflet area with the lowest 1% of WSS
-magnitude is reported alongside them; it is not one of the five, and it
+magnitude is reported alongside them. It is not one of the five, and it
 is the reading the authors finally adopt. The verdicts on the device
-are: WSSfp higher in the Evolut (and the lowest-1% WSS area, 21.09%
-against 16%); SC higher in the Evolut; ERT higher in the SAPIEN, <span
-class="claim" src="pmc_PMC7813235#p21">with mean values in the SAPIEN
-almost doubling those of the
-Evolut</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>;
-PA slightly and VLI tenfold higher in the SAPIEN. Over the five, that is
-three to two for the SAPIEN, the abstract’s “most”; counting the
-WSS-magnitude reading as a sixth would make it three to three, but the
-paper does not count it among the five. On location, the fixed points of
-WSS agree with the Eulerian approaches but, in the authors’ words, <span
-class="claim" src="pmc_PMC7813235#p25">differ from the reported thrombus
-locations of both <em>in vivo</em> and <em>in vitro</em>
+are: (i) WSSfp higher in the Evolut (and the lowest-1% WSS area, 21.09%
+against 16%), (ii) SC higher in the Evolut, (iii) ERT higher in the
+SAPIEN, <span class="claim" src="pmc_PMC7813235#p21">with mean values in
+the SAPIEN almost doubling those of the
+Evolut</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>,
+and (iv) PA slightly and VLI tenfold higher in the SAPIEN. Over the
+five, that is three to two for the SAPIEN, the abstract’s “most”.
+Counting the WSS-magnitude reading as a sixth would make it three to
+three, but the paper does not count it among the five. On location, the
+fixed points of WSS agree with the Eulerian approaches but, in the
+authors’ words, <span class="claim" src="pmc_PMC7813235#p25">differ from
+the reported thrombus locations of both <em>in vivo</em> and <em>in
+vitro</em>
 studies</span><label id="note-73" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7813235/" target="_blank" rel="noopener" title="paragraph p25">Plitman Mayo et al. 2020 (valve-in-valve leaflet thrombosis), 4. Discussion</a></span></span>.
 The chosen WSS magnitude is <span class="claim"
 src="pmc_PMC7813235#p27">also the most conservative approach (predicting
@@ -1755,7 +1756,7 @@ has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0.821</mn><msqrt><mrow><mn>4</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.674</mn><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><mo>=</mo><mn>2.88</mn></mrow><annotation encoding="application/x-tex">t = 0.821\sqrt{4/(1 - 0.674)} = 2.88</annotation></semantics></math>
 on 4 degrees of freedom, a two-sided
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-of 0.045; the reported 0.007 corresponds to nine pairs at that
+of 0.045. The reported 0.007 corresponds to nine pairs at that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,
 or to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≈</mo><mn>0.93</mn></mrow><annotation encoding="application/x-tex">r \approx 0.93</annotation></semantics></math>
@@ -1767,8 +1768,8 @@ correlation
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.471</mn></mrow><annotation encoding="application/x-tex">r = 0.471</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.008</mn></mrow><annotation encoding="application/x-tex">p = 0.008</annotation></semantics></math>)
 fits about 31 pairs. For the circulation threshold, the number of the
-six patients with clot is not given; the chance of a perfect split with
-an uninformative score is 1/6, 1/15 or 1/20 for one, two or three clot
+six patients with clot is not given. The chance of a perfect split with
+an uninformative score is 1/6, 1/15, or 1/20 for one, two, or three clot
 patients in a stated direction (worked example above).</p>
 </div>
 </section>
@@ -1829,9 +1830,9 @@ tabindex="0">haemolysis</span>), and the operating point matters for
 both kinds of damage, since <span class="claim"
 src="url_doi-org-10-1007-s13239-021-00606-y#p43">low flow operating
 conditions have also shown to lead to increased
-hemolysis</span><label id="note-77" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p43">Blum et al. 2022, Discussion</a></span></span>
+haemolysis</span><label id="note-77" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p43">Blum et al. 2022, Discussion</a></span></span>
 in earlier work cited by the Eulerian study below. The models of this
-section concern platelets; the only learned blood-damage model of this
+section concern platelets. The only learned blood-damage model of this
 lecture, a haemolysis surrogate in a benchmark nozzle, is in §4.</p>
 <h3 id="stress-accumulation-as-a-design-target">Stress accumulation as a
 design target</h3>
@@ -1859,7 +1860,7 @@ straightener.</span><sup class="sn-ref"><a href="#note-79" title="Same source as
 <p>The redesign moved the distribution of stress accumulation (SA) to
 lower values: a lower SA <span class="claim"
 src="url_journals-plos-org-plosone-article#p28">was observed with the
-optimized design (mean SA ± SD: 3.5±3.3 Pa.s), as compared to the
+optimised design (mean SA ± SD: 3.5±3.3 Pa.s), as compared to the
 original design (mean SA ± SD: 16.2±14.4
 Pa.s)</span><label id="note-80" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0032463" target="_blank" rel="noopener" title="paragraph p28">Girdhar et al. 2012 (device thrombogenicity emulation), Lower Overall Stress on Platelets in Optimized VAD</a></span></span>.
 The tails moved less: <span class="claim"
@@ -1874,8 +1875,8 @@ activation.</span><sup class="sn-ref"><a href="#note-81" title="Same source as n
 The most extreme trajectories in the original pump <span class="claim"
 src="url_journals-plos-org-plosone-article#p31">experience elevated
 stresses (200–600 Pa) and longer exposure
-times</span><label id="note-82" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0032463" target="_blank" rel="noopener" title="paragraph p31">Girdhar et al. 2012 (device thrombogenicity emulation), Stress Loading Waveforms Extracted from Hot-Spot Trajectories for DTE Experiments and the…</a></span></span>;
-one platelet <span class="claim"
+times</span><label id="note-82" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0032463" target="_blank" rel="noopener" title="paragraph p31">Girdhar et al. 2012 (device thrombogenicity emulation), Stress Loading Waveforms Extracted from Hot-Spot Trajectories for DTE Experiments and the…</a></span></span>.
+One platelet <span class="claim"
 src="url_journals-plos-org-plosone-article#p31">is trapped at the
 impeller-inducer interface and experiences the highest stress (∼600
 Pa)</span><sup class="sn-ref"><a href="#note-82" title="Same source as note 82">82</a></sup>.
@@ -1893,7 +1894,7 @@ does not describe the footprint.</p>
 original (DeBakey) and redesigned (HeartAssist 5) pumps, drawn as
 lognormal curves with the means and standard deviations reported by
 Girdhar et al. (16.2 ± 14.4 and 3.5 ± 3.3 Pa·s), on a logarithmic SA
-axis; the height is a density per decade of SA, so areas, not heights,
+axis. The height is a density per decade of SA, so areas, not heights,
 are shares of platelets. The shaded areas are the shares above an SA
 threshold the reader sets (1 to 30 Pa·s). <em>Try:</em> move the
 threshold from 5 to 10 Pa·s: the ratio of the two shaded shares grows
@@ -1902,7 +1903,7 @@ much safer” depends on where activation is assumed to begin. The 5 to 10
 Pa·s range (50 to 100 dyn·s/cm²) is also where the comparison with the
 HeartMate II located its tail difference. Simplified: the papers report
 histograms, which the authors describe as heavy-tailed and log-normal,
-not fitted curves; the curves only match the reported mean and spread.
+not fitted curves. The curves only match the reported mean and spread.
 Their far tails are not the measured ones: the fit for the original
 design puts 1.8% of platelets above its reported maximum of about 60
 Pa·s and 5.9% above 40 Pa·s, so the region beyond the reported maxima
@@ -1919,7 +1920,7 @@ The platelet activity rates, the slopes of the platelet activity state
 src="url_journals-plos-org-plosone-article#p33">3×10<sup>−4</sup>
 min<sup>−1</sup> and 6×10<sup>−4</sup> min<sup>−1</sup> for the original
 VAD and 3×10<sup>−5</sup> min<sup>−1</sup> and 6×10<sup>−5</sup>
-min<sup>−1</sup> for the optimized
+min<sup>−1</sup> for the optimised
 VAD</span><sup class="sn-ref"><a href="#note-84" title="Same source as note 84">84</a></sup>,
 a tenfold reduction in both experiments. The test uses purified
 platelets on purpose (the authors write <span class="claim"
@@ -1927,16 +1928,16 @@ src="url_journals-plos-org-plosone-article#p40">we therefore use
 purified blood platelets over whole blood or plasma
 experiments</span><label id="note-85" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0032463" target="_blank" rel="noopener" title="paragraph p40">Girdhar et al. 2012 (device thrombogenicity emulation), Discussion</a></span></span>),
 in a closed loop, against the pump it was designed to beat. Whether the
-redesign changes thrombosis in patients was not part of the study; the
+redesign changes thrombosis in patients was not part of the study. The
 DTE overview states the aim that <span class="claim"
-src="pmc_PMC3552051#p20">recipients of the optimized VAD may not require
+src="pmc_PMC3552051#p20">recipients of the optimised VAD may not require
 anticoagulation</span><label id="note-86" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3552051/" target="_blank" rel="noopener" title="paragraph p20">Bluestein, Einav and Slepian 2012 (device thrombogenicity emulation methodology), 5. Conclusions</a></span></span>,
 a hypothesis rather than a result
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3552051/" target="_blank" rel="noopener" data-title="Device Thrombogenicity Emulation: A Novel Methodology for Optimizing the Thromboresistance of Cardiovascular Devices">Bluestein, Einav and Slepian 2012 (device thrombogenicity emulation methodology)</a>).
 The same overview presents the method as <span class="claim"
 src="pmc_PMC3552051#p17">a surrogate for initial animal or human
-testing</span><label id="note-87" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3552051/" target="_blank" rel="noopener" title="paragraph p17">Bluestein, Einav and Slepian 2012 (device thrombogenicity emulation methodology), 4. Discussion</a></span></span>;
-that too is a stated aim, and no study discussed here compares the
+testing</span><label id="note-87" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3552051/" target="_blank" rel="noopener" title="paragraph p17">Bluestein, Einav and Slepian 2012 (device thrombogenicity emulation methodology), 4. Discussion</a></span></span>.
+That too is a stated aim, and no study discussed here compares the
 method’s predictions with animal results.</p>
 <p>A second comparison set the redesigned pump against the HeartMate II,
 a pump then in wide clinical use
@@ -1950,7 +1951,7 @@ class="claim" src="pmc_PMC4023653#p17">the mean SA for HMII and HA5 was
 13.362 ± 15.887 dyn sec/cm<sup>2</sup> and 12.997 ± 12.418 dyn
 sec/cm<sup>2</sup>,
 respectively</span><sup class="sn-ref"><a href="#note-83" title="Same source as note 83">83</a></sup>
-(1.34 and 1.30 Pa·s; the unit is ten times smaller than in the first
+(1.34 and 1.30 Pa·s, the unit is ten times smaller than in the first
 study), but the HeartMate II had more platelets in the high tail and
 twice the mean in the impeller–shroud gap, <span class="claim"
 src="pmc_PMC4023653#t1">20.598 ± 16.052 against 9.455 ± 11.882
@@ -1962,7 +1963,7 @@ HMII</span><label id="note-90" for="sn-149" class="margin-toggle sidenote-number
 (<span class="claim" src="pmc_PMC4023653#p21">4 × 10<sup>−5</sup>
 min<sup>−1</sup> and 1 × 10<sup>−4</sup> min<sup>−1</sup> for the HA5
 and the HMII,
-respectively</span><label id="note-91" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4023653/" target="_blank" rel="noopener" title="paragraph p21">Chiu et al. 2014 (HeartMate II and HeartAssist 5 thromboresistance comparison), 3.4. Platelet Activation Measurements in Flow-Loop Experiments</a></span></span>;
+respectively</span><label id="note-91" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4023653/" target="_blank" rel="noopener" title="paragraph p21">Chiu et al. 2014 (HeartMate II and HeartAssist 5 thromboresistance comparison), 3.4. Platelet Activation Measurements in Flow-Loop Experiments</a></span></span>,
 <em>p</em> &lt; 0.05). The link to patients is qualitative: <span
 class="claim" src="pmc_PMC4023653#p14">from prior clinical observations
 in the explanted HMII VADs, device thrombosis occurred most commonly at
@@ -1988,7 +1989,7 @@ tracking: <span class="claim"
 src="url_doi-org-10-1007-s13239-021-00606-y#p45">the particle based
 approach has, in general, limitations regarding correct stress
 accumulation in narrow gaps of the pump, an observation that has also
-been made for hemolysis
+been made for haemolysis
 models.</span><label id="note-94" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p45">Blum et al. 2022, Discussion</a></span></span>
 <span class="claim" src="url_doi-org-10-1007-s13239-021-00606-y#p14">In
 brief, our approach uses three convection-diffusion equations describing
@@ -2055,7 +2056,7 @@ allows to drastically increase the time-step size from 1e−4 to 1 (s) to
 solve the convection-diffusion equations resulting in low additional
 computational costs between 10 and 20
 core-hours.</span><label id="note-100" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p40">Blum et al. 2022, Discussion</a></span></span>
-The 10 to 20 core-hours are on top of the flow simulation; the authors
+The 10 to 20 core-hours are on top of the flow simulation. The authors
 compare them with <span class="claim"
 src="url_doi-org-10-1007-s13239-021-00606-y#p46">higher computational
 costs of 200 core-hours vs. 20
@@ -2064,7 +2065,7 @@ for an earlier coupled model.</p>
 <p>The reference is a set of explanted pumps: <span class="claim"
 src="url_doi-org-10-1007-s13239-021-00606-y#p25">a retrospective
 analysis of 29 explanted HM2 with suspected pump thrombosis was
-performed to identify the frequency, composition and localization of
+performed to identify the frequency, composition and localisation of
 macroscopic
 thrombi.</span><label id="note-102" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p25">Blum et al. 2022, Comparison with Clinical Data</a></span></span>
 (HM2 is the HeartMate II) The pumps were divided into four regions, and
@@ -2074,7 +2075,7 @@ class="claim" src="url_doi-org-10-1007-s13239-021-00606-y#p29">An
 excellent correlation between model output and observed thrombi exists,
 (<em>R</em><sup>2</sup> = 0.99, <em>p</em> value =
 5.4e−5).</span><label id="note-103" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p29">Blum et al. 2022, Model Results and Comparison with Clinical Data</a></span></span>
-at the baseline operating point; across a sweep of speeds and flows,
+at the baseline operating point. Across a sweep of speeds and flows,
 <span class="claim" src="url_doi-org-10-1007-s13239-021-00606-y#p34">the
 lowest <em>R</em><sup>2</sup> for all scenarios was 0.93, <em>p</em>
 value =
@@ -2117,7 +2118,7 @@ regions, not that the model predicts them.</p>
 the sweep, <span class="claim"
 src="url_doi-org-10-1007-s13239-021-00606-y#p30">there is an
 approximately linear relationship between speed and AP
-concentration.</span><label id="note-107" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p30">Blum et al. 2022, Operating Point Analysis</a></span></span>;
+concentration.</span><label id="note-107" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p30">Blum et al. 2022, Operating Point Analysis</a></span></span>,
 and the chemical pathway never switched on, because <span class="claim"
 src="url_doi-org-10-1007-s13239-021-00606-y#p38">the highest value
 within the domain was 1.53e−4 (mol m<sup>−3</sup>) which is far below
@@ -2131,7 +2132,7 @@ model</span><label id="note-109" for="sn-169" class="margin-toggle sidenote-numb
 <h3 id="a-classifier-trained-on-the-simulated-risk-map">A classifier
 trained on the simulated risk map</h3>
 <p>Blum and Neidlin then asked which local flow features predict the
-Eulerian model’s output, using an interpretable classifier; lecture 2
+Eulerian model’s output, using an interpretable classifier. Lecture 2
 (§3) described the method, and lecture 5 (§7) its transfer test
 (<a class="cite" href="https://arxiv.org/abs/2512.15761" target="_blank" rel="noopener" data-title="Machine Learning Framework for Thrombosis Risk Prediction in Rotary Blood Pumps" data-authors="Christopher Blum, Michael Neidlin">Blum and Neidlin 2025</a>).
 The labels are the simulation’s: <span class="claim"
@@ -2173,7 +2174,7 @@ labels.</span><sup class="sn-ref"><a href="#note-114" title="Same source as note
 src="2512.15761v1#p42">Model performance was evaluated using
 precision-recall (PR)
 curves</span><label id="note-115" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p42" target="_blank" rel="noopener" title="paragraph p42">Blum and Neidlin 2025, Section 2.2 Machine learning pipeline</a></span></span>,
-but the text gives no precision, recall or PR-AUC value; it says that
+but the text gives no precision, recall, or PR-AUC value. It says that
 <span class="claim" src="2512.15761v1#p51">for both scenarios, the LR
 model shows good agreement with the training
 data.</span><sup class="sn-ref"><a href="#note-111" title="Same source as note 111">111</a></sup>
@@ -2186,7 +2187,7 @@ src="2512.15761v1#p57">a centrifugal blood pump (FDA benchmark) operated
 at 3500 rpm and 6
 L/min</span><label id="note-116" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p57" target="_blank" rel="noopener" title="paragraph p57">Blum and Neidlin 2025, Section 3.3 Generalization across pump types</a></span></span>
 (a benchmark geometry of the US Food and Drug Administration), has no
-labels in that pump; the model <span class="claim"
+labels in that pump. The model <span class="claim"
 src="2512.15761v1#p59">identifies increased probability near the bottom
 of the impeller
 eye</span><label id="note-117" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p59" target="_blank" rel="noopener" title="paragraph p59">Blum and Neidlin 2025, Section 3.3 Generalization across pump types</a></span></span>,
@@ -2205,14 +2206,14 @@ process on <span class="claim" src="pmc_PMC10156814#p14">32 different
 pump designs that consisted of 8 unique impellers and 4 unique
 diffusers.</span><label id="note-119" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10156814/" target="_blank" rel="noopener" title="paragraph p14">Nissim et al. 2023 (NeoVAD blade optimisation), Computational fluid dynamics</a></span></span>
 and optimised hydraulic efficiency with them
-(<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10156814/" target="_blank" rel="noopener" data-title="Machine learning based on computational fluid dynamics enables geometric design optimisation of the NeoVAD blades">Nissim et al. 2023 (NeoVAD blade optimisation)</a>);
-its objective was efficiency, not thrombosis. The two surrogates were
+(<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10156814/" target="_blank" rel="noopener" data-title="Machine learning based on computational fluid dynamics enables geometric design optimisation of the NeoVAD blades">Nissim et al. 2023 (NeoVAD blade optimisation)</a>).
+Its objective was efficiency, not thrombosis. The two surrogates were
 tested differently, and both only against simulations of the same 32
 designs. The Gaussian process was <span class="claim"
 src="pmc_PMC10156814#p36">implemented in <em>MATLAB</em> using a
 five-fold cross-validation
 method</span><label id="note-120" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10156814/" target="_blank" rel="noopener" title="paragraph p36">Nissim et al. 2023 (NeoVAD blade optimisation), Surrogate model</a></span></span>
-and then refitted on all designs; only the network had a held-out set:
+and then refitted on all designs. Only the network had a held-out set:
 <span class="claim" src="pmc_PMC10156814#p37">the BRANN in this study
 used a holdout set of 5 of the 32 designs
 (15%)</span><label id="note-121" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10156814/" target="_blank" rel="noopener" title="paragraph p37">Nissim et al. 2023 (NeoVAD blade optimisation), Surrogate model</a></span></span>.
@@ -2226,9 +2227,9 @@ communication by Burgreen and colleagues simulated <span class="claim"
 src="url_juniperpublishers-com-ttsr-pdf-ttsr-ms-id-555699-pdf#p12">a
 generic temporary MCS catheter pump with a blood flow path inspired by
 the Impella 5.0 was situated within a static geometry consisting of an
-idealized LV and
+idealised LV and
 AA</span><label id="note-123" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://juniperpublishers.com/ttsr/pdf/TTSR.MS.ID.555699.pdf" target="_blank" rel="noopener" title="paragraph p12">Burgreen et al. 2023 (catheter-pump simulation, short communication), Introduction</a></span></span>
-(MCS: mechanical circulatory support; LV: left ventricle; AA: aortic
+(MCS: mechanical circulatory support, LV: left ventricle, AA: aortic
 arch)
 (<a class="cite" href="https://juniperpublishers.com/ttsr/pdf/TTSR.MS.ID.555699.pdf" target="_blank" rel="noopener" data-title="Exploratory Simulation of Thrombosis in A Temporary LVAD Catheter Pump Within a Virtual In-Vivo Left Heart Environment">Burgreen et al. 2023 (catheter-pump simulation, short communication)</a>),
 at 20,000 rpm. <span class="claim"
@@ -2240,18 +2241,18 @@ src="url_juniperpublishers-com-ttsr-pdf-ttsr-ms-id-555699-pdf#p17">the
 simulation predicted 40%-50% of platelets in the aortic arch to be
 activated.</span><label id="note-125" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://juniperpublishers.com/ttsr/pdf/TTSR.MS.ID.555699.pdf" target="_blank" rel="noopener" title="paragraph p17">Burgreen et al. 2023 (catheter-pump simulation, short communication), Conclusion</a></span></span>
 These are outputs of one exploratory, unvalidated run in a ventricle
-that does not contract; the authors themselves note that <span
+that does not contract. The authors themselves note that <span
 class="claim"
 src="url_juniperpublishers-com-ttsr-pdf-ttsr-ms-id-555699-pdf#p19">the
 neglect of pulsatility and LV dynamics negatively impacts predictions of
 catheter pump
-hemocompatibility</span><label id="note-126" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://juniperpublishers.com/ttsr/pdf/TTSR.MS.ID.555699.pdf" target="_blank" rel="noopener" title="paragraph p19">Burgreen et al. 2023 (catheter-pump simulation, short communication), Conclusion</a></span></span>.</p>
+haemocompatibility</span><label id="note-126" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://juniperpublishers.com/ttsr/pdf/TTSR.MS.ID.555699.pdf" target="_blank" rel="noopener" title="paragraph p19">Burgreen et al. 2023 (catheter-pump simulation, short communication), Conclusion</a></span></span>.</p>
 <p>Two further leads were not read for this lecture, and their results
 are unverified. A study of the HeartWare HVAD is reported to detect pump
 thrombosis from the sound of the implanted pump, recorded with an
 accelerometer and reduced to harmonic power spectra, two-dimensional
 principal components, and a classifier, with an accuracy above a 72.7%
-baseline and with retraining needed for each pump design; the 72.7% is
+baseline and with retraining needed for each pump design. The 72.7% is
 the reference against which any accuracy from that study has to be read
 (§6). Learned operators for platelet deformation in pump flows have also
 been reported (lecture 2 discusses the operator work that was read).</p>
@@ -2261,22 +2262,22 @@ tail and not only its mean, has the strongest support: a redesign guided
 by it reduced measured platelet activation tenfold in vitro against the
 original design. Eulerian activation models are fast enough to sweep
 operating points and agree with explant locations at the level of four
-regions in one pump; with four points, an
+regions in one pump. With four points, an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
 near 1 is weak evidence, and its reported
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 should be checked against
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.
-A classifier trained on such a model’s output reproduces that model;
-until it is scored against observed clots in several pumps, with
+A classifier trained on such a model’s output reproduces that model.
+Until it is scored against observed clots in several pumps, with
 precision at the actual label rate, it is a fast way to explain the
 simulation rather than to predict thrombosis.</p>
 <div class="details deep" data-min-level="3">
-<p><strong>Research note: regions, tails and thresholds in the pump
+<p><strong>Research note: regions, tails, and thresholds in the pump
 studies.</strong> In the HeartMate II comparison, the stress
 accumulation is reported region by region. Only the impeller–shroud gap
 differs much between the pumps in absolute terms (20.6 ± 16.1 against
-9.5 ± 11.9 dyn·s/cm²); the front hub bearing also differs by a factor of
+9.5 ± 11.9 dyn·s/cm²). The front hub bearing also differs by a factor of
 two, at about a tenth of those values (2.05 against 1.05). The rear hub
 bearing, where explanted HeartMate II pumps most often carry clot, has
 among the lowest values in both, <span class="claim"
@@ -2331,14 +2332,14 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">n = 4</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>5.2</mn></mrow><annotation encoding="application/x-tex">t = 5.2</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.036</mn></mrow><annotation encoding="application/x-tex">p = 0.036</annotation></semantics></math>;
-for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.036</mn></mrow><annotation encoding="application/x-tex">p = 0.036</annotation></semantics></math>.
+For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>0.99</mn></mrow><annotation encoding="application/x-tex">R^2 = 0.99</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">n = 4</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>14.1</mn></mrow><annotation encoding="application/x-tex">t = 14.1</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">p = 0.005</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">p = 0.005</annotation></semantics></math>.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>5.4</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">p = 5.4\times10^{-5}</annotation></semantics></math>
 needs about six points
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.8</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3.8\times10^{-5}</annotation></semantics></math>
@@ -2351,13 +2352,13 @@ src="url_doi-org-10-1007-s13239-021-00606-y#p49">it is not appropriate
 to consider this observation a validation of the computational
 model</span><sup class="sn-ref"><a href="#note-106" title="Same source as note 106">106</a></sup>.</p>
 <p>In the classifier study, the labels of Scenario A cover about 2% of
-the roughly four million mesh cells and those of Scenario B about 0.7%;
-the model is trained at <span class="claim" src="2512.15761v1#p51">9000
+the roughly four million mesh cells and those of Scenario B about 0.7%.
+The model is trained at <span class="claim" src="2512.15761v1#p51">9000
 rpm and 2
 L/min</span><sup class="sn-ref"><a href="#note-111" title="Same source as note 111">111</a></sup>,
 the baseline operating point assumed for the explants. A
 precision–recall curve at these label rates would show the chance level
-as a horizontal line at 0.02 and 0.007; without the curve’s numbers,
+as a horizontal line at 0.02 and 0.007. Without the curve’s numbers,
 “good agreement” cannot be placed against that line.</p>
 </div>
 </section>
@@ -2418,13 +2419,13 @@ metres.</p>
 <p>The clinical stakes are bleeding as much as clotting, and the two are
 linked by the anticoagulant the circuit requires. The single-centre
 study discussed below cites a randomised trial: <span class="claim"
-src="pmc_PMC7727105#p1">almost half (46%) of the patients randomized to
-ECMO in the EOLIA trial had hemorrhage requiring
+src="pmc_PMC7727105#p1">almost half (46%) of the patients randomised to
+ECMO in the EOLIA trial had haemorrhage requiring
 transfusion</span><label id="note-130" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7727105/" target="_blank" rel="noopener" title="paragraph p1">Abbasi et al. 2020 (machine learning for haemorrhage and thrombosis during ECMO), ¶1</a></span></span>
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7727105/" target="_blank" rel="noopener" data-title="Machine learning to predict hemorrhage and thrombosis during extracorporeal membrane oxygenation">Abbasi et al. 2020 (machine learning for haemorrhage and thrombosis during ECMO)</a>).
 A paper on the internal flow analysis and design optimisation of a
 membrane oxygenator is cited for the statement that about 35% of ECMO
-patients develop thrombosis in the oxygenator, pump head or tubing
+patients develop thrombosis in the oxygenator, pump head, or tubing
 despite anticoagulation, driven by contact of factor XII with the
 foreign surface, stagnation at the inlet and manifold, and high shear at
 the return cannula. That paper was not read for this lecture, and the
@@ -2477,16 +2478,16 @@ reported by Yang et al., however, the total height and length approached
 experimental values at 25
 minutes.</span><label id="note-137" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1371/journal.pcbi.1010277" target="_blank" rel="noopener" title="paragraph p55">Méndez Rojano et al. 2022 (fibrin-enhanced device thrombosis model, PLoS Comput Biol), Backward Facing Step (BFS)</a></span></span></p>
 <p>The second test is an oxygenator in miniature: <span class="claim"
-src="url_doi-org-10-1371-journal-pcbi-1010277#p42">hollow fibers were
+src="url_doi-org-10-1371-journal-pcbi-1010277#p42">hollow fibres were
 represented with solid rods of 380 <em>μ</em>m in diameter, spaced
 evenly inside the flow chamber to create a packing density of
 40%.</span><label id="note-138" for="sn-210" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-210" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1371/journal.pcbi.1010277" target="_blank" rel="noopener" title="paragraph p42">Méndez Rojano et al. 2022 (fibrin-enhanced device thrombosis model, PLoS Comput Biol), Numerical simulations and experimental methods, ‘Microfluidic hollow fiber bundle blood o…</a></span></span>
 The simulation put clot where the flow was slowest: <span class="claim"
 src="url_doi-org-10-1371-journal-pcbi-1010277#p57">thrombus deposition
-in the hollow fiber bundle chamber was observed to initiate in regions
+in the hollow fibre bundle chamber was observed to initiate in regions
 of low shear rate, namely, at the lateral wall corners of the chamber
 and at the aft sides of hollow
-fibers.</span><label id="note-139" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1371/journal.pcbi.1010277" target="_blank" rel="noopener" title="paragraph p57">Méndez Rojano et al. 2022 (fibrin-enhanced device thrombosis model, PLoS Comput Biol), Microfluidic hollow fiber bundle chamber</a></span></span>
+fibres.</span><label id="note-139" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1371/journal.pcbi.1010277" target="_blank" rel="noopener" title="paragraph p57">Méndez Rojano et al. 2022 (fibrin-enhanced device thrombosis model, PLoS Comput Biol), Microfluidic hollow fiber bundle chamber</a></span></span>
 The experiment did not: <span class="claim"
 src="url_doi-org-10-1371-journal-pcbi-1010277#p59">whereas the
 experiment showed a uniform growth across the chamber width that
@@ -2509,10 +2510,10 @@ production.</span><sup class="sn-ref"><a href="#note-142" title="Same source as 
 and the absence of red cells. The cost is the reason a surrogate is
 attractive: <span class="claim"
 src="url_doi-org-10-1371-journal-pcbi-1010277#p52">the 2D BFS thrombosis
-simulation took 3 hours wall time using 32 threads while the 3D fiber
+simulation took 3 hours wall time using 32 threads while the 3D fibre
 bundle chamber simulation took 126 hours wall time using 72
 threads.</span><label id="note-143" for="sn-216" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1371/journal.pcbi.1010277" target="_blank" rel="noopener" title="paragraph p52">Méndez Rojano et al. 2022 (fibrin-enhanced device thrombosis model, PLoS Comput Biol), Numerical simulations and experimental methods, ‘Microfluidic hollow fiber bundle blood o…</a></span></span>
-(BFS: the backward-facing step; 2D and 3D: two- and
+(BFS: the backward-facing step, 2D and 3D: two- and
 three-dimensional)</p>
 <p>A second, independent model of the same kind couples <span
 class="claim"
@@ -2567,21 +2568,22 @@ velocity optically from tracer particles)
 (<a class="cite" href="https://repositum.tuwien.at/handle/20.500.12708/216448" target="_blank" rel="noopener" data-title="Optimizing hollow fiber membrane oxygenators: A multi-objective approach for improved gas exchange and reduced blood damage">Monsefi Estakhrposhti et al. 2025 (hollow-fibre oxygenator optimisation)</a>),
 and <span class="claim"
 src="url_repositum-tuwien-at-handle-20-500-12708-216448#p26">objectives
-were modeled using multivariate polynomial functions with unknown
+were modelled using multivariate polynomial functions with unknown
 exponents and determined using the modified enhanced Jaya
 algorithm.</span><sup class="sn-ref"><a href="#note-148" title="Same source as note 148">148</a></sup>
 The three objectives are <span class="claim"
 src="url_repositum-tuwien-at-handle-20-500-12708-216448#p26">specific
-CO₂ removal, dead-zone-to-total-area ratio, and hemolysis index were
+CO₂ removal, dead-zone-to-total-area ratio, and haemolysis index were
 established as objectives, representing gas exchange efficiency,
-thrombosis potential within the membrane module, and hemolysis,
+thrombosis potential within the membrane module, and haemolysis,
 respectively.</span><sup class="sn-ref"><a href="#note-148" title="Same source as note 148">148</a></sup>
 Thrombosis enters only as the dead-zone area fraction, a stasis proxy
 with no coagulation chemistry: the extremes found are <span
 class="claim"
 src="url_repositum-tuwien-at-handle-20-500-12708-216448#p26">the maximum
 obtained specific CO₂ removal, dead-zone-to-total-area ratio, and
-hemolysis index are 250.3 mLᴄᴏ₂ min⁻¹ m⁻², 0.0254 %, and 0.011 × 10⁻³ %,
+haemolysis index are 250.3 mLᴄᴏ₂ min⁻¹ m⁻², 0.0254 %, and 0.011 × 10⁻³
+%,
 respectively.</span><sup class="sn-ref"><a href="#note-148" title="Same source as note 148">148</a></sup>,
 and <span class="claim"
 src="url_repositum-tuwien-at-handle-20-500-12708-216448#p26">this study
@@ -2594,7 +2596,7 @@ class="claim"
 src="url_comsol-com-blogs-predicting-blood-damage-with-surrogate-mode#p7">the
 Veryst engineers used deep neural network (DNN) surrogate models to
 predict blood velocity and
-hemolysis.</span><label id="note-149" for="sn-228" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-228" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.comsol.com/blogs/predicting-blood-damage-with-surrogate-modeling" target="_blank" rel="noopener" title="paragraph p7">COMSOL blog on Veryst hemolysis surrogates, Building and Training Surrogate Models</a></span></span>
+haemolysis.</span><label id="note-149" for="sn-228" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-228" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.comsol.com/blogs/predicting-blood-damage-with-surrogate-modeling" target="_blank" rel="noopener" title="paragraph p7">COMSOL blog on Veryst hemolysis surrogates, Building and Training Surrogate Models</a></span></span>
 (<a class="cite" href="https://www.comsol.com/blogs/predicting-blood-damage-with-surrogate-modeling" target="_blank" rel="noopener" data-title="Predicting Blood Damage with Surrogate Modeling">COMSOL blog on Veryst hemolysis surrogates</a>),
 trained on <span class="claim"
 src="url_comsol-com-blogs-predicting-blood-damage-with-surrogate-mode#p13">a
@@ -2609,14 +2611,14 @@ src="url_comsol-com-blogs-predicting-blood-damage-with-surrogate-mode#p19">cutti
 runtime from hours to
 milliseconds</span><label id="note-152" for="sn-231" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-231" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.comsol.com/blogs/predicting-blood-damage-with-surrogate-modeling" target="_blank" rel="noopener" title="paragraph p19">COMSOL blog on Veryst hemolysis surrogates, Predictions Align with Previous Data</a></span></span>.
 The geometry is a benchmark nozzle and the output is haemolysis,
-red-cell damage, not thrombosis; the 10% is agreement with the
+red-cell damage, not thrombosis. The 10% is agreement with the
 simulation that trained it.</p>
 <p>Three further ECMO leads were not read for this lecture, and their
 numbers are unverified. A porous-media model of a stacked hollow-fibre
 bundle (fibres of 380 µm outer diameter in 42 layers), with Lagrangian
 platelet loading and gas-exchange kinetics, is reported to reproduce
 oxygen transfer within 5% and carbon dioxide transfer within 10 to 15%
-across clinically relevant flow velocities; these are gas-exchange
+across clinically relevant flow velocities. These are gas-exchange
 errors, not a test of clot prediction. A controller trained by deep
 reinforcement learning is reported to have found pulsatile flow
 waveforms that improve oxygen transfer without worsening blood damage.
@@ -2636,30 +2638,30 @@ complications</span><label id="note-153" for="sn-232" class="margin-toggle siden
 consecutive patients supported with
 ECMO.</span><label id="note-154" for="sn-233" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7727105/" target="_blank" rel="noopener" title="paragraph p3">Abbasi et al. 2020 (machine learning for haemorrhage and thrombosis during ECMO), ¶3</a></span></span>
 with <span class="claim" src="pmc_PMC7727105#p3">a total of 19
-hemorrhage events, most commonly cannulation site bleeding (42%), and 16
-thrombotic events, most commonly deep vein thrombosis
-(81%).</span><sup class="sn-ref"><a href="#note-154" title="Same source as note 154">154</a></sup>;
-the thrombotic endpoint is broad, defined as <span class="claim"
+haemorrhage events, most commonly cannulation site bleeding (42%), and
+16 thrombotic events, most commonly deep vein thrombosis
+(81%).</span><sup class="sn-ref"><a href="#note-154" title="Same source as note 154">154</a></sup>.
+The thrombotic endpoint is broad, defined as <span class="claim"
 src="pmc_PMC7727105#p2">thrombosis as deep vein thrombosis, pulmonary
-embolism, ischemic stroke during or following ECMO, or ECMO circuitry
+embolism, ischaemic stroke during or following ECMO, or ECMO circuitry
 change.</span><sup class="sn-ref"><a href="#note-153" title="Same source as note 153">153</a></sup>
 With <span class="claim" src="pmc_PMC7727105#p4">leave-one-out
-cross-validation maximized the training cohort
+cross-validation maximised the training cohort
 size</span><label id="note-155" for="sn-236" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-236" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7727105/" target="_blank" rel="noopener" title="paragraph p4">Abbasi et al. 2020 (machine learning for haemorrhage and thrombosis during ECMO), ¶4</a></span></span>,
 <span class="claim" src="pmc_PMC7727105#p4">the models to predict
-hemorrhage performed better (accuracy of 58–80%) than the models for
+haemorrhage performed better (accuracy of 58–80%) than the models for
 thrombosis
 (40–64%)</span><sup class="sn-ref"><a href="#note-155" title="Same source as note 155">155</a></sup>.
 A footnote to the feature ranking of the random-forest model adds that
 <span class="claim" src="pmc_PMC7727105#p7">none of the individual
 features significantly contributed to the model’s
-performance</span><label id="note-156" for="sn-238" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-238" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7727105/" target="_blank" rel="noopener" title="paragraph p7">Abbasi et al. 2020 (machine learning for haemorrhage and thrombosis during ECMO), Table 1</a></span></span>;
-it refers to that ranking, not to all five classifiers.</p>
+performance</span><label id="note-156" for="sn-238" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-238" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7727105/" target="_blank" rel="noopener" title="paragraph p7">Abbasi et al. 2020 (machine learning for haemorrhage and thrombosis during ECMO), Table 1</a></span></span>.
+It refers to that ranking, not to all five classifiers.</p>
 <p>If the 16 thrombotic events fall in 16 different patients, predicting
 “no thrombosis” for all 44 is right 28 times, an accuracy of 64% (our
-arithmetic); for haemorrhage the corresponding figure is 57%. The
+arithmetic). For haemorrhage the corresponding figure is 57%. The
 reported ranges therefore reach, but do not exceed, the majority class
-for thrombosis; for haemorrhage they run from just above it (58%) to 23
+for thrombosis. For haemorrhage they run from just above it (58%) to 23
 points above it (80%).
 <a class="figref" href="#fig-baseline">Figure 5</a> draws both against
 their baselines. The authors name the size of the data as the main
@@ -2675,19 +2677,19 @@ patients from 71 hospitals, with circulating blood volume, haemoglobin,
 and weight as the leading features. And ultrasound with machine learning
 is reported to detect clot in ECMO circuits run with human blood,
 flagging oxygenator clotting earlier than the pressure monitoring used
-in hospitals; sensing on the device has been presented as a more
+in hospitals. Sensing on the device has been presented as a more
 promising route to thrombosis detection than classifiers on records,
 which the 44-patient result above does not contradict.</p>
 <h3 id="in-practice-3">In practice</h3>
 <p>For oxygenators and circuits the mechanism to model is contact
-activation and fibrin, not platelet stress accumulation; two models now
-include it; one reports a clot volume within 20% of experiment in a
+activation and fibrin, not platelet stress accumulation. Two models now
+include it. One reports a clot volume within 20% of experiment in a
 backward-facing step, and neither has been validated quantitatively in
 an oxygenator. A dead-zone fraction is the only thrombosis objective
 that has been used inside a design optimisation, and it is a stasis
 proxy. For patient-level prediction, the available evidence is one
-44-patient study whose thrombosis models do not beat the majority class;
-the headline accuracy of any ECMO classifier should be read next to that
+44-patient study whose thrombosis models do not beat the majority class.
+The headline accuracy of any ECMO classifier should be read next to that
 baseline and with the endpoint definition in view, since “circuit
 change” and “ischaemic stroke” are not the same event.</p>
 <div class="details deep" data-min-level="3">
@@ -2705,7 +2707,7 @@ Part of the difference is therefore definitional: a platelet-only model
 can, by construction, show only platelet deposits. What the test does
 show is that raising platelet deposition rates a hundredfold did not
 produce a deposit in the recirculation zone, where the measured clot
-grew. It is one geometry, one experiment, and one platelet model; the
+grew. It is one geometry, one experiment, and one platelet model. The
 stress-accumulation method of §2 and §3 and the Eulerian activation
 model of §3 were not run in it. In the fibre chamber, clot in the
 simulation <span class="claim"
@@ -2713,13 +2715,13 @@ src="url_doi-org-10-1371-journal-pcbi-1010277#p57">formed preferentially
 towards the outlet region of the
 chamber</span><sup class="sn-ref"><a href="#note-139" title="Same source as note 139">139</a></sup>,
 while the experiment showed uniform growth across the width from a given
-length onwards; the simulated resistance (3.7 against 0.7 at 10 min) is
+length onwards. The simulated resistance (3.7 against 0.7 at 10 min) is
 the only number compared.</p>
 <p>The ECMO cohort’s thrombosis endpoint is dominated by deep vein
 thrombosis (81% of the 16 events), which a circuit model would not
-represent; circuit changes are one of four kinds of event. The
+represent. Circuit changes are one of four kinds of event. The
 majority-class figures of 64% and 57% assume that no patient had two
-events of a kind; the report counts events, not patients.</p>
+events of a kind. The report counts events, not patients.</p>
 </div>
 </section>
 <section id="antithrombotic-pharmacology" class="core">
@@ -2769,7 +2771,7 @@ The <span class="term"
 data-def="Activated partial thromboplastin time: a clotting time measured after starting coagulation through the intrinsic pathway with a contact activator, in seconds; it responds to factors VIII, IX, XI, XII, X, V, II and fibrinogen, and is used to follow heparin and some direct anticoagulants."
 tabindex="0">activated partial thromboplastin time</span> (aPTT), a
 clotting time started through the intrinsic pathway, is the routine test
-for heparin; the paper names the older drugs as the ones that need close
+for heparin. The paper names the older drugs as the ones that need close
 monitoring, <span class="claim"
 src="doi_10.3389_fphar.2020.01041#p14">especially the older generation
 of anticoagulants (i.e. vitamin K antagonists, heparin) with their high
@@ -2777,7 +2779,7 @@ inter-individual variability on dose
 response</span><label id="note-160" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/pharmacology/articles/10.3389/fphar.2020.01041/full" target="_blank" rel="noopener" title="paragraph p14">Hartmann et al. 2020 (QSP model of warfarin and rivaroxaban), Introduction</a></span></span>.
 Rivaroxaban, a direct oral anticoagulant, is given at fixed doses
 without routine monitoring (clinical practice, not stated in the papers
-read here); it does prolong the aPTT, and the aPTT is the endpoint the
+read here). It does prolong the aPTT, and the aPTT is the endpoint the
 same model is asked to reproduce for it below. The warfarin dose needed
 varies several-fold between patients, and <span class="claim"
 src="doi_10.3389_fphar.2020.01041#p25">about one-third of warfarin dose
@@ -2841,7 +2843,7 @@ the second difficulty.</p>
 <p><strong>Figure 4.</strong> Left: average steady-state warfarin
 exposure against daily dose for the three CYP2C9 clearances of the
 systems model (0.2, 0.14, and 0.04 L/h), relative to a normal
-metaboliser on 5 mg a day; the exposure axis stops at six times that
+metaboliser on 5 mg a day. The exposure axis stops at six times that
 reference, where the *3 line leaves the panel (exposure keeps rising in
 proportion to dose), and the dots mark the dose at which each genotype
 reaches the reference exposure. Right: the spread of measured INR values
@@ -2849,7 +2851,7 @@ around a patient’s underlying value under lognormal residual unexplained
 variability (assay noise together with unexplained day-to-day variation
 in the patient and model error) of a coefficient of variation the reader
 sets, with the target window 2.2 to 3.2 of the systems-model paper
-shaded; the teal area is the share of readings inside the window.
+shaded. The teal area is the share of readings inside the window.
 <em>Try:</em> set the variability to 20% and move the underlying INR:
 the share inside the window peaks at 66% for this window, and at 69% for
 a window of 2.0 to 3.0, which is almost certainly the window behind the
@@ -2857,7 +2859,7 @@ a window of 2.0 to 3.0, which is almost certainly the window behind the
 dosing rule can pass that peak without reducing the residual variability
 itself. Simplified: exposure uses the standard steady-state relation
 (dose rate over clearance), linear in dose, ignoring VKORC1 and all
-other covariates; the right panel is lognormal by assumption, takes the
+other covariates. The right panel is lognormal by assumption, takes the
 patient’s parameters as exactly known, and ignores how the dose would be
 changed after a reading (our arithmetic, from the papers’ clearance
 values and variability).</p>
@@ -2919,12 +2921,12 @@ a per-patient prediction, and the paper does not claim to be one.</p>
 <p>The target range the paper states, in passing, is <span class="claim"
 src="doi_10.3389_fphar.2020.01041#p43">INR is usually aimed to be
 between 2.2 and
-3.2</span><sup class="sn-ref"><a href="#note-172" title="Same source as note 172">172</a></sup>;
-this is the only numeric INR window in the papers discussed here, and
+3.2</span><sup class="sn-ref"><a href="#note-172" title="Same source as note 172">172</a></sup>.
+This is the only numeric INR window in the papers discussed here, and
 <a class="figref" href="#fig-warfarin">Figure 4</a> uses it. Other
 windows are in clinical use, and the one most often quoted is 2.0 to
 3.0, with a higher range for most mechanical valves, whose patients take
-warfarin for life (§2); no paper here states those ranges, so they enter
+warfarin for life (§2). No paper here states those ranges, so they enter
 only through our own arithmetic, where the width of the window changes
 the attainable share (below).</p>
 <p>Learned components inside cascade models, the fourth role of the
@@ -2933,7 +2935,7 @@ al. 2024), a physics-informed network fitted to two coagulation cascade
 models of 8 and 34 species, is reported to keep a low error in the
 simulated trajectories with up to 50% of the data missing and 20% noise,
 to combine synthetic with experimental thrombin data, and to infer four
-rate constants of the smaller model; hybrid models with a network inside
+rate constants of the smaller model. Hybrid models with a network inside
 the differential equations are reported as a way to give data-driven
 dose models a mechanistic structure. Neither was read for this lecture
 (lecture 3 lists Coagulo-Net as a lead as well), and these results are
@@ -3027,7 +3029,7 @@ biomarker that explains part of the residual moves that part into the
 model, and a less noisy assay removes the part that is assay noise. Any
 model, learned or mechanistic, that reports time in therapeutic range
 should be read against this ceiling. The abstract gives its target
-window no numeric range; at 20% CV the best attainable share is 69.4%
+window no numeric range. At 20% CV the best attainable share is 69.4%
 for a window of 2.0 to 3.0 and 65.6% for the 2.2 to 3.2 of the
 systems-model paper (our arithmetic), so the 69% almost certainly
 belongs to a 2.0 to 3.0 window, and our 66% in
@@ -3096,7 +3098,7 @@ is a weaker statement than it first reads.</li>
 <li>What patients would gain is almost untested: <span class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p55">four studies
 (11%) evaluated the potential clinical impact of the models by assessing
-patient-centric outcomes, and the results consistently favored ML-based
+patient-centric outcomes, and the results consistently favoured ML-based
 approaches in terms of
 INR-related</span><label id="note-187" for="sn-285" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-285" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="paragraph p55">Noviyani et al. 2026 (warfarin dosing review), Clinical Utility</a></span></span>
 measures, but <span class="claim"
@@ -3136,7 +3138,7 @@ src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p64">in practice,
 this means that while ML tools show promise, they are not yet ready for
 adoption</span><label id="note-191" for="sn-291" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-291" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="paragraph p64">Noviyani et al. 2026 (warfarin dosing review), Implications for Practice and Policy</a></span></span>.</p>
 <p>Three further works on anticoagulant dosing were not read for this
-lecture; what they are reported to show is listed here as unverified
+lecture. What they are reported to show is listed here as unverified
 leads.</p>
 <ul>
 <li>A second systematic review of machine-learning warfarin dosing
@@ -3153,7 +3155,7 @@ the review above gives.</li>
 anticoagulants is reported to find 9 (17%) prospective, of which 2 (4%
 of the 53) were externally validated, and 44 retrospective, of which 15
 reused the data set of the International Warfarin Pharmacogenetics
-Consortium (IWPC) and 12 (23% of the 53) reported external validation; 4
+Consortium (IWPC) and 12 (23% of the 53) reported external validation. 4
 of the 53 met all essential model-building criteria, and one evaluated
 patient outcomes under a direct oral anticoagulant (we read the two
 counts of external validation as referring to the two subsets).</li>
@@ -3227,14 +3229,14 @@ work.</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28
 The validation is agreement with published behaviour rather than new
 experiments: <span class="claim" src="pmc_PMC12080932#p31">our ranking
 of platelet sensitivity to antiplatelet treatments is consistent with
-microfluidics experiments which have characterized platelet responses to
+microfluidics experiments which have characterised platelet responses to
 pharmacological
 inhibition</span><label id="note-195" for="sn-300" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-300" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p31">Shankar, Sinno and Diamond 2025, Discussion</a></span></span>.
 The model thus offers a mechanism for why the same drug has very
-different effects in different people, in a geometry where flow matters;
-the result generates hypotheses and is not a dosing tool.</p>
+different effects in different people, in a geometry where flow matters.
+The result generates hypotheses and is not a dosing tool.</p>
 <p>A claim that antiplatelet drugs are of limited use against the
-shear-induced activation of §3 recurs in the device literature; the in
+shear-induced activation of §3 recurs in the device literature. The in
 vitro study behind it was not read for this lecture, so the claim is
 unverified. The DTE overview of §3 does report a laboratory comparison
 in a pump loop, where aspirin and dipyridamole <span class="claim"
@@ -3243,7 +3245,7 @@ src="pmc_PMC3552051#p12">both at a concentration of 20
 reduced the platelet activity rate <span class="claim"
 src="pmc_PMC3552051#p16">approximately a third for the Aspirin (PAR
 reduced from 3×10<sup>-4</sup> to 2×10<sup>-4</sup>) as compared to that
-achieved by the optimization (PAR reduced from 3×10<sup>-4</sup> to
+achieved by the optimisation (PAR reduced from 3×10<sup>-4</sup> to
 3×10<sup>-5</sup>), and similarly approximately a third for the
 Dipyridamole</span><label id="note-197" for="sn-302" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-302" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3552051/" target="_blank" rel="noopener" title="paragraph p16">Bluestein, Einav and Slepian 2012 (device thrombogenicity emulation methodology), 3. Results</a></span></span>
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3552051/" target="_blank" rel="noopener" data-title="Device Thrombogenicity Emulation: A Novel Methodology for Optimizing the Thromboresistance of Cardiovascular Devices">Bluestein, Einav and Slepian 2012 (device thrombogenicity emulation methodology)</a>),
@@ -3353,20 +3355,20 @@ the</span><sup class="sn-ref"><a href="#note-209" title="Same source as note 209
 three-month functional score. The review identifies three structural
 weaknesses, each of which the mechanistic models above could in
 principle address. Most models cannot represent the treatment decision
-at all, because <span class="claim"
+at all, because (i) <span class="claim"
 src="doi_10.3389_fneur.2022.934929#p15">most of the models were built on
 a data cohort where all patients received thrombolysis therapy with
 standard dosage, ignoring the impact of treatment options on the
 outcome. Only five of the
 previous</span><label id="note-210" for="sn-317" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-317" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="paragraph p15">Shao et al. 2022 (machine learning for stroke thrombolysis, review), 4. Clinical goal definition</a></span></span>
-studies used treatment as a feature; <span class="claim"
+studies used treatment as a feature, (ii) <span class="claim"
 src="doi_10.3389_fneur.2022.934929#p17">previous studies did not include
 thrombectomy following thrombolysis as a treatment
-option</span><label id="note-211" for="sn-318" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-318" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="paragraph p17">Shao et al. 2022 (machine learning for stroke thrombolysis, review), 4. Clinical goal definition</a></span></span>;
-and the clot itself is mostly unobserved, with <span class="claim"
+option</span><label id="note-211" for="sn-318" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-318" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="paragraph p17">Shao et al. 2022 (machine learning for stroke thrombolysis, review), 4. Clinical goal definition</a></span></span>,
+and (iii) the clot itself is mostly unobserved, with <span class="claim"
 src="doi_10.3389_fneur.2022.934929#p21">only a moderate number (8 in
 models assessing safety and 5 in models assessing efficiency) of studies
-included radiological features [computerized tomography (CT) scan,
+included radiological features [computerised tomography (CT) scan,
 magnetic
 resonance</span><label id="note-212" for="sn-319" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-319" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="paragraph p21">Shao et al. 2022 (machine learning for stroke thrombolysis, review), 5. Clinical feature selection</a></span></span>
 imaging]. The review reports one performance figure, and reads it as a
@@ -3384,12 +3386,12 @@ practice</span><label id="note-213" for="sn-321" class="margin-toggle sidenote-n
 literatures: <span class="claim"
 src="doi_10.3389_fneur.2022.934929#p27">fibrin-rich clots might have
 increased stiffness and decreased deformability compared with red blood
-cell-rich clots, therefore, correlating to less favorable clinical
+cell-rich clots, therefore, correlating to less favourable clinical
 outcomes</span><label id="note-214" for="sn-322" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-322" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="paragraph p27">Shao et al. 2022 (machine learning for stroke thrombolysis, review), 6. Feature engineering</a></span></span>,
 but <span class="claim"
 src="doi_10.3389_fneur.2022.934929#p27">currently, imaging evidence of
 clot characteristics was limited, including hyperdense middle cerebral
-artery sign on CT and blooming artifact on susceptibility weighted
+artery sign on CT and blooming artefact on susceptibility weighted
 imaging
 (SWI)</span><sup class="sn-ref"><a href="#note-214" title="Same source as note 214">214</a></sup>.</p>
 <p>The in silico trial programme for stroke treatment is the closest
@@ -3432,11 +3434,11 @@ findings.</p>
 model that matches an empirical one on external data without needing
 patient data to build, and a quantitative ceiling, about 69% of readings
 in the target window at 20% residual unexplained variability for a 2.0
-to 3.0 window, that bounds every method; the way past it is a covariate,
+to 3.0 window, that bounds every method. The way past it is a covariate,
 a biomarker, or a quieter assay, not a better model structure. Learned
 dose models beat conventional algorithms on at least one error metric in
 most head-to-head comparisons but are retrospective, rarely externally
-validated, and at high risk of bias in 94% of cases; an adverse-event
+validated, and at high risk of bias in 94% of cases. An adverse-event
 benefit has not been shown. For antiplatelet drugs, the donor-specific
 model explains between-person differences mechanistically in healthy
 volunteers, with drugs modelled as complete removal of one agonist. For
@@ -3445,7 +3447,7 @@ outcome classifiers that mostly cannot represent the treatment, so
 coupling the two, through clot composition on imaging, is the open
 opportunity.</p>
 <div class="details deep" data-min-level="3">
-<p><strong>Research note: the dosing ceiling, the review’s domains and
+<p><strong>Research note: the dosing ceiling, the review’s domains, and
 the thrombolysis counts.</strong> The 69% is an upper bound on an upper
 bound: it assumes the patient’s parameters are known exactly, while the
 study’s own “precision” (the average predicted probability of being in
@@ -3453,8 +3455,8 @@ the window at the chosen dose) was 52% and 61% for its two priors, which
 still carry parameter uncertainty after four days of readings. The
 alternative prior uses <span class="claim"
 src="url_page-meeting-org#p6">10-40% IIV and 18%
-RUV</span><sup class="sn-ref"><a href="#note-174" title="Same source as note 174">174</a></sup>;
-at 18% CV the ceiling would be 74% for 2.0 to 3.0 and 71% for 2.2 to 3.2
+RUV</span><sup class="sn-ref"><a href="#note-174" title="Same source as note 174">174</a></sup>.
+At 18% CV the ceiling would be 74% for 2.0 to 3.0 and 71% for 2.2 to 3.2
 (our arithmetic). The cohort was also restricted to the start of
 treatment: <span class="claim" src="url_page-meeting-org#p5">only
 in-patient data was used (up to ten INRs per
@@ -3495,21 +3497,27 @@ simulated ranking in the laboratory (the stress-accumulation redesign).
 The two reviews of clinical models report a minority externally
 validated (2 of 17 for DVT, 11 of 35 for warfarin dosing). In none of
 these five settings has a learned model been validated prospectively or
-evaluated for its effect on patient care; only four retrospective
+evaluated for its effect on patient care. Only four retrospective
 warfarin-dosing studies assessed patient-centred outcomes.</p>
 </div>
 <p>The table lists, for every study with a quantitative result in §1 to
 §5, what the model outputs, what it was compared with, on how many
 cases, and the strongest test it passed. “Reference” is what the output
 was checked against: an experiment, a simulation, an image, explant
-findings, or a clinical measurement. Abbreviations: CFD, computational
-fluid dynamics; FSI, fluid–structure interaction; micro-PIV, particle
-image velocimetry at small scale; QSP, quantitative systems
-pharmacology; ML, machine learning; DVT, deep vein thrombosis; ECMO,
-extracorporeal membrane oxygenation; AUC, area under the curve; INR,
-international normalised ratio; aPTT, activated partial thromboplastin
-time; CT and MRI, computed tomography and magnetic resonance
-imaging.</p>
+findings, or a clinical measurement. Abbreviations:</p>
+<ul>
+<li>CFD, computational fluid dynamics</li>
+<li>FSI, fluid–structure interaction</li>
+<li>micro-PIV, particle image velocimetry at small scale</li>
+<li>QSP, quantitative systems pharmacology</li>
+<li>ML, machine learning</li>
+<li>DVT, deep vein thrombosis</li>
+<li>ECMO, extracorporeal membrane oxygenation</li>
+<li>AUC, area under the curve</li>
+<li>INR, international normalised ratio</li>
+<li>aPTT, activated partial thromboplastin time</li>
+<li>CT and MRI, computed tomography and magnetic resonance imaging</li>
+</ul>
 <table style="width:100%;">
 <colgroup>
 <col style="width: 14%" />
@@ -3776,8 +3784,8 @@ reference available at the level of a whole device is the laboratory
 loop or the explant record. Where a learned model enters, its reference
 is one step further removed: the classifier of §3 is scored against the
 Eulerian model, which is itself scored against four explant regions.
-Lecture 8 treats this chain of references as the credibility question;
-here it is the reason a good number does not yet mean a clinical
+Lecture 8 treats this chain of references as the credibility question.
+Here it is the reason a good number does not yet mean a clinical
 claim.</p>
 <p><strong>Cohort size against mechanistic detail.</strong> The flow
 models that represent coagulation or platelet signalling run on one to
@@ -3790,7 +3798,7 @@ at all. No work discussed here has both.</p>
 baselines of the primer concrete: at the low prevalences that occur in
 several of these settings (the pump label rates of 0.7% and 2%, the
 lower end of DVT incidence), high sensitivity with a 5% false-positive
-rate still gives mostly false alarms; and the ECMO accuracies of §4 sit
+rate still gives mostly false alarms, and the ECMO accuracies of §4 sit
 at the majority-class line for thrombosis.</p>
 <div id="fig-baseline" class="figure" data-widget="baseline">
 <p><strong>Figure 5.</strong> Left: precision (the share of alarms that
@@ -3804,7 +3812,7 @@ that cohort (57% and 64%, our arithmetic from 19 and 16 events in 44
 patients). <em>Try:</em> lower the false-positive rate from 5% to 1%:
 precision rises steeply at low prevalence, which is why a model’s
 threshold, not its AUC, decides whether it is usable. Simplified: the
-left panel assumes one fixed operating point; the right assumes each
+left panel assumes one fixed operating point. The right assumes each
 patient has at most one event of a kind.</p>
 </div>
 <p><strong>Missing comparisons.</strong> In none of the five settings
@@ -3824,7 +3832,7 @@ column.</strong> Three distinctions decide the last column. A test is
 <em>external</em> only if the data come from patients, devices, or
 experiments that played no part in building or tuning the model: by that
 rule the only external test among the primary studies in the table is
-the warfarin dosing model’s 81-patient cohort; the systems model’s
+the warfarin dosing model’s 81-patient cohort. The systems model’s
 comparison with 373 patients, run without re-estimating any parameter,
 comes close, but it compares distributions, not individual patients, and
 the two reviews report external tests for a minority of the models they
@@ -3833,7 +3841,7 @@ internal, which is why the NeoVAD row is graded internal even though
 five designs were held back. And agreement with the output of another
 model (the pump classifier against the Eulerian model, the surrogates
 against the simulations that trained them) is not validation against
-clot at all; it bounds how well the model being imitated is
+clot at all. It bounds how well the model being imitated is
 reproduced.</p>
 <p>Two rows carry statistical caveats rather than results. The
 six-patient stasis correlation is reported with a
@@ -3843,7 +3851,7 @@ value that six pairs cannot produce (§2), and the Eulerian model’s
 is reported with a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 that four points cannot produce (§3). Both are inconsistencies inside
-the papers; in the table the cohort sizes and the
+the papers. In the table the cohort sizes and the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
 range are what can be relied on. The two six-patient valve rows are very
 probably the same six patients (§2), so the valve evidence is one small
@@ -3855,18 +3863,24 @@ cohort analysed two ways.</p>
 <div class="l1">
 <p><strong>In short.</strong> Veins and valve pockets are slow-flow
 settings where the model needed is coagulation chemistry with residence
-time; pumps are fast-flow settings where it is platelet stress
-histories; oxygenators are slow flow over an enormous foreign surface,
-where contact activation and fibrin dominate; drugs act on whichever of
+time. Pumps are fast-flow settings where it is platelet stress
+histories. Oxygenators are slow flow over an enormous foreign surface,
+where contact activation and fibrin dominate. Drugs act on whichever of
 these mechanisms their class targets. Learning appears in four roles
 across the five settings, and in only one of them, the clinical risk or
 dosing model, is it fitted to patient outcomes at all.</p>
 </div>
-<p>Abbreviations in the table: CFD, computational fluid dynamics; DVT,
-deep vein thrombosis; AUC, area under the curve; CT, computed
-tomography; ECMO, extracorporeal membrane oxygenation; QSP, quantitative
-systems pharmacology; ML, machine learning; CV, coefficient of
-variation.</p>
+<p>Abbreviations in the table:</p>
+<ul>
+<li>CFD, computational fluid dynamics</li>
+<li>DVT, deep vein thrombosis</li>
+<li>AUC, area under the curve</li>
+<li>CT, computed tomography</li>
+<li>ECMO, extracorporeal membrane oxygenation</li>
+<li>QSP, quantitative systems pharmacology</li>
+<li>ML, machine learning</li>
+<li>CV, coefficient of variation</li>
+</ul>
 <table style="width:100%;">
 <colgroup>
 <col style="width: 16%" />
@@ -4000,7 +4014,7 @@ None had been tested in the works discussed here.</li>
 <li><strong>The ceiling set by the endpoint.</strong> In warfarin
 dosing, the residual variability that no model explains, assay noise
 together with unexplained day-to-day variation and model error, caps
-time in range near 69% at 20% CV; a better dose model cannot pass that
+time in range near 69% at 20% CV. A better dose model cannot pass that
 ceiling, while a covariate, a biomarker, or a quieter assay can lower
 the residual itself. Settings with a noisy endpoint deserve the same
 calculation before a model is blamed or credited.</li>
@@ -4058,8 +4072,8 @@ measurement) accounts for the largest share of it, how much of the
 residual is assay noise that a quieter test would remove, and by how
 much would the ceiling move?</li>
 <li><strong>Clot composition as a link to treatment.</strong>
-Thrombolysis models are governed by porosity, permeability and
-composition; thrombolysis outcome classifiers almost never use imaging.
+Thrombolysis models are governed by porosity, permeability, and
+composition. Thrombolysis outcome classifiers almost never use imaging.
 Can clot composition estimated from CT or MRI serve as the input that
 makes a physical lysis model patient-specific, and does it improve
 outcome prediction over clinical variables?</li>
@@ -4142,7 +4156,7 @@ instead of a better model structure?</li>
 <ol type="1">
 <li>Slow flow lets thrombin accumulate near the wall for minutes to
 hours, so the coagulation cascade turns fibrinogen into fibrin, which
-forms the bulk of a venous clot; in the Fogelson group’s account fibrin
+forms the bulk of a venous clot. In the Fogelson group’s account fibrin
 dominates under very slow flow. In a pump gap platelets pass in
 milliseconds under stresses high enough to activate them mechanically,
 so the platelet response to stress, not slow chemistry, is the first
@@ -4153,9 +4167,9 @@ concentration, which the model takes from a thrombin-generation curve,
 sets the rate: 410 nM of fibrin per second at 10 nM thrombin, which
 reaches the 1,000 nM fibrin threshold of the three-dimensional models in
 about 2.5 s (§1).</li>
-<li>It is one patient and one quantity; the clot was seeded where a
+<li>It is one patient and one quantity. The clot was seeded where a
 steady simulation showed slow flow (below 0.001 m/s and 100 s⁻¹), not
-predicted from scratch; the volume was read at an arbitrary 100 s of
+predicted from scratch. The volume was read at an arbitrary 100 s of
 simulated time, and a growing clot passes through every volume at some
 time. The authors call the evaluation qualitative (§1).</li>
 <li>With
@@ -4164,13 +4178,13 @@ of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">n = 6</annotation></semantics></math>,
 an uninformative score puts the three clot patients lowest with
 probability
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>6</mn><mn>3</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mn>20</mn><mo>=</mo><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1/\binom{6}{3} = 1/20 = 5\%</annotation></semantics></math>;
-allowing either direction, 10%. The same six patients also carry the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>6</mn><mn>3</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mn>20</mn><mo>=</mo><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1/\binom{6}{3} = 1/20 = 5\%</annotation></semantics></math>.
+Allowing either direction, 10%. The same six patients also carry the
 stasis-volume correlation, so the two valve results are one cohort read
 twice (§2).</li>
 <li>The target itself is a modelling choice. A network that reproduces
 one risk map perfectly inherits that map’s choice of where risk lies and
-which device is worse; its accuracy against the map says nothing about
+which device is worse. Its accuracy against the map says nothing about
 clot in patients (§2).</li>
 <li>The tenfold reduction is against the original DeBakey design, in the
 same loop, with the same donors. Against the HeartMate II, at 10,000
@@ -4190,7 +4204,7 @@ describes; the companion value
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>0.93</mn></mrow><annotation encoding="application/x-tex">R^2 = 0.93</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.035</mn></mrow><annotation encoding="application/x-tex">p = 0.035</annotation></semantics></math>)
 does check out. Before “validated”: more devices, more regions or finer
-labels, and a test on a pump the model was not tuned on; the authors say
+labels, and a test on a pump the model was not tuned on. The authors say
 so themselves (§3).</li>
 <li>About 0.11: nine in ten alarms would be false at that label rate
 (primer, <a class="figref" href="#fig-baseline">Figure 5</a>). A map
@@ -4202,7 +4216,7 @@ initiated by factor XII adsorbing to the foreign surface. Adding contact
 activation, a partial intrinsic cascade, and fibrin production produced
 a clot in line with the measured one (with initial growth
 underpredicted), while raising the platelet model’s deposition rates a
-hundredfold did not; part of the difference is also definitional, since
+hundredfold did not. Part of the difference is also definitional, since
 the platelet-only model counts only platelet volume as thrombus
 (§4).</li>
 <li>If the 16 events are in 16 patients, always predicting “no
@@ -4210,14 +4224,14 @@ thrombosis” is right 28 of 44 times, 64%. The reported range reaches
 that line and does not pass it, so the models add nothing measurable for
 thrombosis in this cohort (§4).</li>
 <li>Exposure is five times higher at the same dose, since average
-steady-state concentration is dose rate over clearance; a fifth of the
+steady-state concentration is dose rate over clearance. A fifth of the
 dose gives the same exposure (one milligram a day where the common
 variant takes five). The clearances are the paper’s, the division ours,
 and it ignores VKORC1 and every other covariate (§5,
 <a class="figref" href="#fig-warfarin">Figure 4</a>).</li>
 <li>Because with lognormal residual unexplained variability of 20% CV
 the INR can be in the target window with at most about 69% probability
-(for a window of 2.0 to 3.0; 66% for 2.2 to 3.2), whatever the model’s
+(for a window of 2.0 to 3.0, 66% for 2.2 to 3.2), whatever the model’s
 structure. That residual is assay noise plus everything the model does
 not represent, from vitamin K in the diet to missed doses, plus model
 error. So ask what would reduce it: a covariate or biomarker that
@@ -4330,6 +4344,6 @@ part that is measurement noise (§5).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-07 · 331 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-07 · 331 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -399,7 +399,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Multi-fidelity models, uncertainty intervals, error composition, cross-layer coupling and failure modes in thrombosis modelling</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 75 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the exact
@@ -432,9 +432,9 @@ give nearly the same answer, and at what loss of accuracy (§1 to
 can be said about the error of what comes out: an interval that contains
 the truth with a stated probability, or a bound that names where the
 error comes from (§4, §5)?</li>
-<li><strong>Coupling, generalisation and failure modes.</strong> How are
-the layers coupled, which design choices let a learned model work on a
-vessel or a device it was not trained on, and which failures have
+<li><strong>Coupling, generalisation, and failure modes.</strong> How
+are the layers coupled, which design choices let a learned model work on
+a vessel or a device it was not trained on, and which failures have
 actually been documented in the papers that lectures 1 to 4 read (§6 to
 §8)?</li>
 </ol>
@@ -479,7 +479,7 @@ and lecture 8 the regulatory frameworks for model credibility to which
 §4 and §5 lead.</p>
 <section id="background-fidelity-residence-time-error-and-uncertainty"
 class="primer core">
-<h2 class="primer">Background: fidelity, residence time, error and
+<h2 class="primer">Background: fidelity, residence time, error, and
 uncertainty</h2>
 <div class="l1">
 <p><strong>In short.</strong> The same physical question can be computed
@@ -505,7 +505,7 @@ tabindex="0">reaction–advection–diffusion</span> equations, one per
 species, solved on a fine mesh in the flow computed by <span
 class="term"
 data-def="Computational fluid dynamics: solving the equations of fluid flow (here the Navier–Stokes equations for blood) numerically on a mesh of the vessel or chamber."
-tabindex="0">computational fluid dynamics</span>; lower-fidelity
+tabindex="0">computational fluid dynamics</span>. Lower-fidelity
 versions drop species, dimensions, diffusion, or the feedback of the
 clot on the flow. A <span class="term"
 data-def="A fast model (often a neural network) trained to reproduce the outputs of an expensive simulator over a range of inputs."
@@ -531,7 +531,7 @@ its own: it is carried by the flow and grows by one second per second.
 Old blood is where coagulation has had time to progress, which is why
 residence time is used as a cheap indicator of clotting risk in the left
 atrial appendage and in aneurysms (lecture 1, §8). The fluid at one
-point is a mixture of parcels that arrived at different times; the
+point is a mixture of parcels that arrived at different times. The
 mixture has a mean age
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>t</mi><mo accent="true">‾</mo></mover><mi>R</mi></msub><annotation encoding="application/x-tex">\bar t_R</annotation></semantics></math>
 and a spread
@@ -571,7 +571,7 @@ question, and shrinks with more data. <span class="term"
 data-def="Estimating how uncertain a model’s output is, from uncertain inputs, parameters and model form, and reporting it with the prediction (for example as an interval or a probability distribution)."
 tabindex="0">Uncertainty quantification</span> reports one or both with
 the prediction, usually as an interval.</p>
-<h3 id="coverage-quantiles-and-exchangeability">Coverage, quantiles and
+<h3 id="coverage-quantiles-and-exchangeability">Coverage, quantiles, and
 exchangeability</h3>
 <p>An interval method with nominal level 90% should contain the true
 value in 90% of the cases it is used on. The fraction it actually
@@ -587,13 +587,13 @@ the value below which 90% of them lie.</p>
 Calibration cases and new cases are <span class="term"
 data-def="A property of a sequence of cases: their joint distribution does not change when they are reordered. Independent draws from one distribution are exchangeable; conformal guarantees assume it for calibration and test cases."
 tabindex="0">exchangeable</span> if their joint distribution does not
-change when they are reordered; independent draws from one distribution
+change when they are reordered. Independent draws from one distribution
 are exchangeable. A model calibrated on synthetic vessels and used on
 patients, or calibrated on one hospital’s scanner and used on another’s,
 violates the assumption. Such a change between the data a model was
 built on and the data it meets is a <span class="term"
 data-def="A change between the data a model was built or calibrated on and the data it is used on, for example from synthetic to patient anatomies or from one scanner to another."
-tabindex="0">distribution shift</span>; inputs unlike the training data
+tabindex="0">distribution shift</span>. Inputs unlike the training data
 are <span class="term"
 data-def="Inputs unlike those a model was trained on (another anatomy, flow regime or scanner); learned models can be much less accurate there than their test error suggests."
 tabindex="0">out of distribution</span>.</p>
@@ -612,8 +612,8 @@ smaller than the four accurate points alone
 surrogates the cheap level is often a simpler equation (Stokes flow
 without inertia instead of the full Navier–Stokes equations) or
 synthetic data (simulated MRI instead of real scans). The gains reported
-so far are modest and come from two-dimensional or synthetic settings;
-the multi-fidelity training sets reported for thrombosis-specific
+so far are modest and come from two-dimensional or synthetic settings.
+The multi-fidelity training sets reported for thrombosis-specific
 surrogates come from works not read for this lecture and are unverified
 (research note below).</p>
 </div>
@@ -666,18 +666,19 @@ src="1903.00104v1#S3.SS1.SSS1.p2">slightly better than the
 Co-Kriging</span><label id="note-4" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1903.00104v1#S3.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.p2">Meng and Karniadakis 2019, Section 3.1 Function approximation, ‘3.1.1 Continuous function with linear correlation’</a></span></span>,
 the Gaussian-process version of the same idea.</p>
 <p><a class="figref" href="#fig-fidelity">Figure 1</a> reproduces the
-example with simpler fits (ours, <code>js/math/t5.js</code>). A cubic
-through the four expensive points has a relative
+example with simpler fits (ours, <code>js/math/t5.js</code>): (i) a
+cubic through the four expensive points has a relative
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mn>2</mn></msup><annotation encoding="application/x-tex">L^2</annotation></semantics></math>
-error of 0.855; the cheap model alone, a spline through its eleven
-points, 1.356, because its values are wrong everywhere; the correction
+error of 0.855, (ii) the cheap model alone, a spline through its eleven
+points, 1.356, because its values are wrong everywhere, and (iii) the
+correction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>H</mi></msub><mo>≈</mo><mi>ρ</mi><mspace width="0.167em"></mspace><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>L</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>a</mi><mo>+</mo><mi>b</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">y_H \approx \rho\,\hat y_L(x) + a + bx</annotation></semantics></math>
 fitted to the four expensive points recovers
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>2.00</mn></mrow><annotation encoding="application/x-tex">\rho = 2.00</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>20.0</mn></mrow><annotation encoding="application/x-tex">a = 20.0</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>−</mi><mn>20.0</mn></mrow><annotation encoding="application/x-tex">b = -20.0</annotation></semantics></math>,
 the exact relation between the two functions, with error 0.067. The
-remaining error comes from the spline’s own interpolation error; with
+remaining error comes from the spline’s own interpolation error. With
 six cheap points instead of eleven it rises to 0.259, because the spline
 through six points misses the shallow first trough (near
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">x = 0.15</annotation></semantics></math>
@@ -693,13 +694,13 @@ The correction therefore inherits the cheap model’s errors of shape.</p>
 <div id="fig-fidelity" class="figure" data-widget="fidelity">
 <p><strong>Figure 1.</strong> Four expensive points (large ochre dots)
 and eleven cheap points (small) of the two-fidelity example of Meng and
-Karniadakis. Thick slate: the high-fidelity function; dashed grey: the
-low-fidelity one. <em>Try:</em> switch between the three fits; then
+Karniadakis. Thick slate: the high-fidelity function. Dashed grey: the
+low-fidelity one. <em>Try:</em> switch between the three fits, then
 reduce the cheap points to six and watch the multi-fidelity fit lose the
 shallow first trough near
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">x = 0.15</annotation></semantics></math>
 and flatten the deep second one. Simplified: polynomial, spline, and
-least-squares fits stand in for the networks of the paper; the relation
+least-squares fits stand in for the networks of the paper. The relation
 between the two fidelities is exactly linear here, which is the easy
 case.</p>
 </div>
@@ -767,8 +768,8 @@ real ones. 4DFlowNet super-resolves 4D flow MRI (lecture 4, §8) and was
 flow MR
 data</span><label id="note-11" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2004.07035v1#p9" target="_blank" rel="noopener" title="paragraph p9">Ferdian et al. 2020, Section 1 Introduction</a></span></span>
 made from CFD of three aortas
-(<a class="cite" href="https://arxiv.org/abs/2004.07035" target="_blank" rel="noopener" data-title="4DFlowNet: Super-Resolution 4D Flow MRI using Deep Learning and Computational Fluid Dynamics" data-authors="Edward Ferdian, Avan Suinesiaputra, David Dubowitz, and 4 others">Ferdian et al. 2020</a>);
-the real scans enter only at test time. On a phantom and one volunteer
+(<a class="cite" href="https://arxiv.org/abs/2004.07035" target="_blank" rel="noopener" data-title="4DFlowNet: Super-Resolution 4D Flow MRI using Deep Learning and Computational Fluid Dynamics" data-authors="Edward Ferdian, Avan Suinesiaputra, David Dubowitz, and 4 others">Ferdian et al. 2020</a>).
+The real scans enter only at test time. On a phantom and one volunteer
 the flow rates had <span class="claim" src="2004.07035v1#p4">absolute
 relative error of 0.6 to 5.8% and 1.1 to
 3.8%</span><label id="note-12" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2004.07035v1#p4" target="_blank" rel="noopener" title="paragraph p4">Ferdian et al. 2020, abstract</a></span></span>.
@@ -793,12 +794,12 @@ are taken up in §4.</p>
 <p><strong>Research note: settings, and leads from works not
 read.</strong> Songia and colleagues’ domains are two-dimensional with
 steady flow, the reported gain is in SMAE, and the paper gives no cost
-saving in numbers; the 2D Stokes level costs nothing extra only because
+saving in numbers. The 2D Stokes level costs nothing extra only because
 their solver computes it anyway as an initial guess. Moya and colleagues
 pair a multi-fidelity DeepONet with conformal calibration on a
-jump-function version of the same two-fidelity construction; §4 gives
+jump-function version of the same two-fidelity construction. §4 gives
 the coverage. Three works on multi-fidelity training of haemodynamic
-surrogates were not read for this lecture; what they report is listed
+surrogates were not read for this lecture. What they report is listed
 here as unverified leads, and none of their numbers is used elsewhere. A
 numerical study of heart–aorta fluid–structure interaction (Applied
 Sciences, 2025) reports the cost of three-dimensional pulsatile
@@ -806,7 +807,7 @@ fluid–structure runs. STEP, a deep-learning model of coronary wall shear
 stress (bioRxiv, 2026), reports pretraining on 11,656 steady and
 fine-tuning on 449 transient simulations. Coagulo-Net (Neural Networks,
 2024) reports physics-informed networks that combine simulated and
-experimental coagulation data. Not read; unverified.</p>
+experimental coagulation data. Not read, unverified.</p>
 </div>
 <h3 id="in-practice">In practice</h3>
 <p>A multi-fidelity design pays when the cheap model captures the shape
@@ -815,7 +816,7 @@ between fidelities on the expensive points you have before trusting the
 fit, keep a few expensive runs out for testing, and report the error
 against the high-fidelity reference, not against the cheap model.
 Synthetic data that omit physics the real data contain (moving walls,
-non-Newtonian blood, scanner artefacts) are a lower fidelity too; their
+non-Newtonian blood, scanner artefacts) are a lower fidelity too. Their
 gap to real data must be measured on real data.</p>
 </section>
 <section id="a-multi-fidelity-reduction-of-the-coagulation-cascade"
@@ -830,13 +831,13 @@ diffuse, each parcel of blood would react like a closed test tube whose
 only relevant property is its age. Then one transport equation for the
 age of the blood, plus a set of cheap ordinary differential equations
 for the chemistry, replaces all the species equations. Ages are never
-perfectly sharp, because diffusion and the numerical method blur them;
-where a parcel mixes blood of different ages and the chemistry is
+perfectly sharp, because diffusion and the numerical method blur them.
+Where a parcel mixes blood of different ages and the chemistry is
 nonlinear, the first-order model errs, and a second equation for the
 spread of ages corrects most of the error
 (<a class="figref" href="#fig-mufi">Figure 2</a>). In a two-dimensional
 aneurysm-like cavity with nine species, the two reduced models ran 15.7
-and 9.1 times faster than the full model; the first-order model’s
+and 9.1 times faster than the full model. The first-order model’s
 thrombin error grew to about 20% by 20 heartbeats, the second-order
 model’s stayed below 2%.</p>
 </div>
@@ -850,7 +851,7 @@ a concentration
 carried by the velocity field
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒗</mi><annotation encoding="application/x-tex">\mathbf{v}</annotation></semantics></math>,
 diffusing with coefficient
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>,
 and reacting at rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>u</mi><mi>N</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_i(u_1, \dots, u_N)</annotation></semantics></math>.
 In the paper’s high-fidelity (HiFi) model the flow is an input: <span
@@ -859,7 +860,7 @@ class="claim" src="doi_10.1371_journal.pcbi.1011583#p28">assuming that
 is known, this HiFi model can be
 solved</span><label id="note-16" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="paragraph p28">Guerrero-Hurtado et al. 2023, High-fidelity and first-order multi-fidelity coagulation models</a></span></span>
 (<a class="cite" href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&amp;type=printable" target="_blank" rel="noopener" data-title="Efficient multi-fidelity computation of blood coagulation under flow">Guerrero-Hurtado et al. 2023</a>).
-The chemistry does not act back on the flow; §6 returns to this.</p>
+The chemistry does not act back on the flow. §6 returns to this.</p>
 <p>The cost of the HiFi model in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
 space dimensions on a mesh with
@@ -927,8 +928,8 @@ own. <span class="claim"
 src="doi_10.1371_journal.pcbi.1011583#p36">Numerical dissipation helps
 control instabilities and spurious oscillations but it is a source of
 numerical
-error</span><label id="note-22" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="paragraph p36">Guerrero-Hurtado et al. 2023, Higher-order multi-fidelity approximations</a></span></span>;
-it blurs the age field, so the blood in one cell becomes a mixture of
+error</span><label id="note-22" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="paragraph p36">Guerrero-Hurtado et al. 2023, Higher-order multi-fidelity approximations</a></span></span>.
+It blurs the age field, so the blood in one cell becomes a mixture of
 ages with mean
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>t</mi><mo accent="true">‾</mo></mover><mi>R</mi></msub><annotation encoding="application/x-tex">\bar t_R</annotation></semantics></math>
 and variance
@@ -971,11 +972,11 @@ spread normally around
 Where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
 curves upward (before the midpoint) MuFi-1 underestimates the mixture’s
-concentration; where it curves downward (after) it overestimates; at the
+concentration. Where it curves downward (after) it overestimates. At the
 midpoint, the inflection point, it is exact. With a spread of 3 cycles
-and mean age 10 cycles, the mixture’s value is 0.138, MuFi-1 gives 0.076
-and MuFi-2 0.143. Averaged over the rise, the relative error of MuFi-1
-is 2.0%, 7.1%, and 13.9% for
+and mean age 10 cycles, the mixture’s value is 0.138, MuFi-1 gives
+0.076, and MuFi-2 0.143. Averaged over the rise, the relative error of
+MuFi-1 is 2.0%, 7.1%, and 13.9% for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>T</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sigma_T = 1</annotation></semantics></math>,
 2, and 3 cycles; of MuFi-2, 0.1%, 1.0%, and 3.8%. The error depends on
 the spread relative to the width of the rise: at
@@ -1030,7 +1031,7 @@ logistic rise and normal age spreads stand in for the nine-species
 cascade and the computed age fields. The large MuFi-2 error at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>T</mi></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\sigma_T = 4</annotation></semantics></math>
 with the sharp rise, and MuFi-1’s overestimate above the midpoint, are
-properties of this toy; the paper finds MuFi-2 nearly exact where
+properties of this toy. The paper finds MuFi-2 nearly exact where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>T</mi></msub><annotation encoding="application/x-tex">\sigma_T</annotation></semantics></math>
 is 3 to 4 cycles, and MuFi-1 underestimating.</p>
 </div>
@@ -1067,7 +1068,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
 is not given separately.</p>
 <p>The benchmark is <span class="claim"
-src="doi_10.1371_journal.pcbi.1011583#p54">an idealized two-dimensional
+src="doi_10.1371_journal.pcbi.1011583#p54">an idealised two-dimensional
 geometry that broadly resembles a cerebral aneurysm or the left atrial
 appendage</span><label id="note-29" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="paragraph p54">Guerrero-Hurtado et al. 2023, Test case: Coagulation cascade in an idealized aneurysm</a></span></span>,
 with <span class="claim"
@@ -1097,7 +1098,7 @@ hours</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31
 <span class="claim" src="doi_10.1371_journal.pcbi.1011583#p109">a
 speedup of 15.7 and
 9.1</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>
-(the paper labels both “MuFi-1”; 66.67/7.36 = 9.06, so the second is
+(the paper labels both “MuFi-1”. 66.67/7.36 = 9.06, so the second is
 MuFi-2). With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">N = 9</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>/</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">N/p</annotation></semantics></math>
@@ -1121,7 +1122,7 @@ src="doi_10.1371_journal.pcbi.1011583#p115">spatially averaged errors
 for thrombin inside the cavity that remain below 10% for up to 10
 simulation
 cycles</span><label id="note-32" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="paragraph p115">Guerrero-Hurtado et al. 2023, Discussion</a></span></span>
-and then underestimates all species; <span class="claim"
+and then underestimates all species, and <span class="claim"
 src="doi_10.1371_journal.pcbi.1011583#p14">the thrombin concentration
 departs from the high-fidelity solution by under 20% (p = 1) and 2% (p =
 2) after 20 cardiac
@@ -1147,7 +1148,7 @@ species</span><label id="note-36" for="sn-55" class="margin-toggle sidenote-numb
 <p><strong>Research note: scope of the benchmark.</strong> The benchmark
 is two-dimensional, an idealised cavity that the authors say resembles
 both an aneurysm and the appendage, run for 20 cycles with the velocity
-field given; MuFi-1 tracks the HiFi solution to about 10 cycles and
+field given. MuFi-1 tracks the HiFi solution to about 10 cycles and
 MuFi-2 to 20. Of the nine species, <span class="claim"
 src="doi_10.1371_journal.pcbi.1011583#p115">the accuracy of the MuFi
 models is worst for PCa, the species with the fastest growth
@@ -1168,7 +1169,7 @@ src="doi_10.1371_journal.pcbi.1011583#p119">The study focuses on the
 intrinsic coagulation
 cascade</span><label id="note-39" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="paragraph p119">Guerrero-Hurtado et al. 2023, Discussion</a></span></span>,
 without species released from the wall. The paper’s statement of the two
-speedups labels both “MuFi-1”; from the timings (66.67/7.36 = 9.06) the
+speedups labels both “MuFi-1”. From the timings (66.67/7.36 = 9.06) the
 second is MuFi-2.</p>
 </div>
 <h3 id="in-practice-1">In practice</h3>
@@ -1181,7 +1182,7 @@ src="doi_10.1371_journal.pcbi.1011583#p117">solving the p-PDEs does not
 need to be redone unless the anatomy or inflow/outflow conditions
 change</span><label id="note-40" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="paragraph p117">Guerrero-Hurtado et al. 2023, Discussion</a></span></span>,
 so many kinetic models, drug effects, or parameter draws can be run on
-one flow; the authors suggest it <span class="claim"
+one flow. The authors suggest it <span class="claim"
 src="doi_10.1371_journal.pcbi.1011583#p117">for sensitivity analyses,
 uncertainty quantification, kinetics model
 comparisons</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>.
@@ -1202,7 +1203,7 @@ shapes not yet simulated, and only the most useful ones are sent to the
 solver. In the one haemodynamics study read, on synthetic coronary
 bifurcations, picking shapes on which the model’s prediction violates
 the flow equations most needed about half as many simulations once 64 or
-more had been run; with fewer, random choice was as good or better.</p>
+more had been run. With fewer, random choice was as good or better.</p>
 </div>
 <h3 id="the-active-learning-loop-and-acquisition-scores">The
 active-learning loop and acquisition scores</h3>
@@ -1221,13 +1222,13 @@ on geometrical variance, ensemble uncertainty, and adherence to the
 physics governing fluid
 dynamics</span><label id="note-42" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ris.utwente.nl/ws/portalfiles/portal/501719461/2503.03453v1.pdf" target="_blank" rel="noopener" title="paragraph p5">Rygiel et al. 2025 (active learning), Active Learning for Deep Learning-Based Hemodynamic Parameter Estimation</a></span></span>
 (<a class="cite" href="https://ris.utwente.nl/ws/portalfiles/portal/501719461/2503.03453v1.pdf" target="_blank" rel="noopener" data-title="Active Learning for Deep Learning-Based Hemodynamic Parameter Estimation">Rygiel et al. 2025 (active learning)</a>):
-shapes most unlike those already simulated; shapes on which copies of
-the model disagree (here <span class="claim"
+(i) shapes most unlike those already simulated, (ii) shapes on which
+copies of the model disagree (here <span class="claim"
 src="url_ris-utwente-nl-ws-portalfiles-portal-501719461-2503-03453v1#p17">Monte
 Carlo dropout approximates training multiple
-models</span><label id="note-43" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ris.utwente.nl/ws/portalfiles/portal/501719461/2503.03453v1.pdf" target="_blank" rel="noopener" title="paragraph p17">Rygiel et al. 2025 (active learning), Section 2.1 Query Strategies</a></span></span>);
-and shapes whose predicted velocity field has the largest residual of
-the Navier–Stokes equations, <span class="claim"
+models</span><label id="note-43" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ris.utwente.nl/ws/portalfiles/portal/501719461/2503.03453v1.pdf" target="_blank" rel="noopener" title="paragraph p17">Rygiel et al. 2025 (active learning), Section 2.1 Query Strategies</a></span></span>),
+and (iii) shapes whose predicted velocity field has the largest residual
+of the Navier–Stokes equations, <span class="claim"
 src="url_ris-utwente-nl-ws-portalfiles-portal-501719461-2503-03453v1#p20"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>N</mi><mi>S</mi></mrow></msub><mo>=</mo><msub><mi>L</mi><mrow><mi>c</mi><mi>o</mi><mi>n</mi><mi>t</mi><mi>i</mi><mi>n</mi><mi>u</mi><mi>i</mi><mi>t</mi><mi>y</mi></mrow></msub><mo>+</mo><mi>λ</mi><msub><mi>L</mi><mrow><mi>m</mi><mi>o</mi><mi>m</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>u</mi><mi>m</mi></mrow></msub></mrow><annotation encoding="application/x-tex">L_{NS} = L_{continuity} + \lambda L_{momentum}</annotation></semantics></math>
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\lambda = 10^{-4}</annotation></semantics></math></span><label id="note-44" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ris.utwente.nl/ws/portalfiles/portal/501719461/2503.03453v1.pdf" target="_blank" rel="noopener" title="paragraph p20">Rygiel et al. 2025 (active learning), Section 2.1 Query Strategies</a></span></span>.
@@ -1239,11 +1240,11 @@ coronary bifurcations</h3>
 src="url_ris-utwente-nl-ws-portalfiles-portal-501719461-2503-03453v1#p23">2,000
 synthetic left main coronary bifurcations, with steady-state,
 fixed-boundary CFD taking around 15 min per
-sample</span><label id="note-45" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ris.utwente.nl/ws/portalfiles/portal/501719461/2503.03453v1.pdf" target="_blank" rel="noopener" title="paragraph p23">Rygiel et al. 2025 (active learning), Section 2.3 Quantitative Evaluation</a></span></span>;
-a <span class="term"
+sample</span><label id="note-45" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ris.utwente.nl/ws/portalfiles/portal/501719461/2503.03453v1.pdf" target="_blank" rel="noopener" title="paragraph p23">Rygiel et al. 2025 (active learning), Section 2.3 Quantitative Evaluation</a></span></span>.
+A <span class="term"
 data-def="A neural network for point clouds that applies a shared small network to each point and pools features over nested neighbourhoods, so that it does not depend on the order of the points."
 tabindex="0">PointNet++</span> network, which treats the lumen as a
-cloud of points, predicts the velocity field inside it; 1,000 shapes are
+cloud of points, predicts the velocity field inside it. 1,000 shapes are
 held out for testing and 1,000 form the pool. <span class="claim"
 src="url_ris-utwente-nl-ws-portalfiles-portal-501719461-2503-03453v1#p28">Six
 rounds are performed, with the query pool growing to 4, 8, 16, 32, 64
@@ -1284,7 +1285,7 @@ query, also tracked the model’s true error on unlabelled cases: <span
 class="claim"
 src="url_ris-utwente-nl-ws-portalfiles-portal-501719461-2503-03453v1#p33">the
 PA query provides an accurate estimate of the model’s true performance
-on unlabeled
+on unlabelled
 cases</span><label id="note-51" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ris.utwente.nl/ws/portalfiles/portal/501719461/2503.03453v1.pdf" target="_blank" rel="noopener" title="paragraph p33">Rygiel et al. 2025 (active learning), Section 3.2 Sample-Specific Performance</a></span></span>,
 which makes it a candidate warning signal at deployment as well
 (§4).</p>
@@ -1299,7 +1300,7 @@ model-independent</span><sup class="sn-ref"><a href="#note-52" title="Same sourc
 <div class="details deep">
 <p><strong>Research note: scope of the evidence.</strong> The one
 primary active-learning paper read uses synthetic coronary bifurcations
-with steady flow and fixed boundary conditions; the label saving is
+with steady flow and fixed boundary conditions. The label saving is
 about two-fold and appears only from 64 labelled samples on, with random
 sampling better below that. The table reports <span class="claim"
 src="url_ris-utwente-nl-ws-portalfiles-portal-501719461-2503-03453v1#p25">mean
@@ -1315,7 +1316,7 @@ among the texts read.</p>
 </div>
 <h3 id="in-practice-2">In practice</h3>
 <p>Start with a random batch large enough to train a usable model (here,
-several dozen shapes) before ranking by model-based scores; use a score
+several dozen shapes) before ranking by model-based scores. Use a score
 that can be computed without labels, such as a physics residual, and
 keep a random test set that the acquisition never touches, because an
 actively chosen training set is no longer representative of the
@@ -1325,9 +1326,9 @@ population.</p>
 <h2>4. Uncertainty intervals and their coverage</h2>
 <div class="l1">
 <p><strong>In short.</strong> A surrogate that returns one number per
-point gives no sign of when it is wrong. Bayesian sampling, ensembles
+point gives no sign of when it is wrong. Bayesian sampling, ensembles,
 and dropout attach a spread, but nothing guarantees that a 95% interval
-from them contains the truth 95% of the time; in the test problems read,
+from them contains the truth 95% of the time. In the test problems read,
 uncorrected intervals covered anywhere from 4% to 100% of the points
 they should have covered 95% of, too narrow in some problems and too
 wide in others. <span class="term"
@@ -1339,7 +1340,7 @@ that only a small, chosen fraction of calibration cases exceeded. The
 guarantee is exact but limited: it holds on average over cases, and only
 if new cases are exchangeable with the calibration cases. Under a
 distribution shift it fails
-(<a class="figref" href="#fig-conformal">Figure 3</a>); reweighting and
+(<a class="figref" href="#fig-conformal">Figure 3</a>). Reweighting and
 online adjustment repair it only under further assumptions. None of the
 conformal methods read has been tested on patient data. The one
 thrombosis study read with calibrated bands uses simulated clot-growth
@@ -1347,7 +1348,7 @@ curves; there the bands reach their nominal coverage point by point but
 cover only about half of the whole curves, and their coverage collapses
 outside the training range.</p>
 </div>
-<h3 id="bayesian-ensemble-and-dropout-intervals">Bayesian, ensemble and
+<h3 id="bayesian-ensemble-and-dropout-intervals">Bayesian, ensemble, and
 dropout intervals</h3>
 <p>Lecture 3 (§6) used Bayesian inference with a fast surrogate, sampled
 by <span class="term"
@@ -1380,7 +1381,7 @@ diastolic and systolic pressures in the brachial artery match the cuff
 measurements of Patient
 2</span><label id="note-57" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eprints.gla.ac.uk/387530/2/387530.pdf" target="_blank" rel="noopener" title="paragraph p116">Ryan et al. 2026 (physics-informed neural operators, Fontan), Patient-Specific Inference for Non-invasive Pressure Predictions</a></span></span>.
 Such bands are as trustworthy as the prior, the likelihood, and the
-surrogate; with two patients their coverage cannot be measured.</p>
+surrogate. With two patients their coverage cannot be measured.</p>
 <p>Other ways to obtain a spread are an <span class="term"
 data-def="Several networks trained independently (different initialisations or data orderings); the spread of their predictions is used as a measure of uncertainty."
 tabindex="0">ensemble</span> of independently trained networks and <span
@@ -1403,7 +1404,7 @@ src="pmc_PMC12145504#p135">a Gaussian noise model on top of
 synthetically generated data instead of real patient-specific
 data</span><label id="note-60" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12145504/" target="_blank" rel="noopener" title="paragraph p135">De Florio et al. 2025 (total uncertainty in CVSim-6 reconstruction), Discussion and conclusions</a></span></span>.</p>
 <p>Heuristic spreads are often badly calibrated. Rescaling the spread by
-a dropout rate or a prior width can make the interval any width; in a
+a dropout rate or a prior width can make the interval any width. In a
 physics-informed network for a Poisson-type problem, Shih and Liang find
 that <span class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2025-file-6cf37dc82#p70">the
@@ -1418,10 +1419,10 @@ two-dimensional Allen–Cahn problem Monte Carlo dropout covered only
 <span class="claim" src="2509.13717v1#S4.T1">0.42 of the
 points</span><label id="note-62" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.13717v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Yu et al. 2025, Table 1</a></span></span>,
 a latent-distance score <span class="claim"
-src="2509.13717v1#S4.T1">0.84</span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>
+src="2509.13717v1#S4.T1">0.84</span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>,
 and a Gaussian-dropout model <span class="claim"
-src="2509.13717v1#S4.T1">1.00</span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>;
-on a three-dimensional Helmholtz problem the same dropout model covered
+src="2509.13717v1#S4.T1">1.00</span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>.
+On a three-dimensional Helmholtz problem the same dropout model covered
 <span class="claim"
 src="2509.13717v1#S4.T2">0.99</span><label id="note-63" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.13717v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Yu et al. 2025, Table 2</a></span></span>
 and the latent-distance score <span class="claim"
@@ -1440,7 +1441,7 @@ inflated coverage rates and excessively wide confidence
 intervals</span><label id="note-65" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/6cf37dc8245671ed1b7da10e49ad852b-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p74">Shih and Liang 2025 (EFI), Section 4.1 1-D Poisson Equation</a></span></span>
 in their Poisson problem. Neural operators (DeepONets, lecture 2 §5)
 were tested on a pendulum, a diffusion–reaction system, and Burgers’
-equation; on the pendulum, the uncorrected intervals of two variants
+equation. On the pendulum, the uncorrected intervals of two variants
 covered <span class="claim" src="2402.15406v1#S4.T3">3.80% and
 55.31%</span><label id="note-66" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15406v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Moya et al. 2024, Table 3</a></span></span>
 at a nominal 95%
@@ -1468,8 +1469,8 @@ src="2107.07511v6#S1.SS1.p2"><math display="inline" xmlns="http://www.w3.org/199
 such that larger scores encode worse agreement between
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></span><label id="note-69" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.07511v6#S1.SS1.p2" target="_blank" rel="noopener" title="paragraph S1.SS1.p2">Angelopoulos and Bates 2021, Section 1.1 Instructions for Conformal Prediction</a></span></span>;
-for regression,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></span><label id="note-69" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.07511v6#S1.SS1.p2" target="_blank" rel="noopener" title="paragraph S1.SS1.p2">Angelopoulos and Bates 2021, Section 1.1 Instructions for Conformal Prediction</a></span></span>.
+For regression,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mi>/</mi><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s_i = |y_i - \hat f(x_i)|/\hat\sigma(x_i)</annotation></semantics></math>.</li>
 <li>Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>q</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat q</annotation></semantics></math>
@@ -1529,7 +1530,7 @@ a poor model gets wide intervals.</li>
 <li><strong>Labelled calibration data.</strong> Conformal prediction
 needs no retraining, but it needs solved cases that the model did not
 see: in the PINN study <span class="claim"
-src="2509.13717v1#S3.SS2.p1">an additional labeled calibration dataset
+src="2509.13717v1#S3.SS2.p1">an additional labelled calibration dataset
 that is independent of the training
 set</span><label id="note-78" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.13717v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Yu et al. 2025, Section 3.2 Conformal Prediction</a></span></span>
 of 30 to 200 points, and in the DeepONet study <span class="claim"
@@ -1538,13 +1539,13 @@ samples</span><label id="note-79" for="sn-110" class="margin-toggle sidenote-num
 500 to 3,000 of them, where <span class="claim"
 src="2402.15406v1#S4.T1">each sample is a
 triplet</span><label id="note-80" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15406v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Moya et al. 2024, Table 1</a></span></span>
-of an input function, one output location, and the output there; the
+of an input function, one output location, and the output there. The
 coverage is then averaged over the output points of 100 test
 trajectories. With <span class="claim"
 src="2107.07511v6#S3.SS2.p5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">n = 1000</annotation></semantics></math>
 calibration points, coverage is typically between .88 and
 .92</span><label id="note-81" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.07511v6#S3.SS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS2.p5">Angelopoulos and Bates 2021, Section 3.2 The Effect of the Size of the Calibration Set</a></span></span>
-for a 90% target; with few points the realised coverage of one
+for a 90% target. With few points the realised coverage of one
 calibration draw varies widely.</li>
 </ul>
 <p>After calibration, the coverages in the studies above are close to
@@ -1587,8 +1588,8 @@ points</span><label id="note-86" for="sn-123" class="margin-toggle sidenote-numb
 <a class="figref" href="#fig-conformal">Figure 3</a> shows what happens
 otherwise. In the toy (ours, <code>js/math/t5.js</code>), errors on
 calibration cases are normal with unit spread and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.1</annotation></semantics></math>;
-with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.1</annotation></semantics></math>.
+With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">n = 19</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>q</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat q</annotation></semantics></math>
 is the 18th of 19 sorted scores, and the interval covers new cases from
@@ -1598,7 +1599,7 @@ averaged over calibration draws (in general
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">k/(n+1)</annotation></semantics></math>
 for the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-th
-score). Now let the new cases have errors 1.8 times wider; the factor is
+score). Now let the new cases have errors 1.8 times wider. The factor is
 our choice and stands for any change, such as a new scanner or another
 anatomy class, that inflates the surrogate’s errors. Coverage falls to
 65.7% with
@@ -1617,18 +1618,18 @@ old quantile better, not the new one.</p>
 <div id="fig-conformal" class="figure" data-widget="conformal">
 <p><strong>Figure 3.</strong> Left: the calibration errors
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|y - \hat y|</annotation></semantics></math>
-sorted by size (grey bars); the
+sorted by size (grey bars). The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil (n+1)(1-\alpha)\rceil</annotation></semantics></math>-th
 is ochre and sets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>q</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat q</annotation></semantics></math>
-(ochre dashed line); the larger ones (magenta) are the fraction
+(ochre dashed line). The larger ones (magenta) are the fraction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
 the interval is allowed to miss. Right: the running fraction of
 deployment cases covered by a fixed interval
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>±</mo><mover><mi>q</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\hat y \pm \hat q</annotation></semantics></math>
 (magenta) and by adaptive conformal inference (teal), against the target
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">1-\alpha</annotation></semantics></math>
-(slate dotted); teal ticks at the bottom mark the cases at which the
+(slate dotted). Teal ticks at the bottom mark the cases at which the
 adaptive interval is infinite. <em>Try:</em> with deployment like
 calibration, change
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
@@ -1642,7 +1643,7 @@ larger: the fixed interval’s expected coverage is 64 to 66% whatever
 but the single run shown ends at 72%, 60%, and 63% for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 = 19, 99, and 999, because one calibration draw and 600 cases scatter
-around the expectation; the adaptive interval returns close to the
+around the expectation. The adaptive interval returns close to the
 target after a few hundred cases, partly by returning infinite intervals
 (70 of the 600 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>99</mn></mrow><annotation encoding="application/x-tex">n = 99</annotation></semantics></math>,
@@ -1694,7 +1695,7 @@ process</span><label id="note-93" for="sn-131" class="margin-toggle sidenote-num
 a statement about the average miss rate, not about each prediction. In
 the toy with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\gamma = 0.01</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>99</mn></mrow><annotation encoding="application/x-tex">n = 99</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>99</mn></mrow><annotation encoding="application/x-tex">n = 99</annotation></semantics></math>,
 and 600 shifted cases, the fixed interval covers 60.2% and the adaptive
 one 88.5%, but 70 of the adaptive intervals are infinite, the whole real
 line. The reason is in the update: under the shift the working level
@@ -1708,7 +1709,7 @@ the index
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>α</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil (n+1)(1-\alpha_t)\rceil</annotation></semantics></math>
 exceeds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-and no calibration score is large enough. The guarantee allows this; a
+and no calibration score is large enough. The guarantee allows this. A
 finite interval is not promised. The method needs the truth after each
 prediction: <span class="claim" src="2106.00170v3#S7.p1">the methods are
 specific to cases where
@@ -1739,7 +1740,7 @@ class="claim" src="2608.08165v2#S5.SS2.p2">the structured archive and
 retrospective model development prevent a distribution-free coverage
 guarantee</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 96">96</a></sup>.
 The calibration is done separately at each future time, so the coverage
-it targets is pointwise; whole-curve coverage, <span class="claim"
+it targets is pointwise. Whole-curve coverage, <span class="claim"
 src="2608.08165v2#S5.SS2.p3">the fraction of curves whose entire future
 lies inside the
 band</span><label id="note-97" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S5.SS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS2.p3">Shikhman et al. 2026, Section 5.2 Errors and uncertainty</a></span></span>,
@@ -1750,8 +1751,8 @@ stochastic <span class="term"
 data-def="A model in which a neural network gives the time derivative of a state, dz/dt = f_θ(z, t), and predictions are obtained by integrating it with an ODE solver."
 tabindex="0">neural ODE</span> (SNODE) covered <span class="claim"
 src="2608.08165v2#S6.T3">0.889 of the future
-values</span><label id="note-98" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S6.T3" target="_blank" rel="noopener" title="paragraph S6.T3">Shikhman et al. 2026, Table 3</a></span></span>;
-the main comparison does not tabulate whole-curve coverage.</p>
+values</span><label id="note-98" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S6.T3" target="_blank" rel="noopener" title="paragraph S6.T3">Shikhman et al. 2026, Table 3</a></span></span>.
+The main comparison does not tabulate whole-curve coverage.</p>
 <p>The whole-curve numbers come from the supplement, which reports an
 earlier comparison of seven models <span class="claim"
 src="2608.08165v2#S5.SS1.p3">with their separate calibration
@@ -1784,7 +1785,7 @@ calibration</span><label id="note-103" for="sn-143" class="margin-toggle sidenot
 and two refitted deterministic controls, a monotone multilayer
 perceptron (MLP) and an interpolant on a reduced basis (POD–RBF, proper
 orthogonal decomposition with radial basis functions), were calibrated
-on cases inside the training range; <span class="claim"
+on cases inside the training range, and <span class="claim"
 src="2608.08165v2#as1_S5.T8">each refit has 100 in-range control and 100
 calibration
 cases</span><label id="note-104" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#as1_S5.T8" target="_blank" rel="noopener" title="paragraph as1_S5.T8">Shikhman et al. 2026, Table S8</a></span></span>,
@@ -1793,8 +1794,8 @@ so this test, too, uses the supplement’s protocol rather than the
 pointwise coverage was <span class="claim"
 src="2608.08165v2#as1_S5.T8">0.862 inside the range and 0.169 on the
 low-TF
-curves</span><sup class="sn-ref"><a href="#note-104" title="Same source as note 104">104</a></sup>;
-across the six rows of the table (two controls, three sets of unknown
+curves</span><sup class="sn-ref"><a href="#note-104" title="Same source as note 104">104</a></sup>.
+Across the six rows of the table (two controls, three sets of unknown
 inputs) it fell to between <span class="claim"
 src="2608.08165v2#as1_S5.T8">0.127</span><sup class="sn-ref"><a href="#note-104" title="Same source as note 104">104</a></sup>
 and <span class="claim"
@@ -1808,7 +1809,7 @@ groups also differ in curve size and onset time, so this test does not
 identify a single cause of
 failure</span><sup class="sn-ref"><a href="#note-105" title="Same source as note 105">105</a></sup>.
 Among the papers read it is the only measurement of calibrated coverage
-collapsing under a shift; the shift is between ranges of simulated
+collapsing under a shift. The shift is between ranges of simulated
 inputs, not from simulations to patients.</p>
 <h3 id="extended-fiducial-inference-and-error-bound-variances">Extended
 fiducial inference and error-bound variances</h3>
@@ -1839,12 +1840,12 @@ class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2025-file-6cf37dc82#p15">a
 scaled random error following a known
 distribution</span><label id="note-108" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/6cf37dc8245671ed1b7da10e49ad852b-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p15">Shih and Liang 2025 (EFI), Section 2 A Brief Review of EFI</a></span></span>,
-and the examples are small; the authors write that <span class="claim"
+and the examples are small. The authors write that <span class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2025-file-6cf37dc82#p81">the
 examples focus on relatively small-scale
 models</span><label id="note-109" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/6cf37dc8245671ed1b7da10e49ad852b-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p81">Shih and Liang 2025 (EFI), Section 6 Conclusion</a></span></span>.
 A related approach builds a heteroscedastic variance from error bounds
-of physics-informed networks; only its abstract was read, which says
+of physics-informed networks. Only its abstract was read, which says
 that <span class="claim"
 src="url_proceedings-mlr-press-v286-flores25a-html#p3">available error
 bounds over PINNs are used to formulate a heteroscedastic
@@ -1857,23 +1858,23 @@ cosmology</span><sup class="sn-ref"><a href="#note-110" title="Same source as no
 <div class="details deep">
 <p><strong>Research note: settings of the uncertainty studies.</strong>
 The conformal studies read use a pendulum, diffusion–reaction, Burgers’,
-Poisson, Allen–Cahn, and Helmholtz problems; EFI uses a Poisson problem
-and two cell-growth data sets; the heteroscedastic-variance work uses
+Poisson, Allen–Cahn, and Helmholtz problems. EFI uses a Poisson problem
+and two cell-growth data sets. The heteroscedastic-variance work uses
 cosmology. Of the uncertainty studies cited here, only the PINO with
 MCMC (two Fontan patients, lecture 3), the CVSim-6 study, and the
-clot-growth study are cardiovascular; the clot-growth study measures
+clot-growth study are cardiovascular. The clot-growth study measures
 coverage on held-out simulated curves, and none tests coverage on
 held-out data from patients. The PINN conformal study describes its
 local method as needing no extra training data, but it needs a labelled
 calibration set of 30 to 200 points that is not used in training. Two
-further works were not read for this lecture; what they report is an
+further works were not read for this lecture. What they report is an
 unverified lead, not used elsewhere. Ensemble-TL, an OpenReview
 submission on cerebral aneurysm haemodynamics, reports an ensemble of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">M = 5</annotation></semantics></math>
 fine-tuned copies of a pretrained physics-informed network with good
 accuracy and uncertainty on real CT geometries. A critical review of
 trustworthy machine learning for metrology (Metrology) discusses
-conformal prediction under distribution shift. Not read; unverified.</p>
+conformal prediction under distribution shift. Not read, unverified.</p>
 </div>
 <h3 id="in-practice-3">In practice</h3>
 <p>Calibrate any interval on solved cases the model has not seen, drawn
@@ -1895,7 +1896,7 @@ mismatch between the equations and the patient. One paper read gives a
 bound for a clot-growth forecast that adds four terms: disagreement
 among the candidates that fit the early data, weight left on candidates
 that do not, surrogate error, and gaps between candidates. Two of them
-cover links of the chain (the surrogate and the candidate set); the
+cover links of the chain (the surrogate and the candidate set). The
 other two concern how the candidates are weighted. The bound is measured
 against the simulator, so discretisation error and the mismatch between
 equations and patient lie outside it. On the paper’s own check problem
@@ -1906,7 +1907,7 @@ stays near 0.11, about twenty times the actual error, because the
 disagreement among the accepted candidates then dominates
 (<a class="figref" href="#fig-bound">Figure 4</a>). No study read
 combines surrogate, numerical, and validation error into one total for a
-thrombosis prediction; an engineer quoted in a vendor article names it
+thrombosis prediction. An engineer quoted in a vendor article names it
 as a next step.</p>
 </div>
 <h3 id="a-four-term-bound-for-clot-growth-forecasts">A four-term bound
@@ -1935,16 +1936,16 @@ for the conformal level of §4:</p>
 is the set of candidates whose early fit is within the tolerance the
 noise and surrogate error allow, and <span class="claim"
 src="2608.08165v2#Thmproposition2.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><msub><mo>∑</mo><mrow><mi>k</mi><mo>∉</mo><mi>A</mi></mrow></msub><msub><mi>w</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\omega = \sum_{k\notin A} w_k</annotation></semantics></math></span><label id="note-112" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#Thmproposition2.p1" target="_blank" rel="noopener" title="paragraph Thmproposition2.p1">Shikhman et al. 2026, Section 3.2 A bound for the weighted numerical forecast</a></span></span>
-is the weight left outside it; <span class="claim"
+is the weight left outside it. <span class="claim"
 src="2608.08165v2#Thmproposition2.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>A</mi></msub><annotation encoding="application/x-tex">D_A</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>B</mi></msub><annotation encoding="application/x-tex">D_B</annotation></semantics></math>
 are the approximate forecast diameters in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
 and in the full
-pool</span><sup class="sn-ref"><a href="#note-112" title="Same source as note 112">112</a></sup>;
+pool</span><sup class="sn-ref"><a href="#note-112" title="Same source as note 112">112</a></sup>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>Q</mi></msub><annotation encoding="application/x-tex">\delta_Q</annotation></semantics></math>
-is the surrogate’s error on the forecast;
+is the surrogate’s error on the forecast,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>Q</mi></msub><annotation encoding="application/x-tex">L_Q</annotation></semantics></math>
 is a <span class="term"
 data-def="A bound on how fast a function can change: |f(a) − f(b)| ≤ L |a − b| for all inputs a, b."
@@ -1967,7 +1968,7 @@ and the sampling of candidates
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>Q</mi></msub><mi>h</mi></mrow><annotation encoding="application/x-tex">L_Q h</annotation></semantics></math>),
 which a single validation error cannot do. Because it is measured
 against the simulator’s own forecast, the discretisation error of the
-simulator and the model-form error of its equations are outside it; the
+simulator and the model-form error of its equations are outside it. The
 paper checks the numerical integration separately (below), and its
 errors <span class="claim" src="2608.08165v2#S5.SS2.p1">measure
 agreement with simulation outputs rather than clinical
@@ -1991,7 +1992,7 @@ src="2608.08165v2#S6.SS2.SSS0.Px1.p1">All 12 cases satisfy
 it</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>,
 with smallest slack
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8.439</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">8.439\times10^{-2}</annotation></semantics></math>.
-We reproduced the computation (<code>js/math/t5.js</code>; smallest
+We reproduced the computation (<code>js/math/t5.js</code>, smallest
 slack
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8.4394</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">8.4394\times10^{-2}</annotation></semantics></math>)
 and extended it to more candidates. A candidate is accepted if its early
@@ -2012,7 +2013,8 @@ the bound is 0.119, 0.182, 0.203, and 0.247 for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>Q</mi></msub><mi>h</mi></mrow><annotation encoding="application/x-tex">L_Q h</annotation></semantics></math>
 halves with each doubling of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
-as expected; the surrogate term stays at 0.023; but the poor-fit term
+as expected, and the surrogate term stays at 0.023, but the poor-fit
+term
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><msub><mi>D</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\omega D_B</annotation></semantics></math>
 grows from 0.0002 to 0.30. The reason is the weighting: the paper’s
 <span class="claim" src="2608.08165v2#S6.SS2.SSS0.Px1.p1">Gaussian
@@ -2034,8 +2036,8 @@ it is 0.119 at
 then 0.143, 0.131, 0.114, and 0.111 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">N = 256</annotation></semantics></math>
 (the same for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mo>*</mo></msub><mo>=</mo><mn>0.81</mn></mrow><annotation encoding="application/x-tex">p_* = 0.81</annotation></semantics></math>;
-for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mo>*</mo></msub><mo>=</mo><mn>0.81</mn></mrow><annotation encoding="application/x-tex">p_* = 0.81</annotation></semantics></math>.
+For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mo>*</mo></msub><mo>=</mo><mn>0.13</mn></mrow><annotation encoding="application/x-tex">p_* = 0.13</annotation></semantics></math>
 it starts at 0.310). It rises from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">N = 8</annotation></semantics></math>
@@ -2057,27 +2059,27 @@ make the bound tight.</p>
 <p><strong>Figure 4.</strong> The four terms of the bound (stacked bars)
 and the actual forecast error (teal line) as the number of candidates
 grows, on the paper’s check problem. Slate: gaps in coverage
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>Q</mi></msub><mi>h</mi></mrow><annotation encoding="application/x-tex">L_Q h</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>Q</mi></msub><mi>h</mi></mrow><annotation encoding="application/x-tex">L_Q h</annotation></semantics></math>,
 magenta: surrogate error
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>Q</mi></msub><annotation encoding="application/x-tex">\delta_Q</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>Q</mi></msub><annotation encoding="application/x-tex">\delta_Q</annotation></semantics></math>,
 ochre: weight on poor fits
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><msub><mi>D</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\omega D_B</annotation></semantics></math>;
-grey: disagreement among accepted candidates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><msub><mi>D</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\omega D_B</annotation></semantics></math>,
+and grey: disagreement among accepted candidates
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>D</mi><mi>A</mi></msub></mrow><annotation encoding="application/x-tex">(1-\omega)D_A</annotation></semantics></math>.
 <em>Try:</em> change the true input
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mo>*</mo></msub><annotation encoding="application/x-tex">p_*</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mo>*</mo></msub><annotation encoding="application/x-tex">p_*</annotation></semantics></math>,
 then switch from the paper’s weight scale (0.025) to a tighter one
 (0.01): with the paper’s weights the coverage term falls but the total
 grows with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
-because the weights are wider than the shrinking acceptance tolerance;
-with the tighter weights the total no longer grows (it rises from
+because the weights are wider than the shrinking acceptance tolerance.
+With the tighter weights the total no longer grows (it rises from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">N = 8</annotation></semantics></math>
 to 16, then declines slowly) and levels off near 0.11, where the grey
 disagreement term dominates. Simplified: the paper’s one-parameter check
-problem with exact constants;
+problem with exact constants.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">N = 128</annotation></semantics></math>
-and 256 and the scale 0.01 are our extension; in the clot benchmark the
+and 256 and the scale 0.01 are our extension. In the clot benchmark the
 constants are unknown.</p>
 </div>
 <p>Each term is a worst case, and the poor-fit term charges the whole
@@ -2093,20 +2095,20 @@ problem; it does not establish the same assumptions for the clot
 benchmark</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>.</p>
 <p>A second check targets the numerical part only. On a three-species
 reaction cascade with a known answer, <span class="claim"
-src="2608.08165v2#abstract">mean normalized forecast-integration error
+src="2608.08165v2#abstract">mean normalised forecast-integration error
 is below
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><annotation encoding="application/x-tex">10^{-5}</annotation></semantics></math>
 at 32,768
-candidates</span><label id="note-116" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Shikhman et al. 2026, abstract</a></span></span>;
-<span class="claim" src="2608.08165v2#S6.SS2.p5">the benchmark verifies
-the numerical procedure; it does not validate the coagulation model or
-clinical
+candidates</span><label id="note-116" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Shikhman et al. 2026, abstract</a></span></span>,
+and <span class="claim" src="2608.08165v2#S6.SS2.p5">the benchmark
+verifies the numerical procedure; it does not validate the coagulation
+model or clinical
 prediction</span><label id="note-117" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S6.SS2.p5" target="_blank" rel="noopener" title="paragraph S6.SS2.p5">Shikhman et al. 2026, Section 6.2 Verification on a known reaction cascade</a></span></span>.
-In the terms of the background section this is verification; validation
+In the terms of the background section this is verification. Validation
 against clinical outcomes is still missing.</p>
 <h3 id="a-total-error-budget">A total error budget</h3>
 <p>For medical devices, a vendor’s guide to the ASME V&amp;V 40 standard
-(a secondary source; lecture 8 treats the standard) says that the
+(a secondary source. Lecture 8 treats the standard) says that the
 standard, <span class="claim"
 src="url_virtonomy-io-asme-vv40-compliance-guide#p4">published in 2018,
 is the first standard dedicated to assessing the credibility of
@@ -2137,10 +2139,10 @@ discrepancy into a single total-error
 estimate</span><label id="note-121" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.comsol.com/blogs/predicting-blood-damage-with-surrogate-modeling" target="_blank" rel="noopener" title="paragraph p21">COMSOL blog on Veryst hemolysis surrogates, Predictions Align with Previous Data</a></span></span>.</p>
 <div class="details deep">
 <p><strong>Research note: scope of the two checks.</strong> The
-four-term bound is a proposition proved in the paper; the check problem
+four-term bound is a proposition proved in the paper. The check problem
 verifies it with exact constants, and the 32,768-candidate result
 verifies the numerical integration, not the bound or the biology. In the
-paper the candidates are drawn by randomised quasi-Monte Carlo; in the
+paper the candidates are drawn by randomised quasi-Monte Carlo. In the
 check problem they lie on a midpoint grid, which makes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
 exact. The total-error remark is a quoted statement in a vendor article
@@ -2178,7 +2180,7 @@ where the coupled answer is a clot filling 42% of the gap
 sorts the coupling schemes in the papers read into five patterns:
 concurrent two-way coupling, adaptive multiple time stepping, offline
 closures used by an online solver, one-way projection, and inverse data
-assimilation. Only the first two are two-way in the papers read; no
+assimilation. Only the first two are two-way in the papers read. No
 study read compares one-way and two-way coupling of clot and flow on the
 same case.</p>
 </div>
@@ -2231,15 +2233,15 @@ every
 for the selected scheme and for the exact two-way solution.
 <em>Try:</em> move the slider from “never” to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>s</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\Delta s = 0.05</annotation></semantics></math>:
-the staggered curve approaches the exact one; the one-way curve reaches
+the staggered curve approaches the exact one. The one-way curve reaches
 occlusion. Simplified: a single clot height, Poiseuille flow at fixed
-pressure drop and delivery-limited growth stand in for a real clot
-model; the numbers are ours. The direction of the one-way error depends
-on the growth law and the flow boundary condition; here one-way coupling
+pressure drop, and delivery-limited growth stand in for a real clot
+model. The numbers are ours. The direction of the one-way error depends
+on the growth law and the flow boundary condition. Here one-way coupling
 overpredicts growth.</p>
 </div>
 <h3 id="five-coupling-patterns">Five coupling patterns</h3>
-<p>This lecture uses a five-pattern grouping of the coupling schemes; no
+<p>This lecture uses a five-pattern grouping of the coupling schemes. No
 paper read proposes or compares these patterns. The table gives each
 pattern with the implementations read, the information that crosses the
 layer boundary in them, and what the papers show.</p>
@@ -2312,7 +2314,7 @@ colleagues’ model
 <span class="claim"
 src="url_journals-plos-org-ploscompbiol-article#p1">the multiscale
 framework is composed of four coupled modules: a Neural Network (NN)
-that accounts for platelet signaling, a Lattice Kinetic Monte Carlo
+that accounts for platelet signalling, a Lattice Kinetic Monte Carlo
 (LKMC) simulation for tracking platelet positions, a Finite Volume
 Method (FVM) simulator for solving convection-diffusion-reaction
 equations</span><label id="note-122" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" title="paragraph p1">Shankar et al. 2022, abstract</a></span></span>,
@@ -2336,7 +2338,7 @@ data</span><label id="note-125" for="sn-177" class="margin-toggle sidenote-numbe
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" data-title="Multiscale simulations that incorporate patient-specific neural network models of platelet calcium signaling predict diverse thrombotic outcomes under flow">Shankar, Sinno and Diamond 2025</a>).
 The exchange frequency between the modules is not given in the text
 read. The platelet DeepONet of lecture 2 (§6), named as the second
-example, is a single-platelet surrogate; coupling it to flow is stated
+example, is a single-platelet surrogate. Coupling it to flow is stated
 as future work: <span class="claim" src="2506.20341v1#S5.p3">by
 combining continuum CFD with the demonstrated high-fidelity platelet
 model, forthcoming work will resolve clot initiation and
@@ -2344,8 +2346,8 @@ growth</span><label id="note-126" for="sn-178" class="margin-toggle sidenote-num
 (<a class="cite" href="https://arxiv.org/abs/2506.20341" target="_blank" rel="noopener" data-title="A Neural-Operator Surrogate for Platelet Deformation Across Capillary Numbers" data-authors="Marco Laudato">Laudato 2025 (capillary numbers)</a>).
 Its error peaks at membrane self-contact (worst case below 4% within the
 training range), and its 8% maximum occurs when the stiffest and most
-compliant platelets are held out; both are properties of that surrogate
-alone (lecture 2, §6; §8 below).</p>
+compliant platelets are held out. Both are properties of that surrogate
+alone (lecture 2, §6, and §8 below).</p>
 <p><strong>2. Adaptive multiple time stepping.</strong> In AI-MTS
 (lecture 2, §2)
 (<a class="cite" href="https://arxiv.org/abs/2205.14121" target="_blank" rel="noopener" data-title="AI-aided multiscale modeling of physiologically-significant blood clots" data-authors="Yicong Zhu, Changnian Han, Peng Zhang, and 5 others">Zhu et al. 2022</a>)
@@ -2364,8 +2366,8 @@ paper, on <span class="claim"
 src="doi_10.1007_s11227-022-04648-4#p12">192 nodes, 423 µs/day, 500
 times faster than the conventional algorithm using static time
 step</span><label id="note-130" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.osti.gov/servlets/purl/1876268" target="_blank" rel="noopener" title="paragraph p12">Han et al. 2022 (100 million particles, J Supercomputing), abstract</a></span></span>
-(<a class="cite" href="https://www.osti.gov/servlets/purl/1876268" target="_blank" rel="noopener" data-title="Scalable multiscale modeling of platelets with 100 million particles">Han et al. 2022 (100 million particles, J Supercomputing)</a>);
-the preprint gives <span class="claim" src="2205.14121v1#p52">194 on 32
+(<a class="cite" href="https://www.osti.gov/servlets/purl/1876268" target="_blank" rel="noopener" data-title="Scalable multiscale modeling of platelets with 100 million particles">Han et al. 2022 (100 million particles, J Supercomputing)</a>).
+The preprint gives <span class="claim" src="2205.14121v1#p52">194 on 32
 nodes, and 282 on 64
 nodes</span><label id="note-131" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p52" target="_blank" rel="noopener" title="paragraph p52">Zhu et al. 2022, 4.2. Performance Analysis</a></span></span>.
 The adaptive steps preserve the physics closely but not exactly: <span
@@ -2379,7 +2381,7 @@ src="doi_10.1007_s11227-022-04648-4#p66">runnable on 32 nodes with
 CPU-only</span><label id="note-134" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.osti.gov/servlets/purl/1876268" target="_blank" rel="noopener" title="paragraph p66">Han et al. 2022 (100 million particles, J Supercomputing), Section 5 Conclusion</a></span></span>,
 nodes of the same 11-petaflop machine (the 500× rate used 192 of them),
 and <span class="claim" src="doi_10.1007_s11227-022-04648-4#p66">the
-synchronization problem became severe when demanding frequent data
+synchronisation problem became severe when demanding frequent data
 movement was
 required</span><sup class="sn-ref"><a href="#note-134" title="Same source as note 134">134</a></sup>.</p>
 <p><strong>3. Offline closure, online solve.</strong> A small-scale
@@ -2392,12 +2394,12 @@ accuracy</span><label id="note-135" for="sn-188" class="margin-toggle sidenote-n
 in three aneurysms with <span class="claim"
 src="2106.05994v1#p22">vessel walls considered rigid and steady-state
 conditions</span><label id="note-136" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.05994v1#p22" target="_blank" rel="noopener" title="paragraph p22">Abdehkakha et al. 2021, iPM CFD Method Workflow</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2106.05994" target="_blank" rel="noopener" data-title="Cerebral Aneurysm Flow Diverter Modeled as a Thin Inhomogeneous Porous Medium in Hemodynamic Simulations" data-authors="Armin Abdehkakha, Adam L. Hammond, Tatsat R. Patel, and 3 others">Abdehkakha et al. 2021</a>);
-the porous model is a physical law, not a learned one. A graph network
+(<a class="cite" href="https://arxiv.org/abs/2106.05994" target="_blank" rel="noopener" data-title="Cerebral Aneurysm Flow Diverter Modeled as a Thin Inhomogeneous Porous Medium in Hemodynamic Simulations" data-authors="Armin Abdehkakha, Adam L. Hammond, Tatsat R. Patel, and 3 others">Abdehkakha et al. 2021</a>).
+The porous model is a physical law, not a learned one. A graph network
 trained on 3D simulations gives <span class="claim"
 src="2303.07310v1#abstract">one-dimensional reduced-order models that
 simulate blood flow dynamics using a graph neural network trained on
-three-dimensional hemodynamic simulation
+three-dimensional haemodynamic simulation
 data</span><label id="note-137" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.07310v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Pegolotti et al. 2023, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2303.07310" target="_blank" rel="noopener" data-title="Learning Reduced-Order Models for Cardiovascular Simulations with Graph Neural Networks" data-authors="Luca Pegolotti, Martin R. Pfaller, Natalia L. Rubio, and 4 others">Pegolotti et al. 2023</a>)
 (lecture 4, §7). For the clot material, a neural ODE was trained on
@@ -2408,7 +2410,7 @@ myocardium</span><label id="note-138" for="sn-191" class="margin-toggle sidenote
 (<a class="cite" href="https://arxiv.org/abs/2302.03598" target="_blank" rel="noopener" data-title="Data-driven anisotropic finite viscoelasticity using neural ordinary differential equations" data-authors="Vahidullah Tac, Manuel K. Rausch, Francisco Sahli-Costabal, Adrian B. Tepole">Tac et al. 2023</a>)
 (lecture 4, §3), but no text read uses a learned clot law inside a flow
 or fracture simulation. Whether an offline closure breaks down when the
-clot fractures or lyses is untested in the papers read; the closest
+clot fractures or lyses is untested in the papers read. The closest
 statement is that one growth model <span class="claim"
 src="2608.08165v2#S7.SS1.p2">cannot represent sustained clot regression
 or
@@ -2426,8 +2428,8 @@ transport</span><label id="note-140" for="sn-193" class="margin-toggle sidenote-
 which <span class="claim"
 src="url_doi-org-10-1007-s13239-021-00606-y#p40">allows to drastically
 increase the time-step size from 1e−4 to 1
-(s)</span><label id="note-141" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p40">Blum et al. 2022, Discussion</a></span></span>;
-the risk computation <span class="claim"
+(s)</span><label id="note-141" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p40">Blum et al. 2022, Discussion</a></span></span>.
+The risk computation <span class="claim"
 src="url_doi-org-10-1007-s13239-021-00606-y#p3">requires an additional
 10–20 core hours of computation
 time</span><label id="note-142" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p3">Blum et al. 2022, Results</a></span></span>,
@@ -2471,7 +2473,7 @@ boundary conditions, as in Arzani and colleagues’ study, where <span
 class="claim" src="2104.08249v2#S4.p1">the inlet and outlet boundary
 conditions were assumed
 unknown</span><label id="note-147" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.08249v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Arzani et al. 2021, Section 4 Discussion</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2104.08249" target="_blank" rel="noopener" data-title="Uncovering near-wall blood flow from sparse data with physics-informed neural networks" data-authors="Amirhossein Arzani, Jian-Xun Wang, Roshan M. D&#x27;Souza">Arzani et al. 2021</a>);
+(<a class="cite" href="https://arxiv.org/abs/2104.08249" target="_blank" rel="noopener" data-title="Uncovering near-wall blood flow from sparse data with physics-informed neural networks" data-authors="Amirhossein Arzani, Jian-Xun Wang, Roshan M. D&#x27;Souza">Arzani et al. 2021</a>),
 but there <span class="claim" src="2104.08249v2#S3.SS2.p1">PINN is
 unable to identify the correct inlet boundary
 condition</span><label id="note-148" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.08249v2#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Arzani et al. 2021, Section 3.2 Test case 2: 2D blood flow in a stenosis</a></span></span>,
@@ -2479,8 +2481,8 @@ while the flow near the sensors is right: the unknown condition is
 bypassed, not recovered. A physics-informed network also needs no mesh,
 since <span class="claim" src="2104.08249v2#S2.F1">the spatial input
 points in PINN represent a flexible and meshfree representation of the
-domain</span><label id="note-149" for="sn-204" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-204" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.08249v2#S2.F1" target="_blank" rel="noopener" title="paragraph S2.F1">Arzani et al. 2021, Figure 1</a></span></span>;
-the differentiable solver of Elhadidy and colleagues still needs
+domain</span><label id="note-149" for="sn-204" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-204" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.08249v2#S2.F1" target="_blank" rel="noopener" title="paragraph S2.F1">Arzani et al. 2021, Figure 1</a></span></span>.
+The differentiable solver of Elhadidy and colleagues still needs
 one.</p>
 <div class="details deep">
 <p><strong>Research note: gaps in the coupling papers.</strong> No text
@@ -2490,10 +2492,10 @@ Shankar and colleagues’ text does not state how often the modules
 exchange information, and no projection of platelet forces onto a flow
 solver is implemented in any text read, since the platelet DeepONet is
 not yet coupled. Pattern 2: the network predicts a step-size factor from
-a time series of platelet measurements; the speed-up depends on the
+a time series of platelet measurements. The speed-up depends on the
 machine and the number of nodes (194× on 32, 282× on 64, 500× on 192
 nodes in the companion paper). Pattern 3: the iPM numbers are for flow
-diverters in three aneurysms under steady flow with rigid walls; a chain
+diverters in three aneurysms under steady flow with rigid walls. A chain
 from clot rheology through a learned law to a finite-element material
 subroutine is mentioned once in a later paper’s introduction, citing
 works not read. Pattern 4: Blum and colleagues’ extra 10–20 core-hours
@@ -2503,8 +2505,8 @@ is a correlation over four pump regions against thrombus frequencies in
 29 explanted pumps, not a screening accuracy. Pattern 5: a bioRxiv
 preprint (2026) on the left atrial appendage that links 4D-CT contrast,
 physics-informed networks, and MuFi reports a physics-informed network
-missing a smooth peak of stasis; it was not read for this lecture, and
-the result is an unverified lead; the far-field failure of the
+missing a smooth peak of stasis. It was not read for this lecture, and
+the result is an unverified lead. The far-field failure of the
 physics-informed network (error about 100%, two-dimensional step) is in
 lecture 3.</p>
 </div>
@@ -2539,7 +2541,7 @@ that, in the authors’ words, were a coin flip on an unseen shape.</p>
 <h3 id="accuracy-on-unseen-shapes">Accuracy on unseen shapes</h3>
 <p>A proof-of-concept study of machine learning in artificial organs
 (Bioengineering, 2019) reports surrogates failing on tortuous patient
-anatomies, evolving dissections, and other pump geometries; it was not
+anatomies, evolving dissections, and other pump geometries. It was not
 read for this lecture, and the claim is an unverified lead. The closest
 test read is Schmöcker and colleagues’ study of MeshGraphNets
 (<a class="cite" href="https://arxiv.org/abs/2408.06101" target="_blank" rel="noopener" data-title="Generalization capabilities of MeshGraphNets to unseen geometries for fluid dynamics" data-authors="Robin Schmöcker, Alexander Henkes, Julian Roth, Thomas Wick">Schmöcker et al. 2024</a>)
@@ -2593,7 +2595,7 @@ of simulations, they write that <span class="claim"
 src="2408.06101v1#S3.SS3.SSS3.p1">if vortex shedding is predicted, it is
 essentially a coin flip whether the correct vortex pattern is
 predicted</span><label id="note-156" for="sn-216" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.06101v1#S3.SS3.SSS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS3.p1">Schmöcker et al. 2024, Section 3.3 Generalization experiments: Results, ‘3.3.3 Predictions for differing train a…</a></span></span>
-on an unseen shape; this is a qualitative remark on a figure, not a
+on an unseen shape. This is a qualitative remark on a figure, not a
 measured frequency, and an average error does not show it. Within one
 training distribution, too, error concentrates on hard shapes: in the
 vessel hierarchy of §1, <span class="claim"
@@ -2634,7 +2636,7 @@ to <span class="claim" src="2212.05023v2#S4.T1">154.4% on rotated
 ones</span><sup class="sn-ref"><a href="#note-159" title="Same source as note 159">159</a></sup>
 and back to <span class="claim" src="2212.05023v2#S4.T1">12.3% with
 augmentation</span><sup class="sn-ref"><a href="#note-159" title="Same source as note 159">159</a></sup>,
-43% above the aligned value (our arithmetic; lecture 4 §6), at the cost
+43% above the aligned value (our arithmetic, lecture 4 §6), at the cost
 of <span class="claim" src="2212.05023v2#S5.p2">longer training times
 and lower
 accuracy</span><label id="note-160" for="sn-223" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.05023v2#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Suk et al. 2022, Section 5 Discussion and conclusion</a></span></span>.
@@ -2677,7 +2679,7 @@ slightly higher than the training-set mean of
 3.12%</span><label id="note-165" for="sn-229" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S3.SS3.p7" target="_blank" rel="noopener" title="paragraph S3.SS3.p7">Cruz-Gonzalez et al. 2026, Section 3.3 Final Model Performance</a></span></span>
 on held-out inflow waveforms, but <span class="claim"
 src="2608.13629v1#S4.p7">the operator was trained and tested on a single
-idealized abdominal aortic aneurysm (AAA)
+idealised abdominal aortic aneurysm (AAA)
 geometry</span><label id="note-166" for="sn-230" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-230" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S4.p7" target="_blank" rel="noopener" title="paragraph S4.p7">Cruz-Gonzalez et al. 2026, Section 4 Discussion and conclusions</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2608.13629" target="_blank" rel="noopener" data-title="Learning Unsteady Aneurysm Hemodynamics with Physics-Informed DeepONets" data-authors="Oscar L. Cruz-Gonzalez, Valérie Deplano, Badih Ghattas">Cruz-Gonzalez et al. 2026</a>).
 No operator read was tested on a second patient.</p>
@@ -2702,8 +2704,8 @@ No comparison at matched compute was found.</p>
 classifier of thrombosis-prone regions in a blood pump (the HeartMate
 II, an axial pump) on local flow quantities with geometric variables
 removed
-(<a class="cite" href="https://arxiv.org/abs/2512.15761" target="_blank" rel="noopener" data-title="Machine Learning Framework for Thrombosis Risk Prediction in Rotary Blood Pumps" data-authors="Christopher Blum, Michael Neidlin">Blum and Neidlin 2025</a>);
-in one training scenario, <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2512.15761" target="_blank" rel="noopener" data-title="Machine Learning Framework for Thrombosis Risk Prediction in Rotary Blood Pumps" data-authors="Christopher Blum, Michael Neidlin">Blum and Neidlin 2025</a>).
+In one training scenario, <span class="claim"
 src="2512.15761v1#p54">except for the variable Velocity.Invariant Q, all
 highly ranked features are engineered combinations of flow
 quantities</span><label id="note-168" for="sn-233" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p54" target="_blank" rel="noopener" title="paragraph p54">Blum and Neidlin 2025, Section 3.2 Feature importance</a></span></span>,
@@ -2728,7 +2730,7 @@ and no clinical thrombus data for that pump are used. The labels are
 thresholds of a thrombosis model’s output, since <span class="claim"
 src="2512.15761v1#p26">the thrombosis-model outputs were used as
 ground-truth
-labels</span><label id="note-171" for="sn-238" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-238" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p26" target="_blank" rel="noopener" title="paragraph p26">Blum and Neidlin 2025, Section 2.1 Reference thrombosis model</a></span></span>;
+labels</span><label id="note-171" for="sn-238" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-238" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p26" target="_blank" rel="noopener" title="paragraph p26">Blum and Neidlin 2025, Section 2.1 Reference thrombosis model</a></span></span>,
 and the authors call for <span class="claim" src="2512.15761v1#p63">more
 comprehensive validation, including multiple pump geometries, operating
 conditions, and experimentally confirmed thrombus
@@ -2743,12 +2745,12 @@ rate</span><label id="note-173" for="sn-240" class="margin-toggle sidenote-numbe
 studies; augmentation recovers most of the accuracy at extra training
 cost, and on aligned data a non-equivariant model is better. (2)
 Admissibility: built-in constraints prevent unphysical outputs, not
-inaccurate ones; the clot-growth network is a stochastic neural ODE
+inaccurate ones. The clot-growth network is a stochastic neural ODE
 whose growth increments are positive, so it cannot represent lysis. (3)
-Operators: held-out waveforms were tested within one geometry; the
+Operators: held-out waveforms were tested within one geometry. The
 leave-extremes test of the platelet DeepONet itself required retraining
 without the extremes (lecture 2). (4) Transfer: the WS-PINN study
-stretches one mouse geometry and reports the gain in iterations; no
+stretches one mouse geometry and reports the gain in iterations. No
 comparison at matched compute was found. (5) Coordinate-free features:
 the transfer to the centrifugal pump is a qualitative result against a
 region suggested in the literature. The unseen-shape study above is the
@@ -2759,7 +2761,7 @@ only direct test of a shift in geometry read for this section.</p>
 conditions in the training geometries, and report a qualitative check
 alongside the average error, since flow-pattern errors can hide in an
 average. Use equivariant networks when orientation is arbitrary and
-augmentation when training time is cheap; check whether the data are
+augmentation when training time is cheap. Check whether the data are
 already aligned. Treat built-in admissibility as a safeguard against
 nonsense, not as evidence of accuracy outside the training range.</p>
 </section>
@@ -2768,7 +2770,7 @@ nonsense, not as evidence of accuracy outside the training range.</p>
 <div class="l1">
 <p><strong>In short.</strong> Three technical failure modes recur in the
 papers read for lectures 1 to 5: errors that grow when a surrogate is
-applied to its own output, failures at steep gradients, at contact and
+applied to its own output, failures at steep gradients, at contact, and
 with distant measurements, and simplifications upstream (rigid walls,
 two dimensions) that pass silently into everything trained on them. Five
 further kinds of failure are documented: loss of accuracy under a shift
@@ -2779,15 +2781,15 @@ determine. This section lists where each was observed, with the setting
 and the number.</p>
 </div>
 <p>The lists below draw on the verified findings of the earlier
-lectures; each item names the paper, the setting and the evidence. A
+lectures. Each item names the paper, the setting, and the evidence. A
 failure observed in one setting is evidence that the risk is real, not
 an estimate of how often it occurs.</p>
 <h3 id="error-growth-under-rollout">Error growth under rollout</h3>
 <p>A surrogate that predicts the next time step from the last one feeds
-its own errors back as inputs (lecture 2, §4; lecture 4, §7). With an
-explicit update, an error component multiplied by
+its own errors back as inputs (lecture 2, §4, and lecture 4, §7). With
+an explicit update, an error component multiplied by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mn>1</mn><mo>+</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|1+z|</annotation></semantics></math>
-per step grows if that factor exceeds one; for a decaying mode with
+per step grows if that factor exceeds one. For a decaying mode with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">z = -3</annotation></semantics></math>
 (a step three times the mode’s time scale), explicit Euler multiplies
 the error by 2 per step, while the trapezoidal and implicit updates
@@ -2798,7 +2800,7 @@ for stiff semi-discrete PDE systems this produces long-horizon
 drift</span><label id="note-174" for="sn-241" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-241" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#A2.SS2.p1" target="_blank" rel="noopener" title="paragraph A2.SS2.p1">Garnier et al. 2026, B.2 Temporal Correction as Predictor-Corrector Integration</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.01542" target="_blank" rel="noopener" data-title="Mesh Based Simulations with Spatial and Temporal awareness" data-authors="Paul Garnier, Vincent Lannelongue, Elie Hachem">Garnier et al. 2026</a>).</p>
 <ul>
-<li><strong>CFDBench</strong> (benchmark of flow problems; lecture 2)
+<li><strong>CFDBench</strong> (benchmark of flow problems, lecture 2)
 (<a class="cite" href="https://arxiv.org/abs/2310.05963" target="_blank" rel="noopener" data-title="CFDBench: A Large-Scale Benchmark for Machine Learning Methods in Fluid Dynamics" data-authors="Yining Luo, Yingfa Chen, Zhen Zhang">Luo et al. 2023</a>).
 On tube flow, for a <span class="term"
 data-def="A neural operator whose layers multiply the lowest Fourier modes of the hidden function by learned weights and discard the rest (a learned global convolution), computed with the FFT on a regular grid."
@@ -2812,10 +2814,10 @@ errors as high as 300% in some problems, and severe error accumulation
 when performing autoregressive
 inference</span><label id="note-176" for="sn-243" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-243" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.05963v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Luo et al. 2023, abstract</a></span></span>.</li>
 <li><strong>Mesh networks for aneurysm flow</strong> (105 <span
-class="claim" src="pmc_PMC12987941#p10">semi-idealized
+class="claim" src="pmc_PMC12987941#p10">semi-idealised
 geometries</span><label id="note-177" for="sn-244" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-244" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p10">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Dataset</a></span></span>,
 an idealised parent artery with a patient-specific aneurysm bulge,
-pulsatile CFD; lecture 4, §7)
+pulsatile CFD, lecture 4, §7)
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" data-title="Physics constrained graph neural network for real time prediction of intracranial aneurysm hemodynamics">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics)</a>).
 The networks compared are MeshGraphNets (MGN, <span class="term"
 data-def="A neural network that operates on a graph: each node holds a feature vector that is updated from its neighbours’ features through learned functions."
@@ -2825,8 +2827,8 @@ edges of the simulation mesh), the same network with a physics loss
 inputs (In-MGN, In-PI-MGN). <span class="claim"
 src="pmc_PMC12987941#p22">Both MGN and PI-MGN models converge for
 single-step predictions but struggle with error accumulation in rollout
-predictions</span><label id="note-178" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p22">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Numerical performance, ‘Table 1’</a></span></span>;
-the baseline’s error grew <span class="claim"
+predictions</span><label id="note-178" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p22">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Numerical performance, ‘Table 1’</a></span></span>.
+The baseline’s error grew <span class="claim"
 src="pmc_PMC12987941#t1">from 1.11 mm/s over one step to 50.51 mm/s over
 50</span><label id="note-179" for="sn-246" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-246" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph t1">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Numerical performance, ‘Table 1’</a></span></span>,
 and <span class="claim" src="pmc_PMC12987941#p22">introducing the
@@ -2841,23 +2843,23 @@ mm/s</span><sup class="sn-ref"><a href="#note-179" title="Same source as note 17
 with the physics loss. No text read reports MeshGraphNet rollouts
 collapsing to zero; growing error is what is reported.</li>
 <li><strong>Mesh network with flux and temporal corrections</strong>
-(cylinder, aneurysm and plate; lecture 4, §7). The corrections gave
+(cylinder, aneurysm, and plate, lecture 4, §7). The corrections gave
 <span class="claim" src="2605.01542v1#S5.p1">improvements on all rollout
 metrics between 20 and 30
-percent</span><label id="note-180" for="sn-250" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Garnier et al. 2026, Section 5 Results</a></span></span>;
-a divergence penalty <span class="claim"
+percent</span><label id="note-180" for="sn-250" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Garnier et al. 2026, Section 5 Results</a></span></span>.
+A divergence penalty <span class="claim"
 src="2605.01542v1#A3.SS0.SSS0.Px2.p3">improves 1-step RMSE, but it
 overfits the training distribution and increases all-rollout
 RMSE</span><label id="note-181" for="sn-251" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-251" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#A3.SS0.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph A3.SS0.SSS0.Px2.p3">Garnier et al. 2026, Appendix C Additional experiments, ‘Additional Ablations’</a></span></span>.
 One-step and rollout errors can therefore move in opposite
 directions.</li>
 <li><strong>U-Net surrogate of a cellular Potts model</strong>
-(vasculogenesis, not thrombosis; lecture 2)
+(vasculogenesis, not thrombosis, lecture 2)
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12611147/" target="_blank" rel="noopener" data-title="Surrogate modeling of Cellular-Potts agent-based models as a segmentation task using the U-Net neural network architecture">Comlekoglu et al. 2025 (Cellular Potts surrogate)</a>).
 <span class="claim" src="pmc_PMC12611147#p17">The surrogate model was
 unable to maintain both vessel
 area</span><label id="note-182" for="sn-252" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-252" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12611147/" target="_blank" rel="noopener" title="paragraph p17">Comlekoglu et al. 2025 (Cellular Potts surrogate), Surrogate predictive performance evaluation</a></span></span>
-and field mass under recursion; <span class="claim"
+and field mass under recursion, and <span class="claim"
 src="pmc_PMC12611147#p17">this represents the mechanism by which the
 surrogate model diverges from the ground
 truth</span><sup class="sn-ref"><a href="#note-182" title="Same source as note 182">182</a></sup>.</li>
@@ -2869,10 +2871,10 @@ their previous output and thus struggle with error
 accumulation</span><label id="note-183" for="sn-254" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-254" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.10681v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Würth et al. 2024, Section 1 Introduction</a></span></span>.</li>
 </ul>
 <h3 id="steep-gradients-contact-and-distant-data">Steep gradients,
-contact and distant data</h3>
+contact, and distant data</h3>
 <ul>
 <li><strong>Platelet DeepONet</strong> (one hollow-shell platelet in
-shear flow; lecture 2, §6). Within the training range the error peaks
+shear flow, lecture 2, §6). Within the training range the error peaks
 when the inner faces of the membrane touch: <span class="claim"
 src="2506.20341v1#S4.p5">the error climbs rapidly when the inner faces
 of the hollow membrane first
@@ -2890,18 +2892,18 @@ src="2506.20341v1#S5.p2">replacing the trunk with a graph neural network
 that respects the bead–spring
 topology</span><label id="note-187" for="sn-258" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-258" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Laudato 2025 (capillary numbers), Section 5 Conclusions</a></span></span>
 and <span class="claim" src="2506.20341v1#S5.p2">physics-informed
-regularization terms (such as zero net hydrodynamic
+regularisation terms (such as zero net hydrodynamic
 torque)</span><sup class="sn-ref"><a href="#note-187" title="Same source as note 187">187</a></sup>,
 and add that <span class="claim" src="2506.20341v1#S4.p5">such
-self-contact is an artifact of the hollow-shell
-idealization</span><sup class="sn-ref"><a href="#note-184" title="Same source as note 184">184</a></sup>.</li>
+self-contact is an artefact of the hollow-shell
+idealisation</span><sup class="sn-ref"><a href="#note-184" title="Same source as note 184">184</a></sup>.</li>
 <li><strong>Wall shear stress from a transported scalar</strong>
 (lecture 3, §3). In a two-dimensional backward-facing step with
 far-field data only, <span class="claim"
 src="2606.06313v2#S3.SS1.p3">PINN fails to reconstruct WSS, with the
 Rel-L2 error being around
-100%</span><label id="note-188" for="sn-261" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-261" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Elhadidy et al. 2026, Section 3.1 2D-BFS Results</a></span></span>;
-in a stenotic coronary geometry with near-wall data, <span class="claim"
+100%</span><label id="note-188" for="sn-261" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-261" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Elhadidy et al. 2026, Section 3.1 2D-BFS Results</a></span></span>.
+In a stenotic coronary geometry with near-wall data, <span class="claim"
 src="2606.06313v2#S3.SS2.p4">PINN results in a significantly higher WSS
 error of
 31%</span><label id="note-189" for="sn-262" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-262" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Elhadidy et al. 2026, Section 3.2 3D Coronary Artery Results</a></span></span>,
@@ -2909,7 +2911,7 @@ against <span class="claim" src="2606.06313v2#S3.SS2.p4">2.5% for the
 differentiable
 solver</span><sup class="sn-ref"><a href="#note-189" title="Same source as note 189">189</a></sup>.</li>
 <li><strong>Thrombus permeability from images</strong> (two-dimensional
-idealised clot, synthetic data; lecture 3, §2)
+idealised clot, synthetic data, lecture 3, §2)
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7785048/" target="_blank" rel="noopener" data-title="Non-invasive Inference of Thrombus Material Properties with Physics-Informed Neural Networks">Yin et al. 2020 (Comput Methods Appl Mech Eng)</a>).
 <span class="claim" src="pmc_PMC7785048#p20">For κ = 0.5 and 0.005, the
 inferred network predictions converge to the true values with 2% and 20%
@@ -2920,25 +2922,25 @@ grows with the decrease of permeability with the largest local error
 reaching 10% under the bottleneck
 region</span><label id="note-191" for="sn-265" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-265" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7785048/" target="_blank" rel="noopener" title="paragraph p19">Yin et al. 2020 (Comput Methods Appl Mech Eng), 3.1. Inference of Permeability, ‘3.1.1. Thrombus in a channel with uniform permeability’</a></span></span>.</li>
 <li><strong>Learned material law outside its training range</strong>
-(synthetic plate with a hole; lecture 4, §2). Where the true law was
+(synthetic plate with a hole, lecture 4, §2). Where the true law was
 recovered almost exactly, the errors on unseen deformations are small in
 the median, <span class="claim" src="2606.14565v2#S3.SS2.p5">below
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.6</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.6\times 10^{-4}</annotation></semantics></math></span><label id="note-192" for="sn-266" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-266" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.14565v2#S3.SS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS2.p5">Alheit et al. 2026, Section 3.2 Generalization in multi-dimensional deformation space</a></span></span>,
 but the two laws containing exponentials <span class="claim"
-src="2606.14565v2#S3.SS2.p5">still result in maximum normalized errors
+src="2606.14565v2#S3.SS2.p5">still result in maximum normalised errors
 of 0.42 and 4.4 × 10³ on the unseen deformation
 domain</span><sup class="sn-ref"><a href="#note-192" title="Same source as note 192">192</a></sup>.</li>
 </ul>
 <p>A study of the performance of physics-informed networks trained on
 several stenosis cases (Computation) reports a 15% axial-velocity error
-in post-stenotic shear layers; it was not read for this lecture, and the
+in post-stenotic shear layers. It was not read for this lecture, and the
 number is an unverified lead.</p>
 <h3 id="simplifications-upstream">Simplifications upstream</h3>
 <ul>
 <li><strong>Rigid left-atrial walls</strong> (six patients with diverse
 atrial function: three in sinus rhythm without thrombus in the left
 atrial appendage (LAA), three in atrial fibrillation (AF) with a
-thrombus or a history of transient ischaemic attack; lecture 1, §8)
+thrombus or a history of transient ischaemic attack, lecture 1, §8)
 (<a class="cite" href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.596596/full" target="_blank" rel="noopener" data-title="Demonstration of Patient-Specific Simulations to Assess Left Atrial Appendage Thrombogenesis Risk">García-Villalba et al. 2021</a>):
 <span class="claim" src="doi_10.3389_fphys.2021.596596#p1">fixed-wall
 simulations risk-stratified our small cohort for LAA thrombosis worse
@@ -2948,12 +2950,12 @@ time</span><label id="note-193" for="sn-268" class="margin-toggle sidenote-numbe
 <li><strong>Two-dimensional clot models</strong>: Shankar and colleagues
 state that <span class="claim"
 src="url_journals-plos-org-ploscompbiol-article#p1">certain problems of
-2D models for thrombus growth (artifactual dendritic growth) were
+2D models for thrombus growth (artefactual dendritic growth) were
 naturally avoided with realistic trajectories of platelets in 3D
-flow</span><sup class="sn-ref"><a href="#note-122" title="Same source as note 122">122</a></sup>;
-the paper does not run a two- against three-dimensional comparison.</li>
+flow</span><sup class="sn-ref"><a href="#note-122" title="Same source as note 122">122</a></sup>.
+The paper does not run a two- against three-dimensional comparison.</li>
 <li><strong>Segmentation error reaching wall shear stress</strong> (30
-aortic aneurysms; lecture 4, §8)
+aortic aneurysms, lecture 4, §8)
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11772085/" target="_blank" rel="noopener" data-title="Deep-learning-based Image Segmentation for Image-based Computational Hemodynamic Analysis of Abdominal Aortic Aneurysms: A Comparison Study">Lyu et al. 2023 (deep-learning segmentation for AAA hemodynamics)</a>):
 of the twelve quantities compared, the eight geometric ones correlated
 with the reference above 0.95 for both networks, while the four flow
@@ -2961,7 +2963,7 @@ quantities ranged from <span class="claim"
 src="pmc_PMC11772085#t3">0.81</span><label id="note-194" for="sn-270" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-270" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11772085/" target="_blank" rel="noopener" title="paragraph t3">Lyu et al. 2023 (deep-learning segmentation for AAA hemodynamics), Table 3</a></span></span>
 to <span class="claim"
 src="pmc_PMC11772085#t3">0.96</span><sup class="sn-ref"><a href="#note-194" title="Same source as note 194">194</a></sup>
-(our reading of the paper’s Table 3); for average wall shear stress the
+(our reading of the paper’s Table 3). For average wall shear stress the
 correlations were <span class="claim" src="pmc_PMC11772085#t3">0.806 and
 0.901</span><sup class="sn-ref"><a href="#note-194" title="Same source as note 194">194</a></sup>
 for the two networks compared.</li>
@@ -2970,17 +2972,17 @@ and colleagues <span class="claim"
 src="url_doi-org-10-1007-s13239-021-00606-y#p40">the formation of a clot
 and its influence on the velocity field is
 excluded</span><sup class="sn-ref"><a href="#note-141" title="Same source as note 141">141</a></sup>
-(<a class="cite" href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" data-title="An Accelerated Thrombosis Model for Computational Fluid Dynamics Simulations in Rotary Blood Pumps">Blum et al. 2022</a>);
-no paper read quantifies the error this causes. The MuFi errors of §2
+(<a class="cite" href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" data-title="An Accelerated Thrombosis Model for Computational Fluid Dynamics Simulations in Rotary Blood Pumps">Blum et al. 2022</a>).
+No paper read quantifies the error this causes. The MuFi errors of §2
 are not an example: the reference HiFi model also takes the flow as
 given, and the MuFi errors come from the spread of residence times.</li>
 <li><strong>Rigid walls and steady flow</strong>: the flow-diverter
-porous model of §6 assumes rigid walls and steady flow; the aneurysm
+porous model of §6 assumes rigid walls and steady flow. The aneurysm
 operator of §7 assumes rigid walls but predicts unsteady flow.</li>
 </ul>
 <p>An aortic-dissection study that compares computational predictions of
 flow reports that rigid-wall CFD inflates peak-systolic false-lumen flow
-by 25%; it was not read for this lecture, and the number is an
+by 25%. It was not read for this lecture, and the number is an
 unverified lead. A two-dimensional phantom study read states only
 qualitatively that <span class="claim"
 src="doi_10.1007_s00285-016-0986-4#p67">aortic branches and the
@@ -2988,9 +2990,9 @@ compliant nature of aortic walls have an important role in modulating
 velocities and flow distribution between true and false
 lumen</span><label id="note-195" for="sn-274" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-274" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s00285-016-0986-4.pdf" target="_blank" rel="noopener" title="paragraph p67">Menichini and Xu 2016, Section 4 Discussion</a></span></span>
 (<a class="cite" href="https://link.springer.com/content/pdf/10.1007/s00285-016-0986-4.pdf" target="_blank" rel="noopener" data-title="Mathematical modeling of thrombus formation in idealized models of aortic dissection: initial findings and potential applications">Menichini and Xu 2016</a>).
-STEP (bioRxiv, 2026; §7) warns that synthetic data sets without
+STEP (bioRxiv, 2026, §7) warns that synthetic data sets without
 patient-level identifiers risk an unverified overlap between training
-and test sets; it was not read for this lecture, and the warning is an
+and test sets. It was not read for this lecture, and the warning is an
 unverified lead.</p>
 <h3 id="other-documented-failures">Other documented failures</h3>
 <ul>
@@ -3029,12 +3031,12 @@ src="doi_10.3389_fphys.2021.694945#p32">a mean value of μ = 34.82 ±
 for 4D flow MRI <span class="claim" src="2507.13789v1#S3.p11">depends on
 CFD data for training, as no real data exist for this
 task</span><label id="note-199" for="sn-280" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-280" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.13789v1#S3.p11" target="_blank" rel="noopener" title="paragraph S3.p11">Flouris et al. 2025, Section 3 Experiments and Results</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2507.13789" target="_blank" rel="noopener" data-title="Localized FNO for Spatiotemporal Hemodynamic Upsampling in Aneurysm MRI" data-authors="Kyriakos Flouris, Moritz Halter, Yolanne Y. R. Lee, and 6 others">Flouris et al. 2025</a>);
-the scalar-to-shear study is <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2507.13789" target="_blank" rel="noopener" data-title="Localized FNO for Spatiotemporal Hemodynamic Upsampling in Aneurysm MRI" data-authors="Kyriakos Flouris, Moritz Halter, Yolanne Y. R. Lee, and 6 others">Flouris et al. 2025</a>).
+The scalar-to-shear study is <span class="claim"
 src="2606.06313v2#S4.p11">a controlled methodological comparison on
 synthetic benchmarks and, at present, not a deployable clinical
-tool</span><label id="note-200" for="sn-281" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-281" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S4.p11" target="_blank" rel="noopener" title="paragraph S4.p11">Elhadidy et al. 2026, Section 4 Discussion</a></span></span>;
-the conformal, active-learning and multi-fidelity studies of §§1–4 are
+tool</span><label id="note-200" for="sn-281" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-281" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S4.p11" target="_blank" rel="noopener" title="paragraph S4.p11">Elhadidy et al. 2026, Section 4 Discussion</a></span></span>.
+The conformal, active-learning, and multi-fidelity studies of §§1–4 are
 synthetic as well.</li>
 <li><strong>Extrapolation from few designs.</strong> Three surrogates of
 a blood pump’s efficiency were fitted to 32 simulated designs (lecture
@@ -3091,18 +3093,18 @@ step.</p>
 </div>
 <h3 id="in-practice-7">In practice</h3>
 <p>Before trusting a surrogate, ask which of these failures its evidence
-rules out: report rollout error at the horizon of use, not one-step
-error; test the extremes of the parameter range and geometries not seen
-in training; list the physics the training data omit; compare training
-and test error; and check whether the quantities of interest are
-determined by the data available.</p>
+rules out: (i) report rollout error at the horizon of use, not one-step
+error, (ii) test the extremes of the parameter range and geometries not
+seen in training, (iii) list the physics the training data omit, (iv)
+compare training and test error, and (v) check whether the quantities of
+interest are determined by the data available.</p>
 </section>
 <section id="evidence-by-method-and-setting" class="core">
 <h2>9. Evidence by method and setting</h2>
 <div class="l1">
 <p><strong>In short.</strong> The numbers in this lecture come from
 two-dimensional or idealised flows, synthetic vessels, simulation
-archives and non-cardiovascular test problems. Few studies use patient
+archives, and non-cardiovascular test problems. Few studies use patient
 data (Bayesian calibration for two Fontan patients, the fixed-wall
 comparison in six atria, 29 explanted pumps for the uncoupled pump
 model, CT scans of 114 patients’ atria for a wall-index network), and
@@ -3281,7 +3283,7 @@ worst +7% to +29%; vortex pattern “a coin flip” (qualitative)</td>
 example in <a class="figref" href="#fig-fidelity">Figure 1</a>
 (polynomial, spline, and least-squares stand-ins for the networks) give
 a relative error of 0.067 with both fidelities against 0.855 with the
-four expensive points alone; they illustrate the mechanism and are not
+four expensive points alone. They illustrate the mechanism and are not
 evidence.</p>
 <p><strong>Comparing uncertainty methods.</strong> The methods in the
 table were tested on different problems with different metrics:
@@ -3314,10 +3316,10 @@ contribution separated.</li>
 <h2>10. Summary and defaults</h2>
 <div class="l1">
 <p><strong>In short.</strong> Cheap models and few accurate runs can be
-combined when the cheap model has the right shape; the error of the
+combined when the cheap model has the right shape. The error of the
 combination must be measured against the accurate reference. Uncertainty
 intervals mean something only when their coverage has been checked on
-cases like those of use; conformal calibration gives that guarantee on
+cases like those of use. Conformal calibration gives that guarantee on
 average, for exchangeable cases, and not under a shift. Coupling choices
 decide which feedbacks a model can represent. Rollout drift, failures at
 steep gradients or with distant data, and upstream simplifications are
@@ -3436,7 +3438,7 @@ error (§8)</td>
 <ul>
 <li><strong>Coverage on patients.</strong> No study read measures the
 coverage of an uncertainty interval for a haemodynamic or thrombosis
-prediction on held-out patients; the one thrombosis study with
+prediction on held-out patients. The one thrombosis study with
 calibrated bands measures it on simulated curves, where it collapses
 outside the training range (§4). How large a calibration set of patient
 cases with ground truth is feasible, and what serves as ground truth
@@ -3448,9 +3450,9 @@ patient inputs; whether that ratio can be estimated in a
 high-dimensional geometry space is untested.</li>
 <li><strong>Multi-fidelity for thrombosis.</strong> MuFi is tested in
 two dimensions, with a given flow and an intrinsic cascade. Its
-behaviour in three-dimensional patient flows, with wall-released
-species, and with larger cascades, where diffusion may dominate for some
-species, is not known.</li>
+behaviour in three-dimensional patient flows, with wall-released species
+and with larger cascades, where diffusion may dominate for some species,
+is not known.</li>
 <li><strong>Feedback of the clot on the flow.</strong> No study read
 compares one-way and two-way coupling of clot and flow on the same case,
 so the size of the one-way error in practice is unknown.</li>
@@ -3459,7 +3461,7 @@ constants that are not known for the clot benchmark. Estimating them, or
 a looser budget that can be computed, for a real pipeline from image to
 clinical index remains to be done.</li>
 <li><strong>Choosing simulations for thrombosis.</strong> Active
-learning was tested on steady coronary flow; whether a residual-based
+learning was tested on steady coronary flow. Whether a residual-based
 score helps for pulsatile flow with transport and reactions, where the
 residual is harder to compute, is open.</li>
 </ul>
@@ -3530,7 +3532,7 @@ curves were held out?</li>
 Answers
 </summary>
 <ol type="1">
-<li><p>The cheap points carry the shape of the function; the expensive
+<li><p>The cheap points carry the shape of the function. The expensive
 points only have to fix three numbers
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>,
@@ -3542,8 +3544,8 @@ linear relation describes the two fidelities.</p></li>
 <li><p>Zero diffusivity: without mixing, each fluid element is a closed
 reactor whose state depends only on its age. Physical and numerical
 diffusion mix fluid of different ages within a cell, giving a spread
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>T</mi></msub><annotation encoding="application/x-tex">\sigma_T</annotation></semantics></math>;
-the variance equation tracks it.</p></li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>T</mi></msub><annotation encoding="application/x-tex">\sigma_T</annotation></semantics></math>.
+The variance equation tracks it.</p></li>
 <li><p>At the inflection point of the rise (its midpoint, 15 cycles).
 Before it
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
@@ -3555,7 +3557,7 @@ at the mean age; after it,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
 is concave and the inequality reverses. The paper’s thrombin rises and
 then falls, MuFi-1 underestimates it, and MuFi-2 is nearly exact where
-the spread is 3 to 4 cycles; the toy’s overestimate and its MuFi-2 error
+the spread is 3 to 4 cycles. The toy’s overestimate and its MuFi-2 error
 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>T</mi></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\sigma_T = 4</annotation></semantics></math>
 come from its sharp logistic.</p></li>
@@ -3564,7 +3566,7 @@ come from its sharp logistic.</p></li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mi>/</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">\varphi/\theta</annotation></semantics></math>
 of 1.75 (MuFi-1) and 2.01 (MuFi-2), which the authors summarise as about
 2. Because the constant is inferred from the same timings, it cannot
-test them;
+test them.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
 alone is only known to order of magnitude. The cost model says that for
 fixed
@@ -3585,13 +3587,13 @@ smallest of 19. Coverage lies between 0.90 and
 <li><p>Yes. The guarantee is marginal, averaged over the population:
 covering all adults and no child gives 90% overall. Coverage for each
 subgroup is not guaranteed.</p></li>
-<li><p>The calibration scores come from the old population; more of them
+<li><p>The calibration scores come from the old population. More of them
 estimate the old quantile better, not the new one (coverage 65.7%,
 64.3%, and 64.0% for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 = 19, 99, and 999, towards a limit of 63.9%). Weighted conformal
 prediction needs the likelihood ratio between new and old inputs, with
-an unchanged relation from input to output; ACI needs the true value
+an unchanged relation from input to output. ACI needs the true value
 after each prediction and guarantees only the long-run average. In the
 figure, ACI reaches 88.5% partly through infinite intervals: 70 of its
 600 intervals (with
@@ -3630,7 +3632,7 @@ with the flow at 0.19 of its initial value. Staggered with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>s</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\Delta s = 0.2</annotation></semantics></math>:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>0.459</mn></mrow><annotation encoding="application/x-tex">h = 0.459</annotation></semantics></math>.</p></li>
 <li><p>The 10–20 core-hours are the extra cost of the species transport
-on top of the flow solve, not the cost of a screening; the lowest
+on top of the flow solve, not the cost of a screening. The lowest
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
 of 0.93 is the correlation between predicted risk and thrombus frequency
 over four regions of 29 explanted HeartMate II pumps.</p></li>
@@ -3755,6 +3757,6 @@ the range did not transfer outside it.</p></li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-07 · 288 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-07 · 288 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

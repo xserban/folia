@@ -400,7 +400,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Credibility, regulation and research priorities</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds notes on
@@ -428,7 +428,7 @@ solver that produced its training data, and on that test, for inputs
 like those it was trained on, the papers report errors from a few
 percent on synthetic test sets (a platelet network below 4%, an aneurysm
 graph network 1.6%) to about 12% for a coronary network and tens of
-percent for real anatomies; on new conditions or patient anatomies the
+percent for real anatomies. On new conditions or patient anatomies the
 errors grow. A clinical prediction model is tested against patients, and
 two systematic reviews discussed in lectures 1 (§9) and 7 (§1, §5) found
 that most such models were built from existing hospital records and
@@ -446,12 +446,12 @@ ASME V&amp;V 40 standard and the US Food and Drug Administration’s (FDA)
 guidance on computational modelling and simulation scale the expected
 evidence with the risk of using the model (§2). For machine-learning
 software in devices, the FDA’s documents govern how a model is
-described, validated, changed and monitored over its life (§3). The
+described, validated, changed, and monitored over its life (§3). The
 computational-modelling guidance does not apply to standalone
 machine-learning models, the AI documents are written for learned
 software, and neither family says how a learned stage trained on a
-physics model is to be assessed; a hybrid pipeline needs both. §4 works
-out what a single error account for such a pipeline would look like; §5
+physics model is to be assessed. A hybrid pipeline needs both. §4 works
+out what a single error account for such a pipeline would look like. §5
 assesses five research priorities that would close the largest gaps.</p>
 <p><strong>Running example.</strong> A left-atrial digital twin for a
 patient with <span class="term"
@@ -459,7 +459,7 @@ data-def="A heart rhythm disorder in which the atria do not contract effectively
 tabindex="0">atrial fibrillation</span> (AF). A network segments the
 left atrium from a <span class="term"
 data-def="Computed tomography: an X-ray imaging method that reconstructs cross-sectional images of the body; with injected contrast (CT angiography) it shows the vessel lumen."
-tabindex="0">CT</span> scan; a <span class="term"
+tabindex="0">CT</span> scan. A <span class="term"
 data-def="Computational fluid dynamics: solving the equations of fluid flow (here the Navier–Stokes equations for blood) numerically on a mesh of the vessel or chamber."
 tabindex="0">computational fluid dynamics</span> (CFD) solver, or a
 neural <span class="term"
@@ -467,7 +467,7 @@ data-def="A fast model (often a neural network) trained to reproduce the outputs
 tabindex="0">surrogate</span> trained on it, computes how long blood
 stays in the <span class="term"
 data-def="A small pouch of the left atrium where blood can stagnate in atrial fibrillation; the commonest site of clots that cause AF-related stroke. It can be closed with an occluder device."
-tabindex="0">left atrial appendage</span> (LAA); the resulting stasis
+tabindex="0">left atrial appendage</span> (LAA). The resulting stasis
 index is one input to the choice between <span class="term"
 data-def="Long-term drugs that reduce clotting (warfarin, or direct oral anticoagulants); they lower the risk of stroke in atrial fibrillation and raise the risk of bleeding."
 tabindex="0">oral anticoagulation</span> and closing the appendage with
@@ -476,25 +476,32 @@ is a composite, not a product, and every number attached to it below is
 illustrative unless it is marked as taken from a paper.</p>
 <p><strong>Overview.</strong> The background section defines
 verification, validation, uncertainty quantification, the evidence
-levels of clinical prediction models and the regulatory vocabulary. §1
-compares the two kinds of evidence; §2 explains risk-informed
-credibility of mechanistic models; §3 lifecycle governance of AI-enabled
-software; §4 error accounting for hybrid pipelines; §5 the five research
-priorities. §6 collects the evidence, §7 summarises it as a checklist,
-§8 lists open questions and §9 has questions to check yourself.</p>
-<p><strong>Related lectures.</strong> Lecture 1 (§9) introduced clinical
-risk scores and in silico trials; lecture 2 (§2, §6, §9) the speed-ups
-and in-range errors of AI-MTS and the platelet DeepONet; lecture 3
-(§2–§4) the failure of soft-constraint networks with distant data;
-lecture 5 (§4, §5, §8) conformal intervals, the four-term error bound,
-and the failure-mode audit, which §4 here builds on; lectures 6 and 7
-the clinical and device settings, among them the FD-PASS in silico trial
-(lecture 6, §5); lecture 1 (§9) and lecture 7 (§1, §5) the two
-systematic reviews of clinical prediction models.</p>
+levels of clinical prediction models, and the regulatory vocabulary. §1
+compares the two kinds of evidence, §2 explains risk-informed
+credibility of mechanistic models, §3 lifecycle governance of AI-enabled
+software, §4 error accounting for hybrid pipelines, and §5 the five
+research priorities. §6 collects the evidence, §7 summarises it as a
+checklist, §8 lists open questions, and §9 has questions to check
+yourself.</p>
+<p><strong>Related lectures.</strong></p>
+<ul>
+<li>Lecture 1 (§9) introduced clinical risk scores and in silico
+trials.</li>
+<li>Lecture 2 (§2, §6, §9) introduced the speed-ups and in-range errors
+of AI-MTS and the platelet DeepONet.</li>
+<li>Lecture 3 (§2–§4) covered the failure of soft-constraint networks
+with distant data.</li>
+<li>Lecture 5 (§4, §5, §8) covered conformal intervals, the four-term
+error bound, and the failure-mode audit, which §4 here builds on.</li>
+<li>Lectures 6 and 7 covered the clinical and device settings, among
+them the FD-PASS in silico trial (lecture 6, §5).</li>
+<li>Lecture 1 (§9) and lecture 7 (§1, §5) covered the two systematic
+reviews of clinical prediction models.</li>
+</ul>
 <section
 id="background-credibility-prediction-model-evidence-and-regulatory-vocabulary"
 class="primer core">
-<h2 class="primer">Background: credibility, prediction-model evidence
+<h2 class="primer">Background: credibility, prediction-model evidence,
 and regulatory vocabulary</h2>
 <h3 id="verification-validation-and-uncertainty">Verification,
 validation, and uncertainty</h3>
@@ -516,17 +523,17 @@ Verification has two parts: <span class="claim"
 src="url_doi-org-10-1371-journal-pcbi-1010541#p12">code verification,
 which tests for potential software bugs, and calculation verification,
 which estimates numerical errors due to spatial or temporal
-discretization</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
+discretisation</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
 <span class="term"
 data-def="Estimating how uncertain a model’s output is, from uncertain inputs, parameters and model form, and reporting it with the prediction (for example as an interval or a probability distribution)."
 tabindex="0">Uncertainty quantification</span> (UQ) characterises what
 is uncertain in the inputs, parameters, and equations and propagates it
 to the output.</p>
 <p>On the running example: checking that the CFD code reproduces a flow
-with a known exact solution is code verification; refining the mesh
-until the stasis index stops changing is calculation verification;
-comparing the computed velocity in the appendage with velocity measured
-by imaging in the same patient is validation; repeating the simulation
+with a known exact solution is code verification. Refining the mesh
+until the stasis index stops changing is calculation verification.
+Comparing the computed velocity in the appendage with velocity measured
+by imaging in the same patient is validation. Repeating the simulation
 over the plausible range of inflow waveforms and reporting the spread of
 the index is UQ. A surrogate trained on the CFD adds a fourth comparison
 that fits none of the three cleanly: its agreement with the solver. That
@@ -535,7 +542,7 @@ model it stands in for?), not validation, because the solver is not the
 real system.</p>
 <h3
 id="credibility-question-of-interest-and-context-of-use">Credibility,
-question of interest and context of use</h3>
+question of interest, and context of use</h3>
 <p>The ASME V&amp;V 40 standard defines credibility, as quoted in an FDA
 paper that applies it, as <span class="claim"
 src="pmc_PMC6493688#p5">the trust, obtained through the collection of
@@ -559,7 +566,7 @@ interest”</em></span><label id="note-3" for="sn-4" class="margin-toggle sideno
 (<a class="cite" href="https://doi.org/10.3389/fmed.2024.1433372" target="_blank" rel="noopener" data-title="Toward trustworthy medical device in silico clinical trials: a hierarchical framework for establishing credibility and strategies for overcoming key challenges">Aycock et al. 2024 (hierarchical credibility of in silico trials)</a>).
 For the running example, the question of interest is whether this
 patient should have the appendage closed rather than take
-anticoagulants; one context of use is that the stasis index is one input
+anticoagulants. One context of use is that the stasis index is one input
 beside the CT anatomy, the echocardiogram, and the clinical score.</p>
 <h3 id="evidence-levels-of-a-clinical-prediction-model">Evidence levels
 of a clinical prediction model</h3>
@@ -608,21 +615,21 @@ data-def="Prediction model Risk Of Bias ASsessment Tool: a checklist of 20 signa
 tabindex="0">PROBAST</span>, which asks whether participants,
 predictors, outcome, and analysis were handled in ways that inflate
 performance.</p>
-<h3 id="guidance-standards-and-regulations">Guidance, standards and
+<h3 id="guidance-standards-and-regulations">Guidance, standards, and
 regulations</h3>
 <p>Three kinds of document recur. A <em>regulation</em> is law (in the
-United States, Title 21 of the Code of Federal Regulations; part 820
+United States, Title 21 of the Code of Federal Regulations. Part 820
 governs device quality systems). A <em><span class="term"
 data-def="an FDA document that states the agency’s current thinking; it contains nonbinding recommendations, unlike a regulation, which is law. A draft guidance is not for implementation."
-tabindex="0">guidance</span></em> states the FDA’s current thinking; it
+tabindex="0">guidance</span></em> states the FDA’s current thinking. It
 is not binding, and a manufacturer may use another approach that
 satisfies the law. A <em><span class="term"
 data-def="A technical standard written by a standards body (here ASME) through consensus of industry, academia and regulators; the FDA can recognise it, after which conformity can be declared in a submission."
 tabindex="0">consensus standard</span></em>, such as ASME V&amp;V 40, is
-written by a standards body; the FDA can “recognise” it, so that a
+written by a standards body. The FDA can “recognise” it, so that a
 submission may declare conformity to it. The FDA announces each guidance
 in the Federal Register, the US government’s daily journal, with a
-notice of availability that states its title, status, and scope; those
+notice of availability that states its title, status, and scope. Those
 notices are the primary regulatory texts quoted in this lecture.</p>
 <p>US medical devices reach the market through three main pathways: the
 <span class="term"
@@ -634,7 +641,7 @@ tabindex="0">De Novo</span> (a new low- to moderate-risk device type),
 and <span class="term"
 data-def="Premarket approval: the FDA pathway for high-risk (class III) devices, which requires evidence of safety and effectiveness, usually from clinical studies."
 tabindex="0">premarket approval</span> (PMA, for the highest-risk
-devices). Devices are grouped into classes I to III by risk; for a
+devices). Devices are grouped into classes I to III by risk. For a
 moderate-risk (class II) device type the FDA can set <span class="term"
 data-def="For a moderate-risk (class II) device type, a requirement specific to that type, beyond the general controls that apply to all devices, for example a performance test or a labelling requirement set by the FDA."
 tabindex="0">special controls</span>, device-specific requirements
@@ -668,7 +675,7 @@ are tested against patients, and there the evidence is thin: in a review
 of 35 machine-learning studies of warfarin dosing, all were
 retrospective, 11 were validated on outside data, and 33 were at high
 risk of bias, although the models usually outperformed conventional
-dosing; in a review of 17 studies of models for deep vein thrombosis,
+dosing. In a review of 17 studies of models for deep vein thrombosis,
 two models were validated externally. Neither kind of evidence says that
 a hybrid pipeline predicts clots in patients. The surrogate inherits
 whatever its solver gets wrong, and the papers read rarely test the
@@ -698,8 +705,8 @@ coronary arteries reports <span class="claim"
 src="2212.05023v2#abstract">an approximation error of 7.6% and
 normalised mean absolute error (NMAE) of
 0.4%</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.05023v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Suk et al. 2022, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2212.05023" target="_blank" rel="noopener" data-title="Mesh Neural Networks for SE(3)-Equivariant Hemodynamics Estimation on the Artery Wall" data-authors="Julian Suk, Pim de Haan, Phillip Lippe, and 2 others">Suk et al. 2022</a>);
-the two figures are medians of two different metrics for the same test
+(<a class="cite" href="https://arxiv.org/abs/2212.05023" target="_blank" rel="noopener" data-title="Mesh Neural Networks for SE(3)-Equivariant Hemodynamics Estimation on the Artery Wall" data-authors="Julian Suk, Pim de Haan, Phillip Lippe, and 2 others">Suk et al. 2022</a>).
+The two figures are medians of two different metrics for the same test
 set, not a range. The patient test used a different model, <span
 class="claim" src="2212.05023v2#S4.SS6.p1">the same GEM-GCN trained on
 the bifurcating
@@ -728,7 +735,7 @@ the mean of the errors cannot exceed their root mean square, and the
 root mean square of the ground truth cannot exceed its maximum, so NMAE
 cannot exceed ε. The 87.4% is probably a misprint or was computed with a
 different normaliser (for example the maximum of the synthetic test
-split); it is shown here as reported, and no conclusion is drawn from
+split). It is shown here as reported, and no conclusion is drawn from
 it. The comparison rests on ε, and by ε the coronary network’s error
 barely changed on the patient.</p>
 <p>A graph network for aneurysm flow reports an <span class="claim"
@@ -745,7 +752,7 @@ contrast, which is easily misread as a shift
 It is evaluated on three benchmarks, each trained and tested separately,
 and has the lowest error on two of them (on the third, a set of
 intracranial aneurysms, a second equivariant transformer has a slightly
-lower velocity error); its median relative error for wall shear stress
+lower velocity error). Its median relative error for wall shear stress
 is <span class="claim" src="2605.18816v2#S3.T1">6.87% on the synthetic
 coronary bifurcations and 38.4% on the patient
 aneurysms</span><label id="note-11" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.18816v2#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Rygiel et al. 2026, Table 1</a></span></span>.
@@ -764,12 +771,12 @@ says little about the difficulty of real ones, which is a different
 point from degradation under shift.</p>
 <p>The left panel of <a class="figref" href="#fig-ladder">Figure 1</a>
 places the shift pairs side by side. The metrics differ between papers
-(worst case, median, mean; displacement, velocity, wall shear stress),
-so the points cannot be pooled into one range; what they share is the
-direction of the change, whose size differs from model to model (by ε,
-GEM-GCN’s barely moves). Lecture 5 (§7, §8) traced the causes: unseen
-geometries, steep gradients and contact, and rollouts in which errors
-compound.</p>
+(worst case, median, and mean, and displacement, velocity, and wall
+shear stress), so the points cannot be pooled into one range. What they
+share is the direction of the change, whose size differs from model to
+model (by ε, GEM-GCN’s barely moves). Lecture 5 (§7, §8) traced the
+causes: unseen geometries, steep gradients and contact, and rollouts in
+which errors compound.</p>
 <div class="details deep" data-min-level="3">
 <p><strong>Research note: the settings behind the solver-relative
 numbers.</strong> The platelet operator was trained at one imposed wall
@@ -777,14 +784,14 @@ shear stress (<span class="claim"
 src="2506.20341v1#S3.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">\sigma=50</annotation></semantics></math>
 Pa is the imposed wall shear
 stress</span><label id="note-14" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Laudato 2025 (capillary numbers), Section 3 Neural Operator Surrogate Model</a></span></span>),
-with stiffness varied through the capillary number; its in-range errors
+with stiffness varied through the capillary number. Its in-range errors
 are interpolation between training stiffnesses, and in the extrapolation
 test <span class="claim" src="2506.20341v1#S4.SS1.p1">most particles
 incur errors between 1% and 3%, and the maximum error remains below
 8%</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Laudato 2025 (capillary numbers), Section 4.1 Extrapolation Study</a></span></span>.
-GEM-GCN’s Table 1 gives mean, median and 75th percentile for each
+GEM-GCN’s Table 1 gives mean, median, and 75th percentile for each
 metric: on single arteries ε is 7.8% (mean) and 7.6% (median), NMAE 0.5%
-and 0.4%; on bifurcations ε is 11.9% and 11.3%, NMAE 0.6% and 0.6%; on
+and 0.4%. On bifurcations ε is 11.9% and 11.3%, NMAE 0.6% and 0.6%. On
 aligned bifurcations PointNet++ had a lower ε (11.2%) than GEM-GCN. The
 patient bifurcation is one left main coronary geometry from cardiac CT
 angiography, simulated with the training boundary conditions. For
@@ -792,12 +799,12 @@ AB-GATr, Table 1 reports <span class="claim"
 src="2605.18816v2#S3.T1">median of mean relative L2
 error</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>
 over three runs on the synthetic set and over the ten folds on AAA-100,
-where the equivariant LaB-GATr reaches 47.3% for wall shear stress; the
+where the equivariant LaB-GATr reaches 47.3% for wall shear stress. The
 authors also report that longer training increased overfitting, <span
 class="claim" src="2605.18816v2#A1.SS5.p1">particularly on
 AAA-100</span><label id="note-16" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.18816v2#A1.SS5.p1" target="_blank" rel="noopener" title="paragraph A1.SS5.p1">Rygiel et al. 2026, A.5 Matching training compute across architectures</a></span></span>.
 In-PI-MGN’s training geometries are idealised parent arteries with
-aneurysms; the four out-of-distribution cases are patient-derived.</p>
+aneurysms. The four out-of-distribution cases are patient-derived.</p>
 </div>
 <h3 id="agreement-with-patients">Agreement with patients</h3>
 <p>The patient half of the comparison comes from two systematic reviews
@@ -818,7 +825,7 @@ src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p56">33 studies
 bias</span><label id="note-19" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="paragraph p56">Noviyani et al. 2026 (warfarin dosing review), Quality Assessment</a></span></span>,
 most often in the analysis domain. The same review reports that the
 models usually did better than conventional dosing, on three metrics
-(INR is the international normalized ratio, the clotting-time measure
+(INR is the international normalised ratio, the clotting-time measure
 that warfarin dosing aims to keep in range): <span class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p4">ML models
 demonstrated superiority across all three metrics: predictive accuracy
@@ -838,7 +845,7 @@ src="pmc_PMC13246386#p14">two were prospective cohort studies, and one
 study each was a mixed prospective-retrospective cohort study and a
 case–control
 study</span><label id="note-22" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p14">Liu et al. 2026 (DVT prediction review), The general characteristics of the studies</a></span></span>
-(<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" data-title="Machine learning prediction models for deep vein thrombosis in hospitalized patients: a systematic review and meta-analysis">Liu et al. 2026 (DVT prediction review)</a>);
+(<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" data-title="Machine learning prediction models for deep vein thrombosis in hospitalized patients: a systematic review and meta-analysis">Liu et al. 2026 (DVT prediction review)</a>).
 <span class="claim" src="pmc_PMC13246386#p34">14 performed internal
 validation</span><label id="note-23" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p34">Liu et al. 2026 (DVT prediction review), Model validation</a></span></span>,
 and only two models were also validated externally. <span class="claim"
@@ -857,7 +864,7 @@ class="claim" src="pmc_PMC13246386#p57">these models should be regarded
 as promising rather than
 practice-ready.</span><label id="note-26" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p57">Liu et al. 2026 (DVT prediction review), Discussion</a></span></span></p>
 <p>Both reviews concern models fitted to hospital records, not hybrid
-physics–AI pipelines; no study read for the series validates a
+physics–AI pipelines. No study read for the series validates a
 mechanistic or hybrid thrombosis model against patient outcomes in a
 prospective cohort. The right panel of
 <a class="figref" href="#fig-ladder">Figure 1</a> shows how the studies
@@ -866,25 +873,25 @@ thin out as the rungs of the background section rise.</p>
 <p><strong>Figure 1.</strong> Solver-relative and clinical evidence.
 Left: learned surrogates from lectures 2, 4, and 5, error against their
 own solver inside the training distribution (teal) and after a shift to
-new conditions or patient geometry (magenta; on narrow screens the left
-panel is drawn above the right one), as each paper reports it: platelet
-DeepONet worst case in range and maximum with held-out stiffness;
-GEM-GCN, the bifurcation-trained model, on its synthetic test set and on
-one patient bifurcation, once as mean relative error (11.9% to 12.1%)
-and once as mean NMAE (0.6% to 87.4%, as the paper reports it; the
-patient value is drawn as an open circle because it is inconsistent with
-the paper’s own definitions, see text); In-PI-MGN on its test set and on
-four patient aneurysms. Right: share of studies in two systematic
-reviews of clinical prediction models that report internal validation,
-external validation, and prospective data collection (warfarin dosing,
-35 studies, ochre; DVT prediction, 17 studies, slate). <em>Try:</em>
-compare each model’s shifted error with its in-range error, then switch
-the right panel to risk of bias. Simplified: the left-panel metrics
-differ between papers and are shown only to compare each model with
-itself; every left-panel reference is a simulation, and none of the
-right-panel models is a hybrid physics–AI model. AB-GATr is not drawn:
-its synthetic and patient errors come from two separately trained
-benchmarks, not from a shift.</p>
+new conditions or patient geometry (magenta. On narrow screens the left
+panel is drawn above the right one), as each paper reports it: (i)
+platelet DeepONet worst case in range and maximum with held-out
+stiffness, (ii) GEM-GCN, the bifurcation-trained model, on its synthetic
+test set and on one patient bifurcation, once as mean relative error
+(11.9% to 12.1%) and once as mean NMAE (0.6% to 87.4%, as the paper
+reports it. The patient value is drawn as an open circle because it is
+inconsistent with the paper’s own definitions, see text), and (iii)
+In-PI-MGN on its test set and on four patient aneurysms. Right: share of
+studies in two systematic reviews of clinical prediction models that
+report internal validation, external validation, and prospective data
+collection (warfarin dosing, 35 studies, ochre, and DVT prediction, 17
+studies, slate). <em>Try:</em> compare each model’s shifted error with
+its in-range error, then switch the right panel to risk of bias.
+Simplified: the left-panel metrics differ between papers and are shown
+only to compare each model with itself. Every left-panel reference is a
+simulation, and none of the right-panel models is a hybrid physics–AI
+model. AB-GATr is not drawn: its synthetic and patient errors come from
+two separately trained benchmarks, not from a shift.</p>
 </div>
 <h3 id="solver-error-inherited-by-a-surrogate">Solver error inherited by
 a surrogate</h3>
@@ -910,7 +917,7 @@ the value in the patient, the triangle inequality gives</p>
 </annotation></semantics></math></p>
 <p>The surrogate’s error against reality is at least the solver’s error
 against reality minus the surrogate’s disagreement with the solver.
-Agreement with the solver makes the second term small; it does nothing
+Agreement with the solver makes the second term small. It does nothing
 to the first, so the <span class="term"
 data-def="The part of a model’s error that comes from its equations and assumptions (missing physics, simplified rheology, rigid walls) rather than from the numerical solution or the inputs; it is estimated only by comparison with real measurements."
 tabindex="0">model form error</span> of the solver passes into the
@@ -949,10 +956,10 @@ run.</li>
 <li><strong>Speed-ups against unlike hardware or inflated reference
 times.</strong> A Cellular Potts surrogate reports a factor of 562 <span
 class="claim" src="pmc_PMC12611147#p21">comparing the surrogate on a GPU
-with native CC3D code execution utilizing 1
+with native CC3D code execution utilising 1
 core</span><label id="note-31" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12611147/" target="_blank" rel="noopener" title="paragraph p21">Comlekoglu et al. 2025 (Cellular Potts surrogate), Model computational time comparison</a></span></span>
-(<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12611147/" target="_blank" rel="noopener" data-title="Surrogate modeling of Cellular-Potts agent-based models as a segmentation task using the U-Net neural network architecture">Comlekoglu et al. 2025 (Cellular Potts surrogate)</a>);
-the CFD time behind a 36-fold speed-up was <span class="claim"
+(<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12611147/" target="_blank" rel="noopener" data-title="Surrogate modeling of Cellular-Potts agent-based models as a segmentation task using the U-Net neural network architecture">Comlekoglu et al. 2025 (Cellular Potts surrogate)</a>).
+The CFD time behind a 36-fold speed-up was <span class="claim"
 src="2608.13629v1#S2.SS1.SSS2.p5">largely dominated by the writing of
 its 101 saved snapshots to disk rather than by the time integration
 itself</span><label id="note-32" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.13629v1#S2.SS1.SSS2.p5" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.p5">Cruz-Gonzalez et al. 2026, Section 2.1 Problem Formulation and CFD Ground Truth, ‘2.1.2 Ground-truth CFD generation’</a></span></span>
@@ -969,8 +976,8 @@ cases.</strong> A coronary operator reports <span class="claim"
 src="2410.11920v2#S3.T2">the average and maximum among all of
 these</span><label id="note-34" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.11920v2#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">Suk et al. 2024c, Table 2</a></span></span>
 per-time-step errors
-(<a class="cite" href="https://arxiv.org/abs/2410.11920" target="_blank" rel="noopener" data-title="Deep vectorised operators for pulsatile hemodynamics estimation in coronary arteries from a steady-state prior" data-authors="Julian Suk, Guido Nannini, Patryk Rygiel, and 4 others">Suk et al. 2024c</a>);
-quoting either alone misleads. A related problem is one metric without
+(<a class="cite" href="https://arxiv.org/abs/2410.11920" target="_blank" rel="noopener" data-title="Deep vectorised operators for pulsatile hemodynamics estimation in coronary arteries from a steady-state prior" data-authors="Julian Suk, Guido Nannini, Patryk Rygiel, and 4 others">Suk et al. 2024c</a>).
+Quoting either alone misleads. A related problem is one metric without
 the other: on one synthetic test set, GEM-GCN’s median relative error is
 7.6% and its median NMAE 0.4%, so a figure quoted without its metric
 cannot be compared with another.</li>
@@ -979,13 +986,13 @@ threshold for LAA thrombosis came from a pilot study where <span
 class="claim" src="doi_10.3389_fphys.2021.596596#p47">the number of
 subjects in our pilot study is too low to make statistically significant
 conclusions</span><label id="note-35" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.596596/full" target="_blank" rel="noopener" title="paragraph p47">García-Villalba et al. 2021, Blood Transit and LAA Thrombogenesis</a></span></span>
-(<a class="cite" href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.596596/full" target="_blank" rel="noopener" data-title="Demonstration of Patient-Specific Simulations to Assess Left Atrial Appendage Thrombogenesis Risk">García-Villalba et al. 2021</a>);
-a graph network for LAA stasis was trained on <span class="claim"
+(<a class="cite" href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.596596/full" target="_blank" rel="noopener" data-title="Demonstration of Patient-Specific Simulations to Assess Left Atrial Appendage Thrombogenesis Risk">García-Villalba et al. 2021</a>).
+A graph network for LAA stasis was trained on <span class="claim"
 src="doi_10.3389_fphys.2021.694945#p9">256 LAA, combining 54 real
 patients and 202 synthetic LA
 geometries</span><label id="note-36" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" title="paragraph p9">Morales Ferez et al. 2021, 2.1. Data</a></span></span>
-(<a class="cite" href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" data-title="Deep Learning Framework for Real-Time Estimation of in-silico Thrombotic Risk Indices in the Left Atrial Appendage">Morales Ferez et al. 2021</a>);
-an aneurysm-growth model’s external set was <span class="claim"
+(<a class="cite" href="https://www.frontiersin.org/articles/10.3389/fphys.2021.694945/pdf" target="_blank" rel="noopener" data-title="Deep Learning Framework for Real-Time Estimation of in-silico Thrombotic Risk Indices in the Left Atrial Appendage">Morales Ferez et al. 2021</a>).
+An aneurysm-growth model’s external set was <span class="claim"
 src="2506.08729v2#S4.p9"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">N=7</annotation></semantics></math>
 patients</span><label id="note-37" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.08729v2#S4.p9" target="_blank" rel="noopener" title="paragraph S4.p9">Alblas et al. 2025, Section 4 Discussion</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2506.08729" target="_blank" rel="noopener" data-title="Geometric deep learning for local growth prediction on abdominal aortic aneurysm surfaces" data-authors="Dieuwertje Alblas, Patryk Rygiel, Julian Suk, and 5 others">Alblas et al. 2025</a>).</li>
@@ -1035,7 +1042,7 @@ about a model’s inputs, comparator, and applicability (§2).</p>
 <p><strong>Research note: designs and counts in the warfarin and DVT
 reviews.</strong> The DVT review’s 17 studies are seven cross-sectional,
 six retrospective cohort, two prospective cohort, one mixed
-prospective–retrospective cohort, and one case–control study; its Table
+prospective–retrospective cohort, and one case–control study. Its Table
 1 lists three cohorts as prospective, one more than its text (lecture 7,
 §1). Ten studies entered the meta-analysis because they reported what
 pooling needs, not because of their design: <span class="claim"
@@ -1061,7 +1068,7 @@ internally validated only, and a “Liu (2024)” study was also excluded
 without saying which of the three Liu entries it is. The pooled 0.85
 therefore rests mostly, and perhaps entirely, on internal validation
 cohorts. The image description of the forest plot speaks of 11 studies
-where the text and caption have 10 validated models; that description is
+where the text and caption have 10 validated models. That description is
 an alt attribute and may have been generated by the publisher, so the
 lecture uses 10. In the warfarin review, the comparisons in which
 machine learning did better are counted per metric (16 of 18 for
@@ -1079,10 +1086,10 @@ they can disagree.</li>
 <li>Do not quote two benchmarks that were trained separately as if one
 were a shift of the other.</li>
 <li>Do not quote solver-relative accuracy as evidence of clinical
-accuracy; quote the solver’s own validation, or say that there is
+accuracy. Quote the solver’s own validation, or say that there is
 none.</li>
 <li>For a clinical model, state the rung reached (internal, external,
-prospective) and the risk-of-bias rating beside the performance; a
+prospective) and the risk-of-bias rating beside the performance. A
 pooled AUC without them says little.</li>
 </ul>
 </section>
@@ -1097,7 +1104,7 @@ tests. They ask how much the decision relies on the model and how bad a
 wrong decision would be, and call for more evidence when both are high.
 The evidence is organised into thirteen top-level “credibility factors”
 under verification, validation, and applicability, and for each the
-developer sets a target level of rigour; the FDA guidance also sorts
+developer sets a target level of rigour. The FDA guidance also sorts
 evidence into eight categories, among them validation against clinical
 data. In an FDA worked example, the same CFD model of a blood pump, with
 the same data, was credible for one use and not for another, because the
@@ -1116,7 +1123,7 @@ Validation: Application to Medical
 Devices</span><label id="note-43" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.govinfo.gov/content/pkg/FR-2023-11-17/html/2023-25470.htm" target="_blank" rel="noopener" title="paragraph p1">Federal Register, 17 Nov 2023 (CM&amp;S credibility guidance), ¶1</a></span></span>,
 is the standard the FDA recognises for this purpose
 (<a class="cite" href="https://www.govinfo.gov/content/pkg/FR-2023-11-17/html/2023-25470.htm" target="_blank" rel="noopener" data-title="Federal Register, Volume 88 Issue 221 (Friday, November 17, 2023)">Federal Register, 17 Nov 2023 (CM&amp;S credibility guidance)</a>).
-The standard itself is sold by ASME; its content here comes from
+The standard itself is sold by ASME. Its content here comes from
 peer-reviewed papers by its authors and FDA staff that quote or
 summarise it. Its <span class="claim" src="pmc_PMC6493688#p1">main tenet
 … is that the credibility requirements of a computational model should
@@ -1182,20 +1189,20 @@ or a coin informed the choice. The two are then combined, <span
 class="claim" src="url_doi-org-10-3389-fmed-2024-1433372#p59">often in
 the form of a model risk
 matrix</span><label id="note-51" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.3389/fmed.2024.1433372" target="_blank" rel="noopener" title="paragraph p59">Aycock et al. 2024 (hierarchical credibility of in silico trials), Section 4.4 Model risk assessment, ‘4.4.3 Model risk’</a></span></span>.</p>
-<p>V&amp;V 40 does not fix the scales or the matrix; the user defines
+<p>V&amp;V 40 does not fix the scales or the matrix. The user defines
 them. <a class="figref" href="#fig-risk">Figure 2</a> shows one possible
 grid for three contexts of use of the running example. All three serve
 the same question of interest, whether this patient’s appendage should
-be closed, so all three sit in the same row of decision consequence;
-only the model’s influence differs.</p>
+be closed, so all three sit in the same row of decision consequence.
+Only the model’s influence differs.</p>
 <div id="fig-risk" class="figure" data-widget="risk">
 <p><strong>Figure 2.</strong> Model risk as a grid of model influence
 (columns) and decision consequence (rows), with three contexts of use of
 the running example for one question of interest, whether to close this
 patient’s appendage (ochre): A, the stasis index is recorded and
-reported but the decision follows the clinical score (low influence); B,
+reported but the decision follows the clinical score (low influence). B,
 the index is one input beside CT, echocardiography, and the clinical
-score (medium influence); C, the index alone decides whether
+score (medium influence). C, the index alone decides whether
 anticoagulation stops (high influence). The consequence of a wrong
 decision, a stroke or a bleed, is high in all three, because it belongs
 to the question, not to the use of the model. Right: a target level of
@@ -1203,7 +1210,7 @@ rigour for the three groups of credibility factors at the selected cell.
 <em>Try:</em> click A, B, then C: each step in influence raises the risk
 by one level, and at C the validation target reaches the top level.
 Simplified and ours: V&amp;V 40 leaves the levels, the way they combine,
-and the rigour scale to the user; this grid adds the two levels and maps
+and the rigour scale to the user. This grid adds the two levels and maps
 the sum to rigour, one choice among many. Ranking occluder designs
 before bench tests would be a different question of interest, with its
 own consequence row, and is not drawn.</p>
@@ -1222,7 +1229,7 @@ credibility factors: software quality assurance and numerical code
 verification.</span><label id="note-52" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1371/journal.pcbi.1010541" target="_blank" rel="noopener" title="paragraph p13">Galappaththige et al. 2022 (credibility of patient-specific models), 1. Introduction</a></span></span></li>
 <li><span class="claim"
 src="url_doi-org-10-1371-journal-pcbi-1010541#p13">Calculation
-verification credibility factors: discretization error, numerical solver
+verification credibility factors: discretisation error, numerical solver
 error and use
 error.</span><sup class="sn-ref"><a href="#note-52" title="Same source as note 52">52</a></sup></li>
 <li><span class="claim"
@@ -1256,11 +1263,11 @@ Five of the validation factors are split further: model form and model
 inputs, test samples and test conditions are <span class="claim"
 src="url_doi-org-10-1371-journal-pcbi-1010541#p13">both broken down in
 sub-factors</span><sup class="sn-ref"><a href="#note-52" title="Same source as note 52">52</a></sup>,
-and so is output comparison; the “agreement of output comparison” goal
+and so is output comparison. The “agreement of output comparison” goal
 of the worked example below appears, by its name, to be one of those
 sub-factors. Uncertainty quantification is not a separate factor in this
 list; it enters through the model inputs, the comparator, and the output
-comparison. For each factor the user writes a gradation; for software
+comparison. For each factor the user writes a gradation. For software
 quality assurance, for example, <span class="claim"
 src="url_doi-org-10-1371-journal-pcbi-1010541#p14">a simple gradation
 is: (a) no SQA performed; (b) unit testing performed; (c) full SQA
@@ -1289,8 +1296,8 @@ The example is <span class="claim"
 src="pmc_PMC6493688#p10"><em>hypothetical</em></span><label id="note-56" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6493688/" target="_blank" rel="noopener" title="paragraph p10">Morrison et al. 2019 (V&amp;V 40 blood-pump example), Centrifugal Blood Pump Example</a></span></span>,
 built on data from an FDA round-robin study and <span class="claim"
 src="pmc_PMC6493688#p54">used for <em>demonstration</em> purposes
-only</span><label id="note-57" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6493688/" target="_blank" rel="noopener" title="paragraph p54">Morrison et al. 2019 (V&amp;V 40 blood-pump example), Discussion</a></span></span>;
-among the texts read it is still the clearest worked example of the
+only</span><label id="note-57" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6493688/" target="_blank" rel="noopener" title="paragraph p54">Morrison et al. 2019 (V&amp;V 40 blood-pump example), Discussion</a></span></span>.
+Among the texts read it is still the clearest worked example of the
 standard, and it is close to the device lectures of this series (lecture
 7, §3).</p>
 <p>The question of interest was <span class="claim"
@@ -1304,10 +1311,10 @@ short-term use as a ventricular assist device
 The two were distinguished <span class="claim"
 src="pmc_PMC6493688#p14">based on the role of the computational model to
 assess the question of interest and the classification of the
-device</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>;
-for the second, the acceptance criterion was set against <span
+device</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>.
+For the second, the acceptance criterion was set against <span
 class="claim" src="pmc_PMC6493688#p26">a commercial pump (class III
-device) known to cause low levels of hemolysis during use as a
+device) known to cause low levels of haemolysis during use as a
 VAD</span><label id="note-59" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6493688/" target="_blank" rel="noopener" title="paragraph p26">Morrison et al. 2019 (V&amp;V 40 blood-pump example), Validation Comparators, ‘Acceptance criterion for hemolysis predictions’</a></span></span>.
 The acceptance criterion compared the pump with a reference device:
 <span class="claim" src="pmc_PMC6493688#p25">the RH value is below 1 for
@@ -1317,12 +1324,12 @@ where RH is the haemolysis relative to that device. The second use
 carried the higher model risk, because the model had more influence and,
 as the paper also notes, the device classification differed, and <span
 class="claim" src="pmc_PMC6493688#p28">a COU with higher risk would
-require a higher level of rigor, and thus a higher credibility
+require a higher level of rigour, and thus a higher credibility
 goal</span><label id="note-61" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6493688/" target="_blank" rel="noopener" title="paragraph p28">Morrison et al. 2019 (V&amp;V 40 blood-pump example), Translate Model Risk into Credibility Goals</a></span></span>.
 How the two factors of model risk were graded for each use is set out in
 a table of the paper that is not quoted here.</p>
 <p>The evidence was the same for both uses at its core. Verification:
-<span class="claim" src="pmc_PMC6493688#p30">the velocity and hemolysis
+<span class="claim" src="pmc_PMC6493688#p30">the velocity and haemolysis
 index predictions changed by less than 1% as the mesh size was
 increased</span><label id="note-62" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6493688/" target="_blank" rel="noopener" title="paragraph p30">Morrison et al. 2019 (V&amp;V 40 blood-pump example), Credibility Assessment—COU1, ‘Verification’</a></span></span>.
 Validation against <span class="term"
@@ -1359,10 +1366,10 @@ so <span class="claim" src="pmc_PMC6493688#p46">the goal for “Agreement
 of Output Comparison” <em>was not
 achieved</em></span><sup class="sn-ref"><a href="#note-67" title="Same source as note 67">67</a></sup>.
 The conclusion: <span class="claim" src="pmc_PMC6493688#p51">for COU2,
-the CFD model was not sufficiently credible to predict hemolysis over
+the CFD model was not sufficiently credible to predict haemolysis over
 the entire operating range of the
 pump.</span><label id="note-68" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6493688/" target="_blank" rel="noopener" title="paragraph p51">Morrison et al. 2019 (V&amp;V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’</a></span></span>
-The same geometry, conditions and data supported <span class="claim"
+The same geometry, conditions, and data supported <span class="claim"
 src="pmc_PMC6493688#p54">one where the computational model was deemed
 sufficiently credible (COU1) and the other where it was not
 (COU2)</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>.</p>
@@ -1390,7 +1397,7 @@ models is only as credible as its weakest link (HI below is the
 haemolysis index): <span class="claim" src="pmc_PMC6493688#p55">a
 sufficiently accurate velocity and shear stress prediction from a
 credible CFD model could still lead to inaccurate HI predictions if the
-credibility of the hemolysis model is not appropriately
+credibility of the haemolysis model is not appropriately
 established</span><label id="note-71" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6493688/" target="_blank" rel="noopener" title="paragraph p55">Morrison et al. 2019 (V&amp;V 40 blood-pump example), Discussion</a></span></span>.
 In a thrombosis pipeline, the haemolysis model’s place is taken by the
 clotting model and the risk index.</p>
@@ -1402,8 +1409,8 @@ levels … changing the form of the computational model … modifying the
 COU to limit the reliance on the computational model, or reducing the
 influence of the model on the decision-making, which will inherently
 lower the model risk and thus the credibility
-goals</span><label id="note-72" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6493688/" target="_blank" rel="noopener" title="paragraph p61">Morrison et al. 2019 (V&amp;V 40 blood-pump example), Discussion</a></span></span>;
-a practitioner summary gives the same three options: <span class="claim"
+goals</span><label id="note-72" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6493688/" target="_blank" rel="noopener" title="paragraph p61">Morrison et al. 2019 (V&amp;V 40 blood-pump example), Discussion</a></span></span>.
+A practitioner summary gives the same three options: <span class="claim"
 src="url_virtonomy-io-asme-vv40-compliance-guide#p25">generate
 additional evidence, refine the model, or reduce the model’s influence
 on the decision by adding other forms of
@@ -1421,8 +1428,8 @@ Models Program page states that <span class="claim"
 src="url_fda-gov-medical-devices-medical-device-regulatory-science-re#p2">on
 November 16, 2023, the FDA issued the final
 guidance,</span><label id="note-74" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/medical-device-regulatory-science-research-programs-conducted-osel/credibility-computational-models-program-research-computational-models-and-simulation-associated" target="_blank" rel="noopener" title="paragraph p2">FDA, Credibility of Computational Models Program, Credibility of Computational Models Program: Research on Computational Models and Simulat…</a></span></span>
-(<a class="cite" href="https://www.fda.gov/medical-devices/medical-device-regulatory-science-research-programs-conducted-osel/credibility-computational-models-program-research-computational-models-and-simulation-associated" target="_blank" rel="noopener" data-title="Credibility of Computational Models Program: Medical Devices Research">FDA, Credibility of Computational Models Program</a>);
-its notice of availability <span class="claim"
+(<a class="cite" href="https://www.fda.gov/medical-devices/medical-device-regulatory-science-research-programs-conducted-osel/credibility-computational-models-program-research-computational-models-and-simulation-associated" target="_blank" rel="noopener" data-title="Credibility of Computational Models Program: Medical Devices Research">FDA, Credibility of Computational Models Program</a>).
+Its notice of availability <span class="claim"
 src="url_govinfo-gov-content-pkg-fr-2023-11-17-html-2023-25470-htm#p1">is
 published in the Federal Register on November 17,
 2023.</span><sup class="sn-ref"><a href="#note-43" title="Same source as note 43">43</a></sup>
@@ -1477,12 +1484,12 @@ validation</span><sup class="sn-ref"><a href="#note-76" title="Same source as no
 (<a class="cite" href="https://doi.org/10.1371/journal.pcbi.1012289" target="_blank" rel="noopener" data-title="Credibility assessment of in silico clinical trials for medical devices">Pathmanathan et al. 2024 (credibility of in silico clinical trials)</a>).
 Aycock and colleagues list all eight, as the guidance <span
 class="claim" src="url_doi-org-10-3389-fmed-2024-1433372#p29">recommends
-organizing the evidence into one of eight
+organising the evidence into one of eight
 categories</span><label id="note-77" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.3389/fmed.2024.1433372" target="_blank" rel="noopener" title="paragraph p29">Aycock et al. 2024 (hierarchical credibility of in silico trials), Section 4.1 Summary of hierarchical credibility assessment approach</a></span></span>:
 <span class="claim" src="url_doi-org-10-3389-fmed-2024-1433372#t1">code
 verification results; model calibration evidence; bench test validation
 results; <em>in vivo</em> validation results; population-based
-validation results; emergent model behavior; model plausibility
+validation results; emergent model behaviour; model plausibility
 evidence; and calculation verification/UQ results using COU
 simulations</span><label id="note-78" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.3389/fmed.2024.1433372" target="_blank" rel="noopener" title="paragraph t1">Aycock et al. 2024 (hierarchical credibility of in silico trials), Section 4.1 Summary of hierarchical credibility assessment approach</a></span></span>
 (<a class="cite" href="https://doi.org/10.3389/fmed.2024.1433372" target="_blank" rel="noopener" data-title="Toward trustworthy medical device in silico clinical trials: a hierarchical framework for establishing credibility and strategies for overcoming key challenges">Aycock et al. 2024 (hierarchical credibility of in silico trials)</a>).
@@ -1491,7 +1498,7 @@ quantification is not one of the thirteen factors of V&amp;V 40, but in
 the guidance UQ results are a category of evidence in their own right.
 The <em>in vivo</em> and population-based categories mean that the
 guidance provides for validating a physics-based output against clinical
-data; it sets no threshold or study design for such a validation, which
+data. It sets no threshold or study design for such a validation, which
 is left to the risk-informed goals.</p>
 <p>A summary of the guidance names the <span class="term"
 data-def="A request for written feedback from the FDA on a planned submission (part of the Q-Submission programme), for example on the context of use, model risk and planned verification and validation of a model."
@@ -1574,7 +1581,7 @@ outcome as a submodel of its own. Because simulations predict acute
 physical quantities, <span class="claim"
 src="url_doi-org-10-3389-fmed-2024-1433372#p75">an empirical correlation
 or mapping model is needed to convert physics-based predictions to
-clinical endpoints such as pain, hospitalization, or
+clinical endpoints such as pain, hospitalisation, or
 mortality</span><label id="note-89" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.3389/fmed.2024.1433372" target="_blank" rel="noopener" title="paragraph p75">Aycock et al. 2024 (hierarchical credibility of in silico trials), Section 4.5 Credibility evidence, ‘4.5.6.1 Significance’</a></span></span>,
 and <span class="claim"
 src="url_doi-org-10-1371-journal-pcbi-1012289#p85">data-driven methods
@@ -1587,8 +1594,8 @@ is such a model, and it is usually fitted to data.</p>
 src="url_doi-org-10-1371-journal-pcbi-1012289#p31">predicted
 post-treatment flow reduction in 164 virtual patients using
 computational fluid dynamics
-(CFD)</span><label id="note-91" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1371/journal.pcbi.1012289" target="_blank" rel="noopener" title="paragraph p31">Pathmanathan et al. 2024 (credibility of in silico clinical trials), 2.3. Example ISCTs for medical devices, ‘2.3.3. Intracranial flow diverter performance as…</a></span></span>;
-its endpoint threshold, as §1 noted, came from a study of 12 patients
+(CFD)</span><label id="note-91" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1371/journal.pcbi.1012289" target="_blank" rel="noopener" title="paragraph p31">Pathmanathan et al. 2024 (credibility of in silico clinical trials), 2.3. Example ISCTs for medical devices, ‘2.3.3. Intracranial flow diverter performance as…</a></span></span>.
+Its endpoint threshold, as §1 noted, came from a study of 12 patients
 whose reported 99% sensitivity cannot be an observed proportion. In
 Europe, the SimCardioTest project <span class="claim"
 src="doi_10.54050_prj1921403#p23">focuses on developing a cloud-based
@@ -1607,14 +1614,14 @@ src="doi_10.54050_prj1921403#p13">the healthcare community is still
 lacking thorough, worked-out V&amp;V examples of complex computational
 models.</span><label id="note-95" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.europeandissemination.eu/wp-content/uploads/2024/03/SIMCARDIO-compressed.pdf" target="_blank" rel="noopener" title="paragraph p13">SimCardioTest 2024, Landscape</a></span></span></p>
 <div class="details deep" data-min-level="3">
-<p><strong>Research note: guidance dates, factor counts and the
+<p><strong>Research note: guidance dates, factor counts, and the
 blood-pump example.</strong> The CM&amp;S guidance went through a draft
 whose <span class="claim"
 src="url_govinfo-gov-content-pkg-fr-2023-11-17-html-2023-25470-htm#p1">notice
 of availability of the draft guidance appeared in the Federal Register
 of December 23, 2021 (86 FR
-72969)</span><sup class="sn-ref"><a href="#note-43" title="Same source as note 43">43</a></sup>;
-the final guidance carries the issue date of 16 November 2023 on the
+72969)</span><sup class="sn-ref"><a href="#note-43" title="Same source as note 43">43</a></sup>.
+The final guidance carries the issue date of 16 November 2023 on the
 FDA’s program page and the notice date of 17 November 2023 in the
 Federal Register, and both dates are correct for what they date. The
 year of V&amp;V 40 rests on papers by FDA authors, which mention <span
@@ -1633,11 +1640,11 @@ comparisons</span><sup class="sn-ref"><a href="#note-59" title="Same source as n
 The Monte Carlo propagation covered experimental and operating inputs,
 not patient inputs: <span class="claim" src="pmc_PMC6493688#p43">flow
 rate, impeller rotational speed, and viscosity and density of blood or
-blood-analog
+blood-analogue
 fluid</span><sup class="sn-ref"><a href="#note-65" title="Same source as note 65">65</a></sup>.
 Condition 4 was judged credible by assuming that the comparison error
 (0.1) and the experimental uncertainty (± 0.4) of condition 1 carry over
-to it; condition 5 failed under the same kind of assumption. The
+to it. Condition 5 failed under the same kind of assumption. The
 verdicts at conditions 4 and 5 are therefore extrapolations of the
 validation evidence, made explicit in the paper, which is the step that
 a surrogate’s applicability argument also has to make.</p>
@@ -1647,7 +1654,7 @@ a surrogate’s applicability argument also has to make.</p>
 <li>Write the question of interest as a decision about the patient or
 device, not about the model, and the context of use as the model’s role
 beside the other evidence.</li>
-<li>Expect the evidence bar to rise with influence; the cheapest way to
+<li>Expect the evidence bar to rise with influence. The cheapest way to
 lower it is often to reduce the model’s influence.</li>
 <li>Judge a prediction by the distance to the threshold and by the width
 of its uncertainty band together.</li>
@@ -1668,7 +1675,7 @@ change after authorisation, and how its performance is watched in use.
 Since December 2022 the law allows a predetermined change control plan,
 which lets a manufacturer agree in advance which updates (for example,
 retraining on new scans) it will make and how each will be validated, so
-that each update does not need a new submission; the FDA’s guidance on
+that each update does not need a new submission. The FDA’s guidance on
 such plans for AI-enabled software functions became final in December
 2024. A draft guidance of January 2025 covers the whole life of an
 AI-enabled device, including performance in subgroups, a model card, and
@@ -1695,13 +1702,13 @@ Act.</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 96"
 (The FD&amp;C Act is the Federal Food, Drug, and Cosmetic Act.) For a
 thrombosis pipeline the first question is therefore whether its software
 functions, including a decision-support output such as the stasis index,
-are device functions at all; the page does not say which functions the
+are device functions at all. The page does not say which functions the
 exception covers, and this lecture does not go beyond it. Where they are
 device functions, a learned component is regulated as (part of) the
 device’s software, under the same pathways as the rest of the device.
 The page reports that the FDA <span class="claim"
 src="url_fda-gov-medical-devices-digital-health-center-excellence-art#p8">has
-authorized over 1,600 AI-enabled medical devices for marketing in the
+authorised over 1,600 AI-enabled medical devices for marketing in the
 United States as of September
 2026.</span><label id="note-97" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/digital-health-center-excellence/artificial-intelligence-enabled-medical-devices" target="_blank" rel="noopener" title="paragraph p8">FDA, AI-enabled medical devices, List of AI-Enabled Medical Devices</a></span></span></p>
 <p>The digital-twin statement draws the line by architecture: <span
@@ -1724,8 +1731,8 @@ device) and of the European Union (the Medical Device Regulation
 src="url_livrepository-liverpool-ac-uk-3200530-1-1009539-pdf#p86">AI-enabled
 medical devices and clinical decision support systems are typically
 classified as high
-risk</span><label id="note-99" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" title="paragraph p86">de Vecchi et al. 2026, Privacy, Security, and Route to Regulatory Approvals: Responsible and Safe AI in the Ethi…</a></span></span>);
-those frameworks are not examined here.</p>
+risk</span><label id="note-99" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" title="paragraph p86">de Vecchi et al. 2026, Privacy, Security, and Route to Regulatory Approvals: Responsible and Safe AI in the Ethi…</a></span></span>).
+Those frameworks are not examined here.</p>
 <h3 id="predetermined-change-control-plans">Predetermined change control
 plans</h3>
 <p>A learned model invites updates: more training data, a new scanner, a
@@ -1749,8 +1756,8 @@ provisions regarding PCCPs for devices requiring premarket approval
 A draft guidance for machine-learning functions <span class="claim"
 src="url_govinfo-gov-content-pkg-fr-2024-12-04-html-2024-28361-htm#p1">appeared
 in the Federal Register of April 3, 2023 (88 FR
-19648)</span><sup class="sn-ref"><a href="#note-100" title="Same source as note 100">100</a></sup>;
-the final guidance was announced on 4 December 2024, and while the
+19648)</span><sup class="sn-ref"><a href="#note-100" title="Same source as note 100">100</a></sup>.
+The final guidance was announced on 4 December 2024, and while the
 statute allows PCCPs for many devices, <span class="claim"
 src="url_govinfo-gov-content-pkg-fr-2024-12-04-html-2024-28361-htm#p1">this
 guidance provides recommendations specifically for PCCPs for
@@ -1760,8 +1767,8 @@ AI-enabled device software functions. The FDA’s PCCP page lists it as
 src="url_fda-gov-medical-devices-premarket-submissions-selecting-and#p16">Final
 guidance (August
 2025)</span><label id="note-101" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/premarket-submissions-selecting-and-preparing-correct-submission/predetermined-change-control-plans" target="_blank" rel="noopener" title="paragraph p16">FDA, PCCP page, Additional Resources</a></span></span>
-(<a class="cite" href="https://www.fda.gov/medical-devices/premarket-submissions-selecting-and-preparing-correct-submission/predetermined-change-control-plans" target="_blank" rel="noopener" data-title="Predetermined Change Control Plans">FDA, PCCP page</a>);
-a regulatory consultancy explains the two dates: the guidance was <span
+(<a class="cite" href="https://www.fda.gov/medical-devices/premarket-submissions-selecting-and-preparing-correct-submission/predetermined-change-control-plans" target="_blank" rel="noopener" data-title="Predetermined Change Control Plans">FDA, PCCP page</a>).
+A regulatory consultancy explains the two dates: the guidance was <span
 class="claim" src="url_medqair-com-blog-fda-ai-guidance#p1">first issued
 on 4 December 2024, with the current version dated 18 August
 2025.</span><label id="note-102" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://medqair.com/blog/fda-ai-guidance/" target="_blank" rel="noopener" title="paragraph p1">MedQAIR (FDA AI guidance summary), ¶1</a></span></span>
@@ -1776,27 +1783,27 @@ certain planned changes or modifications that may be made to the device,
 how the manufacturer will develop, test, and implement those
 modifications, and how the manufacturer will assess the impact of those
 modifications.</span><label id="note-103" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/premarket-submissions-selecting-and-preparing-correct-submission/predetermined-change-control-plans" target="_blank" rel="noopener" title="paragraph p2">FDA, PCCP page, What is a PCCP?</a></span></span>
-Its three components are a description of the modifications; a
+Its three components are (i) a description of the modifications, (ii) a
 modification protocol with <span class="claim"
 src="url_fda-gov-medical-devices-premarket-submissions-selecting-and#p10">the
 performance evaluation activities, including pre-defined acceptance
 criteria, for each modification to ensure continued safety and
 effectiveness of the
-device</span><label id="note-104" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/premarket-submissions-selecting-and-preparing-correct-submission/predetermined-change-control-plans" target="_blank" rel="noopener" title="paragraph p10">FDA, PCCP page, What information should be included in a PCCP?</a></span></span>;
-and an impact assessment of <span class="claim"
+device</span><label id="note-104" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/premarket-submissions-selecting-and-preparing-correct-submission/predetermined-change-control-plans" target="_blank" rel="noopener" title="paragraph p10">FDA, PCCP page, What information should be included in a PCCP?</a></span></span>,
+and (iii) an impact assessment of <span class="claim"
 src="url_fda-gov-medical-devices-premarket-submissions-selecting-and#p10">the
 individual and cumulative impact of each
 modification</span><sup class="sn-ref"><a href="#note-104" title="Same source as note 104">104</a></sup>.
 <span class="claim"
 src="url_fda-gov-medical-devices-premarket-submissions-selecting-and#p4">If
-the FDA authorizes the PCCP, the manufacturer may make those planned
+the FDA authorises the PCCP, the manufacturer may make those planned
 changes to the device without submitting a new marketing submission for
 each
 change</span><label id="note-105" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/premarket-submissions-selecting-and-preparing-correct-submission/predetermined-change-control-plans" target="_blank" rel="noopener" title="paragraph p4">FDA, PCCP page, What is the value of a PCCP?</a></span></span>,
 <span class="claim"
 src="url_fda-gov-medical-devices-premarket-submissions-selecting-and#p4">as
 long as the modifications are included in and implemented in accordance
-with the authorized
+with the authorised
 PCCP</span><sup class="sn-ref"><a href="#note-105" title="Same source as note 105">105</a></sup>,
 and PCCPs may be included in <span class="claim"
 src="url_fda-gov-medical-devices-premarket-submissions-selecting-and#p14">510(k),
@@ -1825,7 +1832,7 @@ PSM-CT</span><label id="note-109" for="sn-152" class="margin-toggle sidenote-num
 and an engineering consultancy’s page describes its software as one that
 <span class="claim"
 src="url_starfishmedical-com-resource-computational-modeling-medical#p25">uses
-computational fluid dynamics (CFD) to create personalized coronary blood
+computational fluid dynamics (CFD) to create personalised coronary blood
 flow simulations from CT
 angiograms</span><label id="note-110" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://starfishmedical.com/resource/computational-modeling-medical-devices/" target="_blank" rel="noopener" title="paragraph p25">StarFish Medical (CM&amp;S in submissions), Case Studies: Successful Use of CM&amp;S in Regulatory Submissions</a></span></span>
 (<a class="cite" href="https://starfishmedical.com/resource/computational-modeling-medical-devices/" target="_blank" rel="noopener" data-title="Regulatory Clearance through Computational Simulation: Industry Opinion, FDA Strategy, &amp; Successful Case Studies">StarFish Medical (CM&amp;S in submissions)</a>).
@@ -1835,7 +1842,7 @@ learned component, is not public in the texts read.</p>
 of the segmentation network and the surrogate on new scans, with
 acceptance criteria against held-out patients and against fresh CFD
 runs. What it cannot do on its own is re-establish the CFD solver’s
-credibility; that remains a question for §2.</p>
+credibility. That remains a question for §2.</p>
 <h3 id="the-ai-enabled-device-software-functions-draft">The AI-enabled
 device software functions draft</h3>
 <p>On 7 January 2025 the FDA announced a draft guidance, <em>Artificial
@@ -1880,8 +1887,8 @@ File</span><label id="note-113" for="sn-159" class="margin-toggle sidenote-numbe
 and for a 510(k) device it is <span class="claim"
 src="url_medqair-com-blog-fda-ai-guidance#t3">generally not required,
 unless it is a special
-control</span><label id="note-114" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://medqair.com/blog/fda-ai-guidance/" target="_blank" rel="noopener" title="paragraph t3">MedQAIR (FDA AI guidance summary), The performance monitoring plan</a></span></span>;
-the advice to plan a PCCP and a monitoring plan together is the
+control</span><label id="note-114" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://medqair.com/blog/fda-ai-guidance/" target="_blank" rel="noopener" title="paragraph t3">MedQAIR (FDA AI guidance summary), The performance monitoring plan</a></span></span>.
+The advice to plan a PCCP and a monitoring plan together is the
 consultancy’s own view (<span class="claim"
 src="url_medqair-com-blog-fda-ai-guidance#p19">“In our
 view”</span><label id="note-115" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://medqair.com/blog/fda-ai-guidance/" target="_blank" rel="noopener" title="paragraph p19">MedQAIR (FDA AI guidance summary), The performance monitoring plan</a></span></span>).
@@ -1905,8 +1912,8 @@ Practice principles as <span class="claim"
 src="url_medqair-com-blog-fda-ai-guidance#p20">a set of 10 principles
 published by FDA, Health Canada and the MHRA in October
 2021</span><label id="note-117" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://medqair.com/blog/fda-ai-guidance/" target="_blank" rel="noopener" title="paragraph p20">MedQAIR (FDA AI guidance summary), GMLP, transparency and the AI device list</a></span></span>
-(<a class="cite" href="https://medqair.com/blog/fda-ai-guidance/" target="_blank" rel="noopener" data-title="FDA AI Guidance for Medical Devices: What to Submit">MedQAIR (FDA AI guidance summary)</a>);
-the date and the list of regulators come from that page alone.</p>
+(<a class="cite" href="https://medqair.com/blog/fda-ai-guidance/" target="_blank" rel="noopener" data-title="FDA AI Guidance for Medical Devices: What to Submit">MedQAIR (FDA AI guidance summary)</a>).
+The date and the list of regulators come from that page alone.</p>
 <h3 id="the-quality-management-system-regulation">The quality management
 system regulation</h3>
 <p>On 2 February 2024 the FDA published a final rule that amends the
@@ -1937,16 +1944,16 @@ manufacturers in general, and it reaches every stage of the running
 example, physics-based or learned, because a <span class="claim"
 src="url_govinfo-gov-content-pkg-fr-2024-02-02-html-2024-01709-htm#p1">component
 means any raw material, substance, piece, part, software, firmware,
-labeling, or assembly that is intended to be included as part of the
-finished, packaged, and labeled
+labelling, or assembly that is intended to be included as part of the
+finished, packaged, and labelled
 device</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>,
 and for design and development <span class="claim"
 src="url_govinfo-gov-content-pkg-fr-2024-02-02-html-2024-01709-htm#p1">the
-organization shall document one or more processes for risk management in
-product realization. Records of risk management activities shall be
+organisation shall document one or more processes for risk management in
+product realisation. Records of risk management activities shall be
 maintained</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>.
 The texts read do not say that the rule adds requirements specific to
-computational models; design verification and validation and risk
+computational models. Design verification and validation and risk
 management apply to a model as to any part of the device.</p>
 <h3 id="the-draft-guidance-on-ai-for-drug-decisions">The draft guidance
 on AI for drug decisions</h3>
@@ -1993,8 +2000,8 @@ same summary reports that <span class="claim"
 src="url_pubrica-com-insights-fda-ai-regulatory-decision-making-draft#p14">secondary
 sources dated up to September 2026 reported that the document was still
 labelled as a draft, and no final version could be
-confirmed</span><label id="note-122" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pubrica.com/insights/fda-ai-regulatory-decision-making-draft-guidance/" target="_blank" rel="noopener" title="paragraph p14">Pubrica (brief on FDA drug AI draft), What the Draft Guidance Covers</a></span></span>;
-it also reports that <span class="claim"
+confirmed</span><label id="note-122" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pubrica.com/insights/fda-ai-regulatory-decision-making-draft-guidance/" target="_blank" rel="noopener" title="paragraph p14">Pubrica (brief on FDA drug AI draft), What the Draft Guidance Covers</a></span></span>.
+It also reports that <span class="claim"
 src="url_pubrica-com-insights-fda-ai-regulatory-decision-making-draft#p18">on
 14 January 2026 the FDA and the European Medicines Agency published a
 joint set of ten guiding principles for good AI practice in drug
@@ -2028,7 +2035,7 @@ models</span><sup class="sn-ref"><a href="#note-90" title="Same source as note 9
 and <span class="claim"
 src="url_doi-org-10-1371-journal-pcbi-1012289#p85">presently,
 credibility assessment for first-principles and data-driven models are
-not harmonized, which makes it challenging to consider when they are
+not harmonised, which makes it challenging to consider when they are
 combined.</span><sup class="sn-ref"><a href="#note-90" title="Same source as note 90">90</a></sup>
 (<a class="cite" href="https://doi.org/10.1371/journal.pcbi.1012289" target="_blank" rel="noopener" data-title="Credibility assessment of in silico clinical trials for medical devices">Pathmanathan et al. 2024 (credibility of in silico clinical trials)</a>)
 They conclude that <span class="claim"
@@ -2055,32 +2062,32 @@ rules for all devices (grey): the quality-system rule, the statutory
 basis for change control plans (section 515C, which covers devices
 requiring premarket approval or a 510(k)), and the August 2024 draft on
 change control plans for devices in general. The AI-enabled device
-guidance builds on the last two. Squares: consensus standard; filled
-discs: final guidance; rings: draft or principles; diamond: regulatory
-science tool; bars: statute or rule. Each mark is numbered, and the list
-below the plot names it with its date; an asterisk marks a date that
+guidance builds on the last two. Squares: consensus standard. Filled
+discs: final guidance. Rings: draft or principles. Diamond: regulatory
+science tool. Bars: statute or rule. Each mark is numbered, and the list
+below the plot names it with its date. An asterisk marks a date that
 rests on a secondary source only. Below, the stages of the running
-example. <em>Try:</em> select each stage; the rows whose documents claim
+example. <em>Try:</em> select each stage. The rows whose documents claim
 it in their scope light up. The surrogate and the clinical index are
 outlined in magenta: no document read says how a surrogate’s credibility
 combines with its solver’s, and the mapping from the index to outcomes
 is named by none, although the CM&amp;S guidance provides for clinical
 validation of a physics-based output. Dates from the Federal Register
-notices and FDA pages; the year of V&amp;V 40 from papers by FDA
-authors; the Good Machine Learning Practice principles, the FDA–EMA
+notices and FDA pages. The year of V&amp;V 40 from papers by FDA
+authors. The Good Machine Learning Practice principles, the FDA–EMA
 principles, and the status of the drug draft in late 2026 from secondary
 sources.</p>
 </div>
 <div class="details deep" data-min-level="3">
 <p><strong>Research note: PCCP version history and the consultancy’s
 readings.</strong> The PCCP chain in the primary texts: section 515C was
-added by FDORA section 3308 on 29 December 2022; the AI/ML draft
-appeared on 3 April 2023 (88 FR 19648); the final guidance for
+added by FDORA section 3308 on 29 December 2022. The AI/ML draft
+appeared on 3 April 2023 (88 FR 19648). The final guidance for
 AI-enabled device software functions was announced in the Federal
 Register on 4 December 2024 under <span class="claim"
 src="url_govinfo-gov-content-pkg-fr-2024-12-04-html-2024-28361-htm#p1">Docket
-No. FDA-2022-D-2628</span><sup class="sn-ref"><a href="#note-100" title="Same source as note 100">100</a></sup>;
-the FDA’s PCCP page lists “Final guidance (August 2025)” and a
+No. FDA-2022-D-2628</span><sup class="sn-ref"><a href="#note-100" title="Same source as note 100">100</a></sup>.
+The FDA’s PCCP page lists “Final guidance (August 2025)” and a
 general-device draft of August 2024. Only the consultancy gives the
 exact date of the current version (18 August 2025). The notice
 summarises the content as <span class="claim"
@@ -2105,23 +2112,23 @@ steps of the drug draft and its status in late 2026, together with the
 FDA–EMA principles. The AI-DSF draft’s subgroups, model card, and
 monitoring request are in the Federal Register notice, which only
 requests comment on the monitoring approach. The QMSR’s effective date
-is the notice’s; the consultancy gives the same date for when the
+is the notice’s. The consultancy gives the same date for when the
 amended part 820 took effect.</p>
 </div>
 <h3 id="in-practice-2">In practice</h3>
 <ul>
 <li>Decide early which stages are AI-enabled device software functions,
 and whether any function falls under the software exceptions of the
-device definition; a segmentation network in a device is already such a
+device definition. A segmentation network in a device is already such a
 function.</li>
 <li>If the learned parts will be retrained, write the PCCP with the
 first submission, with acceptance criteria that include agreement with
-fresh solver runs, not only with held-out labels; the planned changes
+fresh solver runs, not only with held-out labels. The planned changes
 must keep the intended use.</li>
 <li>Keep the vocabulary of documents for regulators explicit: a
 consultancy reading of the AI-DSF draft reserves “validation” for
 confirming the intended use, and the final PCCP guidance clarifies
-training, tuning and test data; say which data set is meant.</li>
+training, tuning, and test data. Say which data set is meant.</li>
 </ul>
 </section>
 <section id="error-accounting-for-hybrid-pipelines" class="core">
@@ -2136,14 +2143,14 @@ one stage at a time. How to add them depends on what the numbers are. If
 illustrative errors of 1%, 3%, and 10% are bounds, the worst case is
 their sum, 14%. If they are standard deviations of independent errors,
 they combine to about 10.5%, but that is a one-standard-deviation
-figure, which the true error exceeds about a third of the time; for a
+figure, which the true error exceeds about a third of the time. For a
 band that holds about 95% of the time it must be doubled, to about 21%.
 The test is whether the band is narrower than the distance between the
 prediction and the threshold at which the decision would change. For a
 prediction 15% below the threshold, the in-range bound passes, the
 out-of-range bound fails, and both doubled independent totals fail. No
 guidance read requires such an account, and no thrombosis study read
-reports one; it is a proposal, worked out here.</p>
+reports one. It is a proposal, worked out here.</p>
 </div>
 <h3
 id="decomposition-of-the-error-in-the-decision-quantity">Decomposition
@@ -2176,7 +2183,7 @@ discretisation error
 is calculation verification: mesh and time-step refinement, Richardson
 extrapolation. The surrogate error
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mtext mathvariant="normal">sur</mtext></msub><annotation encoding="application/x-tex">\varepsilon_{\text{sur}}</annotation></semantics></math>
-is the surrogate’s test against held-out solver runs; it depends on
+is the surrogate’s test against held-out solver runs. It depends on
 where the patient’s inputs lie relative to the training set, so outside
 the training distribution it is a different and larger number (§1). The
 last term
@@ -2193,7 +2200,7 @@ and the error of the inputs: segmentation, inflow, heart rhythm, and the
 variability between people who segment the same scan (§2). The two can
 be separated by writing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>∞</mi></msub><annotation encoding="application/x-tex">I_\infty</annotation></semantics></math>
-on the true anatomy and adding a segmentation and input term; the worked
+on the true anatomy and adding a segmentation and input term. The worked
 numbers below keep them together and treat 10% as the size of the
 combined term. In the blood-pump example of §2, the inputs propagated by
 Monte Carlo sampling were operating and fluid parameters (flow rate,
@@ -2208,7 +2215,7 @@ src="url_doi-org-10-3389-fmed-2024-1433372#p29">before demonstrating
 credibility of the full
 ISCT</span><sup class="sn-ref"><a href="#note-77" title="Same source as note 77">77</a></sup>
 (<a class="cite" href="https://doi.org/10.3389/fmed.2024.1433372" target="_blank" rel="noopener" data-title="Toward trustworthy medical device in silico clinical trials: a hierarchical framework for establishing credibility and strategies for overcoming key challenges">Aycock et al. 2024 (hierarchical credibility of in silico trials)</a>).
-Lecture 5 (§5) took up a forecasting bound with four terms; this account
+Lecture 5 (§5) took up a forecasting bound with four terms. This account
 is the simpler, decision-facing version of the same idea. An engineer
 quoted in a vendor article on a haemolysis surrogate calls <span
 class="claim"
@@ -2246,7 +2253,7 @@ their variances add, and the total has standard deviation</p>
 <p>the root-sum-square. The two results are not two estimates of one
 thing. The sum of bounds is a bound: the error cannot exceed it. The
 root-sum-square of standard deviations is the spread of a random error,
-which a single case exceeds with some probability; and the
+which a single case exceeds with some probability, and the
 root-sum-square of bounds is not a bound at all, only a heuristic. To
 turn
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mtext mathvariant="normal">tot</mtext></msub><annotation encoding="application/x-tex">\sigma_{\text{tot}}</annotation></semantics></math>
@@ -2267,7 +2274,7 @@ is a choice tied to the decision, and it has to be stated.</p>
 questionable one: the surrogate tends to err where gradients are steep
 (lecture 5, §8), which is also where the mesh error is largest.
 Positively correlated errors give a total between the root-sum-square
-and the plain sum; negatively correlated errors can partly cancel and
+and the plain sum. Negatively correlated errors can partly cancel and
 give less than the root-sum-square. The sign of the correlation is not
 known in advance.</p>
 <p><em>Worked example (ours; the numbers are illustrative, not from any
@@ -2275,7 +2282,7 @@ study of the appendage).</em> Take a discretisation error of 1% (the
 blood-pump example of §2 reported changes under 1% on mesh refinement),
 a surrogate error of 3% inside the training range and 8% outside it (the
 size of the platelet operator’s in-range 90th percentile and its maximum
-under extrapolation, §1, borrowed only for scale; using its in-range
+under extrapolation, §1, borrowed only for scale. Using its in-range
 worst case, below 4%, would give in-range totals of 15% as a bound and
 10.8% as a standard deviation rather than 14% and 10.5%, and would
 change none of the conclusions below), and a model-form and input error
@@ -2288,7 +2295,7 @@ Read as standard deviations of independent errors,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext mathvariant="normal">tot</mtext></msub><mo>=</mo><msqrt><mrow><mn>1</mn><mo>+</mo><mn>9</mn><mo>+</mo><mn>100</mn></mrow></msqrt><mo>=</mo><msqrt><mn>110</mn></msqrt><mo>≈</mo><mn>10.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sigma_{\text{tot}} = \sqrt{1 + 9 + 100} = \sqrt{110} \approx 10.5\%</annotation></semantics></math>
 inside and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>1</mn><mo>+</mo><mn>64</mn><mo>+</mo><mn>100</mn></mrow></msqrt><mo>=</mo><msqrt><mn>165</mn></msqrt><mo>≈</mo><mn>12.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sqrt{1 + 64 + 100} = \sqrt{165} \approx 12.8\%</annotation></semantics></math>
-outside; with
+outside. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k = 2</annotation></semantics></math>
 the bands are
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>21.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\pm 21.0\%</annotation></semantics></math>
@@ -2302,21 +2309,21 @@ from 10.5% to 10.2%.</p>
 because the two readings say different things about each term. Read as a
 standard deviation of a Gaussian error, a 10% model-form term is an
 error that exceeds 10% about a third of the time and 20% about one time
-in twenty; read as a bound, it never exceeds 10%. Which reading applies
+in twenty. Read as a bound, it never exceeds 10%. Which reading applies
 depends on how each term was estimated. A mesh study can support a
-bound; a validation comparison gives a discrepancy with an uncertainty,
+bound. A validation comparison gives a discrepancy with an uncertainty,
 which is closer to the second reading.</p>
 <h3 id="error-against-the-decision-threshold">Error against the decision
 threshold</h3>
 <p>A total error is not yet a verdict. The blood-pump example of §2
 shows what is: a 40% discrepancy was acceptable at the point where the
-prediction lay fivefold below the safety threshold; at the high-flow
+prediction lay fivefold below the safety threshold. At the high-flow
 points, adding the numerical and input uncertainties made a prediction
-above the threshold possible; and at condition 5, a mean prediction of
-0.55 of the threshold, with a band of ± 0.25 and a comparison error of
-the size seen elsewhere, was not credible. Distance and band width
-decide together. The test is whether the band around the prediction
-crosses the threshold
+above the threshold possible. At condition 5, a mean prediction of 0.55
+of the threshold, with a band of ± 0.25 and a comparison error of the
+size seen elsewhere, was not credible. Distance and band width decide
+together. The test is whether the band around the prediction crosses the
+threshold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>I</mi><mo>*</mo></msup><annotation encoding="application/x-tex">I^\ast</annotation></semantics></math>
 at which the decision would change. A prediction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>I</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde I</annotation></semantics></math>
@@ -2336,7 +2343,7 @@ the in-range size and not to the out-of-range ones. Read as independent
 random errors with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k = 2</annotation></semantics></math>,
 both totals (21.0% and 25.7%) are above it, so neither supports the
-decision at about 95% coverage; only one-standard-deviation bands (10.5%
+decision at about 95% coverage. Only one-standard-deviation bands (10.5%
 and 12.8%) would fit, and those are exceeded too often to support a
 clinical decision. For a prediction at 0.7 of the threshold the margin
 is 42.9%, and every total above passes, including the doubled ones.
@@ -2352,19 +2359,19 @@ stack is greyed and the root-sum-square drawn below it, multiplied by
 the coverage factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>).
 Bottom: the prediction (ochre) with the band of the total on an axis in
-units of the decision threshold (dashed); the band is teal when it stays
+units of the decision threshold (dashed). The band is teal when it stays
 on one side and magenta when it straddles the threshold. At the opening
 state (outside the training range, worst case, prediction at 0.85) the
 19% band straddles the threshold. <em>Try:</em> switch to independent
 errors: with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k = 2</annotation></semantics></math>
-the band is 25.7% and still crosses; set
+the band is 25.7% and still crosses. Set
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k = 1</annotation></semantics></math>
 and it shrinks to 12.8% and no longer crosses, but a
 one-standard-deviation band misses the true value about a third of the
 time. Then move the prediction to 0.7: every combination passes.
 Simplified and ours: all three error sizes are illustrative, not from a
-study of the appendage; real errors are fields, not one percentage, and
+study of the appendage. Real errors are fields, not one percentage, and
 segmentation and input errors are folded into the model-form term.</p>
 </div>
 <h3 id="uncertainty-methods-for-each-term">Uncertainty methods for each
@@ -2377,7 +2384,7 @@ gives intervals with guaranteed coverage under <span class="term"
 data-def="A property of a sequence of cases: their joint distribution does not change when they are reordered. Independent draws from one distribution are exchangeable; conformal guarantees assume it for calibration and test cases."
 tabindex="0">exchangeability</span>, the assumption that test cases are
 drawn like the calibration cases. That assumption fails outside the
-training distribution, which is where the surrogate term grows; adaptive
+training distribution, which is where the surrogate term grows. Adaptive
 conformal methods trade the guarantee for tracking under shift. The
 model-form term needs measurements, and the digital-twin statement names
 the data gap: <span class="claim"
@@ -2401,27 +2408,27 @@ should be tracked throughout the entire modelling
 process</span><label id="note-132" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" title="paragraph p79">de Vecchi et al. 2026, Breaking the Barriers to Clinical Adoption: Confidence in the Twins’ Predictions, Uncerta…</a></span></span>.</p>
 <p>None of the guidance documents read requires one composed number. The
 V&amp;V 40 framework asks whether each credibility goal is met and
-leaves the integration to the judgment of the team; the CM&amp;S
+leaves the integration to the judgement of the team. The CM&amp;S
 guidance counts calculation verification and UQ results among its
 evidence categories but does not say how they combine with validation
-evidence; the AI documents ask for performance against reference data
-and monitoring; none says how a surrogate’s error against its solver is
+evidence. The AI documents ask for performance against reference data
+and monitoring. None says how a surrogate’s error against its solver is
 to be carried into the solver’s validation. Written out as above, the
-account makes that judgment explicit and shows which term to reduce
+account makes that judgement explicit and shows which term to reduce
 first.</p>
 <h3 id="in-practice-3">In practice</h3>
 <ul>
 <li>Write the decomposition for the one quantity that informs the
 decision, and estimate each term by the activity that can estimate
 it.</li>
-<li>Say for each term whether it is a bound or a standard deviation; add
+<li>Say for each term whether it is a bound or a standard deviation. Add
 bounds, combine standard deviations in quadrature, and name the coverage
 factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</li>
 <li>Report both the worst-case and the independent total, and say which
 you rely on and why.</li>
 <li>Compare the band with the distance to the decision threshold, not
-with an arbitrary tolerance; a large error far from the threshold can be
+with an arbitrary tolerance. A large error far from the threshold can be
 harmless, a small one near it not.</li>
 <li>Spend effort on the largest term. In most thrombosis pipelines that
 is the model form and the inputs, which only measurements can
@@ -2444,7 +2451,7 @@ training distribution, if data are split and audited properly. And
 prospective, multi-centre trials with uncertainty that tracks drift
 would supply the clinical rung that is missing. For each, the evidence
 is a mix of demonstrated ingredients, planned projects, and proposals
-not yet demonstrated in a work read; none of the five has been shown to
+not yet demonstrated in a work read. None of the five has been shown to
 work for thrombosis as a whole.</p>
 </div>
 <p>Each priority is described in the same form: the gap, the remedy, the
@@ -2454,15 +2461,15 @@ elements of a credibility argument.</p>
 <div id="fig-priorities" class="figure" data-widget="priorities">
 <p><strong>Figure 5.</strong> The five research priorities (rows)
 against the elements of a credibility argument (columns). A filled cell
-means the priority addresses the element; the colour gives the status of
-the evidence available for it in the texts read: teal, an ingredient
-demonstrated in a paper read; ochre, planned by a programme or proposed
-by a statement, or a method shown elsewhere but not yet applied to this
-priority; magenta, proposed but not demonstrated in a work read.
-<em>Try:</em> select each row to read its cells. Simplified and ours:
-the classification is a judgment made in this section, and “shown” means
-an ingredient was demonstrated in some setting, usually a simulation,
-not that the priority has been achieved.</p>
+means the priority addresses the element. The colour gives the status of
+the evidence available for it in the texts read: (i) teal, an ingredient
+demonstrated in a paper read, (ii) ochre, planned by a programme or
+proposed by a statement, or a method shown elsewhere but not yet applied
+to this priority, and (iii) magenta, proposed but not demonstrated in a
+work read. <em>Try:</em> select each row to read its cells. Simplified
+and ours: the classification is a judgement made in this section, and
+“shown” means an ingredient was demonstrated in some setting, usually a
+simulation, not that the priority has been achieved.</p>
 </div>
 <h3 id="p1.-microfluidic-and-organ-on-chip-calibration-benchmarks">P1.
 Microfluidic and organ-on-chip calibration benchmarks</h3>
@@ -2480,7 +2487,7 @@ resources to calibrate and validate multiscale computational
 models</span><label id="note-133" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" title="paragraph p53">de Vecchi et al. 2026, Calibration and Validation: Data and Computational Requirements for AI</a></span></span>
 and finds that they <span class="claim"
 src="url_livrepository-liverpool-ac-uk-3200530-1-1009539-pdf#p54">provide
-an excellent benchmark for calibration that is currently under-utilized
+an excellent benchmark for calibration that is currently under-utilised
 by the modelling
 community.</span><label id="note-134" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" title="paragraph p54">de Vecchi et al. 2026, Calibration and Validation: Data and Computational Requirements for AI</a></span></span>
 (<a class="cite" href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" data-title="Digital Twins for Predictive Modelling of Thrombosis and Stroke Risk: Current Approaches and Future Directions">de Vecchi et al. 2026</a>)
@@ -2507,9 +2514,9 @@ conditions</strong>, to create in vitro models that mimic individual
 patient blood flows and clotting
 dynamics</span><label id="note-137" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.thromborisk.eu/research/" target="_blank" rel="noopener" title="paragraph p20">ThromboRisk (research projects), Thrombosis on a Chip approach to personalise interventions</a></span></span>.
 <strong>Assessment.</strong> The need is documented and the projects are
-planned; no text read describes a standardised platform that measures
+planned. No text read describes a standardised platform that measures
 all four processes at once, or a calibration of a multiscale model
-against one. The same programme’s verification, validation and
+against one. The same programme’s verification, validation, and
 uncertainty-quantification project (§4) is the planned framework into
 which such benchmarks would feed.</p>
 <h3
@@ -2546,7 +2553,7 @@ network finds hardest to
 replicate</span><label id="note-139" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S4.p5" target="_blank" rel="noopener" title="paragraph S4.p5">Laudato 2025 (capillary numbers), Section 4 Per-capillary Number Analysis</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2506.20341" target="_blank" rel="noopener" data-title="A Neural-Operator Surrogate for Platelet Deformation Across Capillary Numbers" data-authors="Marco Laudato">Laudato 2025 (capillary numbers)</a>).
 The paper treats this self-contact as <span class="claim"
-src="2506.20341v1#S4.p5">an artifact of the hollow-shell idealization; a
+src="2506.20341v1#S4.p5">an artefact of the hollow-shell idealisation; a
 realistic platelet, with cytoplasm and spectrin cytoskeleton, would not
 experience
 it</span><sup class="sn-ref"><a href="#note-139" title="Same source as note 139">139</a></sup>.
@@ -2559,16 +2566,16 @@ capture initial thrombus formation and the heterogeneous porous
 structure of
 microthrombi</span><label id="note-140" for="sn-204" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-204" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.thromborisk.eu/research/" target="_blank" rel="noopener" title="paragraph p10">ThromboRisk (research projects), Development of in vitro and in silico models of cellular-scale thrombus formation and str…</a></span></span>
 under a project titled for fracture and embolisation risk.
-<strong>Assessment.</strong> The gap is consistent with everything read;
-the remedy is untested.</p>
+<strong>Assessment.</strong> The gap is consistent with everything read.
+The remedy is untested.</p>
 <h3
 id="p3.-structure-preserving-rollouts-and-hard-constraint-inverse-solvers">P3.
 Structure-preserving rollouts and hard-constraint inverse solvers</h3>
 <p><strong>Gap.</strong> Learned time-steppers drift when applied to
-their own output over long horizons (lecture 2, §4; lecture 5, §8), and
-physics-informed networks that impose the equations only as a penalty
-fail when data are far from the region of interest (lecture 3, §4).
-<strong>Remedy.</strong> Rollout schemes that respect conservation
+their own output over long horizons (lecture 2, §4, and lecture 5, §8),
+and physics-informed networks that impose the equations only as a
+penalty fail when data are far from the region of interest (lecture 3,
+§4). <strong>Remedy.</strong> Rollout schemes that respect conservation
 (implicit integrators, flux-based updates over several nodes,
 regularised derivatives) and inverse solvers that enforce the equations
 exactly, such as discrete-adjoint differentiable physics.
@@ -2583,8 +2590,8 @@ scenarios</span><label id="note-141" for="sn-205" class="margin-toggle sidenote-
 Its settings are <span class="claim" src="2606.06313v2#abstract">a
 two-dimensional (2D) canonical backward-facing step (2D-BFS) and a
 three-dimensional (3D) patient-specific stenotic coronary
-artery</span><sup class="sn-ref"><a href="#note-141" title="Same source as note 141">141</a></sup>;
-the far-field failure is shown on the two-dimensional step, and the
+artery</span><sup class="sn-ref"><a href="#note-141" title="Same source as note 141">141</a></sup>.
+The far-field failure is shown on the two-dimensional step, and the
 coronary is a separate scenario in which <span class="claim"
 src="2606.06313v2#S3.SS2.p4">differentiable physics achieves an accurate
 WSS reconstruction, with a Rel-L2 error of 2.5%. In contrast, PINN
@@ -2607,15 +2614,15 @@ time-stepping</span><label id="note-145" for="sn-210" class="margin-toggle siden
 with a stencil-level objective that, in their analysis, <span
 class="claim" src="2605.01542v1#S3.SS1.p12">is a principled proxy for a
 Sobolev-type
-regularization</span><label id="note-146" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#S3.SS1.p12" target="_blank" rel="noopener" title="paragraph S3.SS1.p12">Garnier et al. 2026, Section 3.1 Multi Node Prediction</a></span></span>,
-and a learned predictor–corrector; across a cylinder flow, a brain
+regularisation</span><label id="note-146" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#S3.SS1.p12" target="_blank" rel="noopener" title="paragraph S3.SS1.p12">Garnier et al. 2026, Section 3.1 Multi Node Prediction</a></span></span>,
+and a learned predictor–corrector. Across a cylinder flow, a brain
 aneurysm, and a deforming plate they report <span class="claim"
 src="2605.01542v1#S5.p1">improvements on all rollout metrics between 20
 and 30
 percent</span><label id="note-147" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01542v1#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Garnier et al. 2026, Section 5 Results</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.01542" target="_blank" rel="noopener" data-title="Mesh Based Simulations with Spatial and Temporal awareness" data-authors="Paul Garnier, Vincent Lannelongue, Elie Hachem">Garnier et al. 2026</a>).
-That is a reduction of rollout error against the solver, in simulation;
-it is not shown to remove long-horizon drift. Physics-informed mesh
+That is a reduction of rollout error against the solver, in simulation.
+It is not shown to remove long-horizon drift. Physics-informed mesh
 networks for thermal process simulations, that is linear and nonlinear
 heat diffusion (lecture 5, §8), start from the same diagnosis, that
 <span class="claim" src="2402.10681v1#S1.p4">next-step models depend on
@@ -2623,16 +2630,16 @@ their previous output and thus struggle with error
 accumulation</span><label id="note-148" for="sn-213" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-213" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.10681v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Würth et al. 2024, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2402.10681" target="_blank" rel="noopener" data-title="Physics-informed MeshGraphNets (PI-MGNs): Neural finite element solvers for non-stationary and nonlinear simulations on arbitrary meshes" data-authors="Tobias Würth, Niklas Freymuth, Clemens Zimmerling, and 2 others">Würth et al. 2024</a>),
 and counter it with noise injection and by predicting several time steps
-at once; they do not involve blood flow. <strong>Assessment.</strong>
+at once. They do not involve blood flow. <strong>Assessment.</strong>
 The inverse-solver half is demonstrated in simulation with initial in
-vitro checks; it is not yet shown on clinical measurements, which are
+vitro checks. It is not yet shown on clinical measurements, which are
 noisier and sparser than the data used. The rollout half has one
 demonstrated improvement of 20–30% against the solver: the works read
 show a smaller rollout error, not that drift is removed.</p>
 <h3 id="p4.-multimodal-physics-informed-foundation-models">P4.
 Multimodal physics-informed foundation models</h3>
 <p><strong>Gap.</strong> The surrogates of §1 that were moved to patient
-geometries lost accuracy there, at least by one metric; a model trained
+geometries lost accuracy there, at least by one metric. A model trained
 once on far more varied data might not. <strong>Remedy.</strong> Large
 models pretrained on simulation data together with multi-centre CT
 angiography, 4D flow MRI, ultrasound, and coagulation assays, with
@@ -2662,7 +2669,7 @@ a prescribed inflow
 waveform</span><sup class="sn-ref"><a href="#note-12" title="Same source as note 12">12</a></sup>,
 against <span class="claim" src="2605.18816v2#S2.SS4.p2">steady
 simulations</span><label id="note-151" for="sn-219" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-219" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.18816v2#S2.SS4.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.p2">Rygiel et al. 2026, Section 2.4 CFD benchmarks</a></span></span>
-for the synthetic set); the paper does not separate these causes. Two
+for the synthetic set). The paper does not separate these causes. Two
 further backbones have been proposed for this role: STEP, a 2026
 preprint reported to pretrain a geometric transformer on steady coronary
 simulations before fine-tuning on transient ones (lecture 4, §6), and
@@ -2672,7 +2679,7 @@ reports their transfer to patients. The condition attached to the
 remedy, auditing patient-level splits, is supported by the held-out sets
 of §1 that were not independent. The same STEP preprint (a 2026 bioRxiv
 paper on deep-learning prediction of wall shear stress) is reported to
-argue for patient-level split auditing and multi-ethnic validation; it
+argue for patient-level split auditing and multi-ethnic validation. It
 was not read for this lecture. <strong>Assessment.</strong> No text read
 demonstrates a thrombosis foundation model or a pretrained haemodynamic
 backbone that generalises to patients, and none demonstrates split
@@ -2741,10 +2748,10 @@ setting: for P3, the differentiable-physics inverse solver
 (two-dimensional step and one stenotic coronary, synthetic
 concentrations, initial in vitro checks) and the multi-node and
 temporal-correction training of a mesh network (cylinder, brain
-aneurysm, deforming plate; rollout errors 20–30% lower against the
+aneurysm, and deforming plate. Rollout errors 20–30% lower against the
 solver). A cell is ochre when a programme or statement proposes it
 (ThromboRisk’s microfluidic, chip, fracture, foundation-model, and VVUQ
-projects; the digital-twin statement’s multi-centre trials and
+projects, and the digital-twin statement’s multi-centre trials and
 probabilistic forecasts), or when the method exists but has not been
 applied to the priority’s target, as for drift-aware intervals in P5. A
 cell is magenta when the ingredient has been proposed but no work read
@@ -2757,7 +2764,7 @@ patients.</p>
 <h3 id="in-practice-4">In practice</h3>
 <ul>
 <li>Treat P1 and P5 as the two that feed the model-form term of §4 and
-the clinical rung of §1; the others reduce surrogate error and widen
+the clinical rung of §1. The others reduce surrogate error and widen
 applicability.</li>
 <li>When a priority cites a consortium, check whether the citation is a
 result or a plan.</li>
@@ -2768,7 +2775,7 @@ result or a plan.</li>
 <div class="l1">
 <p><strong>In short.</strong> The regulatory facts rest on the FDA’s own
 Federal Register notices and pages and on peer-reviewed papers by the
-authors of V&amp;V 40 and FDA staff; the content of the standard and of
+authors of V&amp;V 40 and FDA staff. The content of the standard and of
 the CM&amp;S guidance comes from those papers and notices, not from the
 documents themselves. Points that rest only on a consultancy, vendor, or
 other secondary page are attributed to it in the text and marked
@@ -2779,8 +2786,8 @@ such.</p>
 </div>
 <p>The table groups the main statements by the kind of source behind
 them. “Primary” means the regulator’s own text or the paper that reports
-the result; “secondary” a summary by a consultancy or vendor; “ours” a
-construction of this lecture.</p>
+the result, “secondary” a summary by a consultancy or vendor, and “ours”
+a construction of this lecture.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -3030,7 +3037,7 @@ a use, not in general. The evidence it needs grows with how much the
 decision relies on it and how bad a wrong decision would be. Agreement
 with a solver is verification of the surrogate, not validation of the
 model. The physics-based and the learned parts fall under different FDA
-documents, and no document read says how their errors combine; a single
+documents, and no document read says how their errors combine. A single
 error account for the decision quantity, with each term’s meaning and
 the coverage of the band stated, compared with the distance to the
 decision threshold, is the most direct way to show it. Prospective and
@@ -3059,13 +3066,13 @@ outcomes.</li>
 <li><strong>Risk-informed credibility.</strong> V&amp;V 40 and the FDA’s
 CM&amp;S guidance scale the evidence with model influence and decision
 consequence, through thirteen top-level credibility factors in
-verification, validation, and applicability; the guidance adds eight
+verification, validation, and applicability. The guidance adds eight
 categories of evidence, including clinical validation of a physics-based
 output. The same model with the same data can be credible for one use
 and not for another, and at one use a prediction far from the threshold
 can still fail if its uncertainty band is wide.</li>
 <li><strong>Lifecycle governance.</strong> PCCPs and the AI-DSF draft
-govern learned device software over its life; the drug draft is a
+govern learned device software over its life. The drug draft is a
 credibility framework for AI evidence in drug submissions. None of them
 addresses the physics-based solver’s credibility. The CM&amp;S guidance
 does not apply to standalone learned models and the patient-specific
@@ -3073,15 +3080,15 @@ workflow excludes data-driven models, so a surrogate trained on a solver
 falls between the two families. The QMSR applies to every device and
 every stage alike, with design verification, validation, and risk
 management, and has nothing specific to models.</li>
-<li><strong>Error accounting.</strong> Discretisation, surrogate and
+<li><strong>Error accounting.</strong> Discretisation, surrogate, and
 model-form errors add exactly for the decision quantity. Bounds add in
-magnitude; independent standard deviations add in quadrature, and the
+magnitude. Independent standard deviations add in quadrature, and the
 result must be multiplied by a stated coverage factor before it is
 compared with a decision. The verdict comes from comparing the band with
 the distance to the threshold.</li>
 <li><strong>Priorities.</strong> Benchmarks for calibration, operators
-for unresolved scales, hard-constraint solvers, foundation models and
-prospective trials; each has demonstrated ingredients or plans, none has
+for unresolved scales, hard-constraint solvers, foundation models, and
+prospective trials. Each has demonstrated ingredients or plans, none has
 been demonstrated for thrombosis as a whole.</li>
 </ol>
 <h3 id="checklist-for-a-hybrid-thrombosis-model">Checklist for a hybrid
@@ -3090,7 +3097,7 @@ thrombosis model</h3>
 decision:</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />The question of interest is a
-decision about a patient or device; the context of use states the
+decision about a patient or device. The context of use states the
 model’s role beside other evidence.</label></li>
 <li><label><input type="checkbox" />Model influence and decision
 consequence are assessed and written down, with the scale
@@ -3200,7 +3207,7 @@ evidence that it degrades when moved to patients?</li>
 its training set. Nothing about whether the solver, or the surrogate,
 predicts stasis or thrombus in patients: the solver’s model-form error
 passes into the surrogate unchanged (§1, §4).</li>
-<li>Model influence rises from medium to high; decision consequence (a
+<li>Model influence rises from medium to high. Decision consequence (a
 stroke or a bleed) is the same in both, because it is judged for the
 decision irrespective of how the model is used. V&amp;V 40 raises the
 credibility goals with the combined risk (§2,
@@ -3224,7 +3231,7 @@ and the AI-DSF draft, as an AI-enabled device software function (the
 QMSR applies to both, as to every part of a device). Not settled:
 whether a surrogate trained on the solver is a “standalone” model
 outside the CM&amp;S guidance, and how its error against its solver
-combines with the solver’s credibility; FDA authors state that the two
+combines with the solver’s credibility. FDA authors state that the two
 credibility approaches are not harmonised. The CM&amp;S guidance
 provides for clinical validation of a physics-based output but sets no
 threshold or design, and the data-driven mapping from the index to
@@ -3232,8 +3239,8 @@ outcomes is named by no document (§2, §3).</li>
 <li>A PCCP with a description of the planned modifications, a
 modification protocol with acceptance criteria, and an impact
 assessment. The planned changes must keep the device within its intended
-use and, for a 510(k) device, substantially equivalent to its predicate;
-changes outside the plan fall back to the ordinary rules. The plan does
+use and, for a 510(k) device, substantially equivalent to its predicate.
+Changes outside the plan fall back to the ordinary rules. The plan does
 not re-establish the credibility of the CFD solver the surrogate is
 trained on (§3).</li>
 <li>As bounds: 14% in range, 19% out of range. As independent standard
@@ -3246,20 +3253,20 @@ so with
 the bands are 21.0% and 25.7%. The margin at 0.85 is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.15</mn><mi>/</mi><mn>0.85</mn><mo>≈</mo><mn>17.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.15/0.85 \approx 17.6\%</annotation></semantics></math>:
 the decision is robust to the in-range bound only. It is not robust to
-the out-of-range bound, nor to either doubled independent total; the
+the out-of-range bound, nor to either doubled independent total. The
 one-standard-deviation totals would fit, but such bands miss the true
 value about a third of the time (§4,
 <a class="figref" href="#fig-budget">Figure 4</a>).</li>
 <li>All 35 retrospective, 11 externally validated (and 33 at high risk
-of bias); 2 of 17 DVT studies validated externally, with 6 at high and 6
-at unclear risk of bias (§1).</li>
-<li>No. It lists a planned project to develop one; a plan is not a
+of bias), and 2 of 17 DVT studies validated externally, with 6 at high
+and 6 at unclear risk of bias (§1).</li>
+<li>No. It lists a planned project to develop one. A plan is not a
 demonstration (§5).</li>
-<li>The FDA’s program page gives 16 November 2023; the notice of
+<li>The FDA’s program page gives 16 November 2023. The notice of
 availability was published in the Federal Register on 17 November 2023
 (§2).</li>
 <li>No. The two numbers come from two benchmarks, each trained and
-tested separately; the 38.4% is a cross-validation error within the
+tested separately. The 38.4% is a cross-validation error within the
 patient set. It shows that the patient set is much harder to learn, not
 how a model trained on synthetic shapes performs on patients. The
 patient set differs in several ways at once (90 training cases per fold
@@ -3373,6 +3380,6 @@ causes the gap (§1, §5).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-07 · 224 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-07 · 224 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -396,7 +396,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Physics in the loss</h1>
 <p class="subtitle">physics-informed networks, differentiable solvers, embedded networks and inverse search for thrombosis</p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the exact
@@ -436,7 +436,7 @@ problems</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-numbe
 An <span class="term"
 data-def="Inferring the unknown causes of a system (parameters, boundary values, hidden fields) from measurements of its effects, as opposed to the forward problem of computing effects from known causes."
 tabindex="0">inverse problem</span> asks for causes (parameters,
-boundary values, hidden fields) from their effects; it is ill-posed when
+boundary values, hidden fields) from their effects. It is ill-posed when
 the data allow many answers or when small errors in the data change the
 answer a lot.</p>
 <p>A known physical law narrows the answers. If the concentration of a
@@ -490,7 +490,7 @@ cascade with which Shikhman and colleagues checked their inference
 carries §6.</p>
 <p><strong>Overview.</strong> The background section introduces forward
 and inverse problems, residuals and automatic differentiation, transport
-near a wall and identifiability. §1 writes the four approaches in one
+near a wall, and identifiability. §1 writes the four approaches in one
 shared form. §2 covers PINNs and the evidence for them in thrombosis, §3
 differentiable physics and its comparison with a PINN, §4 how the
 sensitivity of the measurements, and the way a method uses them, limit
@@ -501,49 +501,49 @@ identifying its causes, and choosing the next assay. §7 lists the
 evidence by setting, §8 summarises when to use which approach, §9 lists
 open questions, and §10 has questions to check yourself.</p>
 <p><strong>Related lectures.</strong> Lecture 1 gives the five layers,
-the shear regimes, and the coagulation and platelet biology; its §4
+the shear regimes, and the coagulation and platelet biology. Its §4
 introduces the ways in which layers are coupled. Lecture 2 covers
 surrogates and neural operators trained on data, including
 physics-informed neural operators and physics-informed DeepONets (its §7
 and §8). Learned constitutive laws with physics built into the
-architecture are in lecture 4; multi-fidelity methods, uncertainty
-quantification, and error budgets in lecture 5; the clinical
+architecture are in lecture 4. Multi-fidelity methods, uncertainty
+quantification, and error budgets are in lecture 5, and the clinical
 applications that use these methods (left atrial appendage, aortic
-dissection, coronary arteries) in lectures 6 and 7.</p>
+dissection, and coronary arteries) are in lectures 6 and 7.</p>
 <section
 id="background-inverse-problems-residuals-and-transport-near-a-wall"
 class="primer core">
-<h2 class="primer">Background: inverse problems, residuals and transport
-near a wall</h2>
+<h2 class="primer">Background: inverse problems, residuals, and
+transport near a wall</h2>
 <div class="l1">
 <p><strong>In short.</strong> A simulation usually runs forward: given
 the inflow, the vessel shape, and the rate constants, it computes the
 flow and the clot. Personalising it means running it backwards: given a
 few measurements, find the inputs. Backwards problems often have many
 answers. A law of physics, written as an equation whose left side must
-be zero, rules out the answers that break it; the amount by which a
+be zero, rules out the answers that break it. The amount by which a
 candidate breaks it is its residual, and a neural network’s residual can
 be computed exactly by the same machinery that computes its gradients.
 Near a vessel wall, transported substances form thin layers in which
 their concentration changes steeply. A quantity can be recovered only
-from measurements that it actually changes; in the one-dimensional
+from measurements that it actually changes. In the one-dimensional
 example below, the concentration at the wall changes the profile only
 inside such a layer.</p>
 </div>
 <h3 id="forward-and-inverse-problems">Forward and inverse problems</h3>
 <p>A forward problem computes effects from causes: from an inlet
-velocity profile and the vessel geometry, the velocity everywhere; from
-the initial concentrations of clotting factors and the rate constants,
-the thrombin curve. It has one answer, and a numerical solver finds it.
-An <span class="term"
+velocity profile and the vessel geometry, the velocity everywhere, and
+from the initial concentrations of clotting factors and the rate
+constants, the thrombin curve. It has one answer, and a numerical solver
+finds it. An <span class="term"
 data-def="Inferring the unknown causes of a system (parameters, boundary values, hidden fields) from measurements of its effects, as opposed to the forward problem of computing effects from known causes."
 tabindex="0">inverse problem</span> runs the other way, and three things
-can go wrong. The data may not determine the causes at all (several
-inputs produce the same measurements); they may determine them in
-principle but so weakly that measurement noise swamps the difference; or
-the solver may be too expensive to run the thousands of times a search
-needs. The four approaches of this lecture handle these difficulties
-differently, and §1 writes them side by side.</p>
+can go wrong: (i) the data may not determine the causes at all (several
+inputs produce the same measurements), (ii) they may determine them in
+principle but so weakly that measurement noise swamps the difference, or
+(iii) the solver may be too expensive to run the thousands of times a
+search needs. The four approaches of this lecture handle these
+difficulties differently, and §1 writes them side by side.</p>
 <h3 id="residuals-and-automatic-differentiation">Residuals and automatic
 differentiation</h3>
 <p>Write a governing equation with everything on one side,
@@ -560,7 +560,7 @@ the <span class="term"
 data-def="What is left when a candidate solution is substituted into an equation written as ‘left side = 0’; zero everywhere means the equation is satisfied."
 tabindex="0">residual</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">[</mo><mover><mi>u</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">r = \mathcal{N}[\hat u]</annotation></semantics></math>
-measures how far it is from obeying the law at each point; the true
+measures how far it is from obeying the law at each point. The true
 solution has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r = 0</annotation></semantics></math>
 everywhere. Physics-informed networks evaluate
@@ -582,7 +582,7 @@ src="2105.09506v1#S2.SS1.p5">AD calculates the derivatives of the
 outputs with respect to the network inputs directly in the computational
 graph</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.09506v1#S2.SS1.p5" target="_blank" rel="noopener" title="paragraph S2.SS1.p5">Cai et al. 2021, Section 2.1 PINNs: Basic Concepts</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2105.09506" target="_blank" rel="noopener" data-title="Physics-informed neural networks (PINNs) for fluid mechanics: A review" data-authors="Shengze Cai, Zhiping Mao, Zhicheng Wang, and 2 others">Cai et al. 2021</a>).
-No mesh is needed; the collocation points can be anywhere.</p>
+No mesh is needed. The collocation points can be anywhere.</p>
 <h3 id="wall-shear-stress-and-transport-near-a-wall">Wall shear stress
 and transport near a wall</h3>
 <p><span class="term"
@@ -741,7 +741,7 @@ and rate constants, or reaction–diffusion equations when the clot’s
 spatial growth matters (lecture 1, §5). A clot can be modelled as a
 porous material whose permeability, how easily plasma seeps through it,
 is low in a dense fibrin core and higher in a shell of loosely packed
-platelets (lecture 1, §7); a <span class="term"
+platelets (lecture 1, §7). A <span class="term"
 data-def="A modelling approach in which a smooth field (for example between −1 and 1) marks which material occupies each point, so that interfaces need no explicit tracking."
 tabindex="0">phase field</span> marks which points are clot and which
 are blood.</p>
@@ -764,7 +764,7 @@ conditions.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
 be the measurements,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>
-the unknowns and
+the unknowns, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>ξ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat y(\xi)</annotation></semantics></math>
 what a model predicts for them. Every method in this lecture estimates
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>
@@ -812,15 +812,15 @@ is the discretised equation solved by a numerical solver for the input
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>
 (for example, an inlet velocity profile),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>ξ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u(\xi)</annotation></semantics></math>
-its solution and
+its solution, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
 a regulariser on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>;
-the equations hold at every iterate. In the embedded form,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>.
+The equations hold at every iterate. In the embedded form,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
 is one step of a mechanistic solver and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>ϕ</mi></msub><annotation encoding="application/x-tex">g_\phi</annotation></semantics></math>
-a network that supplies one missing relation; nothing is fitted to the
+a network that supplies one missing relation. Nothing is fitted to the
 patient’s flow data at run time. In candidate search,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ξ</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\xi_b</annotation></semantics></math>
 are drawn from a prior range, a fast surrogate predicts the outcome for
@@ -839,18 +839,18 @@ layer</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"
 with inputs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>,</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">x, y, z, t</annotation></semantics></math>
 and outputs
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>w</mi><mo>,</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">u, v, w, p</annotation></semantics></math>;
-that is 71,604 weights and biases (our count), and the field is whatever
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>w</mi><mo>,</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">u, v, w, p</annotation></semantics></math>.
+That is 71,604 weights and biases (our count), and the field is whatever
 the network outputs. The differentiable solver of §3 adjusts only the
 inlet profile, one value per inlet node of the mesh, and the field is
 always a solution of the equations for that inlet. Candidate search
 adjusts nothing: it evaluates thousands of candidates and averages. The
 original PINN paper described the physical law as prior information that
-<span class="claim" src="1711.10561v1#S1.p2">can act as a regularization
+<span class="claim" src="1711.10561v1#S1.p2">can act as a regularisation
 agent that constrains the space of admissible solutions to a manageable
 size</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1711.10561v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Raissi et al. 2017, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1711.10561" target="_blank" rel="noopener" data-title="Physics Informed Deep Learning (Part I): Data-driven Solutions of Nonlinear Partial Differential Equations" data-authors="Maziar Raissi, Paris Perdikaris, George Em Karniadakis">Raissi et al. 2017</a>);
-the four forms are four ways of doing that, at different points between
+(<a class="cite" href="https://arxiv.org/abs/1711.10561" target="_blank" rel="noopener" data-title="Physics Informed Deep Learning (Part I): Data-driven Solutions of Nonlinear Partial Differential Equations" data-authors="Maziar Raissi, Paris Perdikaris, George Em Karniadakis">Raissi et al. 2017</a>).
+The four forms are four ways of doing that, at different points between
 “regularise” and “constrain”.</p>
 <table>
 <colgroup>
@@ -943,7 +943,7 @@ The loss is a weighted sum,</p>
 L = \omega_1 L_{PDE} + \omega_2 L_{data} + \omega_3 L_{IC} + \omega_4 L_{BC},
 </annotation></semantics></math></p>
 <p>where <span class="claim" src="2105.09506v1#S2.SS1.p3">the first term
-penalizes the residual of the governing
+penalises the residual of the governing
 equations</span><label id="note-12" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.09506v1#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Cai et al. 2021, Section 2.1 PINNs: Basic Concepts</a></span></span>,
 and the others penalise misfit to measurements, initial conditions, and
 boundary conditions. For a forward problem with known boundary
@@ -951,14 +951,14 @@ conditions the data term can be empty. For an inverse problem it cannot:
 <span class="claim" src="2105.09506v1#S2.SS1.p4">where the model
 parameters or the initial/boundary conditions are unknown, the data
 measurements should be taken into account in order to make the
-optimization problem
+optimisation problem
 solvable</span><label id="note-13" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.09506v1#S2.SS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS1.p4">Cai et al. 2021, Section 2.1 PINNs: Basic Concepts</a></span></span>.
-Unknown physical parameters are added to the trainable variables; in the
+Unknown physical parameters are added to the trainable variables. In the
 thrombus study below, the authors <span class="claim"
-src="2005.11380v1#S2.SS2.p1">optimize the model parameters θ and the PDE
+src="2005.11380v1#S2.SS2.p1">optimise the model parameters θ and the PDE
 parameters
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>λ</mi><mi>e</mi></msub><mo>,</mo><mi>κ</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\lambda = [\lambda_e, \kappa]</annotation></semantics></math>
-by minimizing the total loss
+by minimising the total loss
 iteratively</span><label id="note-14" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2005.11380v1#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Yin et al. 2020, Section 2.2 Physics-Informed Neural Networks (PINNs)</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2005.11380" target="_blank" rel="noopener" data-title="Non-invasive Inference of Thrombus Material Properties with Physics-informed Neural Networks" data-authors="Minglang Yin, Xiaoning Zheng, Jay D. Humphrey, George Em Karniadakis">Yin et al. 2020</a>).</p>
 <p>The toy shows what the boundary terms do. Arzani and colleagues drop
@@ -1000,14 +1000,14 @@ the mean squared residual
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><msup><mi>c</mi><mo>′</mo></msup><mo>−</mo><mi>ν</mi><msup><mi>c</mi><mo>″</mo></msup></mrow><annotation encoding="application/x-tex">a c&#39; - \nu c&#39;&#39;</annotation></semantics></math>
 at 160 collocation points, plus a tiny penalty on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>w</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">\lVert w \rVert^2</annotation></semantics></math>.
-A least-squares solve replaces gradient descent; the loss has the same
+A least-squares solve replaces gradient descent. The loss has the same
 form as a PINN’s, the optimiser does not. Worked numbers
 (<code>js/math/loss.js</code>):</p>
 <ul>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda = 0</annotation></semantics></math>
 (data only): the fit passes through all three points exactly, but
 between them it oscillates, a curve that knows nothing of the equation
-or the layer; its wall gradient is
+or the layer. Its wall gradient is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>63.5</mn></mrow><annotation encoding="application/x-tex">+63.5</annotation></semantics></math>,
 against the true
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>90.0</mn></mrow><annotation encoding="application/x-tex">-90.0</annotation></semantics></math>,
@@ -1033,8 +1033,8 @@ the fit still passes through the noisy points (mean squared misfit
 and pays with a residual of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6.0</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">6.0 \times 10^{-3}</annotation></semantics></math>,
 giving a wall gradient of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>73.5</mn></mrow><annotation encoding="application/x-tex">-73.5</annotation></semantics></math>;
-at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>73.5</mn></mrow><annotation encoding="application/x-tex">-73.5</annotation></semantics></math>.
+At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\lambda = 100</annotation></semantics></math>
 the residual is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.9</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup></mrow><annotation encoding="application/x-tex">5.9 \times 10^{-7}</annotation></semantics></math>,
@@ -1055,16 +1055,16 @@ one-dimensional advection–diffusion toy
 wall at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x = 1</annotation></semantics></math>).
 Teal: the fitted profile for the current weight
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>;
-wide pale slate band: the exact solution; dashed slate: the
-hard-constraint fit; ochre dots: the three measurements. The right panel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>.
+Wide pale slate band: the exact solution. Dashed slate: the
+hard-constraint fit. Ochre dots: the three measurements. The right panel
 enlarges the layer next to the wall. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda = 0</annotation></semantics></math>
 the fit honours the data and ignores the law (wall gradient
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>63.5</mn></mrow><annotation encoding="application/x-tex">+63.5</annotation></semantics></math>
 against
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>90.0</mn></mrow><annotation encoding="application/x-tex">-90.0</annotation></semantics></math>);
-one step up, the law selects the true profile. <em>Try:</em> step
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>90.0</mn></mrow><annotation encoding="application/x-tex">-90.0</annotation></semantics></math>).
+One step up, the law selects the true profile. <em>Try:</em> step
 through
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
 with exact measurements, then switch to measurements with ±0.03 error
@@ -1075,14 +1075,14 @@ bends the curve through the noisy points, large
 approaches the hard-constraint fit (wall gradient
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>81.8</mn></mrow><annotation encoding="application/x-tex">-81.8</annotation></semantics></math>).
 Simplified: a linear Chebyshev expansion solved by least squares stands
-in for a trained network, so there is no optimisation difficulty; sensor
+in for a trained network, so there is no optimisation difficulty. Sensor
 positions and errors are our choice.</p>
 </div>
 <p>With exact data and a model that can represent the solution, any
 positive weight is enough, because data and law agree. With noisy data
 they disagree, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
-decides which wins; a large
+decides which wins. A large
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
 approaches the hard constraint of §3. The figure does not show the
 optimisation: a real PINN is trained by gradient descent on a non-convex
@@ -1091,8 +1091,8 @@ set by hand or by schedules. In the thrombus study below, the PDE loss
 converged <span class="claim" src="2005.11380v1#S3.SS2.SSS1.p2">and the
 other losses balanced at the same order with the PDE loss after
 redistributing the weights at epoch
-600,000</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2005.11380v1#S3.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p2">Yin et al. 2020, Section 3.2 Inference of Visco-elastic Modulus, ‘3.2.1 Visco-elastic thrombus in a cavity’</a></span></span>;
-in the dissected-aorta study, <span class="claim"
+600,000</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2005.11380v1#S3.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p2">Yin et al. 2020, Section 3.2 Inference of Visco-elastic Modulus, ‘3.2.1 Visco-elastic thrombus in a cavity’</a></span></span>.
+In the dissected-aorta study, <span class="claim"
 src="pmc_PMC11824901#p37">the continuity equation is weighted at 10,
 other terms at 1, except for the z-axis velocity terms, set to a weight
 of 0.2 to
@@ -1109,7 +1109,7 @@ equations</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-nu
 The <span class="term"
 data-def="A fourth-order phase-field equation in which an interface between two phases moves so as to lower a free energy; used for thrombus–blood interfaces."
 tabindex="0">Cahn–Hilliard equation</span> moves the phase-field
-interface between clot and blood; the momentum equation carries <span
+interface between clot and blood. The momentum equation carries <span
 class="claim" src="2005.11380v1#S2.SS1.p1">a Darcy-type drag
 term</span><label id="note-20" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2005.11380v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Yin et al. 2020, Section 2.1 Cahn-Hilliard and Navier-Stokes Equations</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2005.11380" target="_blank" rel="noopener" data-title="Non-invasive Inference of Thrombus Material Properties with Physics-informed Neural Networks" data-authors="Minglang Yin, Xiaoning Zheng, Jay D. Humphrey, George Em Karniadakis">Yin et al. 2020</a>)
@@ -1121,7 +1121,7 @@ auxiliary network along with the main neural network to approximate the
 second-derivative of the energy potential
 term</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>.
 The setting is deliberately idealised: <span class="claim"
-src="pmc_PMC7785048#p18">an idealized thrombus with an impermeable core
+src="pmc_PMC7785048#p18">an idealised thrombus with an impermeable core
 consisting of a fibrin clot and a permeable shell region consisting of
 loosely-packed and partially-activated
 platelets</span><label id="note-21" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7785048/" target="_blank" rel="noopener" title="paragraph p18">Yin et al. 2020 (Comput Methods Appl Mech Eng), 3.1. Inference of Permeability, ‘3.1.1. Thrombus in a channel with uniform permeability’</a></span></span>,
@@ -1146,7 +1146,7 @@ training points from 5% up to 45% of a total of
 200,000</span><label id="note-24" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2005.11380v1#S3.SS1.SSS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.p4">Yin et al. 2020, Section 3.1 Inference of Permeability, ‘3.1.1 Thrombus in a channel with uniform permeabi…</a></span></span>
 and permeabilities of 1 and 100, and found <span class="claim"
 src="2005.11380v1#S3.SS1.SSS1.p4">7.5%</span><sup class="sn-ref"><a href="#note-24" title="Same source as note 24">24</a></sup>
-(15,000 points) sufficient; the published version revised the experiment
+(15,000 points) sufficient. The published version revised the experiment
 rather than contradicting it.</li>
 <li>For a uniform permeability, <span class="claim"
 src="pmc_PMC7785048#p20">for κ = 0.5 and 0.005 the inferred values
@@ -1203,18 +1203,18 @@ and the fourth order of the Cahn–Hilliard equation.</li>
 <p>The authors list the obstacles to clinical use themselves: <span
 class="claim" src="pmc_PMC7785048#p42">low imaging resolution makes it
 difficult to delineate the shell layer of partially activated
-platelets</span><label id="note-35" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7785048/" target="_blank" rel="noopener" title="paragraph p42">Yin et al. 2020 (Comput Methods Appl Mech Eng), 4. Discussion</a></span></span>;
+platelets</span><label id="note-35" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7785048/" target="_blank" rel="noopener" title="paragraph p42">Yin et al. 2020 (Comput Methods Appl Mech Eng), 4. Discussion</a></span></span>,
 <span class="claim" src="pmc_PMC7785048#p42">the approach requires
 explicit governing differential equations, whereas the equations for
 many biological processes are not known a
-priori</span><sup class="sn-ref"><a href="#note-35" title="Same source as note 35">35</a></sup>;
+priori</span><sup class="sn-ref"><a href="#note-35" title="Same source as note 35">35</a></sup>,
 and <span class="claim" src="pmc_PMC7785048#p43">the amount of training
 data is, from an experimental point of view, still quite
 intensive</span><label id="note-36" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7785048/" target="_blank" rel="noopener" title="paragraph p43">Yin et al. 2020 (Comput Methods Appl Mech Eng), 4. Discussion</a></span></span>.</p>
 <p><strong>Near-wall flow from sparse velocities (layer 4).</strong>
 Arzani and colleagues <span class="claim"
 src="2104.08249v2#S4.p1">estimate near-wall blood flow and WSS from
-sparse velocity measurements localized in a region of interest, with
+sparse velocity measurements localised in a region of interest, with
 inlet and outlet boundary conditions assumed
 unknown</span><label id="note-37" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.08249v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Arzani et al. 2021, Section 4 Discussion</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2104.08249" target="_blank" rel="noopener" data-title="Uncovering near-wall blood flow from sparse data with physics-informed neural networks" data-authors="Amirhossein Arzani, Jian-Xun Wang, Roshan M. D&#x27;Souza">Arzani et al. 2021</a>),
@@ -1238,7 +1238,7 @@ viscosity (μ =
 4).</strong> Mahjoub and colleagues combine fluid–structure interaction
 (<span class="term"
 data-def="Fluid–structure interaction: simulating the flow and the deformation of the walls or leaflets together, each affecting the other."
-tabindex="0">FSI</span>) simulations with a PINN; the trained network
+tabindex="0">FSI</span>) simulations with a PINN. The trained network
 <span class="claim" src="doi_10.1007_s10237-026-02147-6#p3">reconstructs
 three-dimensional pressure fields across the aortic domain with a
 maximum relative error below 1% compared to the FSI
@@ -1260,7 +1260,7 @@ divided into training (80%) and validation (20%)
 subsets</span><label id="note-44" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s10237-026-02147-6.pdf" target="_blank" rel="noopener" title="paragraph p54">Mahjoub et al. 2026, Section 2.4 Data extraction and preparation for the hybrid FSI-PINN framework</a></span></span>,
 and the &lt;1% compares the network with the same FSI simulation that
 supplied its training data. The setting is <span class="claim"
-src="doi_10.1007_s10237-026-02147-6#p17">an idealized aortic
+src="doi_10.1007_s10237-026-02147-6#p17">an idealised aortic
 arch</span><label id="note-45" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s10237-026-02147-6.pdf" target="_blank" rel="noopener" title="paragraph p17">Mahjoub et al. 2026, Section 2.2 Geometry and FSI simulation framework</a></span></span>.
 The training data were themselves degraded, <span class="claim"
 src="doi_10.1007_s10237-026-02147-6#p54">with Gaussian noise of 5% of
@@ -1276,10 +1276,10 @@ src="doi_10.1007_s10237-026-02147-6#p53">six FSI simulation cases were
 generated to provide high-fidelity numerical information for
 development, validation, and robustness assessment, resulting in a
 combined
-dataset</span><label id="note-47" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s10237-026-02147-6.pdf" target="_blank" rel="noopener" title="paragraph p53">Mahjoub et al. 2026, Section 2.4 Data extraction and preparation for the hybrid FSI-PINN framework</a></span></span>;
-the paper does not say whether the perturbed cases were held out from
+dataset</span><label id="note-47" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s10237-026-02147-6.pdf" target="_blank" rel="noopener" title="paragraph p53">Mahjoub et al. 2026, Section 2.4 Data extraction and preparation for the hybrid FSI-PINN framework</a></span></span>.
+The paper does not say whether the perturbed cases were held out from
 training, so its statement that the network <span class="claim"
-src="doi_10.1007_s10237-026-02147-6#p128">generalized beyond the
+src="doi_10.1007_s10237-026-02147-6#p128">generalised beyond the
 original training
 distribution</span><label id="note-48" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s10237-026-02147-6.pdf" target="_blank" rel="noopener" title="paragraph p128">Mahjoub et al. 2026, Section 4 Discussion</a></span></span>
 is not shown on held-out conditions. Finally, <span class="claim"
@@ -1353,13 +1353,13 @@ investigated</span><label id="note-58" for="sn-75" class="margin-toggle sidenote
 <p><strong>Limits stated in the digital-twin statement.</strong> The
 scientific statement on thrombosis digital twins places PINNs among
 methods in which physical laws <span class="claim"
-src="url_livrepository-liverpool-ac-uk-3200530-1-1009539-pdf#p56">regularize
+src="url_livrepository-liverpool-ac-uk-3200530-1-1009539-pdf#p56">regularise
 ML approaches, enabling them to learn from limited and noisy
 data</span><label id="note-59" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" title="paragraph p56">de Vecchi et al. 2026, Integration of Machine Learning and Multiscale Modelling</a></span></span>
 (<a class="cite" href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" data-title="Digital Twins for Predictive Modelling of Thrombosis and Stroke Risk: Current Approaches and Future Directions">de Vecchi et al. 2026</a>),
 and lists their limits: <span class="claim"
 src="url_livrepository-liverpool-ac-uk-3200530-1-1009539-pdf#p57">the
-difficulty of capturing sharp gradients or the lack of generalizability
+difficulty of capturing sharp gradients or the lack of generalisability
 in complex spatial
 domains</span><label id="note-60" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" title="paragraph p57">de Vecchi et al. 2026, Integration of Machine Learning and Multiscale Modelling</a></span></span>,
 and that <span class="claim"
@@ -1370,14 +1370,14 @@ model</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60
 <p><strong>Research note: reference data and unverified PINN
 results.</strong> Every PINN result above is measured against a
 simulation, not a patient: Yin et al. against their own phase-field
-solver in 2D; Arzani et al. against CFD; Mahjoub et al. against the FSI
-fields that also supervised training; Daneker et al. against CFD in
+solver in 2D, Arzani et al. against CFD, Mahjoub et al. against the FSI
+fields that also supervised training, and Daneker et al. against CFD in
 mouse geometries. “2.5% of points” is a fraction of the spatio-temporal
 points of a synthetic simulation (2,500 of 100,000), not of image
 voxels.</p>
 <p>Four further PINN studies in this area report results that were not
 checked against the full papers. Each line below is unverified, and none
-of the numbers enters a comparison, a table or a figure of this
+of the numbers enters a comparison, a table, or a figure of this
 lecture.</p>
 <ul>
 <li>Coagulo-Net (Qian et al. 2024, <em>Neural Networks</em>,
@@ -1416,7 +1416,7 @@ Unverified.</li>
 <p>A PINN is the natural choice when there is no geometry or boundary
 condition to run a solver with: a region of interest cut out of an
 image, a false lumen without its inflow. Fit it with the data term first
-(the warm start), then add the residual; monitor the residual and the
+(the warm start), then add the residual. Monitor the residual and the
 misfit separately, since their sum hides which one is failing. Check
 what the data can determine before trusting a parameter, as Yin et
 al. did with a sensitivity run, and report errors against a reference
@@ -1452,7 +1452,7 @@ id="discrete-adjoint-optimisation-of-the-inlet-profile">Discrete-adjoint
 optimisation of the inlet profile</h3>
 <p>Elhadidy and colleagues compare <span class="claim"
 src="2606.06313v2#abstract">a differentiable physics framework based on
-discrete adjoint, model-constrained optimization, which enforces the
+discrete adjoint, model-constrained optimisation, which enforces the
 governing equations as hard constraints, and physics-informed neural
 networks, which treat them as soft
 constraints</span><label id="note-61" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Elhadidy et al. 2026, abstract</a></span></span>
@@ -1465,8 +1465,8 @@ the scalar transport
 equation</span><label id="note-62" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Elhadidy et al. 2026, Section 2.1 Governing Equations</a></span></span>,
 and <span class="claim" src="2606.06313v2#S2.SS2.p1">neither velocity
 nor flow rate measurements are available anywhere in the
-domain</span><label id="note-63" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Elhadidy et al. 2026, Section 2.2 Inverse Problem</a></span></span>;
-only the scalar is observed in a sub-region. The velocity enters the
+domain</span><label id="note-63" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Elhadidy et al. 2026, Section 2.2 Inverse Problem</a></span></span>.
+Only the scalar is observed in a sub-region. The velocity enters the
 data only through the advection term
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒖</mi><mo>⋅</mo><mi>∇</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">\mathbf{u}\cdot\nabla C</annotation></semantics></math>,
 so <span class="claim" src="2606.06313v2#S2.SS2.p5">different velocity
@@ -1477,8 +1477,8 @@ region</span><label id="note-64" for="sn-82" class="margin-toggle sidenote-numbe
 pressure, and concentration by networks; <span class="claim"
 src="2606.06313v2#S2.SS3.SSS1.p4">the only velocity boundary condition
 imposed in the PINN formulation is the zero-velocity imposed at the
-wall</span><label id="note-65" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS3.SSS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS1.p4">Elhadidy et al. 2026, Section 2.3 Inverse Reconstruction Frameworks, ‘2.3.1 Physics-Informed Neural Networks (P…</a></span></span>;
-the <span class="claim" src="2606.06313v2#S2.SS3.SSS1.p2">Navier–Stokes
+wall</span><label id="note-65" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS3.SSS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS1.p4">Elhadidy et al. 2026, Section 2.3 Inverse Reconstruction Frameworks, ‘2.3.1 Physics-Informed Neural Networks (P…</a></span></span>.
+The <span class="claim" src="2606.06313v2#S2.SS3.SSS1.p2">Navier–Stokes
 and advection–diffusion equations are imposed as soft constraints
 through the physics loss, with derivatives from automatic
 differentiation</span><label id="note-66" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS3.SSS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS1.p2">Elhadidy et al. 2026, Section 2.3 Inverse Reconstruction Frameworks, ‘2.3.1 Physics-Informed Neural Networks (P…</a></span></span>,
@@ -1486,15 +1486,15 @@ and the physics loss is split as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">phys</mtext></msub><mo>=</mo><msubsup><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">phys</mtext><mtext mathvariant="normal">in</mtext></msubsup><mo>+</mo><mi>α</mi><mspace width="0.167em"></mspace><msubsup><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">phys</mtext><mtext mathvariant="normal">out</mtext></msubsup></mrow><annotation encoding="application/x-tex">\mathcal{L}_{\text{phys}} = \mathcal{L}^{\text{in}}_{\text{phys}} + \alpha\,\mathcal{L}^{\text{out}}_{\text{phys}}</annotation></semantics></math>:
 <span class="claim" src="2606.06313v2#S2.SS3.SSS1.p3">when α = 0, only
 the residuals inside the observation region contribute; when α &gt; 0,
-the model is also penalized for violating the equations outside the
+the model is also penalised for violating the equations outside the
 observed
 region</span><label id="note-67" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS3.SSS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS1.p3">Elhadidy et al. 2026, Section 2.3 Inverse Reconstruction Frameworks, ‘2.3.1 Physics-Informed Neural Networks (P…</a></span></span>.
 The differentiable solver <span class="claim"
 src="2606.06313v2#S2.SS3.p1">embeds a numerical PDE solver explicitly
-within the optimization loop, enforcing the governing equations and
+within the optimisation loop, enforcing the governing equations and
 boundary conditions as hard constraints, thus satisfying them up to the
 accuracy of the chosen
-discretization</span><label id="note-68" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">Elhadidy et al. 2026, Section 2.3 Inverse Reconstruction Frameworks</a></span></span>.</p>
+discretisation</span><label id="note-68" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">Elhadidy et al. 2026, Section 2.3 Inverse Reconstruction Frameworks</a></span></span>.</p>
 <p>The main design decision is what to optimise. Optimising the velocity
 at every node would let the data be matched by many unphysical fields:
 <span class="claim" src="2606.06313v2#S2.SS3.SSS2.p4">this formulation
@@ -1508,7 +1508,7 @@ nodes to the number of inlet nodes, while retaining full physical
 fidelity</span><label id="note-70" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS3.SSS2.p5" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS2.p5">Elhadidy et al. 2026, Section 2.3 Inverse Reconstruction Frameworks, ‘2.3.2 Differentiable Physics (DP)’</a></span></span>.
 The objective is the data misfit plus a smoothness penalty: <span
 class="claim" src="2606.06313v2#S2.SS3.SSS2.p7">the second term
-penalizes large spatial gradients of the inlet profile, suppressing
+penalises large spatial gradients of the inlet profile, suppressing
 non-physical oscillatory
 reconstructions</span><label id="note-71" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS3.SSS2.p7" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS2.p7">Elhadidy et al. 2026, Section 2.3 Inverse Reconstruction Frameworks, ‘2.3.2 Differentiable Physics (DP)’</a></span></span>.
 In the notation of §1,</p>
@@ -1524,13 +1524,13 @@ tabindex="0">adjoint method</span>. Taking the adjoint of the
 discretised equations rather than of the continuous ones <span
 class="claim" src="2606.06313v2#S2.SS3.SSS2.p3">ensures the result is
 the exact adjoint of the assembled discrete PDE system, rather than a
-separately discretized version of a continuous adjoint
+separately discretised version of a continuous adjoint
 equation</span><label id="note-72" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS3.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS2.p3">Elhadidy et al. 2026, Section 2.3 Inverse Reconstruction Frameworks, ‘2.3.2 Differentiable Physics (DP)’</a></span></span>,
 so the optimiser follows the true gradient of the objective it actually
 evaluates. The authors place the method in a known family: <span
 class="claim" src="2606.06313v2#S4.p9">it can be viewed as a
 boundary-control variant of variational (4D-VAR-type) data assimilation,
-optimizing the inlet control rather than an initial
+optimising the inlet control rather than an initial
 state</span><label id="note-73" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S4.p9" target="_blank" rel="noopener" title="paragraph S4.p9">Elhadidy et al. 2026, Section 4 Discussion</a></span></span>;
 <span class="term"
 data-def="Combining a model with observations to estimate the state or inputs of a system, as in weather forecasting (4D-Var minimises misfit to observations subject to the model equations)."
@@ -1662,8 +1662,8 @@ differentiable solver (12.89%), not the ensemble of the main result. The
 noise row is the highest noise level tested (70%), at which the PINN
 error is 71.26% and the solver’s 3.00%, the end of its 2.53–3.00% range.
 The solver bar for the halved layer (≈13%) is our sum of the 12.89%
-baseline and the reported increase of 0.4, which may be relative; “~”
-marks values the paper gives as approximate; the five-run row uses
+baseline and the reported increase of 0.4, which may be relative. “~”
+marks values the paper gives as approximate. The five-run row uses
 solver runs of 150 iterations. All data are synthetic and noise-free
 unless stated.</p>
 </div>
@@ -1688,7 +1688,7 @@ developed, the near-wall gradients that set WSS depend mainly on the
 inlet flow rate, not the detailed inlet
 profile</span><label id="note-87" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S4.p6" target="_blank" rel="noopener" title="paragraph S4.p6">Elhadidy et al. 2026, Section 4 Discussion</a></span></span>.
 The inverse problem for velocity is non-unique, but <span class="claim"
-src="2606.06313v2#S4.p10">reconstructions from different initializations
+src="2606.06313v2#S4.p10">reconstructions from different initialisations
 and seeds converge to WSS fields with closely comparable errors,
 indicating the target remains well
 constrained</span><label id="note-88" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S4.p10" target="_blank" rel="noopener" title="paragraph S4.p10">Elhadidy et al. 2026, Section 4 Discussion</a></span></span>.</p>
@@ -1725,7 +1725,7 @@ conditions</span><label id="note-93" for="sn-115" class="margin-toggle sidenote-
 The authors report that the far-field failure <span class="claim"
 src="2606.06313v2#S3.SS1.p3">persisted under extensive tuning and
 experiments with second-order
-optimization</span><sup class="sn-ref"><a href="#note-80" title="Same source as note 80">80</a></sup>.</p>
+optimisation</span><sup class="sn-ref"><a href="#note-80" title="Same source as note 80">80</a></sup>.</p>
 <h3 id="cost-and-applicability">Cost and applicability</h3>
 <p>The hard constraint has a cost in computing time and in what it
 requires. For the coronary case (Table 4 of the paper), <span
@@ -1736,24 +1736,24 @@ PINN; the full run takes about 137.7 h (about 5.7 days) against about
 h</span><label id="note-94" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#A1.T4" target="_blank" rel="noopener" title="paragraph A1.T4">Elhadidy et al. 2026, Table 4</a></span></span>.
 The two figures are not like for like. The solver ran on one CPU core
 and the PINN on one GPU: <span class="claim"
-src="2606.06313v2#A1.SS6.p2">this evaluation utilized only a single core
+src="2606.06313v2#A1.SS6.p2">this evaluation utilised only a single core
 due to limitations in FEniCS
 adjoint</span><label id="note-95" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#A1.SS6.p2" target="_blank" rel="noopener" title="paragraph A1.SS6.p2">Elhadidy et al. 2026, A.6 Computational Cost</a></span></span>.
 The solver’s 300 iterations are one run, while the reported coronary
 result came from an ensemble: <span class="claim"
 src="2606.06313v2#S3.F6">seven different uniform inlet velocities were
-used as initializations, and all cases were optimized for 100
-iterations; the initialization yielding the smallest loss was then
+used as initialisations, and all cases were optimised for 100
+iterations; the initialisation yielding the smallest loss was then
 continued to 300
 iterations</span><label id="note-96" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S3.F6" target="_blank" rel="noopener" title="paragraph S3.F6">Elhadidy et al. 2026, Figure 6</a></span></span>,
 600 to 700 further iterations (our count: six or seven screening runs of
-100) that the table does not include; at 27.5 min each that would be
+100) that the table does not include. At 27.5 min each that would be
 roughly 275 to 320 more hours on the same core (our arithmetic, assuming
 the same time per iteration). The ensemble is a safeguard against poor
 initialisations, which the authors note: <span class="claim"
 src="2606.06313v2#S4.p4">the coronary artery results also showed
 sensitivity to the initial inlet profile, which motivated the ensemble
-initialization</span><sup class="sn-ref"><a href="#note-85" title="Same source as note 85">85</a></sup>.
+initialisation</span><sup class="sn-ref"><a href="#note-85" title="Same source as note 85">85</a></sup>.
 The paper’s own uncertainty runs show that it was not needed for the
 reported accuracy in this case: <span class="claim"
 src="2606.06313v2#A1.SS3.p1">for the coronary case, each differentiable
@@ -1764,7 +1764,7 @@ from five different initial inlet values, and the five runs gave 2.38 ±
 hours on the same core (150 × 27.5 min, our arithmetic). The 2D result
 also came from a restart ensemble: <span class="claim"
 src="2606.06313v2#S2.SS4.SSS1.p6">the full procedure consisted of 150
-iterations for the initial optimization, 100 iterations for each scaled
+iterations for the initial optimisation, 100 iterations for each scaled
 restart candidate, and 150 additional iterations for the selected best
 restart</span><label id="note-97" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS4.SSS1.p6" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS1.p6">Elhadidy et al. 2026, Section 2.4 Benchmark Flow Problems, ‘2.4.1 2D Backward-Facing Step’</a></span></span>.
 On the PINN side, the result followed <span class="claim"
@@ -1784,14 +1784,14 @@ near-wall
 gradients</span><label id="note-99" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Elhadidy et al. 2026, Section 4 Discussion</a></span></span>.</p>
 <p>The paper also gives a case in which only the PINN can be used. In a
 public dataset of <span class="claim"
-src="2606.06313v2#A1.SS7.p1">dye-visualization measurements of food
-coloring transported by steady water flow through a circular
+src="2606.06313v2#A1.SS7.p1">dye-visualisation measurements of food
+colouring transported by steady water flow through a circular
 pipe</span><label id="note-100" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#A1.SS7.p1" target="_blank" rel="noopener" title="paragraph A1.SS7.p1">Elhadidy et al. 2026, A.7 Experimental Validation</a></span></span>,
 <span class="claim" src="2606.06313v2#A1.SS7.p1">the differentiable
 physics method cannot be applied because the concentration boundary
 condition is
-missing</span><sup class="sn-ref"><a href="#note-100" title="Same source as note 100">100</a></sup>;
-the PINN, solving locally over a short window, inferred a WSS with <span
+missing</span><sup class="sn-ref"><a href="#note-100" title="Same source as note 100">100</a></sup>.
+The PINN, solving locally over a short window, inferred a WSS with <span
 class="claim" src="2606.06313v2#A1.SS7.SSS0.Px4.p1">a relative error of
 3.5% (underprediction) against the analytical
 reference</span><label id="note-101" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#A1.SS7.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph A1.SS7.SSS0.Px4.p1">Elhadidy et al. 2026, A.7 Experimental Validation, ‘Results’</a></span></span>.
@@ -1820,17 +1820,17 @@ A different route to speed replaces the adjoint solver by a trained
 operator. Wang and colleagues <span class="claim"
 src="2110.13297v1#abstract">leverage physics-informed deep operator
 networks (DeepONets) to build fast and differentiable surrogates for
-rapidly solving PDE-constrained optimization problems, even in the
+rapidly solving PDE-constrained optimisation problems, even in the
 absence of any paired input-output training
 data</span><label id="note-105" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2110.13297v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wang et al. 2021, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2110.13297" target="_blank" rel="noopener" data-title="Fast PDE-constrained optimization via self-supervised operator learning" data-authors="Sifan Wang, Mohamed Aziz Bhouri, Paris Perdikaris">Wang et al. 2021</a>),
 and report that they <span class="claim" src="2110.13297v1#abstract">can
-minimize high-dimensional cost functionals in a matter of seconds,
+minimise high-dimensional cost functionals in a matter of seconds,
 yielding a significant speed up compared to traditional adjoint PDE
-solvers</span><sup class="sn-ref"><a href="#note-105" title="Same source as note 105">105</a></sup>;
-their tests are <span class="claim"
+solvers</span><sup class="sn-ref"><a href="#note-105" title="Same source as note 105">105</a></sup>.
+Their tests are <span class="claim"
 src="2110.13297v1#abstract">time-dependent optimal control of heat
-transfer, and drag minimization of obstacles in Stokes
+transfer, and drag minimisation of obstacles in Stokes
 flow</span><sup class="sn-ref"><a href="#note-105" title="Same source as note 105">105</a></sup>,
 not blood flow or passive-scalar inversion, and the surrogate’s own
 error then enters the result. The authors of the comparison propose
@@ -1845,7 +1845,7 @@ and the solver one. The 2D robustness baseline of the solver (12.89%) is
 a single 150-iteration run, worse than the ensemble result (about 6%) of
 the main table, so the robustness rows compare degradation from
 different baselines. The PINN’s 2.7% in the near-wall case is with a
-subsampled training set; the full set gave 5.5%. One diagnostic
+subsampled training set. The full set gave 5.5%. One diagnostic
 transfers to real data: for the solver, <span class="claim"
 src="2606.06313v2#A1.SS10.p2">the data mismatch and the WSS error
 increase together, with a correlation of r =
@@ -1861,32 +1861,32 @@ errors up to about 15% in steep stenotic gradients (both listed in the
 research note of §2).</p>
 </div>
 <h3 id="in-practice-1">In practice</h3>
-<p>When the geometry is complete, the inflow is the main unknown and the
-concentration boundary conditions are known, a differentiable solver
+<p>When the geometry is complete, the inflow is the main unknown, and
+the concentration boundary conditions are known, a differentiable solver
 with the inlet as control is the more reliable choice on the evidence
 available, and its errors are less sensitive to where the data are. When
 the geometry is partial or a boundary condition is missing, a PINN is
-the only one of the two that runs; restrict its residual to the observed
+the only one of the two that runs. Restrict its residual to the observed
 region (α = 0 in the study above) when the observation window covers the
-region of interest; with data away from that region the residual must
+region of interest. With data away from that region the residual must
 also cover it, as in the far-field case of the study, which used α = 1.
 Test how the answer changes when the observation window moves.</p>
 </section>
 <section id="measurement-sensitivity-method-and-identifiability"
 class="core">
-<h2>4. Measurement sensitivity, method and identifiability</h2>
+<h2>4. Measurement sensitivity, method, and identifiability</h2>
 <div class="l1">
 <p><strong>In short.</strong> Measurements can tell us about a quantity
 only if that quantity changes them. In the toy, the concentration at the
 wall changes the profile only inside a thin layer next to the wall, so
-measurements far from the wall cannot determine it by any method;
-whatever a fitted model reports there comes from its regulariser, not
+measurements far from the wall cannot determine it by any method.
+Whatever a fitted model reports there comes from its regulariser, not
 from the data (<a class="figref" href="#fig-sensors">Figure 3</a>). That
 is non-identifiability. The far-field failure of the PINN in §3 is a
 different kind of failure: the same far-field measurements let the
 differentiable solver recover wall shear stress to within 2.4%, so,
 combined with the known concentration boundary conditions and the full
-geometry that the solver used, they did carry the information; the PINN,
+geometry that the solver used, they did carry the information. The PINN,
 which was not given those boundary conditions, did not carry it across
 the unobserved region next to the wall. Several studies in this lecture
 also show the reverse case, a quantity of interest that is right while
@@ -1931,8 +1931,8 @@ The hard-constraint fit returns
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.0</mn></mrow><annotation encoding="application/x-tex">c&#39;(1) = 0.0</annotation></semantics></math>
 and a wall value of 1.000 instead of 0.100, because its tiny regulariser
 prefers
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B = 0</annotation></semantics></math>;
-the penalty fit returns
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B = 0</annotation></semantics></math>.
+The penalty fit returns
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>73.8</mn></mrow><annotation encoding="application/x-tex">-73.8</annotation></semantics></math>
 and a wall value of 0.262, because the small penalty on its 64
 coefficients prefers that curve. With 32 coefficients instead of 64 the
@@ -1949,11 +1949,11 @@ the layer.</li>
 </ul>
 <div id="fig-sensors" class="figure" data-widget="sensors">
 <p><strong>Figure 3.</strong> What the measurements can determine. Same
-toy as <a class="figref" href="#fig-softhard">Figure 1</a>; teal:
+toy as <a class="figref" href="#fig-softhard">Figure 1</a>. Teal:
 penalty fit at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\lambda = 10</annotation></semantics></math>;
-dashed slate: hard-constraint fit; wide pale slate band: exact solution;
-ochre: measurements. With far-field sensors (the caption state) both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\lambda = 10</annotation></semantics></math>.
+Dashed slate: hard-constraint fit. Wide pale slate band: exact solution.
+Ochre: measurements. With far-field sensors (the caption state) both
 fits match the data and the exact profile away from the wall, and both
 are wrong at the wall, in different ways: the wall value is not
 determined by the data, so each method falls back on its regulariser.
@@ -2001,7 +2001,7 @@ src="2606.06313v2#S4.p2">the best observation region was different for
 each
 method</span><label id="note-108" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Elhadidy et al. 2026, Section 4 Discussion</a></span></span>,
 and <span class="claim" src="2606.06313v2#S4.p2">differentiable physics
-achieved its best accuracy using far-field data, since the optimized
+achieved its best accuracy using far-field data, since the optimised
 variable is the inlet velocity profile and far-field advection-dominated
 measurements contain more direct information about the global
 flow</span><sup class="sn-ref"><a href="#note-108" title="Same source as note 108">108</a></sup>.
@@ -2019,10 +2019,10 @@ src="2606.06313v2#S3.SS1.p3">PINN cannot effectively leverage far-field,
 advection-dominated observations to constrain the near-wall velocity
 gradients that determine
 WSS</span><sup class="sn-ref"><a href="#note-80" title="Same source as note 80">80</a></sup>,
-and the failure persisted under extensive tuning (§3); the far-field
+and the failure persisted under extensive tuning (§3). The far-field
 case was run only with the residual over the whole domain (α = 1).
 Together with the known boundary conditions and the full geometry, the
-far-field data determined WSS; the PINN, which was not given those
+far-field data determined WSS. The PINN, which was not given those
 boundary conditions, did not recover it from the same windows. The
 evidence does not show that the data alone determined WSS, or that the
 PINN would fail with identical information. In their tests, <span
@@ -2067,8 +2067,8 @@ that enter only as a product give an identifiable trajectory but
 unidentifiable causes, and the paper adds that <span class="claim"
 src="2608.08165v2#as1_S3.SS1.p3">these two causes are not to be read as
 any of the five biochemical inputs of its clot
-simulator</span><label id="note-110" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#as1_S3.SS1.p3" target="_blank" rel="noopener" title="paragraph as1_S3.SS1.p3">Shikhman et al. 2026, S3.1 Relaxation of growth speed</a></span></span>;
-in general <span class="claim" src="2608.08165v2#S3.SS1.p3">ambiguous
+simulator</span><label id="note-110" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#as1_S3.SS1.p3" target="_blank" rel="noopener" title="paragraph as1_S3.SS1.p3">Shikhman et al. 2026, S3.1 Relaxation of growth speed</a></span></span>.
+In general <span class="claim" src="2608.08165v2#S3.SS1.p3">ambiguous
 parameters can still support an unambiguous forecast if all compatible
 inputs predict the same
 future</span><label id="note-111" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Shikhman et al. 2026, Section 3.1 Information required for a forecast</a></span></span>
@@ -2100,9 +2100,9 @@ class="core">
 <div class="l1">
 <p><strong>In short.</strong> Sometimes the physics is known for most of
 a system but not for one part. Blood flow, the transport of chemical
-signals, and the movement of platelets have trusted equations; how a
+signals, and the movement of platelets have trusted equations. How a
 given person’s platelets respond to a mixture of signals does not.
-Shankar, Diamond and colleagues therefore built a thrombus simulation
+Shankar, Diamond, and colleagues therefore built a thrombus simulation
 from three solvers (flow, chemical transport, and stochastic platelet
 kinetics) and one neural network, trained on that person’s platelet
 responses measured in the laboratory
@@ -2115,7 +2115,7 @@ reduced them, while the order of drug effects was the same for all.</p>
 <p>The model of Shankar et al. is <span class="claim"
 src="url_journals-plos-org-ploscompbiol-article#p1">composed of four
 coupled modules: a Neural Network (NN) that accounts for platelet
-signaling, a Lattice Kinetic Monte Carlo (LKMC) simulation for tracking
+signalling, a Lattice Kinetic Monte Carlo (LKMC) simulation for tracking
 platelet positions, a Finite Volume Method (FVM) simulator for solving
 convection-diffusion-reaction equations describing agonist release and
 transport, and a Lattice Boltzmann (LB) flow solver for computing the
@@ -2170,8 +2170,8 @@ src="url_journals-plos-org-ploscompbiol-article#p13">trained using
 calcium traces for all single and pairwise combinations of six agonists
 at low, medium and high concentrations: ADP, thrombin, GSNO (NO donor),
 and mimetics for collagen, thromboxane, and
-prostacyclin</span><label id="note-118" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" title="paragraph p13">Shankar et al. 2022, Introduction</a></span></span>;
-at run time, <span class="claim"
+prostacyclin</span><label id="note-118" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" title="paragraph p13">Shankar et al. 2022, Introduction</a></span></span>.
+At run time, <span class="claim"
 src="url_journals-plos-org-ploscompbiol-article#p13">thrombin
 concentration from the reduced model, along with concentrations of other
 agonist species from FVM, is an input to the NN to determine platelet
@@ -2236,9 +2236,9 @@ by platelet
 The integrin factor is the product of the two Hill terms: <span
 class="claim"
 src="url_journals-plos-org-ploscompbiol-article#p25">F(ξᵢ)F(ξ_Δt,ᵢ)
-represents the extent of inside-out signaling for integrin
-activation</span><label id="note-123" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" title="paragraph p25">Shankar et al. 2022, Materials and methods</a></span></span>;
-the attachment rate follows the paper’s <span class="claim"
+represents the extent of inside-out signalling for integrin
+activation</span><label id="note-123" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" title="paragraph p25">Shankar et al. 2022, Materials and methods</a></span></span>.
+The attachment rate follows the paper’s <span class="claim"
 src="url_journals-plos-org-ploscompbiol-article#p25">effective rate of
 platelet
 attachment</span><sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>
@@ -2255,7 +2255,7 @@ to the network module, and release starts when the activation state
 computed from the network’s calcium passes the threshold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ξ</mi><mtext mathvariant="normal">crit</mtext></msub><annotation encoding="application/x-tex">\xi_{\text{crit}}</annotation></semantics></math>
 (quoted above). The network is the only learned function. The flow and
-transport solvers are mechanistic; the platelet module is stochastic,
+transport solvers are mechanistic. The platelet module is stochastic,
 and its shear factors are fitted forms, for example <span class="claim"
 src="url_journals-plos-org-ploscompbiol-article#p23">a phenomenological
 model to correlate the enhancement of platelet adhesion rate, E, with
@@ -2275,7 +2275,7 @@ Universal Interface
 <p><strong>Figure 4.</strong> The four modules of Shankar et al.’s
 thrombus model and what each passes to the others. Three are solvers
 (slate: flow, transport, and stochastic platelet kinetics with fitted
-rates); one is a trained network (teal), the only part that is specific
+rates). One is a trained network (teal), the only part that is specific
 to a donor. The arrow from the platelet module to the transport solver
 carries platelet positions, which locate the release of agonists
 (activated platelets, bound or still moving, are its sources).
@@ -2283,11 +2283,11 @@ carries platelet positions, which locate the release of agonists
 concentrations from the transport solver and, with feedback from its own
 earlier outputs, returns each platelet’s calcium, which sets through
 fixed Hill functions how adhesive the platelet is and, above a
-threshold, when it releases ADP and TXA₂; the platelet module turns that
+threshold, when it releases ADP and TXA₂. The platelet module turns that
 and the local shear rate into attachment and detachment, and the
 platelets it attaches change the flow. Simplified: the order of the
 steps is the order in which the paper lists the modules, not a claim
-about the sequence within a time step; the reduced coagulation network
+about the sequence within a time step. The reduced coagulation network
 and the inlet platelet profile are omitted.</p>
 </div>
 <h3 id="evidence">Evidence</h3>
@@ -2328,7 +2328,7 @@ src="url_journals-plos-org-ploscompbiol-article#p19">their effect was
 included by imposing a nonuniform platelet concentration at the inlet,
 creating a wall excess of
 platelets</span><label id="note-132" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" title="paragraph p19">Shankar et al. 2022, Materials and methods</a></span></span>.</p>
-<p><strong>Ten donor-specific networks (2025).</strong> Shankar, Sinno
+<p><strong>Ten donor-specific networks (2025).</strong> Shankar, Sinno,
 and Diamond then used networks for individual people. <span
 class="claim" src="pmc_PMC12080932#p9">In previous work, 10
 donor-specific neural networks were trained on Pairwise Agonist Scanning
@@ -2337,14 +2337,14 @@ age</span><label id="note-133" for="sn-175" class="margin-toggle sidenote-number
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" data-title="Multiscale simulations that incorporate patient-specific neural network models of platelet calcium signaling predict diverse thrombotic outcomes under flow">Shankar, Sinno and Diamond 2025</a>),
 each <span class="claim" src="pmc_PMC12080932#p7">a two-layer, 12-node
 architecture predicting donor-specific calcium
-mobilization</span><sup class="sn-ref"><a href="#note-122" title="Same source as note 122">122</a></sup>.
+mobilisation</span><sup class="sn-ref"><a href="#note-122" title="Same source as note 122">122</a></sup>.
 The design is modular: <span class="claim" src="pmc_PMC12080932#p5">the
-approach integrates individual-specific models for platelet signaling
+approach integrates individual-specific models for platelet signalling
 without requiring changes to its other
 components</span><label id="note-134" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p5">Shankar, Sinno and Diamond 2025, Introduction</a></span></span>,
 and <span class="claim" src="pmc_PMC12080932#p9">the other components
 are assumed universal; individual characteristics enter only through the
-signaling
+signalling
 module</span><sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup>.
 Two flows were simulated, a stenosis with <span class="claim"
 src="pmc_PMC12080932#p15">a constant inlet wall shear rate of 1000 s⁻¹,
@@ -2373,7 +2373,7 @@ molecule/µm²) was ~20–100% higher than on collagen
 alone</span><label id="note-138" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p28">Shankar, Sinno and Diamond 2025, Donor-specific simulations of thrombus growth in response to the inclusion of coagulation…</a></span></span>.</li>
 </ul>
 <p>These are predictions of a model whose only donor-specific part was
-trained on platelet responses in a dish; they were not compared with
+trained on platelet responses in a dish. They were not compared with
 clinical outcomes of the donors. The authors note that <span
 class="claim" src="pmc_PMC12080932#p32">they have not accounted for
 intra-donor platelet
@@ -2405,8 +2405,8 @@ CFD</span><label id="note-140" for="sn-186" class="margin-toggle sidenote-number
 (<a class="cite" href="https://arxiv.org/abs/2506.20341" target="_blank" rel="noopener" data-title="A Neural-Operator Surrogate for Platelet Deformation Across Capillary Numbers" data-authors="Marco Laudato">Laudato 2025 (capillary numbers)</a>)
 and states that <span class="claim" src="2506.20341v1#S5.p3">forthcoming
 work will resolve clot initiation and
-growth</span><label id="note-141" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S5.p3" target="_blank" rel="noopener" title="paragraph S5.p3">Laudato 2025 (capillary numbers), Section 5 Conclusions</a></span></span>;
-it reports no coupling and no coupling cost. What it does report is the
+growth</span><label id="note-141" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S5.p3" target="_blank" rel="noopener" title="paragraph S5.p3">Laudato 2025 (capillary numbers), Section 5 Conclusions</a></span></span>.
+It reports no coupling and no coupling cost. What it does report is the
 accuracy of the operator alone outside its training range: <span
 class="claim" src="2506.20341v1#S4.SS1.p1">in full extrapolation mode,
 most particles incur errors between 1% and 3%, and the maximum error
@@ -2445,12 +2445,12 @@ several that did. One response is to stop asking for the constants and
 ask for the forecast. Shikhman and colleagues sample thousands of
 candidate inputs for a clot-growth model, let a fast surrogate predict
 each candidate’s clot, and weight each by how well it matches four early
-size measurements; the weighted average is the forecast
+size measurements. The weighted average is the forecast
 (<a class="figref" href="#fig-candidates">Figure 5</a>). With only
 tissue factor (TF) unknown this beat a network trained to predict the
 future directly; with all five inputs unknown the direct network won.
 The weighted candidates also say which extra blood test would reduce the
-forecast’s uncertainty most; choosing it this way helped only slightly.
+forecast’s uncertainty most. Choosing it this way helped only slightly.
 In a separate experiment, treating noisy test results as uncertain
 rather than exact roughly halved the forecast error.</p>
 </div>
@@ -2464,8 +2464,8 @@ of Hockin et al., whose <span class="claim"
 src="pmc_PMC12562087#p20">original form comprises 34 differential
 equations, 42 rate constants, and 34
 species</span><label id="note-143" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p20">Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.1. Detailed Coagulation Model by Hockin</a></span></span>
-(<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" data-title="Optimization of the Parameters of a Minimal Coagulation Model">Link, Janiga and Thévenin 2025 (minimal coagulation model)</a>);
-the model being fitted, <span class="claim"
+(<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" data-title="Optimization of the Parameters of a Minimal Coagulation Model">Link, Janiga and Thévenin 2025 (minimal coagulation model)</a>).
+The model being fitted, <span class="claim"
 src="pmc_PMC12562087#p34">the reduced Wagenvoord model, consists of only
 4 reactions and 8
 species</span><label id="note-144" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p34">Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.2. Reduced Wagenvoord Model</a></span></span>.
@@ -2479,7 +2479,7 @@ data-def="An optimiser that keeps a population of candidate parameter sets and i
 tabindex="0">genetic algorithm</span> (GA), <span class="claim"
 src="pmc_PMC12562087#p48">NSGA-II</span><label id="note-146" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p48">Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization</a></span></span>,
 run as <span class="claim" src="pmc_PMC12562087#p58">a single-objective
-optimization</span><label id="note-147" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p58">Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization</a></span></span>,
+optimisation</span><label id="note-147" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p58">Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization</a></span></span>,
 with <span class="claim" src="pmc_PMC12562087#p60">a total of 30,000
 parameter combinations to be assessed, necessary to obtain accurate
 results but at high computational
@@ -2487,8 +2487,8 @@ cost</span><label id="note-148" for="sn-194" class="margin-toggle sidenote-numbe
 <p>The fit worked: in the paper’s words <span class="claim"
 src="pmc_PMC12562087#p67">the SSSD value is reduced by almost two orders
 of
-magnitude</span><label id="note-149" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p67">Link, Janiga and Thévenin 2025 (minimal coagulation model), 3. Results</a></span></span>;
-its table gives the error, the square root of the sum of squared
+magnitude</span><label id="note-149" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p67">Link, Janiga and Thévenin 2025 (minimal coagulation model), 3. Results</a></span></span>.
+Its table gives the error, the square root of the sum of squared
 distances between the curves (SSSD), as <span class="claim"
 src="pmc_PMC12562087#t5">1.89 × 10⁻³ mM with the original constants and
 4.65 × 10⁻⁵ mM with the optimal
@@ -2522,8 +2522,8 @@ perfectly</span><label id="note-155" for="sn-202" class="margin-toggle sidenote-
 With the optimal constants the curves do respond to tissue factor, and
 <span class="claim" src="pmc_PMC12562087#p78">the predictions are much
 closer to the reference solution for initial values above 5.0 × 10⁻⁹
-mM</span><label id="note-156" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p78">Link, Janiga and Thévenin 2025 (minimal coagulation model), 3. Results</a></span></span>;
-they deviate most at the lowest tissue-factor level. A fitted constant
+mM</span><label id="note-156" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p78">Link, Janiga and Thévenin 2025 (minimal coagulation model), 3. Results</a></span></span>.
+They deviate most at the lowest tissue-factor level. A fitted constant
 of a reduced model is an effective number that makes one curve come out
 right, not a measurement of an enzyme.</p>
 <h3
@@ -2545,7 +2545,7 @@ src="2608.08165v2#as1_S4.SS1.p1">one-dimensional reaction–diffusion
 equations on 0–3
 mm</span><label id="note-158" for="sn-206" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#as1_S4.SS1.p1" target="_blank" rel="noopener" title="paragraph as1_S4.SS1.p1">Shikhman et al. 2026, S4.1 Corpus and evaluation roles</a></span></span>
 from the activating surface. The five inputs are the tissue-factor
-density, fibrinogen, and factors IX, VIII, and V; <span class="claim"
+density, fibrinogen, and factors IX, VIII, and V. <span class="claim"
 src="2608.08165v2#S2.SS1.p2">σ_TF denotes tissue-factor surface density
 on the activating cell surface, and clot size is the distance from that
 surface to the clot
@@ -2565,7 +2565,7 @@ from complete inputs, and Algorithm 1 of the paper:</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
 candidates for the missing inputs from their prior range; <span
 class="claim" src="2608.08165v2#S4.SS2.p1">a scrambled Sobol sequence, a
-randomized low-discrepancy design, supplies
+randomised low-discrepancy design, supplies
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msup><mn>2</mn><mi>m</mi></msup></mrow><annotation encoding="application/x-tex">B = 2^m</annotation></semantics></math>
 candidates</span><label id="note-162" for="sn-210" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-210" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Shikhman et al. 2026, Section 4.2 Joint candidate integration</a></span></span>
 (<span class="term"
@@ -2584,7 +2584,7 @@ return weighted forecast and input means, variances and
 </ol>
 <p>The weights are those of a Gaussian likelihood with scale
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
-normalised;
+normalised.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>w</mi></msub><annotation encoding="application/x-tex">T_w</annotation></semantics></math>
 is a temperature, one by default. <span class="claim"
 src="2608.08165v2#S4.SS2.p4">The default tolerance s = 0.02 accommodates
@@ -2714,13 +2714,13 @@ close to the
 of Monte Carlo averaging, yet <span class="claim"
 src="2608.08165v2#S6.SS3.p1">prediction error does not decrease
 monotonically: 2.74% and 2.73% at 32,768 candidates, 2.85% and 2.91% at
-2,048</span><label id="note-176" for="sn-228" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-228" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S6.SS3.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.p1">Shikhman et al. 2026, Section 6.3 Candidate budgets and integration steps</a></span></span>;
-the error at the largest budget is lower than at 2,048 by about 0.1–0.2
+2,048</span><label id="note-176" for="sn-228" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-228" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S6.SS3.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.p1">Shikhman et al. 2026, Section 6.3 Candidate budgets and integration steps</a></span></span>.
+The error at the largest budget is lower than at 2,048 by about 0.1–0.2
 points. For the MLP, the supplement lists the pooled error at every
 budget, and it falls slightly at each step (<span class="claim"
 src="2608.08165v2#as1_S5.T10">2.91, 2.85, 2.76 and 2.74% at 512, 2,048,
 8,192 and 32,768
-candidates</span><label id="note-177" for="sn-229" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#as1_S5.T10" target="_blank" rel="noopener" title="paragraph as1_S5.T10">Shikhman et al. 2026, Table S10</a></span></span>;
+candidates</span><label id="note-177" for="sn-229" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#as1_S5.T10" target="_blank" rel="noopener" title="paragraph as1_S5.T10">Shikhman et al. 2026, Table S10</a></span></span>,
 the same 2,048 and 32,768 values as above, so this is the same
 experiment). The paper’s statement that the error does not decrease
 monotonically presumably refers to SNODE, whose pooled errors at 512 and
@@ -2778,7 +2778,7 @@ the total weight outside
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>,
 in the paper’s symbol (lecture 5 writes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>
-for it; this
+for it. This
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
 is not the residual weight of §3) (<span class="claim"
 src="2608.08165v2#Thmproposition2.p1">let nonnegative weights sum to one
@@ -2804,10 +2804,10 @@ early fits, surrogate approximation error, and gaps in candidate
 coverage; using the bound requires constants that apply throughout the
 admissible parameter
 set</span><label id="note-183" for="sn-237" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Shikhman et al. 2026, Section 3.2 A bound for the weighted numerical forecast</a></span></span>.
-A small ESS says only that the weights are concentrated; it bounds none
+A small ESS says only that the weights are concentrated. It bounds none
 of the four terms. Our reading, not the paper’s: the early-residual
-warning above acts as a practical proxy for the second and fourth terms;
-the paper does not tie its AUROC results to particular terms of the
+warning above acts as a practical proxy for the second and fourth terms.
+The paper does not tie its AUROC results to particular terms of the
 bound.</p>
 </div>
 <h3 id="choosing-the-next-assay">Choosing the next assay</h3>
@@ -2827,7 +2827,7 @@ A_j^{\text{forecast}} = \frac{n_F^{-1}\sum_{t\in F} \operatorname{Cov}_w[u(t), \
 <p><span class="claim" src="2608.08165v2#S3.SS4.p3">a forecast-directed
 score</span><label id="note-184" for="sn-238" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-238" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S3.SS4.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.p3">Shikhman et al. 2026, Section 3.4 Forecast value of a noisy measurement</a></span></span>
 computed from the weighted candidates. The numerator is large when the
-input co-varies with the future sizes; the
+input co-varies with the future sizes. The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>r</mi><mi>j</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">r_j^2</annotation></semantics></math>
 in the denominator discounts a noisy assay. The score assumes a linear
 update, while <span class="claim" src="2608.08165v2#S3.SS4.p3">the
@@ -2837,8 +2837,8 @@ worsen</span><sup class="sn-ref"><a href="#note-184" title="Same source as note 
 A reported assay value is not treated as exact: <span class="claim"
 src="2608.08165v2#S4.SS3.p1">an uncertain assay narrows the plausible
 range of a factor without fixing its true
-value</span><label id="note-185" for="sn-240" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-240" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Shikhman et al. 2026, Section 4.3 Conditioning on uncertain assays</a></span></span>;
-candidates for that factor are drawn from a normal distribution around
+value</span><label id="note-185" for="sn-240" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-240" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Shikhman et al. 2026, Section 4.3 Conditioning on uncertain assays</a></span></span>.
+Candidates for that factor are drawn from a normal distribution around
 the reported value, truncated to the prior range.</p>
 <p>The results come from three separate experiments on the clot archive,
 and their numbers should not be compared with one another:</p>
@@ -2856,7 +2856,7 @@ MLP</span><sup class="sn-ref"><a href="#note-186" title="Same source as note 186
 <li>The choice of one assay, in an experiment in which <span
 class="claim" src="2608.08165v2#S6.SS6.p1">all five inputs start
 unknown</span><label id="note-187" for="sn-243" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-243" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S6.SS6.p1" target="_blank" rel="noopener" title="paragraph S6.SS6.p1">Shikhman et al. 2026, Section 6.6 Noisy adaptive measurements</a></span></span>.
-The policies choose among fibrinogen and factors IX, VIII, and V; tissue
+The policies choose among fibrinogen and factors IX, VIII, and V. Tissue
 factor is never assayed (<span class="claim"
 src="2608.08165v2#S6.SS6.p1">each policy chooses one of Fg, IX, VIII, or
 V</span><sup class="sn-ref"><a href="#note-187" title="Same source as note 187">187</a></sup>).
@@ -2879,9 +2879,9 @@ src="2608.08165v2#S6.SS4.p3">relative to the uniform prior, the
 alternatives change the forecast-directed factor choice on 17.3–25.3% of
 evaluation appearances for the forward MLP, 18.4–27.1% for SNODE, and
 18.7–28.4% for
-POD–RBF</span><label id="note-190" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S6.SS4.p3" target="_blank" rel="noopener" title="paragraph S6.SS4.p3">Shikhman et al. 2026, Section 6.4 Working-prior sensitivity and failure diagnostics</a></span></span>;
+POD–RBF</span><label id="note-190" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S6.SS4.p3" target="_blank" rel="noopener" title="paragraph S6.SS4.p3">Shikhman et al. 2026, Section 6.4 Working-prior sensitivity and failure diagnostics</a></span></span>,
 and <span class="claim" src="2608.08165v2#S6.SS4.p2">these priors
-summarize the simulation design, not a patient
+summarise the simulation design, not a patient
 population</span><label id="note-191" for="sn-249" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-249" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S6.SS4.p2" target="_blank" rel="noopener" title="paragraph S6.SS4.p2">Shikhman et al. 2026, Section 6.4 Working-prior sensitivity and failure diagnostics</a></span></span>.</li>
 </ul>
 <p>The authors’ summary: <span class="claim"
@@ -2926,9 +2926,9 @@ clinical
 prediction</span><sup class="sn-ref"><a href="#note-195" title="Same source as note 195">195</a></sup>.</p>
 <p><a class="figref" href="#fig-candidates">Figure 5</a> runs Algorithm
 1 on this cascade in the page, with 2,048 candidates, the paper’s
-priors, noise and assay error, and a true input
+priors, noise, and assay error, and a true input
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>,</mo><msub><mi>k</mi><mn>2</mn></msub><mo>,</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.3</mn><mo>,</mo><mn>1.1</mn><mo>,</mo><mn>1.0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(k_1, k_2, m) = (0.3, 1.1, 1.0)</annotation></semantics></math>
-of our choosing. Worked numbers (<code>js/math/loss.js</code>; one fixed
+of our choosing. Worked numbers (<code>js/math/loss.js</code>, one fixed
 noise draw):</p>
 <table>
 <colgroup>
@@ -3011,24 +3011,24 @@ take, and taking it lowers both spread and error in this draw.</p>
 <div id="fig-candidates" class="figure" data-widget="candidates">
 <p><strong>Figure 5.</strong> The weighted-candidate forecast on the A →
 B → C cascade. Left: 300 of the 2,048 candidate curves, darker grey for
-more weight; dashed slate: the true curve; ochre: the observations
-revealed so far; teal line and band: the weighted forecast and ± one SD
+more weight. Dashed slate: the true curve. Ochre: the observations
+revealed so far. Teal line and band: the weighted forecast and ± one SD
 on the forecast window
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t = 2</annotation></semantics></math>
 to 6 (the band is narrow once observations arrive). Right: candidates by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>1</mn></msub><annotation encoding="application/x-tex">k_1</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>,
-sized by weight; slate ring: the truth. At the caption state (four
+sized by weight. Slate ring: the truth. At the caption state (four
 observations), the weight has moved to a band of candidates whose early
 curves pass through the data, the effective sample size is 473 of 2,048,
 and the readout ranks a mass assay first. <em>Try:</em> step from no
 data to four observations and watch the band narrow while the error does
-not fall monotonically; then take the last step, which adds a noisy mass
+not fall monotonically. Then take the last step, which adds a noisy mass
 assay (SD 0.04) and narrows
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.
 Simplified: a randomly shifted Halton design replaces scrambled Sobol
-points; the true input and the noise draw are ours; the cascade has
+points. The true input and the noise draw are ours. The cascade has
 known equations, so no surrogate error is shown.</p>
 </div>
 <h3
@@ -3052,8 +3052,8 @@ The best surrogate <span class="claim"
 src="url_eprints-gla-ac-uk-387530-2-387530-pdf#p4">is embedded in a
 Bayesian pipeline for MCMC-based parameter inference and non-invasive
 pressure prediction for two Fontan patients using sparse 4D flow MRI
-waveforms</span><sup class="sn-ref"><a href="#note-196" title="Same source as note 196">196</a></sup>;
-a <span class="term"
+waveforms</span><sup class="sn-ref"><a href="#note-196" title="Same source as note 196">196</a></sup>.
+A <span class="term"
 data-def="The circulation after a Fontan operation for a single functional ventricle: venous blood flows passively to the lungs without a pumping chamber."
 tabindex="0">Fontan circulation</span> has no pumping chamber for the
 lungs. In synthetic tests <span class="claim"
@@ -3094,8 +3094,8 @@ measurements of Patient
 The abstract summarises this as <span class="claim"
 src="url_eprints-gla-ac-uk-387530-2-387530-pdf#p5">the calibrated model
 reproducing measured flow waveforms, with posterior uncertainty
-bands</span><sup class="sn-ref"><a href="#note-197" title="Same source as note 197">197</a></sup>;
-the results section is more qualified. With the surrogate, parameter
+bands</span><sup class="sn-ref"><a href="#note-197" title="Same source as note 197">197</a></sup>.
+The results section is more qualified. With the surrogate, parameter
 inference <span class="claim"
 src="url_eprints-gla-ac-uk-387530-2-387530-pdf#p114">may be carried out
 in
@@ -3104,7 +3104,7 @@ The 1D model is <span class="claim"
 src="url_eprints-gla-ac-uk-387530-2-387530-pdf#p130">derived under the
 assumption that flow is laminar, axisymmetric, and without
 swirl</span><label id="note-202" for="sn-269" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-269" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eprints.gla.ac.uk/387530/2/387530.pdf" target="_blank" rel="noopener" title="paragraph p130">Ryan et al. 2026 (physics-informed neural operators, Fontan), Discussion</a></span></span>.
-This is a vessel-network application rather than a thrombosis one; it
+This is a vessel-network application rather than a thrombosis one. It
 shows the same pattern of a physics-trained surrogate inside a
 statistical inference loop.</p>
 <div class="details deep">
@@ -3113,10 +3113,10 @@ clot-growth comparisons use <span class="claim"
 src="2608.08165v2#S7.SS1.p1">one simulation archive generated with code
 from an identified published model; the exact code snapshot and run
 configuration remain
-unavailable</span><label id="note-203" for="sn-270" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-270" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S7.SS1.p1" target="_blank" rel="noopener" title="paragraph S7.SS1.p1">Shikhman et al. 2026, Section 7.1 Scope and limitations</a></span></span>;
+unavailable</span><label id="note-203" for="sn-270" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-270" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S7.SS1.p1" target="_blank" rel="noopener" title="paragraph S7.SS1.p1">Shikhman et al. 2026, Section 7.1 Scope and limitations</a></span></span>,
 <span class="claim" src="2608.08165v2#S5.SS1.p3">the archive was
 inspected during model development, so the analyses remain
-exploratory</span><label id="note-204" for="sn-271" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-271" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Shikhman et al. 2026, Section 5.1 Fitting, selection, calibration and evaluation</a></span></span>;
+exploratory</span><label id="note-204" for="sn-271" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-271" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Shikhman et al. 2026, Section 5.1 Fitting, selection, calibration and evaluation</a></span></span>,
 and <span class="claim" src="2608.08165v2#S5.SS2.p1">both errors measure
 agreement with simulation outputs rather than clinical
 risk</span><label id="note-205" for="sn-272" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-272" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08165v2#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Shikhman et al. 2026, Section 5.2 Errors and uncertainty</a></span></span>.
@@ -3139,8 +3139,8 @@ infer four rate constants of the Zarnitsina cascade
 with relative errors from 0.00012
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>5</mn></msub><annotation encoding="application/x-tex">k_5</annotation></semantics></math>)
 to 0.05501
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>8</mn></msub><annotation encoding="application/x-tex">k_8</annotation></semantics></math>);
-these numbers were not checked against the full paper, are unverified
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mn>8</mn></msub><annotation encoding="application/x-tex">k_8</annotation></semantics></math>).
+These numbers were not checked against the full paper, are unverified,
 and are not used elsewhere.</p>
 </div>
 <h3 id="in-practice-4">In practice</h3>
@@ -3163,8 +3163,8 @@ idealised aorta, mouse geometries with computational fluid dynamics
 (CFD) data. The one test on measured concentrations is a dye in a
 straight circular pipe, with a single unknown (the bulk velocity). The
 strongest comparative evidence is a single study of a PINN against a
-differentiable solver on the same data; the strongest evidence for
-embedded networks is a microfluidic validation of clot height; the
+differentiable solver on the same data. The strongest evidence for
+embedded networks is a microfluidic validation of clot height, and the
 strongest for inverse search is a careful but exploratory comparison on
 one simulation archive.</p>
 </div>
@@ -3266,7 +3266,7 @@ synthetic scalar, same observation windows</td>
 40-fold); k_M,1 ×5,310; poor at low initial TF</td>
 <td style="text-align: left;">4-reaction model vs 34-ODE model</td>
 <td style="text-align: left;">Hockin model curve</td>
-<td style="text-align: left;">Link, Janiga and Thévenin 2025</td>
+<td style="text-align: left;">Link, Janiga, and Thévenin 2025</td>
 </tr>
 <tr>
 <td style="text-align: left;">inverse search vs direct MLP</td>
@@ -3309,12 +3309,12 @@ patients</td>
 <p><strong>Comparability.</strong> The PINN results are not comparable
 with one another: they differ in equations, dimension, data type, and
 error metric. Only Elhadidy et al. compare a soft and a hard constraint
-on the same data, in two geometries; their conclusions may depend on the
+on the same data, in two geometries. Their conclusions may depend on the
 network architecture, the training schedule, and the choice of the inlet
 as control, all of which the paper reports. The PINN failure with
-far-field data is in a steady 2D flow; whether it appears in pulsatile
+far-field data is in a steady 2D flow. Whether it appears in pulsatile
 3D flow with real imaging noise has not been tested. For embedded
-networks, only the clot-height comparison is against experiment; the
+networks, only the clot-height comparison is against experiment. The
 donor results are model predictions. The inverse-search comparison is
 internally careful (held-out cases, three surrogates, three priors,
 failure diagnostics), but it uses one archive from one model, and the
@@ -3322,11 +3322,11 @@ authors call it exploratory.</p>
 <p><strong>Reported results not checked against the papers.</strong> The
 following results are reported for works in this area but were not
 checked against their full texts. They are listed here as unverified
-leads; none enters the table above, a comparison or a figure.</p>
+leads. None enters the table above, a comparison, or a figure.</p>
 <ul>
 <li>Coagulo-Net (Qian et al. 2024, <em>Neural Networks</em>): PINNs for
 the 8-species Zarnitsina and 34-species Susree cascades, robust to up to
-50% missing data and 20% noise; four Zarnitsina constants inferred with
+50% missing data and 20% noise. Four Zarnitsina constants inferred with
 relative errors 0.00012–0.05501, with a structural identifiability
 analysis. Unverified.</li>
 <li>FourierPINN (<em>Physics of Fluids</em> 2026): coronary and graft
@@ -3335,8 +3335,8 @@ WSS in 12 patient-specific cases, NRMSE 0.93% (Newtonian) and 0.97%
 within each geometry. Unverified.</li>
 <li>Contrast-advection PINNs against indicator-dilution theory for
 left-atrial-appendage stasis (Maidu, Gonzalo et al., bioRxiv 2026): six
-patients; hours of training per patient against seconds; PINNs smoothed
-and underestimated peak residence times; the residence-time maps are
+patients, hours of training per patient against seconds, PINNs smoothed
+and underestimated peak residence times, and the residence-time maps are
 reported to feed a multi-fidelity thrombin model (MuFi, lecture 5).
 Unverified.</li>
 <li>Multi-case parametric PINNs for stenoses (<em>Computation</em>
@@ -3351,7 +3351,7 @@ CPU overhead of order
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math>
 per platelet, about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>5</mn></msup><annotation encoding="application/x-tex">10^5</annotation></semantics></math>
-platelets on one GPU. Unverified; the arXiv preprint reports no
+platelets on one GPU. Unverified. The arXiv preprint reports no
 coupling.</li>
 </ul>
 </section>
@@ -3359,17 +3359,17 @@ coupling.</li>
 <h2>8. Summary and defaults</h2>
 <div class="l1">
 <p><strong>In short.</strong> Use a law as a constraint when you can run
-the solver and the unknown is a small set of inputs; use it as a penalty
-when you cannot run the solver; embed a network where one relation has
-no equation but can be measured on its own; and search over a fast
-model’s inputs when the goal is a forecast and the unknown inputs are
-few (in the one study, tissue factor alone or with fibrinogen), and
-compare it with a direct predictor, which was more accurate when all
-five inputs were unknown. In every case, first check that the
-measurements are sensitive to what you want to know; and if a penalty
-method fails on data that are sensitive, try a method that enforces the
-equations exactly, where the geometry and boundary conditions are known,
-before concluding that the data are insufficient.</p>
+the solver and the unknown is a small set of inputs. Use it as a penalty
+when you cannot run the solver. Embed a network where one relation has
+no equation but can be measured on its own. Search over a fast model’s
+inputs when the goal is a forecast and the unknown inputs are few (in
+the one study, tissue factor alone or with fibrinogen), and compare it
+with a direct predictor, which was more accurate when all five inputs
+were unknown. In every case, first check that the measurements are
+sensitive to what you want to know, and if a penalty method fails on
+data that are sensitive, try a method that enforces the equations
+exactly, where the geometry and boundary conditions are known, before
+concluding that the data are insufficient.</p>
 </div>
 <p>The four approaches answer different needs.</p>
 <table>
@@ -3451,9 +3451,9 @@ also had the known concentration boundary conditions and the full
 geometry, recovered wall shear stress to 2.4%, and the PINN, which was
 not given those boundary conditions, failed at about 100% (§3, §4).</li>
 <li><strong>Identification of causes and prediction of effects.</strong>
-WSS can be right with the inlet wrong; a clot forecast can be good with
-the inputs ambiguous; a reduced cascade can fit a thrombin curve with
-constants far from any enzyme’s (§4, §6).</li>
+WSS can be right with the inlet wrong, a clot forecast can be good with
+the inputs ambiguous, and a reduced cascade can fit a thrombin curve
+with constants far from any enzyme’s (§4, §6).</li>
 <li><strong>Simulated reference data.</strong> Errors of 1–3% against a
 simulator say how well the method inverts that simulator, not how well
 it predicts a patient (§7).</li>
@@ -3464,12 +3464,12 @@ it predicts a patient (§7).</li>
 <ul>
 <li><strong>Far-field failure of PINNs in pulsatile 3D flow with real
 imaging data.</strong> Whether it persists is untested. The one direct
-comparison used steady flow and synthetic scalars; its own robustness
+comparison used steady flow and synthetic scalars. Its own robustness
 tests suggest the gap widens with noise and sparsity, but no study has
 tested it on clinical contrast imaging.</li>
 <li><strong>PINNs as initial guesses for differentiable
 solvers.</strong> Proposed by the authors of the comparison to cut the
-solver’s cost and its dependence on initialisation; not yet tested.</li>
+solver’s cost and its dependence on initialisation, not yet tested.</li>
 <li><strong>Clinical relevance of donor-specific platelet
 networks.</strong> The ten-donor simulations show differences in drug
 response, but they have not been compared with the donors’ own clotting
@@ -3477,13 +3477,13 @@ or bleeding outcomes, and platelets within a donor are treated as
 identical.</li>
 <li><strong>Conditions under which inverse search beats a direct
 predictor.</strong> The crossover in the clot-growth study depends on
-both the number and the identity of the missing inputs, on one archive;
-whether a rule can be stated (for example, in terms of how much of the
+both the number and the identity of the missing inputs, on one archive.
+Whether a rule can be stated (for example, in terms of how much of the
 future the known inputs explain) is open.</li>
 <li><strong>Assays chosen for forecasts or for causes.</strong> The
 forecast-directed and parameter-directed assay choices differ, and the
-forecast-directed choice improves only 55–58% of individual forecasts;
-how to decide for a clinical question has not been studied.</li>
+forecast-directed choice improves only 55–58% of individual forecasts.
+How to decide for a clinical question has not been studied.</li>
 <li><strong>Meaning of the fitted constants of reduced cascade
 models.</strong> The minimal-model study reports one optimum and does
 not test whether other parameter sets fit as well. If many do, the
@@ -3494,7 +3494,7 @@ a best fit reported.</li>
 The one published timing compares a single-core adjoint solver with a
 GPU-trained PINN and leaves out the screening runs and the
 hyperparameter search (although single 150-iteration solver runs,
-without screening, were about as accurate in the coronary case); a
+without screening, were about as accurate in the coronary case). A
 comparison on matched hardware, counting all runs, has not been
 reported.</li>
 </ul>
@@ -3547,8 +3547,8 @@ Answers
 <ol type="1">
 <li>Among all profiles that pass through the three points, the residual
 penalty prefers those that satisfy
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><msup><mi>c</mi><mo>′</mo></msup><mo>=</mo><mi>ν</mi><msup><mi>c</mi><mo>″</mo></msup></mrow><annotation encoding="application/x-tex">a c&#39; = \nu c&#39;&#39;</annotation></semantics></math>;
-the equation’s solutions form a two-parameter family, and three exact
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><msup><mi>c</mi><mo>′</mo></msup><mo>=</mo><mi>ν</mi><msup><mi>c</mi><mo>″</mo></msup></mrow><annotation encoding="application/x-tex">a c&#39; = \nu c&#39;&#39;</annotation></semantics></math>.
+The equation’s solutions form a two-parameter family, and three exact
 points pick the true one, including both boundary values. With exact
 data the true solution has zero misfit and zero residual, so any
 positive weight makes it the minimum.</li>
@@ -3557,15 +3557,15 @@ positive weight makes it the minimum.</li>
 the fit follows the noisy points (wall gradient
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>73.5</mn></mrow><annotation encoding="application/x-tex">-73.5</annotation></semantics></math>,
 residual
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">6 \times 10^{-3}</annotation></semantics></math>);
-as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">6 \times 10^{-3}</annotation></semantics></math>).
+As
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
 grows the residual vanishes and the gradient moves to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>81.8</mn></mrow><annotation encoding="application/x-tex">-81.8</annotation></semantics></math>,
 the hard-constraint fit, which solves the equation exactly and fits its
 two constants by least squares. The true value is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>90.0</mn></mrow><annotation encoding="application/x-tex">-90.0</annotation></semantics></math>;
-the remaining gap is the noise.</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>90.0</mn></mrow><annotation encoding="application/x-tex">-90.0</annotation></semantics></math>.
+The remaining gap is the noise.</li>
 <li>PINN: the weights of the networks for velocity, pressure, and
 concentration. Differentiable solver: the inlet velocity profile only
 (one value per inlet node). The solver’s fields satisfy the discretised
@@ -3599,14 +3599,14 @@ agonist concentrations (ADP and TXA₂ from the transport solver, thrombin
 from the reduced cascade) and from feedback of its own earlier outputs
 (delays of 1 to 128 s). The cumulative and recent-history integrals of
 calcium pass through Hill functions whose product sets adhesiveness,
-which the platelet module uses with the local shear rate; once the
+which the platelet module uses with the local shear rate. Once the
 cumulative integral passes a threshold, the platelet releases ADP and
 TXA₂. To simulate another person, replace the network with one trained
-on that person’s platelet responses; nothing else changes.</li>
+on that person’s platelet responses. Nothing else changes.</li>
 <li>The weights are as concentrated as if 73 of the 2,048 candidates
 carried equal weight. Concentration says nothing about whether the
 accepted candidates agree on the future, whether the surrogate is
-accurate, or whether any candidate is close to the truth; the early
+accurate, or whether any candidate is close to the truth. The early
 residual of the best candidate is the better warning.</li>
 <li>Both the number and the identity of the missing inputs change
 between settings, and budgets and training differ, so the crossover is
@@ -3616,7 +3616,7 @@ estimates and supports the choice of the next assay.</li>
 A noisy assay removes less uncertainty, so the denominator discounts it.
 In the experiment with fibrinogen, IX, VIII, and V all assayed with 10%
 error, treating the four reported values as exact gave pooled errors of
-about 5% (4.96% for SNODE, 5.05% for the MLP); integrating over their
+about 5% (4.96% for SNODE, 5.05% for the MLP). Integrating over their
 error gave 2.84% and 2.60%. This is a different experiment from the
 choice of one assay, where the forecast-directed choice beat random
 selection by only 0.24–0.37 points.</li>
@@ -3731,6 +3731,6 @@ calculation.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-07 · 274 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-07 · 274 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

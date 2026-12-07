@@ -401,7 +401,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Data curation, online selection, dataset distillation and synthetic images for pretraining</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 65 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds pruning at
@@ -450,11 +450,11 @@ presupposes. The methods fall into four families, ordered by when they
 act:</p>
 <ol type="1">
 <li><em>Offline curation</em>, once before training: remove
-near-duplicates and rebalance the concepts in the pool (SemDeDup; the
-clustering and retrieval pipelines of DINOv2 and DINOv3). It presupposes
-an embedding model.</li>
+near-duplicates and rebalance the concepts in the pool (SemDeDup, and
+the clustering and retrieval pipelines of DINOv2 and DINOv3). It
+presupposes an embedding model.</li>
 <li><em>Online selection</em>, at every step or epoch: decide which
-images of a candidate batch the model trains on. RHO-LOSS, JEST and
+images of a candidate batch the model trains on. RHO-LOSS, JEST, and
 Flexi-JEST score images against a <em>reference model</em> trained on
 held-out or curated data; InfoBatch needs no second model and reweights
 what it keeps.</li>
@@ -473,7 +473,7 @@ tabindex="0">epochs</span>, iterations, <span class="term"
 data-def="Floating-point operations. Here a multiply–add counts as two operations, so a matrix product of an a × b by a b × c matrix costs 2abc FLOPs."
 tabindex="0">FLOPs</span>, <span class="term"
 data-def="One GPU busy for one hour; a unit of training cost that can be converted to money at a cloud price per GPU-hour."
-tabindex="0">GPU-hours</span> or “overall cost”. A method that halves
+tabindex="0">GPU-hours</span>, or “overall cost”. A method that halves
 the number of steps but doubles the cost of each step saves nothing. For
 every result, the lecture states the setting (objective, model, data),
 the unit, and whether the cost of selecting the data is included. Most
@@ -497,24 +497,25 @@ reports <span class="claim" src="2303.04947v2#S3.T3.p2">a prune ratio of
 which we read as a saving of 24.8% of the cost and an accuracy after
 fine-tuning (the table states neither). The toy is a pool of 2,000
 two-dimensional “image embeddings” in six concepts A–F of sizes 900,
-500, 300, 150, 100 and 50; 30% of each concept are near-copies of
+500, 300, 150, 100, and 50. 30% of each concept are near-copies of
 another member, and concept E (100 points) carries corrupted labels. The
-toy has an over-represented concept (A), a rare one (F), duplicates and
+toy has an over-represented concept (A), a rare one (F), duplicates, and
 label noise, and on it every figure computes deduplication, balanced
-sampling, selection scores and pruning exactly. It is constructed for
-this lecture; its proportions are not taken from any dataset.</p>
-<p><strong>Overview.</strong> The background section introduces per-sample
-scores, static and dynamic pruning, and the theory of when to keep easy
-or hard examples. §1 covers offline curation, §2 the accounting that
-turns a saving in steps into a saving in compute, §3 selection with a
-reference model, §4 InfoBatch, §5 dataset distillation and the audit of
-its soft labels, §6 pretraining without real images. §7 reads the
-evidence by setting, §8 gives defaults, §9 lists open questions.</p>
+sampling, selection scores, and pruning exactly. It is constructed for
+this lecture. Its proportions are not taken from any dataset.</p>
+<p><strong>Overview.</strong> The background section introduces
+per-sample scores, static and dynamic pruning, and the theory of when to
+keep easy or hard examples. §1 covers offline curation, §2 the
+accounting that turns a saving in steps into a saving in compute, §3
+selection with a reference model, §4 InfoBatch, §5 dataset distillation
+and the audit of its soft labels, §6 pretraining without real images. §7
+reads the evidence by setting, §8 gives defaults, §9 lists open
+questions.</p>
 <p><strong>Related lectures.</strong> Lecture 1 (compute and
 distillation) defines the units used here and the amortisation of a
-teacher’s cost; Lecture 2 (objectives) covers the self-supervised losses
-whose per-sample values serve here as selection scores; Lecture 3
-(tokens) reduces the cost per image rather than the number of images;
+teacher’s cost. Lecture 2 (objectives) covers the self-supervised losses
+whose per-sample values serve here as selection scores. Lecture 3
+(tokens) reduces the cost per image rather than the number of images.
 Lecture 6 (stacking) asks how these data savings combine with the other
 levers.</p>
 <section id="background-data-pruning-before-2023" class="primer core">
@@ -539,7 +540,7 @@ pruning</h3>
 example that is meant to rank its usefulness: its loss, the norm of its
 loss gradient, how often it is forgotten during training, or its
 distance to a cluster centre. <em>Static pruning</em> computes the
-scores once and trains on the kept subset; the kept subset is a <span
+scores once and trains on the kept subset. The kept subset is a <span
 class="term"
 data-def="A small subset of a training set chosen so that training on it approaches training on the whole set."
 tabindex="0">coreset</span>. <em>Dynamic pruning</em> recomputes the
@@ -563,7 +564,7 @@ without any loss in test
 accuracy</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>.
 A third family counts <em>forgetting events</em>, the times an example
 goes from correctly to incorrectly classified during training (Toneva et
-al.); it needs a full training run to compute.</p>
+al.). It needs a full training run to compute.</p>
 <h3 id="easy-and-hard-examples-as-a-function-of-dataset-size">Easy and
 hard examples as a function of dataset size</h3>
 <p>Test error typically falls as a <span class="term"
@@ -590,20 +591,20 @@ error <span class="claim" src="2206.14486v6#abstract">can break beyond
 power law
 scaling</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>.</p>
 <p>Intuitively, when data are scarce, the student has not yet found the
-rough direction of the teacher, and typical examples point it there;
-edge cases near the decision boundary only confuse it. When data are
+rough direction of the teacher, and typical examples point it there.
+Edge cases near the decision boundary only confuse it. When data are
 plentiful, the rough direction is already fixed by the many typical
 examples, and only the boundary cases still carry information.</p>
 <div id="fig-prune-theory" class="figure" data-widget="prunetheory"
 data-min-level="2">
 <p><strong>Figure 1.</strong> Test error of a perceptron student against
 the fraction of its training set kept, when the kept examples are the
-easiest (largest teacher margin), the hardest (smallest margin) or a
+easiest (largest teacher margin), the hardest (smallest margin), or a
 random subset. Left: a scarce initial dataset of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>2</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">P = 2d</annotation></semantics></math>
 examples in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">d = 25</annotation></semantics></math>
-dimensions; right: an abundant one,
+dimensions. Right: an abundant one,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>16</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">P = 16d</annotation></semantics></math>.
 At 20% kept, keeping easy examples gives the lowest error on the left
 (0.278, against 0.344 for random and 0.467 for hard), keeping hard ones
@@ -612,7 +613,7 @@ on the right (0.036, against 0.128 for random and 0.175 for easy).
 cross the random one. Simplifications: a perceptron trained with the
 perceptron rule for at most 200 epochs, Gaussian inputs, clean labels
 (no label noise, so hard here never means mislabelled), six random
-seeds; the figure reproduces the qualitative prediction of the theory,
+seeds. The figure reproduces the qualitative prediction of the theory,
 not its curves.</p>
 </div>
 <details class="deep" id="pruning-at-imagenet-scale"><summary>Pruning at ImageNet scale <span class="lvl-tag">Research level</span></summary>
@@ -637,7 +638,7 @@ each data point defined by the cosine distance to its nearest cluster
 centroid</span><label id="note-8" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.14486v6#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Sorscher et al. 2022, Section 6 Self-supervised data pruning through a prototypicality metric</a></span></span>.
 This self-supervised prototype score <span class="claim"
 src="2206.14486v6#S6.p2">matches or exceeds the performance of the best
-supervised metric, memorization, until only 70–80% of the data is
+supervised metric, memorisation, until only 70–80% of the data is
 kept</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>,
 and the number of clusters <span class="claim"
 src="2206.14486v6#S6.p4">can deviate one order of magnitude more or less
@@ -647,12 +648,12 @@ Clustering in an embedding space returns in §1 as the basis of
 deduplication and balanced sampling.</p>
 </details>
 <h3 id="units-of-a-saving">Units of a saving</h3>
-<p>A saving can be counted in gradient steps, epochs, iterations, FLOPs
+<p>A saving can be counted in gradient steps, epochs, iterations, FLOPs,
 or GPU-hours. They coincide only when every step costs the same. A
 selection method that scores ten candidates for every image it trains on
 (§3) makes each step more expensive, so a saving in steps is a saving in
 FLOPs only after the scoring cost is counted. Lecture 1 defines the
-units and the cost of a forward and a backward pass; §2 turns them into
+units and the cost of a forward and a backward pass. §2 turns them into
 a formula for data selection.</p>
 </section>
 <section id="offline-curation-deduplication-and-balanced-sampling"
@@ -689,8 +690,8 @@ data point using a foundation model (CLIP for images), then cluster the
 embeddings into
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 clusters via
-k-means</span><label id="note-10" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.09540v3#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Abbas et al. 2023, Section 3 SemDeDup, ‘Defining and identifying semantic duplicates’</a></span></span>;
-for LAION the authors <span class="claim"
+k-means</span><label id="note-10" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.09540v3#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Abbas et al. 2023, Section 3 SemDeDup, ‘Defining and identifying semantic duplicates’</a></span></span>.
+For LAION the authors <span class="claim"
 src="2303.09540v3#S3.SS0.SSS0.Px1.p1">choose
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>50</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">k = 50{,}000</annotation></semantics></math>
 clusters in CLIP image encoder
@@ -752,8 +753,8 @@ dominate it. The paper reports <span class="claim"
 src="2303.09540v3#S3.SS0.SSS0.Px3.p1">≈
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.6</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup></mrow><annotation encoding="application/x-tex">4.6\times10^{12}</annotation></semantics></math>
 intra-cluster
-comparisons</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>;
-its cluster sizes <span class="claim" src="2303.09540v3#A3.F8">average
+comparisons</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>.
+Its cluster sizes <span class="claim" src="2303.09540v3#A3.F8">average
 8748, but a few clusters have more than 300,000
 examples</span><label id="note-12" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.09540v3#A3.F8" target="_blank" rel="noopener" title="paragraph A3.F8">Abbas et al. 2023, Figure A8</a></span></span>,
 among them <span class="claim" src="2303.09540v3#S4.SS3.p2">one cluster
@@ -769,7 +770,7 @@ order (usually a kept point, not always). At the caption threshold
 614 points are removed: all 600 near-copies are resolved to one member
 per group, and 14 further removals are distinct points judged
 duplicates. The comparisons within clusters, 239,696, are drawn to scale
-against the 4,000,000 of all pairs; equal clusters would give 200,000
+against the 4,000,000 of all pairs. Equal clusters would give 200,000
 (the pool size squared, divided by the number of clusters).
 <em>Try:</em> raise
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
@@ -778,7 +779,7 @@ to
 hundreds of distinct points go with the copies. At the research level,
 change the number of clusters. Simplifications: planar toy embeddings,
 in which the cosine distance is read as half the squared distance
-between two points (exact for unit vectors); the 30% copy rate is set by
+between two points (exact for unit vectors). The 30% copy rate is set by
 construction.</p>
 </div>
 <p><strong>Results.</strong> All results are for CLIP ViT-B/16 trained
@@ -823,23 +824,23 @@ for 32 epochs of training on all of
 LAION-440M</span><label id="note-21" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.09540v3#S7.T5" target="_blank" rel="noopener" title="paragraph S7.T5">Abbas et al. 2023, Table 5</a></span></span>.
 The paper prints the ratio as <span class="claim"
 src="2303.09540v3#S7.T5">0.0091 of the complete training
-cost</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>;
-the two hour counts in the same row give 110.3 / 11,541 = 0.96% (our
+cost</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>.
+The two hour counts in the same row give 110.3 / 11,541 = 0.96% (our
 arithmetic). Either way it is under 1%. The listed time covers <span
 class="claim" src="2303.09540v3#A1.T2">clustering and
-deduplication</span><label id="note-22" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.09540v3#A1.T2" target="_blank" rel="noopener" title="paragraph A1.T2">Abbas et al. 2023, Table A2</a></span></span>;
-computing the CLIP embeddings of 440 million images is not listed. Since
+deduplication</span><label id="note-22" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.09540v3#A1.T2" target="_blank" rel="noopener" title="paragraph A1.T2">Abbas et al. 2023, Table A2</a></span></span>.
+Computing the CLIP embeddings of 440 million images is not listed. Since
 <span class="claim" src="2303.09540v3#S7.p1">training on 50% of the data
 saves 50% of the training
 cost</span><label id="note-23" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.09540v3#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Abbas et al. 2023, Section 7 Compute cost of running SemDeDup</a></span></span>
 at equal epochs, the net saving is close to half a training run. The
 cost is paid once and <span class="claim" src="2303.09540v3#S7.p2">can
-be amortized across the efficiency gains it can generate in training
+be amortised across the efficiency gains it can generate in training
 many downstream
 models</span><label id="note-24" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.09540v3#S7.p2" target="_blank" rel="noopener" title="paragraph S7.p2">Abbas et al. 2023, Section 7 Compute cost of running SemDeDup</a></span></span>
 (Lecture 1 treats amortisation in general).</p>
 <p>SemDeDup’s image results are for CLIP, an image–text contrastive
-objective; no result in the paper uses a vision-only self-supervised
+objective. No result in the paper uses a vision-only self-supervised
 objective.</p>
 <h3 id="copy-detection-and-retrieval-in-dinov2">Copy detection and
 retrieval in DINOv2</h3>
@@ -866,7 +867,7 @@ iterations</span><label id="note-28" for="sn-43" class="margin-toggle sidenote-n
 The uncurated data gave <span class="claim"
 src="2304.07193v2#S6.T2">83.3 on ImageNet-1k, 54.3 on Oxford-M retrieval
 and 68.0 on
-iNat2018</span><label id="note-29" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.07193v2#S6.T2" target="_blank" rel="noopener" title="paragraph S6.T2">Oquab et al. 2023, Table 2</a></span></span>;
+iNat2018</span><label id="note-29" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.07193v2#S6.T2" target="_blank" rel="noopener" title="paragraph S6.T2">Oquab et al. 2023, Table 2</a></span></span>.
 LVD-142M gave <span class="claim" src="2304.07193v2#S6.T2">85.8, 64.6
 and
 82.3</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>
@@ -904,7 +905,7 @@ As evidence, self-supervised features trained on ImageNet resampled to
 follow a power law lose accuracy as the imbalance grows, <span
 class="claim" src="2405.15613v2#S3.T2">82.7, 79.0, 74.2,
 57.0</span><label id="note-33" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.15613v2#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">Vo et al. 2024, Table 2</a></span></span>
-for imbalance exponents 0, 0.5, 1 and 2.</p>
+for imbalance exponents 0, 0.5, 1, and 2.</p>
 <p>Clustering with plain k-means does not balance a long-tailed pool,
 because k-means spends many clusters on dense regions: on web images,
 <span class="claim" src="2405.15613v2#S3.SS2.p1">300 out of 10,000
@@ -925,7 +926,7 @@ each cluster contributes
 images, where the quota
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
 is the integer that <span class="claim"
-src="2405.15613v2#S3.SS3.SSS0.Px1.p1">minimizes
+src="2405.15613v2#S3.SS3.SSS0.Px1.p1">minimises
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>M</mi><mo>−</mo><msub><mo>∑</mo><mi>j</mi></msub><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|M-\sum_j \min(q,s_j)|</annotation></semantics></math>,
 found with binary
 search</span><label id="note-36" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.15613v2#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS0.Px1.p1">Vo et al. 2024, Section 3.3 Rebalancing datasets with hierarchical k-means, ‘Sampling from hierarchical k…</a></span></span>;
@@ -939,17 +940,17 @@ and the six concepts as clusters, the quota is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>112</mn></mrow><annotation encoding="application/x-tex">q = 112</annotation></semantics></math>:
 concepts A–D contribute 112 each, E all of its 100, F all of its 50, 598
 in total. Uniform random sampling of 600 would keep the pool’s
-proportions, 270, 150, 90, 45, 30 and 15 in expectation (our arithmetic,
-computed in the figure).</p>
+proportions, 270, 150, 90, 45, 30, and 15 in expectation (our
+arithmetic, computed in the figure).</p>
 <div id="fig-balance" class="figure" data-widget="balance">
 <p><strong>Figure 3.</strong> Concept counts of the toy pool (left), of
-a uniform random sample (middle, expected counts) and of a balanced
+a uniform random sample (middle, expected counts), and of a balanced
 sample with the quota rule of Vo et al. (right). At a budget of 600,
 random sampling keeps the long tail: 270 points of concept A against 15
 of F. Balanced sampling takes at most 112 per concept (the quota), so it
 keeps all of E and F and cuts A to 112. <em>Try:</em> lower the budget
 to 300 and see the quota fall below the size of E. Simplification: the
-clusters are the six concepts themselves; DINOv3 builds five levels of
+clusters are the six concepts themselves. DINOv3 builds five levels of
 clusters from 17 billion images.</p>
 </div>
 <p>DINOv3
@@ -985,7 +986,7 @@ iterations</span><label id="note-39" for="sn-63" class="margin-toggle sidenote-n
 It reports ImageNet-1k <span class="term"
 data-def="Evaluation of frozen features by classifying each test image with the labels of its k nearest training images in embedding space; no classifier is trained."
 tabindex="0">k-NN</span> and linear-probe accuracy, ObjectNet,
-iNaturalist 2021 and Paris retrieval:</p>
+iNaturalist 2021, and Paris retrieval:</p>
 <table style="width:100%;">
 <colgroup>
 <col style="width: 16%" />
@@ -1048,9 +1049,9 @@ src="2508.10104v1#S3.T1">84.6</span><sup class="sn-ref"><a href="#note-40" title
 Clustering alone lowers ImageNet k-NN accuracy by 0.7 points (80.1 to
 79.4) but raises ImageNet linear-probe accuracy by 0.6 (84.8 to 85.4)
 and ObjectNet by 2.0 (70.3 to 72.3), and it raises iNaturalist and Paris
-retrieval by 11.2 and 21.9 points; of the two parts, retrieval, which is
+retrieval by 11.2 and 21.9 points. Of the two parts, retrieval, which is
 steered towards curated benchmarks, does more for ImageNet under both
-probes (84.0 and 86.7 against 79.4 and 85.4; our arithmetic). In the
+probes (84.0 and 86.7 against 79.4 and 85.4, our arithmetic). In the
 authors’ words, <span class="claim"
 src="2508.10104v1#S3.SS1.SSS0.Px3.p1">no single curation technique works
 best across all
@@ -1112,7 +1113,7 @@ src="2504.01017v1#S4.p13">The light filter retains 50.3% of Web-DINO and
 contains images with any textual content; the heavy filter retains 1.3%
 of MC-2B and contains images with charts, tables, or
 documents</span><label id="note-41" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.01017v1#S4.p13" target="_blank" rel="noopener" title="paragraph S4.p13">Fan et al. 2025, Section 4 Scaling Analysis and Findings</a></span></span>
-(“Web-DINO” is the paper’s wording; its appendix says that the light
+(“Web-DINO” is the paper’s wording. Its appendix says that the light
 filter <span class="claim" src="2504.01017v1#A1.SS0.SSS0.Px5.p2">retains
 50.3% of the original
 data</span><label id="note-42" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.01017v1#A1.SS0.SSS0.Px5.p2" target="_blank" rel="noopener" title="paragraph A1.SS0.SSS0.Px5.p2">Fan et al. 2025, Appendix A Implementation Details, ‘Text filtering’</a></span></span>,
@@ -1129,7 +1130,7 @@ src="2504.01017v1#S4.p15">data composition—rather than purely scale or
 language supervision—is
 crucial</span><label id="note-44" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.01017v1#S4.p15" target="_blank" rel="noopener" title="paragraph S4.p15">Fan et al. 2025, Section 4 Scaling Analysis and Findings</a></span></span>
 for this ability. The runs see 2 billion examples each, so the filtered
-sets are repeated over several epochs; the saving is in data stored, not
+sets are repeated over several epochs. The saving is in data stored, not
 in compute.</p>
 </details>
 </section>
@@ -1170,7 +1171,7 @@ online selection with scoring (§3). The <em>one-time cost</em>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>0</mn></msub><annotation encoding="application/x-tex">C_0</annotation></semantics></math>
 is shared by every run that reuses the curated data or the reference
 model: SemDeDup’s deduplication <span class="claim"
-src="2303.09540v3#S7.p2">can be amortized across the efficiency gains it
+src="2303.09540v3#S7.p2">can be amortised across the efficiency gains it
 can generate in training many downstream
 models</span><sup class="sn-ref"><a href="#note-24" title="Same source as note 24">24</a></sup>,
 and RHO-LOSS <span class="claim"
@@ -1199,13 +1200,13 @@ candidates. Its cost relative to ordinary training is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mfrac><mrow><mtext mathvariant="normal">training cost on the kept batch</mtext><mo>+</mo><mtext mathvariant="normal">scoring cost on the candidates</mtext></mrow><mtext mathvariant="normal">training cost of an ordinary batch</mtext></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \alpha = \frac{\text{training cost on the kept batch} + \text{scoring cost on the candidates}}{\text{training cost of an ordinary batch}},
 </annotation></semantics></math></p>
-<p>which §3 evaluates for RHO-LOSS, JEST and Flexi-JEST. Two cautions
+<p>which §3 evaluates for RHO-LOSS, JEST, and Flexi-JEST. Two cautions
 apply to all reported speedups. A step ratio measured at a fixed target
 accuracy depends on the target chosen. And a saving in FLOPs is not a
 saving in <span class="term"
 data-def="Elapsed real time of a training run, as opposed to a count of operations. It depends on hardware, kernels and memory traffic as well as on FLOPs."
 tabindex="0">wall-clock time</span> unless the scoring runs as
-efficiently as training; RHO-LOSS, for instance, notes that its <span
+efficiently as training. RHO-LOSS, for instance, notes that its <span
 class="claim" src="2206.07137v3#S4.SS4.SSS0.Px3.p1">implementation was
 designed to save time, not
 compute</span><label id="note-47" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.07137v3#S4.SS4.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px3.p1">Mindermann et al. 2022, Section 4.4 Speedup, ‘Speedup on large web-scraped data’</a></span></span>.</p>
@@ -1213,7 +1214,7 @@ compute</span><label id="note-47" for="sn-77" class="margin-toggle sidenote-numb
 <section
 id="rho-loss-jest-and-flexi-jest-online-selection-with-a-reference-model"
 class="core">
-<h2>3. RHO-LOSS, JEST and Flexi-JEST: online selection with a reference
+<h2>3. RHO-LOSS, JEST, and Flexi-JEST: online selection with a reference
 model</h2>
 <div class="l1">
 <p><strong>In short.</strong> Online selection looks at a larger batch
@@ -1287,7 +1288,7 @@ for input
 under a model trained on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒟</mi><annotation encoding="application/x-tex">\mathcal{D}</annotation></semantics></math>,
 the ideal choice is the point <span class="claim"
-src="2206.07137v3#S3.p2">that, if we were to train on it, would minimize
+src="2206.07137v3#S3.p2">that, if we were to train on it, would minimise
 the negative log-likelihood/cross-entropy loss on the holdout
 set</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi>B</mi><mi>t</mi></msub></mrow></munder><mspace width="0.278em"></mspace><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi mathvariant="bold-italic">𝒚</mi><mtext mathvariant="normal">ho</mtext></msup><mo>∣</mo><msup><mi mathvariant="bold-italic">𝒙</mi><mtext mathvariant="normal">ho</mtext></msup><mo>;</mo><msub><mi mathvariant="script">𝒟</mi><mi>t</mi></msub><mo>∪</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -1339,7 +1340,7 @@ with the highest
 in all vision experiments <span class="claim"
 src="2206.07137v3#A2.SS0.SSS0.Px2.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>b</mi></msub><mi>/</mi><msub><mi>n</mi><mi>B</mi></msub><mo>=</mo><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">n_b/n_B = 10\%</annotation></semantics></math></span><label id="note-54" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.07137v3#A2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph A2.SS0.SSS0.Px2.p1">Mindermann et al. 2022, Appendix B Experiment Details, ‘Hyperparameters’</a></span></span>.
 The score <span class="claim"
-src="2206.07137v3#S3.SS0.SSS0.Px2.p2">deprioritizes points that are
+src="2206.07137v3#S3.SS0.SSS0.Px2.p2">deprioritises points that are
 redundant (low training loss), noisy (high IL), or less relevant to the
 holdout set (high
 IL)</span><label id="note-55" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.07137v3#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p2">Mindermann et al. 2022, Section 3 Reducible Holdout Loss Selection, ‘Understanding reducible loss’</a></span></span>.
@@ -1357,7 +1358,7 @@ and the reference model’s loss
 </annotation></semantics></math></p>
 <p>The learnability score is RHO-LOSS’s reducible loss, with the IL
 model as reference. Five constructed points show how the three rules
-differ (our numbers, two of five selected for display; RHO-LOSS selects
+differ (our numbers, two of five selected for display. RHO-LOSS selects
 one in ten):</p>
 <table style="width:100%;">
 <colgroup>
@@ -1439,20 +1440,20 @@ points with something left to learn.</p>
 <div id="fig-rho" class="figure" data-widget="rho">
 <p><strong>Figure 4.</strong> The toy pool at one epoch of training,
 each point placed at its irreducible loss (horizontal) and its training
-loss (vertical); dashed lines join points of equal reducible loss
+loss (vertical). Dashed lines join points of equal reducible loss
 (training loss minus irreducible loss). Magenta: the 100 points of
 concept E, whose labels are corrupted. Ochre rings: the 10% of the pool
 chosen by the selected rule. At epoch 0, selection by loss picks all 100
-corrupted points among its 200; the easy-reference rule picks 200 points
-of the common concept A, whatever the learner knows; learnability picks
+corrupted points among its 200. The easy-reference rule picks 200 points
+of the common concept A, whatever the learner knows. Learnability picks
 none of the corrupted points. <em>Try:</em> switch to learnability and
 step through the epochs: as the common concepts are learnt, the choice
 moves to the rarer concepts D and F (at epoch 3, 97 and 47 of the 200).
 Simplifications: the losses follow a constructed schedule in which
 corrupted labels keep a high loss and rare concepts are learnt more
-slowly; selection does not feed back into training, and the whole pool
+slowly. Selection does not feed back into training, and the whole pool
 is scored instead of a candidate batch. The outcome is built into the
-loss model; the figure shows how the scores act on it, not evidence that
+loss model. The figure shows how the scores act on it, not evidence that
 they work.</p>
 </div>
 <h3 id="rho-loss-results-and-their-units">RHO-LOSS results and their
@@ -1460,7 +1461,7 @@ units</h3>
 <p>The main experiment trains a <span class="claim"
 src="2206.07137v3#A2.SS0.SSS0.Px1.p1">ResNet-50 pre-trained on
 ImageNet</span><label id="note-56" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.07137v3#A2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A2.SS0.SSS0.Px1.p1">Mindermann et al. 2022, Appendix B Experiment Details, ‘Architectures’</a></span></span>
-on Clothing-1M; the IL model is a ResNet-18 trained on 10% of the
+on Clothing-1M. The IL model is a ResNet-18 trained on 10% of the
 training data, which serves as the holdout set. <span class="claim"
 src="2206.07137v3#S4.SS4.SSS0.Px3.p1">RHO-LOSS reaches the highest
 accuracy that uniform selection achieves during 50 epochs in just 2
@@ -1522,13 +1523,13 @@ The ResNet-18 IL model <span class="claim"
 src="2206.07137v3#S3.SS0.SSS0.Px1.p5">trained for 37x fewer steps than
 each target
 model</span><sup class="sn-ref"><a href="#note-45" title="Same source as note 45">45</a></sup>.
-Under three assumptions of ours (a target run of 50 epochs; IL steps of
+Under three assumptions of ours (a target run of 50 epochs, IL steps of
 the same batch size, which the appendix <span class="claim"
 src="2206.07137v3#A2.SS0.SSS0.Px2.p1">gives as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>b</mi></msub><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">n_b = 32</annotation></semantics></math>
 for the vision
 models</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>
-without naming the IL model; and a ResNet-18 costing about 0.45 of a
+without naming the IL model, and a ResNet-18 costing about 0.45 of a
 ResNet-50 per example, a standard figure not given in the paper),
 training the IL model costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mi>/</mi><mn>37</mn><mo>×</mo><mn>0.45</mn><mo>=</mo><mn>0.61</mn></mrow><annotation encoding="application/x-tex">50/37 \times 0.45 = 0.61</annotation></semantics></math>
@@ -1545,7 +1546,7 @@ with <span class="claim" src="2206.07137v3#S4.SS4.SSS0.Px3.p1">the
 highest accuracy that uniform selection achieves during 50
 epochs</span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup>,
 not with the accuracy at epoch 50. With the costs above, a FLOP ratio of
-2.7 corresponds to uniform reaching its peak at about epoch 25; the step
+2.7 corresponds to uniform reaching its peak at about epoch 25. The step
 ratio for ResNet-50 is then about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25.4</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>12.7</mn></mrow><annotation encoding="application/x-tex">25.4/2 = 12.7</annotation></semantics></math>
 rather than 25, and the two reported figures agree (our arithmetic). The
@@ -1555,8 +1556,8 @@ selection on top of a full forward–backward pass in its own cost
 accounting (the per-step cost quoted above). Its appendix states that
 <span class="claim" src="2206.07137v3#A2.SS0.SSS0.Px5.p1">we compute the
 BatchNorm statistics for selection and model update
-separately</span><label id="note-61" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.07137v3#A2.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph A2.SS0.SSS0.Px5.p1">Mindermann et al. 2022, Appendix B Experiment Details, ‘BatchNorm’</a></span></span>;
-on our reading this is one reason the scoring pass is not simply reused,
+separately</span><label id="note-61" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.07137v3#A2.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph A2.SS0.SSS0.Px5.p1">Mindermann et al. 2022, Appendix B Experiment Details, ‘BatchNorm’</a></span></span>.
+On our reading this is one reason the scoring pass is not simply reused,
 a reason the paper does not give. The paper notes that its <span
 class="claim" src="2206.07137v3#S4.SS4.SSS0.Px3.p1">implementation was
 designed to save time, not
@@ -1591,8 +1592,8 @@ so the best batch is not the set of individually best examples.</p>
 <p>From a <em>super-batch</em> of size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>,
 JEST builds a sub-batch of size
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>;
-the <span class="claim" src="2406.17711v1#S3.SS1.p5">filtering ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+The <span class="claim" src="2406.17711v1#S3.SS1.p5">filtering ratio
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>b</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">f = 1 - b/B</annotation></semantics></math></span><label id="note-64" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17711v1#S3.SS1.p5" target="_blank" rel="noopener" title="paragraph S3.SS1.p5">Evans et al. 2024, Section 3.1 Model-based batch-selection criteria</a></span></span>
 is the share of candidates discarded. The sub-batch is assembled in
 chunks, each sampled <span class="claim"
@@ -1610,7 +1611,7 @@ tabindex="0">softmax</span> over the batch) trained on <span
 class="claim" src="2406.17711v1#S3.SS3.p3">a strongly filtered 100M
 scale subset of
 WebLI</span><label id="note-66" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17711v1#S3.SS3.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.p3">Evans et al. 2024, Section 3.3 Efficient scoring and multi-resolution training</a></span></span>,
-called WebLI-curated; the strongest variants use WebLI-curated++, which
+called WebLI-curated. The strongest variants use WebLI-curated++, which
 <span class="claim" src="2406.17711v1#S3.SS3.p3">adds approximately 600M
 additional web-scraped image-text
 pairs</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup>.
@@ -1618,13 +1619,13 @@ The learner is trained on a billion-scale, loosely filtered WebLI
 subset. Against a SigLIP model trained on 40 billion examples, JEST
 reports <span class="claim" src="2406.17711v1#S1.p3">matching the
 performance of state-of-the-art models with up to 13× fewer training
-iterations</span><label id="note-67" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17711v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Evans et al. 2024, Section 1 Introduction</a></span></span>;
-its strongest variant, JEST++, <span class="claim"
+iterations</span><label id="note-67" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17711v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Evans et al. 2024, Section 1 Introduction</a></span></span>.
+Its strongest variant, JEST++, <span class="claim"
 src="2406.17711v1#S4.SS5.p1">uses 10× fewer iterations and 4× less
 compute</span><label id="note-68" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17711v1#S4.SS5.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.p1">Evans et al. 2024, Section 4.5 Comparison to prior art</a></span></span>.</p>
 <h3 id="the-cost-of-an-iteration">The cost of an iteration</h3>
 <p>JEST’s appendix gives the cost model of §2. Its costs are per
-training example; a step trains on
+training example. A step trains on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
 examples, so a cost per step (the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
@@ -1635,7 +1636,7 @@ times larger, and the ratio
 is the same in either unit. Scoring a super-batch costs a forward pass
 per candidate,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>⋅</mo><mi>B</mi><mi>/</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">F \cdot B/b</annotation></semantics></math>
-per training example; the learner’s forward pass on the kept examples
+per training example. The learner’s forward pass on the kept examples
 can be reused for training, which saves one
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>.
 With reference scores computed once and cached,</p>
@@ -1649,7 +1650,7 @@ C_{\text{JEST}} = 3F + F\,\frac{B}{b} - F = F\left(2 + \frac{B}{b}\right),
 JEST iteration comes out as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mtext mathvariant="normal">JEST</mtext></msub><mo>=</mo><mn>7</mn><mi>/</mi><mn>3</mn><mo>=</mo><mn>2.33</mn></mrow><annotation encoding="application/x-tex">\alpha_{\text{JEST}}=7/3=2.33</annotation></semantics></math></span><label id="note-69" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17711v1#A1.SS4.p3" target="_blank" rel="noopener" title="paragraph A1.SS4.p3">Evans et al. 2024, A.4 FLOP calculations for JEST / Flexi-JEST</a></span></span>.
 If the reference model is run online as well and costs as much per
-forward pass as the learner (in JEST both are ViT-B/16; a smaller or
+forward pass as the learner (in JEST both are ViT-B/16. A smaller or
 larger reference changes this term), its forward passes add another
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>F</mi></mrow><annotation encoding="application/x-tex">5F</annotation></semantics></math>,
 and
@@ -1687,14 +1688,14 @@ C_{\text{Flexi-JEST}} = 3F\,(0.5 + 0.5A) + A\,F\,\frac{B}{b}.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">f = 0.8</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">A = 0.25</annotation></semantics></math>
 (a quarter of the patches) gives <span class="claim"
-src="2406.17711v1#A1.SS4.p5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mtext mathvariant="normal">Flexi-JEST</mtext></msub><mo>=</mo><mn>1.04</mn></mrow><annotation encoding="application/x-tex">\alpha_{\text{Flexi-JEST}}=1.04</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>;
-the measured
+src="2406.17711v1#A1.SS4.p5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mtext mathvariant="normal">Flexi-JEST</mtext></msub><mo>=</mo><mn>1.04</mn></mrow><annotation encoding="application/x-tex">\alpha_{\text{Flexi-JEST}}=1.04</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>.
+The measured
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>0.28</mn></mrow><annotation encoding="application/x-tex">A = 0.28</annotation></semantics></math>,
 which is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0.72</mn></mrow><annotation encoding="application/x-tex">1 - 0.72</annotation></semantics></math>,
 gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>×</mo><mn>0.64</mn><mo>+</mo><mn>0.28</mn><mo>×</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn><mo>=</mo><mn>1.11</mn></mrow><annotation encoding="application/x-tex">(3 \times 0.64 + 0.28 \times 5)/3 = 1.11</annotation></semantics></math>
-(our arithmetic); the paper reports 1.10: <span class="claim"
+(our arithmetic). The paper reports 1.10: <span class="claim"
 src="2406.17711v1#A1.SS4.p5">we use this more conservative calculation
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mtext mathvariant="normal">Flexi-JEST</mtext></msub><mo>=</mo><mn>1.10</mn></mrow><annotation encoding="application/x-tex">\alpha_{\text{Flexi-JEST}}=1.10</annotation></semantics></math>)
 throughout</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>.
@@ -1706,13 +1707,13 @@ src="2406.17711v1#S4.SS3.p2">the best Flexi-JEST model produces the same
 average performance as a 40B SigLIP run with 9.9× fewer
 FLOPs</span><label id="note-75" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17711v1#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Evans et al. 2024, Section 4.3 Synergies between multi-resolution training and online batch selection</a></span></span>.
 The abstract’s “10× less computation” refers to this compute-efficient
-variant; full-resolution JEST++ uses 4× less compute. Neither figure
+variant. Full-resolution JEST++ uses 4× less compute. Neither figure
 includes training the reference model: the paper’s total FLOPs equal the
 cost per iteration times the examples seen (for JEST++, <span
 class="claim" src="2406.17711v1#A1.T4">233% of a SigLIP iteration and
 23% of the SigLIP run’s
 total</span><label id="note-76" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17711v1#A1.T4" target="_blank" rel="noopener" title="paragraph A1.T4">Evans et al. 2024, Table 4</a></span></span>,
-and 233% × 4B / 40B = 23%; our arithmetic), and the WebLI-curated++
+and 233% × 4B / 40B = 23%, our arithmetic), and the WebLI-curated++
 reference of JEST++ itself <span class="claim"
 src="2406.17711v1#A1.T5">saw 5B training
 examples</span><label id="note-77" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17711v1#A1.T5" target="_blank" rel="noopener" title="paragraph A1.T5">Evans et al. 2024, Table 5</a></span></span>,
@@ -1728,9 +1729,9 @@ and training at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>F</mi></mrow><annotation encoding="application/x-tex">3F</annotation></semantics></math>
 per example. At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">f = 0.8</annotation></semantics></math>
-(vertical line; dots mark the values the paper gives: 4, 2.3 and, for
+(vertical line. Dots mark the values the paper gives: 4, 2.3, and, for
 Flexi-JEST, 1.10), JEST costs 4.00 with a reference model of the
-learner’s size run online and 2.33 with cached reference scores;
+learner’s size run online and 2.33 with cached reference scores.
 Flexi-JEST at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>0.28</mn></mrow><annotation encoding="application/x-tex">A = 0.28</annotation></semantics></math>,
 with cached reference scores, costs 1.11. RHO-LOSS’s own accounting,
@@ -1740,7 +1741,7 @@ and 4.33 at its setting
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">f = 0.9</annotation></semantics></math>.
 <em>Try:</em> set
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">A = 1</annotation></semantics></math>
-(no approximation) and see Flexi-JEST lose its advantage; move
+(no approximation) and see Flexi-JEST lose its advantage. Move
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
 towards 0.9 and see every scored method grow as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-f)</annotation></semantics></math>.
@@ -1764,7 +1765,7 @@ the B/32 model,
 0.75</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2502.14786" target="_blank" rel="noopener" data-title="SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features" data-authors="Michael Tschannen, Alexey Gritsenko, Xiao Wang, and 11 others">Tschannen et al. 2025</a>).
 Here the reference is a stronger teacher, not a model trained on
-held-out data; Lecture 1 discusses this use.</p>
+held-out data. Lecture 1 discusses this use.</p>
 <p>Both RHO-LOSS and JEST move the curation problem into the reference
 model. RHO-LOSS’s holdout set is a sample of the training distribution
 and may be as noisy as the rest (on Clothing-1M it is 10% of the
@@ -1788,7 +1789,7 @@ would be the objective’s per-sample loss, a reconstruction error (MAE)
 or a distillation loss (DINO), and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mtext mathvariant="normal">ref</mtext></msub><annotation encoding="application/x-tex">\ell_{\text{ref}}</annotation></semantics></math>
 the same loss under a reference encoder. No paper in this lecture’s
-reading tests that combination; §9 returns to it.</p>
+reading tests that combination. §9 returns to it.</p>
 </section>
 <section id="infobatch-dynamic-pruning-without-a-reference-model"
 class="core">
@@ -1798,7 +1799,7 @@ class="core">
 epoch, some of the samples the model already fits well, judged by the
 loss it recorded for them last time. It needs no second model and no
 extra forward passes. Skipping easy samples alone would tilt training
-towards the hard ones; InfoBatch therefore skips each easy sample only
+towards the hard ones. InfoBatch therefore skips each easy sample only
 with some probability and counts the easy samples it keeps more heavily,
 so that on average every epoch pushes the model the same way as an epoch
 on all the data. In the last epochs it trains on everything. On
@@ -1846,7 +1847,7 @@ class="claim" src="2303.04947v2#A4.T11">1.2 ms against 123.4 ms for a
 sort</span><label id="note-83" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#A4.T11" target="_blank" rel="noopener" title="paragraph A4.T11">Qin et al. 2023, Table 11</a></span></span>.
 The pruning is <em>soft</em>: <span class="claim"
 src="2303.04947v2#S2.SS3.p1">soft pruning allows each small-score sample
-to be utilized for
+to be utilised for
 training</span><sup class="sn-ref"><a href="#note-82" title="Same source as note 82">82</a></sup>,
 in some epochs.</p>
 <p>Two further pieces complete the method. Each kept sample below the
@@ -1863,13 +1864,13 @@ of a run of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
 epochs (the paper writes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>,
-which §2 uses for the cost of a step); the rest train on all data. The
+which §2 uses for the cost of a step). The rest train on all data. The
 defaults are <span class="claim"
 src="2303.04947v2#S3.SS1.p6"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">r=0.5</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.875</mn></mrow><annotation encoding="application/x-tex">\delta=0.875</annotation></semantics></math></span><label id="note-86" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#S3.SS1.p6" target="_blank" rel="noopener" title="paragraph S3.SS1.p6">Qin et al. 2023, Section 3.1 Datasets and Implementation Details</a></span></span>;
 <span class="claim" src="2303.04947v2#S3.SS1.p6">on CIFAR100,
-ImageNet-1K and ADE20K, a more aggressive r (0.75) is utilized for
+ImageNet-1K and ADE20K, a more aggressive r (0.75) is utilised for
 smaller loss samples
 (20%)</span><sup class="sn-ref"><a href="#note-86" title="Same source as note 86">86</a></sup>,
 with a weight of
@@ -1880,14 +1881,14 @@ rescaling</h3>
 probability
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">1 - r</annotation></semantics></math>
 and, when kept, weighted
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-r)</annotation></semantics></math>;
-its expected contribution to the epoch is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-r)</annotation></semantics></math>.
+Its expected contribution to the epoch is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><mi>r</mi></mrow></mfrac><mo>⋅</mo><msub><mi>∇</mi><mi>θ</mi></msub><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>∇</mi><mi>θ</mi></msub><mi mathvariant="script">ℒ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1-r) \cdot \frac{1}{1-r} \cdot \nabla_\theta \mathcal{L}(z,\theta) = \nabla_\theta \mathcal{L}(z,\theta)</annotation></semantics></math>,
 as if it had never been pruned. Samples above the mean are always kept
 with weight 1. Summed over the dataset, and with the parameters held
 fixed during the epoch, the expected update of a pruned and rescaled
 epoch equals that of a full epoch. In training the parameters change
-after every step; the limits below concern that difference.</p>
+after every step. The limits below concern that difference.</p>
 <p>The paper states the same result for the objective of each step. If
 samples are drawn with density proportional to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi mathvariant="script">𝒫</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1 - \mathcal{P}_e(z))\rho(z)</annotation></semantics></math>,
@@ -1913,7 +1914,7 @@ of the original one, while the method scales the expected gradient to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒟</mi><mo stretchy="false" form="prefix">|</mo><mi>/</mi><mo stretchy="false" form="prefix">|</mo><msub><mi mathvariant="script">𝒮</mi><mi>e</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|\mathcal{D}|/|\mathcal{S}_e|</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>.
 The two factors cancel over the epoch.</p>
 <p><strong>A worked epoch.</strong> Take ten samples with scores 0.1,
-0.2, 0.2, 0.3, 0.4, 0.6, 0.9, 1.5, 2.2 and 3.6, and
+0.2, 0.2, 0.3, 0.4, 0.6, 0.9, 1.5, 2.2, and 3.6, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">r = 0.5</annotation></semantics></math>
 (our numbers, drawn in
 <a class="figref" href="#fig-infobatch">Figure 6</a>). The mean is 1.0.
@@ -1927,9 +1928,9 @@ Each kept below-mean sample is weighted 2. Reading a sample’s loss as
 the size of its contribution to the update (a simplification), the
 below-mean samples supply 2.7 / 10 = 27% of the full epoch’s update.
 Pruning without rescaling would leave them
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.35</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1.35</mn><mo>+</mo><mn>7.3</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>15.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1.35 / (1.35 + 7.3) = 15.6\%</annotation></semantics></math>;
-with rescaling the expected share is 27% again. One realisation: if
-samples 2, 5 and 7 (scores 0.2, 0.4, 0.9) are kept and doubled, their
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.35</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1.35</mn><mo>+</mo><mn>7.3</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>15.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1.35 / (1.35 + 7.3) = 15.6\%</annotation></semantics></math>.
+With rescaling the expected share is 27% again. One realisation: if
+samples 2, 5, and 7 (scores 0.2, 0.4, 0.9) are kept and doubled, their
 total is 3.0 instead of 2.7. The update is unbiased in expectation, not
 in each epoch. Over a run with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.875</mn></mrow><annotation encoding="application/x-tex">\delta = 0.875</annotation></semantics></math>
@@ -1937,25 +1938,25 @@ and the same loss distribution in every epoch, the saving is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.875</mn><mo>×</mo><mn>35</mn><mi>%</mi><mo>=</mo><mn>30.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.875 \times 35\% = 30.6\%</annotation></semantics></math>.</p>
 <div id="fig-infobatch" class="figure" data-widget="infobatch">
 <p><strong>Figure 6.</strong> One InfoBatch epoch on the ten samples of
-the worked example. Stage 0: the scores and their mean, 1.0; the seven
+the worked example. Stage 0: the scores and their mean, 1.0. The seven
 samples below it are teal. Stage 1: each is pruned with probability 0.5,
-the pruning probability; the solid part of each teal bar is its expected
+the pruning probability. The solid part of each teal bar is its expected
 kept share. Stage 2: kept below-mean samples are weighted by the inverse
 of their keep probability, here 2 (ochre outlines), restoring their
 expected size. Stage 3: expected totals of the epoch. Pruning without
-rescaling cuts the below-mean share from 27.0% to 15.6%; InfoBatch
+rescaling cuts the below-mean share from 27.0% to 15.6%. InfoBatch
 restores 27.0%, while saving 35% of the forward and backward passes.
 <em>Try:</em> raise the pruning probability to 0.75: the saving grows to
 52.5% and the weight to 4. Simplification: a sample’s loss stands for
-the size of its contribution to the update; real gradients also differ
+the size of its contribution to the update. Real gradients also differ
 in direction.</p>
 </div>
 <p><strong>Limits of the derivation.</strong> The paper names three
 limits. Within one epoch, the realised gradient <span class="claim"
 src="2303.04947v2#A2.SS2.p1">could still be biased within one epoch (not
 expectation anymore), even though gradients are
-rescaled</span><label id="note-88" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#A2.SS2.p1" target="_blank" rel="noopener" title="paragraph A2.SS2.p1">Qin et al. 2023, B.2 Further Discussion On Annealing</a></span></span>;
-late in training <span class="claim" src="2303.04947v2#S2.SS4.p1">the
+rescaled</span><label id="note-88" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#A2.SS2.p1" target="_blank" rel="noopener" title="paragraph A2.SS2.p1">Qin et al. 2023, B.2 Further Discussion On Annealing</a></span></span>.
+Late in training <span class="claim" src="2303.04947v2#S2.SS4.p1">the
 revisiting probability drastically drops, resulting in remaining
 gradient expectation
 bias</span><sup class="sn-ref"><a href="#note-85" title="Same source as note 85">85</a></sup>,
@@ -1965,7 +1966,7 @@ acts like a larger learning rate, so <span class="claim"
 src="2303.04947v2#A2.SS4.p3">one should take care when using a large
 learning rate where the learning rate is already very close to this
 bound</span><label id="note-89" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#A2.SS4.p3" target="_blank" rel="noopener" title="paragraph A2.SS4.p3">Qin et al. 2023, B.4 Rescaling Limit</a></span></span>
-of stability; and <span class="claim" src="2303.04947v2#S2.SS3.p4">the
+of stability, and <span class="claim" src="2303.04947v2#S2.SS3.p4">the
 approximation will hold when the pruning ratio is not too high and the
 learning rate is not too
 big</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>.
@@ -2003,14 +2004,14 @@ warmup</span><label id="note-91" for="sn-151" class="margin-toggle sidenote-numb
 and, on our reading, its accuracy is that of the model after <span
 class="term"
 data-def="Continuing to train a pretrained model, usually all its weights, on a target task or at a new setting such as a higher resolution."
-tabindex="0">fine-tuning</span>, the usual protocol for MAE; the table
+tabindex="0">fine-tuning</span>, the usual protocol for MAE. The table
 does not say. A saving of 24.8% is a speedup of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.248</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.33</mn></mrow><annotation encoding="application/x-tex">1/(1 - 0.248) = 1.33</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.248</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.33</mn></mrow><annotation encoding="application/x-tex">1/(1 - 0.248) = 1.33</annotation></semantics></math>.
 40.5% is 1.68 (our arithmetic). The abstract’s <span class="claim"
 src="2303.04947v2#abstract">40% overall cost on CIFAR10/100,
 ImageNet-1K, and
 ADE20K</span><label id="note-92" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Qin et al. 2023, abstract</a></span></span>
-refers, for ImageNet-1K, to the ResNet-50 PyTorch recipe; the same model
+refers, for ImageNet-1K, to the ResNet-50 PyTorch recipe. The same model
 with the stronger Timm recipe saves half as much. Beyond classification,
 on ADE20K segmentation <span class="claim"
 src="2303.04947v2#S3.SS5.p3">InfoBatch uses 60% of original iterations
@@ -2018,14 +2019,14 @@ to achieve lossless performance (mIoU: InfoBatch 41.12%, original
 40.7%)</span><label id="note-93" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#S3.SS5.p3" target="_blank" rel="noopener" title="paragraph S3.SS5.p3">Qin et al. 2023, Section 3.5 Generalization Evaluation</a></span></span>
 (<span class="term"
 data-def="Mean intersection over union: for each class, the overlap between predicted and true segmentation masks divided by their union, averaged over classes."
-tabindex="0">mIoU</span>); it <span class="claim"
+tabindex="0">mIoU</span>). It <span class="claim"
 src="2303.04947v2#S3.SS5.p3">saves the pretraining cost of Latent
 Diffusion by
 ∼27%</span><sup class="sn-ref"><a href="#note-93" title="Same source as note 93">93</a></sup>
-on FFHQ; and <span class="claim" src="2303.04947v2#abstract">for LLaMA
+on FFHQ, and <span class="claim" src="2303.04947v2#abstract">for LLaMA
 instruction fine-tuning, InfoBatch is able to save 20%
-cost</span><sup class="sn-ref"><a href="#note-92" title="Same source as note 92">92</a></sup>;
-the 20% is wall-clock time, <span class="claim"
+cost</span><sup class="sn-ref"><a href="#note-92" title="Same source as note 92">92</a></sup>.
+The 20% is wall-clock time, <span class="claim"
 src="2303.04947v2#S3.T9.p2">14.4 against 18.0
 minutes</span><label id="note-94" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#S3.T9.p2" target="_blank" rel="noopener" title="paragraph S3.T9.p2">Qin et al. 2023, Section 3.5 Generalization Evaluation</a></span></span>,
 on top of a 2% subset chosen by dataset quantisation. The overhead is
@@ -2045,8 +2046,8 @@ CIFAR-100 by
 default</span><label id="note-97" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Qin et al. 2023, Section 3.4 Ablation Experiments</a></span></span>
 and describes this comparison in its <span class="claim"
 src="2303.04947v2#S3.SS4.p3">default
-setting</span><label id="note-98" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#S3.SS4.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.p3">Qin et al. 2023, Section 3.4 Ablation Experiments</a></span></span>;
-the table itself names neither the model nor whether rescaling and
+setting</span><label id="note-98" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#S3.SS4.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.p3">Qin et al. 2023, Section 3.4 Ablation Experiments</a></span></span>.
+The table itself names neither the model nor whether rescaling and
 annealing are on, and its full-data 80.6 matches ResNet-50 on CIFAR-100
 above, so we read it as ResNet-50 with rescaling and annealing on. At a
 third of the data pruned, the results are <span class="claim"
@@ -2075,7 +2076,7 @@ epoch to epoch even when the model does not, and the stale score of a
 pruned image refers to a mask that will not recur. And a low
 reconstruction loss may mean that the image is learnt, or that its
 masked patches happened to be easy (flat sky, a uniform background). The
-single MAE run reports a saving at equal fine-tuned accuracy; whether
+single MAE run reports a saving at equal fine-tuned accuracy. Whether
 low self-supervised loss marks an image as learnt, and how pruning
 interacts with random masking, is not studied in any paper read for this
 lecture. §9 lists both questions.</p>
@@ -2092,7 +2093,7 @@ the new model against the predictions of a teacher network on every
 augmented crop, which is knowledge distillation from that teacher. A
 2026 audit trained the same models with plain class labels instead: a
 random subset of real images then beat SRe2L, the best-known decoupled
-distillation method, by about three times at 50 images per class; of the
+distillation method, by about three times at 50 images per class. Of the
 large-scale methods only RDED, which stitches patches of real images,
 reliably beat random subsets, and with teacher labels every subset,
 distilled or random, came within 10 points of the full-data 62.50 at 50
@@ -2105,7 +2106,7 @@ numbers.</p>
 <h3 id="bi-level-and-decoupled-distillation">Bi-level and decoupled
 distillation</h3>
 <p><em>Dataset distillation</em> synthesises a small training set,
-typically 10, 50 or 100 images per class (IPC), such that a model
+typically 10, 50, or 100 images per class (IPC), such that a model
 trained from scratch on it approaches the accuracy of training on the
 full set. Early methods solve a bi-level problem: the images are updated
 in an outer loop, while a model is trained on them in an inner loop and
@@ -2122,9 +2123,9 @@ methods</span><label id="note-101" for="sn-166" class="margin-toggle sidenote-nu
 <p>SRe2L (Squeeze, Recover and Relabel)
 (<a class="cite" href="https://arxiv.org/abs/2306.13092" target="_blank" rel="noopener" data-title="Squeeze, Recover and Relabel: Dataset Condensation at ImageNet Scale From A New Perspective" data-authors="Zeyuan Yin, Eric Xing, Zhiqiang Shen">Yin et al. 2023</a>)
 <span class="claim" src="2306.13092v3#abstract">decouples the bilevel
-optimization of model and synthetic
+optimisation of model and synthetic
 data</span><label id="note-102" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.13092v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yin et al. 2023, abstract</a></span></span>.
-A teacher classifier is trained once on the real data; synthetic images
+A teacher classifier is trained once on the real data. Synthetic images
 are then optimised so that a cross-entropy loss is low and the <span
 class="term"
 data-def="A layer that normalises each channel by the mean and variance of the current batch during training and keeps running averages of these statistics for use at test time."
@@ -2132,8 +2133,8 @@ tabindex="0">batch normalization</span> statistics they induce <span
 class="claim" src="2604.18811v1#A1.SS1.p2">match the BatchNorm-mean and
 BatchNorm-variance of the teacher model which is pre-trained on the
 original
-dataset</span><label id="note-103" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.18811v1#A1.SS1.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.p2">Dey et al. 2026, A.1 Large-scale methods</a></span></span>;
-finally the teacher relabels them. RDED (Realistic, Diverse and
+dataset</span><label id="note-103" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.18811v1#A1.SS1.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.p2">Dey et al. 2026, A.1 Large-scale methods</a></span></span>.
+Finally the teacher relabels them. RDED (Realistic, Diverse and
 Efficient Dataset Distillation)
 (<a class="cite" href="https://arxiv.org/abs/2312.03526" target="_blank" rel="noopener" data-title="On the Diversity and Realism of Distilled Dataset: An Efficient Dataset Distillation Paradigm" data-authors="Peng Sun, Bei Shi, Daiwei Yu, Tao Lin">Sun et al. 2023</a>)
 does not optimise pixels at all: it <span class="claim"
@@ -2194,7 +2195,7 @@ src="url_proceedings-neurips-cc-paper-files-paper-2024-file-1da9ca7e9#t25">2.98
 GB and the soft labels 113.33
 GB</span><label id="note-111" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1da9ca7e9cef4b1af63913f05d1630a4-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph t25">Xiao and He 2024 (LPLD), E.2 Image and Label Storage</a></span></span>,
 38 times as much (our arithmetic, 113.33 / 2.98 = 38.0, matching the
-table’s ratio); on ImageNet-21K-P, <span class="claim"
+table’s ratio). On ImageNet-21K-P, <span class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2024-file-1da9ca7e9#p77">the
 IPC20 dataset leads to a 1.2 TB (i.e., 1285 GB) label
 storage</span><label id="note-112" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1da9ca7e9cef4b1af63913f05d1630a4-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p77">Xiao and He 2024 (LPLD), Section 4.3 Analysis</a></span></span>.</p>
@@ -2265,7 +2266,7 @@ Their Table 1, at IPC 10 / 50 / 100:</p>
 </tbody>
 </table>
 <p>Under hard labels, random real images beat SRe2L by a factor of 28.52
-/ 9.79 = 2.9 at IPC 50, 2.7 at IPC 100 and 1.8 at IPC 10 (our
+/ 9.79 = 2.9 at IPC 50, 2.7 at IPC 100, and 1.8 at IPC 10 (our
 arithmetic). Under SL+KD the differences shrink to a few points, and
 <span class="claim" src="2604.18811v1#abstract">performance further
 approaches near-optimal levels relative to the full dataset, regardless
@@ -2279,15 +2280,15 @@ methods due to its over-reliance on easy sample
 patches</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>.</p>
 <div id="fig-labels" class="figure" data-widget="labels">
 <p><strong>Figure 7.</strong> ImageNet-1K accuracy of a ResNet-18
-trained on subsets of 10, 50 or 100 images per class, under the three
-label regimes of Dey et al. (Table 1); the dashed line is full-data
+trained on subsets of 10, 50, or 100 images per class, under the three
+label regimes of Dey et al. (Table 1). The dashed line is full-data
 training with the same compute. At IPC 50 the four subsets span 28.70
-points with hard labels, 21.12 with fixed soft labels and 6.58 with a
+points with hard labels, 21.12 with fixed soft labels, and 6.58 with a
 teacher label per crop, where every subset comes within 9.92 points of
 the full-data 62.50. Right: storage at IPC 200, drawn to scale, 2.98 GB
 of images against 113.33 GB of soft labels. Read the SL+KD panel and the
 storage bar as measures of the teacher. EL2N-Best here is Table 1’s
-coreset; the sliding-window coreset of Table 3 is a different
+coreset. The sliding-window coreset of Table 3 is a different
 selection.</p>
 </div>
 <p>The audit ends with a compute-aware method. Easy examples suit small
@@ -2300,7 +2301,7 @@ CAD-Prune estimates each image’s difficulty from a training run with the
 downstream compute budget, <span class="claim"
 src="2604.18811v1#S5.p2">averaging the uncertainty scores over a small
 window near the end of the compute-dictated training
-period</span><label id="note-117" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.18811v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Dey et al. 2026, Section 5 Proposed Method</a></span></span>;
+period</span><label id="note-117" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.18811v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Dey et al. 2026, Section 5 Proposed Method</a></span></span>.
 CA2D then <span class="claim" src="2604.18811v1#S5.p4">crops, selects,
 and stitches patches in the RDED-style from this
 coreset</span><label id="note-118" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.18811v1#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Dey et al. 2026, Section 5 Proposed Method</a></span></span>.
@@ -2310,7 +2311,7 @@ reaches <span class="claim" src="2604.18811v1#S5.T3">10.53 / 38.44 /
 CAD-Prune <span class="claim" src="2604.18811v1#S5.T3">12.57 / 40.21 /
 47.40</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>,
 RDED <span class="claim" src="2604.18811v1#S5.T3">14.34 / 38.49 /
-44.36</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>
+44.36</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>,
 and CA2D <span class="claim" src="2604.18811v1#S5.T3">15.25 / 41.72 /
 46.32</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>.
 CA2D leads at IPC 10 and 50; at IPC 100 the coresets lead.</p>
@@ -2319,7 +2320,7 @@ CA2D leads at IPC 10 and 50; at IPC 100 the coresets lead.</p>
 on it. LPLD
 (<a class="cite" href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1da9ca7e9cef4b1af63913f05d1630a4-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="Are Large-scale Soft Labels Necessary for Large-scale Dataset Distillation?">Xiao and He 2024 (LPLD)</a>)
 prunes labels at random after making the synthetic images more diverse
-within each class; in its <span class="claim"
+within each class. In its <span class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2024-file-1da9ca7e9#p66">ImageNet-1K
 comparison on
 ResNet18</span><label id="note-120" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1da9ca7e9cef4b1af63913f05d1630a4-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p66">Xiao and He 2024 (LPLD), Section 4.2 Primary Result</a></span></span>
@@ -2338,8 +2339,8 @@ and <span class="claim"
 src="url_raw-githubusercontent-com-mlresearch-v306-main-assets-cui26g#p5">achieves
 42.7% accuracy with only 285M soft-label storage (reduces by
 100×)</span><label id="note-122" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/cui26g/cui26g.pdf" target="_blank" rel="noopener" title="paragraph p5">Cui et al. 2026 (HALD), Hard Labels In! Rethinking the Role of Hard Labels</a></span></span>
-(<a class="cite" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/cui26g/cui26g.pdf" target="_blank" rel="noopener" data-title="Hard Labels In! Rethinking the Role of Hard Labels">Cui et al. 2026 (HALD)</a>);
-the abstract writes the storage as “285M”, and the tables give it as
+(<a class="cite" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/cui26g/cui26g.pdf" target="_blank" rel="noopener" data-title="Hard Labels In! Rethinking the Role of Hard Labels">Cui et al. 2026 (HALD)</a>).
+The abstract writes the storage as “285M”, and the tables give it as
 <span class="claim"
 src="url_raw-githubusercontent-com-mlresearch-v306-main-assets-cui26g#t2">285
 MB</span><label id="note-123" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/cui26g/cui26g.pdf" target="_blank" rel="noopener" title="paragraph t2">Cui et al. 2026 (HALD), 3.3. Theoretical Analysis for HALD</a></span></span>.
@@ -2352,7 +2353,7 @@ src="url_raw-githubusercontent-com-mlresearch-v306-main-assets-cui26g#t5">33.7
 for LPLD alone becomes 42.7 with
 HALD</span><label id="note-125" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/cui26g/cui26g.pdf" target="_blank" rel="noopener" title="paragraph t5">Cui et al. 2026 (HALD), 4.2. Main Result</a></span></span>.
 DDOQ treats distillation as optimal quantisation in the latent space of
-a diffusion model; it presupposes that <span class="claim"
+a diffusion model. It presupposes that <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-44c4310d42fe#p51">a
 latent diffusion model
 (LDM)</span><label id="note-126" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/44c4310d42fed97cdcc7f68ef301ff59-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p51">Tan and Slade 2026 (DDOQ), Section 3.1 PROPOSED METHOD: DATASET DISTILLATION BY OPTIMAL QUANTIZATION</a></span></span>
@@ -2395,7 +2396,7 @@ lever. One paper names <span class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2024-file-1da9ca7e9#p18">Neural
 Architecture
 Search</span><label id="note-129" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1da9ca7e9cef4b1af63913f05d1630a4-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p18">Xiao and He 2024 (LPLD), Section 2 RelatedWorks</a></span></span>
-as the use case of distilled datasets; for a web-scale self-supervised
+as the use case of distilled datasets. For a web-scale self-supervised
 run, the evidence here supports coreset selection under hard labels more
 than synthesis.</p>
 </section>
@@ -2429,7 +2430,7 @@ classifier on images rendered from formulas: a class is a set of formula
 parameters, and the instances of a class are small perturbations of
 them. The motivation given is that <span class="claim"
 src="2206.09132v2#abstract">images generated by formulas avoid privacy
-and copyright issues, labeling costs and errors, and biases that real
+and copyright issues, labelling costs and errors, and biases that real
 images suffer
 from</span><label id="note-130" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.09132v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kataoka et al. 2022, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2206.09132" target="_blank" rel="noopener" data-title="Pre-training Vision Transformers with Formula-driven Supervised Learning" data-authors="Hirokatsu Kataoka, Sora Takashima, Ryo Hayamizu, and 6 others">Kataoka et al. 2022</a>).
@@ -2469,12 +2470,12 @@ and plot the points.</p>
 <p><strong>Figure 8.</strong> One class of a formula-driven dataset:
 three affine maps (an IFS), rendered by the random iteration algorithm
 with 15,000 points. The three panels are instances of the class, each
-with the maps perturbed slightly; the class label is the index of the
+with the maps perturbed slightly. The class label is the index of the
 map set. <em>Try:</em> move the class slider: each value draws a new set
 of maps, and with it a new class, without any labelling. At the research
 level, change the number of maps per class. Simplifications: a renderer
-in the manner of FractalDB, not its parameters; instance perturbations
-of 5%, map probabilities proportional to the absolute determinant and
+in the manner of FractalDB, not its parameters. Instance perturbations
+of 5%, map probabilities proportional to the absolute determinant, and
 contractive maps (largest singular value at most 0.9) are our
 choices.</p>
 </div>
@@ -2497,7 +2498,7 @@ ellipses</span><label id="note-137" for="sn-217" class="margin-toggle sidenote-n
 pretraining on the synthetic classes, then fine-tuning of the whole
 network on ImageNet-1K. At 224² pixels, ViT-B trained from scratch
 reaches <span class="claim"
-src="2206.09132v2#S5.T11">79.8</span><label id="note-138" for="sn-218" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.09132v2#S5.T11" target="_blank" rel="noopener" title="paragraph S5.T11">Kataoka et al. 2022, Table in V-D Comparisons of SL, SSL, and FDSL</a></span></span>;
+src="2206.09132v2#S5.T11">79.8</span><label id="note-138" for="sn-218" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.09132v2#S5.T11" target="_blank" rel="noopener" title="paragraph S5.T11">Kataoka et al. 2022, Table in V-D Comparisons of SL, SSL, and FDSL</a></span></span>.
 <span class="claim" src="2206.09132v2#S1.p6">ViT-Base pre-trained on
 ImageNet-21k had a top-1 accuracy of 81.8% and ViT-Base pre-trained on
 ExFractalDB and RCDB had accuracies of 82.7 and
@@ -2511,21 +2512,21 @@ src="2206.09132v2#S5.T13">83.0</span><label id="note-140" for="sn-221" class="ma
 ExFractalDB-21k <span class="claim"
 src="2206.09132v2#S5.T13">83.8</span><sup class="sn-ref"><a href="#note-140" title="Same source as note 140">140</a></sup>,
 VisualAtom-21k <span class="claim"
-src="2206.09132v2#S5.T13">83.7</span><sup class="sn-ref"><a href="#note-140" title="Same source as note 140">140</a></sup>
+src="2206.09132v2#S5.T13">83.7</span><sup class="sn-ref"><a href="#note-140" title="Same source as note 140">140</a></sup>,
 and JFT-300M <span class="claim"
 src="2206.09132v2#S5.T13">84.1</span><sup class="sn-ref"><a href="#note-140" title="Same source as note 140">140</a></sup>.
 The VisualAtom paper quotes 84.2 for JFT-300M: <span class="claim"
 src="2303.01112v1#abstract">83.7% is close to the top-1 accuracy (84.2%)
 achieved by JFT-300M pre-training, while the number of images is
 1/14</span><label id="note-141" for="sn-225" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-225" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.01112v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Takashima et al. 2023, abstract</a></span></span>.
-The image ratio is 300M / 21M = 14.3 (our arithmetic); the ExFractalDB
+The image ratio is 300M / 21M = 14.3 (our arithmetic). The ExFractalDB
 paper states <span class="claim" src="2206.09132v2#abstract">×14.2 fewer
 images compared with
 JFT-300M</span><sup class="sn-ref"><a href="#note-130" title="Same source as note 130">130</a></sup>.
 The larger ViT-L reaches <span class="claim"
 src="2206.09132v2#S5.T12">80.4 on ExFractalDB-21k and 81.0 on
 ExFractalDB-50k</span><label id="note-142" for="sn-227" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-227" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2206.09132v2#S5.T12" target="_blank" rel="noopener" title="paragraph S5.T12">Kataoka et al. 2022, Table in V-D Comparisons of SL, SSL, and FDSL</a></span></span>,
-both below the ViT-B’s 82.7 on ExFractalDB-21k; the paper gives no
+both below the ViT-B’s 82.7 on ExFractalDB-21k. The paper gives no
 ImageNet-21k ViT-L figure for comparison, and the authors attribute the
 lower ViT-L accuracy to <span class="claim"
 src="2206.09132v2#S5.SS4.p6">a likely need to adjust hyperparameters
@@ -2557,11 +2558,11 @@ against <span class="claim" src="2409.13535v1#S4.T6">45.5 from
 scratch</span><sup class="sn-ref"><a href="#note-146" title="Same source as note 146">146</a></sup>
 and <span class="claim" src="2409.13535v1#S4.T6">50.5 for MAE pretrained
 on
-ImageNet-1k</span><sup class="sn-ref"><a href="#note-146" title="Same source as note 146">146</a></sup>;
-it <span class="claim" src="2409.13535v1#S4.SS3.p2">is inferior to SAM
+ImageNet-1k</span><sup class="sn-ref"><a href="#note-146" title="Same source as note 146">146</a></sup>.
+It <span class="claim" src="2409.13535v1#S4.SS3.p2">is inferior to SAM
 (the Segment Anything Model) and
 MAE</span><sup class="sn-ref"><a href="#note-145" title="Same source as note 145">145</a></sup>.
-With frozen features FSVGP does less well; the paper shows this in a
+With frozen features FSVGP does less well. The paper shows this in a
 figure, without numbers in its text: <span class="claim"
 src="2409.13535v1#S5.p3">compared to MAE (ImageNet), FSVGP is more
 challenging to work well with linear
@@ -2581,12 +2582,12 @@ The early blocks transfer; on our reading, it is the later blocks that
 need retraining to close the gap between fractal and real images. FDSML
 (<a class="cite" href="https://arxiv.org/abs/2610.39423" target="_blank" rel="noopener" data-title="FDSML: Formula-Driven Supervised Metric Learning with Parameter-Aware Triplet Loss" data-authors="Hina Otake, Shinei Arakawa, Keitaro Tanaka, and 3 others">Otake et al. 2026</a>)
 replaces the classification loss by metric learning on the formula
-parameters and pretrains on a refined fractal dataset, FineFractalDB;
-with both, <span class="claim" src="2610.39423v1#S5.SS2.p3">it improves
+parameters and pretrains on a refined fractal dataset, FineFractalDB.
+With both, <span class="claim" src="2610.39423v1#S5.SS2.p3">it improves
 ImageNet-100 accuracy to 88.90%, a gain over the 84.40% of cross-entropy
 pre-training on
 FractalDB-1k</span><label id="note-150" for="sn-242" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-242" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.39423v1#S5.SS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS2.p3">Otake et al. 2026, Section 5.2 Downstream Classification</a></span></span>,
-with a ViT-Tiny; the paper <span class="claim"
+with a ViT-Tiny. The paper <span class="claim"
 src="2610.39423v1#S4.SS2.SSS1.p1">reports Top-1 accuracy after
 fine-tuning</span><label id="note-151" for="sn-243" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-243" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.39423v1#S4.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p1">Otake et al. 2026, Section 4.2 Downstream Benchmarks, ‘4.2.1 Image Classification’</a></span></span>,
 and 88.90% is its FDSML (each) variant (<span class="claim"
@@ -2599,15 +2600,15 @@ model</h3>
 <p>StableRep
 (<a class="cite" href="https://arxiv.org/abs/2306.00984" target="_blank" rel="noopener" data-title="StableRep: Synthetic Images from Text-to-Image Models Make Strong Visual Representation Learners" data-authors="Yonglong Tian, Lijie Fan, Phillip Isola, and 2 others">Tian et al. 2023b</a>)
 trains a contrastive encoder on generated images: <span class="claim"
-src="2306.00984v2#S1.p4">we synthesize images by prompting Stable
+src="2306.00984v2#S1.p4">we synthesise images by prompting Stable
 Diffusion with text from large scale image-text datasets, such as CC12M
 and
 RedCaps</span><label id="note-153" for="sn-246" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-246" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.00984v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Tian et al. 2023b, Section 1 Introduction</a></span></span>,
 and <span class="claim" src="2306.00984v2#abstract">by treating the
 multiple images generated from the same text prompt as positives for
 each other, we develop a multi-positive contrastive learning
-method</span><label id="note-154" for="sn-247" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-247" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.00984v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Tian et al. 2023b, abstract</a></span></span>;
-it generates <span class="claim" src="2306.00984v2#S4.SS2.p3">10 images
+method</span><label id="note-154" for="sn-247" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-247" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.00984v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Tian et al. 2023b, abstract</a></span></span>.
+It generates <span class="claim" src="2306.00984v2#S4.SS2.p3">10 images
 per
 caption</span><label id="note-155" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.00984v2#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Tian et al. 2023b, Section 4.2 Ablation analysis</a></span></span>.
 Its captions are real.</p>
@@ -2625,17 +2626,17 @@ scale, specifically 2.5, and produces 4 images for each
 caption</span><label id="note-158" for="sn-251" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-251" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.17742v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Tian et al. 2023a, Section 3.2 Synthesizing Images</a></span></span>
 (<span class="term"
 data-def="A sampling device for text-to-image diffusion models that extrapolates from the unconditional towards the text-conditioned prediction by a guidance scale; higher scales give images closer to the text but less diverse."
-tabindex="0">classifier-free guidance</span>; a low scale gives more
+tabindex="0">classifier-free guidance</span>. A low scale gives more
 varied images), which <span class="claim"
 src="2312.17742v1#S1.p6">yields a synthetic dataset of 600M
 images</span><label id="note-159" for="sn-252" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-252" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.17742v1#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Tian et al. 2023a, Section 1 Introduction</a></span></span>.
 <span class="claim" src="2312.17742v1#S3.SS3.p1">The key component is
 the multi-positive contrastive learning loss, which aligns images
 generated from the same
-caption</span><label id="note-160" for="sn-253" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-253" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.17742v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Tian et al. 2023a, Section 3.3 Representation Learning</a></span></span>;
+caption</span><label id="note-160" for="sn-253" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-253" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.17742v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Tian et al. 2023a, Section 3.3 Representation Learning</a></span></span>.
 SynCLR adds an <span class="term"
 data-def="A copy of the network whose weights are an exponential moving average of the trained network’s weights; self-distillation methods use its outputs as targets, at the cost of an extra forward pass per step."
-tabindex="0">EMA teacher</span>, iBOT’s masked-token loss and <span
+tabindex="0">EMA teacher</span>, iBOT’s masked-token loss, and <span
 class="term"
 data-def="Cutting each training image into several crops of different sizes, typically two large global crops and several small local crops, all of which a self-distillation student must relate to each other."
 tabindex="0">multi-crop</span>. In the ablation (ViT-B/16, 10M captions,
@@ -2688,10 +2689,10 @@ baseline</span><sup class="sn-ref"><a href="#note-165" title="Same source as not
 synthetic images can improve downstream accuracy by up to 7.1%
 (absolute) on FGVC-Aircraft, training on targeted real images by
 17.7%</span><label id="note-168" for="sn-267" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-267" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.05184v5#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Geng et al. 2024, Section 1 Introduction</a></span></span>.
-The comparison is about adapting a pretrained model; no paper read for
+The comparison is about adapting a pretrained model. No paper read for
 this lecture runs the same control for pretraining from scratch, the
 setting of SynCLR. The cost of the generator and the language model is
-not counted in any of these results; Lecture 1 discusses when such an
+not counted in any of these results. Lecture 1 discusses when such an
 upstream cost can be shared.</p>
 <h3 id="comparison-of-the-synthetic-data-families">Comparison of the
 synthetic-data families</h3>
@@ -2917,21 +2918,21 @@ by fine-tuning; FSVGP reports weak linear probing)</td>
 <h3 id="comparability">Comparability</h3>
 <ul>
 <li><em>Units differ.</em> RHO-LOSS’s 18× and JEST’s 13× count steps or
-iterations; RHO-LOSS’s 2.7× and JEST++’s 4× count FLOPs; InfoBatch’s
+iterations. RHO-LOSS’s 2.7× and JEST++’s 4× count FLOPs. InfoBatch’s
 percentages are prune ratios at equal accuracy (the share of sample
-passes skipped, which the paper calls overall cost); SemDeDup counts
+passes skipped, which the paper calls overall cost). SemDeDup counts
 data and iterations. A range such as “1.3× to 13×” mixes these
 units.</li>
 <li><em>Recipes change results.</em> InfoBatch saves 40.5% on ResNet-50
 with the PyTorch recipe and 20.3% with the Timm recipe on the same model
 and data (§4).</li>
 <li><em>Fine-tuning versus frozen features.</em> Formula-driven
-pretraining is evaluated after full fine-tuning; FSVGP reports that its
+pretraining is evaluated after full fine-tuning. FSVGP reports that its
 features work poorly under linear probing, and no linear-probe result is
 reported for ExFractalDB or VisualAtom in the papers read here (§6).
 SynCLR’s 80.7% is a linear probe.</li>
 <li><em>Resolution.</em> ExFractalDB-21k leads ImageNet-21k by 0.9
-points at 224² and by 0.8 points at 384² fine-tuning; JFT-300M is
+points at 224² and by 0.8 points at 384² fine-tuning. JFT-300M is
 compared at 384² only.</li>
 <li><em>Data size.</em> SynCLR’s 600M generated images are compared with
 MAE and iBOT trained on ImageNet-1K’s 1.28M images.</li>
@@ -2941,8 +2942,8 @@ accuracy.</li>
 </ul>
 <h3 id="missing-experiments">Missing experiments</h3>
 <ul>
-<li>A comparison of deduplication, learnability selection and InfoBatch
-on one self-supervised objective, model and dataset, with savings in
+<li>A comparison of deduplication, learnability selection, and InfoBatch
+on one self-supervised objective, model, and dataset, with savings in
 FLOPs and wall-clock time.</li>
 <li>Wall-clock rather than step counts for RHO-LOSS, and the epoch at
 which uniform selection peaks, which would confirm or refute the
@@ -2959,10 +2960,10 @@ self-supervised objective.</li>
 <section id="summary-and-defaults" class="core">
 <h2>8. Summary and defaults</h2>
 <div class="l1">
-<p><strong>In short.</strong> Deduplicate once; curate a web-scale pool
+<p><strong>In short.</strong> Deduplicate once. Curate a web-scale pool
 by clustering and balanced sampling, with retrieval towards the target
-domains; if there is no trusted reference set, prune each epoch by the
-run’s own losses with rescaling and a final full-data phase; use a
+domains. If there is no trusted reference set, prune each epoch by the
+run’s own losses with rescaling and a final full-data phase. Use a
 reference model only when a curated reference set and cheap scoring
 exist. Read dataset-distillation results as distillation from a teacher
 unless they are reported with hard labels, and treat formula-driven
@@ -2977,7 +2978,7 @@ shared by every later run. On LAION-440M half of the data could go at a
 loss of under half a point of zero-shot accuracy (§1). Tested on CLIP,
 not on a vision-only objective.</li>
 <li><em>Curate a web-scale pool.</em> Hierarchical k-means and balanced
-sampling flatten a long-tailed pool; retrieval towards curated datasets
+sampling flatten a long-tailed pool. Retrieval towards curated datasets
 steers it towards target domains. In DINOv3 neither alone was best on
 all benchmarks; the full mix was (§1). This changes what a fixed compute
 budget buys rather than reducing the budget.</li>
@@ -2985,7 +2986,7 @@ budget buys rather than reducing the budget.</li>
 below-mean-loss samples with probability
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,
 rescales the kept ones by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-r)</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-r)</annotation></semantics></math>,
 and trains on all data in the last 12.5% of epochs. It needs no second
 model and its overhead is negligible. The one self-supervised figure is
 24.8% saved on MAE ViT-B (§4).</li>
@@ -2995,28 +2996,28 @@ a filtering ratio of 0.8, an iteration costs 2.33 times an ordinary one
 with cached reference scores and 1.11 with Flexi-JEST’s low-resolution
 scoring (§3). The evidence is image–text and supervised.</li>
 <li><em>Dataset distillation.</em> Results with soft labels per crop
-measure the teacher; with hard labels, random real images beat most
+measure the teacher. With hard labels, random real images beat most
 distilled sets on ImageNet-1K (§5). For self-supervised pretraining
 there is no tested method in the papers read here.</li>
 <li><em>Synthetic images.</em> Formula-driven pretraining costs nothing
 to label and matches or exceeds ImageNet-21k after fine-tuning (ViT-B,
-82.7 against 81.8 at 224²); FSVGP, the one such paper here that tests
+82.7 against 81.8 at 224²). FSVGP, the one such paper here that tests
 frozen features, reports that they work poorly under linear probing.
 Generated images give strong frozen features (SynCLR), but when a
 pretrained CLIP model is adapted to downstream tasks, real images
-retrieved from the generator’s training set did as well or better; none
+retrieved from the generator’s training set did as well or better. None
 of the papers read here makes this comparison for pretraining from
 scratch (§6).</li>
 </ul>
 <p><strong>Conditions for deviating.</strong> If the pool is already
 curated (ImageNet-1K), we expect deduplication and balancing to have
-little to remove, but have not seen this tested; SemDeDup’s main result
+little to remove, but have not seen this tested. SemDeDup’s main result
 is itself on a filtered subset of LAION-2B, and on an uncurated subset
 it removed 45% at a cost of about one point (§1). If labels are clean
 and the data abundant, keeping the hard examples may suffice, as the
-perceptron theory of the background section predicts; with scarce data
+perceptron theory of the background section predicts. With scarce data
 it predicts the opposite, keeping the easy ones. With random masking the
-run’s own loss is a less direct score; online pruning by it is untested,
+run’s own loss is a less direct score. Online pruning by it is untested,
 in the papers read here, beyond the one MAE run, which lost no accuracy
 (§4). Before relying on it, compare fine-tuned or probe accuracy against
 an unpruned run.</p>
@@ -3033,7 +3034,7 @@ images has not been tested in the papers read here (§3).</li>
 an image is learnt, or only that its masked patches or augmented views
 were easy this time (§4)?</li>
 <li><em>Pruning and random masking.</em> InfoBatch keeps the stale loss
-of a pruned image; with a new mask or augmentation every epoch, how
+of a pruned image. With a new mask or augmentation every epoch, how
 stale is that score, and does soft pruning remain close to
 unbiased?</li>
 <li><em>The same redundancy twice.</em> Do deduplication and online
@@ -3052,12 +3053,12 @@ probing, and negatively (§6).</li>
 <section id="check-yourself" class="core">
 <h2>10. Check yourself</h2>
 <ol type="1">
-<li>Which of SemDeDup, RHO-LOSS, InfoBatch and SRe2L needs a second
+<li>Which of SemDeDup, RHO-LOSS, InfoBatch, and SRe2L needs a second
 model besides the learner, and at what point is it used?</li>
 <li>A point has training loss 3.0 and irreducible loss 2.9; another has
 1.2 and 0.1. Which does selection by loss prefer, which does RHO-LOSS
 prefer, and why?</li>
-<li>Losses 0.2, 0.3, 0.5, 1.0 and 3.0, with
+<li>Losses 0.2, 0.3, 0.5, 1.0, and 3.0, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">r = 0.5</annotation></semantics></math>.
 What is InfoBatch’s threshold, how many samples are candidates for
 pruning, what is the expected saving this epoch, and what weight does a
@@ -3099,12 +3100,12 @@ The first point is hard for the IL model as well, so it is probably
 noisy or an outlier; the second is learnable and not yet learnt.</li>
 <li>The mean is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.0</mn><mi>/</mi><mn>5</mn><mo>=</mo><mn>1.0</mn></mrow><annotation encoding="application/x-tex">5.0/5 = 1.0</annotation></semantics></math>.
-Three samples lie below it (0.2, 0.3, 0.5; 1.0 is not below the mean).
+Three samples lie below it (0.2, 0.3, 0.5. 1.0 is not below the mean).
 Each is pruned with probability 0.5, so 1.5 of 5 samples are pruned on
 average, a saving of 30%. A kept candidate is weighted
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.5</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1/(1 - 0.5) = 2</annotation></semantics></math>.</li>
 <li>The student is trained to match the teacher’s prediction on every
-augmented crop, which is knowledge distillation; with these labels
+augmented crop, which is knowledge distillation. With these labels
 random real images do better still (58.10 against SRe2L’s 52.58 at IPC
 50), and the labels take far more storage than the images (113.33 GB
 against 2.98 GB at IPC 200).</li>
@@ -3112,20 +3113,20 @@ against 2.98 GB at IPC 200).</li>
 so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha = (2 + 10)/3 = 4</annotation></semantics></math>.
 With a reference model of the learner’s size run online it would be
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn><mo>=</mo><mn>7.33</mn></mrow><annotation encoding="application/x-tex">(2 + 2 \times 10)/3 = 7.33</annotation></semantics></math>;
-with RHO-LOSS’s accounting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn><mo>=</mo><mn>7.33</mn></mrow><annotation encoding="application/x-tex">(2 + 2 \times 10)/3 = 7.33</annotation></semantics></math>.
+With RHO-LOSS’s accounting
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>10</mn><mi>/</mi><mn>3</mn><mo>=</mo><mn>4.33</mn></mrow><annotation encoding="application/x-tex">1 + 10/3 = 4.33</annotation></semantics></math>.</li>
-<li>At 384², ImageNet-21k rises to 83.0 and ExFractalDB-21k to 83.8; the
+<li>At 384², ImageNet-21k rises to 83.0 and ExFractalDB-21k to 83.8. The
 lead stays below a point, and JFT-300M (84.1) remains ahead. With frozen
 features (linear probing), FSVGP reports that its features work poorly
-compared with MAE; ExFractalDB and VisualAtom report no linear-probe
+compared with MAE. ExFractalDB and VisualAtom report no linear-probe
 result in the papers read here. FSVGP’s block-freezing ablation places
 the useful features in the early layers, so fine-tuning recovers the
 accuracy mainly by retraining the later blocks (our reading).</li>
 <li>A larger
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
 declares pairs of nearby but distinct points duplicates, so one of each
-pair is removed as if it were a copy; at
+pair is removed as if it were a copy. At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>=</mo><mn>3</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\epsilon = 3 \times 10^{-4}</annotation></semantics></math>,
 210 points that have no copy are removed. The comparison count within a
 cluster grows with the square of its size, so unequal clusters cost more
@@ -3241,6 +3242,6 @@ for LAION-440M.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-07 · 267 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-07 · 267 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

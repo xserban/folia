@@ -400,7 +400,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Fewer tokens per image</h1>
 <p class="subtitle">token reduction in the pretraining of vision transformers</p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -437,33 +437,33 @@ full-size ones.</p>
 encoder of FLIP’s ablations, and it is followed through masking (98 and
 49 tokens kept) and merging. The sections on lower resolution and
 packing use the models and image sizes of their papers: a ViT-H/14 at
-25, 36 and 256 tokens in §4, images of 64 and 100 tokens in the worked
+25, 36, and 256 tokens in §4, images of 64 and 100 tokens in the worked
 row of §6. Once, in §5, the example is extended to video: V-JEPA 2’s
 ViT-g encoder at 16 frames of 256 × 256 pixels (2,048 tokens) and at 64
 frames of 384 × 384 (18,432 tokens). The figures use a synthetic 224 ×
-224 picture with sky, ground and one small striped object, cut into the
-same 14 × 14 grid of patches, so that redundancy, dropping and merging
+224 picture with sky, ground, and one small striped object, cut into the
+same 14 × 14 grid of patches, so that redundancy, dropping, and merging
 can be seen.</p>
-<p><strong>Overview.</strong> The background section recalls patches, tokens
-and the transformer block. §1 derives the cost of a layer as a function
-of the token count. §2 treats random token dropping during training
-(MAE, FLIP, PatchDropout), §3 the train–test gap it creates and the
-remedies. §4 covers lower resolution and CLIPA’s inverse scaling law, §5
-progressive resolution in video pretraining. §6 covers sequence packing
-(NaViT), §7 token merging (ToMe, AdaMerge), §8 methods that allocate
-tokens by content. §9 reads the evidence: what each headline number
-measures. §10 summarises, §11 lists open questions.</p>
+<p><strong>Overview.</strong> The background section recalls patches,
+tokens, and the transformer block. §1 derives the cost of a layer as a
+function of the token count. §2 treats random token dropping during
+training (MAE, FLIP, PatchDropout), §3 the train–test gap it creates and
+the remedies. §4 covers lower resolution and CLIPA’s inverse scaling
+law, §5 progressive resolution in video pretraining. §6 covers sequence
+packing (NaViT), §7 token merging (ToMe, AdaMerge), §8 methods that
+allocate tokens by content. §9 reads the evidence: what each headline
+number measures. §10 summarises, §11 lists open questions.</p>
 <p><strong>Related lectures.</strong> Lecture 1 converts FLOPs into
-GPU-hours and treats the compute budgets of large pretraining runs; this
+GPU-hours and treats the compute budgets of large pretraining runs. This
 lecture uses its conversion. Lecture 2 covers LeVJEPA’s objective, in
-which dropping 95% of the tokens raises ImageNet accuracy; here only its
+which dropping 95% of the tokens raises ImageNet accuracy. Here only its
 dropping rule and its cost appear. Lecture 5 treats architectures that
 change the cost per token. Lecture 6 combines token reduction with the
 other levers and uses the progressive-resolution arithmetic of §5 as one
 stage of a stacked recipe.</p>
 <section id="background-patches-tokens-and-the-transformer-block"
 class="primer core">
-<h2 class="primer">Background: patches, tokens and the transformer
+<h2 class="primer">Background: patches, tokens, and the transformer
 block</h2>
 <div class="l1">
 <p><strong>In short.</strong> A ViT cuts the image into squares called
@@ -553,17 +553,17 @@ pixels becomes one token, so a clip of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
 frames gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mi>/</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>H</mi><mi>/</mi><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mi>/</mi><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(T/t)(H/p)(W/p)</annotation></semantics></math>
-tokens; V-JEPA 2 <span class="claim"
+tokens. V-JEPA 2 <span class="claim"
 src="2506.09985v1#S2.SS1.SSS0.Px2.p1">patchifies the video as a sequence
 of tubelets of size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">2\times 16\times 16</annotation></semantics></math></span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px2.p1">Assran et al. 2025, Section 2.1 Methodology, ‘Architecture’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>).
 Many ViTs prepend a learned <span class="term"
 data-def="A learned extra token prepended to the patch tokens; its output is used as a summary of the whole image, for example for classification."
-tabindex="0">[CLS] token</span> whose output summarises the image; the
+tabindex="0">[CLS] token</span> whose output summarises the image. The
 counts in this lecture leave it out unless stated, which changes the
-costs below by less than 1% at 196 tokens or more, by about 1% at 98 and
-by 2–4% at the shortest sequences used (25 to 49 tokens).</p>
+costs below by less than 1% at 196 tokens or more, by about 1% at 98,
+and by 2–4% at the shortest sequences used (25 to 49 tokens).</p>
 <p>A token carries no information about where its patch lay. A <span
 class="term"
 data-def="A vector added to (or a rotation applied to) each token that tells the transformer where its patch lies in the image; without it the model sees an unordered set."
@@ -622,11 +622,11 @@ then an output projection
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>→</mo><mi>m</mi><mo>→</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">d \to m \to d</annotation></semantics></math>
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>4</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">m = 4d</annotation></semantics></math>
-in ViT-B, L and H, applied to each token separately (<span class="term"
+in ViT-B, L, and H, applied to each token separately (<span class="term"
 data-def="Multilayer perceptron; in a transformer block, two linear layers with a nonlinearity between them, applied to every token separately. Its hidden size is usually four times the width."
 tabindex="0">MLP</span>).</li>
 </ol>
-<p>Steps 1, 4 (the projection) and 5 multiply each token by the same
+<p>Steps 1, 4 (the projection), and 5 multiply each token by the same
 matrices: their cost is proportional to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>.
 Steps 2 and 4 (the weighted sum) involve every pair of tokens: their
@@ -635,8 +635,8 @@ cost is proportional to
 Steps 1–4 together are <span class="term"
 data-def="The transformer operation in which every token computes scores with every other token (queries times keys), turns them into weights with a softmax and takes the weighted sum of the values."
 tabindex="0">self-attention</span>. §1 counts both parts.</p>
-<h3 id="flops-macs-and-the-cost-of-training">FLOPs, MACs and the cost of
-training</h3>
+<h3 id="flops-macs-and-the-cost-of-training">FLOPs, MACs, and the cost
+of training</h3>
 <p>Cost is counted in <span class="term"
 data-def="Floating-point operations. Here a multiply–add counts as two operations, so a matrix product of an a × b by a b × c matrix costs 2abc FLOPs."
 tabindex="0">FLOPs</span>, floating-point operations. Multiplying an
@@ -656,12 +656,12 @@ multiply-accumulate operation used in matrix
 multiplication</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2001.08361v1#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Kaplan et al. 2020, Section 2.1 Parameter and Compute Scaling of Transformers</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener" data-title="Scaling Laws for Neural Language Models" data-authors="Jared Kaplan, Sam McCandlish, Tom Henighan, and 7 others">Kaplan et al. 2020</a>).
 Several papers quoted below (PatchDropout, AdaMerge, and ToMe in its
-appendix tables) report MACs under the name “GFLOPs”; the lecture says
+appendix tables) report MACs under the name “GFLOPs”. The lecture says
 so where it quotes their numbers. A training step costs about three
 forward passes (the backward pass about twice the forward). Lecture 1
 converts FLOPs into <span class="term"
 data-def="One GPU busy for one hour; a unit of training cost that can be converted to money at a cloud price per GPU-hour."
-tabindex="0">GPU-hours</span>; FLOPs do not always predict <span
+tabindex="0">GPU-hours</span>. FLOPs do not always predict <span
 class="term"
 data-def="Elapsed real time of a training run, as opposed to a count of operations. It depends on hardware, kernels and memory traffic as well as on FLOPs."
 tabindex="0">wall-clock time</span>, a point §1 and §8 return to.</p>
@@ -671,9 +671,9 @@ class="term"
 data-def="The fraction of a sample’s patch tokens that are hidden or dropped; the keep rate is one minus the masking ratio."
 tabindex="0">masking ratio</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
-is the fraction of patch tokens removed; the keep rate is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow><annotation encoding="application/x-tex">1 - \rho</annotation></semantics></math>;
-the remaining tokens are <em>visible</em>. A <span class="term"
+is the fraction of patch tokens removed. The keep rate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow><annotation encoding="application/x-tex">1 - \rho</annotation></semantics></math>.
+The remaining tokens are <em>visible</em>. A <span class="term"
 data-def="A shared learned vector placed at the position of a hidden patch, written [M] or [MASK], so that a network knows a patch is missing there."
 tabindex="0">mask token</span>, written [M], is a learned vector that
 can stand in for a removed patch.</p>
@@ -700,9 +700,9 @@ about 3% of the cost of ViT-L, so halving the tokens roughly halves the
 cost; it does not quarter it. The pairwise part catches up with the rest
 only for long sequences, around 6,000 tokens for ViT-L: high-resolution
 images and video. <a class="figref" href="#fig-flops">Figure 1</a> draws
-the two parts to scale;
+the two parts to scale.
 <a class="figref" href="#fig-attnshare">Figure 2</a> shows where the
-crossover lies; <a class="figref" href="#fig-tokens">Figure 3</a> shows
+crossover lies. <a class="figref" href="#fig-tokens">Figure 3</a> shows
 why many patches of an ordinary picture repeat their neighbours.</p>
 </div>
 <h3 id="flop-count-of-one-layer">FLOP count of one layer</h3>
@@ -721,22 +721,22 @@ Counting each multiply–add as two FLOPs, the forward pass costs:</p>
 by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">d \times d</annotation></semantics></math>
 products,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup><mo>=</mo><mn>6</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">3 \times 2Nd^2 = 6Nd^2</annotation></semantics></math>;</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup><mo>=</mo><mn>6</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">3 \times 2Nd^2 = 6Nd^2</annotation></semantics></math>,</li>
 <li>output projection:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">2Nd^2</annotation></semantics></math>;</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">2Nd^2</annotation></semantics></math>,</li>
 <li>MLP:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">N \times d</annotation></semantics></math>
 by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">d \times m</annotation></semantics></math>
 and back,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn><mi>N</mi><mi>d</mi><mi>m</mi><mo>=</mo><mn>4</mn><mi>N</mi><mi>d</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">2 \times 2Ndm = 4Ndm</annotation></semantics></math>;</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn><mi>N</mi><mi>d</mi><mi>m</mi><mo>=</mo><mn>4</mn><mi>N</mi><mi>d</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">2 \times 2Ndm = 4Ndm</annotation></semantics></math>,</li>
 <li>scores
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><msup><mi>K</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">QK^\top</annotation></semantics></math>:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">N \times d</annotation></semantics></math>
 by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">d \times N</annotation></semantics></math>
 (summed over heads),
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mi>N</mi><mn>2</mn></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">2N^2d</annotation></semantics></math>;</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mi>N</mi><mn>2</mn></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">2N^2d</annotation></semantics></math>,</li>
 <li>weighted sum
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">AV</annotation></semantics></math>:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N \times N</annotation></semantics></math>
@@ -745,7 +745,7 @@ by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mi>N</mi><mn>2</mn></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">2N^2d</annotation></semantics></math>.</li>
 </ul>
 <p>Softmax, the normalisation layers, the nonlinearity, the patch
-embedding and the head cost
+embedding, and the head cost
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Nd)</annotation></semantics></math>
 or
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(hN^2)</annotation></semantics></math>
@@ -800,7 +800,7 @@ and
 is half of ours,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>N</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">4Nd</annotation></semantics></math>.
 Their table gives it as a single “Attention: Mask” row and does not
-derive it; it fits either a count of the scores
+derive it. It fits either a count of the scores
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><msup><mi>K</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">QK^\top</annotation></semantics></math>
 alone, without the weighted sum, or a causal language model, in which
 each token attends on average to half the context. A ViT’s tokens all
@@ -883,7 +883,7 @@ one layer as a strip
 wide and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>d</mi><mo>+</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">2d + m</annotation></semantics></math>
 high (area
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∝</mo><mn>8</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup><mo>+</mo><mn>4</mn><mi>N</mi><mi>d</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">\propto 8Nd^2 + 4Ndm</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∝</mo><mn>8</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup><mo>+</mo><mn>4</mn><mi>N</mi><mi>d</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">\propto 8Nd^2 + 4Ndm</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">6d</annotation></semantics></math>
 high and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">24Nd^2</annotation></semantics></math>
@@ -893,7 +893,7 @@ teal) and the pairwise work as a square
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N \times N</annotation></semantics></math>
 (area
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∝</mo><mn>4</mn><msup><mi>N</mi><mn>2</mn></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">\propto 4N^2d</annotation></semantics></math>,
-ochre); both share one scale, so the areas compare the two terms. At the
+ochre). Both share one scale, so the areas compare the two terms. At the
 caption state, ViT-L/16 at 224 × 224 with all tokens kept, the square is
 a small corner next to a tall strip: 196 tokens, 122.2 GFLOPs forward,
 about 366.5 GFLOPs for a training step, pairwise share 3.1%.
@@ -902,15 +902,15 @@ now 40% of the total for ViT-L. At the mechanism level, switch the
 encoder to ViT-B at 1024 (47%), or lower the keep rate to 0.25 at 224:
 the cost falls to 0.24×, almost exactly the keep rate. At the research
 level, switch to video and raise frames and resolution. Simplifications:
-patch embedding, normalisation, softmax and head left out; a training
-step taken as three forward passes; [CLS] left out.</p>
+patch embedding, normalisation, softmax, and head left out. A training
+step taken as three forward passes. [CLS] left out.</p>
 </div>
 <h3 id="checks-against-reported-numbers">Checks against reported
 numbers</h3>
 <p><strong>PatchDropout’s table.</strong> PatchDropout fine-tunes DeiT-B
 (a ViT-B/16 trained with the DeiT recipe, so with the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>768</mn></mrow><annotation encoding="application/x-tex">d = 768</annotation></semantics></math>,
-12 layers and
+12 layers, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>3072</mn></mrow><annotation encoding="application/x-tex">m = 3072</annotation></semantics></math>),
 and its table lists <span class="claim" src="2208.07220v2#S5.T1">17.58
 “GFLOPs” at 224 × 224, and 449.98, 180.64 and 79.96 at 896 × 896 with
@@ -919,8 +919,8 @@ keep rates 1, 0.50 and
 (<a class="cite" href="https://arxiv.org/abs/2208.07220" target="_blank" rel="noopener" data-title="PatchDropout: Economizing Vision Transformers Using Patch Dropout" data-authors="Yue Liu, Christos Matsoukas, Fredrik Strand, and 2 others">Liu et al. 2022a</a>).
 Its “GFLOPs” are MACs: our count for DeiT-B with the [CLS] token gives
 17.45 GMACs at 224 × 224 (197 tokens) against 17.58 reported, and at 896
-× 896 (3,137 tokens) 447.8, 178.6 and 78.0 GMACs at keep rates 1, 0.5
-and 0.25 against 449.98, 180.64 and 79.96 reported. The small remainder
+× 896 (3,137 tokens) 447.8, 178.6, and 78.0 GMACs at keep rates 1, 0.5,
+and 0.25 against 449.98, 180.64, and 79.96 reported. The small remainder
 is the parts our formula leaves out.</p>
 <p><strong>FLIP’s FLOP ratios.</strong> FLIP reports <span class="claim"
 src="2212.00794v2#S3.T1">0.52× and 0.28×
@@ -964,20 +964,20 @@ in the forward FLOPs of a layer,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>+</mo><mn>2</mn><mi>d</mi><mo>+</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N/(N + 2d + m)</annotation></semantics></math>,
 against the token count
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
-on a logarithmic axis, for ViT-B, ViT-L, ViT-H and ViT-g. Marked: 196
-(224² image), 1,568 and 2,048 (16-frame clips), 4,096 (1024² document)
+on a logarithmic axis, for ViT-B, ViT-L, ViT-H, and ViT-g. Marked: 196
+(224² image), 1,568 and 2,048 (16-frame clips), 4,096 (1024² document),
 and 18,432 (64-frame clip at 384²) tokens. The pairwise part is a few
 percent at 196 tokens for every width and passes one half only to the
 right of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>2</mn><mi>d</mi><mo>+</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">N = 2d + m</annotation></semantics></math>
 (6,144 for ViT-L, vertical tick). <em>Try:</em> hover a marker to read
-the share for each model. Simplification: forward FLOPs only; a fused
+the share for each model. Simplification: forward FLOPs only. A fused
 attention kernel changes memory, not this count.</p>
 </div>
 <p><strong>Memory.</strong> The activations a layer keeps for the
 backward pass grow with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>;
-the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>.
+The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N \times N</annotation></semantics></math>
 score matrix of each head adds a quadratic term unless a <span
 class="term"
@@ -1010,7 +1010,7 @@ neighbouring patches</h3>
 <p>MAE explains why so many tokens can be removed: <span class="claim"
 src="2111.06377v3#S1.p5">images, on the contrary, are natural signals
 with heavy spatial redundancy—e.g., a missing patch can be recovered
-from neighboring
+from neighbouring
 patches</span><label id="note-12" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">He et al. 2021, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2111.06377" target="_blank" rel="noopener" data-title="Masked Autoencoders Are Scalable Vision Learners" data-authors="Kaiming He, Xinlei Chen, Saining Xie, and 3 others">He et al. 2021</a>).
 PatchDropout projects the patches of a mammogram with <span class="term"
@@ -1022,19 +1022,19 @@ regions</span><label id="note-13" for="sn-15" class="margin-toggle sidenote-numb
 (<a class="cite" href="https://arxiv.org/abs/2208.07220" target="_blank" rel="noopener" data-title="PatchDropout: Economizing Vision Transformers Using Patch Dropout" data-authors="Yue Liu, Christos Matsoukas, Fredrik Strand, and 2 others">Liu et al. 2022a</a>).
 Darcet et al. <span class="claim"
 src="2309.16588v2#S2.SS1.SSS0.Px3.p1">measure the cosine similarity
-between high-norm tokens and their 4 neighbors right after the patch
+between high-norm tokens and their 4 neighbours right after the patch
 embedding
 layer</span><label id="note-14" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.16588v2#S2.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px3.p1">Darcet et al. 2023, Section 2.1 Artifacts in the local features of DINOv2, ‘High-norm tokens appear where pat…</a></span></span>
 and find that <span class="claim"
 src="2309.16588v2#S2.SS1.SSS0.Px3.p1">high-norm tokens appear on patches
 that are very similar to their
-neighbors</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>
+neighbours</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2309.16588" target="_blank" rel="noopener" data-title="Vision Transformers Need Registers" data-authors="Timothée Darcet, Maxime Oquab, Julien Mairal, Piotr Bojanowski">Darcet et al. 2023</a>).
 A quantitative claim that neighbouring patch embeddings of smooth
 backgrounds exceed a <span class="term"
 data-def="The dot product of two vectors divided by the product of their lengths: 1 for vectors pointing the same way, 0 for orthogonal ones."
 tabindex="0">cosine similarity</span> of 0.95 in early layers circulates
-in summaries of token merging; no paper read for this lecture measures
+in summaries of token merging. No paper read for this lecture measures
 it. <a class="figref" href="#fig-tokens">Figure 3</a> shows the idea in
 pixel space on the running picture.</p>
 <div id="fig-tokens" class="figure" data-widget="tokens">
@@ -1046,7 +1046,7 @@ minus the similarity): patches like their neighbours fade into the page,
 the others stand out. Sky and ground patches are close to their
 neighbours (means 0.94 and 0.95); the patches on the horizon (about
 0.48) and those of the small object (about 0.29) are not. <em>Try:</em>
-hover a patch to read its similarity; click “show object” to outline the
+hover a patch to read its similarity. Click “show object” to outline the
 object’s four patches. This is pixel similarity on a synthetic picture,
 not the similarity of learned embeddings, which the papers read here do
 not measure layer by layer.</p>
@@ -1080,9 +1080,9 @@ a random subset of them keeps most of what the image shows, at a
 fraction of the cost. MAE and FLIP give the encoder only 25–50% of the
 patches during pretraining; PatchDropout does the same during supervised
 fine-tuning. The saving is spent on larger batches, more images per
-hour, larger images or larger models. At 50% the methods lose little or
+hour, larger images, or larger models. At 50% the methods lose little or
 nothing, and FLIP gains slightly when the saving is spent on a doubled
-batch; random dropping also acts as a regulariser. A small object can
+batch. Random dropping also acts as a regulariser. A small object can
 lose all its patches in one draw, but different draws keep different
 patches, and <a class="figref" href="#fig-maskdemo">Figure 4</a> lets
 you count how often that happens.</p>
@@ -1107,7 +1107,7 @@ N_{\text{enc}} = (1 - \rho)\,N
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mspace width="0.167em"></mspace><msub><mi>C</mi><mtext mathvariant="normal">layer</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mtext mathvariant="normal">enc</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L\,C_{\text{layer}}(N_{\text{enc}})</annotation></semantics></math>
 from §1. For the running example,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\rho = 0.5</annotation></semantics></math>
-gives 98 tokens and 0.49× the encoder cost;
+gives 98 tokens and 0.49× the encoder cost.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">\rho = 0.75</annotation></semantics></math>
 gives 49 tokens and 0.24×.</p>
 <p>What the saving buys depends on the paper. FLIP doubles the batch
@@ -1141,7 +1141,7 @@ by 3.3×. This leads to a 2.8× wall-clock speedup in our
 implementation</span><label id="note-19" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S4.SS1.SSS0.Px3.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px3.p3">He et al. 2021, Section 4.1 Main Properties, ‘Mask token’</a></span></span>,
 and <span class="claim"
 src="2111.06377v3#S4.SS1.SSS0.Px3.p3">3.5–4.1×</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>
-for a one-block decoder, a ViT-H encoder or both. These speedups are
+for a one-block decoder, a ViT-H encoder, or both. These speedups are
 measured against an MAE whose encoder processes all patch positions with
 mask tokens (196 for a ViT/16 at 224 × 224, 256 for the ViT-H/14), not
 against a model trained without masking: <span class="claim"
@@ -1236,15 +1236,15 @@ counterpart and 2× faster (masking
 The headline speedup compares time to similar accuracy across schedules:
 <span class="claim" src="2212.00794v2#S1.F1">as the CLIP baseline takes
 ~2,500 TPU-days training, a speedup of 3.7× can save ~1,800
-TPU-days</span><label id="note-25" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S1.F1" target="_blank" rel="noopener" title="paragraph S1.F1">Li et al. 2022, Figure 1</a></span></span>;
-the text states the same more cautiously, <span class="claim"
+TPU-days</span><label id="note-25" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S1.F1" target="_blank" rel="noopener" title="paragraph S1.F1">Li et al. 2022, Figure 1</a></span></span>.
+The text states the same more cautiously, <span class="claim"
 src="2212.00794v2#S1.p4">FLIP trains &gt;3× faster in wall-clock time
 for reaching similar
 accuracy</span><label id="note-26" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Li et al. 2022, Section 1 Introduction</a></span></span>.
 In <span class="term"
 data-def="Evaluation of frozen features: only a linear classifier is trained on top of the encoder’s output."
 tabindex="0">linear probing</span> on ImageNet-1K (ViT-L/16, 32 epochs
-on LAION-400M; the FLIP models of its main results use <span
+on LAION-400M. The FLIP models of its main results use <span
 class="claim" src="2212.00794v2#S4.SS2.SSS0.Px1.p3">a 64k batch, 50%
 masking ratio, and unmasked
 tuning</span><label id="note-27" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S4.SS2.SSS0.Px1.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p3">Li et al. 2022, Section 4.2 Comparisons with CLIP, ‘ImageNet zero-shot transfer’</a></span></span>,
@@ -1264,7 +1264,7 @@ with keep rates from 0.05 to 1, applied during supervised <span
 class="term"
 data-def="Continuing to train a pretrained model, usually all its weights, on a target task or at a new setting such as a higher resolution."
 tabindex="0">fine-tuning</span>, not pretraining: <span class="claim"
-src="2208.07220v2#A2.p1">all models are initialized from ImageNet-21k
+src="2208.07220v2#A2.p1">all models are initialised from ImageNet-21k
 pre-trained weights and subsequently fine-tuned on the target
 task</span><label id="note-30" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07220v2#A2.p1" target="_blank" rel="noopener" title="paragraph A2.p1">Liu et al. 2022a, Appendix B Models and training protocols</a></span></span>.
 <span class="claim" src="2208.07220v2#S3.F3">Uniformly sample a subset
@@ -1281,7 +1281,7 @@ against 449.98 GFLOPs (MACs) with AUC 66.63% against
 66.47%</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>,
 a 5.6× saving with no loss in <span class="term"
 data-def="Area under the receiver operating characteristic curve: the probability that a randomly chosen positive case is scored above a randomly chosen negative one."
-tabindex="0">AUC</span>; the abstract rounds this to <span class="claim"
+tabindex="0">AUC</span>. The abstract rounds this to <span class="claim"
 src="2208.07220v2#abstract">a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">5\times</annotation></semantics></math>
 savings in computation and
@@ -1309,12 +1309,12 @@ global view,
 for a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>96</mn><mn>2</mn></msup><annotation encoding="application/x-tex">96^{2}</annotation></semantics></math>
 local
-view</span><label id="note-35" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Kuhn et al. 2026, Section 3.2 Architecture</a></span></span>;
-with <span class="claim"
+view</span><label id="note-35" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Kuhn et al. 2026, Section 3.2 Architecture</a></span></span>.
+With <span class="claim"
 src="2608.27395v1#S0.F1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">95\%</annotation></semantics></math>
 of the patch tokens dropped uniformly at
 random</span><label id="note-36" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S0.F1" target="_blank" rel="noopener" title="paragraph S0.F1">Kuhn et al. 2026, Figure 1</a></span></span>,
-about 157 and 29 tokens remain (our arithmetic; the paper gives <span
+about 157 and 29 tokens remain (our arithmetic. The paper gives <span
 class="claim" src="2608.27395v1#S4.SS2.p1">approximately
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>29</mn><annotation encoding="application/x-tex">29</annotation></semantics></math>
 processed
@@ -1360,11 +1360,11 @@ processes all
 tokens, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mtext mathvariant="normal">enc</mtext></msub><mo>=</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N_{\text{enc}} = N</annotation></semantics></math>.
 OpenVision 2 reduces the encoder’s tokens separately, through the
-low-resolution curriculum of CLIPA (§4); in its ablation, <span
+low-resolution curriculum of CLIPA (§4). In its ablation, <span
 class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2026-papers-liu-openvision#p46">the
 training time reduces from 217h (CapPa baseline) to 190h with masked
-tokens only, to 67h with CLIPA optimization only, and further to 55h
+tokens only, to 67h with CLIPA optimisation only, and further to 55h
 when both strategies are
 combined</span><label id="note-42" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Liu_OpenVision_2_A_Family_of_Generative_Pretrained_Visual_Encoders_for_CVPR_2026_paper.pdf" target="_blank" rel="noopener" title="paragraph p46">Liu et al. 2026, 3.3. Training Efficiency and Scalability</a></span></span>
 (ViT-L/14 at 224).</p>
@@ -1372,14 +1372,14 @@ combined</span><label id="note-42" for="sn-54" class="margin-toggle sidenote-num
 <p>Removing tokens also changes what is learned. PatchDropout, sampling
 a keep rate between 0.5 and 1 at every step, reports that <span
 class="claim" src="2208.07220v2#S5.SS0.SSS0.Px3.p2">it provides
-regularization in the sense that generalization is improved across all
+regularisation in the sense that generalisation is improved across all
 the
 datasets</span><label id="note-43" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07220v2#S5.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p2">Liu et al. 2022a, Section 5 Results and Discussion, ‘Can PatchDropout be used as a regularisation method?’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2208.07220" target="_blank" rel="noopener" data-title="PatchDropout: Economizing Vision Transformers Using Patch Dropout" data-authors="Yue Liu, Christos Matsoukas, Fredrik Strand, and 2 others">Liu et al. 2022a</a>).
 In FLIP, at the same batch size of 16k, <span class="claim"
 src="2212.00794v2#S4.SS1.SSS0.Px2.p2">the 50% masking entry reaches
 68.5% against the baseline’s 68.6%, and the authors suggest that the
-regularization introduced by masking can reduce
+regularisation introduced by masking can reduce
 overfitting</span><label id="note-44" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S4.SS1.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px2.p2">Li et al. 2022, Section 4.1 Ablations, ‘Batch size’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2212.00794" target="_blank" rel="noopener" data-title="Scaling Language-Image Pre-training via Masking" data-authors="Yanghao Li, Haoqi Fan, Ronghang Hu, and 2 others">Li et al. 2022</a>).
 LeVJEPA reads dropping the same way: <span class="claim"
@@ -1418,22 +1418,22 @@ retained</span><sup class="sn-ref"><a href="#note-13" title="Same source as note
 open.</p>
 <div id="fig-maskdemo" class="figure" data-widget="maskdemo">
 <p><strong>Figure 4.</strong> The running picture under random token
-dropping. Kept patches are shown; dropped ones are greyed out (magenta
+dropping. Kept patches are shown. Dropped ones are greyed out (magenta
 outline). The readout gives the tokens kept and the encoder’s forward
 cost from §1 for a ViT-L/16. At the caption state, keep rate 0.25: 49 of
 196 tokens, 29.8 GFLOPs (0.24× the full image). <em>Try:</em> before
 pressing “draw 20 masks”, guess how many of 20 draws drop all four
-patches of the object (outlined in ochre); the independent-patch
+patches of the object (outlined in ochre). The independent-patch
 estimate is about 6 of 20 at keep rate 0.25, the figure counts actual
 draws. At the mechanism level, switch to block or contiguous masking:
 the same number of tokens, but whole regions disappear together. Over
 1,000 draws at keep rate 0.25 the object loses all its patches in 31% of
-random masks, 83% of block masks and 60% of contiguous masks; contiguous
-masks also keep it whole in 14% of draws, random and block masks in
-under 1%. Simplification: masks act on the 14 × 14 grid of a synthetic
-picture; the contiguous mode uses smooth value noise as a stand-in for
-Perlin noise (smooth, spatially correlated random noise, used by AFFMAE
-in §8).</p>
+random masks, 83% of block masks, and 60% of contiguous masks.
+Contiguous masks also keep it whole in 14% of draws, random and block
+masks in under 1%. Simplification: masks act on the 14 × 14 grid of a
+synthetic picture. The contiguous mode uses smooth value noise as a
+stand-in for Perlin noise (smooth, spatially correlated random noise,
+used by AFFMAE in §8).</p>
 </div>
 </section>
 <section id="the-traintest-gap-of-masking" class="core">
@@ -1445,13 +1445,14 @@ token attends to a different mix of neighbours, and, if mask tokens were
 used, the test images contain none of them. This is a <span class="term"
 data-def="A difference between the inputs a model sees in training and those it sees at test time."
 tabindex="0">distribution shift</span> between training and test. The
-papers handle it in a few ways: keep mask tokens out of the encoder so
-that it only ever sees real patches (MAE); evaluate on whole images
-anyway, which works well (FLIP); add a short phase of training on whole
-images (FLIP’s unmasked tuning); vary the drop rate so that some images
-are seen whole (NaViT); and, when the resolution changes, finish
-training at the test resolution (CLIPA-v2, V-JEPA 2).
-<a class="figref" href="#fig-gap">Figure 5</a> collects the numbers.</p>
+papers handle it in a few ways: (i) keep mask tokens out of the encoder
+so that it only ever sees real patches (MAE), (ii) evaluate on whole
+images anyway, which works well (FLIP), (iii) add a short phase of
+training on whole images (FLIP’s unmasked tuning), (iv) vary the drop
+rate so that some images are seen whole (NaViT), and (v) when the
+resolution changes, finish training at the test resolution (CLIPA-v2,
+V-JEPA 2). <a class="figref" href="#fig-gap">Figure 5</a> collects the
+numbers.</p>
 </div>
 <h3 id="kinds-of-gap-and-their-remedies">Kinds of gap and their
 remedies</h3>
@@ -1530,7 +1531,7 @@ PatchDropout exhibit increased robustness against information
 removal</span><label id="note-53" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07220v2#S5.SS0.SSS0.Px3.p3" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p3">Liu et al. 2022a, Section 5 Results and Discussion, ‘Can PatchDropout be used as a regularisation method?’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2208.07220" target="_blank" rel="noopener" data-title="PatchDropout: Economizing Vision Transformers Using Patch Dropout" data-authors="Yue Liu, Christos Matsoukas, Fredrik Strand, and 2 others">Liu et al. 2022a</a>).</p>
 <p><strong>Merged tokens (ToMe).</strong> Token merging (§7) changes the
-softmax because one token can stand for several patches; ToMe corrects
+softmax because one token can stand for several patches. ToMe corrects
 this with proportional attention. <span class="claim"
 src="2210.09461v3#S4.SS1.SSS0.Px3.p1">Surprisingly, proportional
 attention is necessary for supervised models (e.g., AugReg, SWAG, DeiT),
@@ -1553,13 +1554,13 @@ fine-tunes at 224 and then 336 pixels, V-JEPA 2 cools down at 384. The
 <span class="term"
 data-def="A vector added to (or a rotation applied to) each token that tells the transformer where its patch lies in the image; without it the model sees an unordered set."
 tabindex="0">position embedding</span> must carry over to the larger
-grid; V-JEPA 2 uses <span class="claim"
+grid. V-JEPA 2 uses <span class="claim"
 src="2506.09985v1#S2.SS1.SSS0.Px2.p1">a 3D extension of traditional
 1D-RoPE</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>),
-and NaViT found that factorized embeddings extrapolate better than
+and NaViT found that factorised embeddings extrapolate better than
 learned 2D ones, which <span class="claim"
-src="2307.06304v1#S3.SS4.p2">in particular struggle to generalize to
+src="2307.06304v1#S3.SS4.p2">in particular struggle to generalise to
 higher
 resolution</span><label id="note-56" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Dehghani et al. 2023b, Section 3.4 Positional embeddings</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2307.06304" target="_blank" rel="noopener" data-title="Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution" data-authors="Mostafa Dehghani, Basil Mustafa, Josip Djolonga, and 12 others">Dehghani et al. 2023b</a>).
@@ -1576,16 +1577,16 @@ which V-JEPA 2 cites for its progressive schedule.</p>
 panel has its own axis). Left (FLIP, ViT-L/16, zero-shot ImageNet-1K
 top-1, 6.4-epoch ablation): for 50% and 75% masking, evaluation with
 masks (66.4, 60.9), an ensemble of complementary masked views (68.1,
-65.1), whole images (69.6, 68.2) and whole images after 0.32 epoch of
-unmasked tuning (70.1, 69.5); the dashed line is the unmasked CLIP
+65.1), whole images (69.6, 68.2), and whole images after 0.32 epoch of
+unmasked tuning (70.1, 69.5). The dashed line is the unmasked CLIP
 baseline (68.6). Right (MAE, ViT-L/16, ImageNet-1K): linear probing and
 fine-tuning with and without mask tokens in the encoder (59.6 against
-73.5; 84.2 against 84.9). Every bar is a number from the papers. Notice
+73.5, 84.2 against 84.9). Every bar is a number from the papers. Notice
 that ignoring the gap already beats masked evaluation, and that at 75% a
 short unmasked phase adds 1.3 points, above the unmasked baseline (69.5
 against 68.6). <em>Try:</em> switch the left panel to show the
 difference from the baseline. Simplification: numbers from two papers
-with different objectives; compare within a panel, not across.</p>
+with different objectives. Compare within a panel, not across.</p>
 </div>
 </section>
 <section id="lower-resolution-and-the-inverse-scaling-law" class="core">
@@ -1687,15 +1688,15 @@ input</span><label id="note-65" for="sn-85" class="margin-toggle sidenote-number
 <p><strong>Figure 6.</strong> The inverse scaling law and what it buys.
 Left: drop in zero-shot ImageNet accuracy when fine-tuning with 50% of
 the image tokens, against model size (S/16 1.8, B/16 1.1, L/16 0.8, H/14
-0.4 points; CLIPA-v2). The larger the model, the smaller the loss.
-Right: per-image forward cost of the ViT-H/14 image encoder at 25, 36
-and 256 tokens (31.6, 45.5 and 332.9 GFLOPs, ours); the readout gives
+0.4 points, CLIPA-v2). The larger the model, the smaller the loss.
+Right: per-image forward cost of the ViT-H/14 image encoder at 25, 36,
+and 256 tokens (31.6, 45.5, and 332.9 GFLOPs, ours). The readout gives
 the saving relative to 256 tokens (10.5× and 7.3×). <em>Try:</em>
 compare the right panel with the token counts: 25 and 36 tokens are 10.2
 and 7.1 times fewer than 256 and cost 10.5 and 7.3 times less, slightly
 more than in proportion, because the pairwise term shrinks with the
 square of the token count. Simplification: the left panel’s points come
-from one fine-tuning experiment per model; the right panel counts
+from one fine-tuning experiment per model. The right panel counts
 image-encoder FLOPs only, not the text encoder or the loss.</p>
 </div>
 <h3 id="clipa-v2s-reported-costs">CLIPA-v2’s reported costs</h3>
@@ -1796,7 +1797,7 @@ A100-hours). The abstract’s comparison is with the OpenCLIP G/14 row:
 <span class="claim" src="2306.15658v1#abstract">surpassing the prior
 best CLIP model (from OpenCLIP, 80.1%) by 1.0% and meanwhile reducing
 the computational cost by
-~39×</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>;
+~39×</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>366</mn><mo>,</mo><mn>105</mn><mi>/</mi><mn>9</mn><mo>,</mo><mn>324</mn><mo>=</mo><mn>39.3</mn></mrow><annotation encoding="application/x-tex">366{,}105 / 9{,}324 = 39.3</annotation></semantics></math>,
 and so is the ratio of A100-hours. That baseline is a larger model (G/14
 against H/14), trained on other data, with 2.9 times as many samples
@@ -1824,8 +1825,8 @@ at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>247</mn><mo>,</mo><mn>864</mn><mi>/</mi><mn>13</mn><mo>,</mo><mn>613</mn><mo>=</mo><mn>18.2</mn></mrow><annotation encoding="application/x-tex">247{,}864 / 13{,}613 = 18.2</annotation></semantics></math>
 times lower estimated cost, the paper’s “~18×”. In A100-hours the ratio
 is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>216</mn><mo>,</mo><mn>712</mn><mi>/</mi><mn>8</mn><mo>,</mo><mn>640</mn><mo>=</mo><mn>25.1</mn></mrow><annotation encoding="application/x-tex">216{,}712 / 8{,}640 = 25.1</annotation></semantics></math>;
-the two rows are priced at different rates per hour. CLIPA-v2 also sees
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>216</mn><mo>,</mo><mn>712</mn><mi>/</mi><mn>8</mn><mo>,</mo><mn>640</mn><mo>=</mo><mn>25.1</mn></mrow><annotation encoding="application/x-tex">216{,}712 / 8{,}640 = 25.1</annotation></semantics></math>.
+The two rows are priced at different rates per hour. CLIPA-v2 also sees
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32.0</mn><mi>/</mi><mn>13.44</mn><mo>=</mo><mn>2.4</mn></mrow><annotation encoding="application/x-tex">32.0 / 13.44 = 2.4</annotation></semantics></math>
 times fewer samples. This is still a comparison of two whole recipes
 (number of samples, resolution schedule, masking in fine-tuning), not of
@@ -1845,7 +1846,7 @@ tokens) and only the last 12,000 steps on long, high-resolution ones (64
 frames of 384 × 384, 18,432 tokens). A long clip has 9 times the tokens
 but costs about 22 times as much, because at that length the pairwise
 attention term dominates. Doing only the last 5% of steps at full size
-therefore saves about 11× in encoder FLOPs by our count; the paper
+therefore saves about 11× in encoder FLOPs by our count. The paper
 reports 8.4× in GPU time against a projected full-resolution run, which
 was not trained. <a class="figref" href="#fig-progres">Figure 7</a>
 draws the schedule and its cost.</p>
@@ -1855,13 +1856,13 @@ draws the schedule and its cost.</p>
 src="2506.09985v1#S2.SS1.SSS0.Px1.p1">an encoder and a predictor, which
 predicts the representation of masked video
 parts</span><label id="note-69" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p1">Assran et al. 2025, Section 2.1 Methodology, ‘Mask-Denoising in Representation Space’</a></span></span>
-from a clip with dropped patches; the targets come from a target
+from a clip with dropped patches. The targets come from a target
 encoder, a copy of the encoder kept as an <span class="term"
 data-def="A copy of the network whose weights are an exponential moving average of the trained network’s weights; self-distillation methods use its outputs as targets, at the cost of an extra forward pass per step."
 tabindex="0">EMA teacher</span>. The counts below are for the encoder
 alone. V-JEPA 2’s ViT-g encoder
 (<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>)
-has width 1408, 40 layers and an MLP of 6144: <span class="claim"
+has width 1408, 40 layers, and an MLP of 6144: <span class="claim"
 src="2506.09985v1#A1.T12">ViT-g | 1B | 1408 | 40 | 22 |
 6144</span><label id="note-70" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A1.T12" target="_blank" rel="noopener" title="paragraph A1.T12">Assran et al. 2025, Table 12</a></span></span>.
 The schedule in the text: <span class="claim"
@@ -1878,7 +1879,7 @@ src="2506.09985v1#A1.T9">3,072</span><label id="note-72" for="sn-100" class="mar
 clips in both phases, so the cost per step scales with the cost per
 clip. The <span class="term"
 data-def="The final phase of a learning-rate schedule in which the rate is decayed towards zero; V-JEPA 2 also raises clip length and resolution during it."
-tabindex="0">cooldown</span> is the only phase at the target size; the
+tabindex="0">cooldown</span> is the only phase at the target size. The
 3D-RoPE position code carries the model from the 8 × 16 × 16 token grid
 to 32 × 24 × 24.</p>
 <p>With tubelets of 2 × 16 × 16, a 16-frame 256² clip has
@@ -1907,7 +1908,7 @@ reduction in GPU time for a model that can ingest 64-frame,
 resolution inputs, compared to directly training such a model from
 scratch at full resolution throughout all phases of
 training</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>.
-The full-resolution run was not trained; it is the <span class="claim"
+The full-resolution run was not trained. It is the <span class="claim"
 src="2506.09985v1#S2.F5">projected time for full-resolution
 training</span><label id="note-73" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.F5" target="_blank" rel="noopener" title="paragraph S2.F5">Assran et al. 2025, Figure 5</a></span></span>,
 and the same caption says <span class="claim"
@@ -1921,12 +1922,12 @@ inputs would require roughly
 GPU-years</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>,
 on A100 GPUs according to the figure caption.</p>
 <p>Our 11× and the paper’s 8.4× differ for reasons we can name but not
-quantify: the paper measures GPU time of the whole training step, which
-includes the predictor, the target encoder’s forward pass and the work
-outside matrix products, and our count includes none of them; masking in
-V-JEPA’s objective shortens the context encoder’s sequence, which
-reduces the pairwise term and with it the advantage of the short clips;
-and measured time is not proportional to FLOPs (§1).</p>
+quantify: (i) the paper measures GPU time of the whole training step,
+which includes the predictor, the target encoder’s forward pass, and the
+work outside matrix products, and our count includes none of them, (ii)
+masking in V-JEPA’s objective shortens the context encoder’s sequence,
+which reduces the pairwise term and with it the advantage of the short
+clips, and (iii) measured time is not proportional to FLOPs (§1).</p>
 <p>The iteration counts are given two ways in V-JEPA 2
 (<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>).
 The text gives 12K + 228K = 240K steps at low resolution followed by 12K
@@ -1936,7 +1937,7 @@ src="2506.09985v1#S2.F5">252K iterations at 16 frames /
 resolution, followed by 12K cooldown
 iterations</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>.
 Read the caption’s way, 252K + 12K steps against 264K at full size, our
-ratio becomes 11.4 instead of 11.1; the difference does not matter for
+ratio becomes 11.4 instead of 11.1. The difference does not matter for
 the argument.</p>
 <p>What the cooldown buys
 (<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>):
@@ -1968,31 +1969,31 @@ Epic-Kitchens-100)</span><label id="note-79" for="sn-111" class="margin-toggle s
 None of these is compared with a model trained at full resolution
 throughout, since that model was not trained.</p>
 <p>The 60 GPU-years divided by 8.4 is 7.1 A100-years (about 62,600
-GPU-hours), an estimate that circulates in secondary sources; one
+GPU-hours), an estimate that circulates in secondary sources. One
 summary gives <span class="claim" src="url_abhik-ai-papers-vjepa2#p91">7
 GPU-years instead of
 60</span><label id="note-80" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.abhik.ai/papers/vjepa2" target="_blank" rel="noopener" title="paragraph p91">V-JEPA 2: Self-Supervised Video Models Enable Understanding,, Why V-JEPA 2 Matters</a></span></span>
 (<a class="cite" href="https://www.abhik.ai/papers/vjepa2" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning">V-JEPA 2: Self-Supervised Video Models Enable Understanding,</a>).
-It is arithmetic on the paper’s numbers, not a measured cost; Lecture 1
+It is arithmetic on the paper’s numbers, not a measured cost. Lecture 1
 discusses the conversion. How progressive resolution combines with the
 other levers is the subject of Lecture 6.</p>
 <div id="fig-progres" class="figure" data-widget="progres">
 <p><strong>Figure 7.</strong> Progressive resolution for V-JEPA 2’s
 ViT-g as the forward cost per clip (TFLOPs, from §1) against training
-iteration. Slate: 240K iterations at 2,048 tokens; ochre: the cooldown
-at 18,432 tokens; dashed outline: a run at full size throughout. The
+iteration. Slate: 240K iterations at 2,048 tokens. Ochre: the cooldown
+at 18,432 tokens. Dashed outline: a run at full size throughout. The
 area under each curve is the encoder compute of the schedule. At the
 caption state (the paper’s schedule: 12K cooldown iterations at 64
 frames of 384²), a long clip costs 22.4× a short one and the schedule as
 a whole 11.1× less than full size throughout (ours, encoder forward
-only; the paper reports 8.4× in GPU time against a projected
+only. The paper reports 8.4× in GPU time against a projected
 full-resolution run). <em>Try:</em> lengthen the cooldown to 48K of the
 252K iterations: the saving falls to 4.4×. At the mechanism level, raise
 the cooldown crop to 512 (32,768 tokens): a long clip now costs 60.7× a
 short one and the saving rises to 15.8×, because the full-size run
 becomes even more expensive. Simplifications: total fixed at 252K
-iterations; encoder forward FLOPs only; same batch in all phases; no
-predictor, target encoder or masking.</p>
+iterations. Encoder forward FLOPs only. Same batch in all phases. No
+predictor, target encoder, or masking.</p>
 </div>
 </section>
 <section id="sequence-packing" class="core">
@@ -2029,8 +2030,8 @@ The pieces
 <li><strong>Greedy packing.</strong> <span class="claim"
 src="2307.06304v1#A1.SS3.p1">A simple greedy approach is used which adds
 examples to the first sequence with enough remaining
-space</span><label id="note-83" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#A1.SS3.p1" target="_blank" rel="noopener" title="paragraph A1.SS3.p1">Dehghani et al. 2023b, A.3 Packing algorithm</a></span></span>;
-the rest of each sequence is filled with <span class="term"
+space</span><label id="note-83" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#A1.SS3.p1" target="_blank" rel="noopener" title="paragraph A1.SS3.p1">Dehghani et al. 2023b, A.3 Packing algorithm</a></span></span>.
+The rest of each sequence is filled with <span class="term"
 data-def="A dummy token added to fill a fixed sequence length; it is masked out of attention and of the loss but still occupies compute in dense kernels."
 tabindex="0">padding tokens</span>
 (<a class="cite" href="https://arxiv.org/abs/2307.06304" target="_blank" rel="noopener" data-title="Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution" data-authors="Mostafa Dehghani, Basil Mustafa, Josip Djolonga, and 12 others">Dehghani et al. 2023b</a>).</li>
@@ -2063,7 +2064,7 @@ examples costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>
 and packing raises
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.</li>
-<li><strong>Position embeddings.</strong> Factorized
+<li><strong>Position embeddings.</strong> Factorised
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
@@ -2082,12 +2083,12 @@ ratio</span><label id="note-88" for="sn-120" class="margin-toggle sidenote-numbe
 (this
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,
 the side of a square of equal area, is NaViT’s notation and is used only
-here; it is not ToMe’s
+here. It is not ToMe’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
-of §7); drop rates can be constant, Beta-distributed, tied to resolution
-or scheduled (§3).</li>
+of §7). Drop rates can be constant, Beta-distributed, tied to
+resolution, or scheduled (§3).</li>
 </ul>
-<p><strong>Worked row (ours).</strong> Three images of 64, 100 and 64
+<p><strong>Worked row (ours).</strong> Three images of 64, 100, and 64
 tokens fill
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>228</mn><annotation encoding="application/x-tex">228</annotation></semantics></math>
 of a 256-token row: 28 padding tokens, 10.9% of the row. The
@@ -2098,7 +2099,7 @@ of the
 attention entries, 27.8%. A dense kernel computes all 65,536 and masks
 the rest, so 72% of the pairwise work of this row is wasted. By §1 the
 pairwise work is only a few percent of a layer’s cost at 256 tokens, so
-the waste is a few percent of the total; this is NaViT’s own argument,
+the waste is a few percent of the total. This is NaViT’s own argument,
 and it weakens for long rows of many small images.</p>
 <div id="fig-packing" class="figure" data-widget="packing">
 <p><strong>Figure 8.</strong> Sequence packing on a stream of 200
@@ -2110,16 +2111,16 @@ into rows, and padding is magenta. Beside the selected row, its
 block-diagonal attention mask: teal blocks are the entries used, grey
 the entries a dense kernel computes and discards. At the caption state
 (rows of 256 tokens, no dropping), 2.6 images share a row on average,
-3.9% of the tokens are padding and 52.6% of each attention matrix is
+3.9% of the tokens are padding, and 52.6% of each attention matrix is
 used, averaged over the full rows. <em>Try:</em> raise the row length to
 1,024: padding falls to 0.6%, but only 13.7% of the attention entries
 are used, because about 11 images share a row. At the mechanism level,
 switch the drop rate to Beta-distributed at 256 (rates drawn from a
 Beta(2, 2) distribution, mean 0.5): images shrink by different amounts
 and pack more tightly (0.5% padding, 31.9% used). Simplifications:
-synthetic image sizes; no limit
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi mathvariant="normal">max</mi></msub><annotation encoding="application/x-tex">E_{\max}</annotation></semantics></math>;
-one stream in one order; the last, partly filled row is left out of the
+synthetic image sizes. No limit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi mathvariant="normal">max</mi></msub><annotation encoding="application/x-tex">E_{\max}</annotation></semantics></math>.
+One stream in one order. The last, partly filled row is left out of the
 averages.</p>
 </div>
 <h3 id="reported-results">Reported results</h3>
@@ -2153,14 +2154,14 @@ tokens</span><label id="note-92" for="sn-125" class="margin-toggle sidenote-numb
 <span class="claim" src="2307.06304v1#S3.SS5.SSS0.Px1.p2">NaViT performs
 much better on ImageNet-A, but ViT catches up on ObjectNet, even though
 both these datasets contain images that have extreme aspect ratios. We
-believe this is due to the aspect-preserving center
+believe this is due to the aspect-preserving centre
 crop</span><label id="note-93" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS5.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS0.Px1.p2">Dehghani et al. 2023b, Section 3.5 Other aspects of NaViT ’s performance, ‘Out of distribution generalization’</a></span></span>.
 As a detection backbone, <span class="claim"
 src="2307.06304v1#S3.T1">NaViT-L/14 reaches 28.3% LVIS AP against 23.3%
 for
 ViT-L/14</span><label id="note-94" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Dehghani et al. 2023b, Table 1</a></span></span>
 (LVIS is an object-detection benchmark with a large vocabulary of
-categories, many of them rare; <span class="term"
+categories, many of them rare. <span class="term"
 data-def="AP: the area under the precision–recall curve of a detector, averaged over classes; COCO’s AP also averages over overlap thresholds from 0.5 to 0.95 (AP50 uses 0.5 only)."
 tabindex="0">AP</span>, average precision of a detector).</p>
 <p>SigLIP 2’s NaFlex variant takes part of NaViT’s design: <span
@@ -2178,7 +2179,7 @@ tokens</span><label id="note-96" for="sn-129" class="margin-toggle sidenote-numb
 (MAP: multihead attention pooling, the head that pools the tokens into
 one vector). The text describes no packing of several images into one
 sequence. FlexiViT, the other ingredient, <span class="claim"
-src="2212.08013v2#S1.p3">randomizes the patch size during
+src="2212.08013v2#S1.p3">randomises the patch size during
 training</span><label id="note-97" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.08013v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Beyer et al. 2022, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2212.08013" target="_blank" rel="noopener" data-title="FlexiViT: One Model for All Patch Sizes" data-authors="Lucas Beyer, Pavel Izmailov, Alexander Kolesnikov, and 7 others">Beyer et al. 2022</a>),
 a different way of changing the token count of one model.</p>
@@ -2214,7 +2215,7 @@ blocks in the network, we gradually merge
 tokens</span><label id="note-98" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Bolya et al. 2022, Section 3 Token Merging, ‘Strategy’</a></span></span>.
 Similarity is measured on the attention keys, because <span
 class="claim" src="2210.09461v3#S3.SS0.SSS0.Px2.p2">the keys (K) already
-summarize the information contained in each token for use in dot product
+summarise the information contained in each token for use in dot product
 similarity</span><label id="note-99" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p2">Bolya et al. 2022, Section 3 Token Merging, ‘Token Similarity’</a></span></span>;
 <span class="claim" src="2210.09461v3#S4.SS1.SSS0.Px1.p1">cosine
 similarity is best to measure token distance … we average K over the
@@ -2231,15 +2232,15 @@ and
 of roughly equal
 size</span><label id="note-101" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p2">Bolya et al. 2022, Section 3 Token Merging, ‘Bipartite Soft Matching’</a></span></span>,
 alternating
-(<a class="cite" href="https://arxiv.org/abs/2210.09461" target="_blank" rel="noopener" data-title="Token Merging: Your ViT But Faster" data-authors="Daniel Bolya, Cheng-Yang Fu, Xiaoliang Dai, and 3 others">Bolya et al. 2022</a>);</li>
+(<a class="cite" href="https://arxiv.org/abs/2210.09461" target="_blank" rel="noopener" data-title="Token Merging: Your ViT But Faster" data-authors="Daniel Bolya, Cheng-Yang Fu, Xiaoliang Dai, and 3 others">Bolya et al. 2022</a>),</li>
 <li>links each token in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="double-struck">𝔸</mi><annotation encoding="application/x-tex">\mathbb{A}</annotation></semantics></math>
 to its most similar token in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="double-struck">𝔹</mi><annotation encoding="application/x-tex">\mathbb{B}</annotation></semantics></math>;</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="double-struck">𝔹</mi><annotation encoding="application/x-tex">\mathbb{B}</annotation></semantics></math>,</li>
 <li>keeps the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 most similar links and merges each pair by a size-weighted average of
-their features;</li>
+their features,</li>
 <li>concatenates the two sets again.</li>
 </ol>
 <p>A merged token stands for
@@ -2275,7 +2276,7 @@ tokens, and the encoder’s cost is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>l</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>C</mi><mtext mathvariant="normal">layer</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mi>r</mi><mi>l</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sum_{l=0}^{L-1} C_{\text{layer}}(N - rl)</annotation></semantics></math>.
 Bipartite matching can merge at most one token fewer than the size of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="double-struck">𝔸</mi><annotation encoding="application/x-tex">\mathbb{A}</annotation></semantics></math>,
-about half the sequence, because ToMe never merges [CLS]; this limit
+about half the sequence, because ToMe never merges [CLS]. This limit
 binds only in the last layers of the largest
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.
 ToMe merges after the attention of each block, so this sum, which
@@ -2318,7 +2319,7 @@ the nominal count
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>L</mi><mo>=</mo><mn>192</mn></mrow><annotation encoding="application/x-tex">rL = 192</annotation></semantics></math>
 is 98% of the 196 patch tokens (97.5% of the 197 with [CLS]), ToMe’s
 ablation setting. The last layer receives 13 tokens and can merge only 6
-of them, so 7 remain (190 merged); the FLOP ratio, set by the tokens
+of them, so 7 remain (190 merged). The FLOP ratio, set by the tokens
 each layer processes, is unchanged and consistent with ToMe’s “2×”
 throughput.</p>
 <div id="fig-maskmerge" class="figure" data-extends="fig-maskdemo"
@@ -2330,26 +2331,26 @@ merges per layer over 24 layers, computed on the patches’ pixel vectors.
 Each group of merged patches is filled with its average colour and
 outlined. At the caption state,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">r = 4</annotation></semantics></math>,
-100 groups remain; the four object patches form one group of their own,
+100 groups remain. The four object patches form one group of their own,
 while sky and ground patches form groups of up to 14. The readout gives
 the encoder FLOPs from the schedule above (0.76×). <em>Try:</em> raise
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 to 8: only 6 groups remain and the object is finally absorbed into a
 large group. (The schedule above leaves 7 tokens: its last layer
 receives 13, and bipartite matching, which never merges [CLS], can merge
-at most 6. The picture has no [CLS] token; its last layer receives 12
+at most 6. The picture has no [CLS] token. Its last layer receives 12
 and can merge 6, leaving 6.) Simplification: ToMe compares attention
-keys inside a trained network; here pixel vectors with the mean colour
+keys inside a trained network. Here pixel vectors with the mean colour
 removed stand in for the keys.</p>
 </div>
 <h3 id="reported-results-1">Reported results</h3>
-<p>ToMe was evaluated off the shelf (no training), in fine-tuning and in
-supervised DeiT training from scratch, where <span class="claim"
+<p>ToMe was evaluated off the shelf (no training), in fine-tuning, and
+in supervised DeiT training from scratch, where <span class="claim"
 src="2210.09461v3#S4.T4">ToMe at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">r=13</annotation></semantics></math>
 trains 1.5× faster than the baseline
-DeiT-S</span><label id="note-103" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Bolya et al. 2022, Table 4</a></span></span>;
-it was not evaluated in self-supervised pretraining. <span class="claim"
+DeiT-S</span><label id="note-103" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Bolya et al. 2022, Table 4</a></span></span>.
+It was not evaluated in self-supervised pretraining. <span class="claim"
 src="2210.09461v3#abstract">Off-the-shelf, ToMe can 2× the throughput of
 state-of-the-art ViT-L @ 512 and ViT-H @ 518 models on images and 2.2×
 the throughput of ViT-L on video with only a 0.2-0.3% accuracy drop in
@@ -2416,7 +2417,7 @@ verified</span><label id="note-113" for="sn-148" class="margin-toggle sidenote-n
 (<a class="cite" href="https://arxiv.org/abs/2605.27465" target="_blank" rel="noopener" data-title="AdaMerge: Salience-Aware Adaptive Token Merging for Training-Free Acceleration of Vision Transformers" data-authors="Semi Lee, Hyejin Go, Hyesong Choi">Lee et al. 2026</a>).
 Its FLOPs are MACs, as in ToMe.</p>
 <p>Merging has also been applied to the transformer inside Stable
-Diffusion; that paper reports that it can <span class="claim"
+Diffusion. That paper reports that it can <span class="claim"
 src="2303.17604v1#abstract">speed up image generation by up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2\times</annotation></semantics></math>
 and reduce memory consumption by up to
@@ -2456,7 +2457,7 @@ class="claim" src="2205.13137v4#abstract">MAE does not introduce
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix" mathvariant="normal">[</mo><mi mathvariant="normal">M</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">K</mi><mo stretchy="false" form="postfix" mathvariant="normal">]</mo></mrow><annotation encoding="application/x-tex">\mathrm{[MASK]}</annotation></semantics></math>
 tokens at its encoder at all but is not applicable for hierarchical
 Vision
-Transformers</span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup>;
+Transformers</span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup>.
 MixMAE therefore <span class="claim"
 src="2205.13137v4#abstract">replaces the masked tokens of one image with
 visible tokens of another
@@ -2466,7 +2467,7 @@ applied to pretrain different hierarchical ViTs, such as Swin
 Transformer, Twins and
 PVT</span><label id="note-115" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.13137v4#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Liu et al. 2022b, Section 1 Introduction</a></span></span>.
 <em>Setting:</em> self-supervised pretraining. MixMAE allocates nothing
-by content; it is here because it is the hierarchical baseline that
+by content. It is here because it is the hierarchical baseline that
 AFFMAE compares with.</p>
 <p><strong>SapiensID’s Retina Patch</strong> (Kim et al. 2025).
 <em>Budget:</em> <span class="claim"
@@ -2538,7 +2539,7 @@ SiT-B/2, with FID 3.83 and 4.43 versus 4.46, while yielding 1.61× and
 speedups</span><label id="note-122" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/13b643c9de15818bc6247ee49db22b58-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p9">Li et al. 2026, Section 1 INTRODUCTION</a></span></span>
 (<span class="term"
 data-def="Fréchet Inception distance: a distance between the feature statistics of generated and real images; lower is better."
-tabindex="0">FID</span>, lower is better; SiT-B/2 is a base-size
+tabindex="0">FID</span>, lower is better. SiT-B/2 is a base-size
 diffusion transformer with 2 × 2 patches throughout). The FLOP
 reductions are those of generation. The two FID values come from longer
 runs, 11M training steps against SiT-B/2’s 7M, which spend <span
@@ -2557,7 +2558,7 @@ src="url_proceedings-iclr-cc-paper-files-paper-2026-file-13b643c9de15#t1">50.0%
 and reaches FID
 4.71</span><sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>,
 slightly worse. Here the budget follows the time step, not the image
-content; the method appears in this section because it, too, varies the
+content. The method appears in this section because it, too, varies the
 patch size within one model.</p>
 <p><strong>AFFMAE</strong>
 (<a class="cite" href="https://arxiv.org/abs/2602.16249" target="_blank" rel="noopener" data-title="AFFMAE: Scalable Vision Pre-Training for High-Resolution Microscopy Segmentation on Desktop Hardware" data-authors="David Smerkous, Zian Wang, Behzad Najafian">Smerkous et al. 2026</a>).
@@ -2579,8 +2580,8 @@ segmentation, <span class="claim"
 src="2602.16249v2#S4.SS1.p2">pre-trained for 400 epochs on a single
 NVIDIA RTX 5090 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>512</mn><mo>×</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">512\times 512</annotation></semantics></math>
-resolution</span><label id="note-127" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Smerkous et al. 2026, Section 4.1 Experimental Settings</a></span></span>;
-fine-tuning runs at 512, 768 and 1024. <em>Results</em>
+resolution</span><label id="note-127" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Smerkous et al. 2026, Section 4.1 Experimental Settings</a></span></span>.
+Fine-tuning runs at 512, 768, and 1024. <em>Results</em>
 (<a class="cite" href="https://arxiv.org/abs/2602.16249" target="_blank" rel="noopener" data-title="AFFMAE: Scalable Vision Pre-Training for High-Resolution Microscopy Segmentation on Desktop Hardware" data-authors="David Smerkous, Zian Wang, Behzad Najafian">Smerkous et al. 2026</a>):</p>
 <ul>
 <li>Masking: <span class="claim" src="2602.16249v2#S4.T1">Perlin masks
@@ -2604,11 +2605,11 @@ At 512, <span class="claim" src="2602.16249v2#S4.T2">ViT-MAE
 0.606</span><label id="note-129" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Smerkous et al. 2026, Table 2</a></span></span>
 against <span class="claim" src="2602.16249v2#S4.T2">AFFMAE
 0.608</span><sup class="sn-ref"><a href="#note-129" title="Same source as note 129">129</a></sup>
-mIoU; at 768, ViT-MAE is ahead, <span class="claim"
+mIoU. At 768, ViT-MAE is ahead, <span class="claim"
 src="2602.16249v2#S4.T2">0.627</span><sup class="sn-ref"><a href="#note-129" title="Same source as note 129">129</a></sup>
 against <span class="claim"
-src="2602.16249v2#S4.T2">0.622</span><sup class="sn-ref"><a href="#note-129" title="Same source as note 129">129</a></sup>;
-at 1024, <span class="claim" src="2602.16249v2#S4.SS3.p5">AFFMAE reaches
+src="2602.16249v2#S4.T2">0.622</span><sup class="sn-ref"><a href="#note-129" title="Same source as note 129">129</a></sup>.
+At 1024, <span class="claim" src="2602.16249v2#S4.SS3.p5">AFFMAE reaches
 0.633 mIoU, closely matching MAE’s 0.630
 mIoU</span><label id="note-130" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.SS3.p5" target="_blank" rel="noopener" title="paragraph S4.SS3.p5">Smerkous et al. 2026, Section 4.3 Main Results</a></span></span>.
 The differences, −0.005 to +0.003, are of the size of the standard
@@ -2627,14 +2628,14 @@ px</span><label id="note-131" for="sn-180" class="margin-toggle sidenote-number"
 </ul>
 <h3 id="flops-against-wall-clock-time">FLOPs against wall-clock
 time</h3>
-<p>In the same table, GreenMIM uses 3.8× fewer FLOPs than ViT-MAE at the
-same 76 images/s; AFFMAE 4.7× fewer for 2×; HiViT, a grid-based
-hierarchical model, 96.7 GFLOPs at 318 images/s. The authors state the
-cause: <span class="claim"
+<p>In the same table, (i) GreenMIM uses 3.8× fewer FLOPs than ViT-MAE at
+the same 76 images/s, (ii) AFFMAE 4.7× fewer for 2×, and (iii) HiViT, a
+grid-based hierarchical model, 96.7 GFLOPs at 318 images/s. The authors
+state the cause: <span class="claim"
 src="2602.16249v2#S5.SS0.SSS0.Px3.p1">although AFF substantially reduces
 FLOPs, these reductions do not always translate into proportional
 wall-clock speedups. Grid-based models benefit from simple addressing
-and neighborhood lookups, whereas AFF relies on neighborhood queries,
+and neighbourhood lookups, whereas AFF relies on neighbourhood queries,
 KNN operations, and gather/scatter patterns that can become
 bandwidth-limited</span><label id="note-132" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p1">Smerkous et al. 2026, Section 5 Discussion and Limitations, ‘Limitations’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2602.16249" target="_blank" rel="noopener" data-title="AFFMAE: Scalable Vision Pre-Training for High-Resolution Microscopy Segmentation on Desktop Hardware" data-authors="David Smerkous, Zian Wang, Behzad Najafian">Smerkous et al. 2026</a>)
@@ -2651,7 +2652,7 @@ detail</h3>
 <p>AFFMAE’s case against random masking is not that it erases detail but
 that it makes the task too easy at high resolution: <span class="claim"
 src="2602.16249v2#S3.SS5.p1">as the relative patch size decreases, the
-model can interpolate missing information from immediate neighbors
+model can interpolate missing information from immediate neighbours
 without capturing the global structure of biological
 features</span><sup class="sn-ref"><a href="#note-126" title="Same source as note 126">126</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2602.16249" target="_blank" rel="noopener" data-title="AFFMAE: Scalable Vision Pre-Training for High-Resolution Microscopy Segmentation on Desktop Hardware" data-authors="David Smerkous, Zian Wang, Behzad Najafian">Smerkous et al. 2026</a>).
@@ -2659,7 +2660,7 @@ This is MAE’s argument for a high masking ratio carried to large images:
 <span class="claim" src="2111.06377v3#S3.SS0.SSS0.Px1.p2">random
 sampling with a high masking ratio … largely eliminates redundancy, thus
 creating a task that cannot be easily solved by extrapolation from
-visible neighboring
+visible neighbouring
 patches</span><label id="note-133" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S3.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p2">He et al. 2021, Section 3 Approach, ‘Masking’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2111.06377" target="_blank" rel="noopener" data-title="Masked Autoencoders Are Scalable Vision Learners" data-authors="Kaiming He, Xinlei Chen, Saining Xie, and 3 others">He et al. 2021</a>).
 In supervised fine-tuning, PatchDropout found the sampling strategy
@@ -2669,7 +2670,7 @@ proposed method is not heavily dependent on the choice of sampling
 strategy</span><label id="note-134" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07220v2#S5.SS0.SSS0.Px5.SPx1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px5.SPx1.p1">Liu et al. 2022a, Section 5 Results and Discussion, ‘Other ablation studies’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2208.07220" target="_blank" rel="noopener" data-title="PatchDropout: Economizing Vision Transformers Using Patch Dropout" data-authors="Yue Liu, Christos Matsoukas, Fredrik Strand, and 2 others">Liu et al. 2022a</a>).
 Our arithmetic in §2 bounds what one draw can miss (a 4-patch object
-vanishes from about one draw in three at keep rate 0.25); whether this
+vanishes from about one draw in three at keep rate 0.25). Whether this
 matters for dense, small targets in self-supervised pretraining at scale
 has not been measured in the papers read.</p>
 <div id="fig-maskcontent" class="figure" data-extends="fig-maskdemo"
@@ -2685,8 +2686,8 @@ a resolution that follows its content. <em>Try:</em> raise the budget to
 97: all but one of the 56-pixel cells are split, and 48 cells of 14
 pixels cover the horizon and the object. Simplification: a quadtree on
 the summed squared deviation of pixel values (so that large mixed cells
-split first) with cells of 56, 28 and 14 pixels stands in for the
-learned or keypoint-driven allocation of the papers; the readout’s FLOPs
+split first) with cells of 56, 28, and 14 pixels stands in for the
+learned or keypoint-driven allocation of the papers. The readout’s FLOPs
 count tokens only and ignore the cost of building irregular sets.</p>
 </div>
 </section>
@@ -2703,14 +2704,14 @@ schedule fixed and change the tokens alone. They show that dropping half
 of the tokens of an ordinary image saves roughly in proportion and costs
 the largest models tested a few tenths of a point or less (0.1 points
 for FLIP’s ViT-L in pretraining at a fixed batch, 0.4 for CLIPA-v2’s
-H/14 in fine-tuning); smaller models lose more. Dropping three quarters
+H/14 in fine-tuning). Smaller models lose more. Dropping three quarters
 costs more: at a fixed batch, FLIP loses 2.8 points, and it comes within
 0.4 points of its unmasked model only when the saving is spent on a four
 times larger batch.</p>
 </div>
 <h3 id="measures-and-baselines-of-the-headline-numbers">Measures and
 baselines of the headline numbers</h3>
-<p>In the table, SSL is self-supervised learning, IN-1K ImageNet-1K and
+<p>In the table, SSL is self-supervised learning, IN-1K ImageNet-1K, and
 EM electron microscopy.</p>
 <table style="width:100%;">
 <colgroup>
@@ -2878,35 +2879,35 @@ against 7M steps; at 7M steps 4.12 (62.5% of training FLOPs) / 4.71
 <p>All numbers in the table appear, with their sources, in the sections
 named. Four entries are differences we computed from the papers’
 numbers: FLIP’s +1.0 and −0.4 points at 50% and 75% (69.6 and 68.2
-against 68.6), PatchDropout’s +0.16 AUC (66.63% against 66.47%) and
-AFFMAE’s range from −0.005 to +0.003 mIoU (0.608, 0.622 and 0.633
-against 0.606, 0.627 and 0.630 at 512, 768 and 1024, all within about
+against 68.6), PatchDropout’s +0.16 AUC (66.63% against 66.47%), and
+AFFMAE’s range from −0.005 to +0.003 mIoU (0.608, 0.622, and 0.633
+against 0.606, 0.627, and 0.630 at 512, 768, and 1024, all within about
 the seed spread). CLIPA-v2’s ~18× is the paper’s own figure; the 25× in
 A100-hours and the 2.4× in samples are ours.</p>
 <h3 id="comparability">Comparability</h3>
 <p><strong>Comparisons at a fixed model.</strong> FLIP’s masking
 ablation, MAE’s mask-token ablation, PatchDropout’s keep-rate sweeps,
-LeVJEPA’s dropping ratios and CLIPA-v2’s fine-tuning ablations hold the
+LeVJEPA’s dropping ratios, and CLIPA-v2’s fine-tuning ablations hold the
 model fixed and change the token count. They support the arithmetic of
 §1: at ordinary image sizes the saving is close to the fraction of
 tokens removed, and removing half of the tokens costs large models at
 most a few tenths of a point, sometimes a gain. Smaller models lose
 more: in CLIPA-v2’s fine-tuning ablation, 0.4 points for H/14 but 0.8,
-1.1 and 1.8 for L/16, B/16 and S/16 (§4). FLIP’s main ablation also
+1.1, and 1.8 for L/16, B/16, and S/16 (§4). FLIP’s main ablation also
 doubles the batch with each halving of the tokens; <span class="claim"
 src="2212.00794v2#S3.T1">at a fixed batch of 16k, masking 50% reaches
 68.5 and masking 75%
 65.8</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">7</a></sup>
 against the unmasked 68.6, a loss of 0.1 and 2.8 points
 (<a class="cite" href="https://arxiv.org/abs/2212.00794" target="_blank" rel="noopener" data-title="Scaling Language-Image Pre-training via Masking" data-authors="Yanghao Li, Haoqi Fan, Ronghang Hu, and 2 others">Li et al. 2022</a>).
-That ablation runs 6.4 epochs; FLIP’s comparison over the full 32-epoch
+That ablation runs 6.4 epochs. FLIP’s comparison over the full 32-epoch
 schedule (50% masking, about 1% more accurate and 2× faster, §2) is the
 only one of these in which the memory saving is spent (on a larger
-batch) and the effect measured at the end of a full pretraining run; it
+batch) and the effect measured at the end of a full pretraining run. It
 is still 2× faster, so the time saving is not spent.</p>
 <p><strong>Comparisons with other or projected baselines.</strong>
 CLIPA-v2’s 39× compares two recipes that differ in model, data, number
-of samples and masking. Its closest controlled comparison holds the
+of samples, and masking. Its closest controlled comparison holds the
 model (H/14) and the data (LAION-2B) fixed: +1.1 points at about 18×
 lower estimated cost, with 2.4× fewer samples seen (§4), still a whole
 recipe rather than the per-image saving alone. V-JEPA 2’s 8.4× compares
@@ -2922,13 +2923,13 @@ on fine-tuning and inference, NaViT on supervised and contrastive
 pretraining, SapiensID on supervised recognition, PPFlow on generation.
 Their mechanisms can be applied in self-supervised pretraining, but
 their measured savings and accuracies come from other settings.</p>
-<p><strong>FLOPs, time and money.</strong> FLOP ratios translate into
+<p><strong>FLOPs, time, and money.</strong> FLOP ratios translate into
 time with dense kernels (FLIP, MAE) and not with irregular token sets
-(GreenMIM, AFFMAE; §8). Dollar figures depend on a price per GPU-hour;
+(GreenMIM, AFFMAE, §8). Dollar figures depend on a price per GPU-hour.
 Lecture 1 converts between them.</p>
 <h3 id="missing-experiments">Missing experiments</h3>
 <ul>
-<li>Dropping, lower resolution and packing compared at equal compute in
+<li>Dropping, lower resolution, and packing compared at equal compute in
 one self-supervised setting.</li>
 <li>The size of the train–test gap for self-supervised objectives other
 than MAE’s reconstruction, and how much unmasked tuning or cooldown it
@@ -2948,18 +2949,18 @@ nearly proportional to its token count, so dropping tokens saves almost
 in proportion. Dropping half of the patches during pretraining (three
 quarters at a larger cost in accuracy, largely recovered by a larger
 batch, §9), and evaluating on whole images, is the standard way to use
-this; for large models, low resolution for most of training followed by
+this. For large models, low resolution for most of training followed by
 a short phase at full size saves more. Packing helps with images of
-mixed shapes; merging is a tool for fine-tuning and inference;
-content-aware allocation is promising for high-resolution and dense
+mixed shapes. Merging is a tool for fine-tuning and inference.
+Content-aware allocation is promising for high-resolution and dense
 tasks but must be judged by measured time, not FLOPs.</p>
 </div>
 <ul>
 <li><strong>Cost.</strong> Per layer,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">layer</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>24</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup><mo>+</mo><mn>4</mn><msup><mi>N</mi><mn>2</mn></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">C_{\text{layer}}(N) = 24Nd^2 + 4N^2d</annotation></semantics></math>
 for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>4</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">m = 4d</annotation></semantics></math>;
-the pairwise share is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>4</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">m = 4d</annotation></semantics></math>.
+The pairwise share is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>+</mo><mn>6</mn><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N/(N + 6d)</annotation></semantics></math>,
 about 3–4% at 224 × 224 and above one half only beyond
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>6</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">N = 6d</annotation></semantics></math>
@@ -2979,13 +2980,13 @@ per image (NaViT) (§6).</li>
 content-aware allocation or contiguous masks (AFFMAE’s Perlin masks),
 and measure wall-clock time (§8).</li>
 <li><strong>Fine-tuning and inference.</strong> Token merging (ToMe)
-roughly doubles throughput for large models at a small accuracy cost;
+roughly doubles throughput for large models at a small accuracy cost.
 AdaMerge, tested only on ViT-B/16, gives up 5–9% of ToMe’s throughput
 for higher accuracy (§7).</li>
 <li><strong>When to deviate.</strong> Small models lose more from fewer
 tokens (CLIPA-v2, ToMe). For video, the pattern and the rate of dropping
 matter: in LeVJEPA’s objective, dropping the same positions in every
-frame is worse than dropping independently (11 points on ImageNet; 2.4
+frame is worse than dropping independently (11 points on ImageNet, 2.4
 on Something-Something-v2, measured in a different configuration), and
 on the motion-sensitive Something-Something-v2 dropping more than 30% of
 the tokens lowers accuracy unless training is lengthened (§2, Lecture
@@ -3020,14 +3021,14 @@ layers for ViT-B/16, and what square image size is that?</li>
 <li>FLIP drops half the patches of a ViT-L/16 at 224 × 224. By roughly
 what factor do the image-encoder FLOPs fall, and why not by four? Why
 does FLIP report 0.52× rather than our 0.49×?</li>
-<li>Which of PatchDropout, FLIP, CLIPA-v2, ToMe and PPFlow make the
+<li>Which of PatchDropout, FLIP, CLIPA-v2, ToMe, and PPFlow make the
 trained model cheaper to run at test time?</li>
 <li>What happens to linear-probe accuracy and to FLOPs when MAE’s
 encoder receives mask tokens, and why?</li>
 <li>A FLIP model trained with 75% of patches removed is evaluated on
 whole images. What differs between training and test, and what do the
 authors do about it?</li>
-<li>Three images of 64, 100 and 64 tokens fill a 256-token row. What is
+<li>Three images of 64, 100, and 64 tokens fill a 256-token row. What is
 the padding share, what share of the attention matrix does the mask use,
 and why is the waste tolerable?</li>
 <li>Why does ToMe add
@@ -3055,27 +3056,27 @@ Answers
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>6</mn><mi>d</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>608</mn></mrow><annotation encoding="application/x-tex">N = 6d = 4{,}608</annotation></semantics></math>
 tokens, about 68 × 68 patches, roughly 1,090 × 1,090 pixels.</li>
 <li>To about 0.49×, because 97% of the cost is linear in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>;
-only the 3% pairwise part would fall by four. The text encoder, which is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>.
+Only the 3% pairwise part would fall by four. The text encoder, which is
 not masked, costs 4.4% of the image encoder:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0.49</mn><mo>+</mo><mn>0.044</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>1.044</mn><mo>≈</mo><mn>0.51</mn></mrow><annotation encoding="application/x-tex">(0.49 + 0.044)/1.044 \approx 0.51</annotation></semantics></math>.</li>
 <li>ToMe, if merging is kept at inference, and PPFlow, which samples
 with fewer tokens at high noise. PatchDropout and FLIP restore all
-tokens at test time; CLIPA-v2 is evaluated at full resolution.</li>
+tokens at test time. CLIPA-v2 is evaluated at full resolution.</li>
 <li>Linear probing drops by about 14 points (59.6 against 73.5) and
 training FLOPs rise 3.3×: the encoder learns on inputs that are three
 quarters mask tokens, which never occur in real images, and it processes
 all 196 positions instead of 49.</li>
 <li>Sequence length (49 against 196 tokens) and the context each token
 attends to. Evaluating on whole images without change already works
-(68.2%); 0.32 epoch of unmasked tuning adds 1.3 points (69.5%).</li>
-<li>28 padding tokens, 10.9%;
+(68.2%). 0.32 epoch of unmasked tuning adds 1.3 points (69.5%).</li>
+<li>28 padding tokens, 10.9%.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>64</mn><mn>2</mn></msup><mo>+</mo><msup><mn>100</mn><mn>2</mn></msup><mo>+</mo><msup><mn>64</mn><mn>2</mn></msup><mo>=</mo><mn>18</mn><mo>,</mo><mn>192</mn></mrow><annotation encoding="application/x-tex">64^2 + 100^2 + 64^2 = 18{,}192</annotation></semantics></math>
 of 65,536 entries, 27.8%. A dense kernel computes all entries, but at
 256 tokens the pairwise work is a few percent of a layer’s FLOPs.</li>
 <li>A merged token stands for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
-patches; adding
+patches. Adding
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">\log s</annotation></semantics></math>
 multiplies its softmax weight by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
@@ -3085,20 +3086,20 @@ times. Without it, merging changes the attention distribution.</li>
 <li>About 22×, because the pairwise share rises from 19% to 67%. The
 paper measures GPU time of the whole training step (predictor, target
 encoder, non-matrix work, masking) against a projected full-resolution
-run; our count covers the encoder’s forward FLOPs only.</li>
+run. Our count covers the encoder’s forward FLOPs only.</li>
 <li>Different model (H/14 against G/14) and data (DataComp-1B against
-LAION-2B); 13.3B against 38.7B samples seen; the G/14 baseline was
+LAION-2B). 13.3B against 38.7B samples seen. The G/14 baseline was
 itself trained with 50% FLIP masking. The paper’s closest controlled
 comparison, the same H/14 on the same LAION-2B data, gives +1.1 points
 (79.1 against 78.0) at about 18× lower estimated cost, with 2.4× fewer
 samples seen.</li>
 <li>Irregular token sets need neighbourhood queries, k-nearest-neighbour
-(KNN) searches and gather/scatter operations that are limited by memory
-bandwidth, not by arithmetic; how well an implementation handles them
+(KNN) searches, and gather/scatter operations that are limited by memory
+bandwidth, not by arithmetic. How well an implementation handles them
 decides the speed.</li>
 <li>At small relative patch size, random masking lets the model fill in
 missing patches from their neighbours, which makes reconstruction too
-easy; the paper does not argue that random masking erases small
+easy. The paper does not argue that random masking erases small
 structures.</li>
 </ol>
 </details>
@@ -3207,6 +3208,6 @@ structures.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-07 · 185 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-07 · 185 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

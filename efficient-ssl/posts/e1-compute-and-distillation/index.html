@@ -400,7 +400,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Pretraining compute and distillation</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -433,9 +433,9 @@ class="term"
 data-def="Floating-point operations. Here a multiply–add counts as two operations, so a matrix product of an a × b by a b × c matrix costs 2abc FLOPs."
 tabindex="0">FLOP</span>), which allow runs on different hardware to be
 compared. We then place the cost of a run on four drivers: the extra
-views and the teacher network of self-distillation; prediction targets
-defined on pixels; the quadratic cost of attention over long token
-sequences; and redundant web data. Distillation is then treated as an
+views and the teacher network of self-distillation, prediction targets
+defined on pixels, the quadratic cost of attention over long token
+sequences, and redundant web data. Distillation is then treated as an
 accounting problem with one formula, and the recent distillation recipes
 are read against it.</p>
 <p><strong>Running example.</strong> DINOv3 trains one teacher, a Vision
@@ -459,13 +459,13 @@ students the teacher must serve before distillation is cheaper than
 training each student from scratch (§6). The other recipes are measured
 against it.</p>
 <p><strong>Overview.</strong> The background section introduces three
-self-supervised recipes, MAE, I-JEPA and DINOv2, on one image. §1
+self-supervised recipes, MAE, I-JEPA, and DINOv2, on one image. §1
 converts reported costs into a common unit and separates reported,
-projected, derived and marginal numbers and readings of a ratio. §2–§5
+projected, derived, and marginal numbers and readings of a ratio. §2–§5
 treat the four cost drivers in turn. §6 states the break-even formula
 for distillation. §7–§9 read three families of distillation: from one
 teacher on a small dataset (Proteus), from several teachers through
-separate heads (AM-RADIO, RADIOv2.5, Theia) and through the choice of
+separate heads (AM-RADIO, RADIOv2.5, Theia), and through the choice of
 training data (SigLIP 2). §10 collects the evidence, §11 gives defaults,
 §12 open questions.</p>
 <p><strong>Related lectures.</strong> The stages of a from-scratch
@@ -509,7 +509,7 @@ network</td>
 <td style="text-align: left;">Lecture 2</td>
 </tr>
 <tr>
-<td style="text-align: left;">Optimizer</td>
+<td style="text-align: left;">Optimiser</td>
 <td style="text-align: left;">update rules and schedules</td>
 <td style="text-align: left;">Lecture 5</td>
 </tr>
@@ -575,8 +575,8 @@ and its output summarises the image. DINOv3 also adds four
 class="claim" src="2309.16588v2#S2.SS2.p2">are discarded, and the [CLS]
 token and patch tokens are used as image
 representations</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.16588v2#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Darcet et al. 2023, Section 2.2 Hypothesis and remediation</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2309.16588" target="_blank" rel="noopener" data-title="Vision Transformers Need Registers" data-authors="Timothée Darcet, Maxime Oquab, Julien Mairal, Piotr Bojanowski">Darcet et al. 2023</a>);
-for a 224 px image this gives <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2309.16588" target="_blank" rel="noopener" data-title="Vision Transformers Need Registers" data-authors="Timothée Darcet, Maxime Oquab, Julien Mairal, Piotr Bojanowski">Darcet et al. 2023</a>).
+For a 224 px image this gives <span class="claim"
 src="hf_facebook_dinov3-vitb16-pretrain-lvd1689m#p15">1 class token + 4
 register tokens + 196 patch tokens = 201
 tokens</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p15">DINOv3 model card, You need to agree to share your Hugging Face information to access this model</a></span></span>
@@ -695,7 +695,7 @@ DINO</span><label id="note-19" for="sn-25" class="margin-toggle sidenote-number"
 and <span class="claim" src="2508.10104v1#S3.T2">128k in DINOv2’s
 teacher and 256k in
 DINOv3’s</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>),
-turned into a distribution by a softmax; the student is trained by
+turned into a distribution by a softmax. The student is trained by
 cross-entropy to match the teacher’s distribution, and <span
 class="claim" src="2104.14294v2#S1.F2">we apply a stop-gradient (sg)
 operator on the teacher to propagate gradients only through the
@@ -719,9 +719,9 @@ at those positions are its targets.</p>
 <p>DINOv2
 (<a class="cite" href="https://arxiv.org/abs/2304.07193" target="_blank" rel="noopener" data-title="DINOv2: Learning Robust Visual Features without Supervision" data-authors="Maxime Oquab, Timothée Darcet, Théo Moutakanni, and 23 others">Oquab et al. 2023</a>)
 combines these: <span class="claim" src="2304.07193v2#S4.p1">a
-combination of DINO and iBOT losses with the centering of
+combination of DINO and iBOT losses with the centring of
 SwAV</span><label id="note-24" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.07193v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Oquab et al. 2023, Section 4 Discriminative Self-supervised Pre-training</a></span></span>
-(the centering normalises the teacher’s scores across the batch, with
+(the centring normalises the teacher’s scores across the batch, with
 SwAV’s Sinkhorn-Knopp procedure, so that the teacher cannot output the
 same distribution for every image, a failure called collapse), where the
 image-level loss compares features that <span class="claim"
@@ -743,8 +743,8 @@ block-diagonal
 mask</span><sup class="sn-ref"><a href="#note-26" title="Same source as note 26">26</a></sup>
 that keeps them apart. Finally, DINOv2 does not train its small models
 from scratch: <span class="claim"
-src="2304.07193v2#S5.SS0.SSS0.Px5.p1">For smaller models, we distill
-them from our largest model, the ViT-g, instead of training them from
+src="2304.07193v2#S5.SS0.SSS0.Px5.p1">For smaller models, we distil them
+from our largest model, the ViT-g, instead of training them from
 scratch</span><label id="note-27" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.07193v2#S5.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px5.p1">Oquab et al. 2023, Section 5 Efficient implementation, ‘Model distillation’</a></span></span>.
 This is <span class="term"
 data-def="Training a student model to reproduce the outputs of a trained teacher model: in the classical form its class probabilities (soft labels), instead of or in addition to the true labels; for pretrained vision backbones usually its embeddings or per-patch features, without labels."
@@ -755,7 +755,7 @@ keeps the recipe at larger scale: <span class="claim"
 src="2508.10104v1#S3.SS2.SSS0.Px1.p1">an image-level
 objective</span><label id="note-28" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p1">Siméoni et al. 2025, Section 3.2 Large-Scale Training with Self-Supervision, ‘Learning Objective’</a></span></span>
 (DINO) balanced with a patch-level one (iBOT), with Sinkhorn-Knopp
-normalisation in place of DINO’s centering.</p>
+normalisation in place of DINO’s centring.</p>
 <h3 id="a-common-form-for-the-three-recipes">A common form for the three
 recipes</h3>
 <p>Each recipe can be written as encoder input → target → loss, with
@@ -769,13 +769,13 @@ shapes for one 224 px image at patch 16 and encoder width
 \end{aligned}
 </annotation></semantics></math></p>
 <div id="fig-three-recipes" class="figure" data-widget="recipes">
-<p><strong>Figure 1.</strong> MAE, I-JEPA and DINO on one 224 × 224
+<p><strong>Figure 1.</strong> MAE, I-JEPA, and DINO on one 224 × 224
 image at patch 16 (196 tokens). Teal: tokens the student encodes,
-through which gradients flow; slate: the teacher or target encoder,
-which receives no gradient; ochre: the target; magenta: masked tokens.
+through which gradients flow. Slate: the teacher or target encoder,
+which receives no gradient. Ochre: the target. Magenta: masked tokens.
 <em>Try:</em> switch to “what the target is” and “where the gradient
-stops”: MAE’s target is pixels and it has no teacher; I-JEPA’s target
-encoder sees all 196 tokens; DINO’s teacher sees only the two global
+stops”: MAE’s target is pixels and it has no teacher. I-JEPA’s target
+encoder sees all 196 tokens. DINO’s teacher sees only the two global
 crops, while the small local crops reach the student alone.
 Simplifications: block and crop positions are illustrative, four of
 DINO’s local crops are drawn, and all three use patch 16 (DINOv2 uses
@@ -817,7 +817,7 @@ F = h \times 3600 \times P_{\text{peak}} \times \text{MFU},
 <p>with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
 the GPU-hours. We use the vendors’ peak dense BF16 throughputs (BF16 is
-a 16-bit floating-point format; dense means without the speed-up claimed
+a 16-bit floating-point format. Dense means without the speed-up claimed
 for structured sparsity), 312 TFLOP/s for the A100 and 989 TFLOP/s for
 the H100 (datasheet values; no paper read for this lecture states them).
 Using the BF16 peak for every run is a simplification: DINOv3 trains
@@ -828,12 +828,12 @@ and an H100’s dense FP8 peak is about twice its BF16 peak (datasheet),
 so a utilisation measured against one peak is not comparable with one
 measured against the other. MFU is an assumption, not a property of the
 chip. For reference, <span class="claim"
-src="2302.05442v1#S3.SS0.SSS0.Px2.p2">ViT-22B’s model flops utilization
+src="2302.05442v1#S3.SS0.SSS0.Px2.p2">ViT-22B’s model flops utilisation
 (MFU)</span><label id="note-30" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2302.05442v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p2">Dehghani et al. 2023a, Section 3 Training Infrastructure and Efficiency, ‘Parameter sharding’</a></span></span>
 on TPUv4 is 54.9%
 (<a class="cite" href="https://arxiv.org/abs/2302.05442" target="_blank" rel="noopener" data-title="Scaling Vision Transformers to 22 Billion Parameters" data-authors="Mostafa Dehghani, Josip Djolonga, Basil Mustafa, and 39 others">Dehghani et al. 2023a</a>),
 and FP8-LM reports that <span class="claim"
-src="2310.18313v2#S3.SS2.SSS2.p3">the model FLOPS utilization (MFU) of
+src="2310.18313v2#S3.SS2.SSS2.p3">the model FLOPS utilisation (MFU) of
 FP8 mixed-precision training is 34.2% on H100
 GPUs</span><label id="note-31" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.18313v2#S3.SS2.SSS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.p3">Peng et al. 2023, Section 3.2 Main Results, ‘3.2.2 System Performance’</a></span></span>
 for a language model trained in FP8
@@ -926,9 +926,9 @@ orders of magnitude. In GPU-hours the smallest row is Theia’s 152
 H100-hours, but an H100-hour carries about 3.2 times the peak throughput
 of an A100-hour, so in FLOP Theia’s run is larger than Proteus’s.
 Changing the MFU scales every row by the same factor, so it changes
-neither the order nor the ratios; changing the assumed peak of one GPU
+neither the order nor the ratios. Changing the assumed peak of one GPU
 type shifts all its rows together.</p>
-<h3 id="reported-projected-and-derived-numbers">Reported, projected and
+<h3 id="reported-projected-and-derived-numbers">Reported, projected, and
 derived numbers</h3>
 <p>The rows differ in kind. DINOv2’s and DINOv3’s hours are reported in
 their papers’ carbon tables: <span class="claim"
@@ -961,8 +961,8 @@ That run was never performed. The paper’s progressive schedule gives
 <span class="claim" src="2506.09985v1#S2.SS4.SSS0.Px3.p1">an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8.4</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">8.4\times</annotation></semantics></math>
 reduction in GPU
-time</span><sup class="sn-ref"><a href="#note-36" title="Same source as note 36">36</a></sup>;
-it reports no absolute hours for it. The row’s 62,571 A100-hours is our
+time</span><sup class="sn-ref"><a href="#note-36" title="Same source as note 36">36</a></sup>.
+It reports no absolute hours for it. The row’s 62,571 A100-hours is our
 division of the projection: 60 × 8,760 = 525,600 hours, divided by 8.4.
 MAE reports wall-clock time on TPU cores, not GPU-hours: 34.5 hours on
 128 TPU-v3 cores for ViT-H over 800 epochs (Background), that is 4,416
@@ -974,7 +974,7 @@ for each chip, so the table does not use MAE’s own timing. Its 12,000
 A100-hours are instead ten times I-JEPA’s 1,200, a reading of I-JEPA’s
 comparison (§3), and they are neither a measurement nor a bound. I-JEPA
 gives an upper bound on its own hours (“less than 1200”) and a lower
-bound on the ratio (“over 10×”); together these say only that MAE took
+bound on the ratio (“over 10×”). Together these say only that MAE took
 more than ten times I-JEPA’s actual hours, which are unknown below
 1,200. With the row’s 1,152 hours for I-JEPA, the same reading gives
 11,520. We keep the row as an order of magnitude and draw it in outline
@@ -995,7 +995,7 @@ for the flagship run
 against <span class="claim"
 src="2508.10104v1#S9.SS0.SSS0.Px1.p1">roughly 2600
 tCO2eq</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>
-for the project, computed with the same grid parameters; the GPU types
+for the project, computed with the same grid parameters. The GPU types
 of the 9M hours are not stated. The students’ rows are marginal costs of
 a different kind: Theia’s 152 H100-hours (§8) and Proteus’s 240
 A100-hours (§7) exclude the pretraining of the teachers they distil.</p>
@@ -1006,7 +1006,7 @@ was never run, the grey bar is derived by arithmetic, the dotted grey
 outline (MAE) is an order-of-magnitude reading of I-JEPA’s “over 10×”,
 neither measured nor a bound, and teal bars are marginal costs of
 distilled students, each linked to the teacher family it needs (both
-students have a DINOv2 model among their teachers; Theia’s CLIP and ViT
+students have a DINOv2 model among their teachers. Theia’s CLIP and ViT
 teachers are not on the chart). The dotted line marks the whole DINOv3
 project, about 9M GPU-hours. The bars span more than three orders of
 magnitude, and the two cheapest depend on a DINOv2 teacher whose own run
@@ -1021,15 +1021,15 @@ Simplifications: peak throughputs are datasheet values (A100 312, H100
 <p>Four differences limit any comparison of the rows. <em>GPU type</em>:
 an A100-hour and an H100-hour differ by about 3.2× in peak BF16
 throughput (989 / 312), and achieved utilisation differs by code base,
-model shape and number format (DINOv3 mixes BF16 and FP8 matrix
+model shape, and number format (DINOv3 mixes BF16 and FP8 matrix
 multiplications). <em>Run versus projection</em>: V-JEPA 2’s 60
 GPU-years was read from a plot of training time against resolution for a
 run that was not done. <em>Final run versus project</em>: DINOv3’s
 project total is 146 times its flagship run; most papers report only the
 flagship. <em>Scope of the run</em>: DINOv3’s Table 20 ties 61,440 hours
-to 1,000k steps; whether the later Gram-anchoring and high-resolution
+to 1,000k steps. Whether the later Gram-anchoring and high-resolution
 phases (§2) are included is not stated. A number of FLOP derived from
-hours carries all four uncertainties; the FLOP column above is an
+hours carries all four uncertainties. The FLOP column above is an
 order-of-magnitude guide, not a measurement.</p>
 </details>
 </section>
@@ -1038,12 +1038,12 @@ order-of-magnitude guide, not a measurement.</p>
 <div class="l1">
 <p><strong>In short.</strong> Self-distillation processes each image
 several times. DINOv3 cuts each image into two large crops and eight
-small ones; the student network processes all ten, forward and backward,
+small ones. The student network processes all ten, forward and backward,
 and the teacher network processes the two large ones a second time,
 forward only. Counting tokens, one training image in the main phase of
 training costs about four times what one forward and backward pass over
 one large view would. The eight small crops add 392 tokens to the 512 of
-the two large ones, just over a third (36%) of the token-passes; the
+the two large ones, just over a third (36%) of the token-passes. The
 teacher is a fixed share of about one sixth.
 <a class="figref" href="#fig-multicrop">Figure 3</a> draws the
 count.</p>
@@ -1069,7 +1069,7 @@ only</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29"
 At patch 16, step by step:</p>
 <ol type="1">
 <li>Each global crop has (256/16)² = 16 × 16 = 256 patch tokens; each
-local crop (112/16)² = 7 × 7 = 49. We count patch tokens only; the class
+local crop (112/16)² = 7 × 7 = 49. We count patch tokens only. The class
 token and the four register tokens of each crop (Background) would add 5
 per crop, 50 per image for the student, 954 instead of 904.</li>
 <li>The student processes 2 × 256 + 8 × 49 = 904 tokens, forward and
@@ -1119,7 +1119,7 @@ recipe costs 3,224 / 768 = 4.2 times that. The teacher receives no
 gradient and is never updated by backpropagation, yet it costs a sixth
 of the compute, because its forward passes are needed to produce the
 targets. The eight local crops add 392 student tokens, 1,176
-token-passes; without them the image would cost 2,048 token-passes, and
+token-passes. Without them the image would cost 2,048 token-passes, and
 the teacher’s share would rise to 25%.</p>
 <div id="fig-multicrop" class="figure" data-widget="multicrop">
 <p><strong>Figure 3.</strong> One image through DINOv3’s multi-crop
@@ -1143,8 +1143,8 @@ hyperparameter schedules for 1M
 iterations</span><label id="note-42" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S1.SS0.SSS0.Px4.p2" target="_blank" rel="noopener" title="paragraph S1.SS0.SSS0.Px4.p2">Siméoni et al. 2025, Section 1 Introduction, ‘Overview of Contributions’</a></span></span>
 on <span class="claim"
 src="2508.10104v1#S3.SS2.SSS0.Px3.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>256</mn><annotation encoding="application/x-tex">256</annotation></semantics></math>
-GPUs</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>;
-at 61,440 GPU-hours this is 61,440 / 256 = 240 hours, ten days of
+GPUs</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>.
+At 61,440 GPU-hours this is 61,440 / 256 = 240 hours, ten days of
 wall-clock time (our arithmetic). The global self-distillation degrades
 the patch features over long training, so a second phase adds a <em>Gram
 anchoring</em> loss, which <span class="claim"
@@ -1182,10 +1182,10 @@ multi-crop</span><label id="note-45" for="sn-66" class="margin-toggle sidenote-n
 (300 epochs) against 74.6% in 24 hours with them (100 epochs), using
 15.4 GB of memory per GPU against 9.3 GB without them
 (<a class="cite" href="https://arxiv.org/abs/2104.14294" target="_blank" rel="noopener" data-title="Emerging Properties in Self-Supervised Vision Transformers" data-authors="Mathilde Caron, Hugo Touvron, Ishan Misra, and 4 others">Caron et al. 2021</a>).
-Extra views can therefore pay for themselves in fewer iterations; the
+Extra views can therefore pay for themselves in fewer iterations. The
 accounting above counts cost per image, not cost to a given accuracy. In
 I-JEPA, the target encoder runs a forward pass over the full image at
-every step, the analogue of DINO’s teacher pass; in MAE there is no
+every step, the analogue of DINO’s teacher pass. In MAE there is no
 teacher at all, and the decoder’s cost is small, <span class="claim"
 src="2111.06377v3#S4.SS1.SSS0.Px2.p5">9% FLOPs per token
 vs. ViT-L</span><sup class="sn-ref"><a href="#note-10" title="Same source as note 10">10</a></sup>
@@ -1206,7 +1206,7 @@ compute than MAE; the paper reports more than ten times. The saving
 comes from fewer iterations, not cheaper ones. The paper does not state
 what an iteration counts. MAE trains with twice I-JEPA’s batch size, so
 the two schedules differ by 5.3 times in images seen but by 2.7 times in
-optimizer steps. Part of the reported factor is not explained
+optimiser steps. Part of the reported factor is not explained
 (<a class="figref" href="#fig-iterations">Figure 4</a>).</p>
 </div>
 <h3 id="compute-as-iterations-times-cost-per-iteration">Compute as
@@ -1217,7 +1217,7 @@ C = \text{iterations} \times \text{cost per iteration}.
 </annotation></semantics></math></p>
 <p>MAE lowers the second factor: the encoder sees 49 of 196 tokens. It
 does not lower the first. The reported MAE models are trained for 1,600
-epochs (an epoch is one pass over the dataset); MAE’s own timing for
+epochs (an epoch is one pass over the dataset). MAE’s own timing for
 ViT-L is that <span class="claim"
 src="2111.06377v3#S4.SS2.SSS0.Px1.p4">our MAE’s training time is 31
 hours for 1600
@@ -1227,7 +1227,7 @@ on 128 TPU-v3 cores
 The target is the pixel values of the masked patches, which must be
 predicted in full detail, including the parts of the image that matter
 little for recognition. I-JEPA’s authors argue that representation
-targets avoid this; their wording is a hypothesis, that pixel-level
+targets avoid this. Their wording is a hypothesis, that pixel-level
 details are “potentially eliminated” (background section).</p>
 <p>I-JEPA
 (<a class="cite" href="https://arxiv.org/abs/2301.08243" target="_blank" rel="noopener" data-title="Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture" data-authors="Mahmoud Assran, Quentin Duval, Ishan Misra, and 5 others">Assran et al. 2023</a>)
@@ -1244,16 +1244,16 @@ practice</span><sup class="sn-ref"><a href="#note-47" title="Same source as note
 Its ViT-H/14 <span class="claim" src="2301.08243v3#S6.T5">is trained for
 300 epochs on
 IN1k</span><label id="note-48" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.08243v3#S6.T5" target="_blank" rel="noopener" title="paragraph S6.T5">Assran et al. 2023, Table 5</a></span></span>
-(IN1k is ImageNet-1K), against MAE’s 1,600; 1,600 / 300 = 5.3 is a ratio
+(IN1k is ImageNet-1K), against MAE’s 1,600. 1,600 / 300 = 5.3 is a ratio
 of images seen. The batch sizes differ: MAE pretrains with <span
 class="claim" src="2111.06377v3#A1.T8">a batch size of
 4,096</span><label id="note-49" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#A1.T8" target="_blank" rel="noopener" title="paragraph A1.T8">He et al. 2021, Table 8</a></span></span>
 and I-JEPA with <span class="claim"
 src="2301.08243v3#A1.SS1.SSS0.Px2.p1">a default batch size of
 2,048</span><label id="note-50" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.08243v3#A1.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph A1.SS1.SSS0.Px2.p1">Assran et al. 2023, A.1 Pretraining, ‘Optimization’</a></span></span>,
-so the ratio of optimizer steps is (1,600 / 4,096) / (300 / 2,048) = 2.7
+so the ratio of optimiser steps is (1,600 / 4,096) / (300 / 2,048) = 2.7
 (our arithmetic). The epoch counts agree with “roughly 5× fewer
-iterations” only if an iteration means a fixed number of images; the
+iterations” only if an iteration means a fixed number of images. The
 paper does not say, and it does not say whether the 7% is per step or
 per image.</p>
 <p>Written for both methods, with MAE’s cost per iteration as the unit,
@@ -1273,9 +1273,9 @@ faster than a ViT-S/16 pretrained with iBOT[79] and over
 more efficient than a ViT-H/14 pretrained with
 MAE</span><sup class="sn-ref"><a href="#note-35" title="Same source as note 35">35</a></sup>.
 The factor of 10 is read from the paper’s plot of GPU-hours against
-accuracy; the text does not decompose it into iterations and cost per
+accuracy. The text does not decompose it into iterations and cost per
 iteration. Taking the paper’s two factors at face value accounts for 4.7
-of it; reading the schedules in optimizer steps accounts for only 2.5.
+of it; reading the schedules in optimiser steps accounts for only 2.5.
 Possible sources of the remainder (the unstated unit of an iteration,
 hardware or implementations of the two runs, or the accuracy level at
 which the curves are compared) are not stated. MAE’s own timing is on
@@ -1288,12 +1288,12 @@ width is the number of iterations relative to I-JEPA’s, height the cost
 per iteration relative to MAE’s. I-JEPA’s rectangle is slightly taller
 and much narrower: its saving comes from fewer iterations. The
 decomposition gives 4.7× with the paper’s two factors (5.0× in images
-seen, 2.5× in optimizer steps); the reported “over 10×”, read from
+seen, 2.5× in optimiser steps). The reported “over 10×”, read from
 GPU-hour curves and not decomposed in the text, is marked beyond it.
 <em>Try:</em> switch between the text’s “5× fewer iterations”, images
-seen (1,600 against 300 epochs) and optimizer steps (the same epochs at
-batch 4,096 against 2,048). Simplifications: relative units; the 7%
-slowdown is applied in whichever unit is chosen; hardware and the
+seen (1,600 against 300 epochs), and optimiser steps (the same epochs at
+batch 4,096 against 2,048). Simplifications: relative units. The 7%
+slowdown is applied in whichever unit is chosen. Hardware and the
 accuracy at which the methods are compared are ignored.</p>
 </div>
 <details class="deep" id="cost-of-the-pixel-target"><summary>Cost of the pixel target <span class="lvl-tag">Research level</span></summary>
@@ -1311,14 +1311,14 @@ representation targets after 500 epochs to 40.7% with pixel targets
 after
 800</span><sup class="sn-ref"><a href="#note-51" title="Same source as note 51">51</a></sup>
 (linear probe trained on 1% of the ImageNet-1K labels). That ablation
-reports accuracy, not compute; no run in either paper compares the cost
+reports accuracy, not compute. No run in either paper compares the cost
 of the two targets at equal accuracy. MAE’s steps are cheap: <span
 class="claim" src="2111.06377v3#S4.SS1.SSS0.Px3.p3">we reduce the
 overall training FLOPs by 3.3
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math></span><label id="note-52" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S4.SS1.SSS0.Px3.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px3.p3">He et al. 2021, Section 4.1 Main Properties, ‘Mask token’</a></span></span>
 by removing mask tokens from the encoder
-(<a class="cite" href="https://arxiv.org/abs/2111.06377" target="_blank" rel="noopener" data-title="Masked Autoencoders Are Scalable Vision Learners" data-authors="Kaiming He, Xinlei Chen, Saining Xie, and 3 others">He et al. 2021</a>);
-the cost of a pixel target shows up as the number of epochs, not the
+(<a class="cite" href="https://arxiv.org/abs/2111.06377" target="_blank" rel="noopener" data-title="Masked Autoencoders Are Scalable Vision Learners" data-authors="Kaiming He, Xinlei Chen, Saining Xie, and 3 others">He et al. 2021</a>).
+The cost of a pixel target shows up as the number of epochs, not the
 cost of each. Lecture 2 treats objectives that remove the teacher
 network altogether.</p>
 </details>
@@ -1340,17 +1340,17 @@ does, avoids most of this cost
 <h3 id="token-counts">Token counts</h3>
 <p>The number of tokens is set by the input and the patch size:</p>
 <ul>
-<li>one 224 × 224 image at patch 16: 14 × 14 = 196 tokens;</li>
+<li>one 224 × 224 image at patch 16: 14 × 14 = 196 tokens,</li>
 <li>a 16-frame 224 × 224 clip, cut into <span class="claim"
 src="2506.09985v1#S2.SS1.SSS0.Px2.p1">tubelets of size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">2\times 16\times 16</annotation></semantics></math></span><label id="note-53" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px2.p1">Assran et al. 2025, Section 2.1 Methodology, ‘Architecture’</a></span></span>
 (two frames by 16 × 16 pixels) as in V-JEPA 2
 (<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>):
-8 × 14 × 14 = 1,568 tokens;</li>
+8 × 14 × 14 = 1,568 tokens,</li>
 <li>a 1,024 × 1,024 document page at patch 16: 64 × 64 = 4,096
-tokens;</li>
+tokens,</li>
 <li>V-JEPA 2’s main training phase, 16-frame clips at 256 × 256: 8 × 16
-× 16 = 2,048 tokens;</li>
+× 16 = 2,048 tokens, and</li>
 <li>the 64-frame, 384 × 384 clips at the end of the schedule behind its
 8.4× figure: 32 × 24 × 24 = 18,432 tokens.</li>
 </ul>
@@ -1364,8 +1364,8 @@ src="2506.09985v1#S2.SS4.SSS0.Px3.p1">16-frame,
 videos</span><sup class="sn-ref"><a href="#note-36" title="Same source as note 36">36</a></sup>.
 For the cooldown the same table lists <span class="claim"
 src="2506.09985v1#A1.T9">crop sizes of 256, 384 and 512
-px</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>;
-the comparison behind the 8.4× cools down <span class="claim"
+px</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>.
+The comparison behind the 8.4× cools down <span class="claim"
 src="2506.09985v1#S2.F5">at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>384</mn><mo>×</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">384\times 384</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-37" title="Same source as note 37">37</a></sup>,
 while the model-scaling runs <span class="claim"
@@ -1382,7 +1382,7 @@ costs, counting a multiply-add as two FLOP (our derivation):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mtext mathvariant="normal">layer</mtext></msub><mo>=</mo><munder><munder><mrow><mn>24</mn><mspace width="0.167em"></mspace><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">per-token work</mtext></munder><mo>+</mo><munder><munder><mrow><mn>4</mn><mspace width="0.167em"></mspace><msup><mi>N</mi><mn>2</mn></msup><mi>d</mi></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">attention</mtext></munder><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">attention share</mtext><mo>=</mo><mfrac><mrow><mn>4</mn><mi>N</mi></mrow><mrow><mn>4</mn><mi>N</mi><mo>+</mo><mn>24</mn><mi>d</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
 F_{\text{layer}} = \underbrace{24\,N d^2}_{\text{per-token work}} + \underbrace{4\,N^2 d}_{\text{attention}}, \qquad \text{attention share} = \frac{4N}{4N + 24d}.
 </annotation></semantics></math></p>
-<p>The first term counts the query, key, value and output projections
+<p>The first term counts the query, key, value, and output projections
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>2</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">4 \times 2Nd^2</annotation></semantics></math>)
 and the two feed-forward matrices
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn><mo>⋅</mo><mn>4</mn><mi>N</mi><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">2 \times 2 \cdot 4Nd^2</annotation></semantics></math>);
@@ -1476,7 +1476,7 @@ ours at
 <p>The attention term equals the per-token work at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>6</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">N = 6d</annotation></semantics></math>,
 6,144 tokens for ViT-L. Below that, cost grows almost linearly in
-tokens; above it, it grows almost quadratically.</p>
+tokens. Above it, it grows almost quadratically.</p>
 <div id="fig-quadratic" class="figure" data-widget="quadratic">
 <p><strong>Figure 5.</strong> The two terms of one layer’s forward
 FLOPs, drawn as areas to scale: an
@@ -1489,15 +1489,15 @@ square for attention
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msup><mi>N</mi><mn>2</mn></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">4N^2d</annotation></semantics></math>),
 both multiplied by the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">4d</annotation></semantics></math>.
-At 1,568 tokens (a 16-frame clip) the square is a fifth of the total; it
+At 1,568 tokens (a 16-frame clip) the square is a fifth of the total. It
 overtakes the strip at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>6</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">N = 6d</annotation></semantics></math>.
-<em>Try:</em> step through 196, 1,568, 2,048, 4,096 and 18,432 tokens
+<em>Try:</em> step through 196, 1,568, 2,048, 4,096, and 18,432 tokens
 and watch the square grow from a sliver to three quarters of the layer.
 At the research level, switch the width to ViT-g’s 1,408 (still with a
-four-times feed-forward network; ViT-g’s own is 6,144 wide).
+four-times feed-forward network. ViT-g’s own is 6,144 wide).
 Simplification: FLOPs of a standard layer with a four-times feed-forward
-network, not wall-clock time; masking, predictors and fused attention
+network, not wall-clock time. Masking, predictors, and fused attention
 kernels are ignored.</p>
 </div>
 <h3 id="progressive-resolution-in-v-jepa-2">Progressive resolution in
@@ -1506,7 +1506,7 @@ V-JEPA 2</h3>
 (<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>)
 avoids most of the long-sequence cost by training at low resolution
 first. A ViT-g trained on 64 × 384 × 384 inputs from the start would
-have required roughly 60 GPU-years (§1); with low resolution first, the
+have required roughly 60 GPU-years (§1). With low resolution first, the
 authors <span class="claim"
 src="2506.09985v1#S2.SS4.SSS0.Px3.p1">achieve an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8.4</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">8.4\times</annotation></semantics></math>
@@ -1523,7 +1523,7 @@ tokens, are the subject of Lecture 3.</p>
 <p>The size of the saving can be estimated from the token counts (our
 arithmetic). The text describes a 12K-iteration warmup and 228K constant
 iterations at 16 frames and 256 px, then 12K cooldown iterations at 64
-frames and 384 px; the figure caption instead gives <span class="claim"
+frames and 384 px. The figure caption instead gives <span class="claim"
 src="2506.09985v1#S2.F5">252K iterations at 16 frames /
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mo>×</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">256\times 256</annotation></semantics></math>
 resolution, followed by 12K cooldown
@@ -1552,7 +1552,7 @@ when
 A cooldown clip then costs about 22 times a main-phase clip, and the
 ratio rises to 11.1. The reported 8.4× lies between the two estimates.
 Neither is a bound: the exact value depends on masking (the encoder of a
-JEPA sees only the context tokens), the predictor and the
+JEPA sees only the context tokens), the predictor, and the
 implementation, which act in different directions and are not in the
 simple count.</p>
 </details>
@@ -1616,11 +1616,11 @@ reader move the three costs.</p>
 </div>
 <h3 id="three-costs-and-one-inequality">Three costs and one
 inequality</h3>
-<p>Let
+<p>Let (i)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>T</mi></msub><annotation encoding="application/x-tex">C_T</annotation></semantics></math>
-be the cost of training the teacher, once;
+be the cost of training the teacher, once, (ii)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>S</mi></msub><annotation encoding="application/x-tex">C_S</annotation></semantics></math>
-the cost of distilling one student from it; and
+the cost of distilling one student from it, and (iii)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>F</mi></msub><annotation encoding="application/x-tex">C_F</annotation></semantics></math>
 the cost of training a student of the same quality from scratch. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
@@ -1649,7 +1649,7 @@ and distillation pays when</p>
 </annotation></semantics></math></p>
 <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mo>*</mo></msup><annotation encoding="application/x-tex">K^*</annotation></semantics></math>
 is then the number of students needed when those with the largest
-margins are counted first; with equal students the sum is
+margins are counted first. With equal students the sum is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>F</mi></msub><mo>−</mo><msub><mi>C</mi><mi>S</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">K(C_F - C_S)</annotation></semantics></math>
 and the condition is the one above.</p>
 <p>The total saved over
@@ -1660,7 +1660,7 @@ positive exactly when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>&gt;</mo><msup><mi>K</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">K &gt; K^*</annotation></semantics></math>.
 At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><msup><mi>K</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">K = K^*</annotation></semantics></math>
-the two routes cost the same; savings start with the next whole student.
+the two routes cost the same. Savings start with the next whole student.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mo>*</mo></msup><annotation encoding="application/x-tex">K^*</annotation></semantics></math>
 is inversely proportional to the margin
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>F</mi></msub><mo>−</mo><msub><mi>C</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">C_F - C_S</annotation></semantics></math>,
@@ -1690,7 +1690,7 @@ H100-hours per student against 15,000, and
 H100-hours saved in total.</li>
 <li>With the whole project’s 9M GPU-hours as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>T</mi></msub><annotation encoding="application/x-tex">C_T</annotation></semantics></math>
-(the paper does not name the GPU types; we count them as H100-hours,
+(the paper does not name the GPU types. We count them as H100-hours,
 like the flagship run):
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mo>*</mo></msup><mo>=</mo><mn>9</mn><mo>,</mo><mn>000</mn><mo>,</mo><mn>000</mn><mi>/</mi><mn>13</mn><mo>,</mo><mn>500</mn><mo>=</mo><mn>666.7</mn></mrow><annotation encoding="application/x-tex">K^* = 9{,}000{,}000 / 13{,}500 = 666.7</annotation></semantics></math>,
 so 667 students. The paper’s emissions are consistent with the H100
@@ -1698,7 +1698,7 @@ reading: with its stated <span class="claim"
 src="2508.10104v1#S9.p1">thermal design powers of 400 W for an A100 and
 700 W for an
 H100</span><label id="note-60" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S9.p1" target="_blank" rel="noopener" title="paragraph S9.p1">Siméoni et al. 2025, Section 9 Environmental Impact</a></span></span>,
-its PUE of 1.1 and 0.385 kg CO₂eq per kWh, 9M H100-hours give 9,000,000
+its PUE of 1.1, and 0.385 kg CO₂eq per kWh, 9M H100-hours give 9,000,000
 × 0.7 kW × 1.1 × 0.385 kg = 2,668 t, close to the reported 2,600 t, and
 9M A100-hours would give 1,525 t (our arithmetic).</li>
 </ul>
@@ -1729,8 +1729,8 @@ with the from-scratch cost
 (ochre). The shaded rectangle has width
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 and height
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>F</mi></msub><mo>−</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C_F - \bar C(K)</annotation></semantics></math>;
-its area is the total saving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>F</mi></msub><mo>−</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C_F - \bar C(K)</annotation></semantics></math>.
+Its area is the total saving
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S(K)</annotation></semantics></math>.
 At the caption state
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>T</mi></msub><annotation encoding="application/x-tex">C_T</annotation></semantics></math>
@@ -1745,9 +1745,9 @@ At the caption state
 = 4.55 and the saving is 60,060. All students are taken to cost the
 same. <em>Try:</em> the preset “whole-project GPU-hours”
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mo>*</mo></msup><annotation encoding="application/x-tex">K^*</annotation></semantics></math>
-= 666.7); the preset “open-weight teacher”
+= 666.7), the preset “open-weight teacher”
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mo>*</mo></msup><annotation encoding="application/x-tex">K^*</annotation></semantics></math>
-= 0); then lower
+= 0), and then lower
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>F</mi></msub><annotation encoding="application/x-tex">C_F</annotation></semantics></math>
 towards
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>S</mi></msub><annotation encoding="application/x-tex">C_S</annotation></semantics></math>
@@ -1771,10 +1771,10 @@ teacher’s forward passes among them
 Counted per student, teacher inference raises
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>S</mi></msub><annotation encoding="application/x-tex">C_S</annotation></semantics></math>
 and so
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mo>*</mo></msup><annotation encoding="application/x-tex">K^*</annotation></semantics></math>;
-shared among the students trained together, it is divided by their
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mo>*</mo></msup><annotation encoding="application/x-tex">K^*</annotation></semantics></math>.
+Shared among the students trained together, it is divided by their
 number. Theia avoids it during training by precomputing teacher features
-once (§8); the cost of that extraction is not reported.</p>
+once (§8). The cost of that extraction is not reported.</p>
 <p><em>A teacher wanted for its own sake.</em> If the teacher is itself
 a product, as DINOv3’s ViT-7B is, its cost would have been paid without
 any students: the marginal
@@ -1812,7 +1812,7 @@ smaller, randomly initialised one using only ImageNet-1K, 1.2 million
 images, about 0.06% of the two billion of a large CLIP training set. It
 drops the parts of classical distillation that tie the student to
 ImageNet’s thousand classes, and matches the teacher’s features at three
-levels: the summary token, the patch tokens and the final feature. A
+levels: the summary token, the patch tokens, and the final feature. A
 large student distilled this way matches DINOv2’s own model of the same
 size on classification. A small one trains in about 240 A100-hours on
 eight A100 GPUs, not counting the teacher’s training.</p>
@@ -1826,11 +1826,11 @@ training resources, and the training data is often inaccessible, e.g.,
 CLIP,
 DINOv2</span><label id="note-64" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.10366v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhang et al. 2024, abstract</a></span></span>.
 Its proposal is <span class="claim" src="2407.10366v2#abstract">to
-distill foundation models into smaller equivalents on ImageNet-1K
-without access to the original training
+distil foundation models into smaller equivalents on ImageNet-1K without
+access to the original training
 data</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>,
 transferring knowledge <span class="claim" src="2407.10366v2#S1.p3">to a
-randomly initialized student
+randomly initialised student
 network</span><label id="note-65" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.10366v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Zhang et al. 2024, Section 1 Introduction</a></span></span>.
 The proxy set is the ImageNet-1K training split, <span class="claim"
 src="2407.10366v2#S3.SS1.p1">approximately 1.2 million images
@@ -1856,7 +1856,7 @@ setting</span><label id="note-68" for="sn-104" class="margin-toggle sidenote-num
 is the cause of the bias. Two reasons are given. First, <span
 class="claim" src="2407.10366v2#S2.SS1.p3">the Cross-Entropy (CE) loss,
 which leverages the information of one-hot labels, can lead to dataset
-bias as the model tends to memorize the training images and
+bias as the model tends to memorise the training images and
 classes</span><label id="note-69" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.10366v2#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Zhang et al. 2024, Section 2.1 Proxy Dataset</a></span></span>.
 Second, class logits project the features onto ImageNet’s 1,000
 dimensions, which are discarded downstream: <span class="claim"
@@ -1971,7 +1971,7 @@ where <span class="claim" src="2407.10366v2#A1.T16">†Proteus is
 distilled from SynCLR
 ViT-L/14</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>.
 The comparison is a ViT-B distilled on 1.2M real images against a ViT-B
-trained on the teacher’s 600M synthetic images; it shows a 0.9-point gap
+trained on the teacher’s 600M synthetic images. It shows a 0.9-point gap
 to an equal-size model trained on the teacher’s data, not a loss of a
 small student below its teacher.</p>
 <h3 id="cost">Cost</h3>
@@ -1989,8 +1989,8 @@ GPUs</span><label id="note-83" for="sn-126" class="margin-toggle sidenote-number
 Read as wall-clock hours on that platform, this is 30 × 8 = 240
 A100-hours (our multiplication). Its teacher, DINOv2-B/14, was itself
 distilled from DINOv2-g (background section), so the teacher’s cost is
-DINOv2-g’s 22,016 A100-hours plus an unreported distillation run;
-against the 22,016 alone, the student’s 240 hours are 1.1%. In the terms
+DINOv2-g’s 22,016 A100-hours plus an unreported distillation run.
+Against the 22,016 alone, the student’s 240 hours are 1.1%. In the terms
 of §6 this is a marginal cost
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>S</mi></msub><annotation encoding="application/x-tex">C_S</annotation></semantics></math>,
 with
@@ -2007,7 +2007,7 @@ visual features, SAM (the Segment Anything Model) at segmentation.
 Agglomerative distillation trains one student to reproduce all of them
 at once, through a small separate head per teacher on top of a shared
 backbone. The first such model, AM-RADIO, behaved like DINOv2 at low
-input resolution and like SAM at high resolution; its authors attribute
+input resolution and like SAM at high resolution. Its authors attribute
 this to the partitioned training, in which only SAM supervised it at
 high resolution. RADIOv2.5 fixed this by letting every teacher supervise
 the student at every resolution
@@ -2097,11 +2097,11 @@ class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-heinrich-radio#p32">As
 resolution increases, RADIOv2.1 features resemble SAM’s, even showing
 VitDet windowing
-artifacts</span><label id="note-93" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Heinrich_RADIOv2.5_Improved_Baselines_for_Agglomerative_Vision_Foundation_Models_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p32">Heinrich et al. 2025 (RADIOv2.5), 4.1. Scale Equivariance</a></span></span>
+artefacts</span><label id="note-93" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Heinrich_RADIOv2.5_Improved_Baselines_for_Agglomerative_Vision_Foundation_Models_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p32">Heinrich et al. 2025 (RADIOv2.5), 4.1. Scale Equivariance</a></span></span>
 (RADIOv2.1 is <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-heinrich-radio#p31">another
 name for
-AM-RADIO</span><label id="note-94" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Heinrich_RADIOv2.5_Improved_Baselines_for_Agglomerative_Vision_Foundation_Models_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p31">Heinrich et al. 2025 (RADIOv2.5), 4.1. Scale Equivariance</a></span></span>;
+AM-RADIO</span><label id="note-94" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Heinrich_RADIOv2.5_Improved_Baselines_for_Agglomerative_Vision_Foundation_Models_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p31">Heinrich et al. 2025 (RADIOv2.5), 4.1. Scale Equivariance</a></span></span>.
 ViTDet is the ViT variant with windowed attention on which SAM’s image
 encoder is built). AM-RADIO’s own measurement places the jump elsewhere
 for its DINOv2 head: <span class="claim" src="2312.06709v5#S6.F5">At
@@ -2129,7 +2129,7 @@ function</span><sup class="sn-ref"><a href="#note-97" title="Same source as note
 SAM works at 1024 px, and <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-heinrich-radio#p35">interpolating
 SAM features significantly deteriorates their
-quality</span><sup class="sn-ref"><a href="#note-97" title="Same source as note 97">97</a></sup>;
+quality</span><sup class="sn-ref"><a href="#note-97" title="Same source as note 97">97</a></sup>,
 so for a student at a lower resolution the authors <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-heinrich-radio#p35">pad
 smaller images to 1024², then crop SAM features to the effective size of
@@ -2144,7 +2144,7 @@ resolution</span><label id="note-98" for="sn-146" class="margin-toggle sidenote-
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>1024</mn><mi>/</mi><mi>x</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">k = \lfloor 1024/x \rfloor</annotation></semantics></math>),
 so that one SAM pass gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>k</mi><mn>2</mn></msup><annotation encoding="application/x-tex">k^2</annotation></semantics></math>
-feature maps; for example, a student at 432² is trained with <span
+feature maps. For example, a student at 432² is trained with <span
 class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-heinrich-radio#p43">a
 2×2 mosaic with 80-pixel padding around each
@@ -2154,7 +2154,7 @@ than the others’, and the authors <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-heinrich-radio#p46">adopt
 the PCA-Hadamard Isotropic Standardization (PHI-S) method, achieving
 improved balance among teacher
-losses</span><label id="note-99" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Heinrich_RADIOv2.5_Improved_Baselines_for_Agglomerative_Vision_Foundation_Models_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p46">Heinrich et al. 2025 (RADIOv2.5), 4.4. Teacher Loss Balancing</a></span></span>;
+losses</span><label id="note-99" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Heinrich_RADIOv2.5_Improved_Baselines_for_Agglomerative_Vision_Foundation_Models_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p46">Heinrich et al. 2025 (RADIOv2.5), 4.4. Teacher Loss Balancing</a></span></span>.
 PHI-S <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-heinrich-radio#p46">rotates
 teacher activations to evenly distribute variance across all channels
@@ -2168,7 +2168,7 @@ variance than any other model, which results in the Baseline model
 spending most of its energy trying to match
 SAM</span><label id="note-100" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.01680v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Ranzinger et al. 2024, Section 4 Results</a></span></span>.
 Of the normalisations it compares (global and per-channel
-standardisation, three kinds of whitening and PHI-S), <span
+standardisation, three kinds of whitening, and PHI-S), <span
 class="claim" src="2410.01680v1#S4.p2">PHI-S has the lowest average
 benchmark rank for both ViT-B/16 and ViT-L/16
 students</span><label id="note-101" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.01680v1#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Ranzinger et al. 2024, Section 4 Results</a></span></span>.
@@ -2189,19 +2189,19 @@ at 256 px.</p>
 <p><strong>Figure 7.</strong> Which teacher supervises the student at
 which training resolution, in AM-RADIO (left) and RADIOv2.5 (right). In
 AM-RADIO, CLIP and DINOv2 supervise only at 256 and 432 px and SAM only
-at 1,024 px; above 432 px the only teacher is SAM, and at high inference
+at 1,024 px. Above 432 px the only teacher is SAM, and at high inference
 resolution the student’s features resemble SAM’s. RADIOv2.5 fills every
 cell: light cells are supervised through downsampled student features
-(CLIP) or through mosaics or padding (SAM); DINOv2 supervises at the
+(CLIP) or through mosaics or padding (SAM). DINOv2 supervises at the
 student’s resolution throughout. AM-RADIO’s authors attribute the mode
 switch to the partitioned training that leaves these cells empty, and
 RADIOv2.5 fills them. <em>Try:</em> move the inference resolution past
 512 px and read what each student’s features resemble. The columns are
-the training resolutions of both models, 256, 432 and 1,024 px; the
+the training resolutions of both models, 256, 432, and 1,024 px. The
 slider is the inference resolution, which is why the student’s behaviour
 can change between columns. Simplifications: dark cells mean no
 resampling is drawn (CLIP teachers run at their own native input size,
-which is not drawn); AM-RADIO’s own figure puts the switch of its DINOv2
+which is not drawn). AM-RADIO’s own figure puts the switch of its DINOv2
 head at 720 px.</p>
 </div>
 <h3 id="evidence-1">Evidence</h3>
@@ -2210,16 +2210,16 @@ src="url_openaccess-thecvf-com-content-cvpr2025-papers-heinrich-radio#t4">48.94
 ADE20K mIoU with 98M
 parameters</span><label id="note-105" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Heinrich_RADIOv2.5_Improved_Baselines_for_Agglomerative_Vision_Foundation_Models_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph t4">Heinrich et al. 2025 (RADIOv2.5), 6. Related Work</a></span></span>
 under a linear probe. For DINOv2-g, three papers give linear-probe
-figures: DINOv2’s own table, <span class="claim"
+figures: (i) DINOv2’s own table, <span class="claim"
 src="2304.07193v2#S7.T10">49.0 mIoU for ViT-g/14 with a linear
 classifier (53.0
 multiscale)</span><label id="note-106" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.07193v2#S7.T10" target="_blank" rel="noopener" title="paragraph S7.T10">Oquab et al. 2023, Table 10</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2304.07193" target="_blank" rel="noopener" data-title="DINOv2: Learning Robust Visual Features without Supervision" data-authors="Maxime Oquab, Timothée Darcet, Théo Moutakanni, and 23 others">Oquab et al. 2023</a>);
-DINOv3’s table, at 1,024 patch tokens, <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2304.07193" target="_blank" rel="noopener" data-title="DINOv2: Learning Robust Visual Features without Supervision" data-authors="Maxime Oquab, Timothée Darcet, Théo Moutakanni, and 23 others">Oquab et al. 2023</a>),
+(ii) DINOv3’s table, at 1,024 patch tokens, <span class="claim"
 src="2508.10104v1#S6.T3">49.5 for DINOv2
 g/14</span><label id="note-107" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S6.T3" target="_blank" rel="noopener" title="paragraph S6.T3">Siméoni et al. 2025, Table 3</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener" data-title="DINOv3" data-authors="Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, and 23 others">Siméoni et al. 2025</a>);
-and AM-RADIO’s table, <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener" data-title="DINOv3" data-authors="Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, and 23 others">Siméoni et al. 2025</a>),
+and (iii) AM-RADIO’s table, <span class="claim"
 src="2312.06709v5#S1.T1">DINOv2-g/14-reg with 1,137M parameters and
 48.68 ADE20K
 mIoU</span><label id="note-108" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.06709v5#S1.T1" target="_blank" rel="noopener" title="paragraph S1.T1">Ranzinger et al. 2023, Table 1</a></span></span>
@@ -2231,7 +2231,7 @@ measured with RADIOv2.5’s protocol, and RADIOv2.5 <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-heinrich-radio#p59">trains
 the probe at three resolutions and reports the best
 result</span><label id="note-109" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Heinrich_RADIOv2.5_Improved_Baselines_for_Agglomerative_Vision_Foundation_Models_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p59">Heinrich et al. 2025 (RADIOv2.5), 5.1. Evaluation Benchmarks</a></span></span>
-(512², 768² and 1,024²), while AM-RADIO evaluates DINOv2 with <span
+(512², 768², and 1,024²), while AM-RADIO evaluates DINOv2 with <span
 class="claim" src="2312.06709v5#S5.SS3.p1">a training and evaluation
 crop size of 512 for RADIO, 518 for
 DINOv2</span><label id="note-110" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.06709v5#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Ranzinger et al. 2023, Section 5.3 Semantic Segmentation Linear Probing</a></span></span>
@@ -2266,14 +2266,14 @@ src="url_voxel51-com-blog-nvidia-c-radiov3-is-the-vision-encoder-you#p10">releas
 under the NVIDIA Open Model License, while the RADIOv2.5 checkpoints are
 for non-commercial use
 only</span><sup class="sn-ref"><a href="#note-111" title="Same source as note 111">111</a></sup>
-(<a class="cite" href="https://voxel51.com/blog/nvidia-c-radiov3-is-the-vision-encoder-you-should-be-using" target="_blank" rel="noopener" data-title="NVIDIA’s C-RADIOv3 is the Vision Encoder You Should Be Using">Voxel51 blog on C-RADIOv3</a>);
-no model card or paper for C-RADIO was read for this lecture.</p>
+(<a class="cite" href="https://voxel51.com/blog/nvidia-c-radiov3-is-the-vision-encoder-you-should-be-using" target="_blank" rel="noopener" data-title="NVIDIA’s C-RADIOv3 is the Vision Encoder You Should Be Using">Voxel51 blog on C-RADIOv3</a>).
+No model card or paper for C-RADIO was read for this lecture.</p>
 <h3 id="theia-three-teachers-for-robot-learning">Theia: three teachers
 for robot learning</h3>
 <p>Theia
 (<a class="cite" href="https://arxiv.org/abs/2407.20179" target="_blank" rel="noopener" data-title="Theia: Distilling Diverse Vision Foundation Models for Robot Learning" data-authors="Jinghuan Shang, Karl Schmeckpeper, Brandon B. May, and 4 others">Shang et al. 2024</a>)
 distils for robot policies. It keeps only spatial features: <span
-class="claim" src="2407.20179v2#S3.SS1.p1">we aim to distill all spatial
+class="claim" src="2407.20179v2#S3.SS1.p1">we aim to distil all spatial
 tokens and leave the [CLS] token
 untouched</span><label id="note-112" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20179v2#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Shang et al. 2024, Section 3.1 Rich Spatial Representation</a></span></span>.
 Its heads are <span class="claim"
@@ -2294,10 +2294,10 @@ models
 (VFMs)</span><label id="note-115" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20179v2#S4.SS4.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px1.p1">Shang et al. 2024, Section 4.4 Ablation Studies, ‘Selection of Teacher Models’</a></span></span>
 (CLIP, Depth-Anything, DINOv2, SAM, ViT), removing SAM and
 Depth-Anything was best, and <span class="claim"
-src="2407.20179v2#S4.SS4.SSS0.Px1.p2">we distill the rest of the three
+src="2407.20179v2#S4.SS4.SSS0.Px1.p2">we distil the rest of the three
 models (CDiV), which results in the best
 performance</span><label id="note-116" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20179v2#S4.SS4.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px1.p2">Shang et al. 2024, Section 4.4 Ablation Studies, ‘Selection of Teacher Models’</a></span></span>:
-CLIP, DINOv2 and ViT. RADIO’s set of teachers <span class="claim"
+CLIP, DINOv2, and ViT. RADIO’s set of teachers <span class="claim"
 src="2407.20179v2#S4.SS4.SSS0.Px1.p2">does not outperform
 CDiV</span><sup class="sn-ref"><a href="#note-116" title="Same source as note 116">116</a></sup>
 for this purpose.</p>
@@ -2313,12 +2313,12 @@ GPUs</span><label id="note-119" for="sn-176" class="margin-toggle sidenote-numbe
 The teachers do not run during training: <span class="claim"
 src="2407.20179v2#A2.p1">we pre-compute the features from all teacher
 models instead of doing inference on the
-fly</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>;
-whether the extraction is in the 152 hours is not stated. Against
+fly</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>.
+Whether the extraction is in the 152 hours is not stated. Against
 DINOv3’s 61,440 H100-hours, 152 is 0.25% (our arithmetic), but the ratio
 compares a marginal student cost with a teacher that is not among
-Theia’s teachers; the costs that matter for Theia’s break-even are those
-of CLIP, DINOv2 and the supervised ViT. On four real-robot tasks,
+Theia’s teachers. The costs that matter for Theia’s break-even are those
+of CLIP, DINOv2, and the supervised ViT. On four real-robot tasks,
 Theia-B with <span class="claim" src="2407.20179v2#S4.T2">86M
 parameters</span><label id="note-120" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20179v2#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Shang et al. 2024, Table 2</a></span></span>
 is compared with <span class="claim" src="2407.20179v2#S4.T2">E-RADIO at
@@ -2340,7 +2340,7 @@ notes that, unlike the DINO families, <span class="claim"
 src="2610.32566v1#S1.p2">GeoFM families commonly follow the opposite
 practice</span><label id="note-122" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.32566v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Hamon et al. 2026, Section 1 Introduction</a></span></span>:
 each size is pretrained separately. It distils instead: it <span
-class="claim" src="2610.32566v1#abstract">distills frozen CROMA and
+class="claim" src="2610.32566v1#abstract">distils frozen CROMA and
 TerraMind teachers into smaller Vision Transformers through patch-level
 feature
 matching</span><label id="note-123" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.32566v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Hamon et al. 2026, abstract</a></span></span>,
@@ -2377,7 +2377,7 @@ which would halve the reference to 4,608 hours and double the share to
 0.93%. Either way the ratio sets A6000-hours against A100-hours, and the
 authors call their own comparison of this kind <span class="claim"
 src="2610.32566v1#S4.SS5.p3">a marginal-cost comparison against reusing
-existing teachers, not a hardware-normalized training-efficiency
+existing teachers, not a hardware-normalised training-efficiency
 experiment</span><sup class="sn-ref"><a href="#note-128" title="Same source as note 128">128</a></sup>.
 In the terms of §6, the 43 hours are a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>S</mi></msub><annotation encoding="application/x-tex">C_S</annotation></semantics></math>;
@@ -2423,7 +2423,7 @@ RGB images with <span class="claim" src="2610.32566v1#S3.SS2.p2">two
 patch embeddings feeding one shared Transformer, and two projection
 heads that map student features into the two teachers’
 spaces</span><label id="note-134" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.32566v1#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Hamon et al. 2026, Section 3.2 Unpaired multi-expert distillation</a></span></span>,
-the frozen teachers being TerraMind-Large and DINOv3-Large; the authors
+the frozen teachers being TerraMind-Large and DINOv3-Large. The authors
 note that <span class="claim" src="2610.32566v1#S6.p4">TEDI also
 inherits its teachers’
 biases</span><label id="note-135" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.32566v1#S6.p4" target="_blank" rel="noopener" title="paragraph S6.p4">Hamon et al. 2026, Section 6 Discussion and Limitations</a></span></span>.
@@ -2440,7 +2440,7 @@ SigLIP 2’s training, the small models are trained on batches that a
 stronger teacher helped to choose: at every step, teacher and student
 score twice as many image–text pairs as will be used, and the half most
 worth learning is kept. The student’s loss is its ordinary one. The
-teacher’s knowledge reaches the student through the data it selects; the
+teacher’s knowledge reaches the student through the data it selects. The
 paper that proposed the method argues that this selection amounts to a
 form of distillation. The scoring, and the fine-tuning of the teacher
 for this stage, are costs that the break-even formula of §6 must
@@ -2453,7 +2453,7 @@ include.</p>
 For a batch
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℬ</mi><annotation encoding="application/x-tex">\mathcal{B}</annotation></semantics></math>,
 a learner with parameters
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>,
 and a reference (teacher) model with parameters
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>θ</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\theta^*</annotation></semantics></math>,
 <span class="claim" src="2406.17711v1#S3.SS1.p4">the
@@ -2464,7 +2464,7 @@ loss</span><label id="note-136" for="sn-203" class="margin-toggle sidenote-numbe
 s^{\text{learn}}(\mathcal{B}) = \ell(\mathcal{B} \mid \theta) - \ell(\mathcal{B} \mid \theta^*),
 </annotation></semantics></math></p>
 <p>high for data the learner has not learnt yet but the reference model
-has, so that it is learnable; in JEST’s words, it <span class="claim"
+has, so that it is learnable. In JEST’s words, it <span class="claim"
 src="2406.17711v1#S3.SS1.p4">has the advantage of up-sampling data that
 is both unlearned and
 learnable</span><sup class="sn-ref"><a href="#note-136" title="Same source as note 136">136</a></sup>.
@@ -2491,7 +2491,7 @@ loss minimises a distillation objective: <span class="claim"
 src="2411.18674v2#S3.SS2.p3">by curating data according to the reference
 model
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mtext mathvariant="normal">ref</mtext></msub><annotation encoding="application/x-tex">\theta_{\text{ref}}</annotation></semantics></math>,
-we implicitly distill its knowledge via a novel data-driven objective,
+we implicitly distil its knowledge via a novel data-driven objective,
 using a combination of model predictions and real labels as
 targets</span><label id="note-139" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.18674v2#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Udandarao et al. 2024, Section 3.2 ACID : A ctive C uration as I mplicit D istillation</a></span></span>.
 Two consequences separate it from data selection for efficiency (Lecture
@@ -2530,8 +2530,8 @@ image encoder is not tested.</p>
 an image–text encoder trained like CLIP but with a sigmoid loss on each
 image–text pair instead of a softmax over the batch, uses this for its
 smallest models: <span class="claim" src="2502.14786v1#S2.SS5.p1">to
-maximize performance of the smallest fixed-resolution models (ViT-B/16
-and ViT-B/32), we distill knowledge from a teacher (reference) model
+maximise performance of the smallest fixed-resolution models (ViT-B/16
+and ViT-B/32), we distil knowledge from a teacher (reference) model
 during a short fine-tuning
 stage</span><label id="note-146" for="sn-214" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.14786v1#S2.SS5.p1" target="_blank" rel="noopener" title="paragraph S2.SS5.p1">Tschannen et al. 2025, Section 2.5 Distillation via active data curation</a></span></span>.
 The distillation is <span class="claim"
@@ -2567,7 +2567,7 @@ but reports no run of the same models without it.</p>
 two candidates, and each candidate was scored by two models, the learner
 and the teacher. Each trained example therefore costs four scoring
 forward passes, two of them through the larger teacher, on top of its
-own training pass (our arithmetic; the scoring may reuse the learner’s
+own training pass (our arithmetic. The scoring may reuse the learner’s
 forward pass on the kept examples, which would lower the count by one).
 ACID’s own accounting is lower. It leaves the teacher out, because <span
 class="claim" src="2411.18674v2#A10.p1">we can cache their
@@ -2593,7 +2593,7 @@ forward pass per trained example,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">4/3</annotation></semantics></math>
 of the cost of a step on a random batch, plus, unless the teacher’s
 embeddings are cached, one teacher pass over each candidate (our
-arithmetic); SigLIP 2 does not say whether it caches the teacher’s
+arithmetic). SigLIP 2 does not say whether it caches the teacher’s
 embeddings. ACID’s authors find the overhead worth paying: <span
 class="claim" src="2411.18674v2#A10.p3">the ACID method trained for 3B
 examples outperforms Softmax-KD training at 13B
@@ -2752,7 +2752,7 @@ and data</td>
 </tbody>
 </table>
 <p>The table compares within rows, not across them. Costs are on
-different GPUs or unreported; teachers differ; and the results are
+different GPUs or unreported, teachers differ, and the results are
 measured with different protocols.</p>
 <h3 id="numbers-and-their-basis-in-the-papers">Numbers and their basis
 in the papers</h3>
@@ -2761,11 +2761,11 @@ here with what the papers support.</p>
 <p><em>The FLOP budgets.</em> No paper read here reports a FLOP count
 for these runs. Converted at 35% MFU from the reported hours with
 datasheet peaks, DINOv3’s run is 7.66 × 10²² FLOP, and every value in
-§1’s table is a conversion of this kind; ratios between runs do not
+§1’s table is a conversion of this kind. Ratios between runs do not
 depend on the MFU.</p>
 <p><em>DINOv3’s Gram phase.</em> The paper starts Gram anchoring after
 1M iterations and updates the Gram teacher at most three times at
-10k-step intervals; it gives no total length of the phase.</p>
+10k-step intervals. It gives no total length of the phase.</p>
 <p><em>MAE’s cost.</em> MAE reports TPU-v3 wall-clock time. The 12,000
 A100-hours of §1 are ten times I-JEPA’s 1,200, an order-of-magnitude
 reading of I-JEPA’s “over 10×”, and neither a measurement nor a
@@ -2777,9 +2777,9 @@ learnt or unlearnable examples is RHO-LOSS’s observation; SemDeDup
 measures duplicates.</p>
 <p><em>Proteus on ADE20K.</em> The 53.4 against 52.5 mIoU compares a
 Proteus-B distilled from SynCLR-L with SynCLR-B trained on 600M
-synthetic images; it does not compare a student with its teacher.</p>
+synthetic images. It does not compare a student with its teacher.</p>
 <p><em>RADIOv2.5 against DINOv2-g.</em> The papers give 49.0 (DINOv2’s
-own linear probe), 49.5 (DINOv3’s table) and 48.68 (AM-RADIO’s table,
+own linear probe), 49.5 (DINOv3’s table), and 48.68 (AM-RADIO’s table,
 for DINOv2-g/14-reg), for a model 11.6 times the size of RADIOv2.5-B,
 each under a protocol different from RADIOv2.5’s. RADIOv2.5-B’s 48.94 is
 close to all three, below two and above one. The technical blog cited in
@@ -2801,7 +2801,7 @@ teacher
 distilled quality.</p>
 <h3 id="conditions-for-distillation">Conditions for distillation</h3>
 <p>For a group that wants a general-purpose backbone for natural images,
-has access to suitable pretrained teachers and has a handful of GPUs,
+has access to suitable pretrained teachers, and has a handful of GPUs,
 the papers support distillation with a Proteus-style recipe, trained on
 8 A100 GPUs. Theia also trained on 8 GPUs, in 152 H100-hours, but its
 authors chose the teachers on robot-policy tasks, <span class="claim"
@@ -2809,7 +2809,7 @@ src="2407.20179v2#S4.SS4.SSS0.Px1.p2">evaluating the learned
 representation on the MuJoCo subset of
 tasks</span><sup class="sn-ref"><a href="#note-116" title="Same source as note 116">116</a></sup>,
 and RADIOv2.5’s table gives it 35.55 ADE20K mIoU against 48.94 for
-RADIOv2.5-B; its recipe is evidence for robot-policy features only. The
+RADIOv2.5-B. Its recipe is evidence for robot-policy features only. The
 RADIO models are agglomerative too, but AM-RADIO trained on 64 GPUs. In
 Earth observation, the geospatial students of §8 were distilled on one
 GPU each. The risks are inherited: a student learns what its teachers
@@ -2828,7 +2828,7 @@ its counterparts on both datasets by mimicking the teacher’s
 pattern</span><sup class="sn-ref"><a href="#note-153" title="Same source as note 153">153</a></sup>
 (classification only, ViT-B students). The geospatial study states the
 same of its two-teacher student (§8). The teachers’ licences also
-constrain the student; RADIOv2.5’s checkpoints are for non-commercial
+constrain the student. RADIOv2.5’s checkpoints are for non-commercial
 use, according to the blog cited in §8. The other decisions of this
 kind, for groups without suitable teachers, are made in Lectures 2 to
 6.</p>
@@ -2841,7 +2841,7 @@ CROMA-Base pretrained on the same data (§8), compares training lengths,
 not total compute.</li>
 <li>Reported
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>S</mi></msub><annotation encoding="application/x-tex">C_S</annotation></semantics></math>
-that includes teacher inference, feature extraction or data
+that includes teacher inference, feature extraction, or data
 scoring.</li>
 <li>Distillation from natural-image teachers into non-natural domains
 (medical, remote sensing), with from-scratch baselines in the domain.
@@ -2859,7 +2859,7 @@ parameters and more (§8).</li>
 <h2>11. Summary and defaults</h2>
 <div class="l1">
 <p><strong>In short.</strong> Count a run’s cost at the level at which
-it is reported, and say whether it is a final run, a project or a
+it is reported, and say whether it is a final run, a project, or a
 student’s marginal cost. Expect the cost of self-supervised pretraining
 to come from repeated views and teacher passes, long schedules for pixel
 targets, attention over long inputs, and redundant data. Distil when a
@@ -2867,35 +2867,35 @@ published teacher fits the domain and its licence; pretrain from scratch
 when none does.</p>
 </div>
 <ul>
-<li><em>Measurement.</em> Report GPU-hours with the GPU type; convert to
+<li><em>Measurement.</em> Report GPU-hours with the GPU type. Convert to
 FLOP with a stated peak and MFU only for comparison. Separate reported,
-projected and derived numbers and readings of a ratio, and final runs
+projected, and derived numbers and readings of a ratio, and final runs
 from whole projects (DINOv3: 61,440 hours against about 9M) (§1).</li>
 <li><em>Multi-view overhead.</em> DINOv3’s recipe in its main phase
 costs about 4.2 times one forward and backward pass over a single view
-per image, under a linear token cost; the forward-only teacher is about
+per image, under a linear token cost. The forward-only teacher is about
 16% of it (§2).</li>
 <li><em>Targets.</em> I-JEPA converged in about five times fewer epochs
 than MAE (ViT-H, ImageNet-1K), a comparison that changes the masking,
-the predictor and the target encoder as well as the target; in optimizer
-steps the factor is about 2.7, because MAE’s batch is twice I-JEPA’s,
-and the reported “over 10×” is not decomposed (§3).</li>
+the predictor, and the target encoder as well as the target. In
+optimiser steps the factor is about 2.7, because MAE’s batch is twice
+I-JEPA’s, and the reported “over 10×” is not decomposed (§3).</li>
 <li><em>Sequence length.</em> Attention is 3% of a ViT-L layer at 196
-tokens and 75% at 18,432; resolution and token count are the lever (§4,
+tokens and 75% at 18,432. Resolution and token count are the lever (§4,
 Lecture 3).</li>
-<li><em>Data.</em> Duplicates and already-learnt examples waste steps;
-remedies in Lecture 4 (§5).</li>
+<li><em>Data.</em> Duplicates and already-learnt examples waste steps.
+Remedies in Lecture 4 (§5).</li>
 <li><em>Break-even.</em>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mo>*</mo></msup><mo>=</mo><msub><mi>C</mi><mi>T</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>F</mi></msub><mo>−</mo><msub><mi>C</mi><mi>S</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">K^* = C_T/(C_F - C_S)</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mo>*</mo></msup><mo>=</mo><msub><mi>C</mi><mi>T</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>F</mi></msub><mo>−</mo><msub><mi>C</mi><mi>S</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">K^* = C_T/(C_F - C_S)</annotation></semantics></math>,
 very sensitive to the margin
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>F</mi></msub><mo>−</mo><msub><mi>C</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">C_F - C_S</annotation></semantics></math>;
-zero for an open-weight or product teacher; undefined when no
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>F</mi></msub><mo>−</mo><msub><mi>C</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">C_F - C_S</annotation></semantics></math>,
+zero for an open-weight or product teacher, and undefined when no
 from-scratch student matches (§6).</li>
-<li><em>Recipes.</em> One teacher on ImageNet-1K (Proteus); several
-teachers with per-teacher heads, balanced teacher losses and every
-teacher at every resolution (RADIOv2.5, Theia); single-GPU students of
-geospatial teachers (§8); a teacher that selects the data (SigLIP 2,
-ACID) (§7–§9).</li>
+<li><em>Recipes.</em> (i) One teacher on ImageNet-1K (Proteus), (ii)
+several teachers with per-teacher heads, balanced teacher losses, and
+every teacher at every resolution (RADIOv2.5, Theia), (iii) single-GPU
+students of geospatial teachers (§8), and (iv) a teacher that selects
+the data (SigLIP 2, ACID) (§7–§9).</li>
 <li><em>Default.</em> With a suitable open teacher and few GPUs, distil;
 without one, pretrain from scratch with the levers of Lectures 2 to
 5.</li>
@@ -2912,12 +2912,12 @@ evidence for domains far from natural images.</p>
 <p><strong>Reporting
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>S</mi></msub><annotation encoding="application/x-tex">C_S</annotation></semantics></math>.</strong>
 How should a distillation paper report its student cost so that teacher
-inference, feature extraction and data scoring are included and shared
+inference, feature extraction, and data scoring are included and shared
 costs are divided fairly among students trained together?</p>
 <p><strong>Equal-quality from-scratch students.</strong> Does a
 from-scratch student of the distilled quality exist at each size, and at
 what cost? DINOv2’s single ablation at ViT-L says the distilled model
-was better on all twelve benchmarks; a curve of quality against compute
+was better on all twelve benchmarks. A curve of quality against compute
 for both routes would settle what
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>F</mi></msub><annotation encoding="application/x-tex">C_F</annotation></semantics></math>
 means.</p>
@@ -2927,11 +2927,11 @@ benchmarks it reports. How far does that carry to medical or
 remote-sensing images, where the teacher and the proxy set are both
 off-domain? For satellite images, one study distils in-domain geospatial
 teachers into smaller students that beat the released models of their
-size, and finds a DINOv3 teacher weaker on multispectral tasks (§8);
-medical images are untested in the papers read here.</p>
+size, and finds a DINOv3 teacher weaker on multispectral tasks (§8).
+Medical images are untested in the papers read here.</p>
 <p><strong>I-JEPA’s “over 10×”.</strong> The paper’s two factors,
 iterations and step time, account for about 4.7× of it, and only 2.5× if
-iterations are optimizer steps (MAE’s batch is twice I-JEPA’s). What
+iterations are optimiser steps (MAE’s batch is twice I-JEPA’s). What
 accounts for the rest: the unit of an iteration, hardware,
 implementation, or the accuracy level at which the curves are compared?
 MAE’s own timing is on TPU-v3 cores and does not settle it without a TPU
@@ -2949,13 +2949,13 @@ a ViT-L layer’s forward FLOPs is attention?</li>
 backpropagation. Why does it still cost compute, and how many tokens
 does it process per image? Which cost driver is this?</li>
 <li>A lab can distil a ViT-B in 800 GPU-hours or pretrain it from
-scratch in 6,000; its teacher cost 40,000. How many ViT-B-sized students
+scratch in 6,000. Its teacher cost 40,000. How many ViT-B-sized students
 before distillation pays? What if the teacher is an open-weight
 download?</li>
 <li>Convert DINOv3’s 61,440 H100-hours to FLOP at 35% MFU and the H100’s
 dense BF16 peak of 989 TFLOP/s. What MFU would a value ten times larger
 require?</li>
-<li>Theia distils CLIP, DINOv2 and ViT on ImageNet in 152 H100-hours,
+<li>Theia distils CLIP, DINOv2, and ViT on ImageNet in 152 H100-hours,
 0.25% of DINOv3-7B’s 61,440. Why is “400 times cheaper” the wrong
 reading? Name two costs that the 152 hours leave out.</li>
 <li>What does a SigLIP 2 ViT-B/16 match during its distillation stage:
@@ -2991,18 +2991,18 @@ reaches the distilled quality?</li>
 about 5× fewer iterations. What compute ratio does that give, and how
 does it compare with the “over 10×” the paper reports? MAE trains 1,600
 epochs at batch 4,096, I-JEPA 300 at batch 2,048: what is the ratio of
-optimizer steps?</li>
+optimiser steps?</li>
 </ol>
 <details>
 <summary>
 Answers
 </summary>
 <ol type="1">
-<li>64 × 64 = 4,096 tokens;
+<li>64 × 64 = 4,096 tokens.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>N</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mi>N</mi><mo>+</mo><mn>24</mn><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>16</mn><mo>,</mo><mn>384</mn><mi>/</mi><mn>40</mn><mo>,</mo><mn>960</mn><mo>=</mo><mn>40</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">4N/(4N + 24d) = 16{,}384/40{,}960 = 40\%</annotation></semantics></math>.</li>
 <li>Its forward passes produce the targets on every step. It processes
 the two global crops, 2 × 256 = 512 tokens, against the student’s 904
-forward and backward; about 16% of the token-passes under a linear token
+forward and backward, about 16% of the token-passes under a linear token
 cost. Multi-view and teacher overhead.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mo>,</mo><mn>000</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mo>,</mo><mn>000</mn><mo>−</mo><mn>800</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>7.7</mn></mrow><annotation encoding="application/x-tex">40{,}000/(6{,}000 - 800) = 7.7</annotation></semantics></math>,
 so from the eighth student. With an open-weight teacher,
@@ -3012,15 +3012,16 @@ is sunk for the lab and distillation pays from the first student.</li>
 A value ten times larger would need an MFU of 350%, which is
 impossible.</li>
 <li>The 152 hours are a marginal cost: Theia needs pretrained CLIP,
-DINOv2 and ViT teachers whose training is not counted, and DINOv3 is not
-one of its teachers. Left out: the teachers’ pretraining; the extraction
-and storage of their features, if not included; the evaluation
-runs.</li>
+DINOv2, and ViT teachers whose training is not counted, and DINOv3 is
+not one of its teachers. Left out: (i) the teachers’ pretraining, (ii)
+the extraction and storage of their features, if not included, and (iii)
+the evaluation runs.</li>
 <li>Neither. Teacher and learner score the learnability of candidate
-examples to select each batch; the student trains on the ordinary
+examples to select each batch. The student trains on the ordinary
 sigmoid image–text loss.</li>
-<li>8 × 14 × 14 = 1,568;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>568</mn><mi>/</mi><mn>196</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">(1{,}568/196)^2 = 64</annotation></semantics></math>;
+<li>8 × 14 × 14 = 1,568,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>568</mn><mi>/</mi><mn>196</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">(1{,}568/196)^2 = 64</annotation></semantics></math>,
+and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>,</mo><mn>272</mn><mi>/</mi><mn>30</mn><mo>,</mo><mn>848</mn><mo>=</mo><mn>20.3</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">6{,}272/30{,}848 = 20.3\%</annotation></semantics></math>.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>T</mi></msub><mi>/</mi><mi>K</mi><mo>&lt;</mo><msub><mi>C</mi><mi>F</mi></msub><mo>−</mo><msub><mi>C</mi><mi>S</mi></msub><mo>⇔</mo><mi>K</mi><mo>&gt;</mo><msub><mi>C</mi><mi>T</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>F</mi></msub><mo>−</mo><msub><mi>C</mi><mi>S</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C_T/K &lt; C_F - C_S \iff K &gt; C_T/(C_F - C_S)</annotation></semantics></math>
 when
@@ -3036,10 +3037,10 @@ every teacher at every resolution: downsampled student features for
 CLIP, padding or mosaics for SAM, while DINOv2 runs at the student’s
 resolution.</li>
 <li>Linear-probe figures of 49.0 (DINOv2’s own paper), 49.5 (DINOv3’s
-table) and 48.68 (AM-RADIO’s table, DINOv2-g/14-reg, 1,137M parameters,
-11.6 times the size): the student is below two of them and above one;
-the 48.79 of a technical blog is in none of the papers. Probe type,
-input resolution and evaluation mode must match; RADIOv2.5 reports the
+table), and 48.68 (AM-RADIO’s table, DINOv2-g/14-reg, 1,137M parameters,
+11.6 times the size): the student is below two of them and above one.
+The 48.79 of a technical blog is in none of the papers. Probe type,
+input resolution, and evaluation mode must match. RADIOv2.5 reports the
 best of three probe resolutions.</li>
 <li><ol type="a">
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>S</mi></msub><annotation encoding="application/x-tex">C_S</annotation></semantics></math>
@@ -3052,7 +3053,7 @@ so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mo>*</mo></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">K^* = 0</annotation></semantics></math>
 and distillation pays from the first student. (c)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>F</mi></msub><annotation encoding="application/x-tex">C_F</annotation></semantics></math>
-is undefined at equal quality; the comparison becomes one of quality per
+is undefined at equal quality. The comparison becomes one of quality per
 unit of compute.</li>
 </ol></li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>/</mi><mn>1.07</mn><mo>=</mo><mn>4.7</mn></mrow><annotation encoding="application/x-tex">5/1.07 = 4.7</annotation></semantics></math>.
@@ -3060,7 +3061,7 @@ The epoch counts give 1,600 / 300 = 5.3 in images seen (5.0 after the
 7%), but the step ratio is (1,600/4,096) / (300/2,048) = 2.7 (2.5 after
 the 7%), so the epoch counts match “5× fewer iterations” only if an
 iteration counts images. The 10× is read from GPU-hour curves and is not
-decomposed in the text; the remainder is unexplained.</li>
+decomposed in the text. The remainder is unexplained.</li>
 </ol>
 </details>
 </section>
@@ -3168,6 +3169,6 @@ decomposed in the text; the remainder is unexplained.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-07 · 233 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-07 · 233 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
