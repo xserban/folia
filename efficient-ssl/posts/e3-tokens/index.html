@@ -395,7 +395,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Fewer tokens per image</h1>
 <p class="subtitle">token reduction in the pretraining of vision transformers</p>
-<p class="notice">Draft 0.8. Designed for a desktop screen. Every sentence that reports a result has a numbered note in the margin with a link to the paragraph of the paper.</p>
+<p class="notice">Draft 0.8, not yet approved. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -1361,7 +1361,7 @@ src="url_openaccess-thecvf-com-content-cvpr2026-papers-liu-openvision#p46">the
 training time reduces from 217h (CapPa baseline) to 190h with masked
 tokens only, to 67h with CLIPA optimization only, and further to 55h
 when both strategies are
-combined</span><sup class="sn-ref"><a href="#note-41" title="Same source as note 41">41</a></sup>
+combined</span><label id="note-42" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Liu_OpenVision_2_A_Family_of_Generative_Pretrained_Visual_Encoders_for_CVPR_2026_paper.pdf" target="_blank" rel="noopener" title="paragraph p46">Liu et al. 2026, 3.3. Training Efficiency and Scalability</a></span></span>
 (ViT-L/14 at 224).</p>
 <h3 id="dropping-as-regularisation">Dropping as regularisation</h3>
 <p>Removing tokens also changes what is learned. PatchDropout, sampling
@@ -1369,13 +1369,13 @@ a keep rate between 0.5 and 1 at every step, reports that <span
 class="claim" src="2208.07220v2#S5.SS0.SSS0.Px3.p2">it provides
 regularization in the sense that generalization is improved across all
 the
-datasets</span><label id="note-42" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07220v2#S5.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p2">Liu et al. 2022a, Section 5 Results and Discussion, ‘Can PatchDropout be used as a regularisation method?’</a></span></span>
+datasets</span><label id="note-43" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07220v2#S5.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p2">Liu et al. 2022a, Section 5 Results and Discussion, ‘Can PatchDropout be used as a regularisation method?’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2208.07220" target="_blank" rel="noopener" data-title="PatchDropout: Economizing Vision Transformers Using Patch Dropout" data-authors="Yue Liu, Christos Matsoukas, Fredrik Strand, and 2 others">Liu et al. 2022a</a>).
 In FLIP, at the same batch size of 16k, <span class="claim"
 src="2212.00794v2#S4.SS1.SSS0.Px2.p2">the 50% masking entry reaches
 68.5% against the baseline’s 68.6%, and the authors suggest that the
 regularization introduced by masking can reduce
-overfitting</span><label id="note-43" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S4.SS1.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px2.p2">Li et al. 2022, Section 4.1 Ablations, ‘Batch size’</a></span></span>
+overfitting</span><label id="note-44" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S4.SS1.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px2.p2">Li et al. 2022, Section 4.1 Ablations, ‘Batch size’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2212.00794" target="_blank" rel="noopener" data-title="Scaling Language-Image Pre-training via Masking" data-authors="Yanghao Li, Haoqi Fan, Ronghang Hu, and 2 others">Li et al. 2022</a>).
 LeVJEPA reads dropping the same way: <span class="claim"
 src="2608.27395v1#S4.SS1.p1">it simultaneously acts as a stochastic
@@ -1456,23 +1456,23 @@ three quarters [M] and its test inputs none. MAE measured this: <span
 class="claim" src="2111.06377v3#S4.SS1.SSS0.Px3.p2">if the encoder uses
 mask tokens, it performs worse: its accuracy drops by 14% in linear
 probing. In this case, there is a gap between pre-training and
-deploying</span><label id="note-44" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S4.SS1.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px3.p2">He et al. 2021, Section 4.1 Main Properties, ‘Mask token’</a></span></span>
+deploying</span><label id="note-45" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S4.SS1.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px3.p2">He et al. 2021, Section 4.1 Main Properties, ‘Mask token’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2111.06377" target="_blank" rel="noopener" data-title="Masked Autoencoders Are Scalable Vision Learners" data-authors="Kaiming He, Xinlei Chen, Saining Xie, and 3 others">He et al. 2021</a>).
 In its ablation table, <span class="claim" src="2111.06377v3#S4.T1">the
 encoder with [M] reaches 84.2 fine-tuned and 59.6 linear-probe accuracy
 at 3.3× the FLOPs, against 84.9 and 73.5
-without</span><label id="note-45" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">He et al. 2021, Table in Section 4 ImageNet Experiments, ‘Baseline: ViT-Large’</a></span></span>.
+without</span><label id="note-46" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">He et al. 2021, Table in Section 4 ImageNet Experiments, ‘Baseline: ViT-Large’</a></span></span>.
 The remedy is to drop masked tokens instead of replacing them: <span
 class="claim" src="2111.06377v3#S4.SS1.SSS0.Px3.p2">by removing the mask
 token from the encoder, we constrain the encoder to always see real
 patches and thus improve
-accuracy</span><sup class="sn-ref"><a href="#note-44" title="Same source as note 44">44</a></sup>.
+accuracy</span><sup class="sn-ref"><a href="#note-45" title="Same source as note 45">45</a></sup>.
 Fine-tuning closes most of the gap (84.2 against 84.9); a frozen encoder
 does not. MixMAE reaches the same conclusion for hierarchical encoders,
 where the [MASK] symbol <span class="claim"
 src="2205.13137v4#abstract">greatly slows down the training and causes
 pretraining-finetuning
-inconsistency</span><label id="note-46" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.13137v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2022b, abstract</a></span></span>
+inconsistency</span><label id="note-47" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.13137v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2022b, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2205.13137" target="_blank" rel="noopener" data-title="MixMAE: Mixed and Masked Autoencoder for Efficient Pretraining of Hierarchical Vision Transformers" data-authors="Jihao Liu, Xin Huang, Jinliang Zheng, and 2 others">Liu et al. 2022b</a>)
 (§8).</p>
 <p><strong>Missing tokens at test time (FLIP).</strong> FLIP’s encoder
@@ -1480,7 +1480,7 @@ never sees a whole image during pretraining, yet <span class="claim"
 src="2212.00794v2#S4.SS1.SSS0.Px4.p1">simply ignoring this shift works
 surprisingly well, even under the zero-shot setting where no training is
 ever done on full
-images</span><label id="note-47" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px4.p1">Li et al. 2022, Section 4.1 Ablations, ‘Inference unmasking’</a></span></span>
+images</span><label id="note-48" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px4.p1">Li et al. 2022, Section 4.1 Ablations, ‘Inference unmasking’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2212.00794" target="_blank" rel="noopener" data-title="Scaling Language-Image Pre-training via Masking" data-authors="Yanghao Li, Haoqi Fan, Ronghang Hu, and 2 others">Li et al. 2022</a>).
 Evaluating with the same masking as in training is worse, and an
 ensemble over complementary masked views does not catch up: <span
@@ -1492,7 +1492,7 @@ further: <span class="claim"
 src="2212.00794v2#S4.SS1.SSS0.Px5.p1">unmasked tuning for extra 0.32
 epoch on the pre-training dataset … increases accuracy by 1.3% at the
 high masking ratio of
-75%</span><label id="note-48" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S4.SS1.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px5.p1">Li et al. 2022, Section 4.1 Ablations, ‘Unmasked tuning’</a></span></span>,
+75%</span><label id="note-49" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S4.SS1.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px5.p1">Li et al. 2022, Section 4.1 Ablations, ‘Unmasked tuning’</a></span></span>,
 from <span class="claim" src="2212.00794v2#S3.T1">69.6 to 70.1 at 50%
 and from 68.2 to 69.5 at
 75%</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">7</a></sup>.</p>
@@ -1501,14 +1501,14 @@ the same fraction, no training image is ever seen whole. Packing (§6)
 lets the rate vary per image: <span class="claim"
 src="2307.06304v1#S2.SS2.SSS0.Px1.p1">packing enables continuous token
 dropping, whereby the token dropping rate can be varied
-per-image</span><label id="note-49" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS0.Px1.p1">Dehghani et al. 2023b, Section 2.2 Training changes, ‘Continuous Token dropping’</a></span></span>,
+per-image</span><label id="note-50" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS0.Px1.p1">Dehghani et al. 2023b, Section 2.2 Training changes, ‘Continuous Token dropping’</a></span></span>,
 so that training keeps the speed of dropping <span class="claim"
 src="2307.06304v1#S2.SS2.SSS0.Px1.p1">while still seeing some complete
-images</span><sup class="sn-ref"><a href="#note-49" title="Same source as note 49">49</a></sup>
+images</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2307.06304" target="_blank" rel="noopener" data-title="Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution" data-authors="Mostafa Dehghani, Basil Mustafa, Josip Djolonga, and 12 others">Dehghani et al. 2023b</a>).
 <span class="claim" src="2307.06304v1#S3.SS3.SSS0.Px1.p2">Variable drop
 rates sampled from a Beta
-distribution</span><label id="note-50" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS3.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS0.Px1.p2">Dehghani et al. 2023b, Section 3.3 Benefits of variable token dropping, ‘Token dropping strategies’</a></span></span>
+distribution</span><label id="note-51" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS3.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS0.Px1.p2">Dehghani et al. 2023b, Section 3.3 Benefits of variable token dropping, ‘Token dropping strategies’</a></span></span>
 (<span class="term"
 data-def="A family of distributions on the interval [0, 1] with two shape parameters; used to sample a per-image drop rate."
 tabindex="0">Beta distribution</span>) improved over a constant rate,
@@ -1516,13 +1516,13 @@ and a rate that falls during training improved further: <span
 class="claim" src="2307.06304v1#S3.SS3.SSS0.Px2.p1">further improvements
 are possible by reducing the token dropping rate during JFT pretraining
 of
-NaViT-B/16</span><label id="note-51" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS0.Px2.p1">Dehghani et al. 2023b, Section 3.3 Benefits of variable token dropping, ‘Scheduled token dropping rates’</a></span></span>.</p>
+NaViT-B/16</span><label id="note-52" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS0.Px2.p1">Dehghani et al. 2023b, Section 3.3 Benefits of variable token dropping, ‘Scheduled token dropping rates’</a></span></span>.</p>
 <p><strong>Robustness to missing patches (PatchDropout).</strong> The
 gap can also be read the other way: a model trained with dropping
 tolerates missing patches at test time. <span class="claim"
 src="2208.07220v2#S5.SS0.SSS0.Px3.p3">Models that have been trained with
 PatchDropout exhibit increased robustness against information
-removal</span><label id="note-52" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07220v2#S5.SS0.SSS0.Px3.p3" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p3">Liu et al. 2022a, Section 5 Results and Discussion, ‘Can PatchDropout be used as a regularisation method?’</a></span></span>
+removal</span><label id="note-53" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07220v2#S5.SS0.SSS0.Px3.p3" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p3">Liu et al. 2022a, Section 5 Results and Discussion, ‘Can PatchDropout be used as a regularisation method?’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2208.07220" target="_blank" rel="noopener" data-title="PatchDropout: Economizing Vision Transformers Using Patch Dropout" data-authors="Yue Liu, Christos Matsoukas, Fredrik Strand, and 2 others">Liu et al. 2022a</a>).</p>
 <p><strong>Merged tokens (ToMe).</strong> Token merging (§7) changes the
 softmax because one token can stand for several patches; ToMe corrects
@@ -1531,7 +1531,7 @@ src="2210.09461v3#S4.SS1.SSS0.Px3.p1">Surprisingly, proportional
 attention is necessary for supervised models (e.g., AugReg, SWAG, DeiT),
 but not for MAE models … this is likely because MAE already removes
 tokens during
-pretraining</span><label id="note-53" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px3.p1">Bolya et al. 2022, Section 4.1 Design Choices, ‘Proportional Attention’</a></span></span>
+pretraining</span><label id="note-54" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px3.p1">Bolya et al. 2022, Section 4.1 Design Choices, ‘Proportional Attention’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2210.09461" target="_blank" rel="noopener" data-title="Token Merging: Your ViT But Faster" data-authors="Daniel Bolya, Cheng-Yang Fu, Xiaoliang Dai, and 3 others">Bolya et al. 2022</a>).
 A model fine-tuned with merging and evaluated without it loses nothing:
 <span class="claim" src="2210.09461v3#S4.SS2.SSS0.Px3.p1">a ViT-L
@@ -1540,7 +1540,7 @@ fine-tuned without merging reaches 85.7%; the model fine-tuned with
 and re-evaluated with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math>
 reaches
-85.8%</span><label id="note-54" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px3.p1">Bolya et al. 2022, Section 4.2 Model Sweep, ‘Re-evaluating’</a></span></span>.</p>
+85.8%</span><label id="note-55" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px3.p1">Bolya et al. 2022, Section 4.2 Model Sweep, ‘Re-evaluating’</a></span></span>.</p>
 <p><strong>Resolution change (CLIPA-v2, V-JEPA 2, NaViT).</strong>
 Training at low resolution (§4, §5) changes the grid as well as the
 token count. The papers finish at the target resolution: CLIPA-v2
@@ -1556,14 +1556,14 @@ and NaViT found that factorized embeddings extrapolate better than
 learned 2D ones, which <span class="claim"
 src="2307.06304v1#S3.SS4.p2">in particular struggle to generalize to
 higher
-resolution</span><label id="note-55" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Dehghani et al. 2023b, Section 3.4 Positional embeddings</a></span></span>
+resolution</span><label id="note-56" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Dehghani et al. 2023b, Section 3.4 Positional embeddings</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2307.06304" target="_blank" rel="noopener" data-title="Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution" data-authors="Mostafa Dehghani, Basil Mustafa, Josip Djolonga, and 12 others">Dehghani et al. 2023b</a>).
 A related, older observation is FixRes: <span class="claim"
 src="1906.06423v4#abstract">existing augmentations induce a significant
 discrepancy between the size of the objects seen by the classifier at
 train and test time: in fact, a lower train resolution improves the
 classification at test
-time</span><label id="note-56" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1906.06423v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Touvron et al. 2019, abstract</a></span></span>
+time</span><label id="note-57" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1906.06423v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Touvron et al. 2019, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/1906.06423" target="_blank" rel="noopener" data-title="Fixing the train-test resolution discrepancy" data-authors="Hugo Touvron, Andrea Vedaldi, Matthijs Douze, Hervé Jégou">Touvron et al. 2019</a>),
 which V-JEPA 2 cites for its progressive schedule.</p>
 <div id="fig-gap" class="figure" data-widget="gap">
@@ -1615,7 +1615,7 @@ class="claim" src="2306.15658v1#S1.T1">the H/14 model is pretrained with
 and 8 text tokens, and fine-tuned with 256
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>224</mn><mo>×</mo><mn>224</mn></mrow><annotation encoding="application/x-tex">224\times 224</annotation></semantics></math>)
 image tokens and 32 text
-tokens</span><label id="note-57" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S1.T1" target="_blank" rel="noopener" title="paragraph S1.T1">Li et al. 2023a, Table 1</a></span></span>
+tokens</span><label id="note-58" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S1.T1" target="_blank" rel="noopener" title="paragraph S1.T1">Li et al. 2023a, Table 1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>).
 CLIPA-v2 itself keeps the low-resolution pretraining (84 × 84 or 70 × 70
 in the table below), but its fine-tuning drops tokens: <span
@@ -1626,7 +1626,7 @@ input size with a masking ratio of 30%; subsequently, for the remaining
 128 million samples, we adopt a larger
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>336</mn><mo>×</mo><mn>336</mn></mrow><annotation encoding="application/x-tex">336\times 336</annotation></semantics></math>
 input size with a masking ratio of
-40%</span><label id="note-58" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px3.p3" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p3">Li et al. 2023a, Section 3 Experiments, ‘Ablation’</a></span></span>.</p>
+40%</span><label id="note-59" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px3.p3" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p3">Li et al. 2023a, Section 3 Experiments, ‘Ablation’</a></span></span>.</p>
 <p>Per image, the forward cost of the ViT-H/14 image encoder is (ours,
 §1 formula):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>L</mi><mspace width="0.167em"></mspace><msub><mi>C</mi><mtext mathvariant="normal">layer</mtext></msub><mo stretchy="false" form="prefix">(</mo><mn>256</mn><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>L</mi><mspace width="0.167em"></mspace><msub><mi>C</mi><mtext mathvariant="normal">layer</mtext></msub><mo stretchy="false" form="prefix">(</mo><mn>25</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>332.9</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">GFLOPs</mtext></mrow><mrow><mn>31.6</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">GFLOPs</mtext></mrow></mfrac><mo>=</mo><mn>10.5</mn><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mn>332.9</mn><mn>45.5</mn></mfrac><mo>=</mo><mn>7.3</mn><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>36</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> tokens</mtext></mrow><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -1641,7 +1641,7 @@ to the token ratio
 and restated in CLIPA-v2, is that <span class="claim"
 src="2306.15658v1#abstract">the larger the image/text encoders used, the
 shorter the sequence length of image/text tokens that can be applied in
-training</span><label id="note-59" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Li et al. 2023a, abstract</a></span></span>
+training</span><label id="note-60" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Li et al. 2023a, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>).
 CLIPA-v2 checks it in the fine-tuning stage, where token reduction is
 random masking: <span class="claim"
@@ -1649,20 +1649,20 @@ src="2306.15658v1#S3.SS0.SSS0.Px1.p1">retaining 50% of the input tokens
 merely results in a performance drop of 0.4% for the H/14 model,
 compared to much higher drops of 0.8% for L/16, 1.1% for B/16, and 1.8%
 for
-S/16</span><label id="note-60" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Li et al. 2023a, Section 3 Experiments, ‘Inverse scaling law in the finetuning stage’</a></span></span>.
+S/16</span><label id="note-61" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Li et al. 2023a, Section 3 Experiments, ‘Inverse scaling law in the finetuning stage’</a></span></span>.
 The inverse-scaling ablation uses four sizes: <span class="claim"
 src="2306.15658v1#S3.SS0.SSS0.Px1.p1">we choose four different scales of
 models: S/16, B/16, L/16, and
-H/14</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>.
+H/14</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.
 CLIPA (v1) extended the recipe to a G/14 that reaches <span
 class="claim" src="2305.07017v2#S6.SS0.SSS0.Px1.p2">83.0% … with ~33×
 less computation compared with previous OpenCLIP-G/14
-model</span><label id="note-61" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.07017v2#S6.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px1.p2">Li et al. 2023b, Section 6 CLIPA at Scale, ‘Main results’</a></span></span>
+model</span><label id="note-62" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.07017v2#S6.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px1.p2">Li et al. 2023b, Section 6 CLIPA at Scale, ‘Main results’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2305.07017" target="_blank" rel="noopener" data-title="An Inverse Scaling Law for CLIP Training" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023b</a>),
 the figure OpenVision 2 cites when it describes the two-stage curriculum
 that <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2026-papers-liu-openvision#p14">OpenVision
-adopts</span><sup class="sn-ref"><a href="#note-41" title="Same source as note 41">41</a></sup>
+adopts</span><label id="note-63" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Liu_OpenVision_2_A_Family_of_Generative_Pretrained_Visual_Encoders_for_CVPR_2026_paper.pdf" target="_blank" rel="noopener" title="paragraph p14">Liu et al. 2026, 2.1. OpenVision: A Review of its Technical Details</a></span></span>
 (<a class="cite" href="https://openaccess.thecvf.com/content/CVPR2026/papers/Liu_OpenVision_2_A_Family_of_Generative_Pretrained_Visual_Encoders_for_CVPR_2026_paper.pdf" target="_blank" rel="noopener" data-title="OpenVision 2 : A Family of Generative Pretrained Visual Encoders for Multimodal Learning">Liu et al. 2026</a>).</p>
 <p>How the tokens are removed in fine-tuning matters little until the
 ratio is high
@@ -1670,13 +1670,13 @@ ratio is high
 In CLIPA-v2’s comparison on LAION-2B with H/14, <span class="claim"
 src="2306.15658v1#S1.T3">random masking at 75% gives 76.2, block masking
 74.3 and grid masking
-76.2</span><label id="note-62" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S1.T3" target="_blank" rel="noopener" title="paragraph S1.T3">Li et al. 2023a, Table 2</a></span></span>.
+76.2</span><label id="note-64" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S1.T3" target="_blank" rel="noopener" title="paragraph S1.T3">Li et al. 2023a, Table 2</a></span></span>.
 CLIPA describes the two alternatives as <span class="claim"
 src="2305.07017v2#S3.SS2.p2">grid masking, which preserves one patch in
 each
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\times 2</annotation></semantics></math>
 grid window, and block masking, which removes large blocks from the
-input</span><label id="note-63" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.07017v2#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Li et al. 2023b, Section 3.2 Image</a></span></span>
+input</span><label id="note-65" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.07017v2#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Li et al. 2023b, Section 3.2 Image</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2305.07017" target="_blank" rel="noopener" data-title="An Inverse Scaling Law for CLIP Training" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023b</a>).</p>
 <div id="fig-inverse" class="figure" data-widget="inverse">
 <p><strong>Figure 6.</strong> The inverse scaling law and what it buys.
@@ -1701,7 +1701,7 @@ tabindex="0">LAION</span>-2B and DataComp-1B (filtered from a web
 crawl), and reports cost as estimated cloud dollars: <span class="claim"
 src="2306.15658v1#S2.T4">Our CLIPA-v2’s GPU hour is estimated using an
 8-A100 80GB GPU machine on Google
-Cloud</span><label id="note-64" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S2.T4" target="_blank" rel="noopener" title="paragraph S2.T4">Li et al. 2023a, Table 4</a></span></span>,
+Cloud</span><label id="note-66" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S2.T4" target="_blank" rel="noopener" title="paragraph S2.T4">Li et al. 2023a, Table 4</a></span></span>,
 priced at $1.575 per A100-hour for its own rows and the OpenCLIP G/14
 row (the OpenCLIP H/14 row implies about $1.14 per hour)
 (<a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>).
@@ -1732,7 +1732,7 @@ The rows of its comparison table that matter here (from
 <td style="text-align: left;">DataComp-1B</td>
 <td style="text-align: left;">12.8B at 70² + 512M at 224²</td>
 <td style="text-align: right;"><span class="claim"
-src="2306.15658v1#S2.T4">5,920</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup></td>
+src="2306.15658v1#S2.T4">5,920</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup></td>
 <td style="text-align: right;">$9,324</td>
 <td style="text-align: right;">81.1</td>
 </tr>
@@ -1741,7 +1741,7 @@ src="2306.15658v1#S2.T4">5,920</span><sup class="sn-ref"><a href="#note-64" titl
 <td style="text-align: left;">DataComp-1B</td>
 <td style="text-align: left;">12.8B at 84² + 512M at 224²</td>
 <td style="text-align: right;"><span class="claim"
-src="2306.15658v1#S2.T4">7,776</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup></td>
+src="2306.15658v1#S2.T4">7,776</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup></td>
 <td style="text-align: right;">$12,247</td>
 <td style="text-align: right;">81.5</td>
 </tr>
@@ -1750,7 +1750,7 @@ src="2306.15658v1#S2.T4">7,776</span><sup class="sn-ref"><a href="#note-64" titl
 <td style="text-align: left;"></td>
 <td style="text-align: left;">+ 128M at 336²</td>
 <td style="text-align: right;"><span class="claim"
-src="2306.15658v1#S2.T4">+864</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup></td>
+src="2306.15658v1#S2.T4">+864</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup></td>
 <td style="text-align: right;">+$1,366</td>
 <td style="text-align: right;">81.8</td>
 </tr>
@@ -1759,7 +1759,7 @@ src="2306.15658v1#S2.T4">+864</span><sup class="sn-ref"><a href="#note-64" title
 <td style="text-align: left;">LAION-2B</td>
 <td style="text-align: left;">32.0B + 6.7B at 224²</td>
 <td style="text-align: right;"><span class="claim"
-src="2306.15658v1#S2.T4">232,448</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup></td>
+src="2306.15658v1#S2.T4">232,448</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup></td>
 <td style="text-align: right;">$366,105</td>
 <td style="text-align: right;">80.1</td>
 </tr>
@@ -1769,7 +1769,7 @@ src="2306.15658v1#S2.T4">232,448</span><sup class="sn-ref"><a href="#note-64" ti
 <td style="text-align: left;">12.8B at 84² + 512M at 224² + 128M at
 336²</td>
 <td style="text-align: right;"><span class="claim"
-src="2306.15658v1#S2.T4">8,640</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup></td>
+src="2306.15658v1#S2.T4">8,640</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup></td>
 <td style="text-align: right;">$13,613</td>
 <td style="text-align: right;">79.1</td>
 </tr>
@@ -1778,7 +1778,7 @@ src="2306.15658v1#S2.T4">8,640</span><sup class="sn-ref"><a href="#note-64" titl
 <td style="text-align: left;">LAION-2B</td>
 <td style="text-align: left;">32.0B at 224²</td>
 <td style="text-align: right;"><span class="claim"
-src="2306.15658v1#S2.T4">216,712</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup></td>
+src="2306.15658v1#S2.T4">216,712</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup></td>
 <td style="text-align: right;">$247,864</td>
 <td style="text-align: right;">78.0</td>
 </tr>
@@ -1791,14 +1791,14 @@ A100-hours). The abstract’s comparison is with the OpenCLIP G/14 row:
 <span class="claim" src="2306.15658v1#abstract">surpassing the prior
 best CLIP model (from OpenCLIP, 80.1%) by 1.0% and meanwhile reducing
 the computational cost by
-~39×</span><sup class="sn-ref"><a href="#note-59" title="Same source as note 59">59</a></sup>;
+~39×</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>;
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>366</mn><mo>,</mo><mn>105</mn><mi>/</mi><mn>9</mn><mo>,</mo><mn>324</mn><mo>=</mo><mn>39.3</mn></mrow><annotation encoding="application/x-tex">366{,}105 / 9{,}324 = 39.3</annotation></semantics></math>,
 and so is the ratio of A100-hours. That baseline is a larger model (G/14
 against H/14), trained on other data, with 2.9 times as many samples
 seen, and it was itself trained with token dropping: <span class="claim"
 src="2306.15658v1#S2.T4">* denotes this model is trained with FLIP at a
 masking ratio of
-50%</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>.
+50%</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup>.
 The 39× is thus a ratio of total training cost between two recipes, not
 the saving from fewer tokens per image, which for the same model is the
 7–10× of the mechanism above. A separate statement, that a CLIPA H/14
@@ -1806,14 +1806,14 @@ the saving from fewer tokens per image, which for the same model is the
 outperforms its counterpart in FLIP by 0.3% while requiring only
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3</annotation></semantics></math>
 of the training
-budget</span><label id="note-65" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p2">Li et al. 2023a, Section 3 Experiments, ‘Scaling up CLIPA’</a></span></span>,
+budget</span><label id="note-67" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p2">Li et al. 2023a, Section 3 Experiments, ‘Scaling up CLIPA’</a></span></span>,
 refers to the earlier CLIPA H/14 on LAION-2B (77.9%), not to the 81.1%
 model.</p>
 <p>The closest controlled comparison in the paper is in the last two
 rows: the same H/14 architecture on the same LAION-2B data. There, <span
 class="claim" src="2306.15658v1#S3.SS0.SSS0.Px4.p1">our CLIPA-v2 H/14
 model outperforms OpenCLIP’s version by 1.1% (79.1%
-vs. 78.0%)</span><label id="note-66" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p1">Li et al. 2023a, Section 3 Experiments, ‘Comparison with OpenCLIP’</a></span></span>
+vs. 78.0%)</span><label id="note-68" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p1">Li et al. 2023a, Section 3 Experiments, ‘Comparison with OpenCLIP’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>),
 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>247</mn><mo>,</mo><mn>864</mn><mi>/</mi><mn>13</mn><mo>,</mo><mn>613</mn><mo>=</mo><mn>18.2</mn></mrow><annotation encoding="application/x-tex">247{,}864 / 13{,}613 = 18.2</annotation></semantics></math>
@@ -1849,7 +1849,7 @@ draws the schedule and its cost.</p>
 <p>V-JEPA 2 trains <span class="claim"
 src="2506.09985v1#S2.SS1.SSS0.Px1.p1">an encoder and a predictor, which
 predicts the representation of masked video
-parts</span><label id="note-67" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p1">Assran et al. 2025, Section 2.1 Methodology, ‘Mask-Denoising in Representation Space’</a></span></span>
+parts</span><label id="note-69" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p1">Assran et al. 2025, Section 2.1 Methodology, ‘Mask-Denoising in Representation Space’</a></span></span>
 from a clip with dropped patches; the targets come from a target
 encoder, a copy of the encoder kept as an <span class="term"
 data-def="A copy of the network whose weights are an exponential moving average of the trained network’s weights; self-distillation methods use its outputs as targets, at the cost of an extra forward pass per step."
@@ -1858,7 +1858,7 @@ alone. V-JEPA 2’s ViT-g encoder
 (<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>)
 has width 1408, 40 layers and an MLP of 6144: <span class="claim"
 src="2506.09985v1#A1.T12">ViT-g | 1B | 1408 | 40 | 22 |
-6144</span><label id="note-68" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A1.T12" target="_blank" rel="noopener" title="paragraph A1.T12">Assran et al. 2025, Table 12</a></span></span>.
+6144</span><label id="note-70" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A1.T12" target="_blank" rel="noopener" title="paragraph A1.T12">Assran et al. 2025, Table 12</a></span></span>.
 The schedule in the text: <span class="claim"
 src="2506.09985v1#S2.SS4.SSS0.Px3.p1">Our training process begins with a
 warmup phase where we train on 16-frame,
@@ -1867,9 +1867,9 @@ warmup phase where we train on 16-frame,
 followed by a main training phase with a constant learning rate for 228K
 iterations. Then, during the cooldown phase, we increase video duration
 and resolution while linearly decaying the learning rate over 12K
-iterations</span><label id="note-69" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.SS4.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS0.Px3.p1">Assran et al. 2025, Section 2.4 Pretraining Recipe, ‘Efficient Progressive-Resolution Training’</a></span></span>.
+iterations</span><label id="note-71" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.SS4.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS0.Px3.p1">Assran et al. 2025, Section 2.4 Pretraining Recipe, ‘Efficient Progressive-Resolution Training’</a></span></span>.
 The batch is <span class="claim"
-src="2506.09985v1#A1.T9">3,072</span><label id="note-70" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A1.T9" target="_blank" rel="noopener" title="paragraph A1.T9">Assran et al. 2025, Table 9</a></span></span>
+src="2506.09985v1#A1.T9">3,072</span><label id="note-72" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A1.T9" target="_blank" rel="noopener" title="paragraph A1.T9">Assran et al. 2025, Table 9</a></span></span>
 clips in both phases, so the cost per step scales with the cost per
 clip. The <span class="term"
 data-def="The final phase of a learning-rate schedule in which the rate is decayed towards zero; V-JEPA 2 also raises clip length and resolution during it."
@@ -1901,19 +1901,19 @@ reduction in GPU time for a model that can ingest 64-frame,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>384</mn><mo>×</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">384\times 384</annotation></semantics></math>
 resolution inputs, compared to directly training such a model from
 scratch at full resolution throughout all phases of
-training</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>.
+training</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>.
 The full-resolution run was not trained; it is the <span class="claim"
 src="2506.09985v1#S2.F5">projected time for full-resolution
-training</span><label id="note-71" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.F5" target="_blank" rel="noopener" title="paragraph S2.F5">Assran et al. 2025, Figure 5</a></span></span>,
+training</span><label id="note-73" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.F5" target="_blank" rel="noopener" title="paragraph S2.F5">Assran et al. 2025, Figure 5</a></span></span>,
 and the same caption says <span class="claim"
 src="2506.09985v1#S2.F5">progressive training provides up to 8×
-speedup</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>.
+speedup</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>.
 By the paper’s projection, <span class="claim"
 src="2506.09985v1#S2.SS4.SSS0.Px3.p1">training our ViT-g model on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo>×</mo><mn>384</mn><mo>×</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">64\times 384\times 384</annotation></semantics></math>
 inputs would require roughly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>60</mn><annotation encoding="application/x-tex">60</annotation></semantics></math>
-GPU-years</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>,
+GPU-years</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>,
 on A100 GPUs according to the figure caption.</p>
 <p>Our 11× and the paper’s 8.4× differ for reasons we can name but not
 quantify: the paper measures GPU time of the whole training step, which
@@ -1929,7 +1929,7 @@ at full; the caption of the paper’s Fig. 5 gives <span class="claim"
 src="2506.09985v1#S2.F5">252K iterations at 16 frames /
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mo>×</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">256\times 256</annotation></semantics></math>
 resolution, followed by 12K cooldown
-iterations</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>.
+iterations</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>.
 Read the caption’s way, 252K + 12K steps against 264K at full size, our
 ratio becomes 11.4 instead of 11.1; the difference does not matter for
 the argument.</p>
@@ -1938,35 +1938,35 @@ the argument.</p>
 on ImageNet-1K (IN-1K) with the ViT-g, the cooldown at 64 frames of 256²
 raises accuracy from <span class="claim" src="2506.09985v1#A1.T14">83.8
 without cooldown to
-84.6</span><label id="note-72" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A1.T14" target="_blank" rel="noopener" title="paragraph A1.T14">Assran et al. 2025, Table 14</a></span></span>,
+84.6</span><label id="note-74" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A1.T14" target="_blank" rel="noopener" title="paragraph A1.T14">Assran et al. 2025, Table 14</a></span></span>,
 and raising the cooldown crop adds half a point: <span class="claim"
 src="2506.09985v1#A1.SS1.p3">IN-1K … goes from 84.6 at a 256 crop to
 85.1 at a 384
-crop</span><label id="note-73" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A1.SS1.p3" target="_blank" rel="noopener" title="paragraph A1.SS1.p3">Assran et al. 2025, A.1 Pretraining Hyperparameters</a></span></span>,
+crop</span><label id="note-75" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A1.SS1.p3" target="_blank" rel="noopener" title="paragraph A1.SS1.p3">Assran et al. 2025, A.1 Pretraining Hyperparameters</a></span></span>,
 and <span class="claim" src="2506.09985v1#S5.SS0.SSS0.Px3.p1">the
 higher-resolution, longer-duration V-JEPA 2 ViT-g384 shows further
 improvement across all tasks, reaching
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>88.2</mn><annotation encoding="application/x-tex">88.2</annotation></semantics></math>
 average
-performance</span><label id="note-74" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p1">Assran et al. 2025, Section 5 Understanding: Probe-based Classification, ‘Results’</a></span></span>
+performance</span><label id="note-76" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p1">Assran et al. 2025, Section 5 Understanding: Probe-based Classification, ‘Results’</a></span></span>
 over six tasks, against <span class="claim"
-src="2506.09985v1#S5.T4">87.5</span><label id="note-75" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S5.T4" target="_blank" rel="noopener" title="paragraph S5.T4">Assran et al. 2025, Table 4</a></span></span>
+src="2506.09985v1#S5.T4">87.5</span><label id="note-77" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S5.T4" target="_blank" rel="noopener" title="paragraph S5.T4">Assran et al. 2025, Table 4</a></span></span>
 for the ViT-g cooled down at 256² (the 384 model is also evaluated at
 384², at <span class="claim" src="2506.09985v1#A3.SS1.SSS0.Px2.p1">512 ×
 512 for
-ImageNet</span><label id="note-76" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph A3.SS1.SSS0.Px2.p1">Assran et al. 2025, C.1 Hyperparameters, ‘Evaluation setup parameters’</a></span></span>
+ImageNet</span><label id="note-78" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph A3.SS1.SSS0.Px2.p1">Assran et al. 2025, C.1 Hyperparameters, ‘Evaluation setup parameters’</a></span></span>
 according to the appendix (Table 4 says 384² for all six tasks), and, on
 Something-Something v2, with 64-frame clips). The abstract reports <span
 class="claim" src="2506.09985v1#abstract">77.3 top-1 accuracy on
 Something-Something v2 … (39.7 recall-at-5 on
-Epic-Kitchens-100)</span><label id="note-77" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Assran et al. 2025, abstract</a></span></span>.
+Epic-Kitchens-100)</span><label id="note-79" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Assran et al. 2025, abstract</a></span></span>.
 None of these is compared with a model trained at full resolution
 throughout, since that model was not trained.</p>
 <p>The 60 GPU-years divided by 8.4 is 7.1 A100-years (about 62,600
 GPU-hours), an estimate that circulates in secondary sources; one
 summary gives <span class="claim" src="url_abhik-ai-papers-vjepa2#p91">7
 GPU-years instead of
-60</span><label id="note-78" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.abhik.ai/papers/vjepa2" target="_blank" rel="noopener" title="paragraph p91">V-JEPA 2: Self-Supervised Video Models Enable Understanding,, Why V-JEPA 2 Matters</a></span></span>
+60</span><label id="note-80" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.abhik.ai/papers/vjepa2" target="_blank" rel="noopener" title="paragraph p91">V-JEPA 2: Self-Supervised Video Models Enable Understanding,, Why V-JEPA 2 Matters</a></span></span>
 (<a class="cite" href="https://www.abhik.ai/papers/vjepa2" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning">V-JEPA 2: Self-Supervised Video Models Enable Understanding,</a>).
 It is arithmetic on the paper’s numbers, not a measured cost; Lecture 1
 discusses the conversion. How progressive resolution combines with the
@@ -2011,20 +2011,20 @@ images.</p>
 src="2307.06304v1#S2.p1">a practice of either resizing or padding images
 to a fixed size. Both of these have been shown to be flawed: the former
 harms performance and the latter is
-inefficient</span><label id="note-79" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Dehghani et al. 2023b, Section 2 Method</a></span></span>
+inefficient</span><label id="note-81" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Dehghani et al. 2023b, Section 2 Method</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2307.06304" target="_blank" rel="noopener" data-title="Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution" data-authors="Mostafa Dehghani, Basil Mustafa, Josip Djolonga, and 12 others">Dehghani et al. 2023b</a>).
 In Patch n’ Pack, <span class="claim" src="2307.06304v1#S1.p3">multiple
 patches from different images are packed in a single sequence—termed
 Patch n’ Pack—which enables variable resolution while preserving the
 aspect
-ratio</span><label id="note-80" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Dehghani et al. 2023b, Section 1 Introduction</a></span></span>.
+ratio</span><label id="note-82" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Dehghani et al. 2023b, Section 1 Introduction</a></span></span>.
 The pieces
 (<a class="cite" href="https://arxiv.org/abs/2307.06304" target="_blank" rel="noopener" data-title="Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution" data-authors="Mostafa Dehghani, Basil Mustafa, Josip Djolonga, and 12 others">Dehghani et al. 2023b</a>):</p>
 <ul>
 <li><strong>Greedy packing.</strong> <span class="claim"
 src="2307.06304v1#A1.SS3.p1">A simple greedy approach is used which adds
 examples to the first sequence with enough remaining
-space</span><label id="note-81" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#A1.SS3.p1" target="_blank" rel="noopener" title="paragraph A1.SS3.p1">Dehghani et al. 2023b, A.3 Packing algorithm</a></span></span>;
+space</span><label id="note-83" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#A1.SS3.p1" target="_blank" rel="noopener" title="paragraph A1.SS3.p1">Dehghani et al. 2023b, A.3 Packing algorithm</a></span></span>;
 the rest of each sequence is filled with <span class="term"
 data-def="A dummy token added to fill a fixed sequence length; it is masked out of attention and of the loss but still occupies compute in dense kernels."
 tabindex="0">padding tokens</span>
@@ -2034,7 +2034,7 @@ src="2307.06304v1#S2.SS1.SSS0.Px1.p1">To prevent examples attending to
 each other, additional self-attention masks are introduced. Similarly,
 masked pooling on top of encoder aims to pool the token representations
 within each
-example</span><label id="note-82" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p1">Dehghani et al. 2023b, Section 2.1 Architectural changes, ‘Masked self attention and masked pooling’</a></span></span>.
+example</span><label id="note-84" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p1">Dehghani et al. 2023b, Section 2.1 Architectural changes, ‘Masked self attention and masked pooling’</a></span></span>.
 The <span class="term"
 data-def="A matrix that sets selected attention scores to minus infinity before the softmax, so that some tokens cannot attend to others."
 tabindex="0">attention mask</span> of a row is block-diagonal: one
@@ -2046,12 +2046,12 @@ images: <span class="claim" src="2307.06304v1#S2.SS3.SSS0.Px3.p1">if a
 sequence contains more than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mtext mathvariant="monospace">𝚖𝚊𝚡</mtext></msub><annotation encoding="application/x-tex">E_{\texttt{max}}</annotation></semantics></math>
 images, the extra images will be dropped, wasting
-computation</span><label id="note-83" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px3.p1">Dehghani et al. 2023b, Section 2.3 Efficiency of NaViT, ‘Padding examples and the contrastive loss’</a></span></span>.</li>
+computation</span><label id="note-85" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px3.p1">Dehghani et al. 2023b, Section 2.3 Efficiency of NaViT, ‘Padding examples and the contrastive loss’</a></span></span>.</li>
 <li><strong>A contrastive loss over many examples.</strong> For
 image–text training NaViT <span class="claim"
 src="2307.06304v1#S2.SS3.SSS0.Px3.p2">used the chunked contrastive loss
 (Mustafa et al.,
-2023)</span><label id="note-84" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS3.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px3.p2">Dehghani et al. 2023b, Section 2.3 Efficiency of NaViT, ‘Padding examples and the contrastive loss’</a></span></span>,
+2023)</span><label id="note-86" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS3.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px3.p2">Dehghani et al. 2023b, Section 2.3 Efficiency of NaViT, ‘Padding examples and the contrastive loss’</a></span></span>,
 because a contrastive loss over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 examples costs
@@ -2064,7 +2064,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
 embeddings, <span class="claim" src="2307.06304v1#S2.SS1.SSS0.Px2.p3">to
 support variable aspect ratios and readily extrapolate to unseen
-resolutions</span><label id="note-85" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS1.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px2.p3">Dehghani et al. 2023b, Section 2.1 Architectural changes, ‘Factorized &amp; fractional positional embeddings’</a></span></span>
+resolutions</span><label id="note-87" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS1.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px2.p3">Dehghani et al. 2023b, Section 2.1 Architectural changes, ‘Factorized &amp; fractional positional embeddings’</a></span></span>
 (§3).</li>
 <li><strong>Resolution and drop rate per image.</strong> In pretraining,
 <span class="claim" src="2307.06304v1#A1.SS1.p2">NaViT models uniformly
@@ -2073,7 +2073,7 @@ sampled a value, denoted as
 between 64 and 256 and resized the image to have a total of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>r</mi><mn>2</mn></msup><annotation encoding="application/x-tex">r^{2}</annotation></semantics></math>
 pixels while preserving the aspect
-ratio</span><label id="note-86" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#A1.SS1.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.p2">Dehghani et al. 2023b, A.1 Classification pretraining</a></span></span>
+ratio</span><label id="note-88" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#A1.SS1.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.p2">Dehghani et al. 2023b, A.1 Classification pretraining</a></span></span>
 (this
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,
 the side of a square of equal area, is NaViT’s notation and is used only
@@ -2121,7 +2121,7 @@ averages.</p>
 <p>NaViT was pretrained <span class="claim" src="2307.06304v1#S3.p2">in
 two setups: classification training on JFT-4B (Zhai et al., 2022) and
 contrastive language-image training (Radford et al., 2021) on
-WebLI</span><label id="note-87" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Dehghani et al. 2023b, Section 3 Experiments</a></span></span>
+WebLI</span><label id="note-89" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Dehghani et al. 2023b, Section 3 Experiments</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2307.06304" target="_blank" rel="noopener" data-title="Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution" data-authors="Mostafa Dehghani, Basil Mustafa, Josip Djolonga, and 12 others">Dehghani et al. 2023b</a>),
 neither of them self-supervised (JFT-4B is a Google-internal collection
 of labelled images, WebLI a Google-internal collection of web images
@@ -2130,30 +2130,30 @@ src="2307.06304v1#S3.SS1.p1">the performance of the top-performing ViT
 can be matched by a NaViT with four times less compute. Conversely, the
 computationally lightest NaViT is five times more cost-effective than
 its equivalent ViT
-counterpart</span><label id="note-88" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Dehghani et al. 2023b, Section 3.1 Improved training efficiency and performance</a></span></span>,
+counterpart</span><label id="note-90" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Dehghani et al. 2023b, Section 3.1 Improved training efficiency and performance</a></span></span>,
 and <span class="claim" src="2307.06304v1#S1.p5">at a fixed
 computational budget NaViT consistently outperforms
-ViT</span><label id="note-89" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Dehghani et al. 2023b, Section 1 Introduction</a></span></span>.
+ViT</span><label id="note-91" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Dehghani et al. 2023b, Section 1 Introduction</a></span></span>.
 The main reason the authors give is the number of examples: packing and
 dropping <span class="claim" src="2307.06304v1#S1.p5">enable NaViT-L/16
 to process five times more images during
-training</span><sup class="sn-ref"><a href="#note-89" title="Same source as note 89">89</a></sup>.
+training</span><sup class="sn-ref"><a href="#note-91" title="Same source as note 91">91</a></sup>.
 That is a count of images within the same compute, not a throughput
 measurement. Padding is small in practice: <span class="claim"
 src="2307.06304v1#S2.SS3.SSS0.Px2.p1">we find typically less 2% of
 tokens are padding
-tokens</span><label id="note-90" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px2.p1">Dehghani et al. 2023b, Section 2.3 Efficiency of NaViT, ‘Packing, and sequence-level padding’</a></span></span>.</p>
+tokens</span><label id="note-92" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S2.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px2.p1">Dehghani et al. 2023b, Section 2.3 Efficiency of NaViT, ‘Packing, and sequence-level padding’</a></span></span>.</p>
 <p>Out of distribution the picture is mixed
 (<a class="cite" href="https://arxiv.org/abs/2307.06304" target="_blank" rel="noopener" data-title="Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution" data-authors="Mostafa Dehghani, Basil Mustafa, Josip Djolonga, and 12 others">Dehghani et al. 2023b</a>):
 <span class="claim" src="2307.06304v1#S3.SS5.SSS0.Px1.p2">NaViT performs
 much better on ImageNet-A, but ViT catches up on ObjectNet, even though
 both these datasets contain images that have extreme aspect ratios. We
 believe this is due to the aspect-preserving center
-crop</span><label id="note-91" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS5.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS0.Px1.p2">Dehghani et al. 2023b, Section 3.5 Other aspects of NaViT ’s performance, ‘Out of distribution generalization’</a></span></span>.
+crop</span><label id="note-93" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.SS5.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS0.Px1.p2">Dehghani et al. 2023b, Section 3.5 Other aspects of NaViT ’s performance, ‘Out of distribution generalization’</a></span></span>.
 As a detection backbone, <span class="claim"
 src="2307.06304v1#S3.T1">NaViT-L/14 reaches 28.3% LVIS AP against 23.3%
 for
-ViT-L/14</span><label id="note-92" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Dehghani et al. 2023b, Table 1</a></span></span>
+ViT-L/14</span><label id="note-94" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Dehghani et al. 2023b, Table 1</a></span></span>
 (LVIS is an object-detection benchmark with a large vocabulary of
 categories, many of them rare; <span class="term"
 data-def="AP: the area under the precision–recall curve of a detector, averaged over classes; COCO’s AP also averages over overlap thresholds from 0.5 to 0.95 (AP50 uses 0.5 only)."
@@ -2163,18 +2163,18 @@ class="claim" src="2502.14786v1#S2.SS4.SSS2.p1">NaFlex combines ideas
 from FlexiViT, i.e. supporting multiple, predefined sequence lengths
 with a single ViT model, and NaViT, namely processing images at their
 native aspect
-ratio</span><label id="note-93" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.14786v1#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p1">Tschannen et al. 2025, Section 2.4 Adaptation to different resolutions, ‘2.4.2 Variable aspect and resolution (N…</a></span></span>
+ratio</span><label id="note-95" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.14786v1#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p1">Tschannen et al. 2025, Section 2.4 Adaptation to different resolutions, ‘2.4.2 Variable aspect and resolution (N…</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2502.14786" target="_blank" rel="noopener" data-title="SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features" data-authors="Michael Tschannen, Alexey Gritsenko, Xiao Wang, and 11 others">Tschannen et al. 2025</a>).
 Each image is resized to a target sequence length and padded: <span
 class="claim" src="2502.14786v1#S2.SS4.SSS2.p3">when the sequence length
 after resizing is smaller than the target sequence length, the attention
 layers (including the MAP head) are masked to ignore the extra padding
-tokens</span><label id="note-94" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.14786v1#S2.SS4.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p3">Tschannen et al. 2025, Section 2.4 Adaptation to different resolutions, ‘2.4.2 Variable aspect and resolution (N…</a></span></span>
+tokens</span><label id="note-96" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.14786v1#S2.SS4.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p3">Tschannen et al. 2025, Section 2.4 Adaptation to different resolutions, ‘2.4.2 Variable aspect and resolution (N…</a></span></span>
 (MAP: multihead attention pooling, the head that pools the tokens into
 one vector). The text describes no packing of several images into one
 sequence. FlexiViT, the other ingredient, <span class="claim"
 src="2212.08013v2#S1.p3">randomizes the patch size during
-training</span><label id="note-95" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.08013v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Beyer et al. 2022, Section 1 Introduction</a></span></span>
+training</span><label id="note-97" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.08013v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Beyer et al. 2022, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2212.08013" target="_blank" rel="noopener" data-title="FlexiViT: One Model for All Patch Sizes" data-authors="Lucas Beyer, Pavel Izmailov, Alexander Kolesnikov, and 7 others">Beyer et al. 2022</a>),
 a different way of changing the token count of one model.</p>
 </section>
@@ -2206,15 +2206,15 @@ is a quantity of tokens, not a ratio. Over the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 blocks in the network, we gradually merge
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">rL</annotation></semantics></math>
-tokens</span><label id="note-96" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Bolya et al. 2022, Section 3 Token Merging, ‘Strategy’</a></span></span>.
+tokens</span><label id="note-98" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Bolya et al. 2022, Section 3 Token Merging, ‘Strategy’</a></span></span>.
 Similarity is measured on the attention keys, because <span
 class="claim" src="2210.09461v3#S3.SS0.SSS0.Px2.p2">the keys (K) already
 summarize the information contained in each token for use in dot product
-similarity</span><label id="note-97" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p2">Bolya et al. 2022, Section 3 Token Merging, ‘Token Similarity’</a></span></span>;
+similarity</span><label id="note-99" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p2">Bolya et al. 2022, Section 3 Token Merging, ‘Token Similarity’</a></span></span>;
 <span class="claim" src="2210.09461v3#S4.SS1.SSS0.Px1.p1">cosine
 similarity is best to measure token distance … we average K over the
 attention
-heads</span><label id="note-98" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Bolya et al. 2022, Section 4.1 Design Choices, ‘Token Similarity’</a></span></span>.
+heads</span><label id="note-100" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Bolya et al. 2022, Section 4.1 Design Choices, ‘Token Similarity’</a></span></span>.
 <em>Bipartite soft matching</em> then
 (<a class="cite" href="https://arxiv.org/abs/2210.09461" target="_blank" rel="noopener" data-title="Token Merging: Your ViT But Faster" data-authors="Daniel Bolya, Cheng-Yang Fu, Xiaoliang Dai, and 3 others">Bolya et al. 2022</a>):</p>
 <ol type="1">
@@ -2224,7 +2224,7 @@ the tokens into two sets
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="double-struck">𝔹</mi><annotation encoding="application/x-tex">\mathbb{B}</annotation></semantics></math>
 of roughly equal
-size</span><label id="note-99" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p2">Bolya et al. 2022, Section 3 Token Merging, ‘Bipartite Soft Matching’</a></span></span>,
+size</span><label id="note-101" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p2">Bolya et al. 2022, Section 3 Token Merging, ‘Bipartite Soft Matching’</a></span></span>,
 alternating
 (<a class="cite" href="https://arxiv.org/abs/2210.09461" target="_blank" rel="noopener" data-title="Token Merging: Your ViT But Faster" data-authors="Daniel Bolya, Cheng-Yang Fu, Xiaoliang Dai, and 3 others">Bolya et al. 2022</a>);</li>
 <li>links each token in
@@ -2246,7 +2246,7 @@ same key would halve that key’s weight: <span class="claim"
 src="2210.09461v3#S3.SS0.SSS0.Px4.p1">if we merge two tokens with the
 same key, that key has less effect in the softmax term. We can fix this
 with a simple change, denoted proportional
-attention</span><label id="note-100" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p1">Bolya et al. 2022, Section 3 Token Merging, ‘Tracking Token Size’</a></span></span>:</p>
+attention</span><label id="note-102" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p1">Bolya et al. 2022, Section 3 Token Merging, ‘Tracking Token Size’</a></span></span>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mi mathvariant="normal">softmax</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>h</mi></msub></msqrt></mfrac><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>s</mi><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
 A = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_h}} + \log s\Big),
 </annotation></semantics></math></p>
@@ -2343,41 +2343,41 @@ supervised DeiT training from scratch, where <span class="claim"
 src="2210.09461v3#S4.T4">ToMe at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">r=13</annotation></semantics></math>
 trains 1.5× faster than the baseline
-DeiT-S</span><label id="note-101" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Bolya et al. 2022, Table 4</a></span></span>;
+DeiT-S</span><label id="note-103" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Bolya et al. 2022, Table 4</a></span></span>;
 it was not evaluated in self-supervised pretraining. <span class="claim"
 src="2210.09461v3#abstract">Off-the-shelf, ToMe can 2× the throughput of
 state-of-the-art ViT-L @ 512 and ViT-H @ 518 models on images and 2.2×
 the throughput of ViT-L on video with only a 0.2-0.3% accuracy drop in
 each
-case</span><label id="note-102" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Bolya et al. 2022, abstract</a></span></span>
+case</span><label id="note-104" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Bolya et al. 2022, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2210.09461" target="_blank" rel="noopener" data-title="Token Merging: Your ViT But Faster" data-authors="Daniel Bolya, Cheng-Yang Fu, Xiaoliang Dai, and 3 others">Bolya et al. 2022</a>).
 Smaller models lose more: <span class="claim"
 src="2210.09461v3#S4.SS2.SSS0.Px1.p2">ViT-B, S, and Ti all have around
 4-5% accuracy drop at 2× speed, ViT-L only suffers a 2% drop on 224px
-images</span><label id="note-103" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p2">Bolya et al. 2022, Section 4.2 Model Sweep, ‘Supervised Models’</a></span></span>,
+images</span><label id="note-105" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p2">Bolya et al. 2022, Section 4.2 Model Sweep, ‘Supervised Models’</a></span></span>,
 the same direction as CLIPA’s inverse scaling law (§4). Fine-tuning MAE
 models with merging <span class="claim"
 src="2210.09461v3#S4.SS2.SSS0.Px2.p2">allows for roughly ~2× faster
 epochs at negligible accuracy drops for large
-models</span><label id="note-104" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS2.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px2.p2">Bolya et al. 2022, Section 4.2 Model Sweep, ‘Self-Supervised Models’</a></span></span>,
+models</span><label id="note-106" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS2.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px2.p2">Bolya et al. 2022, Section 4.2 Model Sweep, ‘Self-Supervised Models’</a></span></span>,
 and <span class="claim" src="2210.09461v3#S4.SS2.SSS0.Px2.p2">with
 training we can bring the error down to 0.4% for ViT-H, 0.6% for ViT-L,
 and 1.7% for ViT-B at 2×
-throughput</span><sup class="sn-ref"><a href="#note-104" title="Same source as note 104">104</a></sup>,
+throughput</span><sup class="sn-ref"><a href="#note-106" title="Same source as note 106">106</a></sup>,
 where “error” is the accuracy drop against the model without merging. On
 video MAE fine-tuning, <span class="claim"
 src="2210.09461v3#S5.SS0.SSS0.Px2.p1">this setting cuts training time in
-half</span><label id="note-105" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px2.p1">Bolya et al. 2022, Section 5 Video Experiments, ‘Throughput’</a></span></span>.
+half</span><label id="note-107" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px2.p1">Bolya et al. 2022, Section 5 Video Experiments, ‘Throughput’</a></span></span>.
 Merging differs from pruning in what it loses: <span class="claim"
 src="2210.09461v3#S4.SS1.SSS0.Px4.p1">pruning is fast, but with 98% of
 the tokens removed overall, important information is
-lost</span><label id="note-106" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px4.p1">Bolya et al. 2022, Section 4.1 Design Choices, ‘Comparing Matching Algorithms’</a></span></span>.</p>
+lost</span><label id="note-108" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.09461v3#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px4.p1">Bolya et al. 2022, Section 4.1 Design Choices, ‘Comparing Matching Algorithms’</a></span></span>.</p>
 <p>AdaMerge
 (<a class="cite" href="https://arxiv.org/abs/2605.27465" target="_blank" rel="noopener" data-title="AdaMerge: Salience-Aware Adaptive Token Merging for Training-Free Acceleration of Vision Transformers" data-authors="Semi Lee, Hyejin Go, Hyesong Choi">Lee et al. 2026</a>)
 changes two things for training-free use on ViT-B/16. It weights the
 matching by salience (<span class="claim" src="2605.27465v1#S1.p4">we
 modulate the matching score using a feature-affinity-based salience
-proxy</span><label id="note-107" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27465v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Lee et al. 2026, Section 1 Introduction</a></span></span>)
+proxy</span><label id="note-109" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27465v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Lee et al. 2026, Section 1 Introduction</a></span></span>)
 and sets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 per layer (<span class="claim" src="2605.27465v1#S1.p5">we dynamically
@@ -2385,16 +2385,16 @@ modulate the per-layer reduction count
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>l</mi></msub><annotation encoding="application/x-tex">r_{l}</annotation></semantics></math>
 based on pre-computed layer-wise similarity statistics and
 input-specific
-redundancy</span><label id="note-108" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27465v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Lee et al. 2026, Section 1 Introduction</a></span></span>).
+redundancy</span><label id="note-110" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27465v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Lee et al. 2026, Section 1 Introduction</a></span></span>).
 On ImageNet-1k, <span class="claim"
 src="2605.27465v1#S5.SS2.SSS0.Px1.p1">at 23% FLOPs reduction, ToMe’s
 accuracy floor is 82.46%, while AdaMerge sustains 84.13%—a gap of
-1.67%p</span><label id="note-109" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27465v1#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px1.p1">Lee et al. 2026, Section 5.2 Throughput–Accuracy Trade-off, ‘FLOPs–Accuracy (Figure 3 Left)’</a></span></span>,
+1.67%p</span><label id="note-111" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27465v1#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px1.p1">Lee et al. 2026, Section 5.2 Throughput–Accuracy Trade-off, ‘FLOPs–Accuracy (Figure 3 Left)’</a></span></span>,
 a gap that widens with compression. It is also slower than ToMe: <span
 class="claim" src="2605.27465v1#S5.SS2.SSS0.Px2.p1">at every speedup
 level achievable by ToMe, AdaMerge offers a higher-accuracy alternative
 at slightly reduced throughput
-(5–9%)</span><label id="note-110" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27465v1#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px2.p1">Lee et al. 2026, Section 5.2 Throughput–Accuracy Trade-off, ‘Speedup–Accuracy (Figure 3 Right)’</a></span></span>,
+(5–9%)</span><label id="note-112" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27465v1#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px2.p1">Lee et al. 2026, Section 5.2 Throughput–Accuracy Trade-off, ‘Speedup–Accuracy (Figure 3 Right)’</a></span></span>,
 from computing the salience and choosing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 per layer. The speedups in this comparison are smaller than ToMe’s on
@@ -2402,12 +2402,12 @@ large models: on ViT-B/16, <span class="claim"
 src="2605.27465v1#S5.SS2.SSS0.Px2.p1">ToMe achieves up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.31</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.31\times</annotation></semantics></math>
 speedup at the cost of substantially lower
-accuracy</span><sup class="sn-ref"><a href="#note-110" title="Same source as note 110">110</a></sup>.
+accuracy</span><sup class="sn-ref"><a href="#note-112" title="Same source as note 112">112</a></sup>.
 The authors note that <span class="claim" src="2605.27465v1#S7.p4">their
 behaviour on larger backbones (ViT-L), self-supervised checkpoints
 (DINOv2, MAE), and dense prediction tasks (segmentation, detection)
 remains to be empirically
-verified</span><label id="note-111" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27465v1#S7.p4" target="_blank" rel="noopener" title="paragraph S7.p4">Lee et al. 2026, Section 7 Conclusion</a></span></span>
+verified</span><label id="note-113" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27465v1#S7.p4" target="_blank" rel="noopener" title="paragraph S7.p4">Lee et al. 2026, Section 7 Conclusion</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.27465" target="_blank" rel="noopener" data-title="AdaMerge: Salience-Aware Adaptive Token Merging for Training-Free Acceleration of Vision Transformers" data-authors="Semi Lee, Hyejin Go, Hyesong Choi">Lee et al. 2026</a>).
 Its FLOPs are MACs, as in ToMe.</p>
 <p>Merging has also been applied to the transformer inside Stable
@@ -2415,7 +2415,7 @@ Diffusion; that paper reports that it can <span class="claim"
 src="2303.17604v1#abstract">speed up image generation by up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2\times</annotation></semantics></math>
 and reduce memory consumption by up to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.6</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">5.6\times</annotation></semantics></math></span><label id="note-112" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.17604v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Bolya and Hoffman 2023, abstract</a></span></span>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.6</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">5.6\times</annotation></semantics></math></span><label id="note-114" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.17604v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Bolya and Hoffman 2023, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2303.17604" target="_blank" rel="noopener" data-title="Token Merging for Fast Stable Diffusion" data-authors="Daniel Bolya, Judy Hoffman">Bolya and Hoffman 2023</a>).
 In this lecture’s sense, ToMe and AdaMerge are fine-tuning and inference
 methods: the pretraining they act on is done without them. Merging
@@ -2451,15 +2451,15 @@ class="claim" src="2205.13137v4#abstract">MAE does not introduce
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix" mathvariant="normal">[</mo><mi mathvariant="normal">M</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">K</mi><mo stretchy="false" form="postfix" mathvariant="normal">]</mo></mrow><annotation encoding="application/x-tex">\mathrm{[MASK]}</annotation></semantics></math>
 tokens at its encoder at all but is not applicable for hierarchical
 Vision
-Transformers</span><sup class="sn-ref"><a href="#note-46" title="Same source as note 46">46</a></sup>;
+Transformers</span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup>;
 MixMAE therefore <span class="claim"
 src="2205.13137v4#abstract">replaces the masked tokens of one image with
 visible tokens of another
-image</span><sup class="sn-ref"><a href="#note-46" title="Same source as note 46">46</a></sup>,
+image</span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup>,
 and it <span class="claim" src="2205.13137v4#S1.p5">can be widely
 applied to pretrain different hierarchical ViTs, such as Swin
 Transformer, Twins and
-PVT</span><label id="note-113" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.13137v4#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Liu et al. 2022b, Section 1 Introduction</a></span></span>.
+PVT</span><label id="note-115" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.13137v4#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Liu et al. 2022b, Section 1 Introduction</a></span></span>.
 <em>Setting:</em> self-supervised pretraining. MixMAE allocates nothing
 by content; it is here because it is the hierarchical baseline that
 AFFMAE compares with.</p>
@@ -2469,7 +2469,7 @@ src="url_openaccess-thecvf-com-content-cvpr2025-papers-kim-sapiensid#p25">while
 maintaining the same or lower computational budget (number of tokens),
 Retina Patch dynamically allocates more patches to critical regions
 (e.g., face and upper torso) in an
-image</span><label id="note-114" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://openaccess.thecvf.com/content/CVPR2025/papers/Kim_SapiensID_Foundation_for_Human_Recognition_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p25">Kim et al. 2025, 3.1. Retina Patch (RP)</a></span></span>
+image</span><label id="note-116" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://openaccess.thecvf.com/content/CVPR2025/papers/Kim_SapiensID_Foundation_for_Human_Recognition_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p25">Kim et al. 2025, 3.1. Retina Patch (RP)</a></span></span>
 (<a class="cite" href="http://openaccess.thecvf.com/content/CVPR2025/papers/Kim_SapiensID_Foundation_for_Human_Recognition_CVPR_2025_paper.pdf" target="_blank" rel="noopener" data-title="SapiensID: Foundation for Human Recognition">Kim et al. 2025</a>).
 The regions come from a keypoint detector. <em>Setting:</em> supervised
 human recognition, not self-supervised. <em>Cost:</em> the speed-up
@@ -2477,17 +2477,17 @@ comes from the companion Masked Recognition Model, which <span
 class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-kim-sapiensid#p12">reduces
 the number of tokens, achieving an 8× speed-up in ViT during
-training</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>.
+training</span><label id="note-117" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://openaccess.thecvf.com/content/CVPR2025/papers/Kim_SapiensID_Foundation_for_Human_Recognition_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p12">Kim et al. 2025, 1. Introduction</a></span></span>.
 Unlike MAE, <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-kim-sapiensid#p39">which
 discards the masked tokens, we replace them with a learnable mask
-token</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>,
+token</span><label id="note-118" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://openaccess.thecvf.com/content/CVPR2025/papers/Kim_SapiensID_Foundation_for_Human_Recognition_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p39">Kim et al. 2025, 3.2. Masked Recognition Model (MRM)</a></span></span>,
 and an attention-scaling trick lets a single mask token stand for many:
 <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-kim-sapiensid#p40">we
 can achieve the same effect with a single mask token by adjusting its
 attention scores to reflect the total number of masked
-tokens</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>,
+tokens</span><label id="note-119" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://openaccess.thecvf.com/content/CVPR2025/papers/Kim_SapiensID_Foundation_for_Human_Recognition_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p40">Kim et al. 2025, 3.2. Masked Recognition Model (MRM)</a></span></span>,
 as ToMe’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">\log s</annotation></semantics></math>
 lets one token stand for many patches (§7).</p>
@@ -2505,11 +2505,11 @@ is the diffusion time) and 2 × 2 patches after, with an extra 4 × 2
 stage for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">0.5 \le t \le 0.75</annotation></semantics></math>
 in the three-level
-variant</span><label id="note-115" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/13b643c9de15818bc6247ee49db22b58-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p38">Li et al. 2026, Section 4.1 EXPERIMENTAL SETUP</a></span></span>,
+variant</span><label id="note-120" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/13b643c9de15818bc6247ee49db22b58-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p38">Li et al. 2026, Section 4.1 EXPERIMENTAL SETUP</a></span></span>,
 so <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-13b643c9de15#p29">the
 number of tokens at the high-noise stage is
-smaller</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>
+smaller</span><label id="note-121" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/13b643c9de15818bc6247ee49db22b58-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p29">Li et al. 2026, Section 3.2 PYRAMIDAL PATCHIFICATION FLOW</a></span></span>
 (<a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2026/file/13b643c9de15818bc6247ee49db22b58-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="PYRAMIDAL PATCHIFICATION FLOW FOR VISUAL GENERATION">Li et al. 2026</a>).
 A 4 × 4 patch carries four times the area of a 2 × 2 one, so the
 high-noise steps process a quarter of the tokens. Because the token
@@ -2518,19 +2518,19 @@ packing (§6): <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-13b643c9de15#p38">it
 uses Patch n’ Pack (Dehghani et al., 2023) to pack variable-length token
 sequences into
-batches</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>.
+batches</span><sup class="sn-ref"><a href="#note-120" title="Same source as note 120">120</a></sup>.
 <em>Setting:</em> class-conditional image generation, not representation
 learning. <em>Cost:</em> <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-13b643c9de15#p29">the
 two-level and three-level PPFlow reduce the FLOPs by 37.8% and 50.6% for
 256 × 256 image
-generation</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>;
+generation</span><sup class="sn-ref"><a href="#note-121" title="Same source as note 121">121</a></sup>;
 trained from scratch, <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-13b643c9de15#p9">two-
 and three-stage PPFlow achieve comparable or better quality than
 SiT-B/2, with FID 3.83 and 4.43 versus 4.46, while yielding 1.61× and
 2.04× denoising
-speedups</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>
+speedups</span><label id="note-122" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/13b643c9de15818bc6247ee49db22b58-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p9">Li et al. 2026, Section 1 INTRODUCTION</a></span></span>
 (<span class="term"
 data-def="Fréchet Inception distance: a distance between the feature statistics of generated and real images; lower is better."
 tabindex="0">FID</span>, lower is better; SiT-B/2 is a base-size
@@ -2538,19 +2538,19 @@ diffusion transformer with 2 × 2 patches throughout). The FLOP
 reductions are those of generation. The two FID values come from longer
 runs, 11M training steps against SiT-B/2’s 7M, which spend <span
 class="claim"
-src="url_proceedings-iclr-cc-paper-files-paper-2026-file-13b643c9de15#t1">98.2%</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>
+src="url_proceedings-iclr-cc-paper-files-paper-2026-file-13b643c9de15#t1">98.2%</span><label id="note-123" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/13b643c9de15818bc6247ee49db22b58-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph t1">Li et al. 2026, Section 4.2 RESULTS ON CLASS-CONDITIONAL IMAGE GENERATION</a></span></span>
 and <span class="claim"
-src="url_proceedings-iclr-cc-paper-files-paper-2026-file-13b643c9de15#t1">78.5%</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>
+src="url_proceedings-iclr-cc-paper-files-paper-2026-file-13b643c9de15#t1">78.5%</span><sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>
 of SiT-B/2’s training FLOPs. At an equal 7M steps, the two-level variant
 spends <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-13b643c9de15#t1">62.5%
 of the training FLOPs and reaches FID
-4.12</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>,
+4.12</span><sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>,
 better than SiT-B/2’s 4.46, and the three-level variant spends <span
 class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-13b643c9de15#t1">50.0%
 and reaches FID
-4.71</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>,
+4.71</span><sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>,
 slightly worse. Here the budget follows the time step, not the image
 content; the method appears in this section because it, too, varies the
 patch size within one model.</p>
@@ -2560,13 +2560,13 @@ patch size within one model.</p>
 downsamples adaptively off the grid: <span class="claim"
 src="2602.16249v2#S1.p4">the key idea is to perform token merging and
 attention only over the visible
-tokens</span><label id="note-116" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Smerkous et al. 2026, Section 1 Introduction</a></span></span>,
+tokens</span><label id="note-124" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Smerkous et al. 2026, Section 1 Introduction</a></span></span>,
 and <span class="claim" src="2602.16249v2#S5.SS0.SSS0.Px1.p1">tokens are
 retained and concentrated in regions of high information
-content</span><label id="note-117" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px1.p1">Smerkous et al. 2026, Section 5 Discussion and Limitations, ‘Explainability’</a></span></span>.
+content</span><label id="note-125" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px1.p1">Smerkous et al. 2026, Section 5 Discussion and Limitations, ‘Explainability’</a></span></span>.
 Masks are contiguous: <span class="claim"
 src="2602.16249v2#S3.SS5.p1">Perlin noise is used to generate the
-masks</span><label id="note-118" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S3.SS5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.p1">Smerkous et al. 2026, Section 3.5 Perlin Masking</a></span></span>
+masks</span><label id="note-126" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S3.SS5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.p1">Smerkous et al. 2026, Section 3.5 Perlin Masking</a></span></span>
 (Perlin noise is smooth, spatially correlated random noise, so the
 masked regions form blobs rather than scattered patches).
 <em>Setting:</em> self-supervised pretraining for electron-microscopy
@@ -2574,20 +2574,20 @@ segmentation, <span class="claim"
 src="2602.16249v2#S4.SS1.p2">pre-trained for 400 epochs on a single
 NVIDIA RTX 5090 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>512</mn><mo>×</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">512\times 512</annotation></semantics></math>
-resolution</span><label id="note-119" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Smerkous et al. 2026, Section 4.1 Experimental Settings</a></span></span>;
+resolution</span><label id="note-127" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Smerkous et al. 2026, Section 4.1 Experimental Settings</a></span></span>;
 fine-tuning runs at 512, 768 and 1024. <em>Results</em>
 (<a class="cite" href="https://arxiv.org/abs/2602.16249" target="_blank" rel="noopener" data-title="AFFMAE: Scalable Vision Pre-Training for High-Resolution Microscopy Segmentation on Desktop Hardware" data-authors="David Smerkous, Zian Wang, Behzad Najafian">Smerkous et al. 2026</a>):</p>
 <ul>
 <li>Masking: <span class="claim" src="2602.16249v2#S4.T1">Perlin masks
 reach 0.6009 mIoU against 0.5947 for random
-masks</span><label id="note-120" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Smerkous et al. 2026, Table 1</a></span></span>
+masks</span><label id="note-128" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Smerkous et al. 2026, Table 1</a></span></span>
 (<span class="term"
 data-def="Mean intersection over union: for each class, the overlap between predicted and true segmentation masks divided by their union, averaged over classes."
 tabindex="0">mIoU</span>)
 (<a class="cite" href="https://arxiv.org/abs/2602.16249" target="_blank" rel="noopener" data-title="AFFMAE: Scalable Vision Pre-Training for High-Resolution Microscopy Segmentation on Desktop Hardware" data-authors="David Smerkous, Zian Wang, Behzad Najafian">Smerkous et al. 2026</a>),
 and the best masking ratio among those tried is 0.5: <span class="claim"
 src="2602.16249v2#S4.T1">0.5853, 0.5908 and 0.5739 at 0.35, 0.50 and
-0.75</span><sup class="sn-ref"><a href="#note-120" title="Same source as note 120">120</a></sup>,
+0.75</span><sup class="sn-ref"><a href="#note-128" title="Same source as note 128">128</a></sup>,
 lower than MAE’s 75%.</li>
 <li>Cost of pretraining at 512²: <span class="claim"
 src="2602.16249v2#S4.T3">274.5 GFLOPs, 29.7 GB and 76 images/s for
@@ -2596,29 +2596,29 @@ AFFMAE</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 1
 4.7× fewer FLOPs, half the memory, twice the throughput.</li>
 <li>Accuracy: on par with ViT-MAE at all three fine-tuning resolutions.
 At 512, <span class="claim" src="2602.16249v2#S4.T2">ViT-MAE
-0.606</span><label id="note-121" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Smerkous et al. 2026, Table 2</a></span></span>
+0.606</span><label id="note-129" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Smerkous et al. 2026, Table 2</a></span></span>
 against <span class="claim" src="2602.16249v2#S4.T2">AFFMAE
-0.608</span><sup class="sn-ref"><a href="#note-121" title="Same source as note 121">121</a></sup>
+0.608</span><sup class="sn-ref"><a href="#note-129" title="Same source as note 129">129</a></sup>
 mIoU; at 768, ViT-MAE is ahead, <span class="claim"
-src="2602.16249v2#S4.T2">0.627</span><sup class="sn-ref"><a href="#note-121" title="Same source as note 121">121</a></sup>
+src="2602.16249v2#S4.T2">0.627</span><sup class="sn-ref"><a href="#note-129" title="Same source as note 129">129</a></sup>
 against <span class="claim"
-src="2602.16249v2#S4.T2">0.622</span><sup class="sn-ref"><a href="#note-121" title="Same source as note 121">121</a></sup>;
+src="2602.16249v2#S4.T2">0.622</span><sup class="sn-ref"><a href="#note-129" title="Same source as note 129">129</a></sup>;
 at 1024, <span class="claim" src="2602.16249v2#S4.SS3.p5">AFFMAE reaches
 0.633 mIoU, closely matching MAE’s 0.630
-mIoU</span><label id="note-122" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.SS3.p5" target="_blank" rel="noopener" title="paragraph S4.SS3.p5">Smerkous et al. 2026, Section 4.3 Main Results</a></span></span>.
+mIoU</span><label id="note-130" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.SS3.p5" target="_blank" rel="noopener" title="paragraph S4.SS3.p5">Smerkous et al. 2026, Section 4.3 Main Results</a></span></span>.
 The differences, −0.005 to +0.003, are of the size of the standard
 deviations the table reports over <span class="claim"
 src="2602.16249v2#S4.T2">4 random
-seeds</span><sup class="sn-ref"><a href="#note-121" title="Same source as note 121">121</a></sup>
+seeds</span><sup class="sn-ref"><a href="#note-129" title="Same source as note 129">129</a></sup>
 (0.001 to 0.005), and the authors’ own summary is that <span
 class="claim" src="2602.16249v2#S4.SS3.p5">AFFMAE achieves segmentation
 mIoU on par with the dense MAE baseline at all
-resolutions</span><sup class="sn-ref"><a href="#note-122" title="Same source as note 122">122</a></sup>.
+resolutions</span><sup class="sn-ref"><a href="#note-130" title="Same source as note 130">130</a></sup>.
 On the small filtration-slit class, <span class="claim"
 src="2602.16249v2#S4.SS3.p6">hierarchical models like MixMAE, SimMiM,
 HiViT, and GreenMiM … yield only .399–.415 IoU compared to MAE (.447
 IoU) and AFFMAE (.459 IoU) at 512
-px</span><label id="note-123" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.SS3.p6" target="_blank" rel="noopener" title="paragraph S4.SS3.p6">Smerkous et al. 2026, Section 4.3 Main Results</a></span></span>.</li>
+px</span><label id="note-131" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S4.SS3.p6" target="_blank" rel="noopener" title="paragraph S4.SS3.p6">Smerkous et al. 2026, Section 4.3 Main Results</a></span></span>.</li>
 </ul>
 <h3 id="flops-against-wall-clock-time">FLOPs against wall-clock
 time</h3>
@@ -2631,7 +2631,7 @@ FLOPs, these reductions do not always translate into proportional
 wall-clock speedups. Grid-based models benefit from simple addressing
 and neighborhood lookups, whereas AFF relies on neighborhood queries,
 KNN operations, and gather/scatter patterns that can become
-bandwidth-limited</span><label id="note-124" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p1">Smerkous et al. 2026, Section 5 Discussion and Limitations, ‘Limitations’</a></span></span>
+bandwidth-limited</span><label id="note-132" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16249v2#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p1">Smerkous et al. 2026, Section 5 Discussion and Limitations, ‘Limitations’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2602.16249" target="_blank" rel="noopener" data-title="AFFMAE: Scalable Vision Pre-Training for High-Resolution Microscopy Segmentation on Desktop Hardware" data-authors="David Smerkous, Zian Wang, Behzad Najafian">Smerkous et al. 2026</a>)
 (KNN:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-nearest-neighbour
@@ -2648,20 +2648,20 @@ that it makes the task too easy at high resolution: <span class="claim"
 src="2602.16249v2#S3.SS5.p1">as the relative patch size decreases, the
 model can interpolate missing information from immediate neighbors
 without capturing the global structure of biological
-features</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>
+features</span><sup class="sn-ref"><a href="#note-126" title="Same source as note 126">126</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2602.16249" target="_blank" rel="noopener" data-title="AFFMAE: Scalable Vision Pre-Training for High-Resolution Microscopy Segmentation on Desktop Hardware" data-authors="David Smerkous, Zian Wang, Behzad Najafian">Smerkous et al. 2026</a>).
 This is MAE’s argument for a high masking ratio carried to large images:
 <span class="claim" src="2111.06377v3#S3.SS0.SSS0.Px1.p2">random
 sampling with a high masking ratio … largely eliminates redundancy, thus
 creating a task that cannot be easily solved by extrapolation from
 visible neighboring
-patches</span><label id="note-125" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S3.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p2">He et al. 2021, Section 3 Approach, ‘Masking’</a></span></span>
+patches</span><label id="note-133" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2111.06377v3#S3.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p2">He et al. 2021, Section 3 Approach, ‘Masking’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2111.06377" target="_blank" rel="noopener" data-title="Masked Autoencoders Are Scalable Vision Learners" data-authors="Kaiming He, Xinlei Chen, Saining Xie, and 3 others">He et al. 2021</a>).
 In supervised fine-tuning, PatchDropout found the sampling strategy
 unimportant: on CIFAR-100 at keep rate 0.25, <span class="claim"
 src="2208.07220v2#S5.SS0.SSS0.Px5.SPx1.p1">the effectiveness of the
 proposed method is not heavily dependent on the choice of sampling
-strategy</span><label id="note-126" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07220v2#S5.SS0.SSS0.Px5.SPx1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px5.SPx1.p1">Liu et al. 2022a, Section 5 Results and Discussion, ‘Other ablation studies’</a></span></span>
+strategy</span><label id="note-134" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07220v2#S5.SS0.SSS0.Px5.SPx1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px5.SPx1.p1">Liu et al. 2022a, Section 5 Results and Discussion, ‘Other ablation studies’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2208.07220" target="_blank" rel="noopener" data-title="PatchDropout: Economizing Vision Transformers Using Patch Dropout" data-authors="Yue Liu, Christos Matsoukas, Fredrik Strand, and 2 others">Liu et al. 2022a</a>).
 Our arithmetic in §2 bounds what one draw can miss (a 4-patch object
 vanishes from about one draw in three at keep rate 0.25); whether this
@@ -3100,7 +3100,7 @@ structures.</li>
 </section>
 
 
-<section id="references" class="core"><h2>References</h2><ol><li><span>Mido Assran, Adrien Bardes, David Fan, Quentin Garrido, Russell Howes, Mojtaba, Komeili, Matthew Muckley, Ammar Rizvi, Claire Roberts, Koustuv Sinha, Artem Zholus, Sergio Arnaud, Abha Gejji, Ada Martin, Francois Robert Hogan, Daniel Dugas, Piotr Bojanowski, Vasil Khalidov, Patrick Labatut, Francisco Massa, Marc Szafraniec, Kapil Krishnakumar, Yong Li, Xiaodong Ma, Sarath Chandar, Franziska Meier, Yann LeCun, Michael Rabbat, Nicolas Ballas. </span>Assran et al. 2025. <a href="https://arxiv.org/abs/2506.09985" rel="noopener">https://arxiv.org/abs/2506.09985</a></li><li><span>Lucas Beyer, Pavel Izmailov, Alexander Kolesnikov, Mathilde Caron, Simon Kornblith, Xiaohua Zhai, Matthias Minderer, Michael Tschannen, Ibrahim Alabdulmohsin, Filip Pavetic. </span>Beyer et al. 2022. <a href="https://arxiv.org/abs/2212.08013" rel="noopener">https://arxiv.org/abs/2212.08013</a></li><li><span>Daniel Bolya, Judy Hoffman. </span>Bolya and Hoffman 2023. <a href="https://arxiv.org/abs/2303.17604" rel="noopener">https://arxiv.org/abs/2303.17604</a></li><li><span>Daniel Bolya, Cheng-Yang Fu, Xiaoliang Dai, Peizhao Zhang, Christoph Feichtenhofer, Judy Hoffman. </span>Bolya et al. 2022. <a href="https://arxiv.org/abs/2210.09461" rel="noopener">https://arxiv.org/abs/2210.09461</a></li><li><span>Timothée Darcet, Maxime Oquab, Julien Mairal, Piotr Bojanowski. </span>Darcet et al. 2023. <a href="https://arxiv.org/abs/2309.16588" rel="noopener">https://arxiv.org/abs/2309.16588</a></li><li><span>Mostafa Dehghani, Basil Mustafa, Josip Djolonga, Jonathan Heek, Matthias Minderer, Mathilde Caron, Andreas Steiner, Joan Puigcerver, Robert Geirhos, Ibrahim Alabdulmohsin, Avital Oliver, Piotr Padlewski, Alexey Gritsenko, Mario Lučić, Neil Houlsby. </span>Dehghani et al. 2023b. <a href="https://arxiv.org/abs/2307.06304" rel="noopener">https://arxiv.org/abs/2307.06304</a></li><li><span>Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg Heigold, Sylvain Gelly, Jakob Uszkoreit, Neil Houlsby. </span>Dosovitskiy et al. 2020. <a href="https://arxiv.org/abs/2010.11929" rel="noopener">https://arxiv.org/abs/2010.11929</a></li><li><span>Kaiming He, Xinlei Chen, Saining Xie, Yanghao Li, Piotr Dollár, Ross Girshick. </span>He et al. 2021. <a href="https://arxiv.org/abs/2111.06377" rel="noopener">https://arxiv.org/abs/2111.06377</a></li><li><span>Jared Kaplan, Sam McCandlish, Tom Henighan, Tom B. Brown, Benjamin Chess, Rewon Child, Scott Gray, Alec Radford, Jeffrey Wu, Dario Amodei. </span>Kaplan et al. 2020. <a href="https://arxiv.org/abs/2001.08361" rel="noopener">https://arxiv.org/abs/2001.08361</a></li><li><span>Kim et al. 2025. </span>Kim et al. 2025. <a href="http://openaccess.thecvf.com/content/CVPR2025/papers/Kim_SapiensID_Foundation_for_Human_Recognition_CVPR_2025_paper.pdf" rel="noopener">http://openaccess.thecvf.com/content/CVPR2025/papers/Kim_SapiensID_Foundation_for_Human_Recognition_CVPR_2025_paper.pdf</a></li><li><span>Lukas Kuhn, Lucas Maes, Giuseppe Serra, Quentin Le Lidec, Yann LeCun, Randall Balestriero, Florian Buettner. </span>Kuhn et al. 2026. <a href="https://arxiv.org/abs/2608.27395" rel="noopener">https://arxiv.org/abs/2608.27395</a></li><li><span>Semi Lee, Hyejin Go, Hyesong Choi. </span>Lee et al. 2026. <a href="https://arxiv.org/abs/2605.27465" rel="noopener">https://arxiv.org/abs/2605.27465</a></li><li><span>Yanghao Li, Haoqi Fan, Ronghang Hu, Christoph Feichtenhofer, Kaiming He. </span>Li et al. 2022. <a href="https://arxiv.org/abs/2212.00794" rel="noopener">https://arxiv.org/abs/2212.00794</a></li><li><span>Xianhang Li, Zeyu Wang, Cihang Xie. </span>Li et al. 2023a. <a href="https://arxiv.org/abs/2306.15658" rel="noopener">https://arxiv.org/abs/2306.15658</a></li><li><span>Xianhang Li, Zeyu Wang, Cihang Xie. </span>Li et al. 2023b. <a href="https://arxiv.org/abs/2305.07017" rel="noopener">https://arxiv.org/abs/2305.07017</a></li><li><span>Li et al. 2026. </span>Li et al. 2026. <a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/13b643c9de15818bc6247ee49db22b58-Paper-Conference.pdf" rel="noopener">https://proceedings.iclr.cc/paper_files/paper/2026/file/13b643c9de15818bc6247ee49db22b58-Paper-Conference.pdf</a></li><li><span>Yue Liu, Christos Matsoukas, Fredrik Strand, Hossein Azizpour, Kevin Smith. </span>Liu et al. 2022a. <a href="https://arxiv.org/abs/2208.07220" rel="noopener">https://arxiv.org/abs/2208.07220</a></li><li><span>Jihao Liu, Xin Huang, Jinliang Zheng, Yu Liu, Hongsheng Li. </span>Liu et al. 2022b. <a href="https://arxiv.org/abs/2205.13137" rel="noopener">https://arxiv.org/abs/2205.13137</a></li><li><span>Liu et al. 2026. </span>Liu et al. 2026. <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Liu_OpenVision_2_A_Family_of_Generative_Pretrained_Visual_Encoders_for_CVPR_2026_paper.pdf" rel="noopener">https://openaccess.thecvf.com/content/CVPR2026/papers/Liu_OpenVision_2_A_Family_of_Generative_Pretrained_Visual_Encoders_for_CVPR_2026_paper.pdf</a></li><li><span>David Smerkous, Zian Wang, Behzad Najafian. </span>Smerkous et al. 2026. <a href="https://arxiv.org/abs/2602.16249" rel="noopener">https://arxiv.org/abs/2602.16249</a></li><li><span>Hugo Touvron, Andrea Vedaldi, Matthijs Douze, Hervé Jégou. </span>Touvron et al. 2019. <a href="https://arxiv.org/abs/1906.06423" rel="noopener">https://arxiv.org/abs/1906.06423</a></li><li><span>Michael Tschannen, Alexey Gritsenko, Xiao Wang, Muhammad Ferjad Naeem, Ibrahim Alabdulmohsin, Nikhil Parthasarathy, Talfan Evans, Lucas Beyer, Ye Xia, Basil Mustafa, Olivier Hénaff, Jeremiah Harmsen, Andreas Steiner, Xiaohua Zhai. </span>Tschannen et al. 2025. <a href="https://arxiv.org/abs/2502.14786" rel="noopener">https://arxiv.org/abs/2502.14786</a></li><li><span>V-JEPA 2: Self-Supervised Video Models Enable Understanding,. </span>V-JEPA 2: Self-Supervised Video Models Enable Understanding,. <a href="https://www.abhik.ai/papers/vjepa2" rel="noopener">https://www.abhik.ai/papers/vjepa2</a></li></ol></section></article></main>
+<section id="references" class="core"><h2>References</h2><ol><li><span>Mido Assran, Adrien Bardes, David Fan, Quentin Garrido, Russell Howes, Mojtaba, Komeili, Matthew Muckley, Ammar Rizvi, Claire Roberts, Koustuv Sinha, Artem Zholus, Sergio Arnaud, Abha Gejji, Ada Martin, Francois Robert Hogan, Daniel Dugas, Piotr Bojanowski, Vasil Khalidov, Patrick Labatut, Francisco Massa, Marc Szafraniec, Kapil Krishnakumar, Yong Li, Xiaodong Ma, Sarath Chandar, Franziska Meier, Yann LeCun, Michael Rabbat, Nicolas Ballas. </span>V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning. <a href="https://arxiv.org/abs/2506.09985" rel="noopener">https://arxiv.org/abs/2506.09985</a></li><li><span>Lucas Beyer, Pavel Izmailov, Alexander Kolesnikov, Mathilde Caron, Simon Kornblith, Xiaohua Zhai, Matthias Minderer, Michael Tschannen, Ibrahim Alabdulmohsin, Filip Pavetic. </span>FlexiViT: One Model for All Patch Sizes. <a href="https://arxiv.org/abs/2212.08013" rel="noopener">https://arxiv.org/abs/2212.08013</a></li><li><span>Daniel Bolya, Judy Hoffman. </span>Token Merging for Fast Stable Diffusion. <a href="https://arxiv.org/abs/2303.17604" rel="noopener">https://arxiv.org/abs/2303.17604</a></li><li><span>Daniel Bolya, Cheng-Yang Fu, Xiaoliang Dai, Peizhao Zhang, Christoph Feichtenhofer, Judy Hoffman. </span>Token Merging: Your ViT But Faster. <a href="https://arxiv.org/abs/2210.09461" rel="noopener">https://arxiv.org/abs/2210.09461</a></li><li><span>Timothée Darcet, Maxime Oquab, Julien Mairal, Piotr Bojanowski. </span>Vision Transformers Need Registers. <a href="https://arxiv.org/abs/2309.16588" rel="noopener">https://arxiv.org/abs/2309.16588</a></li><li><span>Mostafa Dehghani, Basil Mustafa, Josip Djolonga, Jonathan Heek, Matthias Minderer, Mathilde Caron, Andreas Steiner, Joan Puigcerver, Robert Geirhos, Ibrahim Alabdulmohsin, Avital Oliver, Piotr Padlewski, Alexey Gritsenko, Mario Lučić, Neil Houlsby. </span>Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution. <a href="https://arxiv.org/abs/2307.06304" rel="noopener">https://arxiv.org/abs/2307.06304</a></li><li><span>Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg Heigold, Sylvain Gelly, Jakob Uszkoreit, Neil Houlsby. </span>An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale. <a href="https://arxiv.org/abs/2010.11929" rel="noopener">https://arxiv.org/abs/2010.11929</a></li><li><span>Kaiming He, Xinlei Chen, Saining Xie, Yanghao Li, Piotr Dollár, Ross Girshick. </span>Masked Autoencoders Are Scalable Vision Learners. <a href="https://arxiv.org/abs/2111.06377" rel="noopener">https://arxiv.org/abs/2111.06377</a></li><li><span>Jared Kaplan, Sam McCandlish, Tom Henighan, Tom B. Brown, Benjamin Chess, Rewon Child, Scott Gray, Alec Radford, Jeffrey Wu, Dario Amodei. </span>Scaling Laws for Neural Language Models. <a href="https://arxiv.org/abs/2001.08361" rel="noopener">https://arxiv.org/abs/2001.08361</a></li><li><span>Kim et al. 2025. </span>SapiensID: Foundation for Human Recognition. <a href="http://openaccess.thecvf.com/content/CVPR2025/papers/Kim_SapiensID_Foundation_for_Human_Recognition_CVPR_2025_paper.pdf" rel="noopener">http://openaccess.thecvf.com/content/CVPR2025/papers/Kim_SapiensID_Foundation_for_Human_Recognition_CVPR_2025_paper.pdf</a></li><li><span>Lukas Kuhn, Lucas Maes, Giuseppe Serra, Quentin Le Lidec, Yann LeCun, Randall Balestriero, Florian Buettner. </span>LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics. <a href="https://arxiv.org/abs/2608.27395" rel="noopener">https://arxiv.org/abs/2608.27395</a></li><li><span>Semi Lee, Hyejin Go, Hyesong Choi. </span>AdaMerge: Salience-Aware Adaptive Token Merging for Training-Free Acceleration of Vision Transformers. <a href="https://arxiv.org/abs/2605.27465" rel="noopener">https://arxiv.org/abs/2605.27465</a></li><li><span>Yanghao Li, Haoqi Fan, Ronghang Hu, Christoph Feichtenhofer, Kaiming He. </span>Scaling Language-Image Pre-training via Masking. <a href="https://arxiv.org/abs/2212.00794" rel="noopener">https://arxiv.org/abs/2212.00794</a></li><li><span>Xianhang Li, Zeyu Wang, Cihang Xie. </span>CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy. <a href="https://arxiv.org/abs/2306.15658" rel="noopener">https://arxiv.org/abs/2306.15658</a></li><li><span>Xianhang Li, Zeyu Wang, Cihang Xie. </span>An Inverse Scaling Law for CLIP Training. <a href="https://arxiv.org/abs/2305.07017" rel="noopener">https://arxiv.org/abs/2305.07017</a></li><li><span>Li et al. 2026. </span>PYRAMIDAL PATCHIFICATION FLOW FOR VISUAL GENERATION. <a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/13b643c9de15818bc6247ee49db22b58-Paper-Conference.pdf" rel="noopener">https://proceedings.iclr.cc/paper_files/paper/2026/file/13b643c9de15818bc6247ee49db22b58-Paper-Conference.pdf</a></li><li><span>Yue Liu, Christos Matsoukas, Fredrik Strand, Hossein Azizpour, Kevin Smith. </span>PatchDropout: Economizing Vision Transformers Using Patch Dropout. <a href="https://arxiv.org/abs/2208.07220" rel="noopener">https://arxiv.org/abs/2208.07220</a></li><li><span>Jihao Liu, Xin Huang, Jinliang Zheng, Yu Liu, Hongsheng Li. </span>MixMAE: Mixed and Masked Autoencoder for Efficient Pretraining of Hierarchical Vision Transformers. <a href="https://arxiv.org/abs/2205.13137" rel="noopener">https://arxiv.org/abs/2205.13137</a></li><li><span>Liu et al. 2026. </span>OpenVision 2 : A Family of Generative Pretrained Visual Encoders for Multimodal Learning. <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Liu_OpenVision_2_A_Family_of_Generative_Pretrained_Visual_Encoders_for_CVPR_2026_paper.pdf" rel="noopener">https://openaccess.thecvf.com/content/CVPR2026/papers/Liu_OpenVision_2_A_Family_of_Generative_Pretrained_Visual_Encoders_for_CVPR_2026_paper.pdf</a></li><li><span>David Smerkous, Zian Wang, Behzad Najafian. </span>AFFMAE: Scalable Vision Pre-Training for High-Resolution Microscopy Segmentation on Desktop Hardware. <a href="https://arxiv.org/abs/2602.16249" rel="noopener">https://arxiv.org/abs/2602.16249</a></li><li><span>Hugo Touvron, Andrea Vedaldi, Matthijs Douze, Hervé Jégou. </span>Fixing the train-test resolution discrepancy. <a href="https://arxiv.org/abs/1906.06423" rel="noopener">https://arxiv.org/abs/1906.06423</a></li><li><span>Michael Tschannen, Alexey Gritsenko, Xiao Wang, Muhammad Ferjad Naeem, Ibrahim Alabdulmohsin, Nikhil Parthasarathy, Talfan Evans, Lucas Beyer, Ye Xia, Basil Mustafa, Olivier Hénaff, Jeremiah Harmsen, Andreas Steiner, Xiaohua Zhai. </span>SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features. <a href="https://arxiv.org/abs/2502.14786" rel="noopener">https://arxiv.org/abs/2502.14786</a></li><li><span>V-JEPA 2: Self-Supervised Video Models Enable Understanding,. </span>V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning. <a href="https://www.abhik.ai/papers/vjepa2" rel="noopener">https://www.abhik.ai/papers/vjepa2</a></li></ol></section></article></main>
 <script>(()=>{var zt=Object.defineProperty;var O=(s,t)=>{for(var i in t)zt(s,i,{get:t[i],enumerable:!0})};var it={};O(it,{mount:()=>Ht});function h(s){return getComputedStyle(document.documentElement).getPropertyValue(s).trim()}function nt(s){s=s.replace("#",""),s.length===3&&(s=s.split("").map(i=>i+i).join(""));let t=parseInt(s,16);return[t>>16&255,t>>8&255,t&255]}var kt=(s,t,i)=>s.map((a,l)=>Math.round(a+(t[l]-a)*i));function bt(){let s=nt(h("--seq-lo")),t=nt(h("--seq-mid")),i=nt(h("--seq-hi"));return a=>(a=Math.max(0,Math.min(1,a)),a<.5?kt(s,t,a*2):kt(t,i,(a-.5)*2))}function B(s){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",s),new MutationObserver(s).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let i;window.addEventListener("resize",()=>{clearTimeout(i),i=setTimeout(s,120)})}function x(s,t={},...i){let a=document.createElement(s);for(let[l,r]of Object.entries(t))l==="class"?a.className=r:l.startsWith("on")?a.addEventListener(l.slice(2),r):r!==!1&&r!=null&&a.setAttribute(l,r===!0?"":r);for(let l of i.flat())l!=null&&a.append(l.nodeType?l:document.createTextNode(l));return a}function W(s,t,{min:i,max:a,step:l,value:r,fmt:o=n=>n},e){let n=x("output",{for:s},o(r)),c=x("input",{type:"range",id:s,min:i,max:a,step:l,value:r});return c.addEventListener("input",()=>{n.textContent=o(+c.value),e(+c.value)}),{el:x("label",{class:"ctl",for:s},x("span",{class:"ctl-name"},t),c,n),input:c,value:()=>+c.value}}function D(s,t,i,a,l){let r=x("select",{id:s},i.map(([o,e])=>x("option",{value:o,selected:o===a},e)));return r.addEventListener("change",()=>l(r.value)),{el:x("label",{class:"ctl",for:s},x("span",{class:"ctl-name"},t),r),input:r}}function V(s,t,i,a){let l=x("div",{class:"seg",role:"radiogroup"});for(let[r,o]of t){let e=`${s}-${r}`,n=x("input",{type:"radio",name:s,id:e,value:r,checked:r===i});n.addEventListener("change",()=>n.checked&&a(r)),l.append(n,x("label",{for:e},o))}return l}function G(s,t=1,i=0){let a=window.devicePixelRatio||1,l=s.clientWidth||300,r=Math.round(l*t);i&&(r=Math.min(r,i)),s.style.height=r+"px",s.width=Math.round(l*a),s.height=Math.round(r*a);let o=s.getContext("2d");return o.setTransform(a,0,0,a,0,0),o.clearRect(0,0,l,r),{ctx:o,W:l,H:r}}var K=s=>s>=1e12?(s/1e12).toFixed(2)+" TFLOPs":(s/1e9).toFixed(1)+" GFLOPs",H=(s,t=1)=>(100*s).toFixed(t)+"%",lt=s=>`rgb(${s.map(t=>Math.round(255*Math.max(0,Math.min(1,t)))).join(",")})`;function rt(s,t,i,a,l){let r=[0,0,0];for(let o=a;o<a+l;o++)for(let e=i;e<i+l;e++)for(let n=0;n<3;n++)r[n]+=s[3*(o*t+e)+n]/(l*l);return r}function Z(s,t,i,a,l,r){let o=s.createImageData(i,i);for(let n=0;n<i*i;n++){for(let c=0;c<3;c++)o.data[4*n+c]=Math.round(255*Math.max(0,Math.min(1,t[3*n+c])));o.data[4*n+3]=255}let e=document.createElement("canvas");e.width=i,e.height=i,e.getContext("2d").putImageData(o,0,0),s.imageSmoothingEnabled=!1,s.drawImage(e,a,l,r,r)}var q={B:{name:"ViT-B",d:768,L:12,m:3072},L:{name:"ViT-L",d:1024,L:24,m:4096},H:{name:"ViT-H",d:1280,L:32,m:5120},g:{name:"ViT-g",d:1408,L:40,m:6144}},vt=(s,t,i)=>Math.floor(s/i)*Math.floor(t/i),_=(s,t,i,a,l)=>Math.floor(s/a)*Math.floor(t/l)*Math.floor(i/l);function U(s,{d:t,m:i=4*t}){let a=8*s*t*t+4*s*t*i,l=4*s*s*t;return{linear:a,attn:l,total:a+l}}function j(s,t){let i=U(s,t);return{linear:t.L*i.linear,attn:t.L*i.attn,total:t.L*i.total}}var X=(s,{d:t,m:i=4*t})=>s/(s+2*t+i),wt=({d:s,m:t=4*s})=>2*s+t;function yt(s,t,i){let a=[],l=s;for(let e=0;e<i.L;e++)a.push(l),l-=Math.min(t,Math.ceil(l/2)-1);let r=a.reduce((e,n)=>e+U(n,i).total,0),o=i.L*U(s,i).total;return{per:a,last:l,ratio:r/o}}function Wt(s,t){let i=[];for(let[o,e]of s.entries()){if(e>t)continue;let n=i.find(c=>c.used+e<=t);n||(n={items:[],used:0},i.push(n)),n.items.push({i:o,n:e}),n.used+=e}let a=i.length*t,l=i.reduce((o,e)=>o+e.used,0),r=i.reduce((o,e)=>o+e.items.reduce((n,c)=>n+c.n*c.n,0),0);return{rows:i,padding:1-l/a,attnUsed:r/(i.length*t*t)}}function St(s=40,{p:t=16,drop:i="none",seed:a=3}={}){let l=J(a),r=[.5,.75,1,4/3,2],o=[];for(let e=0;e<s;e++){let n=64+192*l(),c=r[Math.floor(l()*r.length)],p=n*Math.sqrt(c),k=n/Math.sqrt(c),f=Math.max(1,Math.floor(p/t)),d=Math.max(1,Math.floor(k/t)),S=f*d,u=[l(),l(),l()].sort((w,g)=>w-g)[1],b=i==="const"?.5:i==="beta"?u:0;o.push({gw:f,gh:d,full:S,tokens:Math.max(1,Math.round((1-b)*S))})}return o}function Mt(s,t){let{rows:i}=Wt(s,t),a=i.slice(0,-1),l=a.reduce((o,e)=>o+e.used,0),r=a.reduce((o,e)=>o+e.items.reduce((n,c)=>n+c.n*c.n,0),0);return{rows:i,full:a.length,padding:1-l/(a.length*t),attnUsed:r/(a.length*t*t),perRow:a.reduce((o,e)=>o+e.items.length,0)/a.length}}function $t(s,t,i){let a=(1-i)**s,l=Math.round(i*t),r=1;for(let o=0;o<s;o++)r*=(t-l-o)/(t-o);return{indep:a,exact:r,kept:l}}function Tt(s,t){let i=s.reduce((e,n)=>e+n.iters,0),a=s.reduce((e,n)=>e+n.iters*j(n.tokens,t).total,0),l=s[s.length-1],r=i*j(l.tokens,t).total,o=j(l.tokens,t).total/j(s[0].tokens,t).total;return{iters:i,prog:a,full:r,ratio:r/a,perClip:o}}function J(s=1){let t=s>>>0;return()=>{t=t+1831565813>>>0;let i=t;return i=Math.imul(i^i>>>15,i|1),i^=i+Math.imul(i^i>>>7,i|61),((i^i>>>14)>>>0)/4294967296}}function Lt(s,t,i){let a=J(i),l=[...Array(s).keys()];for(let r=s-1;r>0;r--){let o=Math.floor(a()*(r+1));[l[r],l[o]]=[l[o],l[r]]}return new Set(l.slice(0,t))}var F={S:224,p:16,G:14,horizon:136,obj:{r0:5,c0:9,size:2}};function Y(){let{S:s,horizon:t,obj:i,p:a}=F,l=J(7),r=new Float32Array(s*s*3);for(let o=0;o<s;o++)for(let e=0;e<s;e++){let n,c=e-i.c0*a,p=o-i.r0*a,k=i.size*a;if(c>=0&&p>=0&&c<k&&p<k)n=(Math.floor(c/4)+Math.floor(p/4))%2?[.8,.22,.18]:[.95,.8,.25];else if(o<t){let d=o/t;n=[.55+.25*d,.72+.15*d,.95]}else{let d=.06*(l()-.5);n=[.36+d,.5+d,.24+d]}let f=3*(o*s+e);r[f]=n[0]+.01*(l()-.5),r[f+1]=n[1]+.01*(l()-.5),r[f+2]=n[2]+.01*(l()-.5)}return r}function st(s=Y()){let{S:t,p:i,G:a}=F,l=[0,0,0];for(let o=0;o<t*t;o++)for(let e=0;e<3;e++)l[e]+=s[3*o+e]/(t*t);let r=[];for(let o=0;o<a;o++)for(let e=0;e<a;e++){let n=new Float32Array(i*i*3),c=0;for(let p=o*i;p<(o+1)*i;p++)for(let k=e*i;k<(e+1)*i;k++)for(let f=0;f<3;f++)n[c++]=s[3*(p*t+k)+f]-l[f];r.push(n)}return r}function At(s,t){let i=0,a=0,l=0;for(let r=0;r<s.length;r++)i+=s[r]*t[r],a+=s[r]*s[r],l+=t[r]*t[r];return i/Math.sqrt(a*l)}function Rt(s=st()){let t=F.G,i=[];for(let a=0;a<t;a++)for(let l=0;l<t;l++){let r=[];for(let[o,e]of[[-1,0],[1,0],[0,-1],[0,1]]){let n=a+o,c=l+e;n>=0&&c>=0&&n<t&&c<t&&r.push(At(s[a*t+l],s[n*t+c]))}i.push(r.reduce((o,e)=>o+e,0)/r.length)}return i}var tt=()=>{let{r0:s,c0:t,size:i}=F.obj,a=F.G,l=[];for(let r=s;r<s+i;r++)for(let o=t;o<t+i;o++)l.push(r*a+o);return l};function Et(s,t,i,a=F.G){let l=J(i),r=new Set;for(;s-r.size>t;){let o=2+Math.floor(l()*4),e=2+Math.floor(l()*4),n=Math.floor(l()*(a-o+1)),c=Math.floor(l()*(a-e+1));for(let p=n;p<n+o;p++)for(let k=c;k<c+e;k++)s-r.size>t&&r.add(p*a+k)}return new Set([...Array(s).keys()].filter(o=>!r.has(o)))}function Pt(s,t,i,a=F.G){let l=J(i),r=4,o=[...Array((r+1)*(r+1))].map(l),e=(c,p)=>{let k=c/(a-1)*r,f=p/(a-1)*r,d=Math.min(r-1,Math.floor(k)),S=Math.min(r-1,Math.floor(f)),u=k-d,b=f-S,w=m=>m*m*(3-2*m),g=(m,T)=>o[m*(r+1)+T];return(1-w(u))*((1-w(b))*g(d,S)+w(b)*g(d,S+1))+w(u)*((1-w(b))*g(d+1,S)+w(b)*g(d+1,S+1))},n=[...Array(s).keys()].sort((c,p)=>e(Math.floor(c/a),c%a)-e(Math.floor(p/a),p%a));return new Set(n.slice(0,t))}function Ft(s,t,i){let a=s.map((r,o)=>({v:Float32Array.from(r),s:1,members:[o]}));for(let r=0;r<i&&a.length>1;r++){let o=a.filter((p,k)=>k%2===0),e=a.filter((p,k)=>k%2===1),n=o.map(p=>{let k=-2,f=0;return e.forEach((d,S)=>{let u=At(p.v,d.v);u>k&&(k=u,f=S)}),{a:p,j:f,best:k}});n.sort((p,k)=>k.best-p.best);let c=new Set;for(let{a:p,j:k}of n.slice(0,Math.min(t,o.length))){let f=e[k],d=p.s+f.s;for(let S=0;S<f.v.length;S++)f.v[S]=(f.v[S]*f.s+p.v[S]*p.s)/d;f.s=d,f.members.push(...p.members),c.add(p)}a=a.filter(p=>!c.has(p))}let l=new Array(s.length);return a.forEach((r,o)=>r.members.forEach(e=>{l[e]=o})),{label:l,left:a.length}}function Ct(s,t=Y()){let i=F.S,a=(r,o,e)=>{let n=[0,0,0],c=0;for(let p=o;p<o+e;p++)for(let k=r;k<r+e;k++)for(let f=0;f<3;f++)n[f]+=t[3*(p*i+k)+f]/(e*e);for(let p=o;p<o+e;p++)for(let k=r;k<r+e;k++)for(let f=0;f<3;f++)c+=(t[3*(p*i+k)+f]-n[f])**2;return c},l=[];for(let r=0;r<i;r+=56)for(let o=0;o<i;o+=56)l.push({x:o,y:r,n:56,v:a(o,r,56)});for(;l.length+3<=s;){let r=l.filter(e=>e.n>14).sort((e,n)=>n.v-e.v)[0];if(!r)break;l=l.filter(e=>e!==r);let o=r.n/2;for(let[e,n]of[[0,0],[o,0],[0,o],[o,o]])l.push({x:r.x+e,y:r.y+n,n:o,v:a(r.x+e,r.y+n,o)})}return l}function Ht(s){let t={model:"L",size:224,p:16,keep:1,video:"image",T:16,t:2},i=x("canvas",{class:"hist",role:"img"}),a=x("div",{class:"fig-readout"}),l=[W("fl-size","image side (px)",{min:64,max:1024,step:16,value:224,fmt:n=>n},n=>{t.size=n,e()})],r=[D("fl-model","encoder",Object.entries(q).map(([n,c])=>[n,`${c.name} (d ${c.d}, ${c.L} layers)`]),"L",n=>{t.model=n,e()}),D("fl-p","patch",[["16","16"],["14","14"]],"16",n=>{t.p=+n,e()}),W("fl-keep","keep rate",{min:.05,max:1,step:.05,value:1,fmt:n=>n.toFixed(2)},n=>{t.keep=n,e()})],o=[V("fl-vid",[["image","image"],["video","video"]],"image",n=>{t.video=n,e()}),W("fl-T","frames",{min:2,max:64,step:2,value:16,fmt:n=>n},n=>{t.T=n,e()}),W("fl-t","tubelet frames",{min:1,max:4,step:1,value:2,fmt:n=>n},n=>{t.t=n,e()})];s.append(i,a,x("div",{class:"controls"},...l.map(n=>n.el)),x("div",{class:"controls","data-min-level":"2"},...r.map(n=>n.el)),x("div",{class:"controls","data-min-level":"3"},...o.map(n=>n.el??n)));function e(){let n=q[t.model],c=t.video==="video"?_(t.T,t.size,t.size,t.t,t.p):vt(t.size,t.size,t.p),p=Math.max(1,Math.round(t.keep*c)),k=U(p,n),f=j(p,n),d=j(c,n),S=X(p,n),{ctx:u,W:b,H:w}=G(i,.42,320),g=2*n.d+n.m,m=28,T=24,$=b-2*m-T-280,M=w-2*m,y=Math.min($/(2*p),M/Math.max(g,p)),A=m,R=w-m;u.fillStyle=h("--write"),u.globalAlpha=.85,u.fillRect(A,R-g*y,Math.max(1,p*y),g*y),u.fillStyle=h("--read"),u.fillRect(A+p*y+T,R-p*y,Math.max(1,p*y),Math.max(1,p*y)),u.globalAlpha=1,u.fillStyle=h("--ink-2"),u.font=`12px ${h("--sans")}`,u.textBaseline="top",u.textAlign="left";let v=A+2*p*y+T+14;u.fillText(`per token: N \xD7 (2d + m) = ${p.toLocaleString("en")} \xD7 ${g.toLocaleString("en")}`,v,m),u.fillText(`per pair: N \xD7 N = ${p.toLocaleString("en")} \xD7 ${p.toLocaleString("en")}`,v,m+18),u.fillText("(both areas \xD7 4d = FLOPs of one layer)",v,m+36),u.fillStyle=h("--write"),u.fillText(`linear ${K(k.linear)} / layer`,v,m+62),u.fillStyle=h("--read"),u.fillText(`pairwise ${K(k.attn)} / layer`,v,m+80),u.strokeStyle=h("--rule"),u.beginPath(),u.moveTo(m,R+.5),u.lineTo(b-m,R+.5),u.stroke(),a.replaceChildren(x("p",{},`${n.name}/${t.p}, ${t.video==="video"?`${t.T} frames of `:""}${t.size} \xD7 ${t.size}: ${c.toLocaleString("en")} tokens`+(t.keep<1?`, ${p.toLocaleString("en")} kept`:"")+`. Encoder forward ${K(f.total)}, a training step about ${K(3*f.total)}. Pairwise share ${H(S)}.`),x("p",{"data-min-level":"2"},t.keep<1?`Cost relative to all ${c.toLocaleString("en")} tokens: ${(f.total/d.total).toFixed(2)}\xD7 at keep rate ${t.keep.toFixed(2)}.`:"Keep rate 1: all tokens processed.")),i.setAttribute("aria-label",a.textContent)}e(),B(e)}var ct={};O(ct,{mount:()=>Ot});var at=[[196,"224\xB2 image"],[1568,"16\xD7224\xB2 clip"],[2048,"16\xD7256\xB2 clip"],[4096,"1024\xB2 document"],[18432,"64\xD7384\xB2 clip"]],It={B:.35,L:1,H:.7,g:.5};function Ot(s){let t=x("canvas",{class:"hist",role:"img"}),i=x("div",{class:"fig-readout"});s.append(t,i);let a=null,l=Math.log10(100),r=Math.log10(4e4);function o(){let{ctx:e,W:n,H:c}=G(t,.45,300),p=44,k=90,f=14,d=34,S=n-p-k,u=c-f-d,b=$=>p+S*(Math.log10($)-l)/(r-l),w=$=>f+u*(1-$);e.font=`12px ${h("--sans")}`,e.strokeStyle=h("--rule"),e.fillStyle=h("--ink-3");for(let $ of[0,.25,.5,.75,1])e.beginPath(),e.moveTo(p,w($)+.5),e.lineTo(p+S,w($)+.5),e.stroke(),e.textAlign="right",e.textBaseline="middle",e.fillText(H($,0),p-6,w($));for(let $ of[100,1e3,1e4])e.textAlign="center",e.textBaseline="top",e.fillText($.toLocaleString("en"),b($),f+u+4);e.fillText("tokens N (log scale)",p+S/2,f+u+18);for(let[$,M]of at)e.strokeStyle=(a??196)===$?h("--ink"):h("--muted"),e.setLineDash([3,3]),e.beginPath(),e.moveTo(b($)+.5,f),e.lineTo(b($)+.5,f+u),e.stroke(),e.setLineDash([]);for(let[$,M]of Object.entries(q)){e.strokeStyle=h("--read"),e.globalAlpha=It[$],e.lineWidth=$==="L"?2.5:1.5,e.beginPath();for(let A=0;A<=200;A++){let R=10**(l+(r-l)*A/200),v=b(R),E=w(X(R,M));A?e.lineTo(v,E):e.moveTo(v,E)}e.stroke(),e.globalAlpha=1,e.lineWidth=1;let y=w(X(4e4,M));e.fillStyle=h("--ink-2"),e.textAlign="left",e.textBaseline="middle",e.fillText(M.name,p+S+6,y-18+13*["B","L","H","g"].indexOf($))}let g=wt(q.L);e.strokeStyle=h("--ink"),e.beginPath(),e.moveTo(b(g),w(.5)-6),e.lineTo(b(g),w(.5)+6),e.stroke(),e.fillStyle=h("--ink-2"),e.textAlign="left",e.textBaseline="bottom",e.fillText("N = 6d (ViT-L)",b(g)+4,w(.5)-4);let m=a??196,T=at.find($=>$[0]===m)[1];i.replaceChildren(x("p",{},`${m.toLocaleString("en")} tokens (${T}): pairwise share `+Object.values(q).map($=>`${$.name} ${H(X(m,$))}`).join(", ")+". Hover a dashed line to select another token count.")),t.setAttribute("aria-label",i.textContent),t._X=b}t.addEventListener("mousemove",e=>{let n=t.getBoundingClientRect(),c=e.clientX-n.left,p=null,k=12;for(let[f]of at){let d=Math.abs(t._X(f)-c);d<k&&(k=d,p=f)}p!==a&&p!==null&&(a=p,o())}),o(),B(o)}var ft={};O(ft,{mount:()=>Vt});function Vt(s){let t=Y(),i=Rt(),a=tt(),l=F.G,r=x("canvas",{class:"hist",role:"img"}),o=x("div",{class:"fig-readout"}),e=!1,n=null,c=x("button",{type:"button","aria-pressed":"false",onclick:()=>{e=!e,c.setAttribute("aria-pressed",String(e)),k()}},"show object");s.append(r,o,x("div",{class:"controls"},c));let p=null;function k(){let{ctx:f,W:d,H:S}=G(r,.5,360),u=Math.min((d-40)/2,S-10),b=0,w=u+40,g=0,m=u/l;Z(f,t,F.S,b,g,u);let T=bt();for(let v=0;v<l*l;v++){let E=Math.floor(v/l),P=v%l,L=Math.max(0,i[v]),C=T(1-L);f.fillStyle=`rgb(${C.join(",")})`,f.fillRect(w+P*m,g+E*m,m,m)}f.strokeStyle=h("--surface"),f.lineWidth=1,f.globalAlpha=.6;for(let v=0;v<=l;v++)for(let E of[b,w])f.beginPath(),f.moveTo(E+v*m,g),f.lineTo(E+v*m,g+u),f.stroke(),f.beginPath(),f.moveTo(E,g+v*m),f.lineTo(E+u,g+v*m),f.stroke();f.globalAlpha=1;let $=(v,E)=>{let P=Math.floor(v/l),L=v%l;f.strokeStyle=E,f.lineWidth=2;for(let C of[b,w])f.strokeRect(C+L*m+1,g+P*m+1,m-2,m-2)};e&&a.forEach(v=>$(v,h("--read"))),n!==null&&$(n,h("--ink")),p={x1:b,x2:w,s:u,c:m};let M=v=>{let E=i.filter((P,L)=>v(L));return(E.reduce((P,L)=>P+L,0)/E.length).toFixed(2)},y=v=>Math.floor(v/l),A=" Shade of the right panel: 1 minus similarity, from lightest (similarity 1) to darkest (similarity 0; a negative similarity would be drawn as 0).",R=`Mean similarity to the four neighbours (pixels, mean colour removed): sky ${M(v=>y(v)<8&&!a.includes(v))}, ground ${M(v=>y(v)>8)}, horizon row ${M(v=>y(v)===8)}, object ${M(v=>a.includes(v))}.`;o.replaceChildren(x("p",{},n!==null?`Patch (row ${y(n)}, column ${n%l}): ${i[n].toFixed(3)}. `+R+A:R+A)),r.setAttribute("aria-label",o.textContent)}r.addEventListener("mousemove",f=>{if(!p)return;let d=r.getBoundingClientRect(),S=f.clientX-d.left,u=f.clientY-d.top,b=null;for(let w of[p.x1,p.x2])S>=w&&S<w+p.s&&u>=0&&u<p.s&&(b=Math.floor(u/p.c)*l+Math.floor((S-w)/p.c));b!==n&&(n=b,k())}),k(),B(k)}var dt={};O(dt,{mount:()=>Kt});var I=F.G*F.G,N=q.L;function Kt(s,{variant:t}={}){let i=Y(),a=tt(),l=F.G,r=F.S,o=x("canvas",{class:"hist",role:"img"}),e=x("div",{class:"fig-readout"});s.append(o,e);let n={mode:"random",keep:.25,seed:1,r:4,budget:49,draws:null},c=null,p=null;if(t==="merge")c=st(i),p=[...Array(I).keys()].map(d=>rt(i,r,d%l*F.p,Math.floor(d/l)*F.p,F.p)),s.append(x("div",{class:"controls"},W("mm-r","r (tokens merged per layer)",{min:1,max:8,step:1,value:4,fmt:d=>d},d=>{n.r=d,f()}).el));else if(t==="content")s.append(x("div",{class:"controls"},W("mc-b","token budget",{min:16,max:196,step:3,value:49,fmt:d=>d},d=>{n.budget=d,f()}).el));else{let d=x("input",{type:"number",min:0,max:20,value:6,id:"md-guess","aria-label":"your guess"}),S=x("button",{type:"button",onclick:()=>{n.draws={guess:+d.value,lost:0};for(let b=1;b<=20;b++)a.every(w=>!k(b).has(w))&&n.draws.lost++;n.seed=20,f()}},"draw 20 masks"),u=x("button",{type:"button",onclick:()=>{n.seed++,f()}},"new mask");s.append(x("div",{class:"controls"},W("md-k","keep rate",{min:.05,max:1,step:.05,value:.25,fmt:b=>b.toFixed(2)},b=>{n.keep=b,n.draws=null,f()}).el,x("label",{class:"ctl",for:"md-guess"},x("span",{class:"ctl-name"},"guess: draws of 20 losing the object"),d),S,u),x("div",{class:"controls","data-min-level":"2"},V("md-mode",[["random","random"],["block","block"],["contig","contiguous"]],"random",b=>{n.mode=b,n.draws=null,f()})))}function k(d){let S=Math.round(n.keep*I);return n.mode==="block"?Et(I,S,d):n.mode==="contig"?Pt(I,S,d):Lt(I,S,d)}function f(){let{ctx:d,W:S,H:u}=G(o,.55,380),b=Math.min(u-8,S*.6),w=0,g=0,m=b/l;d.font=`12px ${h("--sans")}`;let T;if(t==="merge"){let{label:y,left:A}=Ft(c,n.r,N.L),R={};y.forEach((L,C)=>{R[L]||=[0,0,0,0];for(let z=0;z<3;z++)R[L][z]+=p[C][z];R[L][3]++});for(let L=0;L<I;L++){let C=R[y[L]];d.fillStyle=lt(C.slice(0,3).map(z=>z/C[3])),d.fillRect(w+L%l*m,g+Math.floor(L/l)*m,m+.5,m+.5)}d.strokeStyle=h("--ink"),d.lineWidth=1.5;for(let L=0;L<I;L++){let C=Math.floor(L/l),z=L%l;z<l-1&&y[L]!==y[L+1]&&(d.beginPath(),d.moveTo(w+(z+1)*m,g+C*m),d.lineTo(w+(z+1)*m,g+(C+1)*m),d.stroke()),C<l-1&&y[L]!==y[L+l]&&(d.beginPath(),d.moveTo(w+z*m,g+(C+1)*m),d.lineTo(w+(z+1)*m,g+(C+1)*m),d.stroke())}let v=yt(197,n.r,N),E=new Set(a.map(L=>y[L])),P=y.filter(L=>E.has(L)).length;T=`r = ${n.r}: ${A} groups remain after 24 layers. The object's patches are in ${E.size===1?`1 group of ${P} patch${P>1?"es":""}`:`${E.size} groups totalling ${P} patches`}${P===4&&E.size===1?" (its own)":""}. ViT-L/16 schedule with 197 tokens: ${v.last} tokens after the last layer, encoder FLOPs ${v.ratio.toFixed(2)}\xD7 the unmerged model.`}else if(t==="content"){let y=Ct(n.budget,i),A={};for(let v of y)d.fillStyle=lt(rt(i,r,v.x,v.y,v.n)),d.fillRect(w+v.x*b/r,g+v.y*b/r,v.n*b/r+.5,v.n*b/r+.5),A[v.n]=(A[v.n]||0)+1;d.strokeStyle=h("--write"),d.lineWidth=1;for(let v of y)d.strokeRect(w+v.x*b/r+.5,g+v.y*b/r+.5,v.n*b/r-1,v.n*b/r-1);let R=j(y.length,N).total;T=`${y.length} tokens: ${A[56]||0} cells of 56 px, ${A[28]||0} of 28 px, ${A[14]||0} of 14 px. ViT-L encoder forward for ${y.length} tokens: ${K(R)} (${(R/j(196,N).total).toFixed(2)}\xD7 the 196-token grid), not counting the cost of building the irregular set.`}else{let y=k(n.seed);Z(d,i,r,w,g,b);for(let P=0;P<I;P++)if(!y.has(P)){let L=P%l,C=Math.floor(P/l);d.fillStyle=h("--panel"),d.globalAlpha=.88,d.fillRect(w+L*m,g+C*m,m,m),d.globalAlpha=1,d.strokeStyle=h("--erase"),d.lineWidth=1,d.strokeRect(w+L*m+.5,g+C*m+.5,m-1,m-1)}d.strokeStyle=h("--read"),d.lineWidth=2,d.strokeRect(w+F.obj.c0*m,g+F.obj.r0*m,2*m,2*m);let A=y.size,R=j(A,N).total,v=a.filter(P=>y.has(P)).length,E=$t(4,I,n.keep);T=`${A} of 196 tokens kept (${n.mode==="contig"?"contiguous":n.mode}); ViT-L/16 encoder forward ${K(R)}, ${(R/j(196,N).total).toFixed(2)}\xD7 the full image. This draw keeps ${v} of the object's 4 patches. ${n.mode==="random"?"Probability that a random draw keeps none":"For comparison, independent random masking would keep none with probability"}: ${E.exact.toFixed(2)} (${(20*E.exact).toFixed(1)} of 20 expected${n.mode==="random"?"":"; grouped masks differ, see the caption"}).`,n.draws&&(T+=` Of 20 draws, ${n.draws.lost} kept none of the object's patches (your guess: ${n.draws.guess}); the last draw is shown.`)}d.fillStyle=h("--ink-2"),d.textAlign="left",d.textBaseline="top";let $=b+16;({merge:["fill: average colour of each merged group","lines: borders between groups"],content:["each cell is one token","teal outlines: token cells"]}[t]||["greyed, magenta outline: dropped","ochre outline: the object's 4 patches"]).forEach((y,A)=>d.fillText(y,$,4+18*A)),e.replaceChildren(x("p",{},T)),o.setAttribute("aria-label",e.textContent)}f(),B(f)}var mt={};O(mt,{mount:()=>Dt});var et={base:68.6,groups:[["mask 50%",[66.4,68.1,69.6,70.1]],["mask 75%",[60.9,65.1,68.2,69.5]]],labels:["masked","ensemble","whole","whole + tuning"]},pt={groups:[["fine-tune",[84.2,84.9]],["linear probe",[59.6,73.5]]],labels:["with [M]","without [M]"]};function Dt(s){let t={diff:!1},i=x("canvas",{class:"hist",role:"img"}),a=x("div",{class:"fig-readout"});s.append(i,a,x("div",{class:"controls"},V("gap-m",[["abs","accuracy"],["diff","difference from the CLIP baseline"]],"abs",o=>{t.diff=o==="diff",r()})));function l(o,e,n,c,p,k,f,d,S,u,b,w=4){let g=M=>n+p*(1-(M-d)/(S-d));o.strokeStyle=h("--rule"),o.fillStyle=h("--ink-3"),o.textAlign="right",o.textBaseline="middle";let m=(S-d)/w;for(let M=0;M<=w;M++){let y=d+M*m;o.beginPath(),o.moveTo(e,g(y)+.5),o.lineTo(e+c,g(y)+.5),o.stroke(),o.fillText(y.toFixed(Number.isInteger(m)?0:1),e-4,g(y))}t.diff&&u!==null&&(o.strokeStyle=h("--ink-2"),o.beginPath(),o.moveTo(e,g(0)+.5),o.lineTo(e+c,g(0)+.5),o.stroke());let T=c/k.length,$=T/(f.length+1);k.forEach(([M,y],A)=>{y.forEach((R,v)=>{let E=e+A*T+$*(v+.5),P=t.diff&&u!==null?g(0):g(d),L=t.diff&&u!==null?R-u:R;o.fillStyle=b[v],o.fillRect(E,Math.min(g(L),P),$*.85,Math.max(1,Math.abs(P-g(L)))),o.fillStyle=h("--ink");let C=t.diff&&u!==null&&L<0;o.textAlign="center",o.textBaseline=C?"top":"bottom",o.fillText((t.diff&&u!==null&&L>0?"+":"")+L.toFixed(1),E+$*.42,C?g(L)+2:Math.min(g(L),P)-2)}),o.fillStyle=h("--ink-2"),o.textBaseline="top",o.fillText(M,e+A*T+T/2,n+p+4)}),u!==null&&!t.diff&&(o.strokeStyle=h("--ink-2"),o.setLineDash([4,3]),o.beginPath(),o.moveTo(e,g(u)),o.lineTo(e+c,g(u)),o.stroke(),o.setLineDash([]))}function r(){let{ctx:o,W:e,H:n}=G(i,.45,320);o.font=`12px ${h("--sans")}`;let c=34,p=24,k=n-c-p,f=e*.58-40,d=e*.58+40,S=e-d-4,u=[h("--erase"),h("--muted"),h("--write"),h("--decay")],b=t.diff?-8:56,w=t.diff?2:72;l(o,36,c,f,k,et.groups,et.labels,b,w,et.base,u,t.diff?5:4),l(o,d,c,S,k,pt.groups,pt.labels,50,90,null,[h("--erase"),h("--write")]),o.textAlign="left",o.textBaseline="top";let g=36;et.labels.forEach((m,T)=>{o.fillStyle=u[T],o.fillRect(g,2,10,10),o.fillStyle=h("--ink-2"),o.fillText(m,g+14,0),g+=o.measureText(m).width+30}),o.fillText("FLIP zero-shot top-1"+(t.diff?" minus 68.6":" (dashed: CLIP baseline 68.6)"),36,16),g=d,pt.labels.forEach((m,T)=>{o.fillStyle=[h("--erase"),h("--write")][T],o.fillRect(g,2,10,10),o.fillStyle=h("--ink-2"),o.fillText(m,g+14,0),g+=o.measureText(m).width+30}),o.fillText("MAE, IN-1K top-1",d,16),a.replaceChildren(x("p",{},"FLIP (50% / 75% masking): masked evaluation 66.4 / 60.9, ensemble of masked views 68.1 / 65.1, whole images 69.6 / 68.2, whole images after 0.32 epoch of unmasked tuning 70.1 / 69.5; unmasked CLIP baseline 68.6. MAE: fine-tuning 84.2 with mask tokens in the encoder against 84.9 without; linear probing 59.6 against 73.5.")),i.setAttribute("aria-label",a.textContent)}r(),B(r)}var ut={};O(ut,{mount:()=>Xt});var jt=[["S/16",1.8],["B/16",1.1],["L/16",.8],["H/14",.4]],Bt=[[25,"70\xB2"],[36,"84\xB2"],[256,"224\xB2"]];function Xt(s){let t=x("canvas",{class:"hist",role:"img"}),i=x("canvas",{class:"hist",role:"img"}),a=x("div",{class:"fig-readout"});s.append(x("div",{class:"fig-two"},x("div",{},t),x("div",{},i)),a);function l(o,e,n,c,p,k){let{ctx:f,W:d,H:S}=G(o,.75,260);f.font=`12px ${h("--sans")}`;let u=22,b=22,w=8,g=S-u-b,m=(d-2*w)/e.length;f.fillStyle=h("--ink-2"),f.textAlign="left",f.textBaseline="top",f.fillText(k,w,0),e.forEach(([T,$],M)=>{let y=g*$/n,A=w+M*m+m*.2;f.fillStyle=c,f.fillRect(A,u+g-y,m*.6,y),f.fillStyle=h("--ink"),f.textAlign="center",f.textBaseline="bottom",f.fillText(p($),A+m*.3,u+g-y-2),f.fillStyle=h("--ink-2"),f.textBaseline="top",f.fillText(T,A+m*.3,u+g+4)}),f.strokeStyle=h("--rule"),f.beginPath(),f.moveTo(w,u+g+.5),f.lineTo(d-w,u+g+.5),f.stroke()}function r(){l(t,jt,2,h("--decay"),c=>`\u2212${c.toFixed(1)}`,"accuracy drop (points) at 50% of tokens");let o=q.H,e=j(256,o).total,n=Bt.map(([c,p])=>[`${c} (${p})`,j(c,o).total/1e9]);l(i,n,340,h("--write"),c=>c.toFixed(1),"ViT-H/14 forward GFLOPs per image, by tokens (ours)"),a.replaceChildren(x("p",{},"Drop in zero-shot accuracy with 50% of the tokens in fine-tuning: "+jt.map(([c,p])=>`${c} ${p}`).join(", ")+" points (CLIPA-v2)."),x("p",{},"Per-image cost relative to 256 tokens: "+Bt.filter(([c])=>c!==256).map(([c])=>`${c} tokens ${(e/j(c,o).total).toFixed(1)}\xD7 cheaper`).join(", ")+".")),t.setAttribute("aria-label",a.firstChild.textContent),i.setAttribute("aria-label",a.lastChild.textContent)}r(),B(r)}var gt={};O(gt,{mount:()=>Yt});var Q=252e3,ht=q.g,ot=_(16,256,256,2,16);function Yt(s){let t={cool:12e3,crop:384},i=x("canvas",{class:"hist",role:"img"}),a=x("div",{class:"fig-readout"});s.append(i,a,x("div",{class:"controls"},W("pr-c","cooldown iterations",{min:3e3,max:6e4,step:3e3,value:12e3,fmt:r=>`${r/1e3}K`},r=>{t.cool=r,l()}).el),x("div",{class:"controls","data-min-level":"2"},D("pr-crop","cooldown crop (64 frames)",[["256","256"],["384","384"],["512","512"]],"384",r=>{t.crop=+r,l()}).el));function l(){let r=_(64,t.crop,t.crop,2,16),o=j(ot,ht).total/1e12,e=j(r,ht).total/1e12,n=Tt([{iters:Q-t.cool,tokens:ot},{iters:t.cool,tokens:r}],ht),{ctx:c,W:p,H:k}=G(i,.42,300);c.font=`12px ${h("--sans")}`;let f=50,d=12,S=18,u=30,b=p-f-d,w=k-S-u,g=Math.max(e,120)*1.05,m=M=>f+b*M/Q,T=M=>S+w*(1-M/g);c.strokeStyle=h("--rule"),c.fillStyle=h("--ink-3"),c.textAlign="right",c.textBaseline="middle";for(let M of[0,50,100,150,200,250,300].filter(y=>y<=g))c.beginPath(),c.moveTo(f,T(M)+.5),c.lineTo(f+b,T(M)+.5),c.stroke(),c.fillText(String(M),f-6,T(M));c.textAlign="center",c.textBaseline="top";for(let M of[0,6e4,12e4,18e4,24e4])c.fillText(`${M/1e3}K`,m(M),S+w+4);c.fillText("iteration",f+b/2,S+w+16),c.save(),c.translate(12,S+w/2),c.rotate(-Math.PI/2),c.fillText("TFLOPs per clip (forward)",0,-6),c.restore();let $=Q-t.cool;c.fillStyle=h("--decay"),c.globalAlpha=.75,c.fillRect(m(0),T(o),m($)-m(0),T(0)-T(o)),c.fillStyle=h("--read"),c.fillRect(m($),T(e),m(Q)-m($),T(0)-T(e)),c.globalAlpha=1,c.strokeStyle=h("--ink"),c.setLineDash([5,4]),c.strokeRect(m(0)+.5,T(e)+.5,m(Q)-m(0)-1,T(0)-T(e)),c.setLineDash([]),c.fillStyle=h("--ink-2"),c.textAlign="left",c.textBaseline="bottom",c.fillText(`full size throughout: ${r.toLocaleString("en")} tokens, ${e.toFixed(1)} TFLOPs per clip (dashed)`,f+6,T(e)-2),c.textBaseline="bottom",c.fillText(`main phase: ${ot.toLocaleString("en")} tokens, ${o.toFixed(2)} TFLOPs`,f+6,T(o)-2),a.replaceChildren(x("p",{},`Main phase ${($/1e3).toFixed(0)}K iterations at 16 frames of 256\xB2 (${ot.toLocaleString("en")} tokens); cooldown ${(t.cool/1e3).toFixed(0)}K at 64 frames of ${t.crop}\xB2 (${r.toLocaleString("en")} tokens). A long clip costs ${n.perClip.toFixed(1)}\xD7 a short one; the schedule uses ${n.ratio.toFixed(1)}\xD7 less encoder compute than full size throughout (ours; the paper reports 8.4\xD7 in GPU time for its schedule, against a projected full-resolution run).`)),i.setAttribute("aria-label",a.textContent)}l(),B(l)}var xt={};O(xt,{mount:()=>Nt});function Nt(s){let t={L:256,drop:"none",row:0},i=x("canvas",{class:"hist",role:"img"}),a=x("div",{class:"fig-readout"});s.append(i,a,x("div",{class:"controls"},D("pk-L","row length",[["256","256"],["512","512"],["1024","1,024"]],"256",o=>{t.L=+o,t.row=0,r()}).el,x("span",{"data-min-level":"2"},V("pk-d",[["none","no dropping"],["const","drop 50%"],["beta","Beta-distributed"]],"none",o=>{t.drop=o,t.row=0,r()}))));let l=null;function r(){let o=St(200,{drop:t.drop}),e=Mt(o.map(M=>M.tokens),t.L),{ctx:n,W:c,H:p}=G(i,.5,340);n.font=`12px ${h("--sans")}`;let k=Math.min(10,e.full),f=Math.min(p-30,c*.34),d=8,S=c-f-40,u=(p-30)/k;n.fillStyle=h("--ink-2"),n.textAlign="left",n.textBaseline="top",n.fillText(`first ${k} rows of ${t.L} tokens (click a row)`,d,0);for(let M=0;M<k;M++){let y=e.rows[M],A=18+M*u,R=d;y.items.forEach((v,E)=>{let P=S*v.n/t.L;n.fillStyle=h("--write"),n.globalAlpha=E%2?.55:.9,n.fillRect(R,A,Math.max(.5,P-1),u-3),R+=P}),n.globalAlpha=1,n.fillStyle=h("--erase"),n.fillRect(R,A,d+S-R,u-3),M===t.row&&(n.strokeStyle=h("--read"),n.lineWidth=2,n.strokeRect(d-1,A-1,S+2,u-1),n.lineWidth=1)}let b=c-f-8,w=18,g=e.rows[t.row];n.fillStyle=h("--panel"),n.fillRect(b,w,f,f);let m=0;for(let M of g.items){let y=f*m/t.L,A=f*M.n/t.L;n.fillStyle=h("--write"),n.fillRect(b+y,w+y,A,A),m+=M.n}n.strokeStyle=h("--rule"),n.strokeRect(b+.5,w+.5,f-1,f-1),n.fillStyle=h("--ink-2"),n.fillText(`attention mask of row ${t.row+1}`,b,0),l={bx:d,bw:S,rh:u,show:k};let T=g.items.reduce((M,y)=>M+y.n*y.n,0)/(t.L*t.L),$=1-g.used/t.L;a.replaceChildren(x("p",{},`${o.length} images packed into ${e.rows.length} rows of ${t.L} tokens; over the ${e.full} full rows, ${e.perRow.toFixed(1)} images per row, ${H(e.padding)} padding, ${H(e.attnUsed)} of the attention entries used. Row ${t.row+1}: ${g.items.length} images (${g.items.map(M=>M.n).join(", ")} tokens), ${H($)} padding, ${H(T)} of its attention matrix used.`)),i.setAttribute("aria-label",a.textContent)}i.addEventListener("click",o=>{if(!l)return;let e=i.getBoundingClientRect(),n=o.clientX-e.left,c=o.clientY-e.top;if(n<l.bx+l.bw){let p=Math.floor((c-18)/l.rh);p>=0&&p<l.show&&(t.row=p,r())}}),r(),B(r)}var Ut={flops:it,attnshare:ct,tokens:ft,maskdemo:dt,gap:mt,inverse:ut,progres:gt,packing:xt},_t={1:"Intuition",2:"Mechanism",3:"Research"},qt="ctvlm-level";function Gt(s,t=!0){document.documentElement.dataset.level=s;for(let i of document.querySelectorAll(".depth button"))i.setAttribute("aria-pressed",String(i.dataset.level===String(s)));for(let i of document.querySelectorAll("details.deep"))i.open=s===3;if(t)try{localStorage.setItem(qt,String(s))}catch{}}function Jt(){let s=2;try{let t=+localStorage.getItem(qt);_t[t]&&(s=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>Gt(+t.dataset.level));Gt(s,!1)}function Qt(){for(let s of document.querySelectorAll(".figure[data-widget]")){let t=Ut[s.dataset.widget];if(!t)continue;let i=document.createElement("div");i.className="widget",s.prepend(i);try{t.mount(i,{variant:s.dataset.variant})}catch(a){i.textContent="This figure could not be drawn.",console.error(a)}}}function Zt(){let s=document.createElement("div");s.className="term-pop",s.setAttribute("role","tooltip"),s.id="term-pop",s.hidden=!0,document.body.append(s);let t=null,i=l=>{if(document.documentElement.dataset.level==="3")return;s.textContent=l.dataset.def,s.hidden=!1;let r=l.getBoundingClientRect(),o=Math.min(320,window.innerWidth-32);s.style.width=o+"px",s.style.left=Math.max(16,Math.min(r.left+window.scrollX,window.scrollX+window.innerWidth-o-16))+"px",s.style.top=r.bottom+window.scrollY+6+"px",l.setAttribute("aria-describedby","term-pop")},a=l=>{t||(s.hidden=!0,l?.removeAttribute("aria-describedby"))};for(let l of document.querySelectorAll(".term"))l.addEventListener("mouseenter",()=>i(l)),l.addEventListener("mouseleave",()=>a(l)),l.addEventListener("focus",()=>i(l)),l.addEventListener("blur",()=>{t=null,a(l)}),l.addEventListener("click",r=>{r.stopPropagation(),t=t===l?null:l,t?i(l):a(l)});document.addEventListener("click",()=>{t=null,s.hidden=!0}),document.addEventListener("keydown",l=>{l.key==="Escape"&&(t=null,s.hidden=!0)})}Jt();Zt();Qt();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -3202,6 +3202,6 @@ structures.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version v0.8 · 2026-12-07 · 185 sourced claims · preview: not approved · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Draft 0.8, not yet approved · 2026-12-07 · 185 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
