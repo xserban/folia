@@ -183,7 +183,12 @@ svg .series { font: 600 11px var(--sans); }
 /* narrow screens: one column, notes inline (pages are designed for desktop for now) */
 @media (max-width: 1080px) {
   .content > *, .core > *, .content details > *, .figure > p { max-width: 100%; }
-  .sidenote, .marginnote { float: none; display: block; width: auto; margin: 0.3rem 0 0.6rem 1rem; }
+  /* tap to reveal: the numbered marker toggles its note, shown inline under the line it sits in */
+  .sidenote, .marginnote, td .sidenote { display: none; float: none; width: auto; margin: 0.3rem 0 0.6rem 0; padding: 0.1rem 0 0.1rem 0.8rem; border-left: 2px solid var(--rule); }
+  input.margin-toggle:checked + .sidenote, input.margin-toggle:checked + .marginnote { display: block; }
+  label.sidenote-number, label.margin-toggle:not(.sidenote-number) { display: inline; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  label.sidenote-number::after { padding: 0.35em 0.3em; color: var(--accent); font-weight: 700; }
+  label.margin-toggle:not(.sidenote-number) { color: var(--accent); padding: 0 0.3em; }
   .two-col { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

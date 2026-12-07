@@ -62,14 +62,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .bar-title { color: var(--ink-2); }
 .depth { display: flex; gap: 0.25rem; align-items: center; }
 .depth span { margin-right: 0.4rem; }
-.depth button { font: inherit; color: var(--ink-2); background: none; border: 1px solid var(--rule); border-radius: 3px; padding: 0.2rem Version v0.6rem; cursor: pointer; }
+.depth button { font: inherit; color: var(--ink-2); background: none; border: 1px solid var(--rule); border-radius: 3px; padding: 0.2rem 0.6rem; cursor: pointer; }
 .depth button[aria-pressed="true"] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
 
 /* ---- page */
 .page { padding-block: 2.5rem 5rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .content { max-width: calc(var(--col) + var(--margin) + var(--gap)); margin: 0 auto; counter-reset: sidenote; }
 .content > *, .core > *, .content details > * { max-width: var(--col); }
-h1 { font-weight: 600; font-size: 2.1rem; line-height: 1.15; text-wrap: balance; margin: 0 0 Version v0.6rem; letter-spacing: -0.01em; }
+h1 { font-weight: 600; font-size: 2.1rem; line-height: 1.15; text-wrap: balance; margin: 0 0 0.6rem; letter-spacing: -0.01em; }
 .subtitle { font-style: italic; color: var(--ink-2); font-size: 1.15rem; margin: 0 0 1.5rem; }
 .notice { font: 0.85rem/1.4 var(--sans); color: var(--ink-3); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 0.5rem 0; }
 h2 { font-weight: 600; font-size: 1.45rem; line-height: 1.25; text-wrap: balance; margin: 3rem 0 0.8rem; }
@@ -86,7 +86,7 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 .sidenote, .marginnote { float: right; clear: right; width: var(--margin); margin-right: calc(-1 * (var(--margin) + var(--gap)));
   margin-top: 0.15rem; margin-bottom: 0.8rem; font: 0.78rem/1.38 var(--sans); color: var(--ink-3); position: relative; }
 .sidenote-number { counter-increment: sidenote; }
-.sidenote-number::after { content: counter(sidenote); font: Version v0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
+.sidenote-number::after { content: counter(sidenote); font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
 .sidenote::before { content: counter(sidenote) " "; font-weight: 600; color: var(--ink-2); }
 .sidenote .q { color: var(--ink-2); }
 .sidenote .src { display: block; margin-top: 0.15rem; }
@@ -146,7 +146,7 @@ svg .series { font: 600 11px var(--sans); }
 .recall svg { width: 100%; max-width: 440px; }
 
 /* controls */
-.stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem Version v0.6rem; margin: 1rem 0 Version v0.6rem; }
+.stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 1rem 0 0.6rem; }
 .step-btn { font: 0.85rem var(--sans); color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 3px; min-width: 2rem; padding: 0.2rem 0.55rem; cursor: pointer; }
 .step-btn.play { min-width: 4rem; }
 .step-btn:hover { border-color: var(--ink-3); }
@@ -161,7 +161,7 @@ svg .series { font: 600 11px var(--sans); }
 .btn { cursor: pointer; }
 .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label { padding: 0.15rem Version v0.6rem; cursor: pointer; color: var(--ink-2); }
+.seg label { padding: 0.15rem 0.6rem; cursor: pointer; color: var(--ink-2); }
 .seg input:checked + label { background: var(--ink); color: var(--bg); }
 .seg input:focus-visible + label { outline: 2px solid var(--read); }
 .bars { display: grid; gap: 0.25rem; margin-top: 0.3rem; max-width: 440px; }
@@ -183,7 +183,12 @@ svg .series { font: 600 11px var(--sans); }
 /* narrow screens: one column, notes inline (pages are designed for desktop for now) */
 @media (max-width: 1080px) {
   .content > *, .core > *, .content details > *, .figure > p { max-width: 100%; }
-  .sidenote, .marginnote { float: none; display: block; width: auto; margin: 0.3rem 0 Version v0.6rem 1rem; }
+  /* tap to reveal: the numbered marker toggles its note, shown inline under the line it sits in */
+  .sidenote, .marginnote, td .sidenote { display: none; float: none; width: auto; margin: 0.3rem 0 0.6rem 0; padding: 0.1rem 0 0.1rem 0.8rem; border-left: 2px solid var(--rule); }
+  input.margin-toggle:checked + .sidenote, input.margin-toggle:checked + .marginnote { display: block; }
+  label.sidenote-number, label.margin-toggle:not(.sidenote-number) { display: inline; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  label.sidenote-number::after { padding: 0.35em 0.3em; color: var(--accent); font-weight: 700; }
+  label.margin-toggle:not(.sidenote-number) { color: var(--accent); padding: 0 0.3em; }
   .two-col { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -219,7 +224,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .scene.small { max-width: 300px; }
 .scene.tiny { max-width: 210px; cursor: pointer; }
 .att-panel .fig-readout { max-width: 210px; }
-.fig-panel > .ctl { margin: Version v0.6rem 0 0.4rem; }
+.fig-panel > .ctl { margin: 0.6rem 0 0.4rem; }
 .fig-panel .ctl select { max-width: 100%; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
@@ -261,7 +266,7 @@ a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; 
 p, li { text-wrap: pretty; }
 h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
 .subtitle { font: italic 400 1.2rem/1.4 var(--serif); color: var(--ink-3); margin: 0 0 1rem; }
-h2 { font: 700 1.4rem/1.2 var(--sans); letter-spacing: -0.03em; margin: 2.6em 0 Version v0.6em; }
+h2 { font: 700 1.4rem/1.2 var(--sans); letter-spacing: -0.03em; margin: 2.6em 0 0.6em; }
 h3 { font: 700 1.05rem/1.3 var(--sans); font-style: normal; letter-spacing: -0.015em; margin: 2em 0 0.4em; }
 .notice { font: 0.85rem/1.5 var(--sans); color: var(--ink-3); border: 0; padding: 0; margin: 0 0 2.5rem; }
 code { font-size: 0.85em; }
@@ -312,11 +317,11 @@ thead th { border-bottom-color: var(--ink); }
 .rd-aa { position: relative; }
 .rd-btn { font: 700 0.95rem var(--sans); background: none; color: var(--ink-3); border: 0; border-radius: 4px; cursor: pointer; }
 .rd-btn:hover, .rd-btn[aria-expanded="true"] { background: var(--panel); color: var(--ink); }
-.rd-aab { border: 1px solid var(--rule); padding: 0.25rem Version v0.6rem; }
+.rd-aab { border: 1px solid var(--rule); padding: 0.25rem 0.6rem; }
 .rd-icon { width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: 50%; }
 .rd-icon svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; }
 .rd-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--accent); }
-.rd-panel { position: absolute; z-index: 30; right: 0; top: calc(100% + 0.5rem); width: 17rem; background: var(--bg); border: 1px solid var(--rule); box-shadow: 0 10px 30px rgb(0 0 0 / 0.14); padding: Version v0.6rem 1rem; text-align: left; font: 0.82rem/1.3 var(--sans); }
+.rd-panel { position: absolute; z-index: 30; right: 0; top: calc(100% + 0.5rem); width: 17rem; background: var(--bg); border: 1px solid var(--rule); box-shadow: 0 10px 30px rgb(0 0 0 / 0.14); padding: 0.6rem 1rem; text-align: left; font: 0.82rem/1.3 var(--sans); }
 .rd-panel[hidden] { display: none; }
 .rd-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0; color: var(--ink-3); }
 .rd-seg { display: flex; }
@@ -329,7 +334,7 @@ thead th { border-bottom-color: var(--ink); }
   .rd-rail:hover, .rd-rail:focus-within { opacity: 1; }
   .rd-rail ol { list-style: none; margin: 0; padding: 0; }
   .rd-rail li { margin: 0; }
-  .rd-rail a { display: block; padding: 0.28rem 0 0.28rem Version v0.6rem; border-left: 2px solid var(--rule); color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-rail a { display: block; padding: 0.28rem 0 0.28rem 0.6rem; border-left: 2px solid var(--rule); color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rd-rail a:hover, .rd-rail a.on { color: var(--accent); }
   .rd-rail a.on { border-left-color: var(--accent); }
 }
@@ -340,7 +345,7 @@ thead th { border-bottom-color: var(--ink); }
    other methods, the optimised distribution; ochre --read = the proxy reward, the selected k or setting. */
 canvas.hist { width: 100%; display: block; }
 .controls .ctl-name { margin-right: 0.4rem; }
-.controls button { font: inherit; margin-left: Version v0.6rem; }
+.controls button { font: inherit; margin-left: 0.6rem; }
 .content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
 </style>
 <style>body{margin:0}</style>
@@ -413,7 +418,7 @@ class="term"
 data-def="A benchmark of compositional text-to-image prompts (object counts, colours, positions, co-occurrence) scored by an object detector; the score is the fraction of prompts rendered correctly. As a reward it gives a verdict, not a gradient."
 tabindex="0">GenEval</span> compositional benchmark <span class="claim"
 src="2505.05470v5#S5.T2">from
-Version v0.63</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S5.T2" target="_blank" rel="noopener">Liu et al. 2025b, Table 2 (§5)</a></span></span>
+0.63</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S5.T2" target="_blank" rel="noopener">Liu et al. 2025b, Table 2 (§5)</a></span></span>
 <span class="claim" src="2505.05470v5#S5.T2">to
 0.95</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2505.05470" target="_blank" rel="noopener" data-title="Flow-GRPO: Training Flow Matching Models via Online RL" data-authors="Jie Liu, Gongye Liu, Jiajun Liang, and 6 others">Liu et al. 2025b</a>).
@@ -1202,7 +1207,7 @@ src="2601.03468v2#S4.T2">0.42</span><sup class="sn-ref"><a href="#note-39" title
 <td style="text-align: right;">7</td>
 <td style="text-align: right;">62</td>
 <td style="text-align: right;"><span class="claim"
-src="2601.03468v2#S4.T2">Version v0.68</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup></td>
+src="2601.03468v2#S4.T2">0.68</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">GroundingDINO</td>
@@ -1236,7 +1241,7 @@ scorer <span class="claim" src="2601.03468v2#S4.T2">MANIQA at
 <span class="claim" src="2601.03468v2#S4.T2">DeQA at
 0.51</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>
 and the quality-and-alignment reward model <span class="claim"
-src="2601.03468v2#S4.T2">UnifiedReward at Version v0.65 with 92
+src="2601.03468v2#S4.T2">UnifiedReward at 0.65 with 92
 ties</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>.
 A tie counts as half. An accuracy below 0.5 prefers the flawed image
 more often than not; <span class="claim" src="2601.03468v2#S4.p2">GDino,
@@ -1333,7 +1338,7 @@ within a panel.</p>
 <ul>
 <li>Flow-GRPO
 (<a class="cite" href="https://arxiv.org/abs/2505.05470" target="_blank" rel="noopener" data-title="Flow-GRPO: Training Flow Matching Models via Online RL" data-authors="Jie Liu, Gongye Liu, Jiajun Liang, and 6 others">Liu et al. 2025b</a>):
-base <span class="claim" src="2505.05470v5#S5.T2">Version v0.63 and ImageReward
+base <span class="claim" src="2505.05470v5#S5.T2">0.63 and ImageReward
 0.87</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>;
 <span class="claim" src="2505.05470v5#S5.T2">without KL 0.95 and
 0.44</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>;
@@ -1341,7 +1346,7 @@ base <span class="claim" src="2505.05470v5#S5.T2">Version v0.63 and ImageReward
 1.03</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.</li>
 <li>GARDO’s GRPO runs
 (<a class="cite" href="https://arxiv.org/abs/2512.24138" target="_blank" rel="noopener" data-title="GARDO: Reinforcing Diffusion Models without Reward Hacking" data-authors="Haoran He, Yuxiao Ye, Jie Liu, and 7 others">He et al. 2025b</a>):
-base <span class="claim" src="2512.24138v1#S4.T1">Version v0.63 and HPSv3
+base <span class="claim" src="2512.24138v1#S4.T1">0.63 and HPSv3
 9.70</span><label id="note-49" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.24138v1#S4.T1" target="_blank" rel="noopener">He et al. 2025b, Table 1 (§4)</a></span></span>;
 <span class="claim"
 src="2512.24138v1#S4.T1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta = 0</annotation></semantics></math>:
@@ -1485,7 +1490,7 @@ src="2601.03468v2#S4.T4">0.5760</span><sup class="sn-ref"><a href="#note-64" tit
 <span class="claim" src="2601.03468v2#S4.SS3.p2">despite sometimes at a
 modest cost to aesthetic
 scores</span><label id="note-65" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.03468v2#S4.SS3.p2" target="_blank" rel="noopener">Hong et al. 2026, §4.3, ¶2</a></span></span>
-(Version v0.6115 to 0.5470)
+(0.6115 to 0.5470)
 (<a class="cite" href="https://arxiv.org/abs/2601.03468" target="_blank" rel="noopener" data-title="Understanding Reward Hacking in Text-to-Image Reinforcement Learning" data-authors="Yunqi Hong, Kuei-Chun Kao, Hengguang Zhou, Cho-Jui Hsieh">Hong et al. 2026</a>).
 Krea’s typography judge and preservation reward follow the same pattern:
 each added judge checks a property that another reward misses.</p>
@@ -1687,8 +1692,8 @@ src="2611.33316v1#S4.SS0.SSS0.Px1.p1">none of which is among Flow-GRPO’s
 prompts</span><label id="note-86" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener">Zhang and Liu 2026, §4, ‘Setup’, ¶1</a></span></span>;
 GenEval’s own scoring rule is laxer, and <span class="claim"
 src="2611.33316v1#S4.SS0.SSS0.Px1.p1">on the same images the official
-rule gives Version v0.64 for the base model and 0.94 for the checkpoint, matching
-the published Version v0.63 and 0.95, and the strict rule gives 0.51 and
+rule gives 0.64 for the base model and 0.94 for the checkpoint, matching
+the published 0.63 and 0.95, and the strict rule gives 0.51 and
 0.91</span><sup class="sn-ref"><a href="#note-86" title="Same source as note 86">86</a></sup>.</p>
 <h3 id="results-by-skill">Results by skill</h3>
 <table>
@@ -1764,7 +1769,7 @@ src="2611.33316v1#S4.T2">5</span><sup class="sn-ref"><a href="#note-87" title="S
 <td style="text-align: left;">Position</td>
 <td style="text-align: right;">100</td>
 <td style="text-align: right;">0.16</td>
-<td style="text-align: right;">Version v0.69</td>
+<td style="text-align: right;">0.69</td>
 <td style="text-align: right;">0.94</td>
 <td style="text-align: right;">1.00</td>
 <td style="text-align: right;"><span class="claim"
@@ -1799,7 +1804,7 @@ src="2611.33316v1#S4.T2">31</span><sup class="sn-ref"><a href="#note-87" title="
 <td style="text-align: right;">200</td>
 <td style="text-align: right;">0.19</td>
 <td style="text-align: right;">0.79</td>
-<td style="text-align: right;">Version v0.64</td>
+<td style="text-align: right;">0.64</td>
 <td style="text-align: right;">0.97</td>
 <td style="text-align: right;"><span class="claim"
 src="2611.33316v1#S4.T3">12</span><label id="note-88" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.T3" target="_blank" rel="noopener">Zhang and Liu 2026, Table 3 (§4)</a></span></span></td>
@@ -2022,7 +2027,7 @@ climbs with
 while pass@16 moves by at most
 0.05</span><label id="note-103" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px13.p1" target="_blank" rel="noopener">Zhang and Liu 2026, §4, ‘The LoRA dial’, ¶1</a></span></span>.
 On relations, <span class="claim"
-src="2611.33316v1#S4.SS0.SSS0.Px13.p1">pass@16 goes Version v0.60, 0.82, 0.96,
+src="2611.33316v1#S4.SS0.SSS0.Px13.p1">pass@16 goes 0.60, 0.82, 0.96,
 1.00, 1.00 while pass@1 goes 0.16, 0.33, 0.59, 0.86,
 0.94</span><sup class="sn-ref"><a href="#note-103" title="Same source as note 103">103</a></sup>,
 so at half scale nearly every relation prompt is covered within 16
