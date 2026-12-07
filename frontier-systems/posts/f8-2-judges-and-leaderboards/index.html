@@ -396,7 +396,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Measuring without ground truth</h1>
 <p class="subtitle">preference leaderboards, LLM judges and prediction-powered inference</p>
-<p class="notice">Version 0.2. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds how
@@ -435,7 +435,7 @@ bias and a standard error, and asks what controls each.</p>
 <p>The lecture asks four questions. How does the Bradley–Terry model
 turn pairwise votes into a rating, and what is the rating’s standard
 error? How do private testing with selective disclosure, unequal
-sampling, deprecation and strategic voting bias a public leaderboard?
+sampling, deprecation, and strategic voting bias a public leaderboard?
 How reliable are LLM judges, what do their biases look like, and what do
 benchmarks of judges and reward models show? And how can a small set of
 gold labels, items labelled by trusted humans or by a checker, correct a
@@ -446,13 +446,13 @@ the audit of it by Singh et al., which combines <span class="claim"
 src="2504.20879v2#S1.p5">2M battles, auditing 42 providers and 243
 models across a fixed time period (January 2024 - April
 2025)</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Singh et al. 2025, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>);
-their experiment with two identical copies of one model is the cleanest
+(<a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>).
+Their experiment with two identical copies of one model is the cleanest
 measurement of a leaderboard’s noise. JudgeBench’s 350 hard questions,
 each with one correct and one incorrect answer to compare, are the test
 of judges. For the correction, one model whose true accuracy is 0.80 is
 graded by a judge with stated error rates, with 200 gold labels and
-10,000 judged items; the same numbers run through §5 and its figure.</p>
+10,000 judged items. The same numbers run through §5 and its figure.</p>
 <p><strong>Overview.</strong> The background section defines pairwise
 comparisons, maximum likelihood, an estimator’s bias and standard error,
 and the confusion matrix of a judge. §1 derives Bradley–Terry ratings
@@ -464,21 +464,21 @@ must be corrected for chance. §4 collects the benchmarks of judges and
 reward models. §5 combines a judge with gold labels in
 prediction-powered inference and derives the limit of what that can
 save. §6 collects the evidence with its settings. A summary with
-defaults, open questions, questions to check yourself, further reading
+defaults, open questions, questions to check yourself, further reading,
 and the trail of sources follow.</p>
 <p><strong>Related lectures.</strong> The standard error of a benchmark
 score, clustered and paired designs, and sample sizes are introduced in
-1.4 §7 and treated in depth in 8.1; this lecture uses them. Benchmarks,
-harnesses and contamination-resistant designs are the subject of 8.3,
-and decontamination of training data of 2.2 §7–§8. Reward models and the
-Bradley–Terry model as a training objective are introduced in 6.2; here
-reward models appear only as judges under evaluation. Reward hacking and
-monitors during RL training are in 6.3 §7, monitoring of deployed models
-in 8.4, and the nondeterminism of a judge’s own inference in 1.4 §6 and
-7.6 §6.</p>
+1.4 §7 and treated in depth in 8.1. This lecture uses them. Benchmarks,
+harnesses, and contamination-resistant designs are the subject of 8.3,
+and decontamination of training data is treated in 2.2 §7–§8. Reward
+models and the Bradley–Terry model as a training objective are
+introduced in 6.2. Here reward models appear only as judges under
+evaluation. Reward hacking and monitors during RL training are in 6.3
+§7, monitoring of deployed models in 8.4, and the nondeterminism of a
+judge’s own inference in 1.4 §6 and 7.6 §6.</p>
 <section id="background-comparisons-estimators-and-confusion-matrices"
 class="primer core">
-<h2 class="primer">Background: comparisons, estimators and confusion
+<h2 class="primer">Background: comparisons, estimators, and confusion
 matrices</h2>
 <div class="l1">
 <p><strong>In short.</strong> A pairwise vote says which of two
@@ -489,15 +489,15 @@ such number is an <em>estimate</em>: it would come out a little
 different with other votes (its <em>standard error</em>), and it can be
 off in a consistent direction if the votes were collected unfairly (its
 <em>bias</em>). A judge’s verdicts are summarised by a table that counts
-how often it said “good” when the human said “good”, and so on; accuracy
+how often it said “good” when the human said “good”, and so on. Accuracy
 alone hides which kind of mistake the judge makes.</p>
 </div>
 <p>This section collects the terms and formulas the rest of the lecture
-uses. Readers who know logistic models, the standard error of a mean and
-the confusion matrix can skip to §1.</p>
+uses. Readers who know logistic models, the standard error of a mean,
+and the confusion matrix can skip to §1.</p>
 <h3 id="pairwise-comparisons-and-the-logistic-function">Pairwise
 comparisons and the logistic function</h3>
-<p>A <em>battle</em> shows two models’ responses to one prompt; the
+<p>A <em>battle</em> shows two models’ responses to one prompt. The
 voter picks one or declares a tie. Counting wins is the obvious summary,
 and the wrong one: <span class="claim" src="2504.20879v2#S2.SS1.p1">this
 approach does not consider the strength of the opponents and requires
@@ -518,10 +518,10 @@ tabindex="0">logistic function</span>
 P(i \text{ beats } j) = \sigma(u_i - u_j) = \frac{1}{1 + e^{-(u_i - u_j)}} .
 </annotation></semantics></math></p>
 <p>Equal strengths give
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>;
-a difference of 1 gives
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.73</mn></mrow><annotation encoding="application/x-tex">\sigma(1) = 0.73</annotation></semantics></math>;
-a difference of 2 gives 0.88. Only differences matter, so one strength
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>.
+A difference of 1 gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.73</mn></mrow><annotation encoding="application/x-tex">\sigma(1) = 0.73</annotation></semantics></math>.
+A difference of 2 gives 0.88. Only differences matter, so one strength
 can be fixed (or the mean set to zero). This is the Bradley–Terry model
 of 6.2’s background, there applied to two responses with rewards in
 place of two models with strengths.</p>
@@ -564,8 +564,8 @@ over those repetitions. For the mean of
 independent scores with variance
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{Var}(y)</annotation></semantics></math>
 it is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\mathrm{Var}(y)/n}</annotation></semantics></math>;
-for right-or-wrong scores with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\mathrm{Var}(y)/n}</annotation></semantics></math>.
+For right-or-wrong scores with mean
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>μ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{Var}(y) = \mu(1-\mu)</annotation></semantics></math>.
 A 95% <span class="term"
@@ -576,7 +576,7 @@ contains
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
 in 95% of repetitions <em>if the estimator is unbiased</em> and
 approximately normal. A biased estimator with a small standard error
-gives a narrow interval in the wrong place; its coverage can be far
+gives a narrow interval in the wrong place. Its coverage can be far
 below 95%. 1.4 §7 works through standard errors for evaluations,
 including clustered and paired designs, and 8.1 treats them in
 depth.</p>
@@ -590,21 +590,21 @@ To halve the interval we need four times the questions, 800.</p>
 matrix</h3>
 <p>A judge produces a verdict
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat y</annotation></semantics></math>
-for each item; a trusted human or a checker gives the ground truth
+for each item. A trusted human or a checker gives the ground truth
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.
 With binary verdicts (correct or not, met or not, A wins or B wins) the
 four counts of the <span class="term"
 data-def="The 2 x 2 table of a binary judge’s verdicts against the ground truth: true positives, false negatives, false positives and true negatives. Accuracy alone does not show which kind of error the judge makes (8.2)."
 tabindex="0">confusion matrix</span> describe the judge completely on
 that data: true positives (TP, both say 1), false negatives (FN, truth
-1, judge 0), false positives (FP, truth 0, judge 1) and true negatives
+1, judge 0), false positives (FP, truth 0, judge 1), and true negatives
 (TN). Accuracy, or agreement, is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">P</mi></mrow><mo>+</mo><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">N</mi></mrow><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">(\mathrm{TP} + \mathrm{TN})/N</annotation></semantics></math>.
 The <span class="term"
 data-def="The share of truly positive items that a judge or classifier marks positive (also recall or sensitivity); the true-negative rate (specificity) is the share of negatives it marks negative (8.2)."
 tabindex="0">true-positive rate</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">P</mi></mrow><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">P</mi></mrow><mo>+</mo><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">N</mi></mrow><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{tp}} = \mathrm{TP}/(\mathrm{TP}+\mathrm{FN})</annotation></semantics></math>
-is the share of truly positive items the judge marks positive; the
+is the share of truly positive items the judge marks positive. The
 true-negative rate, or specificity,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">N</mi></mrow><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">N</mi></mrow><mo>+</mo><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">P</mi></mrow><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{\mathrm{tn}} = \mathrm{TN}/(\mathrm{TN}+\mathrm{FP})</annotation></semantics></math>,
 the share of negatives it marks negative. Two judges with the same
@@ -737,7 +737,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
 are renamed because the series uses them for other quantities (1.1,
@@ -824,12 +824,13 @@ of 100 points gives
 the higher model wins 64% of decided battles. A gap of 400 points gives
 odds of 10 to 1, a win probability of 0.909. A gap of 17 points gives
 0.524, and one of 50 points 0.571 (our arithmetic). The scale is fixed
-by convention; only differences are meaningful.</p>
+by convention. Only differences are meaningful.</p>
 <h3 id="the-standard-error-of-a-rating">The standard error of a
 rating</h3>
-<p>How uncertain is one score? For two models of equal strength, each
-battle is a fair coin, and the information it carries about the strength
-difference is the variance of that coin,
+<p>The uncertainty of one score follows from the information each battle
+carries. For two models of equal strength, each battle is a fair coin,
+and the information it carries about the strength difference is the
+variance of that coin,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>⋅</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\tfrac12 \cdot \tfrac12 = \tfrac14</annotation></semantics></math>.
 <span class="claim" src="2504.20879v2#A9.SS1.p2">For equiprobable
 battles (
@@ -857,10 +858,10 @@ battles,
 points and the 95% interval is about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>12.4</mn></mrow><annotation encoding="application/x-tex">\pm 12.4</annotation></semantics></math>.
 At 1,000 battles it is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>21.5</mn></mrow><annotation encoding="application/x-tex">\pm 21.5</annotation></semantics></math>;
-at 10,000,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>6.8</mn></mrow><annotation encoding="application/x-tex">\pm 6.8</annotation></semantics></math>;
-at 30,000,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>21.5</mn></mrow><annotation encoding="application/x-tex">\pm 21.5</annotation></semantics></math>.
+At 10,000,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>6.8</mn></mrow><annotation encoding="application/x-tex">\pm 6.8</annotation></semantics></math>.
+At 30,000,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>3.9</mn></mrow><annotation encoding="application/x-tex">\pm 3.9</annotation></semantics></math>
 (our arithmetic). The formula is a simplification: it treats the
 opponents’ strengths as known and the matchups as even. Real Arena
@@ -924,8 +925,8 @@ et al. report that <span class="claim" src="2504.20879v2#S6.p8">while
 this sampling rule is clearly articulated in the paper, we have not seen
 evidence of its deployment in the current
 leaderboard</span><label id="note-12" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S6.p8" target="_blank" rel="noopener" title="paragraph S6.p8">Singh et al. 2025, Section 6 Recommendations and Guidelines for Improving Leaderboards</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>);
-observed daily sampling rates differed by an order of magnitude between
+(<a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>).
+Observed daily sampling rates differed by an order of magnitude between
 providers (§2). The Fisher information of a battle is also largest for
 evenly matched pairs
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle><annotation encoding="application/x-tex">\tfrac14</annotation></semantics></math>
@@ -939,7 +940,8 @@ one.</p>
 <section
 id="selection-sampling-and-manipulation-on-a-public-leaderboard"
 class="core">
-<h2>2. Selection, sampling and manipulation on a public leaderboard</h2>
+<h2>2. Selection, sampling, and manipulation on a public
+leaderboard</h2>
 <div class="l1">
 <p><strong>In short.</strong> If a provider may test many versions of a
 model privately and publish only the best score, the published score is
@@ -947,7 +949,7 @@ too high, even if every version is identical: the best of ten noisy
 measurements lies about one and a half standard errors above their
 average. When the versions really differ, the gain does not shrink with
 more votes. Some providers also received far more battles than others,
-and so far more data from real users to train on; training on such data
+and so far more data from real users to train on. Training on such data
 raised a small model’s win rate on an Arena-style test from 24% to 50%
 without improving a general benchmark. Most models were quietly retired,
 which can leave parts of the leaderboard compared only under old
@@ -977,8 +979,8 @@ on the leaderboard and who <span class="claim"
 src="2504.20879v2#S1.p7">have submitted several open-weight models to
 Chatbot
 Arena</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Singh et al. 2025, Section 1 Introduction</a></span></span>.</p>
-<p>Why does choosing the best score bias it? Each variant’s observed
-score is its true score plus noise with standard deviation
+<p>Choosing the best score biases it. Each variant’s observed score is
+its true score plus noise with standard deviation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">S</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma_{\mathrm{AS}}(n_{\mathrm{bt}})</annotation></semantics></math>.
 The maximum of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">N_{\mathrm{var}}</annotation></semantics></math>
@@ -1030,8 +1032,8 @@ src="2504.20879v2#A9.SS2.SSS1.p2"><math display="inline" xmlns="http://www.w3.or
 Arena
 Score</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#A9.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph A9.SS2.SSS1.p2">Singh et al. 2025, I.2 Identical Variants ( σ true = 0 sigmatexttrue=0 ), ‘I.2.1 Extreme - value uplift’</a></span></span>,
 Singh et al. compute a bias of 17.7 points for 50 identical variants
-(<a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>);
-with the exact
+(<a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>).
+With the exact
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>50</mn></msub><annotation encoding="application/x-tex">e_{50}</annotation></semantics></math>
 it is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6.34</mn><mo>×</mo><mn>2.25</mn><mo>=</mo><mn>14.3</mn></mrow><annotation encoding="application/x-tex">6.34 \times 2.25 = 14.3</annotation></semantics></math>.
@@ -1075,10 +1077,10 @@ privately tested variants against one public model, computed from the
 Bradley–Terry standard error
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>347.4</mn><mi>/</mi><msqrt><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">t</mi></mrow></msub></msqrt></mrow><annotation encoding="application/x-tex">347.4/\sqrt{n_{\mathrm{bt}}}</annotation></semantics></math>
 and the exact expected maximum of normal scores. The grey curve is the
-distribution of one variant’s observed score around the family mean; the
+distribution of one variant’s observed score around the family mean. The
 coloured curve is the distribution of the best of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>;
-the vertical line marks a competitor whose true score is 20 points above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>.
+The vertical line marks a competitor whose true score is 20 points above
 the family mean. In the default state (10 identical variants, 3,000
 battles each) the standard error is 6.34, the published best is on
 average 9.8 points above the family mean (13.6 by the
@@ -1091,8 +1093,8 @@ identical variants the gain falls to 3.1 points, with a spread of 20 it
 stays at 30.9. With 3,000 battles and a spread of 20, set 27 variants,
 the number of private models Meta had active in early 2025: a gain of
 41.9 points and a 97% chance of outranking the stronger model.
-<em>Simplified:</em> normal scores; the competitor has one public
-variant measured with the same number of battles; variants
+<em>Simplified:</em> normal scores. The competitor has one public
+variant measured with the same number of battles. Variants
 independent.</p>
 </div>
 <p>Selection can therefore reorder models whose true scores differ by
@@ -1121,8 +1123,8 @@ respectively</span><label id="note-25" for="sn-29" class="margin-toggle sidenote
 while <span class="claim" src="2504.20879v2#S1.p6">a combined 41 fully
 open-source models have only received an estimated 8.9% of the total
 data,
-collectively</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>;
-overall, <span class="claim" src="2504.20879v2#S1.F4">61.4% of all data
+collectively</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>.
+Overall, <span class="claim" src="2504.20879v2#S1.F4">61.4% of all data
 going to proprietary
 providers</span><label id="note-26" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S1.F4" target="_blank" rel="noopener" title="paragraph S1.F4">Singh et al. 2025, Figure 4</a></span></span>.
 Daily rates differed by an order of magnitude: <span class="claim"
@@ -1181,7 +1183,7 @@ estimation of the models’
 skills</span><label id="note-32" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S5.SS2.p7" target="_blank" rel="noopener" title="paragraph S5.SS2.p7">Singh et al. 2025, Section 5.2 Sparse Battle History Risks</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>).</p>
 <h3 id="strategic-voting-prompting-and-nomination">Strategic voting,
-prompting and nomination</h3>
+prompting, and nomination</h3>
 <p>Selection and sampling bias a leaderboard without anyone voting
 dishonestly. A 2026 preprint by Fleisig et al. studies deliberate
 manipulation, starting from a result in social choice: Bradley–Terry
@@ -1282,8 +1284,8 @@ and propose that <span class="claim" src="2504.20879v2#S6.p4">Chatbot
 Arena should enforce a strict cap of private variants per provider for
 any given model
 launch</span><label id="note-44" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S6.p4" target="_blank" rel="noopener" title="paragraph S6.p4">Singh et al. 2025, Section 6 Recommendations and Guidelines for Improving Leaderboards</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>);
-the formula above says what a cap buys, since the gain grows only like
+(<a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>).
+The formula above says what a cap buys, since the gain grows only like
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>N</mi></msub><annotation encoding="application/x-tex">e_N</annotation></semantics></math>.
 Against unequal data access, sampling by uncertainty rather than by
 provider (§1). Against nomination, Fleisig et al. borrow the harmonic
@@ -1300,7 +1302,7 @@ boost increases slightly (2.74 -&gt; 2.81
 places)</span><label id="note-45" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14769v1#S6.SS1.SSS0.Px1.p3" target="_blank" rel="noopener" title="paragraph S6.SS1.SSS0.Px1.p3">Fleisig et al. 2026, Section 6.1 Strategic nomination defenses, ‘Harmonic Bradley-Terry objective’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2611.14769" target="_blank" rel="noopener" data-title="Leaderboard Hacking: Preference-Based Model Evaluations are Vulnerable to Manipulation" data-authors="Eve Fleisig, Joachim Baumann, Dylan Hadfield-Menell, Dirk Hovy">Fleisig et al. 2026</a>).
 Against prompting, stratifying votes by prompt category. Against all of
-them, publishing what was tested, retired and sampled.</p>
+them, publishing what was tested, retired, and sampled.</p>
 <details class="deep" id="one-number-for-many-users"><summary>One number for many users <span class="lvl-tag">Research level</span></summary>
 <p>Bradley–Terry assumes one strength per model. Haghtalab et al. argue
 that <span class="claim" src="2606.02547v1#abstract">this approach is
@@ -1338,14 +1340,14 @@ class="claim" src="2606.02547v1#S1.SS0.SSS0.Px1.p1">Frick et al. (2025)
 propose Prompt-to-Leaderboard, which conditions Bradley–Terry scores on
 the prompt to produce prompt-dependent rankings from LMArena
 data</span><label id="note-48" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.02547v1#S1.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S1.SS0.SSS0.Px1.p1">Haghtalab et al. 2026, Section 1 Introduction, ‘Related Works’</a></span></span>
-(described here through Haghtalab et al.; the P2L paper was not read).
-Both are one 2026 preprint or one unread paper each; the Borda view of
-§2 points the same way, since a single average over heterogeneous voters
-is what manipulation exploits.</p>
+(described here through Haghtalab et al., and the P2L paper was not
+read). Both are one 2026 preprint or one unread paper each. The Borda
+view of §2 points the same way, since a single average over
+heterogeneous voters is what manipulation exploits.</p>
 </details>
 </section>
 <section id="llm-judges-protocols-biases-and-agreement" class="core">
-<h2>3. LLM judges: protocols, biases and agreement</h2>
+<h2>3. LLM judges: protocols, biases, and agreement</h2>
 <div class="l1">
 <p><strong>In short.</strong> An LLM judge is asked to score a response
 or pick the better of two. Judges have systematic preferences unrelated
@@ -1355,7 +1357,7 @@ each pair in both orders and counting a flip as a failure removes the
 first of these and exposes it. The usual way to validate a judge, its
 agreement with human labels, can mislead in two ways. When most items
 have the same label, a judge that always gives that label agrees most of
-the time; chance-corrected agreement (Cohen’s kappa) removes that free
+the time. Chance-corrected agreement (Cohen’s kappa) removes that free
 agreement. And a judge that agrees with humans on 90% of items can still
 shift a model’s score by up to 10 points, enough to reverse the order of
 models that differ by a few points.</p>
@@ -1363,8 +1365,8 @@ models that differ by a few points.</p>
 <h3 id="protocols">Protocols</h3>
 <p>A judge is a language model prompted with the task, one or two
 responses, and instructions. In <em>pointwise</em> grading it returns a
-score or a verdict for one response; in <em>pairwise</em> comparison it
-says which of two responses is better, or that they tie; in
+score or a verdict for one response. In <em>pairwise</em> comparison it
+says which of two responses is better, or that they tie. In
 <em>reference-guided</em> grading it compares the response with a
 reference answer. A reward model is a judge of a particular kind: it
 assigns a scalar to each response separately, and in a pairwise
@@ -1433,20 +1435,20 @@ in the other) or ties in both trials are deemed
 incorrect</span><label id="note-56" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.12784v2#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Tan et al. 2024, Section 4 Evaluation</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2410.12784" target="_blank" rel="noopener" data-title="JudgeBench: A Benchmark for Evaluating LLM-based Judges" data-authors="Sijun Tan, Siyuan Zhuang, Kyle Montgomery, and 5 others">Tan et al. 2024</a>).
 The rule changes what chance means. A judge that guesses in one order is
-right half the time; a judge that guesses independently in each of two
-orders is right on both only a quarter of the time; a judge that always
+right half the time. A judge that guesses independently in each of two
+orders is right on both only a quarter of the time. A judge that always
 picks the first position is never consistent and scores zero (our
 arithmetic). A judge with a 50% score under this rule is therefore not
-guessing; it is consistently right on about half the pairs, or
+guessing. It is consistently right on about half the pairs, or
 consistently wrong on some and inconsistent on others.</p>
-<h3 id="agreement-is-not-validity">Agreement is not validity</h3>
+<h3 id="agreement-and-validity">Agreement and validity</h3>
 <p>A judge is usually validated by its agreement with human labels,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>=</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a = P(y = \hat y)</annotation></semantics></math>.
 Dorner et al. describe a binary judge on a binary score by three
 numbers: the model’s true mean
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>y</mi></msub><annotation encoding="application/x-tex">\mu_y</annotation></semantics></math>,
 the judge’s true-positive rate
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{tp}}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{tp}}</annotation></semantics></math>,
 and true-negative rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{tn}}</annotation></semantics></math>,
 so that <span class="claim"
@@ -1477,7 +1479,7 @@ digit percentages, without further assumptions an agreement rate above
 correct
 rankings</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2410.13341" target="_blank" rel="noopener" data-title="Limits to scalable evaluation at the frontier: LLM as Judge won’t beat twice the data" data-authors="Florian E. Dorner, Vivian Y. Nastl, Moritz Hardt">Dorner et al. 2024</a>).
-Bias that is the same for every model would not change a ranking; the
+Bias that is the same for every model would not change a ranking. The
 danger is that it differs between models. In their extreme example,
 <span class="claim" src="2410.13341v4#S2.SS1.p2">using the proxy
 evaluations
@@ -1586,7 +1588,7 @@ Accuracy cannot tell the two apart (<span class="claim"
 src="2606.00093v2#S4.SS4.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.549</mn></mrow><annotation encoding="application/x-tex">p=0.549</annotation></semantics></math>
 , and accuracy does not distinguish the judge from the
 baseline</span><label id="note-63" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.00093v2#S4.SS4.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px1.p1">Rao and Callison-Burch 2026, Section 4.4 Identities and Distinctions in a Published Evaluation, ‘Significance analysis’</a></span></span>,
-by McNemar’s test on the paired decisions); kappa can. The table also
+by McNemar’s test on the paired decisions). Kappa can. The table also
 shows where the judge fails: <span class="claim"
 src="2606.00093v2#S4.SS4.p1">the judge’s specificity on human-labeled
 losses is
@@ -1609,7 +1611,7 @@ confusion matrix and
 because the summary metrics cannot separate a judge that misses true
 positives from one that
 over-predicts</span><label id="note-64" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.00093v2#S7.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S7.SS0.SSS0.Px2.p1">Rao and Callison-Burch 2026, Section 7 A Reporting Checklist, ‘Items 4–5: tables and marginals’</a></span></span>.
-Report both label rates with every kappa. State how abstentions, ties
+Report both label rates with every kappa. State how abstentions, ties,
 and invalid outputs were handled, <span class="claim"
 src="2606.00093v2#S7.SS0.SSS0.Px3.p1">because excluding, recoding, or
 retaining CA changes the
@@ -1620,7 +1622,7 @@ should be marked NA and never entered as
 zero</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2606.00093" target="_blank" rel="noopener" data-title="Agreement Metrics for LLM-as-Judge Evaluation: What to Report and Why" data-authors="Delip Rao, Chris Callison-Burch">Rao and Callison-Burch 2026</a>).
 For pairwise judges, add the position-swap rule and the rate of
-inconsistent pairs; for any judge that shares a family with an evaluated
+inconsistent pairs. For any judge that shares a family with an evaluated
 model, a judge from another family as a check.</p>
 <details class="deep" id="agreement-statistics-in-more-depth"><summary>Agreement statistics in more depth <span class="lvl-tag">Research level</span></summary>
 <p>Several familiar statistics coincide on binary verdicts: <span
@@ -1638,7 +1640,7 @@ so reporting several of them repeats one number. Kappa differs from them
 by a factor that is 1 <span class="claim"
 src="2606.00093v2#S4.SS2.p1">exactly when the judge and human MET rates
 coincide</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>
-and below 1 otherwise; in the self-preference table, with label rates
+and below 1 otherwise. In the self-preference table, with label rates
 0.876 and 0.899, the five coincide at <span class="claim"
 src="2606.00093v2#S4.SS4.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.404</mn><annotation encoding="application/x-tex">0.404</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>
 and kappa is 0.402
@@ -1652,8 +1654,8 @@ if abstentions are excluded, about
 if they are recoded, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.534</mn><annotation encoding="application/x-tex">0.534</annotation></semantics></math>
 once abstention counts as a third
-verdict</span><label id="note-67" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.00093v2#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Rao and Callison-Burch 2026, Section 1 Introduction</a></span></span>;
-on a rubric benchmark, <span class="claim"
+verdict</span><label id="note-67" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.00093v2#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Rao and Callison-Burch 2026, Section 1 Introduction</a></span></span>.
+On a rubric benchmark, <span class="claim"
 src="2606.00093v2#abstract">protocol choice alone moves reported
 accuracy from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.551</mn><annotation encoding="application/x-tex">0.551</annotation></semantics></math>
@@ -1680,7 +1682,7 @@ covered decisions gives micro-
 , smaller by a factor of more than
 four</span><label id="note-69" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.00093v2#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Rao and Callison-Burch 2026, Section 6 Aggregating Criteria, Items, and Judges</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2606.00093" target="_blank" rel="noopener" data-title="Agreement Metrics for LLM-as-Judge Evaluation: What to Report and Why" data-authors="Delip Rao, Chris Callison-Burch">Rao and Callison-Burch 2026</a>).
-This is one 2026 preprint; the statistical results it collects are older
+This is one 2026 preprint. The statistical results it collects are older
 and attributed there.</p>
 <p>Reasoning models as judges were compared with their non-reasoning
 counterparts by Huang et al. (one 2026 preprint), across <span
@@ -1704,8 +1706,8 @@ class="claim" src="2601.03630v2#S2.T2">DeepSeek-V3 |
 (RewardBench, then JudgeBench), so R1 scored below V3, and on a bias
 benchmark R1 scored <span class="claim"
 src="2601.03630v2#S2.T5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>65.00</mn><annotation encoding="application/x-tex">65.00</annotation></semantics></math></span><label id="note-73" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.03630v2#S2.T5" target="_blank" rel="noopener" title="paragraph S2.T5">Huang et al. 2026c, Table 5</a></span></span>
-against V3’s 81.25 (BiasBench; on a second bias benchmark, LLMBar, R1
-scored higher). The bias they find is the one a careful grader would
+against V3’s 81.25 (BiasBench, while on a second bias benchmark, LLMBar,
+R1 scored higher). The bias they find is the one a careful grader would
 have: <span class="claim"
 src="2601.03630v2#S2.SS2.SSS0.Px4.p1">responses designed to exploit
 these metrics, such as length or concreteness, can yield excessively
@@ -1727,16 +1729,15 @@ such pairs from hard questions with checkable answers: a strong model
 answers each question several times, and one correct and one incorrect
 answer form a pair. Judging these pairs is about as hard as answering
 the question. GPT-4o, used as a judge with a simple prompt, scored no
-better than chance; reasoning models did much better, and a judge asked
+better than chance. Reasoning models did much better, and a judge asked
 to compare its own answers did worse than on another model’s.
 RewardBench 2 does the same for reward models with fresh human prompts
-and four candidate answers per prompt; models scored about 20 points
+and four candidate answers per prompt. Models scored about 20 points
 lower than on its predecessor. Its scores predict how much a reward
 model helps when picking the best of several samples, but not how well
 it trains a model with RL.</p>
 </div>
-<h3 id="judging-is-as-hard-as-solving">Judging is as hard as
-solving</h3>
+<h3 id="difficulty-of-judging">Difficulty of judging</h3>
 <p>Benchmarks that score a judge by its agreement with crowd preferences
 inherit the crowd’s errors. JudgeBench’s authors note that such work
 assumes <span class="claim" src="2410.12784v2#S1.p2">that crowdsourced
@@ -1908,8 +1909,8 @@ prompt</span><label id="note-92" for="sn-124" class="margin-toggle sidenote-numb
 <p>Scores fell. The abstract says <span class="claim"
 src="2506.01937v2#abstract">models score about 20 points on average
 lower on RewardBench 2 compared to
-RewardBench</span><sup class="sn-ref"><a href="#note-89" title="Same source as note 89">89</a></sup>;
-the introduction says it of the leaders, <span class="claim"
+RewardBench</span><sup class="sn-ref"><a href="#note-89" title="Same source as note 89">89</a></sup>.
+The introduction says it of the leaders, <span class="claim"
 src="2506.01937v2#S1.p6">with leading models on RewardBench (the most
 widely-used existing benchmark) scoring 20 or more points lower on
 RewardBench 2. This includes challenging subsets such as Precise
@@ -1927,10 +1928,10 @@ src="2506.01937v2#S4.T3">google/gemini-2.5-pro* |
 (<a class="cite" href="https://arxiv.org/abs/2506.01937" target="_blank" rel="noopener" data-title="RewardBench 2: Advancing Reward Model Evaluation" data-authors="Saumya Malik, Valentina Pyatkin, Sander Land, and 4 others">Malik et al. 2025</a>).
 As in JudgeBench, an 8B model trained as a verifier beats much larger
 general models used as judges.</p>
-<p>What does a reward-model score predict? For best-of-N sampling, a
-good deal: RewardBench 2 scores and downstream best-of-N results have
-<span class="claim" src="2506.01937v2#S5.SS1.SSS0.Px2.p1">a high Pearson
-correlation of
+<p>Reward-model scores predict downstream use unevenly. For best-of-N
+sampling, a good deal: RewardBench 2 scores and downstream best-of-N
+results have <span class="claim" src="2506.01937v2#S5.SS1.SSS0.Px2.p1">a
+high Pearson correlation of
 0.87</span><label id="note-95" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.01937v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px2.p1">Malik et al. 2025, Section 5.1 Inference-time scaling with Best-of-N Sampling, ‘Results’</a></span></span>.
 For RL training, much less: <span class="claim"
 src="2506.01937v2#S5.SS2.SSS0.Px2.p1">PPO performance quickly saturates
@@ -1949,13 +1950,13 @@ recipe for that model and integrate it into their specific workflow
 rather than the checkpoint
 itself</span><label id="note-98" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.01937v2#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Malik et al. 2025, Section 6 Conclusion</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2506.01937" target="_blank" rel="noopener" data-title="RewardBench 2: Advancing Reward Model Evaluation" data-authors="Saumya Malik, Valentina Pyatkin, Sander Land, and 4 others">Malik et al. 2025</a>).
-A judge benchmark measures the judge on the benchmark’s distribution; a
+A judge benchmark measures the judge on the benchmark’s distribution. A
 policy under optimisation moves off it (6.2 §7 on overoptimisation).</p>
 <details class="deep" id="long-outputs"><summary>Long outputs <span class="lvl-tag">Research level</span></summary>
 <p>Judging long outputs is harder still. On LongJudgeBench, which covers
-deep-research reports, surveys, creative writing and systematic reviews,
-<span class="claim" src="2606.01629v4#S5.SS1.p2">the best configuration,
-Qwen3-Max with reference, reaches an average accuracy of
+deep-research reports, surveys, creative writing, and systematic
+reviews, <span class="claim" src="2606.01629v4#S5.SS1.p2">the best
+configuration, Qwen3-Max with reference, reaches an average accuracy of
 0.6744</span><label id="note-99" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.01629v4#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Chen et al. 2026e, Section 5.1 Main Results</a></span></span>,
 and <span class="claim" src="2606.01629v4#S5.SS1.p2">across all 32
 model–setting combinations, only 12 exceed 0.60, and the overall mean is
@@ -2095,8 +2096,8 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <p>The PPI interval is narrower than the classical one when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{Var}(\hat y - y)</annotation></semantics></math>
 is smaller than
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{Var}(y)</annotation></semantics></math>;
-as the authors put it, <span class="claim"
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{Var}(y)</annotation></semantics></math>.
+As the authors put it, <span class="claim"
 src="2301.09633v4#S1.SS3.p2">because
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>≫</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">N\gg n</annotation></semantics></math>
 , the width of the prediction-powered interval is primarily determined
@@ -2122,8 +2123,8 @@ arithmetic).</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>y</mi></msub><mo>=</mo><mn>0.80</mn></mrow><annotation encoding="application/x-tex">\mu_y = 0.80</annotation></semantics></math>
 of items. The judge has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{tp}} = 0.90</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mn>0.70</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{tn}} = 0.70</annotation></semantics></math>;
-it agrees with the truth on 86% of items and marks 78% correct. We have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mn>0.70</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{tn}} = 0.70</annotation></semantics></math>.
+It agrees with the truth on 86% of items and marks 78% correct. We have
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>g</mi></msub><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">n_g = 200</annotation></semantics></math>
 gold labels and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>j</mi></msub><mo>=</mo><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">n_j = 10{,}000</annotation></semantics></math>
@@ -2134,7 +2135,7 @@ lecture’s figure code.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>0.78</mn><mo>×</mo><mn>0.22</mn><mi>/</mi><mn>10</mn><mo>,</mo><mn>000</mn></mrow></msqrt><mo>=</mo><mn>0.0041</mn></mrow><annotation encoding="application/x-tex">\sqrt{0.78 \times 0.22/10{,}000} = 0.0041</annotation></semantics></math>.
 The 95% interval
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.78</mn><mo>±</mo><mn>0.008</mn></mrow><annotation encoding="application/x-tex">0.78 \pm 0.008</annotation></semantics></math>
-excludes the truth; the bias is about five standard errors, and such an
+excludes the truth. The bias is about five standard errors, and such an
 interval covers 0.80 in 0.2% of repetitions.</li>
 <li>Classical: standard error
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>0.8</mn><mo>×</mo><mn>0.2</mn><mi>/</mi><mn>200</mn></mrow></msqrt><mo>=</mo><mn>0.0283</mn></mrow><annotation encoding="application/x-tex">\sqrt{0.8 \times 0.2/200} = 0.0283</annotation></semantics></math>,
@@ -2162,8 +2163,8 @@ classical, worth
 times as many gold labels.</li>
 </ul>
 <p><a class="figref" href="#fig-ppi">Figure 2</a> draws the four
-intervals and lets the reader change the judge, the model and the sample
-sizes.</p>
+intervals and lets the reader change the judge, the model, and the
+sample sizes.</p>
 <h3 id="power-tuning">Power tuning</h3>
 <p>When the judge is weak, plain PPI can be worse than ignoring it.
 <span class="claim" src="2410.13341v4#S3.SS2.p3">However if the
@@ -2255,7 +2256,7 @@ consistently stays below the value of two suggested by Corollary 7,
 except when current flagship models are used to judge the significantly
 worse LLama2-7b on
 MMLU</span><label id="note-115" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.13341v4#S3.SS7.p5" target="_blank" rel="noopener" title="paragraph S3.SS7.p5">Dorner et al. 2024, Section 3.7 Experiments</a></span></span>.
-It held for judges whose agreement looks high; the judges of MT-Bench,
+It held for judges whose agreement looks high. The judges of MT-Bench,
 for example, <span class="claim" src="2410.13341v4#S2.SS2.p1">have
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>85</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">85\%</annotation></semantics></math>
 agreement with expert
@@ -2276,7 +2277,7 @@ computer vision |
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>189</mn></mrow><annotation encoding="application/x-tex">n=189</annotation></semantics></math>
 |
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>449</mn></mrow><annotation encoding="application/x-tex">n=449</annotation></semantics></math></span><label id="note-118" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.09633v4#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">Angelopoulos et al. 2023, Table 2</a></span></span>
-labels were needed with PPI and without it, a factor of 2.4; for gene
+labels were needed with PPI and without it, a factor of 2.4. For gene
 expression with a transformer predictor, <span class="claim"
 src="2301.09633v4#S3.T2">C Gene expression analysis with transformers |
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>764</mn></mrow><annotation encoding="application/x-tex">n=764</annotation></semantics></math>
@@ -2290,14 +2291,14 @@ strong judge grades a weak model.</p>
 <div id="fig-ppi" class="figure" data-widget="ppi">
 <p><strong>Figure 2.</strong> Three estimates of one model’s accuracy
 from a judge and a few gold labels, computed from the bias and variance
-formulas of §5. Each bar is a 95% interval; the vertical line is the
+formulas of §5. Each bar is a 95% interval. The vertical line is the
 true accuracy. In the default state (true accuracy 0.80, judge
 true-positive rate 0.90 and true-negative rate 0.70, 200 gold labels,
 10,000 judged items) the judge-only interval is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.78</mn><mo>±</mo><mn>0.008</mn></mrow><annotation encoding="application/x-tex">0.78 \pm 0.008</annotation></semantics></math>
-and covers the truth 0.2% of the time; the gold-only interval is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>0.055</mn></mrow><annotation encoding="application/x-tex">\pm 0.055</annotation></semantics></math>;
-prediction-powered inference gives
+and covers the truth 0.2% of the time. The gold-only interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>0.055</mn></mrow><annotation encoding="application/x-tex">\pm 0.055</annotation></semantics></math>.
+Prediction-powered inference gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>0.052</mn></mrow><annotation encoding="application/x-tex">\pm 0.052</annotation></semantics></math>,
 and with power tuning
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>0.045</mn></mrow><annotation encoding="application/x-tex">\pm 0.045</annotation></semantics></math>,
@@ -2310,12 +2311,13 @@ model strong and the judge no better (accuracy 0.90, rates 0.92 and
 is wider than gold-only, and tuning recovers a factor of 1.26. Reduce
 the judged items to 1,000: the judge-only interval widens and covers the
 truth 67% of the time, still not 95%. <em>Simplified:</em> binary
-scores; judge errors independent of everything but the true label;
-normal intervals;
+scores. Judge errors independent of everything but the true label.
+Normal intervals, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">\lambda_{\mathrm{pp}}</annotation></semantics></math>
 at its population optimum.</p>
 </div>
-<h3 id="what-a-correct-ranking-needs">What a correct ranking needs</h3>
+<h3 id="requirements-for-a-correct-ranking">Requirements for a correct
+ranking</h3>
 <p>Ranking several models needs more than one unbiased estimate. Dorner
 et al. give a sufficient condition: if all true scores differ by at
 least
@@ -2337,11 +2339,11 @@ src="2410.13341v4#S3.SS1.p3">it is important for bias to be small for
 all evaluated
 models</span><label id="note-120" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.13341v4#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Dorner et al. 2024, Section 3.1 Uniformly controlling judge bias ensures correct rankings</a></span></span>.
 A judge alone cannot certify it, because its bias depends on the model
-judged (§3); a debiased estimator removes the bias, and then the
+judged (§3). A debiased estimator removes the bias, and then the
 question becomes one of variance, which the factor-two limit makes
 expensive. With models a few points apart, the gold labels needed per
 model are those of 1.4 §7 and 8.1, at best halved.</p>
-<h3 id="ways-around-the-limit">Ways around the limit</h3>
+<h3 id="ways-to-exceed-the-limit">Ways to exceed the limit</h3>
 <p>The limit has stated conditions, and the authors list the exits.
 <span class="claim" src="2410.13341v4#S6.p2">For tasks in which
 evaluation is substantially easier than the task itself, or tasks for
@@ -2369,8 +2371,8 @@ src="2605.29249v1#abstract">efficiency gains beyond power-tuned PPI are
 only possible when the proxy-ground-truth relationship contains
 nonlinear structure; affine cross-task recalibrations are asymptotically
 equivalent to using the original
-proxy</span><sup class="sn-ref"><a href="#note-122" title="Same source as note 122">122</a></sup>;
-in their LLM-judge case study they <span class="claim"
+proxy</span><sup class="sn-ref"><a href="#note-122" title="Same source as note 122">122</a></sup>.
+In their LLM-judge case study they <span class="claim"
 src="2605.29249v1#S2.SS4.p3">employ isotonic regression, since we
 empirically observe that ground truth labels tend to follow a monotonic
 transformation of the LLM
@@ -2399,7 +2401,7 @@ read here.</p>
 <h2>6. Evidence</h2>
 <p>The table collects the measured results this lecture relies on, with
 the setting of each. Rows marked “our arithmetic” are computed from the
-formulas in the cited paper; all others are reported by the paper.</p>
+formulas in the cited paper. All others are reported by the paper.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -2457,7 +2459,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2504.2087
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">N_{\mathrm{var}} = 50</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\sigma_{\mathrm{true}} = 20</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>3</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">n_{\mathrm{bt}} = 3{,}000</annotation></semantics></math></td>
-<td style="text-align: left;">reported “about 56”; 58.7 by their
+<td style="text-align: left;">reported “about 56”, 58.7 by their
 formula, 47.2 exact (our arithmetic)</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>)</td>
@@ -2629,10 +2631,10 @@ model. Its scores have a standard error of about
 points, and its ranks are less certain than its scores. Selecting the
 best of several private variants adds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_{\mathrm{tot}}\,e_N</annotation></semantics></math>
-points; with identical variants this vanishes as votes accumulate, with
-real differences it does not. Unequal sampling, deprecation and
+points. With identical variants this vanishes as votes accumulate, with
+real differences it does not. Unequal sampling, deprecation, and
 deliberate manipulation break the model’s other assumptions. An LLM
-judge has a confusion matrix, not only an agreement rate; its bias is
+judge has a confusion matrix, not only an agreement rate. Its bias is
 false positives minus false negatives, it can differ between models, and
 agreement can hide it. Prediction-powered inference removes the bias
 with gold labels and keeps a valid interval, and power tuning ensures
@@ -2641,58 +2643,58 @@ evaluated model, the saving is at most half of the gold labels.</p>
 <p><strong>Defaults.</strong></p>
 <ul>
 <li>Report a leaderboard score with its interval and the number of
-battles behind it; treat models whose intervals overlap as tied.</li>
+battles behind it. Treat models whose intervals overlap as tied.</li>
 <li>When comparing families on a public leaderboard, ask how many
-variants each tested; correct by
+variants each tested. Correct by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_{\mathrm{tot}}\,e_N</annotation></semantics></math>,
 or compare only fresh entries.</li>
 <li>Validate a judge on items from the distribution and models you will
 judge, and report the full confusion matrix, both label rates, Cohen’s
-kappa and the handling of ties and abstentions.</li>
+kappa, and the handling of ties and abstentions.</li>
 <li>Swap positions in pairwise judging and count inconsistent pairs as
-errors; avoid judging a model with a judge of its own family, or check
+errors. Avoid judging a model with a judge of its own family, or check
 against one from another.</li>
 <li>Never report a judge-only score with a confidence interval as if it
 were unbiased. Use tuned PPI with a gold-labelled sample, and size that
 sample by the classical formula divided by at most two.</li>
-<li>Prefer specialised verifiers, reference answers or checkable tasks
-where evaluation is easier than generation; there the factor-two limit
+<li>Prefer specialised verifiers, reference answers, or checkable tasks
+where evaluation is easier than generation. There the factor-two limit
 does not apply.</li>
 </ul>
 <p><span class="view" data-status="proposed">Our view: treat both
 leaderboards and judges as instruments with an unknown bias that differs
 between the models they measure, and budget gold labels as the scarce
 resource of evaluation. A judge reduces their number by a bounded
-factor; it does not remove the need for
+factor. It does not remove the need for
 them.</span><label for="mn-169" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-169" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
 </section>
 <section id="open-questions" class="core">
 <h2>8. Open questions</h2>
 <ul>
-<li><em>How large is selection bias on the live leaderboard?</em> Singh
-et al. give counts of private variants and a formula; the true spread of
-scores between a provider’s variants,
+<li><em>Selection bias on the live leaderboard.</em> Singh et al. give
+counts of private variants and a formula. The true spread of scores
+between a provider’s variants,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">\sigma_{\mathrm{true}}</annotation></semantics></math>,
 is not observed, and the bias depends on it more than on anything
 else.</li>
-<li><em>Can a single ranking be made robust to strategic voting and
-nomination without losing its meaning?</em> The harmonic Borda variant
-reduces the largest move from 15 to 8 places but slightly increases the
-mean one. Prompt-conditioned rankings and locally stable
+<li><em>Robustness of a single ranking to strategic voting and
+nomination.</em> The harmonic Borda variant reduces the largest move
+from 15 to 8 places but slightly increases the mean one.
+Prompt-conditioned rankings and locally stable
 top-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 sets give up the single number altogether.</li>
-<li><em>When does evaluation become easier than generation?</em> Dorner
-et al.’s factor-two limit holds when the judge is no more accurate than
-the model. Specialised verifiers, references and decomposed rubrics may
-break it on some tasks; on long outputs, references and rubrics did not
-combine well.</li>
-<li><em>Is judge bias the same across the models being compared?</em> A
-judge whose bias is equal for all models gives a correct ranking.
-Whether the self-preference and length biases of §3 differ enough
-between frontier models to reverse close rankings has not been measured
-systematically in the papers read here.</li>
-<li><em>What does a reward-model benchmark predict?</em> RewardBench 2
-predicts best-of-N selection well and PPO training poorly. A benchmark
+<li><em>Conditions under which evaluation is easier than
+generation.</em> Dorner et al.’s factor-two limit holds when the judge
+is no more accurate than the model. Specialised verifiers, references,
+and decomposed rubrics may break it on some tasks. On long outputs,
+references and rubrics did not combine well.</li>
+<li><em>Judge bias across the models being compared.</em> A judge whose
+bias is equal for all models gives a correct ranking. Whether the
+self-preference and length biases of §3 differ enough between frontier
+models to reverse close rankings has not been measured systematically in
+the papers read here.</li>
+<li><em>Predictive validity of reward-model benchmarks.</em> RewardBench
+2 predicts best-of-N selection well and PPO training poorly. A benchmark
 that predicts the second would need to measure the reward model off the
 distribution of its test set.</li>
 </ul>
@@ -2710,7 +2712,7 @@ number, and what happens to the bias with 30,000 battles per copy?</li>
 <li>A judge agrees with human labels on 88% of comparisons. A judge that
 always gives the majority label agrees on 87.6%. What statistic
 separates the two, and what is its value for each?</li>
-<li>A model is truly correct on 80% of items; a judge has a
+<li>A model is truly correct on 80% of items. A judge has a
 true-positive rate of 0.90 and a true-negative rate of 0.70. What score
 does the judge give the model, and why is a judge-only interval from
 10,000 items misleading?</li>
@@ -2725,8 +2727,8 @@ Answers
 <ol type="1">
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>100</mn><mi>/</mi><mn>400</mn></mrow></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.640</mn></mrow><annotation encoding="application/x-tex">1/(1 + 10^{-100/400}) = 0.640</annotation></semantics></math>,
 so 64%. The half-width is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><mo>×</mo><mn>347.4</mn><mi>/</mi><msqrt><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">t</mi></mrow></msub></msqrt></mrow><annotation encoding="application/x-tex">1.96 \times 347.4/\sqrt{n_{\mathrm{bt}}}</annotation></semantics></math>;
-it is 12.4 points at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><mo>×</mo><mn>347.4</mn><mi>/</mi><msqrt><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">t</mi></mrow></msub></msqrt></mrow><annotation encoding="application/x-tex">1.96 \times 347.4/\sqrt{n_{\mathrm{bt}}}</annotation></semantics></math>.
+It is 12.4 points at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>3</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">n_{\mathrm{bt}} = 3{,}000</annotation></semantics></math>
 (§1).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">S</mi></mrow></msub><mo>=</mo><mn>6.34</mn></mrow><annotation encoding="application/x-tex">\sigma_{\mathrm{AS}} = 6.34</annotation></semantics></math>
@@ -2735,14 +2737,14 @@ bias is 9.8 points. Singh et al. use the approximation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>2</mn><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>10</mn></mrow></msqrt><mo>=</mo><mn>2.15</mn></mrow><annotation encoding="application/x-tex">\sqrt{2 \ln 10} = 2.15</annotation></semantics></math>,
 which gives 13.6 and is an upper bound. With 30,000 battles per copy,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">S</mi></mrow></msub><mo>=</mo><mn>2.01</mn></mrow><annotation encoding="application/x-tex">\sigma_{\mathrm{AS}} = 2.01</annotation></semantics></math>
-and the bias falls to 3.1 points; with identical copies it vanishes as
+and the bias falls to 3.1 points. With identical copies it vanishes as
 battles grow, with real differences between copies it would not
 (§2).</li>
 <li>Cohen’s kappa. For the self-preference judge,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>e</mi></msub><mo>=</mo><mn>0.800</mn></mrow><annotation encoding="application/x-tex">p_e = 0.800</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi mathvariant="normal">C</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.880</mn><mo>−</mo><mn>0.800</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.800</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.40</mn></mrow><annotation encoding="application/x-tex">\kappa_{\mathrm C} = (0.880 - 0.800)/(1 - 0.800) = 0.40</annotation></semantics></math>;
-for the always-positive baseline
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi mathvariant="normal">C</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.880</mn><mo>−</mo><mn>0.800</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.800</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.40</mn></mrow><annotation encoding="application/x-tex">\kappa_{\mathrm C} = (0.880 - 0.800)/(1 - 0.800) = 0.40</annotation></semantics></math>.
+For the always-positive baseline
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>o</mi></msub><mo>=</mo><msub><mi>p</mi><mi>e</mi></msub><mo>=</mo><mn>0.876</mn></mrow><annotation encoding="application/x-tex">p_o = p_e = 0.876</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi mathvariant="normal">C</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\kappa_{\mathrm C} = 0</annotation></semantics></math>
@@ -2751,12 +2753,12 @@ and
 two points too low. The judge-only standard error from 10,000 items is
 0.0041, so its 95% interval
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.78</mn><mo>±</mo><mn>0.008</mn></mrow><annotation encoding="application/x-tex">0.78 \pm 0.008</annotation></semantics></math>
-excludes 0.80; it is precise and wrong, and covers the truth in about
+excludes 0.80. It is precise and wrong, and covers the truth in about
 0.2% of repetitions (§5).</li>
 <li>Any unbiased estimator’s variance with many judged items is at least
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>ρ</mi><mrow><mi>y</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>n</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\mathrm{Var}(y)(1 - \rho_{y\hat y}^2)/n_g</annotation></semantics></math>,
 so the saving is at most
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>ρ</mi><mrow><mi>y</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-\rho_{y\hat y}^2)</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>ρ</mi><mrow><mi>y</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-\rho_{y\hat y}^2)</annotation></semantics></math>.
 Dorner et al. prove that agreement no higher than the model’s accuracy
 implies
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>ρ</mi><mrow><mi>y</mi><mover><mi>y</mi><mo accent="true">̂</mo></mover></mrow><mn>2</mn></msubsup><mo>≤</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\rho_{y\hat y}^2 \le 0.5</annotation></semantics></math>,
@@ -2782,7 +2784,7 @@ defences (§2 here).</li>
 <li>Tan et al., “JudgeBench”
 (<a class="cite" href="https://arxiv.org/abs/2410.12784" target="_blank" rel="noopener" data-title="JudgeBench: A Benchmark for Evaluating LLM-based Judges" data-authors="Sijun Tan, Siyuan Zhuang, Kyle Montgomery, and 5 others">Tan et al. 2024</a>):
 how to build pairs with a known answer, and the results for prompted,
-fine-tuned and reward-model judges (§4 here).</li>
+fine-tuned, and reward-model judges (§4 here).</li>
 <li>Malik et al., “RewardBench 2”
 (<a class="cite" href="https://arxiv.org/abs/2506.01937" target="_blank" rel="noopener" data-title="RewardBench 2: Advancing Reward Model Evaluation" data-authors="Saumya Malik, Valentina Pyatkin, Sander Land, and 4 others">Malik et al. 2025</a>):
 the benchmark and its correlation with best-of-N and with PPO (§4
@@ -2799,7 +2801,7 @@ models.</li>
 <li>Dorner et al., “Limits to scalable evaluation at the frontier: LLM
 as Judge won’t beat twice the data”
 (<a class="cite" href="https://arxiv.org/abs/2410.13341" target="_blank" rel="noopener" data-title="Limits to scalable evaluation at the frontier: LLM as Judge won’t beat twice the data" data-authors="Florian E. Dorner, Vivian Y. Nastl, Moritz Hardt">Dorner et al. 2024</a>):
-the bias of judges, power-tuned PPI and the factor-two theorem (§3 and
+the bias of judges, power-tuned PPI, and the factor-two theorem (§3 and
 §5 here).</li>
 <li>Gu et al., “A Survey on LLM-as-a-Judge”
 (<a class="cite" href="https://arxiv.org/abs/2411.15594" target="_blank" rel="noopener" data-title="A Survey on LLM-as-a-Judge" data-authors="Jiawei Gu, Xuhui Jiang, Zhichao Shi, and 13 others">Gu et al. 2024c</a>):
@@ -2910,6 +2912,6 @@ a map of the literature on judge protocols and biases.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.2 · 2026-12-07 · 168 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.3 · 2026-12-07 · 168 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

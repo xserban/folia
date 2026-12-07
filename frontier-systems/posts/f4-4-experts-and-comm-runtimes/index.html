@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Expert parallelism and communication runtimes</h1>
 <p class="subtitle">all-to-all, overlap and GPU-initiated networking</p>
-<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -1466,10 +1466,10 @@ measured</span><sup class="sn-ref"><a href="#note-67" title="Same source as note
 The general point: inside a node the cost is bytes, across nodes it is
 bytes and requests, so the best granularity differs by tier.</p>
 </details>
-<details class="deep" id="expert-parallelism-across-datacenters"><summary>Expert parallelism across datacenters <span class="lvl-tag">Research level</span></summary>
+<details class="deep" id="expert-parallelism-across-data-centres"><summary>Expert parallelism across data centres <span class="lvl-tag">Research level</span></summary>
 <p>At still lower bandwidth, moving tokens may cost more than moving
 experts. A system also named HybridEP (Yang et al., unrelated to
-NVIDIA’s dispatcher) targets training across datacenters, where <span
+NVIDIA’s dispatcher) targets training across data centres, where <span
 class="claim" src="2510.19470v1#abstract">existing overlap brings little
 benefit because data communication takes much
 longer</span><label id="note-69" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.19470v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yang et al. 2025c, abstract</a></span></span>.
@@ -2324,11 +2324,11 @@ comparable only within a row.</p>
 <tbody>
 <tr>
 <td style="text-align: left;">EP all-to-all share of training time,
-before optimization</td>
+before optimisation</td>
 <td style="text-align: left;">20–60% (about 20% in NVL72, 40–60% across
 H100 nodes)</td>
 <td style="text-align: left;">DeepSeek-V3, EP64</td>
-<td style="text-align: left;">none (unoptimized)</td>
+<td style="text-align: left;">none (unoptimised)</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>)</td>
 </tr>
@@ -2371,7 +2371,7 @@ memory</td>
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>)</td>
 </tr>
 <tr>
-<td style="text-align: left;">Throughput, full optimization stack</td>
+<td style="text-align: left;">Throughput, full optimisation stack</td>
 <td style="text-align: left;">368 TFLOP/s per GPU (1,024 H100, FP8
 blockwise); 1,048 (256 GB200, MXFP8)</td>
 <td style="text-align: left;">DeepSeek-V3, force-balanced routing</td>
@@ -2706,7 +2706,7 @@ short. A model that predicts the stretched times from SM count, memory
 traffic and launch order (Kareus treats the energy side) would let a
 scheduler decide per configuration, rather than by trial.</li>
 <li><strong>Expert parallelism across slow links.</strong> For training
-across datacenters, moving experts rather than tokens is one proposal
+across data centres, moving experts rather than tokens is one proposal
 (Yang et al.). Whether model designs such as node-limited routing extend
 to a third, much slower tier is untested in the papers read.</li>
 </ul>
@@ -2960,6 +2960,6 @@ parallelism, host synchronisation and negative overlap results.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.5 · 2026-12-07 · 206 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.6 · 2026-12-07 · 206 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

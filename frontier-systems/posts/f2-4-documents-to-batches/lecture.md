@@ -1,6 +1,6 @@
 # From documents to batches: tokenization, storage formats and deterministic data loading
 
-Source: https://xserban.github.io/folia/stage-fs2/posts/f2-4-documents-to-batches/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs3/posts/f2-4-documents-to-batches/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2025b, Section 2.1 Background on BPE], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 50 minutes at the default depth. This lecture builds on 1.1 (FLOP accounting) and 1.4 (delivered performance), and follows the documents produced in 2.1 to 2.3.*
@@ -138,7 +138,7 @@ The same tension appears in trained models. SuperBPE’s 8B model scores better 
 
 Schaeffer and Koyejo show why a score in bits can move without accuracy moving. For untrained models answering multiple-choice questions by option letter, MMLU accuracy is 0.2295, the fraction of items whose answer is listed first, at every vocabulary size, while its code length moves between 4.34 and 10.00 bits-per-byte [Schaeffer and Koyejo 2026, Section 3 Myth \#2: Lower Bits-Per-Byte Means a Better Model]. They split the code length of a correct answer splits exactly into the cost of answering with one of the options, the cost of choosing the correct option, and the cost of spelling it out whereas accuracy reads only the middle term [Schaeffer and Koyejo 2026, Section 1 Introduction], and find that on trained models, most of the BPB difference between tokenizers lies in the format term [Schaeffer and Koyejo 2026, Section 3 Myth \#2: Lower Bits-Per-Byte Means a Better Model]. Across a sweep of trained models the correlation between BPB and task score is weak: the Pearson correlation between BPB and the score is +0.02 for BLiMP, with a 95% bootstrap interval of \[-0.27,+0.31\]; -0.22 for MBPP; -0.28 for HumanEval; and -0.30 for GSM8K [Schaeffer and Koyejo 2026, Section 3 Myth \#2: Lower Bits-Per-Byte Means a Better Model].
 
-#### Unigram-normalized loss (research level)
+#### Unigram-normalised loss (research level)
 
 An alternative used to fit scaling laws for vocabulary size subtracts what the tokeniser alone predicts: $\mathcal{L}_{u}$ is the model’s loss per token minus that of the tokenizer’s unigram distribution [Schaeffer and Koyejo 2026, Section 4 Myth \#3: Different “Tokenizer-Agnostic” Metrics Yield Consistent Results]. Splitting its logarithm shows that it inherits BPB’s dependence on the tokeniser, because $\mathcal{L}_{u}$ is the difference between the model’s BPB and that of its tokenizer’s unigram model, converted back to a per-token quantity [Schaeffer and Koyejo 2026, Section 4 Myth \#3: Different “Tokenizer-Agnostic” Metrics Yield Consistent Results, ‘Unig…]. In our symbols (base of the logarithm aside),
 
@@ -381,7 +381,7 @@ Two of the study’s three headline numbers concern checkpoint traffic. The thir
 
 - **Measure encoding efficiency where the data is.** Report $c$ (bytes per token) per language and domain of the training mix, not only on English. The token count, and the training cost, of a document scale as $1/c$ (§2).
 - **Account for the vocabulary separately.** $6N$ excludes embeddings. Add $2Vh$ parameters (untied) and about $6hV$ training FLOPs per token for the output projection, which matter for small models (§2).
-- **Compare tokenisers at matched training FLOPs, on tasks, with error bars.** Report BPB with its untrained baseline $\log_2 V / c$, and do not treat BPB, per-token loss, or unigram-normalized loss as tokeniser-neutral (§3 and 1.4 §7).
+- **Compare tokenisers at matched training FLOPs, on tasks, with error bars.** Report BPB with its untrained baseline $\log_2 V / c$, and do not treat BPB, per-token loss, or unigram-normalised loss as tokeniser-neutral (§3 and 1.4 §7).
 - **Expect superword and byte-level methods to change the data path.** Superword tokenisers need a second training stage but no loader changes. Byte-level models with entropy patching put a model into the loader (§1, §4).
 - **Materialise when the pipeline is fixed, and transform online when it changes.** Offline copies make loading indexable and simple. Online transformation avoids rewriting the corpus but makes the loader stateful (§5).
 - **Pack, and choose the cut rule deliberately.** Concatenate-and-split wastes no compute but cuts documents. Best-fit cuts only documents longer than the sequence at a small padding cost. State whether a document mask is used (§6).
@@ -415,7 +415,7 @@ Two of the study’s three headline numbers concern checkpoint traffic. The thir
 12. Why does caching transformed samples not solve the multimodal transformation bottleneck in the production study, and what does?
 13. §3 computes a gap of 1.30 bits per byte between uniform models on BPE and SuperBPE at 200K. Schaeffer and Koyejo measure 0.88. Why can both be right?
 14. Train BPE by hand on the single word “aaabdaaabac” (no spaces, so pretokenisation does nothing), counting overlapping pairs and breaking ties by first occurrence. Give the first three merges and the token count after each. What is the encoding efficiency at the end?
-15. Paper A reports that a larger vocabulary gives lower bits per byte, paper B, from the same kind of runs, that a smaller one gives lower unigram-normalized loss. What can and cannot be concluded about which vocabulary is better?
+15. Paper A reports that a larger vocabulary gives lower bits per byte, paper B, from the same kind of runs, that a smaller one gives lower unigram-normalised loss. What can and cannot be concluded about which vocabulary is better?
 
 Answers
 

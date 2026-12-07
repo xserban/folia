@@ -1,6 +1,6 @@
 # Preference optimization and alignment pipelines: from RLHF to DPO, AI feedback and distillation
 
-Source: https://xserban.github.io/folia/stage-fs2/posts/f6-2-preference-optimization/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs3/posts/f6-2-preference-optimization/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Hong et al. 2024, Section 3 The Role of Supervised Fine-tuning, ‘Generalization over Both Response Styles’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 45 minutes at the default depth. The lecture uses the notation of 1.1 and builds on 1.1 §3 (memory of training state).*
@@ -439,7 +439,7 @@ Our view: for a team choosing between PPO and DPO for the preference stage, the 
 
 ## 11. Check yourself
 
-1.  During RL against a learned reward model, the reward keeps rising while human ratings start to fall. Name the effect and three ways of limiting it, with the evidence for each from this lecture.
+1.  During RL against a learned reward model, the reward keeps rising while human ratings start to fall. Name the effect and four ways of limiting it, with the evidence for each from this lecture.
 2.  Show why the partition function $Z(x)$ does not appear in DPO’s loss. What does DPO need at training time that RLHF also needs, and what does it not need?
 3.  A team post-trains a 70B policy. Compute the static memory and the minimum number of 80 GB H100s for PPO with reward and value models as large as the policy, for DPO, and for SimPO. Which model accounts for most of the difference between PPO and DPO?
 4.  What is the KL from the initial policy of best-of-1,000 and best-of-60,000 sampling? Why do Gao et al. conclude that KL is an inadequate measure of the amount of optimisation across methods?

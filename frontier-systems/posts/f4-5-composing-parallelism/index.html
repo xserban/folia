@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Composing parallelism at frontier scale</h1>
 <p class="subtitle">placement, auto-parallelization, low-communication training and case studies</p>
-<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 50 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds how each
@@ -548,7 +548,7 @@ gives each group a different part of the batch and averages the
 gradients. In its <span class="term"
 data-def="Fully sharded data parallelism: data parallelism in which parameters, gradients and optimizer state are split over the data-parallel group and parameters are all-gathered when a layer needs them (ZeRO stage 3; 4.1)."
 tabindex="0">fully sharded form</span> the parameters, gradients and
-optimizer state are also split over the group, and parameters are
+optimiser state are also split over the group, and parameters are
 gathered when needed (4.1).</li>
 <li><span class="term"
 data-def="Placing different experts of a mixture-of-experts layer on different ranks and sending each token to the ranks of its chosen experts with an all-to-all (4.4)."
@@ -778,7 +778,7 @@ G \;=\; t \cdot p_{\mathrm{cp}} \cdot p_{\mathrm{dp}} \cdot p_{\mathrm{pp}} \;=\
 </annotation></semantics></math></p>
 <p>Each expert’s weights are replicated
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{edp}}</annotation></semantics></math>
-times, and with a distributed optimizer <span class="claim"
+times, and with a distributed optimiser <span class="claim"
 src="2603.07685v2#S3.SS3.SSS2.p5">optimizer states are sharded among
 replicas of the same expert (via
 EDP)</span><label id="note-13" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S3.SS3.SSS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p5">Yan et al. 2026, 3.3. Megatron-Core’s Solution: Parallel Folding and Multi-Dimensional Framework, ‘3.3.2.…</a></span></span>.
@@ -1476,12 +1476,12 @@ takes far longer than the step: a 405B model’s gradients in 16-bit
 precision take more than two minutes to all-reduce over a 100 Gbit/s
 link, against roughly half a minute of computation. DiLoCo lets each
 site train its own copy for H steps and only then averages how far each
-copy has moved, and applies that average with a second, outer optimizer.
+copy has moved, and applies that average with a second, outer optimiser.
 Communication falls by a factor of about H. The open question is the
 cost in model quality: at 4B and 10B parameters with two copies, the
 published results show no loss, and with four copies a small one.
 Another group reports sixteen copies nearly matching a single copy at
-15B with a different inner optimizer.</p>
+15B with a different inner optimiser.</p>
 </div>
 <h3 id="the-data-parallel-axis-across-sites">The data-parallel axis
 across sites</h3>
@@ -1517,14 +1517,14 @@ starts from the global parameters
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="bold-italic">𝜽</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">\boldsymbol{\theta}^{(j-1)}</annotation></semantics></math>,
 runs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
-steps of its inner optimizer (AdamW) on its own data
+steps of its inner optimiser (AdamW) on its own data
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒟</mi><mi>r</mi></msub><annotation encoding="application/x-tex">\mathcal D_r</annotation></semantics></math>,
 and forms the difference</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="bold-italic">𝜽</mi><mi>r</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>=</mo><msub><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">O</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow><mi>H</mi></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi mathvariant="bold-italic">𝜽</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>;</mo><mspace width="0.167em"></mspace><msub><mi mathvariant="script">𝒟</mi><mi>r</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi mathvariant="normal">Δ</mi><mi>r</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>=</mo><msup><mi mathvariant="bold-italic">𝜽</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><msubsup><mi mathvariant="bold-italic">𝜽</mi><mi>r</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \boldsymbol{\theta}_r^{(j)} = \mathrm{InnerOpt}_H\!\left(\boldsymbol{\theta}^{(j-1)};\,\mathcal D_r\right), \qquad \Delta_r^{(j)} = \boldsymbol{\theta}^{(j-1)} - \boldsymbol{\theta}_r^{(j)} .
 </annotation></semantics></math></p>
 <p>The differences are averaged across replicas and applied by an outer
-optimizer, SGD with Nesterov momentum:</p>
+optimiser, SGD with Nesterov momentum:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi mathvariant="normal">Δ</mi><mo accent="true">‾</mo></mover><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mfrac><mn>1</mn><msub><mi>n</mi><mi mathvariant="normal">w</mi></msub></mfrac><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>n</mi><mi mathvariant="normal">w</mi></msub></munderover><msubsup><mi mathvariant="normal">Δ</mi><mi>r</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msup><mi mathvariant="bold-italic">𝒖</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><msub><mi>μ</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mspace width="0.167em"></mspace><msup><mi mathvariant="bold-italic">𝒖</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>+</mo><msup><mover><mi mathvariant="normal">Δ</mi><mo accent="true">‾</mo></mover><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msup><mi mathvariant="bold-italic">𝜽</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><msup><mi mathvariant="bold-italic">𝜽</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><msub><mi>η</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msup><mover><mi mathvariant="normal">Δ</mi><mo accent="true">‾</mo></mover><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>+</mo><msub><mi>μ</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mspace width="0.167em"></mspace><msup><mi mathvariant="bold-italic">𝒖</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \bar\Delta^{(j)} = \frac{1}{n_{\mathrm{w}}}\sum_{r=1}^{n_{\mathrm{w}}} \Delta_r^{(j)}, \qquad \mathbf{u}^{(j)} = \mu_{\mathrm{out}}\, \mathbf{u}^{(j-1)} + \bar\Delta^{(j)}, \qquad \boldsymbol{\theta}^{(j)} = \boldsymbol{\theta}^{(j-1)} - \eta_{\mathrm{out}}\left(\bar\Delta^{(j)} + \mu_{\mathrm{out}}\, \mathbf{u}^{(j)}\right),
 </annotation></semantics></math></p>
@@ -1994,7 +1994,7 @@ tabindex="0">error feedback</span>), so no update is lost, only
 delayed.</p>
 <ul>
 <li><em>DeMo</em> (Peng et al.) works on the momentum of a data-parallel
-optimizer: it <span class="claim" src="2411.19870v2#abstract">decouples
+optimiser: it <span class="claim" src="2411.19870v2#abstract">decouples
 local momentum updates, (ii) applies a fast orthonormal transform (e.g.,
 DCT) followed by top-
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
@@ -2052,7 +2052,7 @@ high-frequency
 components</span><label id="note-101" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.03371v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Nedelkoski et al. 2025, abstract</a></span></span>
 of the outer Nesterov momentum after a discrete cosine transform
 (<a class="cite" href="https://arxiv.org/abs/2510.03371" target="_blank" rel="noopener" data-title="Distributed Low-Communication Training with Decoupled Momentum Optimization" data-authors="Sasho Nedelkoski, Alexander Acker, Odej Kao, and 2 others">Nedelkoski et al. 2025</a>).</li>
-<li><em>MuLoCo</em> (Thérien et al.) changes the inner optimizer to Muon
+<li><em>MuLoCo</em> (Thérien et al.) changes the inner optimiser to Muon
 (Part 3) and reports that <span class="claim"
 src="2505.23725v3#abstract"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">K=16</annotation></semantics></math>
 MuLoCo nearly matches single-worker
@@ -2455,7 +2455,7 @@ speed-ups come from the planners’ authors, on 64 GPUs or fewer.
 Low-communication results come from one paper each, mostly at 2B
 parameters or less. The largest comparisons with data parallelism are at
 10B (two and four replicas) and 15B (sixteen workers, with a Muon inner
-optimizer). The largest cross-site run with detailed measurements is 10B
+optimiser). The largest cross-site run with detailed measurements is 10B
 on 112 GPUs, and a 72B collaborative run has no matched baseline.
 Nothing in the table compares an automatic planner or a cross-site
 method with a hand-built frontier configuration on the same
@@ -2723,7 +2723,7 @@ memory and performance models (§4).</li>
 at the cost of 5/3 the memory of data parallelism (or CPU offload) and
 outer hyperparameters. Quantisation and sparsification divide it
 further. Quality has been measured against data parallelism up to 10B
-with 4 replicas (small losses at 4) and, with a Muon inner optimizer, at
+with 4 replicas (small losses at 4) and, with a Muon inner optimiser, at
 15B with 16 workers. A 72B collaborative run had no matched baseline
 (§5–6).</li>
 <li><strong>Reading a run.</strong> Compare runs only on matching
@@ -2753,7 +2753,7 @@ matched baseline, is not known.</li>
 <li><strong>Composition of the compression methods.</strong>
 Quantisation, top-k with error feedback, and infrequent synchronisation
 are each reported to work. Their combination, and their interaction with
-the outer optimizer’s momentum, has been analysed only at small scale
+the outer optimiser’s momentum, has been analysed only at small scale
 (SparseLoCo’s controlled comparisons are at 2B parameters or less, and
 its 72B run has no matched baseline).</li>
 <li><strong>Elasticity.</strong> INTELLECT-1 added and removed nodes
@@ -3035,6 +3035,6 @@ overlapped, quantised synchronisation, and a run across continents.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.5 · 2026-12-07 · 171 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.6 · 2026-12-07 · 171 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

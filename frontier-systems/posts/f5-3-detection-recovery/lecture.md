@@ -1,6 +1,6 @@
 # Detection, localisation and recovery of failures in large training jobs
 
-Source: https://xserban.github.io/folia/stage-fs2/posts/f5-3-detection-recovery/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs3/posts/f5-3-detection-recovery/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 45 minutes at the default depth. The lecture uses the notation of 1.1 and 1.4 and builds on 1.4 §3 (effective training time), 5.1 (failures at scale), and 5.2 (checkpointing).*

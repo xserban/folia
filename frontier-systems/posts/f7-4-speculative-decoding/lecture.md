@@ -1,6 +1,6 @@
 # Speculative, parallel and diffusion decoding
 
-Source: https://xserban.github.io/folia/stage-fs2/posts/f7-4-speculative-decoding/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs3/posts/f7-4-speculative-decoding/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Leviathan et al. 2022, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 50 minutes at the default depth. The lecture uses the notation of 1.1 and 7.1 and builds on 1.1 §1–§3 (roofline, decode intensity, KV cache), 3.3 §4 (multi-token prediction) and 7.1 §1 (the decode step model and the running example).*
@@ -209,7 +209,7 @@ All drafters plug into the same formula, $\mathcal{S} = n_{\mathrm{v}}\,T_{\math
 
 | Drafter | What it reads | Extra memory | Training | Exact? |
 |:---|:---|:---|:---|:---|
-| Separate small model | tokens | its weights and its own KV cache | pre-trained, same tokenizer | yes |
+| Separate small model | tokens | its weights and its own KV cache | pre-trained, same tokeniser | yes |
 | Copy or n-gram | the prompt and earlier output | none | none | yes |
 | Medusa heads | the target’s last hidden state | a few heads | heads only (Medusa-1) or with the backbone (Medusa-2) | Medusa-1 with rejection sampling |
 | EAGLE layer | the target’s features and tokens shifted by one | one decoder layer and its KV | the layer, target frozen | yes |
@@ -218,7 +218,7 @@ All drafters plug into the same formula, $\mathcal{S} = n_{\mathrm{v}}\,T_{\math
 
 ### Separate small models
 
-Leviathan et al. found that choosing $M_{q}$ to be around two orders of magnitude smaller than $M_{p}$ usually performed best, balancing $\alpha$ and $c$ [Leviathan et al. 2022, Section 3.6 Approximation Models]. Size is not the whole cost, as §3 showed: Decoding Speculative Decoding reports that the draft model’s capability in language modeling does not correlate strongly with its performance in speculative decoding [Yan et al. 2024, Abstract], and that of two 1.3-billion-parameter drafters, the deep variant (NoFT-1.3B) can achieve $3\%$ higher TAR, but the wide variant (NoFT-Wide-1.3B) reduces draft latency by $49\%$ , improving overall throughput by $41\%$ [Yan et al. 2024, Section 4.1 Draft Model Design]. TAR is the paper’s measured counterpart of $n_{\mathrm{v}}$: tokens accepted per iteration (also known as TAR) [Yan et al. 2024, Section 3.3 Understanding Draft Model TAR], not the acceptance rate $\alpha_{\mathrm{acc}}$ (Yan et al. 2024). A five-layer drafter pruned from LLaMA-7B in this way, NoFT-Wide-796M, achieved $97.7\%$ to $111.8\%$ higher throughput compared to the existing Sheared-LLaMA-1.3B model while only using $0.8\%$ of its training tokens [Yan et al. 2024, Table 2]; the paper’s headline “up to 111%” is this comparison with another drafter, not with plain decoding. A separate model must also share the target’s tokenizer, and when no small sibling exists it must be trained. The EAGLE authors compare TinyLLaMA is trained on 3,000B tokens, whereas EAGLE is trained on 2-4B tokens [Li et al. 2024b, Section 1 Introduction].
+Leviathan et al. found that choosing $M_{q}$ to be around two orders of magnitude smaller than $M_{p}$ usually performed best, balancing $\alpha$ and $c$ [Leviathan et al. 2022, Section 3.6 Approximation Models]. Size is not the whole cost, as §3 showed: Decoding Speculative Decoding reports that the draft model’s capability in language modeling does not correlate strongly with its performance in speculative decoding [Yan et al. 2024, Abstract], and that of two 1.3-billion-parameter drafters, the deep variant (NoFT-1.3B) can achieve $3\%$ higher TAR, but the wide variant (NoFT-Wide-1.3B) reduces draft latency by $49\%$ , improving overall throughput by $41\%$ [Yan et al. 2024, Section 4.1 Draft Model Design]. TAR is the paper’s measured counterpart of $n_{\mathrm{v}}$: tokens accepted per iteration (also known as TAR) [Yan et al. 2024, Section 3.3 Understanding Draft Model TAR], not the acceptance rate $\alpha_{\mathrm{acc}}$ (Yan et al. 2024). A five-layer drafter pruned from LLaMA-7B in this way, NoFT-Wide-796M, achieved $97.7\%$ to $111.8\%$ higher throughput compared to the existing Sheared-LLaMA-1.3B model while only using $0.8\%$ of its training tokens [Yan et al. 2024, Table 2]; the paper’s headline “up to 111%” is this comparison with another drafter, not with plain decoding. A separate model must also share the target’s tokeniser, and when no small sibling exists it must be trained. The EAGLE authors compare TinyLLaMA is trained on 3,000B tokens, whereas EAGLE is trained on 2-4B tokens [Li et al. 2024b, Section 1 Introduction].
 
 ### Copying and n-gram drafters
 
@@ -349,7 +349,7 @@ Every result of the lecture is one formula, $\mathcal{S} = n_{\mathrm{v}}\,T_{\m
 |:---|:---|:---|:---|
 | Exact speculative sampling | the target’s output distribution, any drafter | draft time, verification arithmetic | always, when speculating |
 | Relaxed acceptance (typical acceptance) | more tokens accepted at high temperature | output no longer the target’s | only with a quality evaluation |
-| Separate small drafter | no change to the target | training a model with the same tokenizer, its own weights and KV cache, latency set by its depth | when a small sibling exists, make it wide and shallow |
+| Separate small drafter | no change to the target | training a model with the same tokeniser, its own weights and KV cache, latency set by its depth | when a small sibling exists, make it wide and shallow |
 | Copy / n-gram drafter | free drafting | low acceptance outside repetitive output | code edits, retrieval, agent loops |
 | Feature-level layer (EAGLE family) | high acceptance from one layer | training the layer per target | default for dense targets at small and moderate batch |
 | MTP module trained with the model | a drafter at no extra training run | a module trained in pre-training (3.3) | models that ship one (DeepSeek-V3) |

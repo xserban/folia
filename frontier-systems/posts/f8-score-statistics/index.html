@@ -396,7 +396,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>The statistics of an evaluation score</h1>
 <p class="subtitle">standard errors, small samples, repeated trials and item difficulty</p>
-<p class="notice">Version 0.2. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds multiple
@@ -453,7 +453,7 @@ pass^k separate what a model can do from what it does reliably? And when
 does item response theory, which weights questions by how hard and how
 informative they are, change a ranking?</p>
 <p><strong>Running example.</strong> Galleon and Dreadnought on MATH
-(5,000 questions), HumanEval (164) and MGSM (2,500 questions in 250
+(5,000 questions), HumanEval (164), and MGSM (2,500 questions in 250
 clusters), with Miller’s fictional scores, followed from the naive
 reading to the paired and clustered one (§1–§2). A 30-question
 evaluation at about 90% accuracy, the size of many specialised
@@ -470,46 +470,47 @@ and clustered questions. §2 compares two models, paired and unpaired,
 and derives the sample-size formula and its inverse, the smallest
 difference a benchmark can detect. §3 treats small samples and scores
 near the boundary: why the normal interval fails, and the Wilson,
-Clopper–Pearson and Bayesian intervals that replace it. §4 defines
+Clopper–Pearson, and Bayesian intervals that replace it. §4 defines
 pass@k and pass^k, their estimators, and what spread in task difficulty
 does to them. §5 introduces item response theory and what it changes. §6
 collects the evidence with its settings. A summary with a reporting
-checklist, open questions, questions to check yourself, further reading
+checklist, open questions, questions to check yourself, further reading,
 and the trail of sources follow.</p>
 <p><strong>Related lectures.</strong> Lecture 1.4 §7 introduced standard
-errors, clustered errors, paired differences and Miller’s sample-size
-formula at orientation depth, for benchmarks of models and of systems;
-this lecture derives them and goes further. Nondeterminism of GPU
+errors, clustered errors, paired differences, and Miller’s sample-size
+formula at orientation depth, for benchmarks of models and of systems.
+This lecture derives them and goes further. Nondeterminism of GPU
 inference, which makes even greedy decoding a random process, is treated
-in 1.4 §6 and, for serving, in 7.6 §6; here it appears only as one
+in 1.4 §6 and, for serving, in 7.6 §6. Here it appears only as one
 source of the variance within a question. LLM judges, preference
-leaderboards and the correction of a biased judge with a small labelled
-sample are the subject of 8.2; benchmark design, harnesses and
-contamination-resistant benchmarks of 8.3 (decontamination of training
-data: 2.2 §7–§8); the uncertainty of individual answers in production of
-8.4; and pass@K as a measure of what RL training adds of 6.3.</p>
+leaderboards, and the correction of a biased judge with a small labelled
+sample are the subject of 8.2. Benchmark design, harnesses, and
+contamination-resistant benchmarks are the subject of 8.3, with
+decontamination of training data in 2.2 §7–§8. The uncertainty of
+individual answers in production is treated in 8.4, and pass@K as a
+measure of what RL training adds in 6.3.</p>
 <section id="background-estimands-standard-errors-intervals-and-power"
 class="primer core">
-<h2 class="primer">Background: estimands, standard errors, intervals and
-power</h2>
+<h2 class="primer">Background: estimands, standard errors, intervals,
+and power</h2>
 <div class="l1">
 <p><strong>In short.</strong> A benchmark score is computed from a
 sample of questions, so it is an <em>estimate</em> of something larger:
 the score the model would get on all questions of that kind. Its
 <em>standard error</em> says how far the estimate typically lies from
-that target; it shrinks with the square root of the number of questions,
+that target. It shrinks with the square root of the number of questions,
 so four times as many questions halve it. A 95% <em>confidence
 interval</em> is a range computed by a rule that contains the target 95%
-of the time over repeated samples; how often a rule actually achieves
+of the time over repeated samples. How often a rule actually achieves
 that is its <em>coverage</em>. A test of whether two models differ can
 be wrong in two ways, by declaring a difference that is not there or by
-missing one that is; the probability of not missing a real difference of
+missing one that is. The probability of not missing a real difference of
 a given size is the test’s <em>power</em>.</p>
 </div>
 <p>This section collects the terms and formulas the rest of the lecture
 uses. Readers who know them from a statistics course can skip to §1.</p>
 <h3 id="estimand-and-estimate">Estimand and estimate</h3>
-<p>The <em>estimand</em> is the quantity we want to know; the
+<p>The <em>estimand</em> is the quantity we want to know. The
 <em>estimate</em> is the number computed from data. For a benchmark the
 estimate is the mean of the question scores,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mfrac><mn>1</mn><msub><mi>n</mi><mi>q</mi></msub></mfrac><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\hat\mu = \frac{1}{n_q}\sum_i x_i</annotation></semantics></math>,
@@ -533,9 +534,9 @@ questions, and the estimand is the mean
 over that larger set. §1 adopts the second view, which is the one most
 comparisons implicitly make.</p>
 <h3 id="variance-standard-error-and-the-central-limit-theorem">Variance,
-standard error and the central limit theorem</h3>
+standard error, and the central limit theorem</h3>
 <p>The variance of a quantity is the mean squared deviation from its
-mean; for a score that is 1 with probability
+mean. For a score that is 1 with probability
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
 and 0 otherwise it is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(1-m)</annotation></semantics></math>,
@@ -565,12 +566,13 @@ data-def="A range computed from the data by a rule chosen so that, over repeated
 tabindex="0">confidence interval</span> under the normal approximation
 is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn></mrow><annotation encoding="application/x-tex">\hat\mu \pm 1.96</annotation></semantics></math>
-standard errors; 1.96 is the point of the standard normal distribution
-with 2.5% of the probability beyond it on each side. In general we write
+standard errors. The value 1.96 is the point of the standard normal
+distribution with 2.5% of the probability beyond it on each side. In
+general we write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi mathvariant="normal">I</mi></msub><annotation encoding="application/x-tex">z_{\mathrm I}</annotation></semantics></math>
 for this quantile at a chosen false-positive rate (1.96 at 5%,
 two-sided), as in 1.4 §7. The interval is random, because it is computed
-from a random sample; the true value is fixed. The <em>coverage</em>
+from a random sample. The true value is fixed. The <em>coverage</em>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C(\mu)</annotation></semantics></math>
 of an interval rule is the probability, over repeated samples, that the
 interval it produces contains the true
@@ -583,20 +585,20 @@ probability that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
 lies in the range given the data and a prior belief, but its coverage
 can be measured in the same way, and §3 does so.</p>
-<h3 id="tests-false-positives-and-power">Tests, false positives and
+<h3 id="tests-false-positives-and-power">Tests, false positives, and
 power</h3>
 <p>To decide whether two models differ, we compute the difference of
 their scores and its standard error, and declare a difference when the
 95% interval of the difference excludes zero. Two errors are possible. A
 <em>false positive</em> (type I error) declares a difference that is not
-there; with a 95% interval its probability is 5% when the models are
+there. With a 95% interval its probability is 5% when the models are
 equal. A <em>false negative</em> (type II error) misses a real
 difference. The <span class="term"
 data-def="The probability that a test detects a difference of a given size when that difference is real (one minus the false-negative rate); 80% is a common target."
 tabindex="0">statistical power</span> of the comparison for a true
 difference
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
-is the probability of declaring it; we write
+is the probability of declaring it. We write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{II}}</annotation></semantics></math>
 for the normal quantile of the chosen power (0.84 for 80%). Power grows
 with
@@ -770,8 +772,8 @@ conditional mean, also called
 to become
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math>.</p>
 </section>
-<section id="what-a-score-estimates-and-how-noisy-it-is" class="core">
-<h2>1. What a score estimates and how noisy it is</h2>
+<section id="the-estimand-of-a-score-and-its-variance" class="core">
+<h2>1. The estimand of a score and its variance</h2>
 <div class="l1">
 <p><strong>In short.</strong> Treat a benchmark as a sample of questions
 from all the questions it stands for. Its score then varies for two
@@ -782,7 +784,7 @@ and the answers averaged, and vanishes if the score can be read from the
 model’s probabilities. Lowering the sampling temperature is not a fix:
 it changes the model being measured. Questions that come in groups, such
 as several questions about one passage, carry less information than
-their count suggests; on one reading-comprehension benchmark the honest
+their count suggests. On one reading-comprehension benchmark the honest
 error bar is three times the naive one, and 9,622 questions are worth
 about a thousand independent ones.</p>
 </div>
@@ -805,8 +807,8 @@ as a fixed part and a random part, <span class="claim"
 src="2411.00640v1#S2.SS1.p1">decomposing the score into a mean component
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_{i}</annotation></semantics></math>
 and a zero-mean random component
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϵ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\epsilon_{i}</annotation></semantics></math></span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.00640v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Miller 2024, Section 2.1 Independent questions</a></span></span>;
-in our notation</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϵ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\epsilon_{i}</annotation></semantics></math></span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.00640v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Miller 2024, Section 2.1 Independent questions</a></span></span>.
+In our notation</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>m</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ϵ</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi>ϵ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>ϵ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
 x_i = m_i + \epsilon_i, \qquad \mathbb E[\epsilon_i] = 0, \qquad \sigma_i^2 = \mathrm{Var}(\epsilon_i),
 </annotation></semantics></math></p>
@@ -855,8 +857,8 @@ Miller’s example assumes binary scores and question difficulties spread
 uniformly between 0 and 1, so that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math>
 is uniform on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>;
-then <span class="claim"
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>.
+Then <span class="claim"
 src="2411.00640v1#S3.SS1.p4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">\mathrm{Var}(x)=1/12</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">\mathbb{E}[\sigma_{i}^{2}]=1/6</annotation></semantics></math></span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.00640v1#S3.SS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.p4">Miller 2024, Section 3.1 Resampling</a></span></span>,
@@ -880,8 +882,8 @@ resampling in this example is
 <strong>Worked example.</strong> A 500-question benchmark in this
 setting has a standard error of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>12</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>500</mn></mrow></msqrt><mo>=</mo><mn>0.0224</mn></mrow><annotation encoding="application/x-tex">\sqrt{(1/12 + 1/6)/500} = 0.0224</annotation></semantics></math>,
-2.2 points, with one answer per question; 1.6 points with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">K = 4</annotation></semantics></math>;
+2.2 points, with one answer per question, 1.6 points with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">K = 4</annotation></semantics></math>,
 and never less than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>12</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>500</mn></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{(1/12)/500}</annotation></semantics></math>,
 1.3 points, however large
@@ -921,9 +923,9 @@ output</span><label id="note-12" for="sn-12" class="margin-toggle sidenote-numbe
 (<a class="cite" href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener" data-title="Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations" data-authors="Evan Miller">Miller 2024</a>).
 In the uniform example this achieves the full 2/3 reduction. It does not
 apply to answers produced after a chain of thought, which is how
-frontier models are now evaluated on most reasoning benchmarks; for
+frontier models are now evaluated on most reasoning benchmarks. For
 those, resampling is the only lever.</p>
-<p><strong>Not the temperature.</strong> Sampling at temperature 0 also
+<p><strong>Sampling temperature.</strong> Sampling at temperature 0 also
 removes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϵ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\epsilon_i</annotation></semantics></math>,
 but changes what is measured. Miller advises against it <span
@@ -941,14 +943,14 @@ estimator</span><sup class="sn-ref"><a href="#note-13" title="Same source as not
 (<a class="cite" href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener" data-title="Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations" data-authors="Evan Miller">Miller 2024</a>).
 In his first example, a true/false eval whose per-question probabilities
 are uniform at temperature 1 becomes, at temperature 0, a set of
-questions answered always right or always wrong; this <span
+questions answered always right or always wrong. This <span
 class="claim" src="2411.00640v1#S3.SS3.p2">has inadvertently tripled the
 minimum variance in the score data from 1/12 to
 1/4</span><label id="note-14" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.00640v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Miller 2024, Section 3.3 Don’t touch the thermostat!</a></span></span>.
 In the second, the expected score itself moves from 2/3 to 3/4. Greedy
 decoding on GPUs is, besides, not deterministic: batch composition and
-kernel choices change the result (1.4 §6; serving engines’ determinism
-modes in 7.6 §6). That randomness is part of
+kernel choices change the result (1.4 §6, and for serving engines’
+determinism modes 7.6 §6). That randomness is part of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_i^2</annotation></semantics></math>
 like any other, and resampling averages it in the same way.</p>
 <h3 id="clustered-questions">Clustered questions</h3>
@@ -1016,9 +1018,9 @@ and an effective size of
 independent questions. MGSM’s 2,500 questions in 250 clusters of 10
 languages, with a ratio of 1.88, give
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>=</mo><mn>3.53</mn></mrow><annotation encoding="application/x-tex">D_{\mathrm{eff}} = 3.53</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mn>0.28</mn></mrow><annotation encoding="application/x-tex">r_{\mathrm{cl}} = 0.28</annotation></semantics></math>
-and about 710 effective questions (our arithmetic; it treats clusters as
-equal in size, and Table 3’s counts accompany fictional scores, so the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mn>0.28</mn></mrow><annotation encoding="application/x-tex">r_{\mathrm{cl}} = 0.28</annotation></semantics></math>,
+and about 710 effective questions (our arithmetic, which treats clusters
+as equal in size. Table 3’s counts accompany fictional scores, so the
 pairing of counts and ratios is ours). Miller’s conclusion is that <span
 class="claim" src="2411.00640v1#S2.SS2.p5">Failure to adjust standard
 errors for clustered sampling may lead an unsuspecting analyst to
@@ -1033,14 +1035,14 @@ mean</span><label id="note-20" for="sn-25" class="margin-toggle sidenote-number"
 in parentheses, with the number of questions and, for clustered
 benchmarks, the number of clusters. And use the formula that matches the
 score: for binary scores the Bernoulli form
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>n</mi><mi>q</mi></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\hat\mu(1-\hat\mu)/n_q}</annotation></semantics></math>;
-for fractional scores such as F1 the general one, because the Bernoulli
-form <span class="claim" src="2411.00640v1#S2.SS1.p7">will tend to be
-conservative (too
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>n</mi><mi>q</mi></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\hat\mu(1-\hat\mu)/n_q}</annotation></semantics></math>,
+and for fractional scores such as F1 the general one, because the
+Bernoulli form <span class="claim" src="2411.00640v1#S2.SS1.p7">will
+tend to be conservative (too
 wide)</span><label id="note-21" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.00640v1#S2.SS1.p7" target="_blank" rel="noopener" title="paragraph S2.SS1.p7">Miller 2024, Section 2.1 Independent questions</a></span></span>
 there. A bootstrap gives the same answer at large
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>q</mi></msub><annotation encoding="application/x-tex">n_q</annotation></semantics></math>
-for a plain mean; Miller regards it <span class="claim"
+for a plain mean, and Miller regards it <span class="claim"
 src="2411.00640v1#S2.SS1.p7">as unnecessary unless a complicated
 sampling scheme or estimator is being
 used</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>
@@ -1105,7 +1107,7 @@ src="2503.01747v3#S3.SS4.p1">if the outcomes are positively correlated,
 though negative correlation might increase
 variance</span><label id="note-25" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Bowyer et al. 2025, Section 3.4 Failure of CLT-Based Confidence Intervals in Paired Model Comparison Settings</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.01747" target="_blank" rel="noopener" data-title="Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints" data-authors="Sam Bowyer, Laurence Aitchison, Desi R. Ivanova">Bowyer et al. 2025</a>).</p>
-<p><strong>How large is the gain?</strong> With no conditional variance
+<p><strong>Size of the gain.</strong> With no conditional variance
 (scores from next-token probabilities) and equal variances
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
 for the two models, the unpaired variance of the difference is
@@ -1125,14 +1127,14 @@ Miller’s own worked example states a correlation of 0.5 between
 uniformly distributed scores and a reduction <span class="claim"
 src="2411.00640v1#S4.SS2.p5">by 1/3 in relative terms (that is, from 1/6
 to 1/9 in absolute
-terms)</span><label id="note-26" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.00640v1#S4.SS2.p5" target="_blank" rel="noopener" title="paragraph S4.SS2.p5">Miller 2024, Section 4.2 Paired analysis</a></span></span>;
-with his formula, a correlation of 0.5 gives
+terms)</span><label id="note-26" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.00640v1#S4.SS2.p5" target="_blank" rel="noopener" title="paragraph S4.SS2.p5">Miller 2024, Section 4.2 Paired analysis</a></span></span>.
+With his formula, a correlation of 0.5 gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>6</mn><mo>−</mo><mn>2</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>24</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">1/6 - 2 \times (1/24) = 1/12</annotation></semantics></math>,
 a reduction by half, and 1/9 corresponds to a correlation of 1/3 (our
 arithmetic). The direction of the conclusion is unaffected.</p>
 <p><strong>The running example.</strong> Miller’s pairwise table for
 Galleon and Dreadnought, with the clustered error on MGSM, gives the
-difference with its paired standard error, the 95% interval and the
+difference with its paired standard error, the 95% interval, and the
 correlation of the two models’ scores
 (<a class="cite" href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener" data-title="Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations" data-authors="Evan Miller">Miller 2024</a>):</p>
 <table>
@@ -1192,7 +1194,7 @@ conclusion</span><sup class="sn-ref"><a href="#note-2" title="Same source as not
 For MATH and MGSM the paired standard errors in the table follow from
 the single-model ones and the correlations by Miller’s relation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mrow><mi>A</mi><mo>−</mo><mi>B</mi></mrow><mn>2</mn></msubsup><mo>=</mo><msubsup><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mi>A</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mi>B</mi><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mi>A</mi></msub><msub><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mi>B</mi></msub><mspace width="0.167em"></mspace><mi>ρ</mi></mrow><annotation encoding="application/x-tex">\mathrm{SE}_{A-B}^2 = \mathrm{SE}_A^2 + \mathrm{SE}_B^2 - 2\,\mathrm{SE}_A\mathrm{SE}_B\,\rho</annotation></semantics></math>
-(0.7 and 1.7); for HumanEval the same relation gives 2.6 rather than
+(0.7 and 1.7). For HumanEval the same relation gives 2.6 rather than
 2.1, an inconsistency in the fictional numbers that does not change the
 verdict (our arithmetic).</p>
 <h3 id="how-many-questions">How many questions</h3>
@@ -1203,7 +1205,7 @@ and we test at a two-sided false-positive rate with quantile
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi mathvariant="normal">I</mi></msub><annotation encoding="application/x-tex">z_{\mathrm I}</annotation></semantics></math>.
 The test declares a difference when the observed difference exceeds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi mathvariant="normal">I</mi></msub><annotation encoding="application/x-tex">z_{\mathrm I}</annotation></semantics></math>
-standard errors; for it to do so with probability equal to the power,
+standard errors. For it to do so with probability equal to the power,
 the true difference must lie a further
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{II}}</annotation></semantics></math>
 standard errors above that threshold, so
@@ -1256,16 +1258,16 @@ running</span><label id="note-30" for="sn-45" class="margin-toggle sidenote-numb
 Since
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mn>2.80</mn><mo>×</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow></mrow><annotation encoding="application/x-tex">\delta_{\min} = 2.80 \times \mathrm{SE}</annotation></semantics></math>,
 the paired standard errors of the running example give minimum
-detectable differences of about 2.0 points on MATH, 5.9 on HumanEval and
-4.8 on MGSM (our arithmetic). Dreadnought’s apparent leads of 3.1 and
-2.7 points are below what those benchmarks can resolve; Galleon’s 2.5
-points on MATH is just above.</p>
+detectable differences of about 2.0 points on MATH, 5.9 on HumanEval,
+and 4.8 on MGSM (our arithmetic). Dreadnought’s apparent leads of 3.1
+and 2.7 points are below what those benchmarks can resolve; Galleon’s
+2.5 points on MATH is just above.</p>
 <p><strong>Resampling in the formula.</strong> For chain-of-thought
 answers the conditional variances are not zero, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 trades sampling cost against questions. Miller’s second example takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>σ</mi><mi>B</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">\sigma_A^2 = \sigma_B^2 = 1/6</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\omega^2 = 1/9</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\omega^2 = 1/9</annotation></semantics></math>,
 and 198 questions: <span class="claim"
 src="2411.00640v1#S5.p11">increasing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>A</mi></msub><mo>=</mo><msub><mi>K</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">K_{A}=K_{B}</annotation></semantics></math>
@@ -1275,14 +1277,14 @@ from 1 to 10 reduces the Minimum Detectable Effect from 13.2% to
 Ten answers per question cost ten times the generation and buy the
 minimum detectable effect that about 610 questions answered once would
 give, three times as many (our arithmetic). When new questions are
-expensive, as for agentic tasks, resampling is often the cheaper lever;
-when they are cheap, more questions reduce both terms.</p>
+expensive, as for agentic tasks, resampling is often the cheaper lever.
+When they are cheap, more questions reduce both terms.</p>
 <p><strong>Inputs.</strong> The variances must come from somewhere.
 Miller notes that <span class="claim" src="2411.00640v1#A3.p13">the mean
 conditional variance and variance of conditional means will need to be
 estimated from previous data having
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≫</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K\gg 1</annotation></semantics></math></span><label id="note-32" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.00640v1#A3.p13" target="_blank" rel="noopener" title="paragraph A3.p13">Miller 2024, Appendix C Cluster-adjusted sample-size formula</a></span></span>,
-for example a pilot run of an earlier model pair on a subsample; for
+for example a pilot run of an earlier model pair on a subsample. For
 clustered benchmarks the clustered versions <span class="claim"
 src="2411.00640v1#A3.p12">can be plugged into Equations 9 and 10 without
 further
@@ -1300,8 +1302,8 @@ effect of 3.53, behave like about 710 (our arithmetic).</p>
 baselines on many benchmarks. Each comparison at a 5% false-positive
 rate is wrong one time in twenty when there is no difference, so twenty
 comparisons between equally good models produce one “significant” result
-on average. Neither Miller nor Bowyer et al. treat multiple comparisons;
-the standard corrections (testing each comparison at a stricter rate, or
+on average. Neither Miller nor Bowyer et al. treat multiple comparisons.
+The standard corrections (testing each comparison at a stricter rate, or
 controlling the expected share of false discoveries) apply unchanged,
 and the sample-size formula then needs the stricter
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi mathvariant="normal">I</mi></msub><annotation encoding="application/x-tex">z_{\mathrm I}</annotation></semantics></math>.
@@ -1330,7 +1332,7 @@ with a uniform prior. Repeating some tasks, not only running more of
 them, is what lets an interval certify a score.</p>
 </div>
 <h3 id="small-benchmarks">Small benchmarks</h3>
-<p>Bowyer, Aitchison and Ivanova argue that <span class="claim"
+<p>Bowyer, Aitchison, and Ivanova argue that <span class="claim"
 src="2503.01747v3#abstract">while CLT-based methods for uncertainty
 quantification are appropriate when benchmarks consist of thousands of
 examples, they fail to provide adequate uncertainty estimates for LLM
@@ -1355,8 +1357,8 @@ identically distributed (IID), we cannot naively use the size of the
 overall dataset to justify applying the
 CLT</span><label id="note-39" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Bowyer et al. 2025, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.01747" target="_blank" rel="noopener" data-title="Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints" data-authors="Sam Bowyer, Laurence Aitchison, Desi R. Ivanova">Bowyer et al. 2025</a>).</p>
-<h3 id="what-goes-wrong-with-the-normal-interval">What goes wrong with
-the normal interval</h3>
+<h3 id="failures-of-the-normal-interval">Failures of the normal
+interval</h3>
 <p>For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
 correct answers out of
@@ -1378,7 +1380,7 @@ right</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40
 (<a class="cite" href="https://arxiv.org/abs/2503.01747" target="_blank" rel="noopener" data-title="Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints" data-authors="Sam Bowyer, Laurence Aitchison, Desi R. Ivanova">Bowyer et al. 2025</a>).
 Near the boundary it overshoots: 27 of 30 gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.90</mn><mo>±</mo><mn>1.96</mn><mo>×</mo><mn>0.055</mn></mrow><annotation encoding="application/x-tex">0.90 \pm 1.96 \times 0.055</annotation></semantics></math>,
-from 0.793 to 1.007 (our arithmetic). Both happen with real models; on a
+from 0.793 to 1.007 (our arithmetic). Both happen with real models. On a
 20-question tool-use benchmark <span class="claim"
 src="2503.01747v3#S1.F1">The CLT produces invalid intervals, extending
 beyond
@@ -1436,7 +1438,7 @@ for an accuracy, as a function of the true accuracy, computed by summing
 binomial probabilities over every possible number correct. In the
 default state (30 questions, true accuracy 0.90) the normal (Wald)
 interval covers the true value 80.9% of the time, the Wilson and Beta(1,
-1) intervals 97.4%; for the typical result, 27 of 30, the Wald interval
+1) intervals 97.4%. For the typical result, 27 of 30, the Wald interval
 runs from 0.793 to 1.007 and the Wilson interval from 0.744 to 0.965.
 <em>Try:</em> move the true accuracy to 0.95: Wald falls to 78.2%,
 Wilson to 93.9%. Switch to 10 questions at 0.90: Wald covers 65.0%,
@@ -1445,7 +1447,7 @@ Wilson 93.0%. Switch to 1,000 questions: all curves settle near 95%
 1. The sawtooth comes from the discreteness of the number correct, not
 from noise. At the Research level, add the Clopper–Pearson interval,
 which never falls below 95% and is wider. <em>Simplified:</em>
-independent questions with one fixed accuracy; no clustering or sampling
+independent questions with one fixed accuracy. No clustering or sampling
 variance.</p>
 </div>
 <h3 id="intervals-that-work">Intervals that work</h3>
@@ -1453,8 +1455,8 @@ variance.</p>
 class="claim" src="2503.01747v3#S3.SS1.p6">simple Bayesian methods based
 on a Beta-Bernoulli distribution, and the frequentist WS interval
 perform
-well</span><label id="note-44" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S3.SS1.p6" target="_blank" rel="noopener" title="paragraph S3.SS1.p6">Bowyer et al. 2025, Section 3.1 Failure of CLT-Based Confidence Intervals in IID Questions Setting</a></span></span>;
-they <span class="claim" src="2503.01747v3#S3.SS1.p7">recommend using WS
+well</span><label id="note-44" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S3.SS1.p6" target="_blank" rel="noopener" title="paragraph S3.SS1.p6">Bowyer et al. 2025, Section 3.1 Failure of CLT-Based Confidence Intervals in IID Questions Setting</a></span></span>.
+They <span class="claim" src="2503.01747v3#S3.SS1.p7">recommend using WS
 or Bayesian intervals in practice. Both methods are easy to
 apply</span><label id="note-45" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S3.SS1.p7" target="_blank" rel="noopener" title="paragraph S3.SS1.p7">Bowyer et al. 2025, Section 3.1 Failure of CLT-Based Confidence Intervals in IID Questions Setting</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.01747" target="_blank" rel="noopener" data-title="Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints" data-authors="Sam Bowyer, Laurence Aitchison, Desi R. Ivanova">Bowyer et al. 2025</a>).
@@ -1530,19 +1532,19 @@ benchmark
 results</span><label id="note-48" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Bowyer et al. 2025, Section 4 Alternative Views</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.01747" target="_blank" rel="noopener" data-title="Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints" data-authors="Sam Bowyer, Laurence Aitchison, Desi R. Ivanova">Bowyer et al. 2025</a>).
 Averaged over accuracies drawn from that same uniform prior, its
-coverage is exactly the nominal level, by construction; at any single
+coverage is exactly the nominal level, by construction. At any single
 accuracy it can be above or below.</p>
 <p><strong>Worked example.</strong> For 27 of 30 the 95% intervals are:
-Wald 0.793 to 1.007; Wilson 0.744 to 0.965; Bayesian 0.742 to 0.964;
-Clopper–Pearson 0.735 to 0.979. For 20 of 20: Wald the single point 1;
-Wilson 0.839 to 1; Bayesian 0.839 to 0.999; Clopper–Pearson 0.832 to 1
-(our arithmetic, <code>js/math/stats.js</code>). At
+Wald 0.793 to 1.007, Wilson 0.744 to 0.965, Bayesian 0.742 to 0.964, and
+Clopper–Pearson 0.735 to 0.979. For 20 of 20 they are Wald the single
+point 1, Wilson 0.839 to 1, Bayesian 0.839 to 0.999, and Clopper–Pearson
+0.832 to 1 (our arithmetic, <code>js/math/stats.js</code>). At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>q</mi></msub><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">n_q = 30</annotation></semantics></math>
 and accuracies between 0.05 and 0.95 the lowest coverage is 78.2% for
 Wald, 92.1% for Wilson, 92.0% for the Bayesian interval and 95.1% for
 Clopper–Pearson (our arithmetic). The Wilson and Bayesian intervals are
-nearly the same; both are a few hundredths wider than the Wald interval
-near the boundary, and that width is the honest price of thirty
+nearly the same. Both are a few hundredths wider than the Wald interval
+near the boundary, and that width is the price of having only thirty
 questions.</p>
 <p><strong>Other settings.</strong> The failure is not limited to one
 model and independent questions. For clustered questions <span
@@ -1552,17 +1554,17 @@ coverage</span><label id="note-49" for="sn-68" class="margin-toggle sidenote-num
 and <span class="claim" src="2503.01747v3#S3.SS2.p3">only the Bayesian
 method based on a clustered model (Eq.​ 8) achieves the right coverage
 across different sample
-sizes</span><label id="note-50" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Bowyer et al. 2025, Section 3.2 Failure of CLT-Based Confidence Intervals in Clustered Questions Setting</a></span></span>;
-for paired comparisons, <span class="claim"
+sizes</span><label id="note-50" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Bowyer et al. 2025, Section 3.2 Failure of CLT-Based Confidence Intervals in Clustered Questions Setting</a></span></span>.
+For paired comparisons, <span class="claim"
 src="2503.01747v3#S3.SS4.p5">all non-Bayesian methods severely
 underperform when it comes to achieving nominal coverage for small
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span><label id="note-51" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S3.SS4.p5" target="_blank" rel="noopener" title="paragraph S3.SS4.p5">Bowyer et al. 2025, Section 3.4 Failure of CLT-Based Confidence Intervals in Paired Model Comparison Settings</a></span></span>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span><label id="note-51" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S3.SS4.p5" target="_blank" rel="noopener" title="paragraph S3.SS4.p5">Bowyer et al. 2025, Section 3.4 Failure of CLT-Based Confidence Intervals in Paired Model Comparison Settings</a></span></span>,
 and for metrics that are not averages, such as F1, <span class="claim"
 src="2503.01747v3#S3.SS5.p1">the CLT cannot be used to construct
 confidence intervals at
 all</span><label id="note-52" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S3.SS5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.p1">Bowyer et al. 2025, Section 3.5 Failure of CLT-Based Confidence Intervals When Metrics Are Not Simple Averages</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.01747" target="_blank" rel="noopener" data-title="Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints" data-authors="Sam Bowyer, Laurence Aitchison, Desi R. Ivanova">Bowyer et al. 2025</a>).
-The bootstrap is no rescue: <span class="claim"
+The bootstrap does not help: <span class="claim"
 src="2503.01747v3#S5.p1">boostrap intervals also perform
 poorly</span><label id="note-53" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Bowyer et al. 2025, Section 5 Conclusion</a></span></span>.
 The paper declines to name a threshold below which the normal interval
@@ -1571,8 +1573,8 @@ implying the existence of some hard-valued
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>N</mi><mo>*</mo></msup><annotation encoding="application/x-tex">N^{*}</annotation></semantics></math>
 below which the CLT is always invalid and unjustifiable, and above which
 it is always sound and
-reliable</span><label id="note-54" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Bowyer et al. 2025, Section 4 Alternative Views</a></span></span>;
-its argument is rather that the alternatives <span class="claim"
+reliable</span><label id="note-54" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Bowyer et al. 2025, Section 4 Alternative Views</a></span></span>.
+Its argument is rather that the alternatives <span class="claim"
 src="2503.01747v3#S4.p1">perform no worse for large
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 and perform substantially better in the increasingly common small-
@@ -1588,7 +1590,7 @@ in a task is beta-binomial), and the posterior of the global accuracy is
 computed by importance sampling with the prior as proposal. For paired
 comparisons they draw correlated latent normal variables and threshold
 them, so that each model’s marginal accuracy and the correlation between
-models are parameters; again the posterior of the difference is computed
+models are parameters. Again the posterior of the difference is computed
 by importance sampling from the prior. Both are a few lines of code in
 the paper and cost far less than running the models. A
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>-interval
@@ -1676,7 +1678,7 @@ class="claim" src="2609.29140v2#S6.SS3.SSS0.Px1.p1">is narrower than
 exact fixed uniform in 27/528 conditions, with a median width ratio of
 1.509</span><label id="note-65" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.29140v2#S6.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.SSS0.Px1.p1">Cheng et al. 2026, Section 6.3 Evaluation across budgets and settings, ‘Longer paths at equal hard budgets’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2609.29140" target="_blank" rel="noopener" data-title="Cost-Efficient LLM Evaluation: A Framework for Narrow Confidence Intervals Under Fixed Budgets" data-authors="Yezhou Cheng, Runjia Du, Zeming Liu, and 5 others">Cheng et al. 2026</a>).
-This is one 2026 preprint; its point, that a single run per task
+This is one 2026 preprint. Its point, that a single run per task
 estimates a score but cannot certify it, does not depend on the
 particular interval.</p>
 </details>
@@ -1728,7 +1730,7 @@ where both equal the mean success rate. As
 grows, pass@k rises towards the share of tasks the model can solve at
 all, and pass^k falls towards the share it solves every time. pass@k is
 the metric for settings with a verifier, where unit tests or a reviewer
-select the attempt that worked; pass^k is the metric for settings
+select the attempt that worked. pass^k is the metric for settings
 without one, where every attempt has consequences.</p>
 <h3 id="estimators">Estimators</h3>
 <p>To estimate the two quantities, each task is run
@@ -1743,8 +1745,8 @@ per task,
 for pass^k and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi minsize="120%" maxsize="120%" stretchy="true">/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1 - \binom{n_{\mathrm{tr}}-c_i}{k}\big/\binom{n_{\mathrm{tr}}}{k}</annotation></semantics></math>
 for pass@k, each averaged over tasks
-(<a class="cite" href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener" data-title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains" data-authors="Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan">Yao et al. 2024b</a>);
-the second is the estimator introduced for code generation by Chen et
+(<a class="cite" href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener" data-title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains" data-authors="Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan">Yao et al. 2024b</a>).
+The second is the estimator introduced for code generation by Chen et
 al. (2021, not retrieved here). The binomial ratio
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><msub><mi>c</mi><mi>i</mi></msub><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\binom{c_i}{k}/\binom{n_{\mathrm{tr}}}{k}</annotation></semantics></math>
 is the probability that
@@ -1765,7 +1767,7 @@ are biased: squaring the observed rate counts each trial as if it could
 be paired with itself (our arithmetic). The naive estimator for pass@k
 from exactly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
-samples is unbiased but noisy; Chen et al.’s estimator from
+samples is unbiased but noisy. Chen et al.’s estimator from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>&gt;</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">n_{\mathrm{tr}} &gt; k</annotation></semantics></math>
 samples was introduced because <span class="claim"
 src="2608.14711v1#S2.SS2.p1">The naive approach—generate
@@ -1803,14 +1805,14 @@ set to test counts. The paper’s evidence is a counterexample and <span
 class="claim" src="2608.14711v1#S5.p1">synthetic, controlled data rather
 than production
 codebases</span><label id="note-70" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14711v1#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Jiang et al. 2026b, Section 5 Limitations</a></span></span>,
-and it does not name the harnesses that make the error; it is one 2026
+and it does not name the harnesses that make the error. It is one 2026
 preprint. The point does not depend on it:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
 must count whole attempts.</p>
-<h3 id="what-spread-in-difficulty-does">What spread in difficulty
-does</h3>
+<h3 id="the-effect-of-spread-in-difficulty">The effect of spread in
+difficulty</h3>
 <p>If every task had the same success probability
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>,
 pass^k would be
@@ -1844,8 +1846,8 @@ and pass@4 is 98.72% (our arithmetic).</p>
 conversation with a simulated user by <span class="claim"
 src="2406.12045v1#abstract">comparing the database state at the end of a
 conversation with the annotated goal
-state</span><label id="note-71" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.12045v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yao et al. 2024b, abstract</a></span></span>;
-its retail and airline domains have <span class="claim"
+state</span><label id="note-71" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.12045v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yao et al. 2024b, abstract</a></span></span>.
+Its retail and airline domains have <span class="claim"
 src="2406.12045v1#S4.T1">115</span><label id="note-72" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.12045v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Yao et al. 2024b, Table 1</a></span></span>
 and <span class="claim"
 src="2406.12045v1#S4.T1">50</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>
@@ -1876,17 +1878,17 @@ task success rates (pass^1) using function calling (
 (<a class="cite" href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener" data-title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains" data-authors="Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan">Yao et al. 2024b</a>).
 If retail’s failures were spread evenly, pass^8 would be
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.612</mn><mn>8</mn></msup><mo>=</mo><mn>2.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.612^8 = 2.0\%</annotation></semantics></math>
-(our arithmetic, from the table’s 61.2); the reported value is about
+(our arithmetic, from the table’s 61.2). The reported value is about
 twelve times that. One reading is that the failures are concentrated,
-with some tasks solved nearly always and others rarely; a second follows
-below.</p>
+with some tasks solved nearly always and others rarely. A second reading
+follows below.</p>
 <p>A simple model makes the spread a parameter. Let the per-task success
 probabilities follow a beta distribution with mean
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
 and concentration
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ν</mi><mi mathvariant="normal">c</mi></msub><annotation encoding="application/x-tex">\nu_{\mathrm c}</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>∼</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><msub><mi>ν</mi><mi mathvariant="normal">c</mi></msub><mo>,</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>ν</mi><mi mathvariant="normal">c</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m_i \sim \mathrm{Beta}(\mu\nu_{\mathrm c},\,(1-\mu)\nu_{\mathrm c})</annotation></semantics></math>;
-small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><mo>∼</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><msub><mi>ν</mi><mi mathvariant="normal">c</mi></msub><mo>,</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>ν</mi><mi mathvariant="normal">c</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m_i \sim \mathrm{Beta}(\mu\nu_{\mathrm c},\,(1-\mu)\nu_{\mathrm c})</annotation></semantics></math>.
+Small
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ν</mi><mi mathvariant="normal">c</mi></msub><annotation encoding="application/x-tex">\nu_{\mathrm c}</annotation></semantics></math>
 means a wide spread, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ν</mi><mi mathvariant="normal">c</mi></msub><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">\nu_{\mathrm c} \to \infty</annotation></semantics></math>
@@ -1898,23 +1900,23 @@ and pass@k
 <p>With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0.612</mn></mrow><annotation encoding="application/x-tex">\mu = 0.612</annotation></semantics></math>,
 a concentration of 1.4 gives pass^8 = 24.9%, matching τ-bench’s “about
-25%”; at that spread about a quarter of the tasks have a success
+25%”. At that spread about a quarter of the tasks have a success
 probability above 0.9 and 8% below 0.1, and pass@8 is 91.3% rather than
-the coin-flip 99.95% (our arithmetic; the beta model is our choice,
-fitted to one reported point). Correlation between trials of the same
-task would also lift pass^k above
+the coin-flip 99.95% (our arithmetic, where the beta model is our
+choice, fitted to one reported point). Correlation between trials of the
+same task would also lift pass^k above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>m</mi><mi>k</mi></msup><annotation encoding="application/x-tex">m^k</annotation></semantics></math>:
 if a shared simulator or fixed prompt makes the trials of one task fail
 together, they are not the independent draws the definition assumes. The
-published averages cannot separate the two explanations; per-task
+published averages cannot separate the two explanations. Per-task
 success counts could. <a class="figref" href="#fig-passk">Figure 2</a>
 shows how the two metrics move with the mean and the spread.</p>
 <div id="fig-passk" class="figure" data-widget="passk">
 <p><strong>Figure 2.</strong> pass@k and pass^k as the number of
 attempts k grows, for a benchmark whose per-task success probabilities
 follow a beta distribution, computed from the closed forms of §4. Solid
-curves: tasks differ in difficulty; dashed curves: every task equally
-hard (the coin-flip prediction); the strip on the right shows how task
+curves: tasks differ in difficulty. Dashed curves: every task equally
+hard (the coin-flip prediction). The strip on the right shows how task
 success probabilities are spread. In the default state (mean success
 0.612 as gpt-4o on τ-bench retail, concentration 1.4) pass^8 is 24.9%
 against 2.0% for equally hard tasks, and pass@8 is 91.3% against 99.95%.
@@ -1923,10 +1925,10 @@ curves move onto the dashed ones. Set the mean to 0.35 (τ-bench
 airline): with equally hard tasks pass^4 would be 1.5%. At the Research
 level, show the plug-in estimate from 8 trials per task: it overstates
 pass^8 (30.9% instead of 24.9%) and understates pass@8.
-<em>Simplified:</em> independent trials within a task; the beta model of
+<em>Simplified:</em> independent trials within a task. The beta model of
 task difficulty is a choice, not a measurement.</p>
 </div>
-<details class="deep" id="reliability-cost-and-what-to-report"><summary>Reliability, cost and what to report <span class="lvl-tag">Research level</span></summary>
+<details class="deep" id="reliability-cost-and-reporting"><summary>Reliability, cost, and reporting <span class="lvl-tag">Research level</span></summary>
 <p>The two metrics answer different questions, and reporting one of them
 hides the other. τ-bench makes the case for pass^k: <span class="claim"
 src="2406.12045v1#S5.SS1.p3">it is important and challenging not just to
@@ -1943,14 +1945,14 @@ Trials cost money: for the retail domain <span class="claim"
 src="2406.12045v1#S5.SS1.p4">running one trial per task costs around 200
 dollars</span><label id="note-77" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.12045v1#S5.SS1.p4" target="_blank" rel="noopener" title="paragraph S5.SS1.p4">Yao et al. 2024b, Section 5.1 Main results</a></span></span>
 by the paper’s estimate, so eight trials of each of 115 tasks cost on
-the order of 1,600 dollars per model at 2024 prices; the per-task costs
+the order of 1,600 dollars per model at 2024 prices. The per-task costs
 the same sentence states, 0.38 and 0.23 dollars, would give about 70
 dollars per trial instead (our arithmetic). The trial-to-trial variation
 is visible in the paper’s own numbers: the main table gives <span
 class="claim"
 src="2406.12045v1#S5.SS1.tab1">61.2</span><label id="note-78" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.12045v1#S5.SS1.tab1" target="_blank" rel="noopener" title="paragraph S5.SS1.tab1">Yao et al. 2024b, Section 5.1 Main results</a></span></span>,
 <span class="claim"
-src="2406.12045v1#S5.SS1.tab1">35.2</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>
+src="2406.12045v1#S5.SS1.tab1">35.2</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>,
 and <span class="claim"
 src="2406.12045v1#S5.SS1.tab1">48.2</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>
 for retail, airline and their average, from at least three trials per
@@ -1968,8 +1970,8 @@ about 4.5 points (our arithmetic), so the two figures agree within
 noise.</p>
 <p>Two estimation details matter at small trial counts. The unbiased
 estimators need
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>≥</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">n_{\mathrm{tr}} \ge k</annotation></semantics></math>;
-with the paper’s minimum of three trials per task, pass^8 cannot be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>≥</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">n_{\mathrm{tr}} \ge k</annotation></semantics></math>.
+With the paper’s minimum of three trials per task, pass^8 cannot be
 estimated without more trials on the tasks used. And the plug-in
 estimate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>i</mi></msub><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">(c_i/n_{\mathrm{tr}})^k</annotation></semantics></math>
@@ -1982,8 +1984,8 @@ task-level structure: Bowyer et al. note that a benchmark-level number
 <span class="claim" src="2503.01747v3#A4.p3">needs a hierarchical
 Bayesian model with a per-model latent
 variable</span><label id="note-80" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#A4.p3" target="_blank" rel="noopener" title="paragraph A4.p3">Bowyer et al. 2025, Appendix D Pass@K Metric</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2503.01747" target="_blank" rel="noopener" data-title="Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints" data-authors="Sam Bowyer, Laurence Aitchison, Desi R. Ivanova">Bowyer et al. 2025</a>);
-a bootstrap that resamples tasks, keeping each task’s trials together,
+(<a class="cite" href="https://arxiv.org/abs/2503.01747" target="_blank" rel="noopener" data-title="Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints" data-authors="Sam Bowyer, Laurence Aitchison, Desi R. Ivanova">Bowyer et al. 2025</a>).
+A bootstrap that resamples tasks, keeping each task’s trials together,
 is the frequentist counterpart.</p>
 </details>
 </section>
@@ -1992,8 +1994,8 @@ is the frequentist counterpart.</p>
 <div class="l1">
 <p><strong>In short.</strong> A plain average counts every question
 equally, but questions differ. A question every model gets right says
-nothing about which model is better; a question that strong models get
-right and weak ones get wrong says a lot; a question that strong models
+nothing about which model is better. A question that strong models get
+right and weak ones get wrong says a lot. A question that strong models
 get <em>wrong</em> is probably mislabelled. Item response theory, from
 educational testing, models each question’s difficulty and sharpness
 together with each model’s ability. It lets a test pick the most
@@ -2003,8 +2005,8 @@ differently if one of them solved the harder questions. Among more than
 3,000 models on public benchmarks, about a quarter moved by more than
 ten places when ranked by ability instead of accuracy.</p>
 </div>
-<h3 id="one-number-per-question-is-not-enough">One number per question
-is not enough</h3>
+<h3 id="differences-in-difficulty-between-questions">Differences in
+difficulty between questions</h3>
 <p>The standard error of §1 treats questions as exchangeable draws. For
 ranking models that is wasteful. ATLAS’s authors put it directly: <span
 class="claim" src="2511.04689v3#abstract">Existing evaluation protocols
@@ -2058,14 +2060,14 @@ src="2511.04689v3#S3.SS3.p3">accounting for the non-zero probability
 that lower-ability models answer an item correctly for unintended
 reasons</span><sup class="sn-ref"><a href="#note-82" title="Same source as note 82">82</a></sup>.
 The item parameters are fitted jointly with the abilities on a matrix of
-right and wrong answers from many models; once fitted, a new model’s
+right and wrong answers from many models. Once fitted, a new model’s
 ability is estimated from its answers alone.</p>
 <p><strong>Information.</strong> How much an item tells us about ability
 near
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϑ</mi><annotation encoding="application/x-tex">\vartheta</annotation></semantics></math>
 is its Fisher information,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℐ</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>ϑ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mi>p</mi><mi>i</mi><mo>′</mo></msubsup><mo stretchy="false" form="prefix">(</mo><mi>ϑ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>ϑ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>ϑ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal I_i(\vartheta) = p_i&#39;(\vartheta)^2 / \big(p_i(\vartheta)(1 - p_i(\vartheta))\big)</annotation></semantics></math>
-(ATLAS’s equation 2); the standard error of an ability estimate is
+(ATLAS’s equation 2). The standard error of an ability estimate is
 roughly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi mathvariant="script">ℐ</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>ϑ</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{\sum_i \mathcal I_i(\vartheta)}</annotation></semantics></math>
 over the items answered. For the two-parameter model the information is
@@ -2076,7 +2078,7 @@ where it equals
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">a_i^2/4</annotation></semantics></math>.
 <strong>Worked numbers.</strong> An item with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">a_i = 2</annotation></semantics></math>
-carries information 1 at its own difficulty; one with
+carries information 1 at its own difficulty. One with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">a_i = 0.5</annotation></semantics></math>
 carries 0.0625, so sixteen blunt items are worth one sharp one there.
 The sharp item’s information falls to 0.07 two units of ability away
@@ -2124,8 +2126,8 @@ measurement precision. For instance, it matches whole-bank ability
 estimates using only 41 items (0.157 MAE) on HellaSwag (5,600
 items)</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2511.04689" target="_blank" rel="noopener" data-title="Adaptive Testing for LLM Evaluation: A Psychometric Alternative to Static Benchmarks" data-authors="Peiyu Li, Xiuxiu Tang, Si Chen, and 4 others">Li et al. 2025e</a>).</p>
-<h3 id="when-ability-and-accuracy-disagree">When ability and accuracy
-disagree</h3>
+<h3 id="ability-compared-with-accuracy">Ability compared with
+accuracy</h3>
 <p>Ability and accuracy usually agree: <span class="claim"
 src="2511.04689v3#S4.SS4.p1">accuracy and ability are highly correlated
 (0.99 on GSM8K; 0.96 on HellaSwag), systematic differences appear at
@@ -2148,7 +2150,7 @@ evaluated models, 23–31% shift by more than 10 rank
 positions</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2511.04689" target="_blank" rel="noopener" data-title="Adaptive Testing for LLM Evaluation: A Psychometric Alternative to Static Benchmarks" data-authors="Peiyu Li, Xiuxiu Tang, Si Chen, and 4 others">Li et al. 2025e</a>).
 With thousands of models packed into a narrow accuracy range, ten rank
-positions can be a small difference in accuracy; the test of whether the
+positions can be a small difference in accuracy. The test of whether the
 reordering is signal is stability, and ability-based rankings were more
 stable across random halves of each benchmark: <span class="claim"
 src="2511.04689v3#S4.SS5.p2">ability-based ranking improves rank
@@ -2177,13 +2179,13 @@ is used for item calibration or
 reduction</span><sup class="sn-ref"><a href="#note-90" title="Same source as note 90">90</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2511.04689" target="_blank" rel="noopener" data-title="Adaptive Testing for LLM Evaluation: A Psychometric Alternative to Static Benchmarks" data-authors="Peiyu Li, Xiuxiu Tang, Si Chen, and 4 others">Li et al. 2025e</a>).
 Their calibration population is open models on a public leaderboard and
-five benchmarks from before 2024; whether the same reorderings hold for
+five benchmarks from before 2024. Whether the same reorderings hold for
 frontier models on current benchmarks is not shown. <span class="view"
 data-status="proposed">In our reading, accuracy with a paired and, where
 needed, clustered standard error should remain the primary report of a
-comparison, since it needs no model of the items; IRT earns its place in
-choosing which items to run, in comparing models near the ceiling, and
-in auditing
+comparison, since it needs no model of the items, and IRT earns its
+place in choosing which items to run, in comparing models near the
+ceiling, and in auditing
 items.</span><label for="mn-127" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-127" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
 <details class="deep" id="auditing-labels-and-continuous-scores"><summary>Auditing labels and continuous scores <span class="lvl-tag">Research level</span></summary>
 <p>An item whose probability of being answered “correctly”
@@ -2219,7 +2221,7 @@ This is one 2026 preprint.</p>
 Balkır et al. replace the binary response by <span class="claim"
 src="2601.13885v2#abstract">a heteroskedastic normal
 distribution</span><label id="note-95" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.13885v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Balkır et al. 2026, abstract</a></span></span>
-for metrics such as ROUGE, BLEU and LLM-judge scores, and rank models
+for metrics such as ROUGE, BLEU, and LLM-judge scores, and rank models
 with a stopping rule that declares a pair ordered only when confident
 (<a class="cite" href="https://arxiv.org/abs/2601.13885" target="_blank" rel="noopener" data-title="Confident Rankings with Fewer Items: Adaptive LLM Evaluation with Continuous Scores" data-authors="Esma Balkır, Alice Pernthaller, Marco Basaldella, and 2 others">Balkır et al. 2026</a>).
 On five generation benchmarks their ranker <span class="claim"
@@ -2232,7 +2234,7 @@ a figure that <span class="claim" src="2601.13885v2#S1.p6">excludes the
 one-time cost of calibrating item parameters, which is amortized over
 subsequent evaluations and breaks even after roughly 70 model
 evaluations on a
-dataset</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 96">96</a></sup>;
+dataset</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 96">96</a></sup>.
 <span class="claim" src="2601.13885v2#S7.SS3.p2">For pairs where one
 model is ranked strictly higher than the other, overall accuracy is
 99%</span><label id="note-97" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.13885v2#S7.SS3.p2" target="_blank" rel="noopener" title="paragraph S7.SS3.p2">Balkır et al. 2026, Section 7.3 Tie Detection</a></span></span>,
@@ -2256,7 +2258,7 @@ per dataset.</p>
 <div class="l1">
 <p><strong>In short.</strong> Most of the numbers in this lecture are
 worked examples on fictional or simulated data, chosen by the authors to
-illustrate formulas that are standard in statistics; their value lies in
+illustrate formulas that are standard in statistics. Their value lies in
 the arithmetic, which anyone can redo, not in the inputs. The measured
 results are fewer: the clustering ratios on Anthropic models, the
 coverage of intervals in simulation, the pass^k curves of agents on
@@ -2439,10 +2441,10 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2601.1388
 </tbody>
 </table>
 <p><strong>Comparability.</strong> The large-sample results (§1–§2) are
-exact consequences of the central limit theorem and the stated inputs;
-the inputs are what is uncertain, and Miller’s are fictional. The
+exact consequences of the central limit theorem and the stated inputs.
+The inputs are what is uncertain, and Miller’s are fictional. The
 small-sample results (§3) are simulations under stated priors, plus our
-exact sums; they say how methods behave on independent binary questions
+exact sums. They say how methods behave on independent binary questions
 with one fixed accuracy, not on any particular benchmark. The τ-bench
 numbers are from one model in 2024 on 115 retail and 50 airline tasks.
 The IRT results are on open models from a public leaderboard and
@@ -2456,7 +2458,7 @@ clustering) of frontier models on current reasoning or agentic
 benchmarks, which is what the sample-size formula needs. No study
 separates task heterogeneity from correlation between trials in pass^k.
 The pass@k estimator’s original source (Chen et al., 2021) was not
-retrieved; it is described here through τ-bench and Jiang et
+retrieved. It is described here through τ-bench and Jiang et
 al. Hierarchical Bayesian models for whole evaluation tables, and the
 posterior treatment of pass@k, were not retrieved (see the trail).</p>
 </section>
@@ -2474,8 +2476,8 @@ response theory to choose and audit questions, and keep plain accuracy
 with its error bar as the headline.</p>
 </div>
 <p>All standard errors in §1–§2 have the form
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mi>V</mi><mi>/</mi><msub><mi>n</mi><mi>q</mi></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{V/n_q}</annotation></semantics></math>;
-the designs differ in the per-question variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mi>V</mi><mi>/</mi><msub><mi>n</mi><mi>q</mi></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{V/n_q}</annotation></semantics></math>.
+The designs differ in the per-question variance
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>:</p>
 <table>
 <colgroup>
@@ -2496,7 +2498,7 @@ the designs differ in the per-question variance
 <td style="text-align: left;">one model, one answer per question</td>
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathrm{Var}(m) + \mathbb E[\sigma_i^2]</annotation></semantics></math></td>
-<td style="text-align: left;">more questions; resampling; next-token
+<td style="text-align: left;">more questions, resampling, or next-token
 probabilities</td>
 </tr>
 <tr>
@@ -2531,19 +2533,19 @@ scores</td>
 </table>
 <p><strong>A reporting checklist.</strong> These restate the
 recommendations of Miller and of Bowyer et al. and the definitions of
-τ-bench; none is a measured result about which practice leads to better
+τ-bench. None is a measured result about which practice leads to better
 decisions.</p>
 <ol type="1">
 <li>Report every score with its standard error, the number of questions
-and, for clustered benchmarks, the number of clusters; use the clustered
-formula when questions share a passage, a source item or a task.</li>
-<li>Compare models on the same questions with the paired standard error;
-report the difference, its interval and the correlation.</li>
+and, for clustered benchmarks, the number of clusters. Use the clustered
+formula when questions share a passage, a source item, or a task.</li>
+<li>Compare models on the same questions with the paired standard error.
+Report the difference, its interval, and the correlation.</li>
 <li>Before running, compute the minimum detectable difference,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.80</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.80\times</annotation></semantics></math>
-the expected paired standard error at 5% and 80% power; do not read
+the expected paired standard error at 5% and 80% power. Do not read
 differences below it as findings.</li>
-<li>Do not lower the sampling temperature to reduce variance; average
+<li>Do not lower the sampling temperature to reduce variance. Average
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 answers per question instead, choosing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
@@ -2551,17 +2553,17 @@ so that the conditional variance divided by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 is small against the variance between questions.</li>
 <li>With fewer than a few hundred questions, or accuracy near 0 or 1,
-use the Wilson interval or a Bayesian interval with a uniform prior; for
+use the Wilson interval or a Bayesian interval with a uniform prior. For
 clustered or paired small samples, the corresponding Bayesian
 model.</li>
-<li>For agents, run each task several times; report pass^k alongside
+<li>For agents, run each task several times. Report pass^k alongside
 pass^1 (and pass@k where a verifier selects attempts), use the unbiased
 estimators with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>≥</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">n_{\mathrm{tr}} \ge k</annotation></semantics></math>
 independent attempts, and keep a task’s trials together when computing
 error bars.</li>
 <li>Treat item response theory as a tool for choosing items, comparing
-models near the ceiling and finding mislabelled items; report its
+models near the ceiling, and finding mislabelled items. Report its
 fit.</li>
 </ol>
 </section>
@@ -2571,19 +2573,19 @@ fit.</li>
 <li><strong>Variance components of frontier evaluations.</strong> The
 sample-size formula needs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ω</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\omega^2</annotation></semantics></math>,
-the conditional variances and the clustering of current reasoning and
+the conditional variances, and the clustering of current reasoning and
 agentic benchmarks for current models. Miller’s inputs are fictional and
-the only measured clustering ratios are from three older benchmarks;
-published estimates for frontier models on chain-of-thought benchmarks
+the only measured clustering ratios are from three older benchmarks.
+Published estimates for frontier models on chain-of-thought benchmarks
 were not found.</li>
 <li><strong>Heterogeneity or correlation.</strong> pass^k far above the
 coin-flip prediction can come from tasks that differ in difficulty or
 from trials of one task that fail together. Per-task trial counts would
-separate them; benchmarks rarely publish them.</li>
+separate them. Benchmarks rarely publish them.</li>
 <li><strong>Budget allocation.</strong> Cheng et al. show that repeating
 a fraction of tasks lets an interval certify a score, and that skipping
 tasks or long agent paths can make it wider. How to split a fixed budget
-between tasks, repeats and items selected by information, jointly, is
+between tasks, repeats, and items selected by information, jointly, is
 not settled.</li>
 <li><strong>IRT for frontier models.</strong> The ranking shifts and
 item savings were measured on open models and older benchmarks. Whether
@@ -2591,7 +2593,7 @@ a one-dimensional ability fits frontier models on current benchmarks,
 and how often it changes a decision rather than a rank, has not been
 shown.</li>
 <li><strong>Many comparisons.</strong> Benchmark reports compare many
-models on many benchmarks; how much of the published “state of the art”
+models on many benchmarks. How much of the published “state of the art”
 survives a correction for multiple comparisons has not been measured in
 the papers read here.</li>
 </ol>
@@ -2678,13 +2680,13 @@ less than their standard errors.</li>
 <li>Miller, “Adding Error Bars to Evals”
 (<a class="cite" href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener" data-title="Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations" data-authors="Evan Miller">Miller 2024</a>):
 the super-population model, clustered and paired standard errors,
-resampling and the sample-size formula, with derivations in the
-appendices; short and directly usable.</li>
-<li>Bowyer, Aitchison and Ivanova, “Don’t Use the CLT in LLM Evals With
+resampling, and the sample-size formula, with derivations in the
+appendices. Short and directly usable.</li>
+<li>Bowyer, Aitchison, and Ivanova, “Don’t Use the CLT in LLM Evals With
 Fewer Than a Few Hundred Datapoints”
 (<a class="cite" href="https://arxiv.org/abs/2503.01747" target="_blank" rel="noopener" data-title="Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints" data-authors="Sam Bowyer, Laurence Aitchison, Desi R. Ivanova">Bowyer et al. 2025</a>):
-coverage experiments for single models, clusters, paired comparisons and
-F1, with code for the Wilson and Bayesian intervals.</li>
+coverage experiments for single models, clusters, paired comparisons,
+and F1, with code for the Wilson and Bayesian intervals.</li>
 <li>Yao et al., “τ-bench”
 (<a class="cite" href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener" data-title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains" data-authors="Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan">Yao et al. 2024b</a>),
 §3 and §5: the definition of pass^k, its estimator, and what repeated
@@ -2803,6 +2805,6 @@ to split a budget between tasks and repeats.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.2 · 2026-12-07 · 139 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.3 · 2026-12-07 · 139 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Checkpointing and effective training time: from Young–Daly to in-memory and replicated checkpoints
 
-Source: https://xserban.github.io/folia/stage-fs2/posts/f5-2-checkpointing/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs3/posts/f5-2-checkpointing/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wan et al. 2024, Section 2.1 LFM development], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 45 minutes at the default depth. The lecture uses the notation of 1.1 and 1.4 and builds on 1.4 §3 (effective training time) and 4.1 (sharded training state).*

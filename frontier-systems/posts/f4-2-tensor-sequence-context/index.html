@@ -396,7 +396,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Splitting the layer and the sequence</h1>
 <p class="subtitle">tensor, sequence and context parallelism</p>
-<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 55 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds
@@ -882,7 +882,7 @@ The worked ratio above says the same in numbers: a factor of about nine
 between the two tiers, from 0.32 to 2.8.</p>
 <p>The same reasoning has led some mixture-of-experts runs to drop
 tensor parallelism in training altogether. DeepSeek reports that its
-memory optimizations made it <span class="claim"
+memory optimisations made it <span class="claim"
 src="2412.19437v2#S3.SS2.p2">possible to train DeepSeek-V3 without using
 costly Tensor Parallelism
 (TP)</span><label id="note-16" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework</a></span></span>
@@ -1126,7 +1126,7 @@ All of these were measured with <span class="claim"
 src="2205.05198v1#S6.p1">the tenor parallel size is set to
 8</span><label id="note-36" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Korthikanti et al. 2022, Section 6 Evaluations</a></span></span>
 on A100 servers. Which activations to recompute, and how that interacts
-with sharded optimizer state, is 4.1’s subject.</p>
+with sharded optimiser state, is 4.1’s subject.</p>
 </section>
 <section id="context-parallelism-for-softmax-attention" class="core">
 <h2>3. Context parallelism for softmax attention</h2>
@@ -2682,7 +2682,7 @@ their rotary positions too.</li>
 make per-rank work uneven and chunks short. The all-gather form handles
 any mask, and Megatron-Core’s Dynamic-CP changes the degree per
 micro-batch.</li>
-<li><em>Utilization figures.</em> Check whether causal attention is
+<li><em>Utilisation figures.</em> Check whether causal attention is
 counted as half or full before comparing MFU across papers.</li>
 <li><em>Naming.</em> “Sequence parallelism” in DeepSpeed-Ulysses, USP,
 and LoongTrain is this lecture’s context parallelism.</li>
@@ -2989,6 +2989,6 @@ layers.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.5 · 2026-12-07 · 179 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.6 · 2026-12-07 · 179 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

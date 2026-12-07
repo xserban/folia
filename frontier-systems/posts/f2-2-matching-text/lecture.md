@@ -1,6 +1,6 @@
 # Matching text at scale: deduplication, decontamination and membership inference
 
-Source: https://xserban.github.io/folia/stage-fs2/posts/f2-2-matching-text/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs3/posts/f2-2-matching-text/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Penedo et al. 2024, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 50 minutes at the default depth. This lecture sits between 2.1 (crawl to candidate documents) and 2.3 (the token budget).*
@@ -228,7 +228,7 @@ The authors offer a hypothesis, not a measurement: the main improvement gained f
 
 ### Repeat count as a quality signal
 
-Fang et al. test the same idea on a filtered corpus, DCLM-baseline, with 7B models trained on DCLM-baseline for 138B tokens [Fang et al. 2025, Table 2]. They find that filtering itself selects for repeated documents: web data filtering results in a bias towards documents that are more often partially duplicated [Fang et al. 2025, Section 1 Introduction], so that deduplicating afterwards will therefore reduce the precision of the overall filtering step [Fang et al. 2025, Section 1 Introduction]. Their comparison, in DCLM’s Core score (a centered accuracy averaged over 22 tasks) and on MMLU, a multiple-choice knowledge benchmark:
+Fang et al. test the same idea on a filtered corpus, DCLM-baseline, with 7B models trained on DCLM-baseline for 138B tokens [Fang et al. 2025, Table 2]. They find that filtering itself selects for repeated documents: web data filtering results in a bias towards documents that are more often partially duplicated [Fang et al. 2025, Section 1 Introduction], so that deduplicating afterwards will therefore reduce the precision of the overall filtering step [Fang et al. 2025, Section 1 Introduction]. Their comparison, in DCLM’s Core score (a centred accuracy averaged over 22 tasks) and on MMLU, a multiple-choice knowledge benchmark:
 
 | Sampling of DCLM-baseline                            | Core | MMLU |
 |:-----------------------------------------------------|:-----|:-----|

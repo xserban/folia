@@ -396,7 +396,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Accounting for a deployment</h1>
 <p class="subtitle">cost per outcome, model routing, energy and reporting obligations</p>
-<p class="notice">Version 0.2. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 50 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the share
@@ -461,7 +461,7 @@ it.</p>
 measurement come from papers. The prices and throughputs come from a
 benchmark’s web pages, the cost practices from a practitioner
 foundation, and the regulatory obligations from the European
-Commission’s pages and the published text of the Code of Practice; a few
+Commission’s pages and the published text of the Code of Practice. A few
 figures are available only through secondary guides or legal summaries.
 Each claim names its source, and figures from secondary pages appear
 only at the Research level.</p>
@@ -483,12 +483,12 @@ sources follow.</p>
 <p><strong>Related lectures.</strong> Delivered throughput and energy
 per token at orientation depth are 1.4 §3 and §8, which also introduce
 Google’s per-prompt measurement. How a serving engine trades throughput
-against interactivity is 7.1; prefix caching and the cache hit rate are
-7.2; disaggregated serving and the InferenceX comparison are 7.3 §6;
-routing requests among replicas of one model is 7.6 §1 (this lecture
+against interactivity is 7.1. Prefix caching and the cache hit rate are
+7.2. Disaggregated serving and the InferenceX comparison are 7.3 §6.
+Routing requests among replicas of one model is 7.6 §1 (this lecture
 routes among different models). Model judges, which can serve as quality
 estimators for routers, are 8.2. Production monitoring, which detects
-the incidents reported here, is 8.4; guardrails and the frontier safety
+the incidents reported here, is 8.4. Guardrails and the frontier safety
 frameworks of the large laboratories are 8.5. Training cost and
 checkpoint cost belong to Part 1 and 5.2.</p>
 <section
@@ -506,7 +506,7 @@ beginnings, cached tokens at a lower price. A provider that runs its own
 accelerators pays per accelerator-hour instead, so its cost per token is
 the hourly cost divided by the tokens the accelerator produces in an
 hour. An answer counts as a <em>success</em> when it meets a quality bar
-agreed for the task. Energy is power multiplied by time; a data centre’s
+agreed for the task. Energy is power multiplied by time. A data centre’s
 <em>power usage effectiveness</em> says how much extra energy the
 building uses for cooling and power conversion on top of the computers,
 and its <em>water usage effectiveness</em> how much water it consumes
@@ -563,7 +563,7 @@ hardware, pays for time. The <span class="term"
 data-def="The full cost of owning and running a piece of hardware over its life: purchase spread over its service years plus power, cooling, space, networking and operations; divided by hours it gives a cost per accelerator-hour (8.6)."
 tabindex="0">total cost of ownership</span> of an accelerator spreads
 its purchase price over its service life and adds power, cooling,
-networking, space and operations; divided by hours it gives an hourly
+networking, space and operations. Divided by hours it gives an hourly
 cost
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi mathvariant="normal">h</mi></msub><annotation encoding="application/x-tex">c_{\mathrm h}</annotation></semantics></math>.
 The accelerator produces
@@ -579,7 +579,7 @@ paid for whether or not it is used.</p>
 <em>successful outcome</em> is a response that meets a quality bar set
 for the task: a correct classification, a resolved support ticket, a
 patch that passes the tests. Who sets the bar, and how it is measured,
-are the questions of 8.1–8.3; this lecture takes the bar as given and
+are the questions of 8.1–8.3. This lecture takes the bar as given and
 asks what each success costs.</p>
 <h3 id="energy-water-and-carbon">Energy, water and carbon</h3>
 <p>Power is measured in watts and energy in joules or watt-hours
@@ -590,7 +590,7 @@ Energy per token is average power divided by throughput,
 data-def="A data centre’s total energy divided by the energy delivered to its computing equipment; 1.1 means cooling, power conversion and lighting add 10% (8.6)."
 tabindex="0">power usage effectiveness</span> (PUE) of a data centre is
 its total energy divided by the energy delivered to the computing
-equipment; a PUE of 1.1 means that cooling, power conversion and
+equipment. A PUE of 1.1 means that cooling, power conversion and
 lighting add 10%. The <span class="term"
 data-def="Water consumed on site by a data centre, mostly evaporated in cooling, per kilowatt-hour of energy, in litres per kilowatt-hour (8.6)."
 tabindex="0">water usage effectiveness</span> (WUE) is the water
@@ -600,7 +600,7 @@ data-def="Greenhouse-gas emissions per unit of electricity, in grams of CO2-equi
 tabindex="0">emission factor</span> converts electricity into
 greenhouse-gas emissions in grams of CO₂-equivalent per kilowatt-hour. A
 <em>location-based</em> factor uses the average mix of the grid where
-the electricity is drawn; a <em>market-based</em> factor credits the
+the electricity is drawn, and a <em>market-based</em> factor credits the
 company’s purchases of clean electricity. <span class="term"
 data-def="Emissions released in manufacturing and transporting hardware, as opposed to running it; counted in Scope 3 and spread over the hardware’s use (8.6)."
 tabindex="0">Embodied emissions</span> are those released in
@@ -727,7 +727,7 @@ per million (our arithmetic), not the page’s $0.13: hourly costs and
 throughputs should be taken from one run, or the mismatch stated.</p>
 <p>Two further points limit these numbers. The blog’s rule divides by
 <em>total</em> tokens, and the compare pages do not say whether their
-throughput counts input tokens as well as output tokens; for an 8k/1k
+throughput counts input tokens as well as output tokens. For an 8k/1k
 request the two readings differ ninefold per answer. And the price
 depends on the speed each user receives. At 65 tokens per second per
 user GB200 NVL72 produces 6,057 tokens per second per accelerator, at
@@ -742,7 +742,7 @@ of the paid hours produces tokens at rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
 and the rest is idle, the cost per token rises by the factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">1/u</annotation></semantics></math>.
-Cloud pricing makes this visible for reserved capacity; the FinOps
+Cloud pricing makes this visible for reserved capacity. The FinOps
 Foundation lists <span class="claim"
 src="url_finops-org-wg-finops-for-ai-overview#t2">Provisioned capacity |
 Fixed block of throughput, billed whether used or
@@ -786,7 +786,7 @@ Token-billed API usage cannot idle; your GPU fleet can, and mostly
 does</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>
 (<a class="cite" href="https://wetheflywheel.com/en/guides/ai-finops-gpu-cost-management/" target="_blank" rel="noopener" data-title="AI FinOps &amp; GPU Cost Management: The Practical Guide">AI FinOps &amp; GPU Cost Management: The Practical Guide</a>).
 Taken at face value, a utilisation of 5% would multiply the cost per
-token of that capacity twentyfold; the figure describes enterprise
+token of that capacity twentyfold. The figure describes enterprise
 clusters, not the large serving fleets InferenceX models, and it is a
 single vendor’s measurement.</p>
 </details>
@@ -797,7 +797,7 @@ class="core">
 <div class="l1">
 <p><strong>In short.</strong> A customer pays for each request the
 tokens it sends, at one price, and the tokens it receives, usually at a
-higher one; input read from a provider’s cache costs less. Multiplying
+higher one. Input read from a provider’s cache costs less. Multiplying
 out a real workload shows that input usually dominates, because
 applications send long prompts for short answers. Agents make this
 worse: every call resends the whole conversation so far, so the input of
@@ -837,7 +837,7 @@ per million tokens, the cost of one request is</p>
 C_{\mathrm{req}} \;=\; \frac{n_{\mathrm{in}}\big[(1-h_{\mathrm{hit}})\,c_{\mathrm{in}} + h_{\mathrm{hit}}\,c_{\mathrm{hit}}\big] + n_{\mathrm{out}}\,c_{\mathrm{out}}}{10^{6}},
 </annotation></semantics></math></p>
 <p>plus, for some interfaces, a fixed charge per call. Writing a prompt
-into the cache is itself charged at some providers; the FinOps paper
+into the cache is itself charged at some providers. The FinOps paper
 notes that <span class="claim"
 src="url_finops-org-wg-token-economics-saas#p26">writing to the cache
 costs extra, so caching pays only when entries are
@@ -866,8 +866,8 @@ cost although an input token costs half as much as an output token. The
 prices date from March 2023, when <span class="claim"
 src="2305.05176v1#S4.T1">The cost was
 retrieved</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.05176v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Chen et al. 2023d, Table 1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2305.05176" target="_blank" rel="noopener" data-title="FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance" data-authors="Lingjiao Chen, Matei Zaharia, James Zou">Chen et al. 2023d</a>);
-the structure, not the level, is the point here.</p>
+(<a class="cite" href="https://arxiv.org/abs/2305.05176" target="_blank" rel="noopener" data-title="FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance" data-authors="Lingjiao Chen, Matei Zaharia, James Zou">Chen et al. 2023d</a>).
+The structure, not the level, is the point here.</p>
 <h3 id="cost-per-successful-outcome">Cost per successful outcome</h3>
 <p>A request that produced an unusable answer was paid for all the same.
 The FinOps Foundation therefore recommends reporting, next to cost per
@@ -949,7 +949,7 @@ n_{\mathrm{in}}^{\mathrm{sess}} \;=\; n_{\mathrm t}\,n_{\mathrm{sys}} \;+\; n_\D
 <p>input tokens, quadratic in the number of turns (our construction).
 Only
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>+</mo><msub><mi>n</mi><mi mathvariant="normal">t</mi></msub><msub><mi>n</mi><mi mathvariant="normal">Δ</mi></msub></mrow><annotation encoding="application/x-tex">n_{\mathrm{sys}} + n_{\mathrm t} n_\Delta</annotation></semantics></math>
-of them are new; the rest is a prefix the provider has seen before,
+of them are new. The rest is a prefix the provider has seen before,
 which a prompt cache can serve if the session’s calls reach the same
 cache before it expires.</p>
 <p><strong>Worked example</strong> (our construction). Twenty calls, a
@@ -1020,7 +1020,7 @@ that leave out the harness underreport
 cost</span><label id="note-31" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.finops.org/wg/token-economics-saas/" target="_blank" rel="noopener" title="paragraph p39">Managing AI Token Costs from Direct Model Provider APIs, ¶39</a></span></span>
 (<a class="cite" href="https://www.finops.org/wg/token-economics-saas/" target="_blank" rel="noopener" data-title="Managing AI Token Costs from Direct Model Provider APIs">Managing AI Token Costs from Direct Model Provider APIs</a>).
 These are practitioner estimates from an industry body, not
-measurements; the paper itself advises that <span class="claim"
+measurements, and the paper itself advises that <span class="claim"
 src="url_finops-org-wg-token-economics-saas#p27">Rates change often, so
 confirm current provider pricing before using any figure in a
 forecast</span><label id="note-32" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.finops.org/wg/token-economics-saas/" target="_blank" rel="noopener" title="paragraph p27">Managing AI Token Costs from Direct Model Provider APIs, ¶27</a></span></span>
@@ -1034,8 +1034,8 @@ and estimates that <span class="claim"
 src="url_wetheflywheel-com-en-guides-ai-finops-gpu-cost-management#p5">A
 single user task in an agentic workflow triggers an estimated 10-20 LLM
 calls</span><label id="note-34" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://wetheflywheel.com/en/guides/ai-finops-gpu-cost-management/" target="_blank" rel="noopener" title="paragraph p5">AI FinOps &amp; GPU Cost Management: The Practical Guide, Where the money goes: inference ate the budget</a></span></span>
-(<a class="cite" href="https://wetheflywheel.com/en/guides/ai-finops-gpu-cost-management/" target="_blank" rel="noopener" data-title="AI FinOps &amp; GPU Cost Management: The Practical Guide">AI FinOps &amp; GPU Cost Management: The Practical Guide</a>);
-the session formula above is that model with the growth of the history
+(<a class="cite" href="https://wetheflywheel.com/en/guides/ai-finops-gpu-cost-management/" target="_blank" rel="noopener" data-title="AI FinOps &amp; GPU Cost Management: The Practical Guide">AI FinOps &amp; GPU Cost Management: The Practical Guide</a>).
+The session formula above is that model with the growth of the history
 made explicit.</p>
 </details>
 </section>
@@ -1051,10 +1051,11 @@ on to a more expensive model only if the score is too low. A
 which model to call. Both depend on one thing: how well a scorer can
 tell which queries the cheap model gets right. With a good scorer, a
 cascade can match the expensive model’s accuracy at a fraction of its
-cost; with a poor one it pays for two calls on most queries and gains
-nothing. The interactive figure lets you see where that line falls.
-Within a conversation there is a further cost: switching to another
-model discards the cache of the conversation built up so far.</p>
+cost, but with a poor one it pays for two calls on most queries and
+gains nothing. The interactive figure lets you see where that line
+falls. Within a conversation there is a further cost: switching to
+another model discards the cache of the conversation built up so
+far.</p>
 </div>
 <h3 id="cascades">Cascades</h3>
 <p>FrugalGPT introduced the cascade for model APIs: <span class="claim"
@@ -1066,8 +1067,8 @@ needed</span><label id="note-35" for="sn-43" class="margin-toggle sidenote-numbe
 <span class="claim" src="2305.05176v1#S3.SS0.SSS0.Px3.p2">The key
 components of LLM cascade consist of two elements: (i) a generation
 scoring function and (ii) an LLM
-router</span><label id="note-36" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.05176v1#S3.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p2">Chen et al. 2023d, Section 3 How to Use LLMs Affordably and Accurately, ‘Strategy 3: LLM cascade’</a></span></span>;
-at each stage the cascade <span class="claim"
+router</span><label id="note-36" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.05176v1#S3.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p2">Chen et al. 2023d, Section 3 How to Use LLMs Affordably and Accurately, ‘Strategy 3: LLM cascade’</a></span></span>.
+At each stage the cascade <span class="claim"
 src="2305.05176v1#S3.SS0.SSS0.Px3.p2">returns the generation if the
 score is higher than a threshold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝝉</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\boldsymbol{\tau}_{i}</annotation></semantics></math>
@@ -1082,7 +1083,7 @@ We write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi mathvariant="normal">c</mi></msub><annotation encoding="application/x-tex">\theta_{\mathrm c}</annotation></semantics></math>
 for such a threshold.</p>
 <p>On a news-classification task (HEADLINES) the learned cascade first
-asks GPT-J, a small open model; <span class="claim"
+asks GPT-J, a small open model: <span class="claim"
 src="2305.05176v1#S4.SS0.SSS0.Px2.p1">If the score of this answer is
 greater than 0.96, the answer is accepted as the final response.
 Otherwise, J1-L is queried. J1-L’s answer is accepted as the final
@@ -1147,7 +1148,7 @@ often</span><sup class="sn-ref"><a href="#note-45" title="Same source as note 45
 (<a class="cite" href="https://arxiv.org/abs/2406.18665" target="_blank" rel="noopener" data-title="RouteLLM: Learning to Route LLMs with Preference Data" data-authors="Isaac Ong, Amjad Almahairi, Vincent Wu, and 5 others">Ong et al. 2024</a>).
 (In this series
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-is 1.1’s exponent; we call RouteLLM’s threshold
+is 1.1’s exponent, and we call RouteLLM’s threshold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi mathvariant="normal">r</mi></msub><annotation encoding="application/x-tex">\theta_{\mathrm r}</annotation></semantics></math>.)
 The win-prediction models are trained on <span class="claim"
 src="2406.18665v4#S5.p1">the 80K Chatbot Arena
@@ -1160,8 +1161,8 @@ model and quality as the <em>performance gap recovered</em> (PGR), which
 <span class="claim" src="2406.18665v4#S3.SS2.p4">captures how much of
 the performance difference between the weak and strong models is
 recovered by the router
-model</span><label id="note-47" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18665v4#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Ong et al. 2024, Section 3.2 Metrics</a></span></span>;
-the <em>call-performance threshold</em>
+model</span><label id="note-47" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18665v4#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Ong et al. 2024, Section 3.2 Metrics</a></span></span>,
+and the <em>call-performance threshold</em>
 CPT(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>%)
 <span class="claim" src="2406.18665v4#S3.SS2.p6">represents the minimum
 percentage of calls to the strong model needed to reach the desired
@@ -1179,7 +1180,7 @@ quality) |
 (benchmark, then the cost-saving ratio at a performance gap recovered of
 50%, with the share of GPT-4’s quality this reaches, and at 80%)
 (<a class="cite" href="https://arxiv.org/abs/2406.18665" target="_blank" rel="noopener" data-title="RouteLLM: Learning to Route LLMs with Preference Data" data-authors="Isaac Ong, Amjad Almahairi, Vincent Wu, and 5 others">Ong et al. 2024</a>).
-The table’s caption calls these ratios savings over GPT-4; the text
+The table’s caption calls these ratios savings over GPT-4, and the text
 computes them against a router that sends queries at random (Research
 level below). The router also fails where its training data does not
 reach: <span class="claim" src="2406.18665v4#S5.SS1.p4">On MMLU (Table
@@ -1264,12 +1265,12 @@ dependence on the scorer concrete with a synthetic two-model cascade
 (our construction). A small model answers correctly on a share
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi mathvariant="normal">S</mi></msub><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">a_{\mathrm S} = 0.6</annotation></semantics></math>
 of queries and a large model on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi mathvariant="normal">L</mi></msub><mo>=</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">a_{\mathrm L} = 0.85</annotation></semantics></math>;
-the large model is right on 95% of the queries the small one gets right
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi mathvariant="normal">L</mi></msub><mo>=</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">a_{\mathrm L} = 0.85</annotation></semantics></math>.
+The large model is right on 95% of the queries the small one gets right
 and on 70% of the rest. A scorer gives each small-model answer a score
 drawn from a normal distribution with unit variance, centred at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>d</mi><mo>′</mo></msup><annotation encoding="application/x-tex">d&#39;</annotation></semantics></math>
-if the answer is right and at 0 if it is wrong; the separation
+if the answer is right and at 0 if it is wrong, and the separation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>d</mi><mo>′</mo></msup><annotation encoding="application/x-tex">d&#39;</annotation></semantics></math>
 fixes the scorer’s quality, measured as the area under its ROC curve,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">O</mi><mi mathvariant="normal">C</mi></mrow><mo>=</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>d</mi><mo>′</mo></msup><mi>/</mi><msqrt><mn>2</mn></msqrt><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{AUROC} = \Phi(d&#39;/\sqrt2)</annotation></semantics></math>,
@@ -1302,11 +1303,12 @@ request is
 synthetic two-model cascade, as the threshold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi mathvariant="normal">c</mi></msub><annotation encoding="application/x-tex">\theta_{\mathrm c}</annotation></semantics></math>
 moves, for a scorer of separation
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>d</mi><mo>′</mo></msup><annotation encoding="application/x-tex">d&#39;</annotation></semantics></math>;
-squares mark the small and the large model alone. In the default state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>d</mi><mo>′</mo></msup><annotation encoding="application/x-tex">d&#39;</annotation></semantics></math>,
+and squares mark the small and the large model alone. In the default
+state
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>d</mi><mo>′</mo></msup><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">d&#39; = 1.5</annotation></semantics></math>,
-AUROC 0.86;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi mathvariant="normal">c</mi></msub><mo>=</mo><mn>1.0</mn></mrow><annotation encoding="application/x-tex">\theta_{\mathrm c} = 1.0</annotation></semantics></math>;
+AUROC 0.86,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi mathvariant="normal">c</mi></msub><mo>=</mo><mn>1.0</mn></mrow><annotation encoding="application/x-tex">\theta_{\mathrm c} = 1.0</annotation></semantics></math>,
 the large model 20 times the price of the small one) the cascade
 escalates 52% of queries, reaches 82.6% accuracy against 85% for the
 large model alone, and costs 11.4 small-model calls per request, 57% of
@@ -1319,13 +1321,13 @@ to 0.5 (AUROC 0.64): the best the cascade can do is 50.9, worse than
 calling the large model every time. Raise it to 3 (AUROC 0.98): 36.8.
 Switch to a router with a scorer of the same quality: it saves the small
 call on escalated queries, 10.9 instead of 11.4 at the default
-threshold. <em>Simplified:</em> one scorer with normal scores; two
-models; prices per call, not per token; no latency.</p>
+threshold. <em>Simplified:</em> one scorer with normal scores, two
+models, prices per call rather than per token, and no latency.</p>
 </div>
 <p>The figure’s lesson matches Dekoninck and colleagues’ finding: a
 cascade’s saving is bought with the scorer’s quality. With failures that
 cost nothing beyond the call, the small model alone is cheapest per
-correct answer (1.67 calls against 23.5 for the large model; our
+correct answer (1.67 calls against 23.5 for the large model, by our
 arithmetic), and a cascade is worth running only because wrong answers
 have a cost. Once they do, a poor scorer leaves the cascade paying for
 two calls on most queries without catching enough errors, and calling
@@ -1378,8 +1380,8 @@ outperforms all baseline strategies with performance gains between
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3.0</mn><annotation encoding="application/x-tex">3.0</annotation></semantics></math>
 percentage
-points</span><label id="note-61" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.10347v6#S5.SS1.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px5.p1">Dekoninck et al. 2024b, Section 5.1 RouterBench, ‘Results’</a></span></span>;
-with realistic estimators the margins shrink, <span class="claim"
+points</span><label id="note-61" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.10347v6#S5.SS1.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px5.p1">Dekoninck et al. 2024b, Section 5.1 RouterBench, ‘Results’</a></span></span>,
+but with realistic estimators the margins shrink, <span class="claim"
 src="2410.10347v6#S5.SS2.SSS0.Px4.p1">though with much narrower margins
 reaching up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1.2\%</annotation></semantics></math></span><label id="note-62" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.10347v6#S5.SS2.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px4.p1">Dekoninck et al. 2024b, Section 5.2 Real-World Benchmarks, ‘Results’</a></span></span>
@@ -1395,7 +1397,7 @@ capture only
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>
 89% of oracle
 utility</span><label id="note-64" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.21354v2#Thmopportunity4.p1" target="_blank" rel="noopener" title="paragraph Thmopportunity4.p1">Chen et al. 2026c, Section 9.1 Workload × times Router, ‘Context-surgical intervention via cut-and-regenerat…</a></span></span>
-of a selector that always picks the best model; the underlying study was
+of a selector that always picks the best model. The underlying study was
 not retrieved
 (<a class="cite" href="https://arxiv.org/abs/2603.21354" target="_blank" rel="noopener" data-title="The Workload-Router-Pool Architecture for LLM Inference Optimization: A Vision Paper from the vLLM Semantic Router Project" data-authors="Huamin Chen, Xunzhuo Liu, Bowei He, and 5 others">Chen et al. 2026c</a>).</p>
 <p>Routing can optimise other quantities than price. A 2026 preprint on
@@ -1414,8 +1416,8 @@ src="2605.11603v1#S5.SS2.p2">mean latency jumps 147% (703→1734 ms),
 violating SLO
 requirements</span><label id="note-67" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11603v1#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Sheshanarayana et al. 2026, Section 5.2 Ablation Studies</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2605.11603" target="_blank" rel="noopener" data-title="GAR: Carbon-Aware Routing for LLM Inference via Constrained Optimization" data-authors="Disha Sheshanarayana, Rajat Subhra Pal, Manjira Sinha, Tirthankar Dasgupta">Sheshanarayana et al. 2026</a>).
-This is one preprint, not yet replicated; its per-request emissions are
-those of its own model mix and grid assumptions.</p>
+This is one preprint, not yet replicated, and its per-request emissions
+are those of its own model mix and grid assumptions.</p>
 </details>
 </section>
 <section id="energy-water-and-carbon-per-answer" class="core">
@@ -1437,7 +1439,7 @@ cannot be compared with another.</p>
 <h3 id="the-boundary-of-a-measurement">The boundary of a
 measurement</h3>
 <p>1.4 §8 introduced Google’s per-prompt measurement at orientation
-depth; this section uses its parts. The study counts <span class="claim"
+depth. This section uses its parts. The study counts <span class="claim"
 src="2508.15734v1#abstract">the full stack of AI serving
 infrastructure—including active AI accelerator power, host system
 energy, idle machine capacity, and data center energy
@@ -1488,12 +1490,12 @@ environment</span><sup class="sn-ref"><a href="#note-71" title="Same source as n
 (<a class="cite" href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener" data-title="Measuring the environmental impact of delivering AI at Google Scale" data-authors="Cooper Elsworth, Keguo Huang, David Patterson, and 9 others">Elsworth et al. 2025</a>).
 We write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi mathvariant="normal">b</mi></msub><annotation encoding="application/x-tex">m_{\mathrm b}</annotation></semantics></math>
-for such a boundary multiplier; from the rounded table values it is
+for such a boundary multiplier. From the rounded table values it is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.22</mn><mi>/</mi><mn>0.14</mn><mo>=</mo><mn>1.57</mn></mrow><annotation encoding="application/x-tex">0.22/0.14 = 1.57</annotation></semantics></math>
 for accelerators plus host and idle machines, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.24</mn><mi>/</mi><mn>0.14</mn><mo>=</mo><mn>1.71</mn></mrow><annotation encoding="application/x-tex">0.24/0.14 = 1.71</annotation></semantics></math>
-with the building overhead (our arithmetic; the paper’s 1.72 comes from
-unrounded values).</p>
+with the building overhead (our arithmetic, since the paper’s 1.72 comes
+from unrounded values).</p>
 <p>The paper reports medians because the distribution is skewed: <span
 class="claim" src="2508.15734v1#S3.SS4.p1">Part of this skew is driven
 by small subsets of prompts served by models with low utilization or
@@ -1502,8 +1504,8 @@ energy. In such skewed distributions, the arithmetic mean is highly
 sensitive to these extreme
 values</span><label id="note-74" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.15734v1#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Elsworth et al. 2025, Section 3.4 Aggregate Metric Definition</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener" data-title="Measuring the environmental impact of delivering AI at Google Scale" data-authors="Cooper Elsworth, Keguo Huang, David Patterson, and 9 others">Elsworth et al. 2025</a>).
-A median prompt to a chat assistant is short; the paper does not give
-its token count, so its 0.24 Wh cannot be converted to energy per
+A median prompt to a chat assistant is short, and the paper does not
+give its token count, so its 0.24 Wh cannot be converted to energy per
 token.</p>
 <h3 id="energy-per-token-from-a-benchmark">Energy per token from a
 benchmark</h3>
@@ -1540,11 +1542,11 @@ Wh as reported, and 2.01 Wh if the reported figure covers accelerators
 only and Google’s ratio of 1.71 is applied (our arithmetic). H200 at 133
 tokens per second per user takes 7.0 and 12.0 Wh. If only the 1,000
 output tokens are counted, GB200’s figure falls to 0.13 and 0.22 Wh.
-These are long, reasoning-model requests on a benchmark; Google’s 0.24
-Wh is a median chat prompt in production. The two cannot be compared
-without token counts, which is the paper’s point: <span class="claim"
-src="2508.15734v1#S5.p3">Without it, reported figures can vary by orders
-of magnitude for similar
+These are long, reasoning-model requests on a benchmark, whereas
+Google’s 0.24 Wh is a median chat prompt in production. The two cannot
+be compared without token counts, which is the paper’s point: <span
+class="claim" src="2508.15734v1#S5.p3">Without it, reported figures can
+vary by orders of magnitude for similar
 tasks</span><label id="note-77" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.15734v1#S5.p3" target="_blank" rel="noopener" title="paragraph S5.p3">Elsworth et al. 2025, Section 5 Conclusions</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener" data-title="Measuring the environmental impact of delivering AI at Google Scale" data-authors="Cooper Elsworth, Keguo Huang, David Patterson, and 9 others">Elsworth et al. 2025</a>).</p>
 <h3 id="water-and-carbon">Water and carbon</h3>
@@ -1554,7 +1556,7 @@ overhead:</p>
 <p><span class="claim"
 src="2508.15734v1#S3.SS3.p4"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>a</mi><mi>t</mi><mi>e</mi><msub><mi>r</mi><mrow><mi>/</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>m</mi><mi>p</mi><mi>t</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>E</mi><mrow><mi>T</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>l</mi><mi>/</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>m</mi><mi>p</mi><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>E</mi><mrow><mi>O</mi><mi>v</mi><mi>e</mi><mi>r</mi><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi><mi>/</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>m</mi><mi>p</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>*</mo><mi>W</mi><mi>U</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">Water_{/prompt}=(E_{Total/prompt}-E_{Overhead/prompt})*WUE</annotation></semantics></math></span><label id="note-78" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.15734v1#S3.SS3.p4" target="_blank" rel="noopener" title="paragraph S3.SS3.p4">Elsworth et al. 2025, Section 3.3 Emissions &amp; Water Metrics Methodology</a></span></span></p>
 <p>(<a class="cite" href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener" data-title="Measuring the environmental impact of delivering AI at Google Scale" data-authors="Cooper Elsworth, Keguo Huang, David Patterson, and 9 others">Elsworth et al. 2025</a>),
-with a fleet WUE of 1.15 litres per kilowatt-hour; it counts water
+with a fleet WUE of 1.15 litres per kilowatt-hour, and it counts water
 <em>consumed</em>, <span class="claim" src="2508.15734v1#S3.SS3.p4">the
 volume of water that is evaporated and therefore unavailable for
 reuse</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>
@@ -1597,7 +1599,7 @@ and <span class="claim" src="2508.15734v1#S4.SS3.p1">a 44x reduction in
 the total emissions per median Gemini Apps text prompt over 12
 months</span><sup class="sn-ref"><a href="#note-82" title="Same source as note 82">82</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener" data-title="Measuring the environmental impact of delivering AI at Google Scale" data-authors="Cooper Elsworth, Keguo Huang, David Patterson, and 9 others">Elsworth et al. 2025</a>).
-These are one provider’s fleet figures, not independently audited; the
+These are one provider’s fleet figures, not independently audited. The
 comparison across studies it draws, <span class="claim"
 src="2508.15734v1#S2.F2">Llama 3.1 (70B) varies from ~580 to ~3600
 prompts per
@@ -1614,14 +1616,14 @@ takes 1.17 Wh as reported and 2.01 Wh after the boundary ratio, 2.12 mL
 of water and 0.189 g CO₂e. <em>Try:</em> switch to H200 at 133
 tok/s/user: 12.0 Wh for the same answer. Set the tokens to 1,000, the
 output alone: 0.22 Wh on GB200, near Google’s median prompt. At the
-Mechanism level, switch to the location-based factor: 0.693 g; to
+Mechanism level, switch to the location-based factor: 0.693 g, and to
 accelerators only: 1.17 Wh and 1.35 mL. <em>Simplified:</em> InferenceX
-does not state what its megawatt covers; the boundary ratios are
-Google’s fleet medians applied to another system; water is on-site only;
-Scope 1 and 3 emissions are left out.</p>
+does not state what its megawatt covers, the boundary ratios are
+Google’s fleet medians applied to another system, water is on-site only,
+and Scope 1 and 3 emissions are left out.</p>
 </div>
 <details class="deep" id="indirect-water-and-macro-estimates"><summary>Indirect water and macro estimates <span class="lvl-tag">Research level</span></summary>
-<p>On-site water is not all the water an answer uses; the power stations
+<p>On-site water is not all the water an answer uses. The power stations
 that generate the electricity consume water too. A policy analysis by
 the American Action Forum, a secondary source, finds that US data
 centres <span class="claim"
@@ -1632,7 +1634,7 @@ converting electricity to water with a factor of 4.52 L/kWh
 (<a class="cite" href="https://www.americanactionforum.org/research/ai-data-center-water-use-a-cross-industry-comparison/" target="_blank" rel="noopener" data-title="AI Data Center Water Use: A Cross-industry Comparison">AI Data Center Water Use: A Cross-industry Comparison</a>).
 Applied to the default answer of
 <a class="figref" href="#fig-energy">Figure 2</a>, 2.01 Wh at 4.52 L/kWh
-would add 9.1 mL to the 2.1 mL used on site (our arithmetic); the factor
+would add 9.1 mL to the 2.1 mL used on site (our arithmetic). The factor
 is a national average.</p>
 <p>Aggregate estimates scale such figures to national and global totals,
 with wide uncertainty. Lawrence Berkeley National Laboratory’s 2025
@@ -1676,8 +1678,8 @@ extended so that cloud bills name the model, separate input from output
 and cached from uncached tokens, and say who made each call. Regulatory
 records: under the EU AI Act, every provider of a general-purpose model
 must keep technical documentation, including the compute and energy used
-to train it, and pass information to companies that build on it;
-providers of the largest models must also evaluate and test them, report
+to train it, and pass information to companies that build on it.
+Providers of the largest models must also evaluate and test them, report
 serious incidents to the EU’s AI Office within days, and keep the
 records for years. Voluntary frameworks: the US NIST AI Risk Management
 Framework and the ISO/IEC standards on AI management and impact
@@ -1700,8 +1702,8 @@ src="url_finops-org-wg-finops-for-ai-overview#p23">is set to add model
 identity, input and output labels, cache status, and requester
 attribution to cost
 data</span><label id="note-90" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.finops.org/wg/finops-for-ai-overview/" target="_blank" rel="noopener" title="paragraph p23">AI FinOps Overview: Managing AI Cost and Usage, ¶23</a></span></span>
-(<a class="cite" href="https://www.finops.org/wg/finops-for-ai-overview/" target="_blank" rel="noopener" data-title="AI FinOps Overview: Managing AI Cost and Usage">AI FinOps Overview: Managing AI Cost and Usage</a>);
-the token-cost paper lists the draft’s aims as to <span class="claim"
+(<a class="cite" href="https://www.finops.org/wg/finops-for-ai-overview/" target="_blank" rel="noopener" data-title="AI FinOps Overview: Managing AI Cost and Usage">AI FinOps Overview: Managing AI Cost and Usage</a>).
+The token-cost paper lists the draft’s aims as to <span class="claim"
 src="url_finops-org-wg-token-economics-saas#p31">Name the model, its
 developer, and its version, whether bought direct or through a cloud
 provider. - Label token charges as input or output, and as cached or
@@ -1713,8 +1715,8 @@ dimensions, including provisioned throughput, reasoning tokens, and
 context window size, are not in
 v1.5</span><label id="note-92" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.finops.org/wg/token-economics-saas/" target="_blank" rel="noopener" title="paragraph p32">Managing AI Token Costs from Direct Model Provider APIs, ¶32</a></span></span>
 (<a class="cite" href="https://www.finops.org/wg/token-economics-saas/" target="_blank" rel="noopener" data-title="Managing AI Token Costs from Direct Model Provider APIs">Managing AI Token Costs from Direct Model Provider APIs</a>).
-Neither paper is the specification itself, which was not read; whether
-v1.5 was ratified as planned is not known here.</p>
+Neither paper is the specification itself, which was not read, and
+whether v1.5 was ratified as planned is not known here.</p>
 <h3
 id="the-eu-ai-act-obligations-of-providers-of-general-purpose-models">The
 EU AI Act: obligations of providers of general-purpose models</h3>
@@ -1781,12 +1783,12 @@ token</span><label id="note-99" for="sn-122" class="margin-toggle sidenote-numbe
 was pre-trained <span class="claim"
 src="github_deepseek-ai_deepseek-v3#p9">on 14.8T
 tokens</span><label id="note-100" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" title="paragraph p9">DeepSeek-V3 README, 2. Model Summary</a></span></span>
-(<a class="cite" href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" data-title="deepseek-ai/deepseek-v3">DeepSeek-V3 README</a>);
-with the activated parameters,
+(<a class="cite" href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" data-title="deepseek-ai/deepseek-v3">DeepSeek-V3 README</a>).
+With the activated parameters,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>37</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>×</mo><mn>14.8</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup><mo>=</mo><mn>3.3</mn><mo>×</mo><msup><mn>10</mn><mn>24</mn></msup></mrow><annotation encoding="application/x-tex">6 \times 37 \times 10^{9} \times 14.8 \times 10^{12} = 3.3 \times 10^{24}</annotation></semantics></math>
 FLOP, about a third of the threshold (our arithmetic). The estimate
 leaves out attention and the later training stages, and the Act counts
-cumulative training compute; the arithmetic shows the order of
+cumulative training compute. The arithmetic shows the order of
 magnitude, not a legal classification.</p>
 <p>For models with systemic risk the provider must also, among other
 duties, <span class="claim"
@@ -1826,8 +1828,8 @@ class="claim"
 src="url_digital-strategy-ec-europa-eu-en-policies-contents-code-gpai#p6">consisting
 of three separately authored chapters: Transparency, Copyright, and
 Safety and
-Security</span><label id="note-105" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai" target="_blank" rel="noopener" title="paragraph p6">The General-Purpose AI Code of Practice, The 3 chapters of the code</a></span></span>;
-the last <span class="claim"
+Security</span><label id="note-105" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai" target="_blank" rel="noopener" title="paragraph p6">The General-Purpose AI Code of Practice, The 3 chapters of the code</a></span></span>.
+The last <span class="claim"
 src="url_digital-strategy-ec-europa-eu-en-policies-contents-code-gpai#p8">is
 only relevant to the small number of providers of the most advanced
 models</span><label id="note-106" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai" target="_blank" rel="noopener" title="paragraph p8">The General-Purpose AI Code of Practice, The 3 chapters of the code</a></span></span>
@@ -1935,9 +1937,9 @@ tokens, requester</td>
 <td style="text-align: left;">every provider of a GPAI model</td>
 <td style="text-align: left;">development process, compute, energy
 consumption</td>
-<td style="text-align: left;">from 2 Aug 2025; enforced from 2 Aug 2026;
+<td style="text-align: left;">from 2 Aug 2025, enforced from 2 Aug 2026,
 kept 10 years under the Code</td>
-<td style="text-align: left;">Commission guidelines; Code text</td>
+<td style="text-align: left;">Commission guidelines, Code text</td>
 </tr>
 <tr>
 <td style="text-align: left;">Information for downstream providers</td>
@@ -1969,8 +1971,8 @@ risk</td>
 risk</td>
 <td style="text-align: left;">dates, harm, chain of events, root cause,
 corrective measures</td>
-<td style="text-align: left;">initial 2/5/10/15 days; updates every 4
-weeks; final within 60 days of resolution; kept 5 years</td>
+<td style="text-align: left;">initial 2/5/10/15 days, updates every 4
+weeks, final within 60 days of resolution, kept 5 years</td>
 <td style="text-align: left;">Code text</td>
 </tr>
 </tbody>
@@ -2003,8 +2005,8 @@ should be checked against the consolidated text.</p>
 <p>In the United States, NIST’s AI Risk Management Framework <span
 class="claim" src="url_nist-gov-itl-ai-risk-management-framework#p4">is
 intended for voluntary
-use</span><label id="note-116" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener" title="paragraph p4">AI Risk Management Framework, ¶4</a></span></span>;
-it was <span class="claim"
+use</span><label id="note-116" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener" title="paragraph p4">AI Risk Management Framework, ¶4</a></span></span>,
+and it was <span class="claim"
 src="url_nist-gov-itl-ai-risk-management-framework#p5">Released on
 January 26,
 2023</span><label id="note-117" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener" title="paragraph p5">AI Risk Management Framework, ¶5</a></span></span>,
@@ -2032,8 +2034,8 @@ guide (the standards are not freely available and were not read).
 ISO/IEC 42005:2025 on impact assessment <span class="claim"
 src="url_nhimg-org-iso-iec-42005-ai-system-impact-assessment-guide#p1">sits
 beside ISO/IEC 42001 (AI management systems) and ISO/IEC 23894 (AI risk
-management)</span><label id="note-120" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nhimg.org/iso-iec-42005-ai-system-impact-assessment-guide" target="_blank" rel="noopener" title="paragraph p1">ISO/IEC 42005 AI System Impact Assessment Guide, ¶1</a></span></span>;
-an impact assessment <span class="claim"
+management)</span><label id="note-120" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nhimg.org/iso-iec-42005-ai-system-impact-assessment-guide" target="_blank" rel="noopener" title="paragraph p1">ISO/IEC 42005 AI System Impact Assessment Guide, ¶1</a></span></span>.
+An impact assessment <span class="claim"
 src="url_nhimg-org-iso-iec-42005-ai-system-impact-assessment-guide#p1">asks
 what the system could do to the people and communities it
 touches</span><sup class="sn-ref"><a href="#note-120" title="Same source as note 120">120</a></sup>,
@@ -2059,8 +2061,8 @@ conference versions and the rest preprints. The prices and throughputs
 come from a benchmark’s web pages, which state their method in one line
 and leave the energy boundary unstated. The cost practices are an
 industry body’s guidance, not measurements. The regulatory obligations
-come from the European Commission’s own pages and the text of the Code;
-the amended timeline, the structure of the NIST framework and the
+come from the European Commission’s own pages and the text of the Code.
+The amended timeline, the structure of the NIST framework and the
 division of the ISO/IEC standards come from secondary summaries. The
 table says which kind of source carries each result.</p>
 </div>
@@ -2083,7 +2085,7 @@ table says which kind of source carries each result.</p>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Cost per token = hourly cost / throughput;
+<td style="text-align: left;">Cost per token = hourly cost / throughput,
 DeepSeek-R1 prices and throughputs on H200, B200, GB200 NVL72</td>
 <td style="text-align: left;">InferenceX blog and compare pages</td>
 <td style="text-align: left;">benchmark pages (interpolated values)</td>
@@ -2098,7 +2100,7 @@ DeepSeek-R1 prices and throughputs on H200, B200, GB200 NVL72</td>
 <td style="text-align: left;">2</td>
 </tr>
 <tr>
-<td style="text-align: left;">Three cost components of an API call;
+<td style="text-align: left;">Three cost components of an API call,
 customer-service case</td>
 <td style="text-align: left;">FrugalGPT</td>
 <td style="text-align: left;">paper (prices of March 2023)</td>
@@ -2106,7 +2108,7 @@ customer-service case</td>
 <td style="text-align: left;">2</td>
 </tr>
 <tr>
-<td style="text-align: left;">Cost per successful outcome; FOCUS v1.5
+<td style="text-align: left;">Cost per successful outcome, FOCUS v1.5
 fields</td>
 <td style="text-align: left;">FinOps Foundation papers</td>
 <td style="text-align: left;">practitioner guidance</td>
@@ -2122,7 +2124,7 @@ fields</td>
 <td style="text-align: left;">3</td>
 </tr>
 <tr>
-<td style="text-align: left;">80–90% inference share; 5% GPU
+<td style="text-align: left;">80–90% inference share, 5% GPU
 utilisation</td>
 <td style="text-align: left;">wetheflywheel guide quoting unnamed
 analyses and a vendor report</td>
@@ -2147,7 +2149,7 @@ against a random router</td>
 <td style="text-align: left;">2</td>
 </tr>
 <tr>
-<td style="text-align: left;">Quality estimation decides routing;
+<td style="text-align: left;">Quality estimation decides routing,
 cascade routing +8% / +14%</td>
 <td style="text-align: left;">Dekoninck et al.</td>
 <td style="text-align: left;">paper (synthetic noise for some
@@ -2171,8 +2173,8 @@ measurement</td>
 <td style="text-align: left;">3</td>
 </tr>
 <tr>
-<td style="text-align: left;">0.24 Wh median prompt; boundary
-components; water and carbon formulas; 33× and 44×</td>
+<td style="text-align: left;">0.24 Wh median prompt, boundary
+components, water and carbon formulas, 33× and 44×</td>
 <td style="text-align: left;">Elsworth et al. (Google)</td>
 <td style="text-align: left;">paper, one provider’s fleet</td>
 <td style="text-align: left;">2025</td>
@@ -2182,7 +2184,7 @@ components; water and carbon formulas; 33× and 44×</td>
 <td style="text-align: left;">Energy per token 0.47 / 1.54 / 2.80 J</td>
 <td style="text-align: left;">our arithmetic from InferenceX tokens per
 second per megawatt</td>
-<td style="text-align: left;">derived; boundary unstated</td>
+<td style="text-align: left;">derived, boundary unstated</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: left;">2</td>
 </tr>
@@ -2195,9 +2197,9 @@ second per megawatt</td>
 </tr>
 <tr>
 <td style="text-align: left;">US data centres 11.8% of electricity by
-2030; global 300–380 TWh in 2023</td>
-<td style="text-align: left;">LBNL (OSTI record); IEA 4E review</td>
-<td style="text-align: left;">report abstract; review</td>
+2030, global 300–380 TWh in 2023</td>
+<td style="text-align: left;">LBNL (OSTI record), IEA 4E review</td>
+<td style="text-align: left;">report abstract, review</td>
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;">3</td>
 </tr>
@@ -2211,7 +2213,7 @@ Q&amp;A</td>
 <td style="text-align: left;">2</td>
 </tr>
 <tr>
-<td style="text-align: left;">Documentation kept 10 years; incident
+<td style="text-align: left;">Documentation kept 10 years, incident
 deadlines 2/5/10/15 days, 60-day final report, 5-year retention</td>
 <td style="text-align: left;">Code of Practice text</td>
 <td style="text-align: left;">official text, third-party host</td>
@@ -2245,7 +2247,7 @@ division</td>
 </tbody>
 </table>
 <p><strong>What the evidence does not show.</strong> No source read
-measures cost per successful outcome for a real deployment; the FinOps
+measures cost per successful outcome for a real deployment. The FinOps
 example ($1,200 for 8,000 successes) is illustrative. No source compares
 a cascade’s savings with its added latency on the same workload. The
 KV-cache cost of switching models is argued, not measured. No source
@@ -2259,13 +2261,13 @@ the texts read.</p>
 <h2>7. Summary and defaults</h2>
 <div class="l1">
 <p><strong>In short.</strong> Report cost per successful outcome, with
-the quality bar and the share of failures stated; price a token as an
-hourly cost over a throughput at a stated speed per user; count the
-input an agent resends; judge a cascade or router by its quality
-estimator; give energy per answer with its token count, its boundary and
-its conversion factors; and keep, for a general-purpose model, the
-technical documentation and incident records the AI Act and its Code
-require, on their deadlines.</p>
+the quality bar and the share of failures stated. Price a token as an
+hourly cost over a throughput at a stated speed per user. Count the
+input an agent resends. Judge a cascade or router by its quality
+estimator. Give energy per answer with its token count, its boundary and
+its conversion factors. For a general-purpose model, keep the technical
+documentation and incident records the AI Act and its Code require, on
+their deadlines.</p>
 </div>
 <ul>
 <li><strong>Provider cost.</strong>
@@ -2277,28 +2279,28 @@ per user it assumes, and divide by utilisation when capacity is
 reserved.</li>
 <li><strong>Buyer cost.</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">q</mi></mrow></msub><annotation encoding="application/x-tex">C_{\mathrm{req}}</annotation></semantics></math>
-is input, cached input and output tokens at their prices; input usually
+is input, cached input and output tokens at their prices. Input usually
 dominates (92% in FrugalGPT’s case). An agent session’s input grows with
-the square of its number of turns; a prefix cache can serve most of it
-(91% in the worked example).</li>
+the square of its number of turns, and a prefix cache can serve most of
+it (91% in the worked example).</li>
 <li><strong>Outcome cost.</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>=</mo><msub><mi>C</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><msub><mi>p</mi><mi mathvariant="normal">s</mi></msub></mrow><annotation encoding="application/x-tex">C_{\mathrm{succ}} = C_{\mathrm{att}}/p_{\mathrm s}</annotation></semantics></math>
-when failures are discarded; add
+when failures are discarded. Add
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi mathvariant="normal">s</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mi>c</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">(1-p_{\mathrm s})c_{\mathrm{err}}</annotation></semantics></math>
 per request when they must be handled. Report it as a distribution
 against a stated quality bar.</li>
 <li><strong>Cascades and routers.</strong> Every design thresholds an
 estimate of quality. The saving depends on the estimator: a good one
-lets a cascade match the large model’s accuracy at well under its cost;
-a poor one makes the cascade dearer than the large model alone. Routers
-trained on one distribution fail on another. Switching models in a
-session forfeits the cached prefix.</li>
+lets a cascade match the large model’s accuracy at well under its cost,
+while a poor one makes the cascade dearer than the large model alone.
+Routers trained on one distribution fail on another. Switching models in
+a session forfeits the cached prefix.</li>
 <li><strong>Energy, water and carbon.</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℰ</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">k</mi></mrow></msub><mo>=</mo><msup><mn>10</mn><mn>6</mn></msup><mi>/</mi><msub><mi>R</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">W</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathcal E_{\mathrm{tok}} = 10^6/R_{\mathrm{MW}}</annotation></semantics></math>
-joules; per answer multiply by tokens and by a boundary multiplier (1.71
-from accelerators to Google’s full stack). Water is server energy times
-WUE, carbon is energy times an emission factor, which differs almost
-fourfold between location- and market-based accounting.</li>
+joules. Per answer, multiply by tokens and by a boundary multiplier
+(1.71 from accelerators to Google’s full stack). Water is server energy
+times WUE, carbon is energy times an emission factor, which differs
+almost fourfold between location- and market-based accounting.</li>
 <li><strong>Records.</strong> For every GPAI provider since 2 August
 2025: technical documentation including compute and energy, information
 for downstream providers, a copyright policy and a training-content
@@ -2343,8 +2345,8 @@ reproduce, would connect Google’s boundary to InferenceX’s throughput.
 Whether the AI Act’s energy documentation will standardise a boundary is
 not settled in the texts read.</li>
 <li><strong>How the incident deadlines work in practice.</strong> The
-Code’s deadlines are fixed in text; how often they have been used, and
-what counts as “becoming aware”, is not documented in the texts
+Code’s deadlines are fixed in text, but how often they have been used,
+and what counts as “becoming aware”, is not documented in the texts
 read.</li>
 </ul>
 </section>
@@ -2382,19 +2384,19 @@ Answers
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>800</mn><mo>×</mo><mn>30</mn><mo>+</mo><mn>80</mn><mo>×</mo><mn>60</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msup><mn>10</mn><mn>6</mn></msup><mo>=</mo><mi>$</mi><mn>0.0588</mn></mrow><annotation encoding="application/x-tex">(1{,}800 \times 30 + 80 \times 60)/10^6 = \$0.0588</annotation></semantics></math>
 per query;
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>360</mn><mo>,</mo><mn>000</mn><mo>×</mo><mn>0.0588</mn><mo>=</mo><mi>$</mi><mn>21</mn><mo>,</mo><mn>168</mn></mrow><annotation encoding="application/x-tex">360{,}000 \times 0.0588 = \$21{,}168</annotation></semantics></math>
-a month (the paper’s “about $21.2K”); input is
+a month (the paper’s “about $21.2K”). Input is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.054</mn><mi>/</mi><mn>0.0588</mn><mo>=</mo><mn>92</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.054/0.0588 = 92\%</annotation></semantics></math>
 of the cost.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.13</mn><mo>×</mo><mn>3600</mn><mo>×</mo><mn>3</mn><mo>,</mo><mn>988</mn><mi>/</mi><msup><mn>10</mn><mn>6</mn></msup><mo>=</mo><mi>$</mi><mn>1.87</mn></mrow><annotation encoding="application/x-tex">0.13 \times 3600 \times 3{,}988/10^6 = \$1.87</annotation></semantics></math>
 per accelerator-hour.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.21</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>3600</mn><mo>×</mo><mn>3</mn><mo>,</mo><mn>988</mn><mi>/</mi><msup><mn>10</mn><mn>6</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>$</mi><mn>0.154</mn></mrow><annotation encoding="application/x-tex">2.21/(3600 \times 3{,}988/10^6) = \$0.154</annotation></semantics></math>
 per million tokens. The page’s own price implies $1.87 per hour, so it
-does not assume the blog’s $2.21; and the blog’s figures belong to an
+does not assume the blog’s $2.21, and the blog’s figures belong to an
 FP4 run with 1,024 input and output tokens, the page’s throughput to an
 fp8 run with 8,000 and 1,000. Combining them prices one source’s
 throughput with another’s hourly cost.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>×</mo><mn>2</mn><mo>,</mo><mn>000</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>500</mn><mo>×</mo><mn>20</mn><mo>×</mo><mn>21</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>355</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">20 \times 2{,}000 + 1{,}500 \times 20 \times 21/2 = 355{,}000</annotation></semantics></math>
-input tokens;
+input tokens, of which
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>000</mn><mo>+</mo><mn>20</mn><mo>×</mo><mn>1</mn><mo>,</mo><mn>500</mn><mo>=</mo><mn>32</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">2{,}000 + 20 \times 1{,}500 = 32{,}000</annotation></semantics></math>
 are new, so 91% can come from the cache. Each call resends the whole
 history, so call
@@ -2411,15 +2413,15 @@ it reaches 84.4% accuracy at 13.9 small calls at its best threshold,
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>d</mi><mo>′</mo></msup><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">d&#39; = 0.5</annotation></semantics></math>)
 it cannot tell right from wrong, so at any threshold it either keeps too
 many wrong answers (each costing 200) or escalates nearly everything and
-pays for two calls; its best is 50.9, above 50.</li>
+pays for two calls. Its best is 50.9, above 50.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>6</mn></msup><mi>/</mi><mn>2</mn><mo>,</mo><mn>132</mn><mo>,</mo><mn>361</mn><mo>=</mo><mn>0.469</mn></mrow><annotation encoding="application/x-tex">10^6/2{,}132{,}361 = 0.469</annotation></semantics></math>
-J per token;
+J per token, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>,</mo><mn>000</mn><mo>×</mo><mn>0.469</mn><mi>/</mi><mn>3600</mn><mo>=</mo><mn>1.17</mn></mrow><annotation encoding="application/x-tex">9{,}000 \times 0.469/3600 = 1.17</annotation></semantics></math>
 Wh as reported,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>×</mi><mn>0.24</mn><mi>/</mi><mn>0.14</mn><mo>=</mo><mn>2.01</mn></mrow><annotation encoding="application/x-tex">\times 0.24/0.14 = 2.01</annotation></semantics></math>
 Wh. You would need the number of tokens in Google’s median prompt and
 what InferenceX’s megawatt covers (accelerators, servers or the
-facility); also whether its throughput counts input tokens.</li>
+facility), and also whether its throughput counts input tokens.</li>
 </ol>
 </details>
 </section>
@@ -2558,6 +2560,6 @@ electricity diverge
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.2 · 2026-12-07 · 159 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.3 · 2026-12-07 · 159 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -1,9 +1,9 @@
-# Inference quantization: outliers, rotations and low-precision kernels
+# Inference quantisation: outliers, rotations and low-precision kernels
 
-Source: https://xserban.github.io/folia/stage-fs2/posts/f7-5-inference-quantization/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs3/posts/f7-5-inference-quantization/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 6.1 Pipeline Parallelism], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 45 minutes at the default depth. The lecture uses the notation of 1.1 and builds on 1.1 §1–§3 (the roofline and bytes per parameter), 1.2 §3 and 3.4 §1 (number formats and block scaling, not redefined here), 7.1 (the decode step) and 7.2 §2 (quantized KV caches).*
+*Reading time about 45 minutes at the default depth. The lecture uses the notation of 1.1 and builds on 1.1 §1–§3 (the roofline and bytes per parameter), 1.2 §3 and 3.4 §1 (number formats and block scaling, not redefined here), 7.1 (the decode step) and 7.2 §2 (quantised KV caches).*
 
 ## Introduction
 

@@ -396,7 +396,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Pipeline schedules</h1>
 <p class="subtitle">bubbles, activation memory and the zero-bubble family</p>
-<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 55 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -408,7 +408,7 @@ passage they rest on. The lecture uses the notation of 1.1 and builds on
 1.1 §3 (memory accounting) and 1.3 §4 (where pipeline schedules sit in
 the software stack).</em></p>
 <h2 id="introduction">Introduction</h2>
-<p>When a model’s weights and optimizer state do not fit on the
+<p>When a model’s weights and optimiser state do not fit on the
 accelerators of one server, one way to split it is by depth: the first
 group of layers on one accelerator, the next group on another, and so
 on. Each group is a <span class="term"
@@ -460,7 +460,7 @@ stack. In Part 4, 4.1 covers sharded data parallelism and offloading,
 4.2 tensor, sequence, and context parallelism, 4.4 the expert all-to-all
 and its runtimes, and 4.5 how the parallelism axes are combined.
 Asynchronous pipelines, which avoid the bubble by relaxing the
-optimizer’s semantics, are named in §1 and left out. Using bubbles for
+optimiser’s semantics, are named in §1 and left out. Using bubbles for
 redundant computation belongs to Part 5, pipelining in inference to Part
 7.</p>
 <section id="background-stages-micro-batches-and-the-three-passes"
@@ -502,7 +502,7 @@ layers, each stage holds about
 of them. A stage may itself be a group of accelerators that split each
 layer by tensor parallelism (4.2). In Llama 3, each stage is a server of
 8 GPUs.</p>
-<p>The batch that one pipeline processes per optimizer step is cut into
+<p>The batch that one pipeline processes per optimiser step is cut into
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{mb}}</annotation></semantics></math>
 micro-batches (the papers write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
@@ -552,7 +552,7 @@ peak activation memory is therefore
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
 times the largest number of micro-batches whose forward pass has run on
 a stage but whose backward pass has not.</p>
-<p>To keep the optimizer’s semantics exact, a pipeline must make sure
+<p>To keep the optimiser’s semantics exact, a pipeline must make sure
 that a micro-batch’s backward pass uses the same weights as its forward
 pass: <span class="claim" src="2104.04473v5#S2.SS2.p2">naive pipelining
 can lead to an input seeing weight updates in the backward pass not seen
@@ -884,7 +884,7 @@ layers so the first stage must store
 layers worth of activations regardless of the pipeline parallel size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.SS2.SSS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS3.p2">Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.3 Pipeline Parallelism’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>).
-Adding stages divides the weights and optimizer state but not the
+Adding stages divides the weights and optimiser state but not the
 activations of the first stage, which is why <span class="claim"
 src="2205.05198v1#S1.p1">pipeline parallelism can only help with the
 memory needed to store model parameters and optimizer state and cannot
@@ -1224,7 +1224,7 @@ per
 GPU</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2410.06511" target="_blank" rel="noopener" data-title="TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training" data-authors="Wanchao Liang, Tianyu Liu, Less Wright, and 10 others">Liang et al. 2024</a>).
 The number of chunks is not given in the table. The memory figure is the
-maximum over all GPUs and includes weights and optimizer state, and with
+maximum over all GPUs and includes weights and optimiser state, and with
 full checkpointing only layer inputs are stored, so the 3% is not
 comparable with Korthikanti et al.’s factor for activations alone. The
 measurement is the largest controlled comparison of schedules among the
@@ -1275,12 +1275,12 @@ so the lifespan rule of §4 applies to it only with that adjustment.</p>
 <p><strong>In short.</strong> The backward pass of a layer computes two
 things: the gradient that the previous layer needs to continue the
 backward pass, and the gradient of the layer’s own weights. Only the
-first is urgent. The second is needed only at the optimizer step, so it
+first is urgent. The second is needed only at the optimiser step, so it
 can be postponed and slotted into the moments when a device would
 otherwise wait. With this freedom, Zero Bubble’s schedules cut the idle
 time of 1F1B to about a third at the same memory, or to nearly nothing
 with about twice the memory, provided the end-of-step checks of the
-optimizer are also reorganised. The authors measured up to 23% more
+optimiser are also reorganised. The authors measured up to 23% more
 throughput than 1F1B at similar memory on up to 32 GPUs.</p>
 </div>
 <h3 id="input-and-weight-gradients">Input and weight gradients</h3>
@@ -1560,9 +1560,9 @@ which is why its 1F1B-I (0.1055) is lower than our
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">v = 2</annotation></semantics></math>
 (0.1396).</p>
 </details>
-<details class="deep" id="the-optimizer-step"><summary>The optimizer step <span class="lvl-tag">Research level</span></summary>
+<details class="deep" id="the-optimiser-step"><summary>The optimiser step <span class="lvl-tag">Research level</span></summary>
 <p>A zero bubble needs one more change, at the end of the step. Before
-updating, the optimizer usually checks global quantities: <span
+updating, the optimiser usually checks global quantities: <span
 class="claim" src="2401.10241v1#S4.p1">a global gradient norm needs to
 be computed for gradient norm clipping; a global check for NAN and INF
 values are performed in the mixed precision settings; both of them
@@ -2121,7 +2121,7 @@ pass</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>),
 so each GPU keeps about 6.3 GB of BF16 weights
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>405</mn><mtext mathvariant="normal">B</mtext><mi>/</mi><mn>128</mn></mrow><annotation encoding="application/x-tex">405\text{B}/128</annotation></semantics></math>
-parameters) and well under 1 GB of sharded gradients and optimizer state
+parameters) and well under 1 GB of sharded gradients and optimiser state
 over the 64 data-parallel copies. Under plain 1F1B the total is thus
 about 80 GB, at an H100’s capacity with nothing to spare. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v = 4</annotation></semantics></math>
@@ -2200,7 +2200,7 @@ Expert Parallelism (EP) spanning 8 nodes, and ZeRO-1 Data Parallelism
 (<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>)
 (<span class="term"
 data-def="ZeRO stage 1: sharding the optimizer state across data-parallel ranks while keeping full weights and gradients on each (1.1 §3)."
-tabindex="0">ZeRO-1</span>: the optimizer state sharded across
+tabindex="0">ZeRO-1</span>: the optimiser state sharded across
 data-parallel ranks). Its <span class="term"
 data-def="Placing different experts of a mixture-of-experts layer on different ranks and sending each token to the ranks of its chosen experts with an all-to-all (4.4)."
 tabindex="0">expert parallelism</span> sends each token to the servers
@@ -2582,7 +2582,7 @@ profiled times)</td>
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2401.10241" target="_blank" rel="noopener" data-title="Zero Bubble Pipeline Parallelism" data-authors="Penghui Qi, Xinyi Wan, Guangxing Huang, Min Lin">Qi et al. 2023</a>)</td>
 </tr>
 <tr>
-<td style="text-align: left;">Without optimizer post-validation</td>
+<td style="text-align: left;">Without optimiser post-validation</td>
 <td style="text-align: left;">about 8% slower (ZB-2p)</td>
 <td style="text-align: left;">same</td>
 <td
@@ -2887,7 +2887,7 @@ measured weight-gradient pass is about half the forward pass for its
 load imbalance make pass times vary from micro-batch to micro-batch. How
 robust are the zero-bubble and V-shaped schedules to this variation,
 beyond V-Half’s condition?</li>
-<li><strong>The optimizer step.</strong> Post-validation assumes that
+<li><strong>The optimiser step.</strong> Post-validation assumes that
 rollbacks are rare. How often do they occur in long runs with loss
 spikes, and what does a rollback cost at scale?</li>
 <li><strong>Interactions with other axes.</strong> Expert parallelism’s
@@ -2922,7 +2922,7 @@ peak for 8 devices, as a fraction of 1F1B’s?</li>
 <li>How many bytes does Llama 3 405B send per micro-batch and stage
 boundary, and per GPU with scatter–gather? How does that compare with
 the forward pass of a stage?</li>
-<li>Which synchronisations does the optimizer step normally need across
+<li>Which synchronisations does the optimiser step normally need across
 stages, and how does Zero Bubble avoid them? What does skipping this
 change cost?</li>
 <li>Why did Kimi K2 reject DualPipe, and how did it hide the expert
@@ -2959,7 +2959,7 @@ layers, so the product is
 layers’ worth, independent of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{pp}}</annotation></semantics></math>.</li>
 <li>The previous stage needs the input gradient to continue the backward
-pass. Nothing needs the weight gradient until the optimizer step.</li>
+pass. Nothing needs the weight gradient until the optimiser step.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>47</mn><mo>=</mo><mn>0.32</mn></mrow><annotation encoding="application/x-tex">15/47 = 0.32</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>143</mn><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">15/143 = 0.10</annotation></semantics></math>.
@@ -3154,6 +3154,6 @@ stages (§5).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.4 · 2026-12-07 · 173 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.5 · 2026-12-07 · 173 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

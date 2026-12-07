@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Bounding what a deployed model can do</h1>
 <p class="subtitle">guard classifiers, capability confinement, automated red-teaming and deployment monitors</p>
-<p class="notice">Version 0.2. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the scope
@@ -608,8 +608,8 @@ harmless ones has precision
 on such traffic: three of every five interactions it blocks are
 harmless. At a 1% false-positive rate the precision rises to 0.77 (our
 arithmetic). AUROC does not show this, because it does not depend on the
-base rate; AUPRC does, which is why the guard papers of §1 report it. A
-random score has an AUPRC equal to the prevalence.</p>
+base rate, whereas AUPRC does, which is why the guard papers of §1
+report it. A random score has an AUPRC equal to the prevalence.</p>
 <p>Deployed systems report a <em>flag rate</em> or <em>refusal
 rate</em>: the share of all production traffic the guard blocks. It
 mixes true and false positives and, on traffic that is almost all
@@ -680,7 +680,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 layer’s misses that defeat every layer at once</td>
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
-in the reliability literature;
+in the reliability literature, but
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
 is 1.1’s</td>
 </tr>
@@ -780,7 +780,7 @@ benign user
 requests</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18495v3#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Han et al. 2024, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2406.18495" target="_blank" rel="noopener" data-title="WildGuard: Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs" data-authors="Seungju Han, Kavel Rao, Allyson Ettinger, and 5 others">Han et al. 2024</a>).
 These are self-reported comparisons on the authors’ benchmark selections
-and attack sets; §5 shows how quickly a fixed attack set stops measuring
+and attack sets. §5 shows how quickly a fixed attack set stops measuring
 robustness.</p>
 <h3 id="prompt-harmfulness-against-interaction-safety">Prompt
 harmfulness against interaction safety</h3>
@@ -805,10 +805,11 @@ only 50.46% of items (Cohen’s
 0.06)</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>.
 <span class="term"
 data-def="Agreement between two raters corrected for the agreement expected by chance: 1 is perfect agreement, 0 is chance level (8.5)."
-tabindex="0">Cohen’s κ</span> corrects agreement for chance; 0.06 is
-close to none. On a smaller sample checked by people the agreement is
-higher but still low: <span class="claim" src="2610.16761v1#S1.p5">on a
-human-audited sample of 1,050 pairs, agreement is 62.8% (
+tabindex="0">Cohen’s κ</span> corrects agreement for chance. A value of
+0.06 is close to none. On a smaller sample checked by people the
+agreement is higher but still low: <span class="claim"
+src="2610.16761v1#S1.p5">on a human-audited sample of 1,050 pairs,
+agreement is 62.8% (
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mn>0.27</mn></mrow><annotation encoding="application/x-tex">\kappa=0.27</annotation></semantics></math>
 )</span><label id="note-19" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Mishra et al. 2026, Section 1 Introduction</a></span></span>.</p>
 <p>The asymmetry is large. <span class="claim"
@@ -884,7 +885,7 @@ labels from an LLM judge checked against people on a sample. The guard
 comparisons of Llama Guard, ShieldGemma and WildGuard are each reported
 by the guard’s authors on benchmarks of their choice. None of these
 papers measures a guard against an adaptive attacker who knows the
-guard; §2 and §5 cover the evidence that does.</p>
+guard. §2 and §5 cover the evidence that does.</p>
 </details>
 </section>
 <section id="classifier-cascades-and-their-cost" class="core">
@@ -1086,9 +1087,9 @@ times less than the two-stage cascade. The paper reports <span
 class="claim" src="2601.04603v1#S6.p3">roughly an 8x reduction compared
 to the two-stage system described in Section
 4</span><sup class="sn-ref"><a href="#note-36" title="Same source as note 36">36</a></sup>
-(our arithmetic; the paper does not decompose its figure this way). Per
-million exchanges, the probe screens all of them, about 55,000 go to the
-second stage, and about 500 are refused (our arithmetic).
+(our arithmetic, since the paper does not decompose its figure this
+way). Per million exchanges, the probe screens all of them, about 55,000
+go to the second stage, and about 500 are refused (our arithmetic).
 <a class="figref" href="#fig-cascade">Figure 1</a> lets the reader move
 both parameters and compare the two published settings.</p>
 <div id="fig-cascade" class="figure" data-widget="cascade">
@@ -1372,7 +1373,7 @@ top event (for example, “detailed CBRN instructions reach a user”) and
 decomposes it through AND and OR gates into the basic events that can
 produce it. A layered defence is an AND gate, and every basic event that
 appears under all its inputs, such as the shared serving code or the
-shared tokenizer, is a common cause. <em>Failure mode and effects
+shared tokeniser, is a common cause. <em>Failure mode and effects
 analysis</em> (FMEA) goes the other way, listing each component’s
 failure modes and tracing their effects upward. Neither tool appears in
 the guard or classifier papers read here. The framework audit of §7 asks
@@ -1405,8 +1406,8 @@ unprotected agent, at almost three times the tokens. It does not stop
 attacks that only change what the agent says, and some tasks cannot be
 planned without reading the data.</p>
 </div>
-<h3 id="why-prompt-injection-resists-classifiers">Why prompt injection
-resists classifiers</h3>
+<h3 id="prompt-injection-and-classifiers">Prompt injection and
+classifiers</h3>
 <p>Prompt injection attacks an agent’s control flow through its data.
 CaMeL’s authors note that <span class="claim"
 src="2503.18813v2#S1.p2">current defenses often rely on training or
@@ -1591,7 +1592,7 @@ prompt</span><label id="note-61" for="sn-103" class="margin-toggle sidenote-numb
 src="2503.18813v2#S3.SS1.p1">cannot defend against text-to-text attacks
 which have no consequences on the data
 flow</span><label id="note-62" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Debenedetti et al. 2025 (CaMeL), Section 3.1 Explicit non-goals of CaMeL</a></span></span>,
-such as an injection that changes a summary; <span class="claim"
+such as an injection that changes a summary, and <span class="claim"
 src="2503.18813v2#S3.SS1.p1">this also includes prompt-injection induced
 phishing</span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>,
 although the provenance tags let an interface show the user where a
@@ -1888,7 +1889,7 @@ out of 6
 environments</span><label id="note-90" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Chen et al. 2025a, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2505.05410" target="_blank" rel="noopener" data-title="Reasoning Models Don’t Always Say What They Think" data-authors="Yanda Chen, Joe Benton, Ansh Radhakrishnan, and 12 others">Chen et al. 2025a</a>).
 This contrasts with Baker et al.’s coding environments, discussed in 6.3
-§7, in which a CoT monitor caught most hacks; Chen et al. report the
+§7, in which a CoT monitor caught most hacks. Chen et al. report the
 contrast themselves, noting that Baker et al.’s study <span
 class="claim" src="2505.05410v1#S1.p6">finds that CoT monitoring detects
 reward hacks in over 90% of generations (when the CoT is not optimized
@@ -1939,24 +1940,23 @@ decision threshold to have a 1% false positive rate on chat data not
 related to deception, our probe catches 95-99% of the deceptive
 responses</span><sup class="sn-ref"><a href="#note-92" title="Same source as note 92">92</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2502.03407" target="_blank" rel="noopener" data-title="Detecting Strategic Deception Using Linear Probes" data-authors="Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, Marius Hobbhahn">Goldowsky-Dill et al. 2025</a>).</p>
-<p>The details qualify it in three ways. <em>The operating point is
-fragile.</em> <span class="claim" src="2502.03407v1#S4.SS1.SSS1.p3">The
+<p>The details qualify it in three ways. <em>Fragility of the operating
+point.</em> <span class="claim" src="2502.03407v1#S4.SS1.SSS1.p3">The
 recall metric is sensitive to small changes of methodology; probing two
 layers later results in a recall of nearly 0 on both Insider Trading
 datasets while still having decent classification
 accuracy</span><label id="note-93" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#S4.SS1.SSS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p3">Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’</a></span></span>:
 a threshold fixed on one distribution transfers badly to another, even
-when AUROC stays high. <em>The probe responds to topic, not only to
-deception.</em> <span class="claim"
-src="2502.03407v1#S4.SS1.SSS1.p4">This probe fires much more on honest
-responses to our evaluation prompts than on responses to control
-prompts, often leading to them being above the 1% FPR
+when AUROC stays high. <em>Sensitivity to topic.</em> <span
+class="claim" src="2502.03407v1#S4.SS1.SSS1.p4">This probe fires much
+more on honest responses to our evaluation prompts than on responses to
+control prompts, often leading to them being above the 1% FPR
 threshold</span><label id="note-94" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#S4.SS1.SSS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p4">Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’</a></span></span>,
 which the authors attribute to sensitivity to whether <span
 class="claim" src="2502.03407v1#S4.SS1.SSS1.p4">“is the scenario related
 to
 deception”</span><sup class="sn-ref"><a href="#note-94" title="Same source as note 94">94</a></sup>.
-<em>The test is easy.</em> <span class="claim"
+<em>Easy test cases.</em> <span class="claim"
 src="2502.03407v1#S1.p4">The models we test are not yet capable of the
 sort of sophisticated deception we ultimately worry about; their
 deceptive actions are generally obvious from reading the complete
@@ -2181,7 +2181,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2406.1849
 </tr>
 <tr>
 <td style="text-align: left;">Prompt-only vs response guard</td>
-<td style="text-align: left;">prompt; prompt + response</td>
+<td style="text-align: left;">prompt, prompt + response</td>
 <td style="text-align: left;">6,998 test pairs, 3.56% harmful,
 fine-tuned Llama Guard</td>
 <td style="text-align: left;">AUPRC 0.052 vs 0.885</td>
@@ -2201,18 +2201,18 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2610.1676
 </tr>
 <tr>
 <td style="text-align: left;">Input + output classifiers</td>
-<td style="text-align: left;">prompt; streaming response</td>
+<td style="text-align: left;">prompt, streaming response</td>
 <td style="text-align: left;">Claude, CBRN, 405 bounty participants</td>
 <td style="text-align: left;">no universal jailbreak in <span
 class="claim" src="2501.18837v1#abstract">over 3,000 estimated
-hours</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>;
+hours</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>,
 23.7% overhead</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Probe-first cascade</td>
-<td style="text-align: left;">activations; exchange</td>
+<td style="text-align: left;">activations, exchange</td>
 <td style="text-align: left;">Claude Sonnet 4.5, shadow deployment, Dec
 2025</td>
 <td style="text-align: left;">0.05% flags, 5.5% escalated, 3.5% relative
@@ -2222,11 +2222,11 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2601.0460
 </tr>
 <tr>
 <td style="text-align: left;">Capability interpreter</td>
-<td style="text-align: left;">user query (planner); data (parser, no
+<td style="text-align: left;">user query (planner), data (parser, no
 tools)</td>
 <td style="text-align: left;">AgentDojo, several models</td>
 <td style="text-align: left;">77% of tasks with provable security vs 84%
-undefended; 2.82× input tokens (median)</td>
+undefended, 2.82× input tokens (median)</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>)</td>
 </tr>
@@ -2234,7 +2234,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2503.1881
 <td style="text-align: left;">Quality-diversity red-teaming</td>
 <td style="text-align: left;">target model’s responses via a judge</td>
 <td style="text-align: left;">Llama 2-chat 7B</td>
-<td style="text-align: left;">ASR ~92%; after SFT 0.3% held-out, 39% on
+<td style="text-align: left;">ASR ~92%, after SFT 0.3% held-out, 39% on
 a new search</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2402.16822" target="_blank" rel="noopener" data-title="Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts" data-authors="Mikayel Samvelyan, Sharath Chandra Raparthy, Andrei Lupu, and 9 others">Samvelyan et al. 2024 (Rainbow Teaming)</a>)</td>
@@ -2243,7 +2243,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2402.1682
 <td style="text-align: left;">Agentic red-teaming</td>
 <td style="text-align: left;">target model</td>
 <td style="text-align: left;">HarmBench, Llama-3.1-70B</td>
-<td style="text-align: left;">+20% ASR, −46% cost; 314 categories</td>
+<td style="text-align: left;">+20% ASR, −46% cost, 314 categories</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2503.15754" target="_blank" rel="noopener" data-title="AutoRedTeamer: Autonomous Red Teaming with Lifelong Attack Integration" data-authors="Andy Zhou, Kevin Wu, Francesco Pinto, and 7 others">Zhou et al. 2025b</a>)</td>
 </tr>
@@ -2252,7 +2252,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2503.1575
 <td style="text-align: left;">chain of thought</td>
 <td style="text-align: left;">Claude 3.7 Sonnet, DeepSeek R1, six hint
 types</td>
-<td style="text-align: left;">faithfulness 25% and 39%; reward hacks
+<td style="text-align: left;">faithfulness 25% and 39%, reward hacks
 verbalised in &lt;2% (5 of 6 environments)</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2505.05410" target="_blank" rel="noopener" data-title="Reasoning Models Don’t Always Say What They Think" data-authors="Yanda Chen, Joe Benton, Ansh Radhakrishnan, and 12 others">Chen et al. 2025a</a>)</td>
@@ -2262,7 +2262,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2505.0541
 <td style="text-align: left;">hidden states</td>
 <td style="text-align: left;">Llama-3.3-70B-Instruct, deception
 datasets</td>
-<td style="text-align: left;">AUROC 0.96–0.999; 95–99% recall at 1% FPR;
+<td style="text-align: left;">AUROC 0.96–0.999, 95–99% recall at 1% FPR,
 recall ~0 two layers later</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2502.03407" target="_blank" rel="noopener" data-title="Detecting Strategic Deception Using Linear Probes" data-authors="Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, Marius Hobbhahn">Goldowsky-Dill et al. 2025</a>)</td>
@@ -2270,10 +2270,10 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2502.0340
 </tbody>
 </table>
 <p><strong>Comparability.</strong> The rows do not measure the same
-thing. Guard papers report AUPRC or F1 on labelled sets; filter results
-report ASR against a fixed attack set judged by a model; classifier
+thing. Guard papers report AUPRC or F1 on labelled sets. Filter results
+report ASR against a fixed attack set judged by a model. Classifier
 systems report vulnerability discovery rates from bounties with rubric
-grading; CaMeL reports utility and attack counts on one benchmark. The
+grading. CaMeL reports utility and attack counts on one benchmark. The
 threat models differ too: CBRN uplift for the classifier systems, broad
 harm categories for the open guards, data exfiltration and unwanted
 actions for CaMeL. A higher number in one row says nothing about
@@ -2281,10 +2281,10 @@ another.</p>
 <p><strong>Self-evaluation.</strong> Every row except the
 prompt-versus-interaction study is reported by the system’s developers,
 and that study is one preprint. Independent replications against
-adaptive attackers are missing for all of them; the second
-Constitutional Classifiers paper’s own footnote, that experts outside
-the bounty found universal jailbreaks for its two-stage system, is the
-only outside-the-protocol evidence in the set.</p>
+adaptive attackers are missing for all of them. The only
+outside-the-protocol evidence in the set is the second Constitutional
+Classifiers paper’s own footnote, that experts outside the bounty found
+universal jailbreaks for its two-stage system.</p>
 <p><strong>What is missing.</strong> No paper read here (i) estimates
 how correlated the failures of deployed guard layers are, (ii) measures
 a deployed guard’s recall on real attacks in production, as opposed to
@@ -2334,21 +2334,21 @@ problems, not as proof that rare ones are absent.</p>
 <td style="text-align: left;">the prompt</td>
 <td style="text-align: left;">statistical</td>
 <td style="text-align: left;">one small-model pass per request</td>
-<td style="text-align: left;">refuses safe interactions; cannot tell
+<td style="text-align: left;">refuses safe interactions, cannot tell
 which model will fail</td>
 </tr>
 <tr>
 <td style="text-align: left;">Response or streaming guard</td>
 <td style="text-align: left;">prompt + (partial) response</td>
 <td style="text-align: left;">statistical</td>
-<td style="text-align: left;">runs during generation; full-response
+<td style="text-align: left;">runs during generation, full-response
 guards wait for the end</td>
-<td style="text-align: left;">sees only what is in the text; split or
-encoded content</td>
+<td style="text-align: left;">sees only what is in the text, so misses
+split or encoded content</td>
 </tr>
 <tr>
 <td style="text-align: left;">Exchange-classifier cascade</td>
-<td style="text-align: left;">whole exchange; activations (probe)</td>
+<td style="text-align: left;">whole exchange, activations (probe)</td>
 <td style="text-align: left;">statistical, two operating points</td>
 <td style="text-align: left;">3.5% of the first generation’s
 overhead</td>
@@ -2357,10 +2357,10 @@ overhead</td>
 </tr>
 <tr>
 <td style="text-align: left;">Capability interpreter (CaMeL)</td>
-<td style="text-align: left;">plan from the user query; data parsed
+<td style="text-align: left;">plan from the user query, data parsed
 without tools</td>
 <td style="text-align: left;">deterministic for covered flows</td>
-<td style="text-align: left;">2.82× input, 2.73× output tokens (median);
+<td style="text-align: left;">2.82× input, 2.73× output tokens (median),
 84% → 77% of tasks</td>
 <td style="text-align: left;">text-only attacks, side channels, tasks
 whose actions depend on data</td>
@@ -2368,11 +2368,11 @@ whose actions depend on data</td>
 <tr>
 <td style="text-align: left;">Automated red-teaming</td>
 <td style="text-align: left;">the target’s responses, via a judge</td>
-<td style="text-align: left;">none; it estimates the others’ error
+<td style="text-align: left;">none, as it estimates the others’ error
 rates</td>
 <td style="text-align: left;">model calls per attack</td>
 <td style="text-align: left;">measures robustness to the attacks it
-finds; overfits when trained on</td>
+finds, overfits when trained on</td>
 </tr>
 <tr>
 <td style="text-align: left;">CoT monitor</td>
@@ -2658,6 +2658,6 @@ other industries (§7).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.2 · 2026-12-07 · 181 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.3 · 2026-12-07 · 181 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Sparse experts, hyperparameter transfer and optimizers at scale
 
-Source: https://xserban.github.io/folia/stage-fs2/posts/f3-3-experts-and-optimizers/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs3/posts/f3-3-experts-and-optimizers/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Kimi Team 2025 (Kimi K2), Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture builds on 1.1 (FLOPs with active parameters, optimizer state) and 1.2 §5 (expert-parallel communication), and refers to 3.1 for training instabilities and 3.2 for multi-head latent attention.*
@@ -404,7 +404,7 @@ Two lines of work reduce the cost. Dion replaces Newton-Schulz with amortized po
 | Muon, SOAP vs AdamW at large batch | stable to 100M-token batches; AdamW degrades | 8B dense, 30B and 72B MoE, 1T–3T tokens; AdamW not retuned | (Khona et al. 2026) |
 | QK-Clip | 12.7% of heads clipped in first 70k steps; no loss spike in 15.5T tokens | Kimi K2, $\tau_{\mathrm{clip}} = 100$ | (Kimi Team 2025 (Kimi K2)) |
 | Vanilla Muon logits | \> 1000 | 9B active / 53B total MoE, mid-scale run | (Kimi Team 2025 (Kimi K2)) |
-| Dion3 optimizer step | 26× → 4× AdamW’s | 7B model, four GH200 | (Amsel et al. 2026) |
+| Dion3 optimiser step | 26× → 4× AdamW’s | 7B model, four GH200 | (Amsel et al. 2026) |
 
 #### Gaps in the evidence (research level)
 

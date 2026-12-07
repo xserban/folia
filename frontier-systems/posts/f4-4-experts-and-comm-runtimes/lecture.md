@@ -1,6 +1,6 @@
 # Expert parallelism and communication runtimes: all-to-all, overlap and GPU-initiated networking
 
-Source: https://xserban.github.io/folia/stage-fs2/posts/f4-4-experts-and-comm-runtimes/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs3/posts/f4-4-experts-and-comm-runtimes/ · Version 0.6 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Yan et al. 2026, 3.2. The Challenge of MoE Parallelism, ‘3.2.1. The Parallelism Paradox of MoE’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture builds on 1.1, 1.2 and 1.3, and uses the MoE notation of 3.3.*
@@ -196,9 +196,9 @@ Olmo-core compares two ways to move the rows. *Block* all-to-all EP is the conve
 
 Across nodes the comparison reverses. Each transfer becomes a request the network card must process, and one request per route can saturate the card’s message rate before its bandwidth [Tao et al. 2026, Section 5.8 DeepEP v2 Provides an Optional EP Backend]. Olmo-core therefore uses DeepEP v2 across nodes, which exchanges per-peer batches of rows with GPU-resident metadata and keeps no host split lists [Tao et al. 2026, Section 5.8 DeepEP v2 Provides an Optional EP Backend], while noting that its observations are consistent with this reasoning but the attribution was not measured [Tao et al. 2026, Section 5.8 DeepEP v2 Provides an Optional EP Backend]. The general point: inside a node the cost is bytes, across nodes it is bytes and requests, so the best granularity differs by tier.
 
-#### Expert parallelism across datacenters (research level)
+#### Expert parallelism across data centres (research level)
 
-At still lower bandwidth, moving tokens may cost more than moving experts. A system also named HybridEP (Yang et al., unrelated to NVIDIA’s dispatcher) targets training across datacenters, where existing overlap brings little benefit because data communication takes much longer [Yang et al. 2025c, Abstract]. Its idea is to change the placement of experts dynamically to reduce data traffic and its frequency [Yang et al. 2025c, Abstract], guided by a model of when to send expert weights instead of tokens. It reports up to 5.68× over Tutel, FasterMoE and SmartMoE [Yang et al. 2025c, I Introduction], on its own testbed and baselines.
+At still lower bandwidth, moving tokens may cost more than moving experts. A system also named HybridEP (Yang et al., unrelated to NVIDIA’s dispatcher) targets training across data centres, where existing overlap brings little benefit because data communication takes much longer [Yang et al. 2025c, Abstract]. Its idea is to change the placement of experts dynamically to reduce data traffic and its frequency [Yang et al. 2025c, Abstract], guided by a model of when to send expert weights instead of tokens. It reports up to 5.68× over Tutel, FasterMoE and SmartMoE [Yang et al. 2025c, I Introduction], on its own testbed and baselines.
 
 ## 4. Hiding the all-to-all behind computation
 
@@ -321,12 +321,12 @@ The trade is now explicit. The host-synchronised path is exact in memory and nev
 
 | Claim | Value | Setting | Baseline | Source |
 |:---|:---|:---|:---|:---|
-| EP all-to-all share of training time, before optimization | 20–60% (about 20% in NVL72, 40–60% across H100 nodes) | DeepSeek-V3, EP64 | none (unoptimized) | (Yan et al. 2026) |
+| EP all-to-all share of training time, before optimisation | 20–60% (about 20% in NVL72, 40–60% across H100 nodes) | DeepSeek-V3, EP64 | none (unoptimised) | (Yan et al. 2026) |
 | Same, after DeepEP; after 1F1B overlap | 30–40%; under 5% (93% of latency hidden) | DeepSeek-V3 on H100 | DeepEP without overlap | (Yan et al. 2026) |
 | Dispatch latency, HybridEP vs all-to-all, EP 64 | 4,626 vs 9,164 µs (H100); 675 vs 930 µs (GB200) | h = 7,168, sequence 4,096, 256 experts; communication only, permutation excluded | NCCL all-to-all dispatcher | (Yan et al. 2026) |
 | GEMM cost of DeepEP’s 20 SMs | about 20% GEMM efficiency | DeepSeek-V3 benchmark | — | (Yan et al. 2026) |
 | Partial CUDA graphs | +10% end to end, about 7 GB extra memory | DeepSeek-V3 on GB200 | no graphs | (Yan et al. 2026) |
-| Throughput, full optimization stack | 368 TFLOP/s per GPU (1,024 H100, FP8 blockwise); 1,048 (256 GB200, MXFP8) | DeepSeek-V3, force-balanced routing | — | (Yan et al. 2026) |
+| Throughput, full optimisation stack | 368 TFLOP/s per GPU (1,024 H100, FP8 blockwise); 1,048 (256 GB200, MXFP8) | DeepSeek-V3, force-balanced routing | — | (Yan et al. 2026) |
 | Single MoE layer | 4.96× / 3.11× / 5.75× (16 / 128 / 2,048 A100) | Tutel layer, 16,384 tokens per step, $c_{\mathrm{cap}} = 1$, top-2 | the paper’s baseline | (Hwang et al. 2022) |
 | 2DH all-to-all alone | 4.25× | 2,048 A100 | linear all-to-all | (Hwang et al. 2022) |
 | Dropless block-sparse training | 1.38× / 2.0× / 4.35× | 8 A100, EP 8, 64 experts, top-1 | padding-based dropless | (Gale et al. 2022) |
@@ -377,7 +377,7 @@ Sources for table entries not quoted elsewhere in the lecture. Megatron-Core: De
 - **Memory of synchronisation-free execution.** Pre-sized buffers trade host synchronisation for memory or drops. Paged stashing reduces the per-layer cost. How tight bounds can be made under realistic, shifting routing, and how often a fixed envelope then drops tokens, is not reported in the papers read.
 - **Routing objectives that see the workload.** Olmo-core shows one configuration in which the balancing loss fell while the worst-case imbalance doubled. Whether objectives defined on per-rank kept counts, or on the straggler time itself, train as well is open (3.3 covers the routing side).
 - **Overlap under contention.** Measured GEMM slowdowns of 20–27% are large enough to cancel overlap when communication is short. A model that predicts the stretched times from SM count, memory traffic and launch order (Kareus treats the energy side) would let a scheduler decide per configuration, rather than by trial.
-- **Expert parallelism across slow links.** For training across datacenters, moving experts rather than tokens is one proposal (Yang et al.). Whether model designs such as node-limited routing extend to a third, much slower tier is untested in the papers read.
+- **Expert parallelism across slow links.** For training across data centres, moving experts rather than tokens is one proposal (Yang et al.). Whether model designs such as node-limited routing extend to a third, much slower tier is untested in the papers read.
 
 ## 10. Check yourself
 

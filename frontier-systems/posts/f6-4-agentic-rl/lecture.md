@@ -1,6 +1,6 @@
 # Agentic reinforcement learning: environment factories, sandboxes and multi-turn credit assignment
 
-Source: https://xserban.github.io/folia/stage-fs2/posts/f6-4-agentic-rl/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs3/posts/f6-4-agentic-rl/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Pan et al. 2024 (SWE-Gym), Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 45 minutes at the default depth. The lecture builds on 6.3 (GRPO, the shared form of the objective, reward hacking) and 1.3 §5 (rollout and training as two phases of one loop), and uses their notation.*
@@ -19,7 +19,7 @@ This lecture asks three questions. How are executable training environments prod
 
 **Related lectures.** The objectives used here (GRPO and its successors), reward sources, and reward hacking in coding environments are 6.3’s, and this lecture assumes them. Rollout and training as two phases of one loop are introduced in 1.3 §5. Where the two run, asynchrony and partial rollouts are 6.5’s, and the numerical mismatch between the sampling and training engines is 6.6’s. Serving multi-turn agents, including keeping their KV caches between turns, is Part 7’s subject. Evaluating agents in sandboxes and the statistics of benchmarks such as SWE-bench are Part 8’s, as are guardrails for deployed agents.
 
-## Background: agents, episodes and environments
+## Background: agents, episodes, and environments
 
 **In short.** An *agent* is a language model that acts by calling tools: it writes a command, a search query, or a piece of code, a program outside the model runs it, and the result is pasted back into the model’s context. One round of this is a *turn*. A whole attempt at a task, from the first turn to the last, is an *episode* or *trajectory*. An *environment* supplies everything the episode needs: the task, a state the tools act on (for a coding task, a repository with all its dependencies installed), and a *verifier* that scores the end state, for instance by running the repository’s tests. Reinforcement learning then works as in 6.3: sample several episodes of the same task, compare their rewards, and raise the probability of what the better episodes did. Two things are new: the context holds text the model did not write, and the reward arrives after many turns.
 

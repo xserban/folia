@@ -396,7 +396,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Sharded data parallelism and memory</h1>
 <p class="subtitle">ZeRO and FSDP, offloading and recomputation</p>
-<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -411,14 +411,14 @@ builds on 1.1 (memory and communication accounting), 1.2 (fabrics) and
 <p>Data parallelism is the simplest way to train on many accelerators:
 every accelerator holds the whole model, processes its own share of the
 batch, and the accelerators average their gradients before each update.
-Its weakness is memory. With the Adam optimizer in mixed precision a
+Its weakness is memory. With the Adam optimiser in mixed precision a
 model needs 16 bytes per parameter before a single activation is stored
 (lecture 1.1 §3), and plain data parallelism keeps all 16 on every
 accelerator. For the 70.6-billion-parameter model of the running example
 that is 1.13 TB per accelerator, fourteen times the 80 GB an H100
 holds.</p>
 <p>Sharded data parallelism removes the copies. Each accelerator keeps a
-slice of the optimizer state, of the gradients and, at the last stage,
+slice of the optimiser state, of the gradients and, at the last stage,
 of the weights, and gathers the rest from its peers just before it is
 needed. Lecture 1.1 gave the result as a memory table (the ZeRO stages)
 and a communication volume (1.5 times that of plain data parallelism for
@@ -441,7 +441,7 @@ gathering is hidden.</li>
 replicating across groups, placed on the bandwidth tiers of a
 cluster.</li>
 <li><em>Variants</em> (§4) that cut or move the gathering traffic, and
-<em>sharding layouts</em> (§5) for optimizers and number formats that
+<em>sharding layouts</em> (§5) for optimisers and number formats that
 need whole matrices or aligned blocks.</li>
 <li><em>Activation memory and recomputation</em> (§6) and <em>offloading
 and lower precision</em> (§7).</li>
@@ -467,7 +467,7 @@ Compute runs at half the peak,
 TFLOP/s, an assumption close to the 38–43% model FLOPs utilisation Llama
 3 reports (1.4). Two production systems serve as contrasts: Llama 3
 405B, which uses sharded data parallelism as the outermost of four
-parallel dimensions, and DeepSeek-V3, which shards only the optimizer
+parallel dimensions, and DeepSeek-V3, which shards only the optimiser
 state and saves memory by recomputation and by keeping an exponential
 moving average of its weights in host memory.</p>
 <p><strong>Related lectures.</strong> The memory table, the activation
@@ -476,7 +476,7 @@ are in 1.1 §3–§4. Fabric bandwidths are in 1.2 §4, and FSDP2 and DTensor
 as software, with the dispatch overhead of sharded tensors, in 1.3 §4.
 Tensor and sequence parallelism are 4.2, pipeline schedules 4.3, expert
 parallelism and its communication 4.4, and the composition of all axes
-on a cluster 4.5. Low-precision training recipes and the Muon optimizer
+on a cluster 4.5. Low-precision training recipes and the Muon optimiser
 belong to Part 3, and distributed checkpointing to Part 5.</p>
 <p><strong>Notation.</strong> As in 1.1:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
@@ -566,7 +566,7 @@ data-def="An optimizer that keeps, for every parameter, running averages of its 
 tabindex="0">Adam</span> in <span class="term"
 data-def="Training with forward and backward passes in 16-bit (or lower) formats while keeping a 32-bit master copy of the weights for the update."
 tabindex="0">mixed precision</span>, each parameter has a 2-byte BF16
-weight, a 2-byte BF16 gradient, and 12 bytes of FP32 optimizer state (a
+weight, a 2-byte BF16 gradient, and 12 bytes of FP32 optimiser state (a
 master copy of the weight and Adam’s two moment estimates): 16 bytes
 (1.1 §3). <span class="term"
 data-def="An intermediate result of the forward pass (the output of a layer or sub-layer) that the backward pass needs to compute gradients."
@@ -630,7 +630,7 @@ Gen5 host (§7).</p>
 exchange is at the end of the backward pass: the gradients are averaged,
 and this can start for the last layers while the first layers are still
 computing. Sharding changes what is exchanged and when. If each
-accelerator keeps only a slice of the optimizer state, it updates only
+accelerator keeps only a slice of the optimiser state, it updates only
 its slice of the weights and must then send the updated weights to the
 others. If it keeps only a slice of the weights, it must collect each
 layer’s weights from the others just before computing that layer, twice
@@ -678,7 +678,7 @@ time</span><label id="note-3" for="sn-5" class="margin-toggle sidenote-number"><
 a layer’s weights matter only while that layer computes
 (<a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>).
 Its three stages are cumulative.</p>
-<p><em>Stage 1, optimizer state.</em> <span class="claim"
+<p><em>Stage 1, optimiser state.</em> <span class="claim"
 src="1910.02054v3#S5.SS1.p1">Each data parallel process only needs to
 store and update 1/N_d of the optimizer states and parameters, and an
 all-gather at the end of each training
@@ -690,7 +690,7 @@ is ZeRO’s symbol for
 (<a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>).
 The gradients are still complete on every rank, but a rank needs only
 the part of the averaged gradient that matches its slice of the
-optimizer state, so the all-reduce can become a reduce-scatter.</p>
+optimiser state, so the all-reduce can become a reduce-scatter.</p>
 <p><em>Stage 2, gradients.</em> Each layer’s gradients are reduced <span
 class="claim" src="1910.02054v3#S5.SS2.p1">as each gradient of each
 layer becomes available during the backward propagation, only on the
@@ -888,7 +888,7 @@ It gathers a unit’s parameters on demand and discards them afterwards,
 so that <span class="claim" src="2304.11277v2#S3.p1">FSDP only
 materializes unsharded parameters and gradients of one unit at a
 time</span><label id="note-22" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Zhao et al. 2023, 3. System Design</a></span></span>
-while the optimizer state stays sharded
+while the optimiser state stays sharded
 (<a class="cite" href="https://arxiv.org/abs/2304.11277" target="_blank" rel="noopener" data-title="PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel" data-authors="Yanli Zhao, Andrew Gu, Rohan Varma, and 15 others">Zhao et al. 2023</a>).
 The sequence per unit is the stage-3 schedule of §1. In the forward
 pass, <span class="claim" src="2304.11277v2#S3.p2">before forward
@@ -1333,7 +1333,7 @@ Olmo-core’s mixture-of-experts path <span class="claim"
 src="2611.18956v1#S4.p1">switches to DDP so that the rank-local
 partition stays resident across
 accumulation</span><label id="note-62" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Tao et al. 2026, Section 4 Distributed Data Parallel</a></span></span>,
-sharding only the FP32 master weights and optimizer state, <span
+sharding only the FP32 master weights and optimiser state, <span
 class="claim" src="2611.18956v1#S4.F9">which gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>12</mn><mi>/</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">6 + 12/D</annotation></semantics></math>
 bytes per
@@ -1362,7 +1362,7 @@ systems attack this in four ways: (i) send the weights in fewer bits,
 (ii) keep a second copy of the weights inside each server after the
 forward pass, so the backward pass gathers locally, (iii) park that copy
 in the server’s main memory instead of on the accelerator, or (iv)
-choose separately, for weights, gradients, and optimizer state, how
+choose separately, for weights, gradients, and optimiser state, how
 widely each is split. Each saves network traffic and pays in memory, in
 accuracy risk, or in engineering complexity, and each has been measured
 on one system and one cluster.</p>
@@ -1371,7 +1371,7 @@ on one system and one cluster.</p>
 each. We did not read the original ZeRO++ and MiCS papers. They are
 described as later papers describe them, and the descriptions do not
 always agree.</p>
-<h3 id="quantized-and-hierarchical-gathers-zero">Quantized and
+<h3 id="quantised-and-hierarchical-gathers-zero">Quantised and
 hierarchical gathers: ZeRO++</h3>
 <p>As summarised by Dai et al., ZeRO++ has three parts: <span
 class="claim" src="2407.01614v3#S2.p4">hpZ keeps a full copy of the
@@ -1504,7 +1504,7 @@ For LLaMA-7B on <span class="claim"
 src="url_tianweiz07-github-io-papers-24-iwqos-pdf#p72">1024 A800 GPUs
 with four HDR InfiniBand NICs per
 node</span><label id="note-86" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" target="_blank" rel="noopener" title="paragraph p72">Lins: Reducing Communication Overhead of ZeRO for Efficient, A. Experimental Setup</a></span></span>,
-it chose replicated weights and gradients with optimizer state sharded
+it chose replicated weights and gradients with optimiser state sharded
 within a node and reported <span class="claim"
 src="url_tianweiz07-github-io-papers-24-iwqos-pdf#p81">51% MFU against
 36% for ZeRO-1, 35% for MiCS and about 4% for ZeRO-3 and
@@ -1513,7 +1513,7 @@ with ZeRO++’s <span class="claim"
 src="url_tianweiz07-github-io-papers-24-iwqos-pdf#p29">quantization
 disabled</span><label id="note-88" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" target="_blank" rel="noopener" title="paragraph p29">Lins: Reducing Communication Overhead of ZeRO for Efficient, B. Trade-off between Communication and Memory</a></span></span>
 (<a class="cite" href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" target="_blank" rel="noopener" data-title="Lins: Reducing Communication Overhead of ZeRO for Efficient LLM Training">Lins: Reducing Communication Overhead of ZeRO for Efficient</a>).
-A 7B model fits on one GPU with sharded optimizer state, so this is the
+A 7B model fits on one GPU with sharded optimiser state, so this is the
 regime where full sharding over 1,024 ranks is the wrong tool (§2–§3),
 and the 4% says more about that than about ZeRO-3 in its intended
 range.</p>
@@ -1590,23 +1590,23 @@ training</span><label id="note-96" for="sn-108" class="margin-toggle sidenote-nu
 </details>
 </section>
 <section
-id="sharding-layouts-for-matrix-optimizers-and-block-scaled-formats"
+id="sharding-layouts-for-matrix-optimisers-and-block-scaled-formats"
 class="core">
-<h2>5. Sharding layouts for matrix optimizers and block-scaled
+<h2>5. Sharding layouts for matrix optimisers and block-scaled
 formats</h2>
 <div class="l1">
 <p><strong>In short.</strong> Fully sharded training cuts every weight
 matrix into horizontal strips, one per accelerator. Adam does not mind,
 because it updates each number on its own. Two newer ingredients do
-mind. The Muon optimizer transforms each weight matrix as a whole, so a
+mind. The Muon optimiser transforms each weight matrix as a whole, so a
 strip is not enough. Low-precision formats store one scale factor per
 small block of numbers, so a strip boundary that runs through a block
 splits its scale. The 2026 answers change the layout: give each whole
 matrix to one owner, or cut along block boundaries, and accept a
 different communication pattern in exchange.</p>
 </div>
-<h3 id="row-shards-and-matrix-optimizers">Row shards and matrix
-optimizers</h3>
+<h3 id="row-shards-and-matrix-optimisers">Row shards and matrix
+optimisers</h3>
 <p>Adam’s update is element-wise, so a rank can update its shard without
 knowing the rest of the matrix. FSDP’s authors already noted the
 exception: because the shards ignore parameter boundaries, <span
@@ -1617,8 +1617,8 @@ optimizers), or require global
 states</span><label id="note-97" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S7.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS1.p1">Zhao et al. 2023, 7.2. Limitations, ‘7.2.1. Mathematical Equivalence’</a></span></span>
 is not equivalent to local training
 (<a class="cite" href="https://arxiv.org/abs/2304.11277" target="_blank" rel="noopener" data-title="PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel" data-authors="Yanli Zhao, Andrew Gu, Rohan Varma, and 15 others">Zhao et al. 2023</a>).
-Muon, an optimizer that orthogonalises the update of each weight matrix
-(treated as an optimizer in Part 3), is such a case: it <span
+Muon, an optimiser that orthogonalises the update of each weight matrix
+(treated as an optimiser in Part 3), is such a case: it <span
 class="claim" src="2607.05895v2#abstract">orthogonalizes
 momentum-smoothed updates with Newton–Schulz and therefore requires each
 complete 2D matrix as optimizer
@@ -1646,7 +1646,7 @@ and the small non-matrix tensors of a unit are packed into one more
 owner role
 (<a class="cite" href="https://arxiv.org/abs/2607.05895" target="_blank" rel="noopener" data-title="MatrixFSDP: communication-free matrix optimizers under ZeRO-3 parameter sharding" data-authors="Ming Gao, Yanwu Xu, Hao Zhang">Gao et al. 2026</a>).
 The ordinary backward reduction then delivers each matrix’s full
-gradient to its owner, and the optimizer step needs no collective. The
+gradient to its owner, and the optimiser step needs no collective. The
 communication moves into the forward and backward passes, where the
 owners send their matrices to all ranks. The paper models the cost of a
 unit by
@@ -1687,7 +1687,7 @@ roles</span><label id="note-103" for="sn-116" class="margin-toggle sidenote-numb
 <p>Measured on <span class="claim" src="2607.05895v2#S5.SS1.p1">up to 64
 A100-80GB GPUs over
 InfiniBand</span><label id="note-104" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05895v2#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Gao et al. 2026, Section 5.1 Setup</a></span></span>,
-the optimizer step of a 3.2B model on one node <span class="claim"
+the optimiser step of a 3.2B model on one node <span class="claim"
 src="2607.05895v2#S5.SS2.p1">takes 87 ms against 367 ms for stock
 FSDP2-Muon</span><label id="note-105" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05895v2#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Gao et al. 2026, Section 5.2 Optimizer-step and end-to-end speedup</a></span></span>.
 In weak scaling from one to eight nodes <span class="claim"
@@ -1727,7 +1727,7 @@ FlexShard’s distributed Muon on
 Qwen3-30B-A3B</span><sup class="sn-ref"><a href="#note-110" title="Same source as note 110">110</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2609.21594" target="_blank" rel="noopener" data-title="HyperParallel-FSDP: Topology-Aware Fully Sharded Training with Layout-Driven Muon on Ascend SuperPods" data-authors="Mo Sun, Yifan Yao, Yanwei Liu, and 14 others">Sun et al. 2026</a>).
 Each comparison uses a different model and one profiled step, and
-against DMuon and MatrixFSDP its own optimizer step is longer. The gain
+against DMuon and MatrixFSDP its own optimiser step is longer. The gain
 comes from the rest of the step, where <span class="claim"
 src="2609.21594v1#S7.SS4.SSS0.Px2.p1">MatrixFSDP’s owner traffic
 overlaps only 43.81% with compute, against
@@ -1766,7 +1766,7 @@ collectives</span><label id="note-115" for="sn-132" class="margin-toggle sidenot
 (<a class="cite" href="https://arxiv.org/abs/2609.21594" target="_blank" rel="noopener" data-title="HyperParallel-FSDP: Topology-Aware Fully Sharded Training with Layout-Driven Muon on Ascend SuperPods" data-authors="Mo Sun, Yifan Yao, Yanwei Liu, and 14 others">Sun et al. 2026</a>).</p>
 <p>In all three systems the layout in which a parameter is stored,
 gathered and updated is chosen per parameter rather than fixed by the
-data-parallel wrapper. They differ on where to pay, in the optimizer
+data-parallel wrapper. They differ on where to pay, in the optimiser
 step (gather per matrix), in the model path (owner broadcasts), or in
 all-to-all transitions between layouts, and the only comparison among
 them is HyperParallel-FSDP’s own, with a different model for each
@@ -2117,10 +2117,10 @@ class="core">
 <p><strong>In short.</strong> A server has far more ordinary memory than
 its accelerators have, often terabytes, but it is reached over a link
 many times slower than the accelerator’s own memory. Moving data there
-pays off for data that is needed rarely, such as optimizer state, which
+pays off for data that is needed rarely, such as optimiser state, which
 is touched once per step, and much less for activations, which are
 produced and consumed within a fraction of a second. The other lever is
-to store numbers in fewer bits: optimizer state and saved activations
+to store numbers in fewer bits: optimiser state and saved activations
 can be kept in 16 or 8 bits where the weights’ master copy stays in
 32.</p>
 </div>
@@ -2148,8 +2148,8 @@ two-socket host can
 absorb</span><sup class="sn-ref"><a href="#note-140" title="Same source as note 140">140</a></sup>.
 At the link rate of 53 GB/s, eight GPUs push about 0.4 TB/s (our
 arithmetic). The eight GPUs of a node share one host.</p>
-<h3 id="offloading-optimizer-state">Offloading optimizer state</h3>
-<p>The optimizer state is read and written once per step, after the
+<h3 id="offloading-optimiser-state">Offloading optimiser state</h3>
+<p>The optimiser state is read and written once per step, after the
 backward pass. With stage-3 sharding over 64 ranks, the running
 example’s 12 bytes per parameter are
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>×</mo><mn>70.6</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mi>/</mi><mn>64</mn><mo>=</mo><mn>13.2</mn></mrow><annotation encoding="application/x-tex">12 \times 70.6\times10^9/64 = 13.2</annotation></semantics></math>
@@ -2163,7 +2163,7 @@ next step’s forward pass, or if the host updates the state itself and
 only gradients and weights cross the link (4 bytes per parameter of the
 shard, 4.4 GB), the cost can be hidden. Megatron Core reports a
 comparable trade for DeepSeek-V3, which it trains with a distributed
-optimizer under pipeline and expert parallelism rather than stage 3:
+optimiser under pipeline and expert parallelism rather than stage 3:
 <span class="claim" src="2603.07685v2#S4.SS1.SSS6.Px2.p2">state
 offloading saves 15–20 GB of GPU memory at 0.1–0.2 s per
 iteration</span><label id="note-141" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS1.SSS6.Px2.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS6.Px2.p2">Yan et al. 2026, 4.1. Breaking the Memory Wall, ‘State Offloading’</a></span></span>,
@@ -2172,7 +2172,7 @@ overhead of about 2% on 256 H100 GPUs at around 50% MFU and sequences of
 16K or
 more</span><label id="note-142" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S6.SS2.p3" target="_blank" rel="noopener" title="paragraph S6.SS2.p3">Yan et al. 2026, 6.2. Managing Activation Memory Growth</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>).
-Kimi K2 shards optimizer state <span class="claim"
+Kimi K2 shards optimiser state <span class="claim"
 src="2507.20534v2#S2.SS4.SSS2.p2">to negligible size when there are many
 nodes, and offloads part of it to CPU with few nodes, such as
 32</span><label id="note-143" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p2">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’</a></span></span>
@@ -2330,7 +2330,7 @@ src="2603.07685v2#S4.SS1.SSS6.Px1.p4">from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>12</mn><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">6+12/d</annotation></semantics></math>
 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>8</mn><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">6+8/d</annotation></semantics></math></span><label id="note-161" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS1.SSS6.Px1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS6.Px1.p4">Yan et al. 2026, 4.1. Breaking the Memory Wall, ‘Precision-Aware Optimizer’</a></span></span>
-under its distributed optimizer
+under its distributed optimiser
 (<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>).
 COAT goes to FP8: both moments are <span class="claim"
 src="2410.19313v3#S3.SS0.SSS0.Px2.p3">quantized per group, stored in FP8
@@ -2497,13 +2497,13 @@ trace</td>
 <td style="text-align: left;">−25.5% step time</td>
 <td style="text-align: left;">7B-class dense, 128 ranks</td>
 <td style="text-align: left;">Megatron DDP with distributed
-optimizer</td>
+optimiser</td>
 <td style="text-align: left;">single system, one run</td>
 <td style="text-align: left;">4</td>
 </tr>
 <tr>
 <td style="text-align: left;">MatrixFSDP</td>
-<td style="text-align: left;">optimizer step 4.2× to 54.6× faster; end
+<td style="text-align: left;">optimiser step 4.2× to 54.6× faster; end
 to end up to 2.15×</td>
 <td style="text-align: left;">1 to 8 nodes of A100, weak scaling</td>
 <td style="text-align: left;">FSDP2-Muon</td>
@@ -2512,7 +2512,7 @@ to end up to 2.15×</td>
 </tr>
 <tr>
 <td style="text-align: left;">FlexShard</td>
-<td style="text-align: left;">optimizer time up to −79%; step time up to
+<td style="text-align: left;">optimiser time up to −79%; step time up to
 −20% with FP8 gathers</td>
 <td style="text-align: left;">DeepSeek-V3 and Llama 3 405B, 256
 H100</td>
@@ -2547,7 +2547,7 @@ blocks</td>
 <td style="text-align: left;">6</td>
 </tr>
 <tr>
-<td style="text-align: left;">Optimizer-state offload</td>
+<td style="text-align: left;">Optimiser-state offload</td>
 <td style="text-align: left;">15–20 GB saved at 0.1–0.2 s per
 iteration</td>
 <td style="text-align: left;">DeepSeek-V3, 256 H100</td>
@@ -2574,8 +2574,8 @@ ZeRO-Infinity on 16 GPUs</td>
 <td style="text-align: left;">7</td>
 </tr>
 <tr>
-<td style="text-align: left;">FP8 optimizer state (COAT)</td>
-<td style="text-align: left;">26.2 → 6.4 GB optimizer memory</td>
+<td style="text-align: left;">FP8 optimiser state (COAT)</td>
+<td style="text-align: left;">26.2 → 6.4 GB optimiser memory</td>
 <td style="text-align: left;">Llama 2 7B, 2 GPUs</td>
 <td style="text-align: left;">BF16</td>
 <td style="text-align: left;">single system</td>
@@ -2597,7 +2597,7 @@ HyperParallel-FSDP’s prefetch depth, TRANSIT’s baselines that offload
 three to five times as many bytes, Lins’s baselines run far outside
 their intended range.</p>
 <p><strong>Missing experiments.</strong> No study compares DDP with a
-distributed optimizer, FSDP2, hybrid sharding, ZeRO++, and a host-cached
+distributed optimiser, FSDP2, hybrid sharding, ZeRO++, and a host-cached
 variant on one cluster and model. No published measurement separates the
 time a recomputed mixture-of-experts block spends repeating its
 all-to-all. The 2026 layout systems (§5) have been compared only by one
@@ -2607,7 +2607,7 @@ model and has not been compared with traces.</p>
 <h2 id="summary-and-defaults">Summary and defaults</h2>
 <ul>
 <li><strong>What sharding trades.</strong> Stage 1 shards the 12 bytes
-of optimizer state, stage 2 also the 2 bytes of gradients, stage 3 also
+of optimiser state, stage 2 also the 2 bytes of gradients, stage 3 also
 the 2 bytes of weights. Stages 1 and 2 send what DDP sends
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mfrac><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><mi>p</mi></mfrac><mi>e</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">2\frac{p-1}{p}eN</annotation></semantics></math>
 per rank). Stage 3 sends 1.5 times as much and puts an all-gather in
@@ -2636,10 +2636,10 @@ not resharded. Larger dense runs: fully or hybrid-sharded data
 parallelism as the outermost axis around tensor and pipeline
 parallelism, with parameters kept after the forward pass when pipelining
 (Llama 3, TorchTitan). Mixture-of-experts runs with pipeline and expert
-parallelism: stage 1 with a distributed optimizer (DeepSeek-V3, Kimi K2,
+parallelism: stage 1 with a distributed optimiser (DeepSeek-V3, Kimi K2,
 Olmo-core).</li>
 <li><strong>When to deviate.</strong> Slow inter-node links favour
-hierarchical gathers or host caching (§4). Matrix optimizers and
+hierarchical gathers or host caching (§4). Matrix optimisers and
 block-scaled formats need owner or block-aligned layouts (§5).</li>
 <li><strong>Activations.</strong> With FlashAttention, activation memory
 is linear in sequence length (33.5
@@ -2649,7 +2649,7 @@ element-wise operations first, then whole layers at one extra forward
 pass. In mixture-of-experts layers keep the all-to-all outside the
 recomputed region (§6).</li>
 <li><strong>Offloading</strong> pays for state touched once per step
-(optimizer state, weight averages). Activation offload is limited by the
+(optimiser state, weight averages). Activation offload is limited by the
 host link to a fraction of the activations, which production systems
 reduce first by recomputation and FP8 storage and then overlap with
 computation (§7). Lower-precision moments and FP8 activation storage are
@@ -2658,14 +2658,14 @@ used in production alongside recomputation.</li>
 <h2 id="open-questions">Open questions</h2>
 <ul>
 <li><strong>A common benchmark.</strong> How do DDP with a distributed
-optimizer, FSDP2, hybrid sharding, ZeRO++, and host-cached variants
+optimiser, FSDP2, hybrid sharding, ZeRO++, and host-cached variants
 compare on one model, one cluster, and one batch size? Each paper read
 here measures its own system against a baseline of its choosing
 (§8).</li>
 <li><strong>Layouts per parameter.</strong> Owner placement,
 block-aligned shards, and gather-then-compute pay for whole-matrix
-optimizers in different parts of the step (§5). Which wins depends on
-unit size, shard span and optimizer cost. No study yet varies these
+optimisers in different parts of the step (§5). Which wins depends on
+unit size, shard span and optimiser cost. No study yet varies these
 together.</li>
 <li><strong>The cost of repeated communication in
 recomputation.</strong> For mixture-of-experts layers, how much of the
@@ -2678,13 +2678,13 @@ the bandwidth needed to hide activation offload grows in proportion
 state belongs off the accelerator?</li>
 <li><strong>Sharding and low precision together.</strong> FP8 or FP4
 gathers halve or quarter the traffic of §1. How far can master weights
-and optimizer state go below FP32 without affecting training, and at
+and optimiser state go below FP32 without affecting training, and at
 what scale has this been shown (Part 3)?</li>
 </ul>
 <h2 id="check-yourself">Check yourself</h2>
 <ol type="1">
 <li>Sixty-four accelerators train with plain data parallelism. What
-fraction of the memory they spend on optimizer state is redundant, and
+fraction of the memory they spend on optimiser state is redundant, and
 which ZeRO stage removes it?</li>
 <li>For the running example over 64 ranks, how many bytes does each rank
 send per step under DDP and under ZeRO stage 3, and how long does each
@@ -2706,7 +2706,7 @@ step?</li>
 term not apply to a model trained with FlashAttention, and what remains
 per layer for the running example? What does “selective recomputation”
 still save?</li>
-<li>Can Adam’s optimizer state of the running example at stage 3 over 64
+<li>Can Adam’s optimiser state of the running example at stage 3 over 64
 ranks be moved to host memory and back each step without slowing it
 down? Can all of its activations?</li>
 <li>Which part of ZeRO++ removes inter-node traffic from the backward
@@ -2724,7 +2724,7 @@ Answers
 </summary>
 <ol type="1">
 <li>63/64 of it: every rank holds an identical copy. Stage 1 shards the
-optimizer state, leaving
+optimiser state, leaving
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mi>N</mi><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">12N/64</annotation></semantics></math>
 per rank.</li>
 <li>With
@@ -2777,7 +2777,7 @@ al.’s selective recomputation done inside the kernel. About 33.5
 bytes per layer remain (our count). Recomputing the RMSNorm outputs and
 the SwiGLU product still saves about 11 of the 33.5 units at negligible
 FLOPs.</li>
-<li>The optimizer state is 13.2 GB per GPU. Out and back at 53 GB/s
+<li>The optimiser state is 13.2 GB per GPU. Out and back at 53 GB/s
 takes about 0.5 s against about 14.0 s of computation at 16,384 tokens
 per rank, so yes if overlapped (and if the host is not shared too
 heavily). Activations would need about 79 GB/s per GPU to be offloaded
@@ -2827,7 +2827,7 @@ budget for offloading and a measured recomputation trade-off in
 mixture-of-experts layers.</li>
 <li>Gao et al., <em>MatrixFSDP</em>
 (<a class="cite" href="https://arxiv.org/abs/2607.05895" target="_blank" rel="noopener" data-title="MatrixFSDP: communication-free matrix optimizers under ZeRO-3 parameter sharding" data-authors="Ming Gao, Yanwu Xu, Hao Zhang">Gao et al. 2026</a>):
-a short treatment of why matrix optimizers and parameter sharding
+a short treatment of why matrix optimisers and parameter sharding
 conflict, with a bandwidth model for owner layouts.</li>
 </ul>
 <section id="references" class="core"><h2>References</h2><ol><li><span>Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, Maarten Bosma, Gaurav Mishra, Adam Roberts, Paul Barham, Hyung Won Chung, Charles Sutton, Sebastian Gehrmann, Parker Schuh, Kensen Shi, Sasha Tsvyashchenko, Joshua Maynez, Abhishek Rao, Parker Barnes, Yi Tay, Noam Shazeer, Vinodkumar Prabhakaran, Emily Reif, Nan Du, Ben Hutchinson, Reiner Pope, James Bradbury, Jacob Austin, Michael Isard, Guy Gur-Ari, Pengcheng Yin, Toju Duke, Anselm Levskaya, Sanjay Ghemawat, Sunipa Dev, Henryk Michalewski, Xavier Garcia, Vedant Misra, Kevin Robinson, Liam Fedus, Denny Zhou, Daphne Ippolito, David Luan, Hyeontaek Lim, Barret Zoph, Alexander Spiridonov, Ryan Sepassi, David Dohan, Shivani Agrawal, Mark Omernick, Andrew M. Dai, Thanumalayan Sankaranarayana Pillai, Marie Pellat, Aitor Lewkowycz, Erica Moreira, Rewon Child, Oleksandr Polozov, Katherine Lee, Zongwei Zhou, Xuezhi Wang, Brennan Saeta, Mark Diaz, Orhan Firat, Michele Catasta, Jason Wei, Kathy Meier-Hellstern, Douglas Eck, Jeff Dean, Slav Petrov, Noah Fiedel. </span>PaLM: Scaling Language Modeling with Pathways. <a href="https://arxiv.org/abs/2204.02311" rel="noopener">https://arxiv.org/abs/2204.02311</a></li><li><span>Yun Dai, Tejas Dharamsi, Byron Hsu, Tao Song, Hamed Firooz. </span>Enhancing Stability for Large Language Models Training in Constrained Bandwidth Networks. <a href="https://arxiv.org/abs/2407.01614" rel="noopener">https://arxiv.org/abs/2407.01614</a></li><li><span>Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, Christopher Ré. </span>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. <a href="https://arxiv.org/abs/2205.14135" rel="noopener">https://arxiv.org/abs/2205.14135</a></li><li><span>DeepSeek-AI, Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang, Bochao Wu, Chengda Lu, Chenggang Zhao, Chengqi Deng, Chenyu Zhang, Chong Ruan, Damai Dai, Daya Guo, Dejian Yang, Deli Chen, Dongjie Ji, Erhang Li, Fangyun Lin, Fucong Dai, Fuli Luo, Guangbo Hao, Guanting Chen, Guowei Li, H. Zhang, Han Bao, Hanwei Xu, Haocheng Wang, Haowei Zhang, Honghui Ding, Huajian Xin, Huazuo Gao, Hui Li, Hui Qu, J. L. Cai, Jian Liang, Jianzhong Guo, Jiaqi Ni, Jiashi Li, Jiawei Wang, Jin Chen, Jingchang Chen, Jingyang Yuan, Junjie Qiu, Junlong Li, Junxiao Song, Kai Dong, Kai Hu, Kaige Gao, Kang Guan, Kexin Huang, Kuai Yu, Lean Wang, Lecong Zhang, Lei Xu, Leyi Xia, Liang Zhao, Litong Wang, Liyue Zhang, Meng Li, Miaojun Wang, Mingchuan Zhang, Minghua Zhang, Minghui Tang, Mingming Li, Ning Tian, Panpan Huang, Peiyi Wang, Peng Zhang, Qiancheng Wang, Qihao Zhu, Qinyu Chen, Qiushi Du, R. J. Chen, R. L. Jin, Ruiqi Ge, Ruisong Zhang, Ruizhe Pan, Runji Wang, Runxin Xu, Ruoyu Zhang, Ruyi Chen, S. S. Li, Shanghao Lu, Shangyan Zhou, Shanhuang Chen, Shaoqing Wu, Shengfeng Ye, Shengfeng Ye, Shirong Ma, Shiyu Wang, Shuang Zhou, Shuiping Yu, Shunfeng Zhou, Shuting Pan, T. Wang, Tao Yun, Tian Pei, Tianyu Sun, W. L. Xiao, Wangding Zeng, Wanjia Zhao, Wei An, Wen Liu, Wenfeng Liang, Wenjun Gao, Wenqin Yu, Wentao Zhang, X. Q. Li, Xiangyue Jin, Xianzu Wang, Xiao Bi, Xiaodong Liu, Xiaohan Wang, Xiaojin Shen, Xiaokang Chen, Xiaokang Zhang, Xiaosha Chen, Xiaotao Nie, Xiaowen Sun, Xiaoxiang Wang, Xin Cheng, Xin Liu, Xin Xie, Xingchao Liu, Xingkai Yu, Xinnan Song, Xinxia Shan, Xinyi Zhou, Xinyu Yang, Xinyuan Li, Xuecheng Su, Xuheng Lin, Y. K. Li, Y. Q. Wang, Y. X. Wei, Y. X. Zhu, Yang Zhang, Yanhong Xu, Yanhong Xu, Yanping Huang, Yao Li, Yao Zhao, Yaofeng Sun, Yaohui Li, Yaohui Wang, Yi Yu, Yi Zheng, Yichao Zhang, Yifan Shi, Yiliang Xiong, Ying He, Ying Tang, Yishi Piao, Yisong Wang, Yixuan Tan, Yiyang Ma, Yiyuan Liu, Yongqiang Guo, Yu Wu, Yuan Ou, Yuchen Zhu, Yuduan Wang, Yue Gong, Yuheng Zou, Yujia He, Yukun Zha, Yunfan Xiong, Yunxian Ma, Yuting Yan, Yuxiang Luo, Yuxiang You, Yuxuan Liu, Yuyang Zhou, Z. F. Wu, Z. Z. Ren, Zehui Ren, Zhangli Sha, Zhe Fu, Zhean Xu, Zhen Huang, Zhen Zhang, Zhenda Xie, Zhengyan Zhang, Zhewen Hao, Zhibin Gou, Zhicheng Ma, Zhigang Yan, Zhihong Shao, Zhipeng Xu, Zhiyu Wu, Zhongyu Zhang, Zhuoshu Li, Zihui Gu, Zijia Zhu, Zijun Liu, Zilin Li, Ziwei Xie, Ziyang Song, Ziyi Gao, Zizheng Pan. </span>DeepSeek-V3 Technical Report. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">https://arxiv.org/abs/2412.19437</a></li><li><span>Ming Gao, Yanwu Xu, Hao Zhang. </span>MatrixFSDP: communication-free matrix optimizers under ZeRO-3 parameter sharding. <a href="https://arxiv.org/abs/2607.05895" rel="noopener">https://arxiv.org/abs/2607.05895</a></li><li><span>Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad Al-Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten, Alex Vaughan, Amy Yang, Angela Fan, Anirudh Goyal, Anthony Hartshorn, Aobo Yang, Archi Mitra, Archie Sravankumar, Artem Korenev, Arthur Hinsvark, Arun Rao, Aston Zhang, Aurelien Rodriguez, Austen Gregerson, Ava Spataru, Baptiste Roziere, Bethany Biron, Binh Tang, Bobbie Chern, Charlotte Caucheteux, Chaya Nayak, Chloe Bi, Chris Marra, Chris McConnell, Christian Keller, Christophe Touret, Chunyang Wu, Corinne Wong, Cristian Canton Ferrer, Cyrus Nikolaidis, Damien Allonsius, Daniel Song, Danielle Pintz, Danny Livshits, Danny Wyatt, David Esiobu, Dhruv Choudhary, Dhruv Mahajan, Diego Garcia-Olano, Diego Perino, Dieuwke Hupkes, Egor Lakomkin, Ehab AlBadawy, Elina Lobanova, Emily Dinan, Eric Michael Smith, Filip Radenovic, Francisco Guzmán, Frank Zhang, Gabriel Synnaeve, Gabrielle Lee, Georgia Lewis Anderson, Govind Thattai, Graeme Nail, Gregoire Mialon, Guan Pang, Guillem Cucurell, Hailey Nguyen, Hannah Korevaar, Hu Xu, Hugo Touvron, Iliyan Zarov, Imanol Arrieta Ibarra, Isabel Kloumann, Ishan Misra, Ivan Evtimov, Jack Zhang, Jade Copet, Jaewon Lee, Jan Geffert, Jana Vranes, Jason Park, Jay Mahadeokar, Jeet Shah, Jelmer van der Linde, Jennifer Billock, Jenny Hong, Jenya Lee, Jeremy Fu, Jianfeng Chi, Jianyu Huang, Jiawen Liu, Jie Wang, Jiecao Yu, Joanna Bitton, Joe Spisak, Jongsoo Park, Joseph Rocca, Joshua Johnstun, Joshua Saxe, Junteng Jia, Kalyan Vasuden Alwala, Karthik Prasad, Kartikeya Upasani, Kate Plawiak, Ke Li, Kenneth Heafield, Kevin Stone, Khalid El-Arini, Krithika Iyer, Kshitiz Malik, Kuenley Chiu, Kunal Bhalla, Kushal Lakhotia, Lauren Rantala-Yeary, Laurens van der Maaten, Lawrence Chen, Liang Tan, Liz Jenkins, Louis Martin, Lovish Madaan, Lubo Malo, Lukas Blecher, Lukas Landzaat, Luke de Oliveira, Madeline Muzzi, Mahesh Pasupuleti, Mannat Singh, Manohar Paluri, Marcin Kardas, Maria Tsimpoukelli, Mathew Oldham, Mathieu Rita, Maya Pavlova, Melanie Kambadur, Mike Lewis, Min Si, Mitesh Kumar Singh, Mona Hassan, Naman Goyal, Narjes Torabi, Nikolay Bashlykov, Nikolay Bogoychev, Niladri Chatterji, Ning Zhang, Olivier Duchenne, Onur Çelebi, Patrick Alrassy, Pengchuan Zhang, Pengwei Li, Petar Vasic, Peter Weng, Prajjwal Bhargava, Pratik Dubal, Praveen Krishnan, Punit Singh Koura, Puxin Xu, Qing He, Qingxiao Dong, Ragavan Srinivasan, Raj Ganapathy, Ramon Calderer, Ricardo Silveira Cabral, Robert Stojnic, Roberta Raileanu, Rohan Maheswari, Rohit Girdhar, Rohit Patel, Romain Sauvestre, Ronnie Polidoro, Roshan Sumbaly, Ross Taylor, Ruan Silva, Rui Hou, Rui Wang, Saghar Hosseini, Sahana Chennabasappa, Sanjay Singh, Sean Bell, Seohyun Sonia Kim, Sergey Edunov, Shaoliang Nie, Sharan Narang, Sharath Raparthy, Sheng Shen, Shengye Wan, Shruti Bhosale, Shun Zhang, Simon Vandenhende, Soumya Batra, Spencer Whitman, Sten Sootla, Stephane Collot, Suchin Gururangan, Sydney Borodinsky, Tamar Herman, Tara Fowler, Tarek Sheasha, Thomas Georgiou, Thomas Scialom, Tobias Speckbacher, Todor Mihaylov, Tong Xiao, Ujjwal Karn, Vedanuj Goswami, Vibhor Gupta, Vignesh Ramanathan, Viktor Kerkez, Vincent Gonguet, Virginie Do, Vish Vogeti, Vítor Albiero, Vladan Petrovic, Weiwei Chu, Wenhan Xiong, Wenyin Fu, Whitney Meers, Xavier Martinet, Xiaodong Wang, Xiaofang Wang, Xiaoqing Ellen Tan, Xide Xia, Xinfeng Xie, Xuchao Jia, Xuewei Wang, Yaelle Goldschlag, Yashesh Gaur, Yasmine Babaei, Yi Wen, Yiwen Song, Yuchen Zhang, Yue Li, Yuning Mao, Zacharie Delpierre Coudert, Zheng Yan, Zhengxing Chen, Zoe Papakipos, Aaditya Singh, Aayushi Srivastava, Abha Jain, Adam Kelsey, Adam Shajnfeld, Adithya Gangidi, Adolfo Victoria, Ahuva Goldstand, Ajay Menon, Ajay Sharma, Alex Boesenberg, Alexei Baevski, Allie Feinstein, Amanda Kallet, Amit Sangani, Amos Teo, Anam Yunus, Andrei Lupu, Andres Alvarado, Andrew Caples, Andrew Gu, Andrew Ho, Andrew Poulton, Andrew Ryan, Ankit Ramchandani, Annie Dong, Annie Franco, Anuj Goyal, Aparajita Saraf, Arkabandhu Chowdhury, Ashley Gabriel, Ashwin Bharambe, Assaf Eisenman, Azadeh Yazdan, Beau James, Ben Maurer, Benjamin Leonhardi, Bernie Huang, Beth Loyd, Beto De Paola, Bhargavi Paranjape, Bing Liu, Bo Wu, Boyu Ni, Braden Hancock, Bram Wasti, Brandon Spence, Brani Stojkovic, Brian Gamido, Britt Montalvo, Carl Parker, Carly Burton, Catalina Mejia, Ce Liu, Changhan Wang, Changkyu Kim, Chao Zhou, Chester Hu, Ching-Hsiang Chu, Chris Cai, Chris Tindal, Christoph Feichtenhofer, Cynthia Gao, Damon Civin, Dana Beaty, Daniel Kreymer, Daniel Li, David Adkins, David Xu, Davide Testuggine, Delia David, Devi Parikh, Diana Liskovich, Didem Foss, Dingkang Wang, Duc Le, Dustin Holland, Edward Dowling, Eissa Jamil, Elaine Montgomery, Eleonora Presani, Emily Hahn, Emily Wood, Eric-Tuan Le, Erik Brinkman, Esteban Arcaute, Evan Dunbar, Evan Smothers, Fei Sun, Felix Kreuk, Feng Tian, Filippos Kokkinos, Firat Ozgenel, Francesco Caggioni, Frank Kanayet, Frank Seide, Gabriela Medina Florez, Gabriella Schwarz, Gada Badeer, Georgia Swee, Gil Halpern, Grant Herman, Grigory Sizov, Guangyi, Zhang, Guna Lakshminarayanan, Hakan Inan, Hamid Shojanazeri, Han Zou, Hannah Wang, Hanwen Zha, Haroun Habeeb, Harrison Rudolph, Helen Suk, Henry Aspegren, Hunter Goldman, Hongyuan Zhan, Ibrahim Damlaj, Igor Molybog, Igor Tufanov, Ilias Leontiadis, Irina-Elena Veliche, Itai Gat, Jake Weissman, James Geboski, James Kohli, Janice Lam, Japhet Asher, Jean-Baptiste Gaya, Jeff Marcus, Jeff Tang, Jennifer Chan, Jenny Zhen, Jeremy Reizenstein, Jeremy Teboul, Jessica Zhong, Jian Jin, Jingyi Yang, Joe Cummings, Jon Carvill, Jon Shepard, Jonathan McPhie, Jonathan Torres, Josh Ginsburg, Junjie Wang, Kai Wu, Kam Hou U, Karan Saxena, Kartikay Khandelwal, Katayoun Zand, Kathy Matosich, Kaushik Veeraraghavan, Kelly Michelena, Keqian Li, Kiran Jagadeesh, Kun Huang, Kunal Chawla, Kyle Huang, Lailin Chen, Lakshya Garg, Lavender A, Leandro Silva, Lee Bell, Lei Zhang, Liangpeng Guo, Licheng Yu, Liron Moshkovich, Luca Wehrstedt, Madian Khabsa, Manav Avalani, Manish Bhatt, Martynas Mankus, Matan Hasson, Matthew Lennie, Matthias Reso, Maxim Groshev, Maxim Naumov, Maya Lathi, Meghan Keneally, Miao Liu, Michael L. Seltzer, Michal Valko, Michelle Restrepo, Mihir Patel, Mik Vyatskov, Mikayel Samvelyan, Mike Clark, Mike Macey, Mike Wang, Miquel Jubert Hermoso, Mo Metanat, Mohammad Rastegari, Munish Bansal, Nandhini Santhanam, Natascha Parks, Natasha White, Navyata Bawa, Nayan Singhal, Nick Egebo, Nicolas Usunier, Nikhil Mehta, Nikolay Pavlovich Laptev, Ning Dong, Norman Cheng, Oleg Chernoguz, Olivia Hart, Omkar Salpekar, Ozlem Kalinli, Parkin Kent, Parth Parekh, Paul Saab, Pavan Balaji, Pedro Rittner, Philip Bontrager, Pierre Roux, Piotr Dollar, Polina Zvyagina, Prashant Ratanchandani, Pritish Yuvraj, Qian Liang, Rachad Alao, Rachel Rodriguez, Rafi Ayub, Raghotham Murthy, Raghu Nayani, Rahul Mitra, Rangaprabhu Parthasarathy, Raymond Li, Rebekkah Hogan, Robin Battey, Rocky Wang, Russ Howes, Ruty Rinott, Sachin Mehta, Sachin Siby, Sai Jayesh Bondu, Samyak Datta, Sara Chugh, Sara Hunt, Sargun Dhillon, Sasha Sidorov, Satadru Pan, Saurabh Mahajan, Saurabh Verma, Seiji Yamamoto, Sharadh Ramaswamy, Shaun Lindsay, Shaun Lindsay, Sheng Feng, Shenghao Lin, Shengxin Cindy Zha, Shishir Patil, Shiva Shankar, Shuqiang Zhang, Shuqiang Zhang, Sinong Wang, Sneha Agarwal, Soji Sajuyigbe, Soumith Chintala, Stephanie Max, Stephen Chen, Steve Kehoe, Steve Satterfield, Sudarshan Govindaprasad, Sumit Gupta, Summer Deng, Sungmin Cho, Sunny Virk, Suraj Subramanian, Sy Choudhury, Sydney Goldman, Tal Remez, Tamar Glaser, Tamara Best, Thilo Koehler, Thomas Robinson, Tianhe Li, Tianjun Zhang, Tim Matthews, Timothy Chou, Tzook Shaked, Varun Vontimitta, Victoria Ajayi, Victoria Montanez, Vijai Mohan, Vinay Satish Kumar, Vishal Mangla, Vlad Ionescu, Vlad Poenaru, Vlad Tiberiu Mihailescu, Vladimir Ivanov, Wei Li, Wenchen Wang, Wenwen Jiang, Wes Bouaziz, Will Constable, Xiaocheng Tang, Xiaojian Wu, Xiaolan Wang, Xilun Wu, Xinbo Gao, Yaniv Kleinman, Yanjun Chen, Ye Hu, Ye Jia, Ye Qi, Yenda Li, Yilin Zhang, Ying Zhang, Yossi Adi, Youngjin Nam, Yu, Wang, Yu Zhao, Yuchen Hao, Yundi Qian, Yunlu Li, Yuzi He, Zach Rait, Zachary DeVito, Zef Rosnbrick, Zhaoduo Wen, Zhenyu Yang, Zhiwei Zhao, Zhiyu Ma. </span>The Llama 3 Herd of Models. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">https://arxiv.org/abs/2407.21783</a></li><li><span>Hyungyo Kim, Nicholas Satchanov, Hrishi Shah, Gaohan Ye, Jiaqi Lou, Robert Walkup, Shweta Salaria, I-Hsin Chung, Hubertus Franke, Seetharami Seelam, Apoorve Mohan, Nam Sung Kim. </span>TRANSIT: Transparent Scale-in for Multi-Node LLM Training. <a href="https://arxiv.org/abs/2610.07593" rel="noopener">https://arxiv.org/abs/2610.07593</a></li><li><span>Kimi Team, Yifan Bai, Yiping Bao, Y. Charles, Cheng Chen, Guanduo Chen, Haiting Chen, Huarong Chen, Jiahao Chen, Ningxin Chen, Ruijue Chen, Yanru Chen, Yuankun Chen, Yutian Chen, Zhuofu Chen, Jialei Cui, Hao Ding, Mengnan Dong, Angang Du, Chenzhuang Du, Dikang Du, Yulun Du, Yu Fan, Yichen Feng, Kelin Fu, Bofei Gao, Chenxiao Gao, Hongcheng Gao, Peizhong Gao, Tong Gao, Yuyao Ge, Shangyi Geng, Qizheng Gu, Xinran Gu, Longyu Guan, Haiqing Guo, Jianhang Guo, Xiaoru Hao, Tianhong He, Weiran He, Wenyang He, Yunjia He, Chao Hong, Hao Hu, Yangyang Hu, Zhenxing Hu, Weixiao Huang, Zhiqi Huang, Zihao Huang, Tao Jiang, Zhejun Jiang, Xinyi Jin, Yongsheng Kang, Guokun Lai, Cheng Li, Fang Li, Haoyang Li, Ming Li, Wentao Li, Yang Li, Yanhao Li, Yiwei Li, Zhaowei Li, Zheming Li, Hongzhan Lin, Xiaohan Lin, Zongyu Lin, Chengyin Liu, Chenyu Liu, Hongzhang Liu, Jingyuan Liu, Junqi Liu, Liang Liu, Shaowei Liu, T. Y. Liu, Tianwei Liu, Weizhou Liu, Yangyang Liu, Yibo Liu, Yiping Liu, Yue Liu, Zhengying Liu, Enzhe Lu, Haoyu Lu, Lijun Lu, Yashuo Luo, Shengling Ma, Xinyu Ma, Yingwei Ma, Shaoguang Mao, Jie Mei, Xin Men, Yibo Miao, Siyuan Pan, Yebo Peng, Ruoyu Qin, Zeyu Qin, Bowen Qu, Zeyu Shang, Lidong Shi, Shengyuan Shi, Feifan Song, Jianlin Su, Zhengyuan Su, Lin Sui, Xinjie Sun, Flood Sung, Yunpeng Tai, Heyi Tang, Jiawen Tao, Qifeng Teng, Chaoran Tian, Chensi Wang, Dinglu Wang, Feng Wang, Hailong Wang, Haiming Wang, Jianzhou Wang, Jiaxing Wang, Jinhong Wang, Shengjie Wang, Shuyi Wang, Si Wang, Xinyuan Wang, Yao Wang, Yejie Wang, Yiqin Wang, Yuxin Wang, Yuzhi Wang, Zhaoji Wang, Zhengtao Wang, Zhengtao Wang, Zhexu Wang, Chu Wei, Qianqian Wei, Haoning Wu, Wenhao Wu, Xingzhe Wu, Yuxin Wu, Chenjun Xiao, Jin Xie, Xiaotong Xie, Weimin Xiong, Boyu Xu, Jinjing Xu, L. H. Xu, Lin Xu, Suting Xu, Weixin Xu, Xinran Xu, Yangchuan Xu, Ziyao Xu, Jing Xu, Jing Xu, Junjie Yan, Yuzi Yan, Hao Yang, Xiaofei Yang, Yi Yang, Ying Yang, Zhen Yang, Zhilin Yang, Zonghan Yang, Haotian Yao, Xingcheng Yao, Wenjie Ye, Zhuorui Ye, Bohong Yin, Longhui Yu, Enming Yuan, Hongbang Yuan, Mengjie Yuan, Siyu Yuan, Haobing Zhan, Dehao Zhang, Hao Zhang, Wanlu Zhang, Xiaobin Zhang, Yadong Zhang, Yangkun Zhang, Yichi Zhang, Yizhi Zhang, Yongting Zhang, Yu Zhang, Yutao Zhang, Yutong Zhang, Zheng Zhang, Haotian Zhao, Yikai Zhao, Zijia Zhao, Huabin Zheng, Shaojie Zheng, Longguang Zhong, Jianren Zhou, Xinyu Zhou, Zaida Zhou, Jinguo Zhu, Zhen Zhu, Weiyu Zhuang, Xinxing Zu. </span>Kimi K2: Open Agentic Intelligence. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">https://arxiv.org/abs/2507.20534</a></li><li><span>Vijay Korthikanti, Jared Casper, Sangkug Lym, Lawrence McAfee, Michael Andersch, Mohammad Shoeybi, Bryan Catanzaro. </span>Reducing Activation Recomputation in Large Transformer Models. <a href="https://arxiv.org/abs/2205.05198" rel="noopener">https://arxiv.org/abs/2205.05198</a></li><li><span>Wanchao Liang, Tianyu Liu, Less Wright, Will Constable, Andrew Gu, Chien-Chin Huang, Iris Zhang, Wei Feng, Howard Huang, Junjie Wang, Sanket Purandare, Gokul Nadathur, Stratos Idreos. </span>TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training. <a href="https://arxiv.org/abs/2410.06511" rel="noopener">https://arxiv.org/abs/2410.06511</a></li><li><span>Lins: Reducing Communication Overhead of ZeRO for Efficient. </span>Lins: Reducing Communication Overhead of ZeRO for Efficient LLM Training. <a href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" rel="noopener">https://tianweiz07.github.io/Papers/24-iwqos.pdf</a></li><li><span>Gyeongseo Park, Eungyeong Lee, Song-woo Sok, Myung-Hoon Cha, Kwangwon Koh, Baik-Song An, Hongyeon Kim, Ki-Dong Kang. </span>FCDP: Fully Cached Data Parallel for Communication-Avoiding Large-Scale Training. <a href="https://arxiv.org/abs/2602.06499" rel="noopener">https://arxiv.org/abs/2602.06499</a></li><li><span>PyTorch 2026, TorchTitan and TitanRL post. </span>TorchTitan Update: New SOTA Models, Performance at Scale, TitanRL. <a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" rel="noopener">https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/</a></li><li><span>Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He. </span>ZeRO: Memory Optimizations Toward Training Trillion Parameter Models. <a href="https://arxiv.org/abs/1910.02054" rel="noopener">https://arxiv.org/abs/1910.02054</a></li><li><span>Mo Sun, Yifan Yao, Yanwei Liu, Luobin Liu, Zhenzhang Yang, Kaisheng Wang, Xiangyu Meng, Chen Li, Xizheng Pang, Huilan Li, Xinglei Xu, Yushi Cui, Xinyao Lin, Kaiqi Chen, Jie Zhang, Zeke Wang, Teng Su. </span>HyperParallel-FSDP: Topology-Aware Fully Sharded Training with Layout-Driven Muon on Ascend SuperPods. <a href="https://arxiv.org/abs/2609.21594" rel="noopener">https://arxiv.org/abs/2609.21594</a></li><li><span>Tianhua Tao, Akshita Bhagia, Dirk Groeneveld, Pete Walsh, Tyler Romero, Yashas Samaga, Jacob Morrison, Iz Beltagy, Taira Anderson, Noah A. Smith, Hannaneh Hajishirzi. </span>Supercharging Olmo-core for Efficient and Scalable MoE Training. <a href="https://arxiv.org/abs/2611.18956" rel="noopener">https://arxiv.org/abs/2611.18956</a></li><li><span>Haocheng Xi, Han Cai, Ligeng Zhu, Yao Lu, Kurt Keutzer, Jianfei Chen, Song Han. </span>COAT: Compressing Optimizer states and Activation for Memory-Efficient FP8 Training. <a href="https://arxiv.org/abs/2410.19313" rel="noopener">https://arxiv.org/abs/2410.19313</a></li><li><span>Zijie Yan, Hongxiao Bai, Xin Yao, Dennis Liu, Tong Liu, Hongbin Liu, Pingtian Li, Evan Wu, Shiqing Fan, Li Tao, Robin Zhang, Yuzhong Wang, Shifang Xu, Jack Chang, Xuwen Chen, Kunlun Li, Yan Bai, Gao Deng, Nan Zheng, Vijay Anand Korthikanti, Abhinav Khattar, Ethan He, Soham Govande, Sangkug Lym, Zhongbo Zhu, Qi Zhang, Haochen Yuan, Xiaowei Ren, Deyu Fu, Tailai Ma, Shunkang Zhang, Jiang Shao, Ray Wang, Vasudevan Rengasamy, Rachit Garg, Santosh Bhavani, Xipeng Li, Chandler Zhou, David Wu, Yingcan Wei, Ashwath Aithal, Michael Andersch, Mohammad Shoeybi, Jiajie Yao, June Yang. </span>Scalable Training of Mixture-of-Experts Models with Megatron Core. <a href="https://arxiv.org/abs/2603.07685" rel="noopener">https://arxiv.org/abs/2603.07685</a></li><li><span>Yanli Zhao, Andrew Gu, Rohan Varma, Liang Luo, Chien-Chin Huang, Min Xu, Less Wright, Hamid Shojanazeri, Myle Ott, Sam Shleifer, Alban Desmaison, Can Balioglu, Pritam Damania, Bernard Nguyen, Geeta Chauhan, Yuchen Hao, Ajit Mathews, Shen Li. </span>PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel. <a href="https://arxiv.org/abs/2304.11277" rel="noopener">https://arxiv.org/abs/2304.11277</a></li></ol></section></article></main>
@@ -2932,6 +2932,6 @@ conflict, with a bandwidth model for owner layouts.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.5 · 2026-12-07 · 196 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.6 · 2026-12-07 · 196 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

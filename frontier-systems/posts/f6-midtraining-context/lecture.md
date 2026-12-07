@@ -1,6 +1,6 @@
 # Mid-training and long-context extension: recipes and effective context
 
-Source: https://xserban.github.io/folia/stage-fs2/posts/f6-midtraining-context/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs3/posts/f6-midtraining-context/ · Version 0.6 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Mo et al. 2025, I Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 35 minutes at the default depth. This lecture builds on 2.3 §5–§6 (schedules and staged curricula), 3.1 §4 (rotary position embeddings and their extension) and 1.1 §2 (counting FLOPs).*
@@ -15,7 +15,7 @@ This lecture asks three questions about them. How are the two stages composed: h
 
 **Overview.** The background section defines the stages, what a training sequence is when documents are packed into it, and the difference between the context a model accepts and the context it uses. §1 covers how data for the annealing stage are tested (microanneals and integration tests) and, at the Research depth, how annealing runs are averaged. §2 gives the long-context data recipe: sources, the share of short documents, packing and masking, sequence length, and instruction tuning. §3 counts the cost of extension, per token and per stage, and compares the count with measured throughput. §4 defines effective context length and shows what the benchmarks measure. §5 collects the failure modes and §6 the evidence with its settings. A summary, open questions, questions to check yourself, further reading, and the trail of sources follow.
 
-**Related lectures.** Learning-rate schedules and the annealing law are taught in 2.3 §5 and 3.3 §6, and the three-stage map of production runs in 2.3 §6, and this lecture takes them as known. Rotary position embeddings and the methods that stretch them (position interpolation, YaRN, raising the base, dropping the embeddings) are the subject of 3.1 §4. Attention variants with smaller caches or linear cost are covered in 3.2, counting FLOPs in 1.1 §2, and context parallelism, which splits one long sequence across accelerators, in 4.2. Serving long contexts belongs to Part 7, and the statistics of evaluation to 1.4 and Part 8. Preference optimization and reinforcement learning follow in 6.2–6.6.
+**Related lectures.** Learning-rate schedules and the annealing law are taught in 2.3 §5 and 3.3 §6, and the three-stage map of production runs in 2.3 §6, and this lecture takes them as known. Rotary position embeddings and the methods that stretch them (position interpolation, YaRN, raising the base, dropping the embeddings) are the subject of 3.1 §4. Attention variants with smaller caches or linear cost are covered in 3.2, counting FLOPs in 1.1 §2, and context parallelism, which splits one long sequence across accelerators, in 4.2. Serving long contexts belongs to Part 7, and the statistics of evaluation to 1.4 and Part 8. Preference optimisation and reinforcement learning follow in 6.2–6.6.
 
 ## Background: stages after pretraining, training sequences, and context length
 
@@ -305,7 +305,7 @@ Long contexts also fail in deployment, for reasons that have nothing to do with 
 | Cost of a 512K stage | 2.2K vs 12.2K H100 hours for 20B tokens each; FLOP count predicts 2.0× | ProLong; count our arithmetic | (Gao et al. 2024) |
 | Effective length, RULER | 10 of 17 models above threshold at 32K; median 1/4 of claimed | aligned models, 4K–128K, threshold 85.6 | (Hsieh et al. 2024) |
 | Effective length, NoLiMa | 11 of 13 below half their base score at 32K; median 1/128 of claimed | 1K–32K, threshold 85% of base | (Modarressi et al. 2025) |
-| Effective use, BABILong | 10–20% of the context; most models up to 4K on QA1 (single supporting fact) | 34 models; QA1–QA3 (utilization) and QA1–QA5 (main table) of 20 tasks | (Kuratov et al. 2024) |
+| Effective use, BABILong | 10–20% of the context; most models up to 4K on QA1 (single supporting fact) | 34 models; QA1–QA3 (utilisation) and QA1–QA5 (main table) of 20 tasks | (Kuratov et al. 2024) |
 | Benchmark disagreement | ProLong behind Llama 3.1 8B on RULER at 128K (71.9 vs 81.3), ahead on HELMET (49.4 vs 46.5) | ProLong’s evaluation | (Gao et al. 2024) |
 
 **Comparability.** The ablation rows come from one base model each (Llama 3 8B for ProLong, Olmo 3 checkpoints for Olmo 3) and one run per setting. The papers give no seed variance, and many effects are one to three points on averages of a few hundred to a few thousand items. Their direction is more reliable than their size. The cost rows mix a FLOP count, which is ours, with measured throughput, which depends on hardware, parallelism, and software at the time of the run. The effective-length rows use different tasks, lengths, and thresholds, and describe different model sets, and a model’s effective length on one benchmark predicts its rank on another only loosely (§4). DroPE, a single preprint pointed to in §2, is not part of this table.
