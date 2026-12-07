@@ -1,6 +1,6 @@
 # Architectures, optimizers and number formats for cheaper pretraining
 
-Source: https://xserban.github.io/folia/efficient-ssl/posts/e5-architecture-optimization/ · Draft 0.8, not yet approved (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/efficient-ssl/posts/e5-architecture-optimization/ · Version 0.8 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [He et al. 2021, Section 4 ImageNet Experiments, ‘Baseline: ViT-Large’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 90 minutes at the default depth; the lecture has two parts that can be read separately (Part 5a, architecture and growth; Part 5b, optimizers, precision and memory). This lecture builds on Lecture 1 (how pretraining cost is counted) and uses MAE, treated in Lecture 3, as its running example.*

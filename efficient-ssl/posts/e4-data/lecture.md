@@ -1,6 +1,6 @@
 # Data curation, online selection, dataset distillation and synthetic images for pretraining
 
-Source: https://xserban.github.io/folia/efficient-ssl/posts/e4-data/ · Draft 0.8, not yet approved (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/efficient-ssl/posts/e4-data/ · Version 0.8 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Abbas et al. 2023, Section 4.2 Extreme semantic redundancy at web-scale], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 65 minutes at the default depth. This lecture builds on Lecture 1 (the units of compute and the amortisation of a one-time cost) and assumes training with a loss and minibatch gradient descent.*
