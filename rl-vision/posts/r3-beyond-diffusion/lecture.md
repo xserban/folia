@@ -1,6 +1,6 @@
 # Beyond diffusion: reinforcement learning for visual-token generators, rewards without language, and perception
 
-Source: https://xserban.github.io/folia/rl-vision/posts/r3-beyond-diffusion/ · version v0.6 (2026-12-06) · preview: not approved · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/rl-vision/posts/r3-beyond-diffusion/ · version v0.6 (2026-12-06) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 75 minutes at the default depth. This lecture builds on R1 (diffusion and flow models as policies), whose GRPO notation it uses, and sits beside R2 (repairs and likelihood-free control) and R4 (what reinforcement learning changes).*

@@ -1,6 +1,6 @@
 # Staged training curricula and anti-drift data mixtures for 3D CT vision–language models
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-1-curricula/ · version v0.5 (2026-12-04) · preview: not approved · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-1-curricula/ · version v0.5 (2026-12-04) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. Companion lectures are P4.2 (reinforcement learning after fine-tuning), P4.3 (agents and tools), P4.4 (evaluation) and P4.5 (production systems); this one builds on P3.2 (adaptation regimes of the language model) and P1.3 (benchmark protocols).*
