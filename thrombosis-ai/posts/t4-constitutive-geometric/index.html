@@ -405,7 +405,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Constitutive and geometric learning</h1>
 <p class="subtitle">admissible material laws, sparse kinetics, symmetric mesh networks and image-to-simulation pipelines for thrombosis</p>
-<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 65 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the exact
@@ -531,8 +531,9 @@ The <span class="term"
 data-def="Force per unit of original (undeformed) cross-sectional area; also called the first Piola–Kirchhoff or engineering stress."
 tabindex="0">nominal stress</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
-is the force divided by the original cross-section (in kPa). The law to
-be found is the curve
+(also called the first Piola–Kirchhoff or Piola stress) is the force
+divided by the original cross-section (in kPa). The law to be found is
+the curve
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(\lambda)</annotation></semantics></math>,
 and, for a three-dimensional material, its generalisation to every way
 of deforming it.</p>
@@ -680,7 +681,7 @@ data-def="A function is equivariant to a transformation if transforming its inpu
 tabindex="0">equivariant</span> if the output transforms in the
 corresponding way. The relevant transformations here are rotations and
 translations of 3D space, which form the group SE(3); with reflections,
-E(3). The energy
+E(3); rotations about a fixed point alone form SO(3). The energy
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ψ</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\psi(C)</annotation></semantics></math>
 is invariant under rotations of the deformed sample. TAWSS on a vessel
 is invariant under rotations and translations of the whole vessel; the
@@ -761,9 +762,11 @@ follows from the second law of thermodynamics as the derivative of the
 free energy
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>
 with respect to the deformation gradient
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.02202v2#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Linka and Kuhl 2022, Section 5 Constitutive Artificial Neural Networks</a></span></span>.
-A purely elastic material then neither creates nor loses energy over a
-loading cycle.</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.02202v2#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Linka and Kuhl 2022, Section 5 Constitutive Artificial Neural Networks</a></span></span>
+(the Piola stress is the nominal stress
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+of the background section). A purely elastic material then neither
+creates nor loses energy over a loading cycle.</li>
 <li><strong>Objectivity.</strong> Rotating the deformed sample does not
 change the stored energy, so <span class="claim"
 src="2210.02202v2#S3.p1">the stress response functions are independent
@@ -1083,7 +1086,9 @@ each vein was fitted with its own parameters. The library adds fibre
 invariants and terms for gradual fibre recruitment, all <span
 class="claim" src="2610.15229v1#S2.SS2.SSS1.p4">passed through a final
 non-negative linear layer to get the
-SEF</span><label id="note-18" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15229v1#S2.SS2.SSS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p4">Bazzi et al. 2026, Section 2.2 Constitutive artificial neural network, ‘2.2.1 Architecture’</a></span></span>;
+SEF</span><label id="note-18" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15229v1#S2.SS2.SSS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p4">Bazzi et al. 2026, Section 2.2 Constitutive artificial neural network, ‘2.2.1 Architecture’</a></span></span>
+(SEF: the strain-energy function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>);
 training <span class="claim" src="2610.15229v1#Sx1.SS1.SSS1.p4">included
 the standard L1 and L2 regularization
 penalties</span><label id="note-19" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15229v1#Sx1.SS1.SSS1.p4" target="_blank" rel="noopener" title="paragraph Sx1.SS1.SSS1.p4">Bazzi et al. 2026, S.1 Additional Methods Details, ‘S.1.1 Loss function and training’</a></span></span>,
@@ -1097,9 +1102,10 @@ RMSE of 4.09,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>R</mi><mi>θ</mi><mn>2</mn></msubsup><mo>=</mo><mn>0.901</mn></mrow><annotation encoding="application/x-tex">R_{\theta}^{2}=0.901</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>R</mi><mi>z</mi><mn>2</mn></msubsup><mo>=</mo><mn>0.958</mn></mrow><annotation encoding="application/x-tex">R_{z}^{2}=0.958</annotation></semantics></math></span><label id="note-20" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15229v1#S3.SS5.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.p2">Bazzi et al. 2026, Section 3.5 A compact, mechanically interpretable SEF for veins</a></span></span>
-in the circumferential and axial directions. The authors state two
-limits. The law <span class="claim" src="2610.15229v1#S4.p10">does not
-guarantee polyconvexity due to the
+in the circumferential and axial directions (RMSE: root-mean-square
+error of the stress, in kPa). The authors state two limits. The law
+<span class="claim" src="2610.15229v1#S4.p10">does not guarantee
+polyconvexity due to the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>θ</mi></msub><msub><mi>E</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">E_{\theta}E_{z}</annotation></semantics></math>
 coupling term and the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mn>8</mn></msub><annotation encoding="application/x-tex">I_{8}</annotation></semantics></math>
@@ -1492,12 +1498,14 @@ guarantee is exact.</p>
 experiments.</strong> The paper compares the NODE with the closed-form
 model of its own variational framework (quadratic creep potential,
 neo-Hookean energies): on training error for all materials, and on
-held-out compression curves for rubber. Prony series appear only in its
-introduction, as other authors’ approach; no comparison with Prony or
-generalized Maxwell fits is reported. The clot evidence is one sample in
-three relaxation tests; the framework allows fibres, but the paper does
-not say whether the clot fit used them (fibre directions are reported
-only for myocardium). Stress relaxation of clots rests on the clot
+held-out compression curves for rubber. Prony series (relaxation
+functions written as a sum of decaying exponentials, one per Maxwell
+branch of a spring-and-dashpot model) appear only in its introduction,
+as other authors’ approach; no comparison with Prony or generalised
+Maxwell fits is reported. The clot evidence is one sample in three
+relaxation tests; the framework allows fibres, but the paper does not
+say whether the clot fit used them (fibre directions are reported only
+for myocardium). Stress relaxation of clots rests on the clot
 experiments here and on van Kempen et al.; the fibrin-network review
 cited at the start of this section supports strain-stiffening and
 contraction. No text read demonstrates a chain from clot rheology
@@ -2173,14 +2181,14 @@ this. Trained on arteries that all point the same way, it learns that
 (<a class="figref" href="#fig-rotate">Figure 5</a>). There are three
 remedies: build the symmetry into the network (equivariance), show it
 many rotated copies during training (augmentation), or rotate every
-input into a standard pose first (canonicalization). In the studies read
+input into a standard pose first (canonicalisation). In the studies read
 here, built-in symmetry kept its accuracy under rotation and was the
 most accurate choice on three blood-flow benchmarks, at two to eleven
 times the training time of a comparable transformer without it.
 Augmentation recovered most of the accuracy lost to rotation, but the
 augmented model still had about 40% more error than the same model
 trained and tested on aligned arteries, and in the most recent study its
-benefits were inconsistent. Canonicalization worked only for simple,
+benefits were inconsistent. Canonicalisation worked only for simple,
 straight arteries. On aligned data the evidence is mixed: a
 coordinate-based network matched the equivariant one on synthetic
 coronary bifurcations in one study, but in the most recent study the
@@ -2232,8 +2240,9 @@ With inputs in these local frames, the network becomes <span
 class="claim" src="2109.04797v3#S2.SS3.p3">end-to-end equivariant under
 SO(3) transformation of the global coordinate
 system</span><label id="note-109" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2109.04797v3#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Suk et al. 2021, Section 2.3 Network architecture</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2109.04797" target="_blank" rel="noopener" data-title="Mesh convolutional neural networks for wall shear stress estimation in 3D artery models" data-authors="Julian Suk, Pim de Haan, Phillip Lippe, and 2 others">Suk et al. 2021</a>).
-The geometric algebra transformer (GATr) instead <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2109.04797" target="_blank" rel="noopener" data-title="Mesh convolutional neural networks for wall shear stress estimation in 3D artery models" data-authors="Julian Suk, Pim de Haan, Phillip Lippe, and 2 others">Suk et al. 2021</a>)
+(SO(3): the group of rotations in three dimensions). The geometric
+algebra transformer (GATr) instead <span class="claim"
 src="2305.18415v3#abstract">represents inputs, outputs, and hidden
 states in the projective geometric (or Clifford) algebra, which offers
 an efficient 16-dimensional vector-space
@@ -2244,7 +2253,7 @@ that commute with E(3)
 <li><strong>Augmentation.</strong> Train an ordinary network on randomly
 rotated copies. Nothing guarantees the property; the network has to
 learn it, with more data and time.</li>
-<li><strong>Canonicalization.</strong> Rotate each input into a standard
+<li><strong>Canonicalisation.</strong> Rotate each input into a standard
 pose (for example, inlet at the origin, flow along one axis) before the
 network sees it. This works if a standard pose can be defined
 reliably.</li>
@@ -2367,7 +2376,7 @@ and tested rotated. It is therefore not comparable with PointNet++’s
 10.1% above, which is also an NMAE rather than an approximation error;
 the comparable figure is the 12.3% of PointNet++ trained with
 augmentation, which the GATr table lists in the same column.
-Canonicalization, <span class="claim"
+Canonicalisation, <span class="claim"
 src="2305.18415v3#S4.SS2.p4">rotating the arteries such that blood
 always flows in the same direction, helps the Transformer to be almost
 competitive with
@@ -2566,7 +2575,7 @@ on single coronary arteries), report
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>,
 the error relative to each case’s own WSS, beside NMAE, and check
 accuracy on rotated test sets, since its benefit varied between
-architectures. Canonicalization is reasonable only for simple shapes
+architectures. Canonicalisation is reasonable only for simple shapes
 with an unambiguous axis. In every case, test on rotated inputs: it
 costs one evaluation and exposes a model that learned the scanner’s
 frame.</p>
@@ -2624,9 +2633,9 @@ trajectories</span><label id="note-142" for="sn-196" class="margin-toggle sideno
 (<a class="cite" href="https://arxiv.org/abs/2605.01542" target="_blank" rel="noopener" data-title="Mesh Based Simulations with Spatial and Temporal awareness" data-authors="Paul Garnier, Vincent Lannelongue, Elie Hachem">Garnier et al. 2026</a>).</p>
 <h3 id="evidence-an-intracranial-aneurysm">Evidence: an intracranial
 aneurysm</h3>
-<p>A physics-constrained graph network was trained for <span
-class="claim" src="pmc_PMC12987941#p1">time-resolved hemodynamic fields
-throughout the cardiac
+<p>A physics-constrained graph network (Lannelongue et al. 2026) was
+trained for <span class="claim" src="pmc_PMC12987941#p1">time-resolved
+hemodynamic fields throughout the cardiac
 cycle</span><label id="note-143" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p1">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), abstract</a></span></span>
 in aneurysms
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" data-title="Physics constrained graph neural network for real time prediction of intracranial aneurysm hemodynamics">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics)</a>).
@@ -2878,9 +2887,10 @@ from different data and cannot be added.</p>
 </div>
 <p><strong>Segmentation.</strong> Segmentation labels each voxel of the
 scan as vessel or not (and, in a dissection or aneurysm, as lumen, false
-lumen or thrombus). A comparison study tested two 3D U-Nets, ARU-Net and
-CACU-Net, for abdominal aortic aneurysms on <span class="claim"
-src="pmc_PMC11772085#p2">30 computed tomography angiography (CTA)
+lumen or thrombus). A comparison study (Lyu et al. 2023) tested two 3D
+U-Nets, ARU-Net and CACU-Net, for abdominal aortic aneurysms on <span
+class="claim" src="pmc_PMC11772085#p2">30 computed tomography
+angiography (CTA)
 scans</span><label id="note-168" for="sn-227" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-227" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11772085/" target="_blank" rel="noopener" title="paragraph p2">Lyu et al. 2023 (deep-learning segmentation for AAA hemodynamics), abstract</a></span></span>
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11772085/" target="_blank" rel="noopener" data-title="Deep-learning-based Image Segmentation for Image-based Computational Hemodynamic Analysis of Abdominal Aortic Aneurysms: A Comparison Study">Lyu et al. 2023 (deep-learning segmentation for AAA hemodynamics)</a>):
 <span class="claim" src="pmc_PMC11772085#p24">20 randomly selected cases
@@ -2924,7 +2934,8 @@ src="url_backend-orbit-dtu-dk-ws-files-419172585-s00330-025-12116-9-p#p24">DSC
 0.93 for the true lumen, 0.93 for the circulating false lumen and 0.87
 for
 thrombus</span><label id="note-175" for="sn-236" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-236" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://backend.orbit.dtu.dk/ws/files/419172585/s00330-025-12116-9.pdf" target="_blank" rel="noopener" title="paragraph p24">Fournel et al. 2025 (false-lumen volumes), abstract</a></span></span>
-and <span class="claim"
+(DSC: Dice similarity coefficient, the overlap of the automatic and
+manual masks, 1 for perfect agreement) and <span class="claim"
 src="url_backend-orbit-dtu-dk-ws-files-419172585-s00330-025-12116-9-p#p58">the
 segmentation time was drastically reduced (5 ± 2 min vs. 35 ± 10 min
 manually)</span><label id="note-176" for="sn-237" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://backend.orbit.dtu.dk/ws/files/419172585/s00330-025-12116-9.pdf" target="_blank" rel="noopener" title="paragraph p58">Fournel et al. 2025 (false-lumen volumes), Segmentation model performance</a></span></span>
@@ -3010,8 +3021,8 @@ decibels</span><label id="note-189" for="sn-252" class="margin-toggle sidenote-n
 The network is a residual convolutional network (<span class="claim"
 src="doi_10.3389_fphy.2020.00138#p32">eight residual blocks before the
 upsampling layer and four residual blocks in HR
-space</span><label id="note-190" for="sn-253" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-253" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2020.00138/full" target="_blank" rel="noopener" title="paragraph p32">Ferdian et al. 2020 (4DFlowNet, Front. Phys.), Network Architecture and Training</a></span></span>),
-trained with <span class="claim"
+space</span><label id="note-190" for="sn-253" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-253" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2020.00138/full" target="_blank" rel="noopener" title="paragraph p32">Ferdian et al. 2020 (4DFlowNet, Front. Phys.), Network Architecture and Training</a></span></span>;
+HR: high resolution), trained with <span class="claim"
 src="doi_10.3389_fphy.2020.00138#p40">the mean squared error (MSE) and a
 weighted velocity gradient (VG) loss
 term</span><label id="note-191" for="sn-254" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-254" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/physics/articles/10.3389/fphy.2020.00138/full" target="_blank" rel="noopener" title="paragraph p40">Ferdian et al. 2020 (4DFlowNet, Front. Phys.), Loss Function and Accuracy Metrics</a></span></span>;
@@ -3059,7 +3070,9 @@ src="url_backend-orbit-dtu-dk-ws-files-419172585-s00330-025-12116-9-p#p64">was
 a stronger predictor of adverse aortic remodeling than Dmax and FLGlo
 with AUC of 0.83, 0.73, and
 0.76</span><label id="note-197" for="sn-263" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-263" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://backend.orbit.dtu.dk/ws/files/419172585/s00330-025-12116-9.pdf" target="_blank" rel="noopener" title="paragraph p64">Fournel et al. 2025 (false-lumen volumes), Predictive value of automatic aortic measures on RAD patients</a></span></span>
-in the internal centre; the <span class="term"
+in the internal centre (Dmax is the maximal aortic diameter, FLGlo the
+global false-lumen volume, circulating false lumen plus thrombus); the
+<span class="term"
 data-def="Area under the receiver operating characteristic curve: the probability that a model ranks a random patient with the outcome above a random patient without it. 0.5 is chance, 1.0 perfect ranking. It measures discrimination, not calibration."
 tabindex="0">AUC</span> measures how well a score ranks patients with
 the outcome above those without (0.5 is chance, 1 perfect). For deep
@@ -3270,9 +3283,9 @@ cars</td>
 features (7.58 with inflow and physics loss); physics loss alone 55.62;
 4 patient aneurysms: relative velocity error 11% vs 1.6% on the test
 set</td>
-<td style="text-align: left;">105 idealised ICA aneurysms</td>
+<td style="text-align: left;">105 semi-idealised ICA aneurysms</td>
 <td style="text-align: left;">CFD</td>
-<td style="text-align: left;">PMC12987941</td>
+<td style="text-align: left;">Lannelongue et al. 2026</td>
 </tr>
 <tr>
 <td style="text-align: left;">rollout correction</td>
@@ -3296,8 +3309,7 @@ conditions</td>
 WSS correlation 0.81–0.90</td>
 <td style="text-align: left;">30 CTA (10 test)</td>
 <td style="text-align: left;">manual segmentation + CFD</td>
-<td style="text-align: left;">AAA segmentation comparison
-(PMC11772085)</td>
+<td style="text-align: left;">Lyu et al. 2023</td>
 </tr>
 <tr>
 <td style="text-align: left;">image to FFR</td>
@@ -3412,7 +3424,7 @@ checked separately (§2)</td>
 <td style="text-align: left;">dissipation from a convex potential
 (NODE-based)</td>
 <td style="text-align: left;">small strains, where a linear Prony model
-suffices</td>
+(a sum of decaying exponentials) suffices</td>
 <td style="text-align: left;">no energy creation outside the data
 (§3)</td>
 </tr>
@@ -3559,7 +3571,7 @@ on a mesh
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
 Why can a PointNet++ model with 0.5% NMAE reach 10.1% on the same test
 set?</li>
-<li>GATr’s authors canonicalized the arteries. What happened to the
+<li>GATr’s authors canonicalised the arteries. What happened to the
 plain transformer, and why do they doubt it would work on patient
 anatomies?</li>
 <li>In the aneurysm rollout study, all four models had a one-step error
@@ -3633,7 +3645,7 @@ PointNet++ reads coordinates; trained on arteries in one orientation, it
 learns that orientation, and on randomly rotated arteries its NMAE rises
 to 10.1%.</li>
 <li>It became almost competitive with GATr (6.0% against 5.5%).
-Canonicalization needs a clear flow axis, which straight synthetic
+Canonicalisation needs a clear flow axis, which straight synthetic
 arteries have and branching, turning arteries do not.</li>
 <li>The inflow at the next step, given to every node: the 50-step error
 fell from 50.51 to 9.22 (7.58 with the physics loss as well). The
@@ -3749,6 +3761,6 @@ people.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.5 · 2026-12-07 · 267 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.7 · 2026-12-07 · 267 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
