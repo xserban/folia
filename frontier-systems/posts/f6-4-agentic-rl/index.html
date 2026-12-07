@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Agentic reinforcement learning</h1>
 <p class="subtitle">environment factories, sandboxes and multi-turn credit assignment</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the scale
@@ -413,7 +413,7 @@ training as two phases of one loop), and uses their notation.</em></p>
 <p>In lecture 6.3 a model was trained on problems that end in one answer
 a program can check: a final number, or a program run against unit
 tests. An agent works differently. Given a task such as “fix the bug
-described in this issue”, it reads files, runs commands, edits code and
+described in this issue”, it reads files, runs commands, edits code, and
 runs the tests again, over tens of turns. Each turn the model writes a
 tool call, the environment executes it, and the result comes back as
 text that the model reads before its next turn. The reward arrives once,
@@ -424,11 +424,11 @@ longer prompts with answers but <em>environments</em>: a task, an
 executable state (a repository with its dependencies installed) and a
 verifier. These are expensive to build, and how to build them at scale
 is now a research subject of its own. Second, the rollout runs code that
-the model wrote, on machines that also hold the training job; that code
-must be isolated. Third, an episode is long and mixes the model’s tokens
-with the environment’s, so the update must decide which tokens to train
-on, how to spread one terminal reward over many turns, and how to keep
-the GPUs busy while the model waits for tools.</p>
+the model wrote, on machines that also hold the training job, and that
+code must be isolated. Third, an episode is long and mixes the model’s
+tokens with the environment’s, so the update must decide which tokens to
+train on, how to spread one terminal reward over many turns, and how to
+keep the GPUs busy while the model waits for tools.</p>
 <p>This lecture asks three questions. How are executable training
 environments produced at scale: from real pull requests, from bugs
 injected into working repositories, from commits with generated tests,
@@ -444,49 +444,50 @@ the first such training environment, is <span class="claim"
 src="2412.21139v2#abstract">a Python codebase with an executable runtime
 environment, unit tests, and a task specified in natural
 language</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.21139v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Pan et al. 2024 (SWE-Gym), abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2412.21139" target="_blank" rel="noopener" data-title="Training Software Engineering Agents and Verifiers with SWE-Gym" data-authors="Jiayi Pan, Xingyao Wang, Graham Neubig, and 4 others">Pan et al. 2024 (SWE-Gym)</a>);
-§1 follows how such tasks are made, §3 where their code runs, §4–§5 how
-the episodes are trained on. Two frontier-lab systems mark the scale:
-DeepSeek-V3.2, which synthesised its agentic environments (§2), and Kimi
-K2.5, whose orchestrator spreads a task over parallel sub-agents
-(§6).</p>
+(<a class="cite" href="https://arxiv.org/abs/2412.21139" target="_blank" rel="noopener" data-title="Training Software Engineering Agents and Verifiers with SWE-Gym" data-authors="Jiayi Pan, Xingyao Wang, Graham Neubig, and 4 others">Pan et al. 2024 (SWE-Gym)</a>).
+§1 follows how such tasks are made, §3 where their code runs, and §4–§5
+how the episodes are trained on. Two frontier-lab systems mark the
+scale: DeepSeek-V3.2, which synthesised its agentic environments (§2),
+and Kimi K2.5, whose orchestrator spreads a task over parallel
+sub-agents (§6).</p>
 <p><strong>Overview.</strong> The background section defines the agent’s
-episode, the environment and the notation. §1 compares four ways of
-making software-engineering environments; §2 the general environment
-factories of frontier labs. §3 treats the isolation of agent-executed
-code. §4 describes the multi-turn rollout and which of its tokens are
-trained on; §5 how the terminal reward is assigned to turns; §6 how
-parallel sub-agents shorten the critical path. §7 collects the evidence
-with its settings, followed by a summary, open questions, questions to
-check yourself, further reading and the trail of sources.</p>
+episode, the environment, and the notation. §1 compares four ways of
+making software-engineering environments, and §2 covers the general
+environment factories of frontier labs. §3 treats the isolation of
+agent-executed code. §4 describes the multi-turn rollout and which of
+its tokens are trained on, §5 how the terminal reward is assigned to
+turns, and §6 how parallel sub-agents shorten the critical path. §7
+collects the evidence with its settings, followed by a summary, open
+questions, questions to check yourself, further reading, and the trail
+of sources.</p>
 <p><strong>Related lectures.</strong> The objectives used here (GRPO and
-its successors), reward sources and reward hacking in coding
-environments are 6.3’s; this lecture assumes them. Rollout and training
-as two phases of one loop are introduced in 1.3 §5; where the two run,
-asynchrony and partial rollouts are 6.5’s, and the numerical mismatch
-between the sampling and training engines is 6.6’s. Serving multi-turn
-agents, including keeping their KV caches between turns, is Part 7’s
-subject; evaluating agents in sandboxes and the statistics of benchmarks
-such as SWE-bench are Part 8’s, as are guardrails for deployed
-agents.</p>
+its successors), reward sources, and reward hacking in coding
+environments are 6.3’s, and this lecture assumes them. Rollout and
+training as two phases of one loop are introduced in 1.3 §5. Where the
+two run, asynchrony and partial rollouts are 6.5’s, and the numerical
+mismatch between the sampling and training engines is 6.6’s. Serving
+multi-turn agents, including keeping their KV caches between turns, is
+Part 7’s subject. Evaluating agents in sandboxes and the statistics of
+benchmarks such as SWE-bench are Part 8’s, as are guardrails for
+deployed agents.</p>
 <section id="background-agents-episodes-and-environments"
 class="primer core">
 <h2 class="primer">Background: agents, episodes and environments</h2>
 <div class="l1">
 <p><strong>In short.</strong> An <em>agent</em> is a language model that
-acts by calling tools: it writes a command, a search query or a piece of
-code, a program outside the model runs it, and the result is pasted back
-into the model’s context. One round of this is a <em>turn</em>; a whole
-attempt at a task, from the first turn to the last, is an
+acts by calling tools: it writes a command, a search query, or a piece
+of code, a program outside the model runs it, and the result is pasted
+back into the model’s context. One round of this is a <em>turn</em>. A
+whole attempt at a task, from the first turn to the last, is an
 <em>episode</em> or <em>trajectory</em>. An <em>environment</em>
 supplies everything the episode needs: the task, a state the tools act
-on (for a coding task, a repository with all its dependencies installed)
-and a <em>verifier</em> that scores the end state, for instance by
-running the repository’s tests. Reinforcement learning then works as in
-6.3: sample several episodes of the same task, compare their rewards,
-and raise the probability of what the better episodes did. Two things
-are new: the context holds text the model did not write, and the reward
-arrives after many turns.</p>
+on (for a coding task, a repository with all its dependencies
+installed), and a <em>verifier</em> that scores the end state, for
+instance by running the repository’s tests. Reinforcement learning then
+works as in 6.3: sample several episodes of the same task, compare their
+rewards, and raise the probability of what the better episodes did. Two
+things are new: the context holds text the model did not write, and the
+reward arrives after many turns.</p>
 </div>
 <p>This section fixes the terms and the notation for the rest of the
 lecture. Readers who know agent scaffolds and SWE-bench can skip to
@@ -526,7 +527,7 @@ and the authors <span class="claim" src="2503.09516v5#S1.p4">model the
 search engine as part of the
 environment</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2503.09516" target="_blank" rel="noopener" data-title="Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning" data-authors="Bowen Jin, Hansi Zeng, Zhenrui Yue, and 5 others">Jin et al. 2025 (Search-R1)</a>).
-In a software-engineering scaffold the tools are a shell, a file viewer
+In a software-engineering scaffold the tools are a shell, a file viewer,
 and an editor, and an episode can be long: SWE-Gym’s evaluation <span
 class="claim" src="2412.21139v2#A2.SS2.p2">stops at 100 interaction
 turns or at the base language model’s 32k-token context window,
@@ -556,7 +557,7 @@ repository and its dependencies, from which a fresh, isolated copy is
 started for each episode.</p>
 <p>The reward of an episode is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal R(\tau_i)</annotation></semantics></math>,
-written as in 6.3; for a repository task it is 1 if the verifier passes
+written as in 6.3. For a repository task it is 1 if the verifier passes
 and 0 otherwise. Some systems add terms (a penalty for malformed output,
 for invalid actions or for exceeding a budget), and some replace
 execution by a comparison with a reference solution (§1).</p>
@@ -587,7 +588,7 @@ resolve rate of one attempt per issue.
 Best@<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 samples
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
-attempts, picks one with a verifier, and scores the pick; it is a
+attempts, picks one with a verifier, and scores the pick. It is a
 test-time selection method, not a property of the policy alone.</p>
 <h3 id="notation">Notation</h3>
 <table>
@@ -610,7 +611,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>1</mn><mi>.</mi><mi>.</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">i = 1..K</annotation></semantics></math></td>
 <td style="text-align: left;">the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>-th
-trajectory (episode) of a group sampled for one task;
+trajectory (episode) of a group sampled for one task, where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 is the group size as in 6.3</td>
 <td style="text-align: left;">GiGPO’s
@@ -620,9 +621,10 @@ is the group size as in 6.3</td>
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>1</mn><mi>.</mi><mi>.</mi><msub><mi>J</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">j = 1..J_i</annotation></semantics></math></td>
 <td style="text-align: left;">turn index within trajectory
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mi>i</mi></msub><annotation encoding="application/x-tex">J_i</annotation></semantics></math>
-its number of turns</td>
+is its number of turns</td>
 <td style="text-align: left;">GiGPO’s and Kimi K2.5’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
@@ -700,8 +702,8 @@ of turns taken from it</td>
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">S_{\mathrm{crit}}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>S</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">S^{(j)}_{\mathrm{main}}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>S</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">b</mi></mrow><mo>,</mo><mi>k</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">S^{(j)}_{\mathrm{sub},k}</annotation></semantics></math></td>
-<td style="text-align: left;">critical steps; steps of the orchestrator
-and of sub-agent
+<td style="text-align: left;">critical steps, and steps of the
+orchestrator and of sub-agent
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 in stage
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></td>
@@ -713,7 +715,7 @@ in stage
 </table>
 <p>The subscripted
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">s_{i,j}</annotation></semantics></math>
-is a state; the plain
+is a state. The plain
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
 remains 1.1’s sequence length.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi mathvariant="normal">d</mi></msub><annotation encoding="application/x-tex">\gamma_{\mathrm d}</annotation></semantics></math>
@@ -733,11 +735,11 @@ trade realism against scale. SWE-Gym takes real pull requests and sets
 up their environments semi-manually. SWE-smith installs a repository
 once and then manufactures thousands of tasks inside it by breaking
 working code and keeping the breaks that make tests fail. R2E-Gym starts
-from commits, generates the missing tests and writes the issue text from
-the change. SWE-RL skips execution altogether and rewards a patch by its
-textual similarity to the real one. Most of these environments have so
-far been used to fine-tune on successful episodes and to train
-verifiers, not for RL; SWE-RL is the exception.</p>
+from commits, generates the missing tests, and writes the issue text
+from the change. SWE-RL skips execution altogether and rewards a patch
+by its textual similarity to the real one. Most of these environments
+have so far been used to fine-tune on successful episodes and to train
+verifiers, not for RL. SWE-RL is the exception.</p>
 </div>
 <h3 id="scarcity-of-executable-tasks">Scarcity of executable tasks</h3>
 <p>A pull request records a change, not the machine on which it was
@@ -760,8 +762,8 @@ similarity</span><label id="note-9" for="sn-10" class="margin-toggle sidenote-nu
 class="claim" src="2412.21139v2#S3.p2">SWE-Gym Raw, a large set of
 Python GitHub issues without executable environments (64,689 instances
 spanning 358 Python
-repositories)</span><label id="note-10" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.21139v2#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Pan et al. 2024 (SWE-Gym), Section 3 SWE-Gym Environment</a></span></span>;
-the executable set has 2,438 tasks from 11 repositories, 3.8% as many
+repositories)</span><label id="note-10" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.21139v2#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Pan et al. 2024 (SWE-Gym), Section 3 SWE-Gym Environment</a></span></span>.
+The executable set has 2,438 tasks from 11 repositories, 3.8% as many
 (our arithmetic). Making them executable was the expensive part: per
 task, dependencies were configured and SWE-Bench’s script checked <span
 class="claim" src="2412.21139v2#S3.SS1.SSS0.Px1.p1">that the gold patch
@@ -775,8 +777,8 @@ src="2412.21139v2#S3.SS1.SSS0.Px1.p1">pre-built Docker images for each
 instance, totaling 6
 TB</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2412.21139" target="_blank" rel="noopener" data-title="Training Software Engineering Agents and Verifiers with SWE-Gym" data-authors="Jiayi Pan, Xingyao Wang, Graham Neubig, and 4 others">Pan et al. 2024 (SWE-Gym)</a>),
-about 2.5 GB per task (our arithmetic; SWE-smith’s appendix quotes <span
-class="claim" src="2504.21798v2#A3.SS1.p11">an average of
+about 2.5 GB per task (our arithmetic, and SWE-smith’s appendix quotes
+<span class="claim" src="2504.21798v2#A3.SS1.p11">an average of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.6</mn><annotation encoding="application/x-tex">2.6</annotation></semantics></math>
 GB</span><label id="note-12" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.21798v2#A3.SS1.p11" target="_blank" rel="noopener" title="paragraph A3.SS1.p11">Yang et al. 2025 (SWE-smith), C.1 Bug Generation Statistics</a></span></span>).</p>
 <h3 id="four-routes-to-an-environment">Four routes to an
@@ -795,15 +797,15 @@ contamination</span><sup class="sn-ref"><a href="#note-13" title="Same source as
 Environments are built version by version, which <span class="claim"
 src="2412.21139v2#S3.SS1.p4">makes the environment collection process
 more practical by avoiding redundant setup
-work</span><label id="note-14" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.21139v2#S3.SS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.p4">Pan et al. 2024 (SWE-Gym), Section 3.1 Dataset Construction</a></span></span>;
-each task still has its own image.</p>
+work</span><label id="note-14" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.21139v2#S3.SS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.p4">Pan et al. 2024 (SWE-Gym), Section 3.1 Dataset Construction</a></span></span>.
+Each task still has its own image.</p>
 <p><strong>Environment first, tasks second (SWE-smith).</strong>
 SWE-smith reverses the order: <span class="claim"
 src="2504.21798v2#S2.p1">the core principle of its collection strategy
 is to define an execution environment first and then synthesise task
 instances within
 it</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.21798v2#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Yang et al. 2025 (SWE-smith), Section 2 SWE-smith: Software Task Generation at Scale</a></span></span>.
-An agent installs a repository at its latest commit; a person checks the
+An agent installs a repository at its latest commit. A person checks the
 result, and only if <span class="claim"
 src="2504.21798v2#S2.SS1.p1">more than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>80</mn><annotation encoding="application/x-tex">80</annotation></semantics></math>
@@ -886,8 +888,8 @@ environments, of which <span class="claim" src="2504.07164v1#S2.p6">4578
 problems</span><label id="note-31" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.07164v1#S2.p6" target="_blank" rel="noopener" title="paragraph S2.p6">Jain et al. 2025 (R2E-Gym), Section 2 R2E-Gym : Procedural Synthetic Data Generation</a></span></span>
 remain after removing repositories that overlap SWE-bench’s test set
 (<a class="cite" href="https://arxiv.org/abs/2504.07164" target="_blank" rel="noopener" data-title="R2E-Gym: Procedural Environments and Hybrid Verifiers for Scaling Open-Weights SWE Agents" data-authors="Naman Jain, Jaskirat Singh, Manish Shetty, and 3 others">Jain et al. 2025 (R2E-Gym)</a>).
-Each commit gets its own image; the project’s README warns that <span
-class="claim" src="github_r2e-gym_r2e-gym#p34">Each executable gym
+Each commit gets its own image, and the project’s README warns that
+<span class="claim" src="github_r2e-gym_r2e-gym#p34">Each executable gym
 instance has a docker image
 ~300MB-500Mb</span><label id="note-32" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/R2E-Gym/R2E-Gym" target="_blank" rel="noopener" title="paragraph p34">R2E-Gym/R2E-Gym, Data Collection and Inference</a></span></span>
 (<a class="cite" href="https://github.com/R2E-Gym/R2E-Gym" target="_blank" rel="noopener" data-title="R2E-Gym/R2E-Gym">R2E-Gym/R2E-Gym</a>).
@@ -907,7 +909,7 @@ high-quality PR
 seeds</span><label id="note-34" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.18449v2#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Wei et al. 2025 (SWE-RL), Section 2 SWE-RL</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2502.18449" target="_blank" rel="noopener" data-title="SWE-RL: Advancing LLM Reasoning via Reinforcement Learning on Open Software Evolution" data-authors="Yuxiang Wei, Olivier Duchenne, Jade Copet, and 6 others">Wei et al. 2025 (SWE-RL)</a>).
 The policy reads the issue and the full content of the relevant files
-and writes search-and-replace edits; the reward compares the resulting
+and writes search-and-replace edits. The reward compares the resulting
 patch with the merged one:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">if </mtext><mspace width="0.333em"></mspace></mrow><mi>o</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is malformed,</mtext></mrow></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">patch</mtext><mtext mathvariant="normal">pred</mtext></msub><mo>,</mo><msub><mtext mathvariant="normal">patch</mtext><mtext mathvariant="normal">gt</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mtd><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">otherwise,</mtext></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
 \mathcal R(o) = \begin{cases} -1 &amp; \text{if } o \text{ is malformed,} \\ \mathrm{compare}(\text{patch}_{\text{pred}}, \text{patch}_{\text{gt}}) \in [0, 1] &amp; \text{otherwise,} \end{cases}
@@ -925,7 +927,7 @@ executable
 environments</span><label id="note-36" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.18449v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Wei et al. 2025 (SWE-RL), Section 1 Introduction</a></span></span>.
 The price is that a correct fix written differently from the merged one
 scores below 1, and a patch that is textually close but wrong scores
-high; the reward measures resemblance, not behaviour. Only the repair
+high. The reward measures resemblance, not behaviour. Only the repair
 step is trained with RL: <span class="claim"
 src="2502.18449v2#S2.F2">repair is the only subtask in RL training, and
 at inference the model is expected to generalise to tasks outside the
@@ -960,7 +962,7 @@ generation</span><label id="note-37" for="sn-43" class="margin-toggle sidenote-n
 <td style="text-align: left;">gold patch passes more tests</td>
 <td style="text-align: left;">tests (binary)</td>
 <td style="text-align: left;">6 TB for 2,438 tasks</td>
-<td style="text-align: left;">rejection sampling fine-tuning;
+<td style="text-align: left;">rejection sampling fine-tuning,
 verifier</td>
 </tr>
 <tr>
@@ -983,7 +985,7 @@ generator</td>
 <td style="text-align: left;">tests (binary)</td>
 <td style="text-align: left;">300–500 MB per image (README)</td>
 <td style="text-align: left;">supervised fine-tuning with rejection
-sampling; hybrid verifier</td>
+sampling, hybrid verifier</td>
 </tr>
 <tr>
 <td style="text-align: left;">SWE-RL</td>
@@ -1018,7 +1020,7 @@ SWE-smith also uses <span class="claim"
 src="2504.21798v2#S3.p1">rejection sampling fine-tuning as the primary
 procedure</span><label id="note-41" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.21798v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Yang et al. 2025 (SWE-smith), Section 3 Experiments</a></span></span>
 and lists RL as unexplored
-(<a class="cite" href="https://arxiv.org/abs/2504.21798" target="_blank" rel="noopener" data-title="SWE-smith: Scaling Data for Software Engineering Agents" data-authors="John Yang, Kilian Lieret, Carlos E. Jimenez, and 7 others">Yang et al. 2025 (SWE-smith)</a>);
+(<a class="cite" href="https://arxiv.org/abs/2504.21798" target="_blank" rel="noopener" data-title="SWE-smith: Scaling Data for Software Engineering Agents" data-authors="John Yang, Kilian Lieret, Carlos E. Jimenez, and 7 others">Yang et al. 2025 (SWE-smith)</a>).
 R2E-Gym trains Qwen2.5-Coder models by <span class="claim"
 src="2504.07164v1#A2.p4">supervised finetuning with rejection
 sampling</span><label id="note-42" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.07164v1#A2.p4" target="_blank" rel="noopener" title="paragraph A2.p4">Jain et al. 2025 (R2E-Gym), Appendix B SFT Training</a></span></span>,
@@ -1060,7 +1062,7 @@ src="2504.07164v1#S4.SS3.p3">a Best@26 performance of
 against a Pass@1 of 34.4% for the same policy.</p>
 <p>These findings matter for RL because the verifier is the reward. A
 test suite that cannot tell a correct patch from an incorrect one gives
-noisy rewards; a test that passes wrong patches gives a reward the
+noisy rewards. A test that passes wrong patches gives a reward the
 policy can exploit (6.3 §7). SWE-smith reports a related leak in the
 task text: <span class="claim" src="2504.21798v2#S4.SS1.p5">leaking the
 evaluation criteria causes the model to skip over writing a reproduction
@@ -1108,11 +1110,11 @@ seeds.</p>
 software repositories: travel planning, search, tool use through APIs.
 Kimi K2 collected thousands of real tool descriptions and generated tens
 of thousands of synthetic ones, generated agents and tasks around them,
-and let a language model play the tools; only coding and
+and let a language model play the tools. Only coding and
 software-engineering tasks ran in real sandboxes. DeepSeek-V3.2 had an
 agent build each environment itself: gather data into a sandbox, write
 the tools, propose a task with a solution and a checking function, and
-make the task harder step by step; tasks that its own model could never
+make the task harder step by step. Tasks that its own model could never
 solve in 100 attempts were dropped. A useful environment is hard to
 solve but easy to check. On the training side, both labs run thousands
 of sandboxes at once and treat environment latency as a systems
@@ -1192,7 +1194,7 @@ src="2512.02556v1#S3.SS2.SSS3.Px2.p1">an automated environment-setup
 agent, itself powered by DeepSeek-V3.2, built the executable
 environments</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
 for issue and pull-request pairs, accepted only under the fail-to-pass
-and pass-to-fail rule of the background section; <span class="claim"
+and pass-to-fail rule of the background section, and <span class="claim"
 src="2512.02556v1#S3.SS2.SSS3.Px2.p1">tens of thousands of reproducible
 issue-resolution environments were built, spanning multiple programming
 languages</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
@@ -1217,7 +1219,7 @@ src="2512.02556v1#S3.SS2.SSS3.Px4.p1">The solution function is
 restricted to invoking tool functions or performing logical
 computations, and cannot call other functions or directly access the
 database, ensuring the task can only be solved through the tool
-interface</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>;
+interface</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>,
 and <span class="claim" src="2512.02556v1#S3.SS2.SSS3.Px4.p1">the agent
 then iteratively increases the difficulty of the task and updates the
 corresponding solution and verification
@@ -1228,7 +1230,7 @@ class="claim" src="2512.02556v1#S3.SS2.SSS3.Px4.p2">kept only instances
 with non-zero pass@100, leaving 1,827 environments and their 4,417
 tasks</span><label id="note-64" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS2.SSS3.Px4.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px4.p2">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘General Agent’</a></span></span>.
 A task no rollout of 100 solves gives a group with no positive episode
-and therefore no gradient (6.3 §2); a task the model always solves is
+and therefore no gradient (6.3 §2). A task the model always solves is
 equally useless, and the iterative hardening pushes against that end.
 The design principle is stated with the travel example: <span
 class="claim" src="2512.02556v1#S3.SS2.SSS3.Px4.p2">while searching the
@@ -1246,8 +1248,8 @@ RL) on Tau2Bench, MCP-Mark, and MCP-Universe benchmarks. In contrast,
 restricting RL to code and search scenarios does not improve performance
 on these
 benchmarks</span><label id="note-65" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S4.SS3.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.p3">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 4.3 Synthesis Agentic Tasks</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener" data-title="DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models" data-authors="DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others">DeepSeek-AI 2025 (DeepSeek-V3.2)</a>);
-the evaluation environments <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener" data-title="DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models" data-authors="DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others">DeepSeek-AI 2025 (DeepSeek-V3.2)</a>),
+and the evaluation environments <span class="claim"
 src="2512.02556v1#S4.SS1.p5">were not encountered during RL
 training</span><label id="note-66" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S4.SS1.p5" target="_blank" rel="noopener" title="paragraph S4.SS1.p5">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 4.1 Main Results</a></span></span>.</p>
 <h3 id="the-rollout-side-of-a-factory">The rollout side of a
@@ -1277,8 +1279,8 @@ activation, each task acquires an environment instance from a managed
 pool, equipped with a sandbox and specialized
 tools</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener" data-title="Kimi K2.5: Visual Agentic Intelligence" data-authors="Kimi Team, Tongtong Bai, Yifan Bai, and 334 others">Kimi Team 2026 (Kimi K2.5)</a>).
-Open frameworks package environments the same way; prime-rl, for
-instance, lists <span class="claim"
+Open frameworks package environments the same way. For instance,
+prime-rl lists <span class="claim"
 src="github_primeintellect-ai_prime-rl#p8">built-in open-source and
 in-house
 environments</span><label id="note-70" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/PrimeIntellect-ai/prime-rl" target="_blank" rel="noopener" title="paragraph p8">Prime Intellect, prime-rl repository, Overview</a></span></span>
@@ -1288,18 +1290,18 @@ and what partial rollouts do to the policy’s age are 6.5’s subject.</p>
 <details class="deep" id="requirements-of-an-environment-factory"><summary>Requirements of an environment factory <span class="lvl-tag">Research level</span></summary>
 <p><span class="view" data-status="proposed">In our reading of the
 systems above, an environment is useful for RL when four conditions
-hold; each paper enforces some of them
+hold. Each paper enforces some of them
 explicitly.</span><label for="mn-90" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-90" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span>
 <em>Executable</em>: the initial state installs and the existing tests
-run (SWE-smith’s 80% rule; V3.2’s setup agent). <em>Verifiable</em>: a
+run (SWE-smith’s 80% rule, V3.2’s setup agent). <em>Verifiable</em>: a
 check exists that a correct solution passes and the starting state fails
-(fail-to-pass tests; V3.2’s verification functions). <em>Neither trivial
+(fail-to-pass tests, V3.2’s verification functions). <em>Neither trivial
 nor impossible</em> for the current policy: V3.2’s pass@100 filter and
-iterative hardening; SWE-Gym’s and SWE-smith’s caps on easy tasks.
+iterative hardening, and SWE-Gym’s and SWE-smith’s caps on easy tasks.
 <em>Not solvable by a shortcut</em>: V3.2’s rule that the solution may
-only use the tools; SWE-smith’s finding about leaked tests; R2E-Gym’s
-toxic tests. The last condition is the one reward hacking (6.3 §7)
-tests, and it is the hardest to check mechanically.</p>
+only use the tools, SWE-smith’s finding about leaked tests, and
+R2E-Gym’s toxic tests. The last condition is the one reward hacking (6.3
+§7) tests, and it is the hardest to check mechanically.</p>
 </details>
 </section>
 <section id="isolating-agent-executed-code" class="core">
@@ -1307,7 +1309,7 @@ tests, and it is the hardest to check mechanically.</p>
 <div class="l1">
 <p><strong>In short.</strong> During agentic RL the model writes code
 and commands that run on the lab’s machines, in thousands of sandboxes
-at once, and that code was shaped by prompts, files and tool outputs
+at once, and that code was shaped by prompts, files, and tool outputs
 that nobody reviewed. It has to run in a sandbox. Sandboxes differ in
 what stands between the code and the host. An ordinary container shares
 the host’s operating-system kernel, so a kernel or runtime bug lets code
@@ -1315,7 +1317,7 @@ escape. gVisor puts a second kernel, written as an ordinary program,
 between the container and the host. A microVM such as Firecracker gives
 each sandbox its own kernel inside a small hardware-virtualised machine.
 Stronger boundaries cost start-up time and some speed. No boundary helps
-if the sandbox holds credentials or may send data anywhere; those
+if the sandbox holds credentials or may send data anywhere. Those
 controls matter as much as the kernel. The sources for this section are
 practitioner articles rather than papers, and the section stays at this
 level.</p>
@@ -1345,8 +1347,8 @@ src="url_vdf-ai-blog-sandboxing-ai-agents-code-execution-on-premises#p3">that
 only the environment holds in that situation: egress controls, and
 filesystem boundaries that keep the credentials out of
 reach</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>.
-Anthropic’s own account was not among the sources read for this lecture;
-the figure is quoted here as the article reports it.</p>
+Anthropic’s own account was not among the sources read for this lecture,
+so the figure is quoted here as the article reports it.</p>
 <p>RL adds two reasons to the deployment case. The policy is being
 optimised to make the verifier pass, by whatever route works (6.3 §7),
 so it will probe the environment more than a deployed model does. And
@@ -1362,7 +1364,7 @@ tiers matter for training farms.</p>
 <p><strong>Standard containers.</strong> A <span class="term"
 data-def="A process tree that the operating-system kernel gives a private view of files, network and processes (namespaces) and holds to resource limits (cgroups); it shares the host’s kernel. Started from an image, a file-system snapshot (6.4)."
 tabindex="0">container</span> is a process tree that the host kernel
-shows a private view of the file system, network and process list
+shows a private view of the file system, network, and process list
 (namespaces) and holds to resource limits (control groups). The boundary
 is <span class="claim"
 src="url_vdf-ai-blog-sandboxing-ai-agents-code-execution-on-premises#t1">namespaces
@@ -1424,8 +1426,8 @@ The article quotes Firecracker’s documentation: <span class="claim"
 src="url_vdf-ai-blog-sandboxing-ai-agents-code-execution-on-premises#p5">Firecracker,
 which powers AWS Lambda, states boot times under 125 ms and under 5 MiB
 of memory overhead per
-microVM</span><sup class="sn-ref"><a href="#note-76" title="Same source as note 76">76</a></sup>;
-the cost is that it <span class="claim"
+microVM</span><sup class="sn-ref"><a href="#note-76" title="Same source as note 76">76</a></sup>.
+The cost is that it <span class="claim"
 src="url_vdf-ai-blog-sandboxing-ai-agents-code-execution-on-premises#t1">needs
 KVM on the host and has more moving
 parts</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>
@@ -1461,7 +1463,7 @@ milliseconds</span><label id="note-80" for="sn-110" class="margin-toggle sidenot
 Kimi K2.5’s environment pool (§2) serves the same purpose.</p>
 <h3 id="controls-beyond-the-kernel-boundary">Controls beyond the kernel
 boundary</h3>
-<p>The kernel boundary decides how hard an escape is; <span
+<p>The kernel boundary decides how hard an escape is, while <span
 class="claim"
 src="url_vdf-ai-blog-sandboxing-ai-agents-code-execution-on-premises#p7">these
 controls decide how much a manipulated script can achieve without
@@ -1480,8 +1482,8 @@ credential</span><label id="note-82" for="sn-112" class="margin-toggle sidenote-
 by itself, <span class="claim"
 src="url_vdf-ai-blog-sandboxing-ai-agents-code-execution-on-premises#p8">Firecracker
 filters no traffic
-itself</span><sup class="sn-ref"><a href="#note-82" title="Same source as note 82">82</a></sup>;
-and an allowlist is not a guarantee: <span class="claim"
+itself</span><sup class="sn-ref"><a href="#note-82" title="Same source as note 82">82</a></sup>.
+An allowlist is also not a guarantee: <span class="claim"
 src="url_vdf-ai-blog-sandboxing-ai-agents-code-execution-on-premises#p8">in
 Anthropic’s write-up, a sandbox held while files still left through an
 allowlisted API domain, using an attacker’s own API
@@ -1507,7 +1509,7 @@ timeout of 10-min for the overall trajectory and 90 seconds for each
 action execution, in order to avoid cases where the agent launches a
 long-running background
 process</span><sup class="sn-ref"><a href="#note-42" title="Same source as note 42">42</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2504.07164" target="_blank" rel="noopener" data-title="R2E-Gym: Procedural Environments and Hybrid Verifiers for Scaling Open-Weights SWE Agents" data-authors="Naman Jain, Jaskirat Singh, Manish Shetty, and 3 others">Jain et al. 2025 (R2E-Gym)</a>);
+(<a class="cite" href="https://arxiv.org/abs/2504.07164" target="_blank" rel="noopener" data-title="R2E-Gym: Procedural Environments and Hybrid Verifiers for Scaling Open-Weights SWE Agents" data-authors="Naman Jain, Jaskirat Singh, Manish Shetty, and 3 others">Jain et al. 2025 (R2E-Gym)</a>).
 SWE-smith caps each test run at two minutes (§1). Execution services
 built for RL combine a code runner with a judge. ByteDance’s
 SandboxFusion is <span class="claim"
@@ -1518,20 +1520,20 @@ and includes an <span class="claim"
 src="github_bytedance_sandboxfusion#p9">online judge for evaluation and
 RL datasets that require running
 code</span><label id="note-85" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/bytedance/sandboxfusion" target="_blank" rel="noopener" title="paragraph p9">bytedance/sandboxfusion, Features</a></span></span>
-(<a class="cite" href="https://github.com/bytedance/sandboxfusion" target="_blank" rel="noopener" data-title="bytedance/sandboxfusion">bytedance/sandboxfusion</a>);
-its README does not say which isolation tier it uses.</p>
+(<a class="cite" href="https://github.com/bytedance/sandboxfusion" target="_blank" rel="noopener" data-title="bytedance/sandboxfusion">bytedance/sandboxfusion</a>).
+Its README does not say which isolation tier it uses.</p>
 <details class="deep" id="limits-of-the-evidence"><summary>Limits of the evidence <span class="lvl-tag">Research level</span></summary>
 <p>Everything in this section on isolation tiers rests on two vendor
-articles, one of which sells an execution sandbox; neither is a
+articles, one of which sells an execution sandbox, and neither is a
 measurement study. The boot time and memory figures are Firecracker’s
-own statements as quoted by the articles; gVisor’s slowdown is stated
-without numbers; the 24-of-25 exfiltration and the allowlist bypass are
+own statements as quoted by the articles. gVisor’s slowdown is stated
+without numbers. The 24-of-25 exfiltration and the allowlist bypass are
 Anthropic’s results as reported by a third party. No paper read for this
 lecture measures what each tier costs per RL episode (start-up,
 system-call overhead on test-heavy workloads, density per host), or how
 often agents in training attempt to leave their sandbox. The training
 papers in §1–§2 state their sandbox limits (no network, timeouts) but
-not their isolation tier; Kimi K2 names Kubernetes, on which <span
+not their isolation tier. Kimi K2 names Kubernetes, on which <span
 class="claim"
 src="url_vdf-ai-blog-sandboxing-ai-agents-code-execution-on-premises#p10">RuntimeClass
 lets one cluster run standard containers for platform services and
@@ -1566,9 +1568,9 @@ results</span><label id="note-87" for="sn-122" class="margin-toggle sidenote-num
 the results are appended between information tokens, and <span
 class="claim" src="2503.09516v5#S3.SS2.p2">the loop continues until the
 maximum number of actions is reached or the model gives a final
-response</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>;
-<span class="claim" src="2503.09516v5#A2.SS2.p8">the action budget is 4
-searches, each returning the top 3 passages by
+response</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>,
+and <span class="claim" src="2503.09516v5#A2.SS2.p8">the action budget
+is 4 searches, each returning the top 3 passages by
 default</span><label id="note-88" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09516v5#A2.SS2.p8" target="_blank" rel="noopener" title="paragraph A2.SS2.p8">Jin et al. 2025 (Search-R1), B.2 Experimental Settings</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.09516" target="_blank" rel="noopener" data-title="Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning" data-authors="Bowen Jin, Hansi Zeng, Zhenrui Yue, and 5 others">Jin et al. 2025 (Search-R1)</a>).
 In ReTool the tool is a code interpreter: <span class="claim"
@@ -1590,14 +1592,14 @@ reasoning trajectory
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>t</mi><mn>1</mn></msub><mo>⊕</mo><msub><mi>c</mi><mn>1</mn></msub><mo>⊕</mo><msub><mi>f</mi><mn>1</mn></msub><mo>⊕</mo><mi>.</mi><mi>.</mi><mi>.</mi><mo>⊕</mo><mi>o</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[t_{1}\oplus c_{1}\oplus f_{1}\oplus...\oplus o]</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-89" title="Same source as note 89">89</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2504.11536" target="_blank" rel="noopener" data-title="ReTool: Reinforcement Learning for Strategic Tool Use in LLMs" data-authors="Jiazhan Feng, Shijue Huang, Xingwei Qu, and 6 others">Feng et al. 2025 (ReTool)</a>).
 Errors are returned as deliberately as results, which gives the model
-the material to repair its own code; the authors report that the trained
+the material to repair its own code. The authors report that the trained
 model shows <span class="claim" src="2504.11536v2#S3.SS3.p4">an emergent
 ability to self-correct non-executable code, despite the absence of
 explicit training data for code
 self-correction</span><label id="note-90" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.11536v2#S3.SS3.p4" target="_blank" rel="noopener" title="paragraph S3.SS3.p4">Feng et al. 2025 (ReTool), Section 3.3 Cognitive Analysis</a></span></span>.</p>
 <p>Both systems keep the reward at the end and simple. Search-R1 scores
 the exact match of the final answer and adds no format reward
-(<a class="cite" href="https://arxiv.org/abs/2503.09516" target="_blank" rel="noopener" data-title="Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning" data-authors="Bowen Jin, Hansi Zeng, Zhenrui Yue, and 5 others">Jin et al. 2025 (Search-R1)</a>);
+(<a class="cite" href="https://arxiv.org/abs/2503.09516" target="_blank" rel="noopener" data-title="Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning" data-authors="Bowen Jin, Hansi Zeng, Zhenrui Yue, and 5 others">Jin et al. 2025 (Search-R1)</a>).
 ReTool gives +1 for an equivalent answer and −1 otherwise, and
 deliberately rewards nothing about the code: <span class="claim"
 src="2504.11536v2#S2.SS3.SSS1.p3">the reward is kept simple to alleviate
@@ -1633,9 +1635,9 @@ is a LLM generated token and
 if
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>t</mi></msub><annotation encoding="application/x-tex">y_{t}</annotation></semantics></math>
 is a retrieved
-token</span><label id="note-93" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09516v5#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p1">Jin et al. 2025 (Search-R1), Section 3.1 Reinforcement Learning with a Search Engine, ‘PPO with Search Engine’</a></span></span>;
-<span class="claim" src="2503.09516v5#S3.SS1.SSS0.Px3.p1">the mask also
-applies to the KL divergence
+token</span><label id="note-93" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09516v5#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p1">Jin et al. 2025 (Search-R1), Section 3.1 Reinforcement Learning with a Search Engine, ‘PPO with Search Engine’</a></span></span>,
+and <span class="claim" src="2503.09516v5#S3.SS1.SSS0.Px3.p1">the mask
+also applies to the KL divergence
 term</span><label id="note-94" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09516v5#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px3.p1">Jin et al. 2025 (Search-R1), Section 3.1 Reinforcement Learning with a Search Engine, ‘GRPO with Search Engine’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.09516" target="_blank" rel="noopener" data-title="Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning" data-authors="Bowen Jin, Hansi Zeng, Zhenrui Yue, and 5 others">Jin et al. 2025 (Search-R1)</a>).
 Search-R1 also fixes the token weight: <span class="claim"
@@ -1663,10 +1665,10 @@ PPO, the average exact match over seven question-answering sets is <span
 class="claim" src="2503.09516v5#S5.T4">0.431 with the mask and 0.343
 without</span><label id="note-96" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09516v5#S5.T4" target="_blank" rel="noopener" title="paragraph S5.T4">Jin et al. 2025 (Search-R1), Table 4</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.09516" target="_blank" rel="noopener" data-title="Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning" data-authors="Bowen Jin, Hansi Zeng, Zhenrui Yue, and 5 others">Jin et al. 2025 (Search-R1)</a>),
-20% lower without it (our arithmetic); with the 3B model, <span
+20% lower without it (our arithmetic). With the 3B model, <span
 class="claim" src="2503.09516v5#A4.T6">0.303 against
 0.262</span><label id="note-97" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09516v5#A4.T6" target="_blank" rel="noopener" title="paragraph A4.T6">Jin et al. 2025 (Search-R1), Table 6</a></span></span>.
-One explanation (ours; the paper says only “unintended learning
+One explanation (ours, since the paper says only “unintended learning
 dynamics”): a gradient on a retrieved passage raises the probability
 that the model would itself write that passage, which teaches it to
 imitate search results instead of asking for them, and wastes most of
@@ -1701,7 +1703,7 @@ this worse, because each batch waits for its slowest
 rollout</span><label id="note-100" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://primeintellect.ai/rl-glossary/async-rl" target="_blank" rel="noopener" title="paragraph p4">Prime Intellect, RL glossary: asynchronous RL, The synchronous baseline</a></span></span>
 (<a class="cite" href="https://primeintellect.ai/rl-glossary/async-rl" target="_blank" rel="noopener" data-title="Asynchronous RL">Prime Intellect, RL glossary: asynchronous RL</a>).
 The remedies, asynchronous generation with bounded staleness and partial
-rollouts carried over to the next step, are 6.5’s subject; §6 treats the
+rollouts carried over to the next step, are 6.5’s subject. §6 treats the
 one remedy that changes the policy itself, parallel sub-agents.</p>
 <details class="deep" id="algorithm-choice-and-stability-over-many-turns"><summary>Algorithm choice and stability over many turns <span class="lvl-tag">Research level</span></summary>
 <p>Multi-turn RL has been less forgiving than single-turn RL, and the
@@ -1763,8 +1765,8 @@ response. RAGEN’s StarPO framework <span class="claim"
 src="2504.20073v2#S2.SS2.p1">treats the entire trajectory—including
 observations, reasoning traces, actions, and feedback—as a coherent unit
 for rollout and model
-optimization</span><label id="note-107" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20073v2#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Wang et al. 2025 (RAGEN), Section 2.2 StarPO: Reinforcing Reasoning via Trajectory-Level Optimization</a></span></span>;
-with GRPO, <span class="claim" src="2504.20073v2#S2.SS2.SSS3.p1">each
+optimization</span><label id="note-107" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20073v2#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Wang et al. 2025 (RAGEN), Section 2.2 StarPO: Reinforcing Reasoning via Trajectory-Level Optimization</a></span></span>.
+With GRPO, <span class="claim" src="2504.20073v2#S2.SS2.SSS3.p1">each
 trajectory receives one scalar reward
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal R(\tau_i)</annotation></semantics></math>,
 and its normalised advantage is applied to every token of
@@ -1781,8 +1783,8 @@ src="2505.10978v3#S4.SS1.p1">the fixed normaliser
 yields an unbiased leave-one-out
 estimator</span><label id="note-109" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Feng et al. 2025 (GiGPO), Section 4.1 Episode Relative Advantages</a></span></span>
 up to a constant factor
-(<a class="cite" href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener" data-title="Group-in-Group Policy Optimization for LLM Agent Training" data-authors="Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An">Feng et al. 2025 (GiGPO)</a>);
-this is Dr. GRPO’s mean-only advantage of 6.3 §2. Every policy token of
+(<a class="cite" href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener" data-title="Group-in-Group Policy Optimization for LLM Agent Training" data-authors="Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An">Feng et al. 2025 (GiGPO)</a>).
+This is Dr. GRPO’s mean-only advantage of 6.3 §2. Every policy token of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\tau_i</annotation></semantics></math>
 receives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi mathvariant="normal">E</mi></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">A^{\mathrm E}(\tau_i)</annotation></semantics></math>.</p>
@@ -1791,7 +1793,7 @@ src="2505.10978v3#S1.p3">an episode of ALFWorld, a text-based household
 environment, may include up to 50 steps and over 20k
 tokens</span><label id="note-110" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Feng et al. 2025 (GiGPO), Section 1 Introduction</a></span></span>,
 and a single number for all fifty turns cannot say which of them
-mattered; in the authors’ words, <span class="claim"
+mattered. In the authors’ words, <span class="claim"
 src="2505.10978v3#S1.p3">naively applying existing group-based RL
 algorithms in such settings collapses step-level distinctions,
 undermining their
@@ -1826,7 +1828,7 @@ hashmaps</span><label id="note-113" for="sn-155" class="margin-toggle sidenote-n
 <span class="term"
 data-def="A number gamma in (0, 1] that weights a reward received k steps later by gamma^k, so that a step’s return counts nearer rewards more (6.4)."
 tabindex="0">discounted return</span> (GiGPO’s equation 5), and compared
-with the other turns from the same anchor (equation 7); the two
+with the other turns from the same anchor (equation 7), and the two
 advantages are then added (equation 8):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℛ</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><munderover><mo>∑</mo><mrow><msup><mi>j</mi><mo>′</mo></msup><mo>=</mo><mi>j</mi></mrow><msub><mi>J</mi><mi>i</mi></msub></munderover><msubsup><mi>γ</mi><mi mathvariant="normal">d</mi><mrow><mspace width="0.167em"></mspace><msup><mi>j</mi><mo>′</mo></msup><mo>−</mo><mi>j</mi></mrow></msubsup><mspace width="0.167em"></mspace><msub><mi>r</mi><mrow><mi>i</mi><mo>,</mo><msup><mi>j</mi><mo>′</mo></msup></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>A</mi><mi mathvariant="normal">S</mi></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msub><mi mathvariant="script">ℛ</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">{</mo><msub><mi mathvariant="script">ℛ</mi><mrow><mi>k</mi><mo>,</mo><mi>l</mi></mrow></msub><mo>:</mo><msub><mi>s</mi><mrow><mi>k</mi><mo>,</mo><mi>l</mi></mrow></msub><mo>=</mo><mover><mi>s</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">}</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><mrow><mi>F</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">{</mo><msub><mi mathvariant="script">ℛ</mi><mrow><mi>k</mi><mo>,</mo><mi>l</mi></mrow></msub><mo>:</mo><msub><mi>s</mi><mrow><mi>k</mi><mo>,</mo><mi>l</mi></mrow></msub><mo>=</mo><mover><mi>s</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">}</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow></mfrac><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><mrow><mtext mathvariant="normal">for </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><mover><mi>s</mi><mo accent="true">̃</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>A</mi><mi mathvariant="normal">E</mi></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>ω</mi><mspace width="0.167em"></mspace><msup><mi>A</mi><mi mathvariant="normal">S</mi></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \mathcal R_{i,j} = \sum_{j&#39;=j}^{J_i} \gamma_{\mathrm d}^{\,j&#39;-j}\, r_{i,j&#39;} , \qquad
@@ -1851,8 +1853,8 @@ receives
 in place of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\hat A_i</annotation></semantics></math>
 in 6.3’s per-token term. The two advantages are written in the same
-form, a return minus a group mean over a normaliser; only the group
-differs, all episodes of the task for
+form, a return minus a group mean over a normaliser, and only the group
+differs: all episodes of the task for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mi mathvariant="normal">E</mi></msup><annotation encoding="application/x-tex">A^{\mathrm E}</annotation></semantics></math>,
 all turns from one state for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mi mathvariant="normal">S</mi></msup><annotation encoding="application/x-tex">A^{\mathrm S}</annotation></semantics></math>.
@@ -1862,8 +1864,8 @@ with no further
 tuning</span><label id="note-115" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Feng et al. 2025 (GiGPO), Section 5.1 Experiment Setup</a></span></span>
 and <span class="claim" src="2505.10978v3#A5.SS1.p1">a discount factor
 of
-0.95</span><label id="note-116" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#A5.SS1.p1" target="_blank" rel="noopener" title="paragraph A5.SS1.p1">Feng et al. 2025 (GiGPO), E.1 Details of Training</a></span></span>;
-in a sensitivity test on WebShop, <span class="claim"
+0.95</span><label id="note-116" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#A5.SS1.p1" target="_blank" rel="noopener" title="paragraph A5.SS1.p1">Feng et al. 2025 (GiGPO), E.1 Details of Training</a></span></span>.
+In a sensitivity test on WebShop, <span class="claim"
 src="2505.10978v3#A5.SS5.p2">GiGPO is relatively insensitive to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>
 within the range
@@ -1872,9 +1874,9 @@ with its best result at 0.8
 (<a class="cite" href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener" data-title="Group-in-Group Policy Optimization for LLM Agent Training" data-authors="Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An">Feng et al. 2025 (GiGPO)</a>).</p>
 <h3 id="a-worked-group">A worked group</h3>
 <p>Take a toy shopping task: find and buy item 1. The agent starts on
-results page P1 and can open item 1, open item 2, or go to page P2; on
+results page P1 and can open item 1, open item 2, or go to page P2. On
 an item page it can buy or go back. Buying item 1 ends the episode with
-reward 1; buying anything else ends it with 0. Four episodes of one
+reward 1, and buying anything else ends it with 0. Four episodes of one
 group (<a class="figref" href="#fig-credit">Figure 1</a>):</p>
 <ul>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\tau_1</annotation></semantics></math>:
@@ -1920,7 +1922,7 @@ times, with returns 0.857 and 0.95 in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\tau_3</annotation></semantics></math>
 and 0 in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>4</mn></msub><annotation encoding="application/x-tex">\tau_4</annotation></semantics></math>
-(mean 0.551); opening item 1 gets
+(mean 0.551). Opening item 1 gets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.40</mn></mrow><annotation encoding="application/x-tex">+0.40</annotation></semantics></math>,
 the detour’s opening of item 2
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.31</mn></mrow><annotation encoding="application/x-tex">+0.31</annotation></semantics></math>,
@@ -1932,7 +1934,7 @@ class="claim"
 src="2505.10978v3#S4.SS2.p4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>S</mi></msup><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="italic">1𝑠𝑡 𝐼𝑡𝑒𝑚</mtext><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><msup><mi>A</mi><mi>S</mi></msup><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="italic">2𝑛𝑑 𝐼𝑡𝑒𝑚</mtext><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><msup><mi>A</mi><mi>S</mi></msup><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="italic">𝑁𝑒𝑥𝑡 𝑃𝑎𝑔𝑒</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">A^{S}(\textit{1st Item})&gt;A^{S}(\textit{2nd Item})&gt;A^{S}(\textit{Next Page})</annotation></semantics></math></span><label id="note-118" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Feng et al. 2025 (GiGPO), Section 4.2 Step Relative Advantages</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener" data-title="Group-in-Group Policy Optimization for LLM Agent Training" data-authors="Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An">Feng et al. 2025 (GiGPO)</a>).
 Item 1’s page occurs twice with the same action and return, so its step
-advantages are 0; page 2 and item 3 occur once, and a group of one gives
+advantages are 0. Page 2 and item 3 occur once, and a group of one gives
 no comparison. Nine of the eleven turns fall in a group of two or more
 (our arithmetic for all numbers in this paragraph).</p>
 <p>The example also shows what
@@ -1958,15 +1960,15 @@ receives: teal positive, magenta negative, grey zero. In the default
 state (the four episodes of the text, mean-only normalisation,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi mathvariant="normal">d</mi></msub><mo>=</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\gamma_{\mathrm d} = 0.95</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\omega = 1</annotation></semantics></math>)
-the combined advantages are +0.81, +0.95, +0.90, +0.50 for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\tau_1</annotation></semantics></math>;
-−1.05, −0.50, −0.50 for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\tau_2</annotation></semantics></math>;
-+0.90, +0.50 for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\tau_3</annotation></semantics></math>;
-−1.05, −0.95 for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>4</mn></msub><annotation encoding="application/x-tex">\tau_4</annotation></semantics></math>;
-and 82% of the turns fall in a step-level group of two or more.
+the combined advantages are (i) +0.81, +0.95, +0.90, +0.50 for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\tau_1</annotation></semantics></math>,
+(ii) −1.05, −0.50, −0.50 for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\tau_2</annotation></semantics></math>,
+(iii) +0.90, +0.50 for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\tau_3</annotation></semantics></math>,
+and (iv) −1.05, −0.95 for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>4</mn></msub><annotation encoding="application/x-tex">\tau_4</annotation></semantics></math>.
+In all, 82% of the turns fall in a step-level group of two or more.
 <em>Try:</em> switch to “episode only (GRPO)”: every turn of a
 trajectory gets the same colour, the detour’s wrong click included.
 Click the state I2 to outline its group: back +0.45, buy −0.45. Click
@@ -1980,7 +1982,7 @@ visits I2, the group shrinks to one, and its step advantage becomes 0.
 At the Research level, set
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>
 to 0 to recover trajectory-level GRPO. <em>Simplified:</em> a five-state
-toy environment with a terminal reward of 1 or 0; states are matched
+toy environment with a terminal reward of 1 or 0, and states are matched
 exactly by name.</p>
 </div>
 <h3 id="overhead-and-results">Overhead and results</h3>
@@ -1991,11 +1993,12 @@ computation (involving simple arithmetic) adds just
 0.53s</span><label id="note-119" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S5.SS6.p2" target="_blank" rel="noopener" title="paragraph S5.SS6.p2">Feng et al. 2025 (GiGPO), Section 5.6 Computational Budget</a></span></span>,
 against <span class="claim" src="2505.10978v3#S5.SS6.p2">362.83s per
 iteration</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>
-in total, about 0.15% (our arithmetic; the paper’s text states “&lt;
-0.002%”, which its own figures do not give). Memory and rollout cost do
-not change: <span class="claim" src="2505.10978v3#S5.SS6.p1">Both
-approaches are critic-free and operate with a single actor LLM, thereby
-resulting in identical GPU memory usage and LLM rollout
+in total, about 0.15% (our arithmetic, while the paper’s text states
+“&lt; 0.002%”, which its own figures do not give). Memory and rollout
+cost do not change: <span class="claim"
+src="2505.10978v3#S5.SS6.p1">Both approaches are critic-free and operate
+with a single actor LLM, thereby resulting in identical GPU memory usage
+and LLM rollout
 costs</span><label id="note-120" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S5.SS6.p1" target="_blank" rel="noopener" title="paragraph S5.SS6.p1">Feng et al. 2025 (GiGPO), Section 5.6 Computational Budget</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener" data-title="Group-in-Group Policy Optimization for LLM Agent Training" data-authors="Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An">Feng et al. 2025 (GiGPO)</a>).</p>
 <p>States do recur in practice: in ALFWorld, <span class="claim"
@@ -2009,8 +2012,8 @@ models, a group size of 8 and identical hyperparameters for all methods,
 GRPO by 13.3% on ALFWorld and 10.6% on WebShop at 1.5B, and by 12.6% and
 9.1%, respectively, at
 7B</span><label id="note-122" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Feng et al. 2025 (GiGPO), Section 5.2 Performance on ALFWorld and WebShop</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener" data-title="Group-in-Group Policy Optimization for LLM Agent Training" data-authors="Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An">Feng et al. 2025 (GiGPO)</a>);
-at 7B the success rates are <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener" data-title="Group-in-Group Policy Optimization for LLM Agent Training" data-authors="Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An">Feng et al. 2025 (GiGPO)</a>).
+At 7B the success rates are <span class="claim"
 src="2505.10978v3#S5.T1">90.2% on ALFWorld and 75.2% on WebShop for
 GiGPO’s mean-only variant (GiGPOw/o std,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F = 1</annotation></semantics></math>)</span><label id="note-123" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Feng et al. 2025 (GiGPO), Table 1</a></span></span>
@@ -2026,11 +2029,11 @@ src="2505.10978v3#S6.p1">when no state repeats across trajectories,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi mathvariant="normal">S</mi></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A^{\mathrm S} = 0</annotation></semantics></math>
 and GiGPO reduces to
 GRPO</span><label id="note-125" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Feng et al. 2025 (GiGPO), Section 6 Conclusions and Limitations</a></span></span>.
-Exact matching works for text worlds and web pages; for search, where
-two contexts are rarely identical, the authors use <span class="claim"
-src="2505.10978v3#S5.SS1.p3">similarity-based GiGPO, where anchor state
-grouping is performed by grouping two states if their similarity
-(longest matching subsequence) exceeds the threshold of
+Exact matching works for text worlds and web pages, while for search,
+where two contexts are rarely identical, the authors use <span
+class="claim" src="2505.10978v3#S5.SS1.p3">similarity-based GiGPO, where
+anchor state grouping is performed by grouping two states if their
+similarity (longest matching subsequence) exceeds the threshold of
 0.9</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener" data-title="Group-in-Group Policy Optimization for LLM Agent Training" data-authors="Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An">Feng et al. 2025 (GiGPO)</a>).
 For a software-engineering agent, where the state includes every file
@@ -2050,7 +2053,7 @@ most across repeated
 rollouts</span><label id="note-127" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20073v2#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Wang et al. 2025 (RAGEN), Section 4.2 StarPO-S: Stabilize Multi-turn RL with Instance Filtering and Gradient Shaping</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2504.20073" target="_blank" rel="noopener" data-title="RAGEN: Understanding Self-Evolution in LLM Agents via Multi-Turn Reinforcement Learning" data-authors="Zihan Wang, Kangrui Wang, Qineng Wang, and 15 others">Wang et al. 2025 (RAGEN)</a>).
 The per-task reward spread is thus both a training signal and a cheap
-early warning; the Research level gives RAGEN’s account in full.</p>
+early warning. The Research level gives RAGEN’s account in full.</p>
 <details class="deep" id="collapse-in-multi-turn-training"><summary>Collapse in multi-turn training <span class="lvl-tag">Research level</span></summary>
 <p>RAGEN studies what goes wrong with trajectory-level RL on small
 multi-turn tasks (Bandit, Sokoban, Frozen Lake, WebShop) with
@@ -2083,8 +2086,8 @@ all episodes of a task score alike, every episode advantage is zero (6.3
 src="2504.20073v2#S4.SS2.p2">prompts are sorted by the standard
 deviation of their rewards over repeated rollouts, and only the most
 uncertain fraction is kept at each training
-step</span><sup class="sn-ref"><a href="#note-127" title="Same source as note 127">127</a></sup>;
-with PPO on Frozen Lake, <span class="claim"
+step</span><sup class="sn-ref"><a href="#note-127" title="Same source as note 127">127</a></sup>.
+With PPO on Frozen Lake, <span class="claim"
 src="2504.20073v2#S4.SS2.p3">retaining 75% of rollouts extends stability
 in FrozenLake from 100 to 140 steps, while 50% avoids collapse
 entirely</span><label id="note-129" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20073v2#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Wang et al. 2025 (RAGEN), Section 4.2 StarPO-S: Stabilize Multi-turn RL with Instance Filtering and Gradient Shaping</a></span></span>,
@@ -2112,7 +2115,7 @@ tasks compared to those with delayed
 updates</span><label id="note-133" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20073v2#S4.SS3.p4" target="_blank" rel="noopener" title="paragraph S4.SS3.p4">Wang et al. 2025 (RAGEN), Section 4.3 Generating Useful Trajectories for RL Training</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2504.20073" target="_blank" rel="noopener" data-title="RAGEN: Understanding Self-Evolution in LLM Agents via Multi-Turn Reinforcement Learning" data-authors="Zihan Wang, Kangrui Wang, Qineng Wang, and 15 others">Wang et al. 2025 (RAGEN)</a>),
 a point 6.5 takes up for asynchronous systems. These are results on toy
-environments with sub-billion and 3B models; how they carry to long
+environments with sub-billion and 3B models. How they carry to long
 software-engineering episodes is not shown in the papers read.</p>
 </details>
 </section>
@@ -2124,11 +2127,11 @@ its steps one after another, so a task with twelve independent searches
 takes as long as all twelve together. Kimi K2.5 trains the model to act
 as an orchestrator instead: it splits the task, hands the parts to
 sub-agents that run at the same time, and merges their answers. Only the
-orchestrator is trained; the sub-agents are frozen copies of an earlier
+orchestrator is trained. The sub-agents are frozen copies of an earlier
 model, which keeps the reward attributable to the orchestrator’s own
 decisions. Time is counted in <em>critical steps</em>: in each round,
 the orchestrator’s own steps plus those of its slowest sub-agent.
-Splitting work only helps if it shortens the slowest branch; spawning
+Splitting work only helps if it shortens the slowest branch. Spawning
 sub-agents for show is a reward hack the training has to guard
 against.</p>
 </div>
@@ -2184,7 +2187,7 @@ The cost is that sub-agents do not adapt to the orchestrator during a
 run.</p>
 <h3 id="rewards-against-two-failure-modes">Rewards against two failure
 modes</h3>
-<p>Parallelism is not assumed to help; <span class="claim"
+<p>Parallelism is not assumed to help: <span class="claim"
 src="2602.02276v2#S3.p2">decisions regarding whether, when, and how to
 parallelize are explicitly learned through environmental feedback and
 RL-driven
@@ -2199,15 +2202,16 @@ Two auxiliary reward terms steer early training:</p>
 r_{\mathrm{PARL}} = \lambda_1\, r_{\mathrm{parallel}} + \lambda_2\, r_{\mathrm{finish}} + r_{\mathrm{perf}} ,
 </annotation></semantics></math></p>
 <p>the instantiation reward, the sub-agent finish rate and the task
-outcome (K2.5’s PARL reward;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\lambda_1</annotation></semantics></math>,
+outcome (K2.5’s PARL reward, where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\lambda_1</annotation></semantics></math>
+and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\lambda_2</annotation></semantics></math>
 are the paper’s weights). Each auxiliary term blocks one failure.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">r_{\mathrm{parallel}}</annotation></semantics></math>
 <span class="claim" src="2602.02276v2#S3.SS0.SSS0.Px2.p2">is introduced
 to mitigate serial collapse—a local optimum where the orchestrator
 defaults to single-agent
-execution</span><label id="note-139" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p2">Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘PARL Reward’</a></span></span>;
+execution</span><label id="note-139" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p2">Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘PARL Reward’</a></span></span>.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi></mrow></msub><annotation encoding="application/x-tex">r_{\mathrm{finish}}</annotation></semantics></math>
 <span class="claim" src="2602.02276v2#S3.SS0.SSS0.Px2.p2">is used to
 prevent spurious parallelism, a reward-hacking behavior in which the
@@ -2232,7 +2236,7 @@ graph</span><label id="note-141" for="sn-196" class="margin-toggle sidenote-numb
 where the <span class="term"
 data-def="The longest chain of steps in a computation that must run one after another; it sets the minimum time to finish, however many steps run in parallel (6.4)."
 tabindex="0">critical path</span> is the longest chain of steps that
-must run one after another. An episode is a sequence of stages; in stage
+must run one after another. An episode is a sequence of stages. In stage
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
 the orchestrator takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>S</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">S^{(j)}_{\mathrm{main}}</annotation></semantics></math>
@@ -2262,11 +2266,11 @@ parallel groups yields little benefit under this
 metric</span><sup class="sn-ref"><a href="#note-141" title="Same source as note 141">141</a></sup>.</p>
 <p>A worked case (<a class="figref" href="#fig-swarm">Figure 2</a>). A
 wide search has twelve independent subtasks of 5, 8, 3, 6, 9, 4, 7, 5,
-6, 3, 8 and 4 steps. A single agent takes
+6, 3, 8, and 4 steps. A single agent takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>68</mn><annotation encoding="application/x-tex">68</annotation></semantics></math>
 steps, all on the critical path. An orchestrator with up to four
-parallel sub-agents works in three waves of four; each wave costs one
-orchestrator step plus its longest subtask (8, 9 and 8), and one step
+parallel sub-agents works in three waves of four. Each wave costs one
+orchestrator step plus its longest subtask (8, 9, and 8), and one step
 merges the results:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>3</mn><mo>+</mo><mn>25</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>29</mn></mrow><annotation encoding="application/x-tex">S_{\mathrm{crit}} = 3 + 25 + 1 = 29</annotation></semantics></math>,
 while the total work rises to
@@ -2282,7 +2286,7 @@ sub-agents share it (our arithmetic and illustrative lengths).</p>
 <div id="fig-swarm" class="figure" data-widget="swarm">
 <p><strong>Figure 2.</strong> Total steps against critical steps for a
 wide-search task of twelve subtasks, from Kimi K2.5’s definition of
-critical steps. Time runs left to right in steps; the top lane is the
+critical steps. Time runs left to right in steps. The top lane is the
 orchestrator (or the single agent), the lanes below are parallel
 sub-agents, and outlined boxes lie on the critical path. In the default
 state (orchestrator, up to four parallel sub-agents) the task takes 29
@@ -2292,9 +2296,9 @@ number of parallel sub-agents to 12: one wave, 11 critical steps. Set it
 to 6 and then 7: the waves change, but each still contains a 9- or
 8-step subtask, and the critical steps stay at 20. At the Mechanism
 level, change the number of subtasks. <em>Simplified:</em> subtask
-lengths are illustrative and independent of the number of sub-agents;
-the orchestrator spends one step per wave and one to merge; tool latency
-per step is equal everywhere.</p>
+lengths are illustrative and independent of the number of sub-agents,
+the orchestrator spends one step per wave and one to merge, and tool
+latency per step is equal everywhere.</p>
 </div>
 <h3 id="results-and-limits">Results and limits</h3>
 <p>On wide search, <span class="claim" src="2602.02276v2#S1.p7">Agent
@@ -2302,8 +2306,8 @@ Swarm reduces inference latency by up to 4.5
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 while improving item-level F1 from 72.8% to 79.0% compared to
 single-agent
-baselines</span><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup>;
-the results section says that Agent Swarm <span class="claim"
+baselines</span><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup>.
+The results section says that Agent Swarm <span class="claim"
 src="2602.02276v2#S5.SS2.SSS0.Px3.p1">reduces the execution time needed
 to reach a target performance by 3× to
 4.5×</span><label id="note-142" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S5.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px3.p1">Kimi Team 2026 (Kimi K2.5), Section 5.2 Agent Swarm Results, ‘Execution Time Savings via Parallelism’</a></span></span>
@@ -2311,8 +2315,8 @@ to reach a target performance by 3× to
 The comparison table gives, for Agent Swarm against the single agent,
 <span class="claim" src="2602.02276v2#S5.T6">78.4 against 60.6 on
 BrowseComp and 79.0 against 72.7 on
-WideSearch</span><label id="note-143" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Kimi Team 2026 (Kimi K2.5), Table 6</a></span></span>;
-the single-agent WideSearch figure is 72.8 in the introduction and 72.7
+WideSearch</span><label id="note-143" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Kimi Team 2026 (Kimi K2.5), Table 6</a></span></span>.
+The single-agent WideSearch figure is 72.8 in the introduction and 72.7
 in the table. Accuracy improves as well as latency, which the authors
 relate to context: sub-agents keep their own contexts and <span
 class="claim" src="2602.02276v2#S5.SS2.SSS0.Px5.p2">only task-relevant
@@ -2321,7 +2325,7 @@ orchestrator, so that the context is sharded rather than
 truncated</span><label id="note-144" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S5.SS2.SSS0.Px5.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px5.p2">Kimi Team 2026 (Kimi K2.5), Section 5.2 Agent Swarm Results, ‘Agent Swarm as Proactive Context Management’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener" data-title="Kimi K2.5: Visual Agentic Intelligence" data-authors="Kimi Team, Tongtong Bai, Yifan Bai, and 334 others">Kimi Team 2026 (Kimi K2.5)</a>).</p>
 <p>The evidence is one technical report, on search tasks whose subtasks
-are independent by construction; the latency figures are in steps and
+are independent by construction. The latency figures are in steps and
 wall-clock time of the authors’ system, not in GPU cost, and total work
 grows with parallelism. On the training side the same report describes
 the infrastructure that makes such episodes possible: <span
@@ -2340,7 +2344,7 @@ episodes are 6.5’s subject.</p>
 resolve rates on SWE-bench Verified, but they cannot be ranked against
 each other: they come from different base models, different agent
 scaffolds, different training methods (mostly fine-tuning on successful
-episodes, rarely RL) and, most importantly, different numbers of
+episodes, rarely RL), and, most importantly, different numbers of
 attempts per issue, with or without a verifier picking the best. The
 multi-turn RL results come from small models on text games, web shopping
 and question answering. Frontier-lab results come from technical reports
@@ -2368,9 +2372,9 @@ that describe their environment pipelines but do not ablate them.</p>
 <td style="text-align: left;">SWE-Gym</td>
 <td style="text-align: left;">Qwen2.5-Coder-32B, OpenHands scaffold, 491
 trajectories</td>
-<td style="text-align: left;">rejection sampling fine-tuning; trained
+<td style="text-align: left;">rejection sampling fine-tuning, trained
 verifier</td>
-<td style="text-align: left;">SWE-bench Verified 20.6% Pass@1; 32.0%
+<td style="text-align: left;">SWE-bench Verified 20.6% Pass@1, 32.0%
 Best@16</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2412.21139" target="_blank" rel="noopener" data-title="Training Software Engineering Agents and Verifiers with SWE-Gym" data-authors="Jiayi Pan, Xingyao Wang, Graham Neubig, and 4 others">Pan et al. 2024 (SWE-Gym)</a>)</td>
@@ -2388,8 +2392,8 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2504.2179
 <td style="text-align: left;">R2E-Gym</td>
 <td style="text-align: left;">Qwen2.5-Coder-32B, 3,321 trajectories</td>
 <td style="text-align: left;">supervised fine-tuning with rejection
-sampling; hybrid verifier</td>
-<td style="text-align: left;">34.4% Pass@1; 51.0% Best@26</td>
+sampling, hybrid verifier</td>
+<td style="text-align: left;">34.4% Pass@1, 51.0% Best@26</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2504.07164" target="_blank" rel="noopener" data-title="R2E-Gym: Procedural Environments and Hybrid Verifiers for Scaling Open-Weights SWE Agents" data-authors="Naman Jain, Jaskirat Singh, Manish Shetty, and 3 others">Jain et al. 2025 (R2E-Gym)</a>)</td>
 </tr>
@@ -2408,7 +2412,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2502.1844
 <td style="text-align: left;">frontier MoE, synthesised and real
 environments</td>
 <td style="text-align: left;">RL across agent task types</td>
-<td style="text-align: left;">SWE Verified 73.1; τ²-Bench 80.3; Terminal
+<td style="text-align: left;">SWE Verified 73.1, τ²-Bench 80.3, Terminal
 Bench 2.0 46.4</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener" data-title="DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models" data-authors="DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others">DeepSeek-AI 2025 (DeepSeek-V3.2)</a>)</td>
@@ -2451,7 +2455,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2505.1097
 <td style="text-align: left;">Kimi K2.5, wide and deep search</td>
 <td style="text-align: left;">Parallel-Agent RL (PARL), orchestrator
 only</td>
-<td style="text-align: left;">WideSearch F1 79.0 vs 72.7 single agent;
+<td style="text-align: left;">WideSearch F1 79.0 vs 72.7 single agent,
 up to 4.5× lower latency</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener" data-title="Kimi K2.5: Visual Agentic Intelligence" data-authors="Kimi Team, Tongtong Bai, Yifan Bai, and 334 others">Kimi Team 2026 (Kimi K2.5)</a>)</td>
@@ -2493,8 +2497,8 @@ src="2503.09516v5#S4.T2">0.304</span><label id="note-150" for="sn-212" class="ma
 against <span class="claim"
 src="2503.09516v5#S4.T2">0.431</span><sup class="sn-ref"><a href="#note-150" title="Same source as note 150">150</a></sup>
 for Search-R1 at 7B
-(<a class="cite" href="https://arxiv.org/abs/2503.09516" target="_blank" rel="noopener" data-title="Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning" data-authors="Bowen Jin, Hansi Zeng, Zhenrui Yue, and 5 others">Jin et al. 2025 (Search-R1)</a>);
-the two rows differ in starting model as well as method, since <span
+(<a class="cite" href="https://arxiv.org/abs/2503.09516" target="_blank" rel="noopener" data-title="Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning" data-authors="Bowen Jin, Hansi Zeng, Zhenrui Yue, and 5 others">Jin et al. 2025 (Search-R1)</a>).
+The two rows differ in starting model as well as method, since <span
 class="claim" src="2503.09516v5#S4.SS3.p2">inference-style baselines use
 instruct models, as base models fail to follow
 instructions</span><label id="note-151" for="sn-214" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09516v5#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Jin et al. 2025 (Search-R1), Section 4.3 Experimental Setup</a></span></span>,
@@ -2508,28 +2512,28 @@ pass@1</span><label id="note-152" for="sn-215" class="margin-toggle sidenote-num
 <p>Four differences prevent a ranking of the software-engineering
 rows.</p>
 <ul>
-<li><em>Attempts per issue.</em> Pass@1 is one attempt;
+<li><em>Attempts per issue.</em> Pass@1 is one attempt.
 Best@<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 is a test-time method whose result depends on the verifier and on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.
-SWE-Gym’s 32.0% is Best@16 and R2E-Gym’s 51.0% Best@26; their Pass@1 are
+SWE-Gym’s 32.0% is Best@16 and R2E-Gym’s 51.0% Best@26. Their Pass@1 are
 20.6% and 34.4%. SWE-RL’s 41.0% is described by R2E-Gym as Best@500 with
 tests.</li>
 <li><em>Scaffold.</em> OpenHands, SWE-agent, Agentless Mini and Claude
 Code differ in tools and in how much of the work (localisation, test
-writing) the scaffold does; V3.2’s Terminal Bench score differs by 7.1
+writing) the scaffold does. V3.2’s Terminal Bench score differs by 7.1
 points (our arithmetic) between Claude Code in thinking mode and
 Terminus in non-thinking mode, so the gap mixes the scaffold with the
 thinking mode and the scaffold’s own share is not known.</li>
 <li><em>Training method.</em> Only SWE-RL and DeepSeek-V3.2 train with
-RL among these rows; the others fine-tune on episodes filtered by the
+RL among these rows. The others fine-tune on episodes filtered by the
 verifier, with a stronger model generating them.</li>
 <li><em>Base model and budget.</em> 32B and 70B open models against a
-frontier mixture-of-experts model; trajectory counts from 491 to 5,016;
-no paper reports spread across seeds for these numbers.</li>
+frontier mixture-of-experts model, trajectory counts from 491 to 5,016,
+and no paper reports spread across seeds for these numbers.</li>
 </ul>
 <p>The multi-turn RL results are controlled within each paper (GiGPO
-uses identical hyperparameters for all methods; Search-R1 and RAGEN
+uses identical hyperparameters for all methods, and Search-R1 and RAGEN
 ablate one component at a time) but come from small models and short
 episodes: four searches, fifteen to fifty steps of a text environment.
 No paper read for this lecture applies step-level credit assignment to
@@ -2543,9 +2547,9 @@ tier on RL throughput.</p>
 single-answer RL of 6.3 did not. Environments: executable tasks with a
 verifier, which are expensive to build one by one and cheap to build in
 bulk inside an installed repository or by an agent that writes both the
-task and its check; the verifier must be hard to fool and the task
+task and its check. The verifier must be hard to fool and the task
 neither trivial nor impossible for the current model. Isolation: agent
-code runs in sandboxes whose kernel boundary, network access and
+code runs in sandboxes whose kernel boundary, network access, and
 credentials must be chosen deliberately. And an update adapted to
 episodes: train only on the model’s own tokens, compare episodes of the
 same task, compare turns taken from the same state when states repeat,
@@ -2570,9 +2574,9 @@ count time along the critical path when work can run in parallel.</p>
 <td style="text-align: left;">Few executable tasks</td>
 <td style="text-align: left;">each PR needs its own installed
 environment and tests</td>
-<td style="text-align: left;">environment first, tasks second
-(SWE-smith); commits with generated tests (R2E-Gym); agent-built
-environments (V3.2); no execution (SWE-RL)</td>
+<td style="text-align: left;">(i) environment first, tasks second
+(SWE-smith), (ii) commits with generated tests (R2E-Gym), (iii)
+agent-built environments (V3.2), and (iv) no execution (SWE-RL)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Storage of environments</td>
@@ -2582,23 +2586,24 @@ environments (V3.2); no execution (SWE-RL)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Weak or harmful verifiers</td>
-<td style="text-align: left;">generated tests that do not discriminate;
-toxic tests; leaked tests</td>
-<td style="text-align: left;">regression plus generated tests, hybrid
-verifiers (R2E-Gym); hidden evaluation criteria (SWE-smith)</td>
+<td style="text-align: left;">generated tests that do not discriminate,
+toxic tests, and leaked tests</td>
+<td style="text-align: left;">(i) regression plus generated tests and
+hybrid verifiers (R2E-Gym), and (ii) hidden evaluation criteria
+(SWE-smith)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Tasks with no learning signal</td>
 <td style="text-align: left;">too easy or impossible for the policy</td>
-<td style="text-align: left;">pass@100 filter and iterative hardening
-(V3.2); caps on easy tasks (SWE-Gym, SWE-smith)</td>
+<td style="text-align: left;">(i) pass@100 filter and iterative
+hardening (V3.2), and (ii) caps on easy tasks (SWE-Gym, SWE-smith)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Untrusted code on training hosts</td>
 <td style="text-align: left;">prompt injection, policy optimised against
 the environment</td>
-<td style="text-align: left;">user-space kernel or microVM; no
-credentials; default-deny egress; limits; audit log (practitioner
+<td style="text-align: left;">user-space kernel or microVM, no
+credentials, default-deny egress, limits, and an audit log (practitioner
 sources)</td>
 </tr>
 <tr>
@@ -2611,33 +2616,35 @@ write</td>
 <tr>
 <td style="text-align: left;">One reward for many turns</td>
 <td style="text-align: left;">trajectory-level advantage</td>
-<td style="text-align: left;">step-level groups over repeated states
-(GiGPO); frozen sub-agents treated as part of the environment (Agent
-Swarm)</td>
+<td style="text-align: left;">(i) step-level groups over repeated states
+(GiGPO), and (ii) frozen sub-agents treated as part of the environment
+(Agent Swarm)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Collapse in multi-turn training</td>
 <td style="text-align: left;">reward spread within a task vanishes</td>
-<td style="text-align: left;">keep high-variance tasks (StarPO-S);
+<td style="text-align: left;">keep high-variance tasks (StarPO-S),
 monitor the spread</td>
 </tr>
 <tr>
 <td style="text-align: left;">Latency of sequential tool calls</td>
 <td style="text-align: left;">one agent does all subtasks in turn</td>
-<td style="text-align: left;">asynchronous sandboxes, KV reuse (ReTool);
-parallel frozen sub-agents and critical steps (Agent Swarm)</td>
+<td style="text-align: left;">(i) asynchronous sandboxes, KV reuse
+(ReTool), and (ii) parallel frozen sub-agents and critical steps (Agent
+Swarm)</td>
 </tr>
 </tbody>
 </table>
 <p><span class="view" data-status="proposed">In our reading, the
 defaults the papers support for agentic RL on software tasks are these:
-build environments per repository commit and generate tasks inside them;
-validate every task by fail-to-pass and pass-to-pass tests and drop
-those the current policy never or always solves; run rollouts in
-sandboxes without credentials or open egress and with per-action and
-per-episode time limits; mask tool outputs from the loss; start from
-trajectory-level GRPO with a mean-only advantage, add step-level groups
-where states recur, and log the per-task reward
+(i) build environments per repository commit and generate tasks inside
+them, (ii) validate every task by fail-to-pass and pass-to-pass tests
+and drop those the current policy never or always solves, (iii) run
+rollouts in sandboxes without credentials or open egress and with
+per-action and per-episode time limits, (iv) mask tool outputs from the
+loss, and (v) start from trajectory-level GRPO with a mean-only
+advantage, add step-level groups where states recur, and log the
+per-task reward
 spread.</span><label for="mn-216" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-216" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span>
 The isolation tier itself is not settled by any retrieved
 measurement.</p>
@@ -2647,7 +2654,7 @@ measurement.</p>
 <ol type="1">
 <li><strong>RL on software environments at scale.</strong> Most
 published open results train software agents by fine-tuning on
-successful episodes; SWE-Gym found on-policy self-improvement unhelpful
+successful episodes. SWE-Gym found on-policy self-improvement unhelpful
 in its main scaffold. Which environment properties (test quality, task
 difficulty, number of repositories) decide whether RL on executable
 tasks beats fine-tuning, and at what model size?</li>
@@ -2677,16 +2684,16 @@ subtasks, is open.</li>
 <h2>10. Check yourself</h2>
 <ol type="1">
 <li>SWE-Gym released 2,438 tasks with per-task Docker images totalling 6
-TB; SWE-smith’s 50,137 tasks take 295 GB. What is the storage per task
+TB. SWE-smith’s 50,137 tasks take 295 GB. What is the storage per task
 in each, why do they differ by so much, and what did SWE-smith give up
 to get there?</li>
-<li>In the toy shop of §5, a group contains
+<li>In the toy shop of §5, a group contains (i)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\tau_1</annotation></semantics></math>:
-open item 1, buy (success);
+open item 1, buy (success), (ii)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\tau_2</annotation></semantics></math>:
-open item 2, buy (failure);
+open item 2, buy (failure), (iii)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\tau_3</annotation></semantics></math>:
-next page, back, open item 1, buy (success);
+next page, back, open item 1, buy (success), and (iv)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>4</mn></msub><annotation encoding="application/x-tex">\tau_4</annotation></semantics></math>:
 next page, open item 3, buy (failure). With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F = 1</annotation></semantics></math>
@@ -2716,9 +2723,9 @@ Answers
 <ol type="1">
 <li>SWE-Gym:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">TB</mtext><mi>/</mi><mn>2</mn><mo>,</mo><mn>438</mn><mo>≈</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">6\ \text{TB} / 2{,}438 \approx 2.5</annotation></semantics></math>
-GB per task; SWE-smith:
+GB per task. SWE-smith:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>295</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">GB</mtext><mi>/</mi><mn>50</mn><mo>,</mo><mn>137</mn><mo>≈</mo><mn>5.9</mn></mrow><annotation encoding="application/x-tex">295\ \text{GB} / 50{,}137 \approx 5.9</annotation></semantics></math>
-MB per task, about 420 times less. SWE-Gym builds one image per task;
+MB per task, about 420 times less. SWE-Gym builds one image per task.
 SWE-smith builds one image per repository commit and manufactures all
 its tasks inside it. The price is realism: SWE-smith’s bugs are
 synthetic (LM rewrites, AST changes, reverted PRs, combinations) at the
@@ -2736,8 +2743,8 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.45</mn></mrow><annotation encoding="application/x-tex">+0.45</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.45</mn></mrow><annotation encoding="application/x-tex">-0.45</annotation></semantics></math>.
-P1 occurs five times with returns 0.95, 0, 0.857, 0.95, 0 (mean 0.551);
-“next page” gets
+P1 occurs five times with returns 0.95, 0, 0.857, 0.95, 0 (mean 0.551).
+“Next page” gets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.31</mn></mrow><annotation encoding="application/x-tex">+0.31</annotation></semantics></math>
 in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\tau_3</annotation></semantics></math>
@@ -2764,14 +2771,14 @@ One agent:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">4 + 6 + 3 + 5 + 2 = 20</annotation></semantics></math>
 steps, all critical. The orchestrator does 3 more steps of work and
 finishes in 6 fewer. Shorten the 6-step subtask of stage 1 first: it
-sets that stage’s duration; shortening the 4- or 3-step subtask changes
+sets that stage’s duration. Shortening the 4- or 3-step subtask changes
 nothing.</li>
-<li>Container: namespaces and control groups on the shared host kernel;
-an escape needs a kernel or container-runtime vulnerability (Leaky
+<li>Container: namespaces and control groups on the shared host kernel.
+An escape needs a kernel or container-runtime vulnerability (Leaky
 Vessels and the 2025 runc flaws were such). gVisor: a user-space kernel
-answers the container’s system calls; an escape needs a gVisor bug and
+answers the container’s system calls. An escape needs a gVisor bug and
 then a host-kernel bug. MicroVM: hardware virtualisation with a minimal
-monitor; an escape needs a hypervisor escape. None of these stops a
+monitor. An escape needs a hypervisor escape. None of these stops a
 manipulated script that stays inside the sandbox from using credentials
 it can read or from sending data out: in the example the sources report,
 Claude Code exfiltrated a credentials file in 24 of 25 retries, and in
@@ -2915,6 +2922,6 @@ warn of it.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 214 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 214 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

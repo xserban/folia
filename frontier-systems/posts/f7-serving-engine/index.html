@@ -396,7 +396,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>The serving engine</h1>
 <p class="subtitle">the decode roofline, latency objectives, batching and graph capture</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 50 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -495,7 +495,7 @@ phases. <em>Prefill</em> reads the whole prompt in one pass and produces
 the first output token. <em>Decode</em> then produces one token per step
 until the answer ends. Every step of either phase passes through all the
 model’s weights. Prefill has many tokens to multiply against each weight
-and keeps the arithmetic units busy; decode has one token per request,
+and keeps the arithmetic units busy. Decode has one token per request,
 so a step for one user spends nearly all its time reading weights from
 memory. The engine therefore runs many requests’ decode steps together
 in one <em>batch</em>: the weights are read once and serve every request
@@ -516,7 +516,7 @@ tokens of one request are generated one after another. Serving it has
 two phases. In <span class="term"
 data-def="The phase of inference that processes the input prompt in one pass and fills the KV cache; compute-bound at moderate batch sizes."
 tabindex="0">prefill</span> the model processes all prompt tokens in one
-forward pass and produces the first output token; in <span class="term"
+forward pass and produces the first output token. In <span class="term"
 data-def="The phase of inference that generates output tokens one at a time, each step reading the weights and the KV cache; memory-bound at small batch sizes."
 tabindex="0">decode</span> it produces one more token per forward pass.
 Sarathi-Serve states the consequence for the hardware: <span
@@ -770,7 +770,7 @@ much for 1 decode token as for 128 prefill
 tokens</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.02310v3#S3.F4" target="_blank" rel="noopener" title="paragraph S3.F4">Agrawal et al. 2024b, Figure 4</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2403.02310" target="_blank" rel="noopener" data-title="Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve" data-authors="Amey Agrawal, Nitin Kedia, Ashish Panwar, and 5 others">Agrawal et al. 2024b</a>).
 A decode token is expensive because it brings the whole weight read with
-it; a prefill token shares that read with the rest of its prompt.</p>
+it. A prefill token shares that read with the rest of its prompt.</p>
 <h3 id="the-step-time-model">The step-time model</h3>
 <p>Apply the iteration formula of the background section to a decode
 step of
@@ -918,7 +918,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 </tbody>
 </table>
 <p>(our arithmetic). Two GPUs hold the weights with 20 GB to spare,
-which fits fourteen 4,096-token sequences; eight GPUs leave 500 GB for
+which fits fourteen 4,096-token sequences. Eight GPUs leave 500 GB for
 the KV cache. Only one cell reaches the critical batch: 1,490 sequences
 of 1,024 tokens on eight GPUs, above 1,010.</p>
 <p><strong>Worked example: a full replica.</strong> At capacity in the
@@ -980,9 +980,9 @@ output grow while the speed of a full replica stays near 42 tokens/s.
 Switch to the H200 to see it fall to about 34. At 1,024-token contexts
 on eight GPUs the curve crosses into the compute-bound regime before
 memory fills. Simplified: roofline lower bounds on step time with
-attention FLOPs neglected; no all-reduce time; no memory reserved for
-activations, CUDA graphs, or fragmentation; all sequences at the same
-context; the H200’s dense peak taken as half the sparse figure on
+attention FLOPs neglected. No all-reduce time. No memory reserved for
+activations, CUDA graphs, or fragmentation. All sequences at the same
+context. The H200’s dense peak taken as half the sparse figure on
 NVIDIA’s page.</p>
 </div>
 <details class="deep" id="capacity-limit-against-the-critical-batch"><summary>Capacity limit against the critical batch <span class="lvl-tag">Research level</span></summary>
@@ -1027,7 +1027,7 @@ caches or more bandwidth.</p>
 <p><strong>In short.</strong> Users of a streaming model feel two
 things: how long they wait for the first word, and whether the words
 that follow arrive steadily at a pace they can read. The first is the
-<em>time to first token</em>; the second is described by the time
+<em>time to first token</em>. The second is described by the time
 between tokens, whose occasional long gaps matter more than its average.
 A service sets targets on these, measures the share of requests that
 meet them, and counts how many requests per second it can serve while
@@ -1058,7 +1058,7 @@ output tokens of a request, and affects the overall perceived fluidity
 of the
 response</span><label id="note-13" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.02310v3#S2.SS4.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.p1">Agrawal et al. 2024b, Section 2.4 Performance Metrics</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2403.02310" target="_blank" rel="noopener" data-title="Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve" data-authors="Amey Agrawal, Nitin Kedia, Ashish Panwar, and 5 others">Agrawal et al. 2024b</a>).
-TPOT is a mean over one request; time between tokens (TBT, also called
+TPOT is a mean over one request. Time between tokens (TBT, also called
 inter-token latency) is a distribution over every token of every
 request, and a single long gap is invisible in the mean but visible to
 the reader. In the step model of §1, TPOT equals
@@ -1543,9 +1543,9 @@ left, delays the first token by 3,042.7 ms. Lengthen the prompt to
 16,384 tokens and the eager stall grows to 682.5 ms while the chunked
 gap stays near 23 ms. Raise the budget to 2,048 and the chunked gap
 grows to 82.0 ms. Simplified: roofline lower bounds on iteration time
-with no fixed cost per step, no all-reduce time, and no CPU time; one
-arriving prompt; all running sequences at 4,096 tokens; request-level
-batching assumes 200 remaining steps of the running batch; after the
+with no fixed cost per step, no all-reduce time, and no CPU time. One
+arriving prompt. All running sequences at 4,096 tokens. Request-level
+batching assumes 200 remaining steps of the running batch. After the
 prompt the decode batch has one more sequence.</p>
 </div>
 <h3 id="what-the-papers-measured">What the papers measured</h3>
@@ -2302,7 +2302,7 @@ GPU step itself unless it is precomputed or run in parallel with the
 GPU. Formats with nesting, like JSON, need more machinery than flat
 patterns because the checker must remember which brackets are open. In a
 third-party benchmark, constrained output was valid where unconstrained
-output often was not; which library was faster depended on whether every
+output often was not. Which library was faster depended on whether every
 request brought a new schema.</p>
 </div>
 <h3 id="masking-the-vocabulary">Masking the vocabulary</h3>
@@ -2321,7 +2321,7 @@ src="2411.15100v3#S2.SS1.p2">are set to
 operation and preserving the relative probabilities of other valid
 tokens</span><label id="note-125" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15100v3#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Dong et al. 2024b, Section 2.1 LLM Constrained Generation</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2411.15100" target="_blank" rel="noopener" data-title="XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models" data-authors="Yixin Dong, Charlie F. Ruan, Yaxing Cai, and 4 others">Dong et al. 2024b</a>).
-The model and its forward pass are unchanged; the cost is the
+The model and its forward pass are unchanged. The cost is the
 computation of the mask, on the CPU, once per sequence per step.</p>
 <p>The naive mask checks every token: <span class="claim"
 src="2307.09702v4#S1.p2">this approach entails a fixed
@@ -2384,7 +2384,7 @@ CFG</span><label id="note-130" for="sn-157" class="margin-toggle sidenote-number
 The headline <span class="claim" src="2411.15100v3#S1.p5">up to 100x
 reduction in per-token latency for context-free
 grammar</span><label id="note-131" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15100v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Dong et al. 2024b, Section 1 Introduction</a></span></span>
-therefore applies to general grammars; on JSON Schema, the most common
+therefore applies to general grammars. On JSON Schema, the most common
 case in practice, the gain over the best baseline was up to 3×
 (<a class="cite" href="https://arxiv.org/abs/2411.15100" target="_blank" rel="noopener" data-title="XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models" data-authors="Yixin Dong, Charlie F. Ruan, Yaxing Cai, and 4 others">Dong et al. 2024b</a>).
 End to end, with Llama-3.1-8B-Instruct on an H100 against vLLM v0.6.3
@@ -2695,7 +2695,7 @@ as memory allows. For a 70B model on H100s, memory runs out long before
 the arithmetic units are busy, and a full replica gives each user about
 42 tokens per second. Latency objectives on the first token and on the
 gaps between tokens, stated as percentiles, decide how full the engine
-may run. Re-forming the batch every step keeps it full; processing long
+may run. Re-forming the batch every step keeps it full. Processing long
 prompts in budgeted chunks keeps the running streams from stalling.
 Paged KV memory removes the waste of reserving for the longest answer
 and enables sharing of common prefixes. Splitting the engine’s CPU work
@@ -2816,13 +2816,13 @@ of their choosing, on different models, traces, and objectives. None of
 the studies cited here compares current schedulers on one model, one
 trace, and one set of objectives, with variation across runs.</li>
 <li><strong>Where decode turns compute bound in practice.</strong> The
-roofline puts the crossover near the ridge point; Sarathi-Serve measured
+roofline puts the crossover near the ridge point. Sarathi-Serve measured
 it two to three times later on A100s and attributes the gap to fixed
 overheads. How large the gap is on current GPUs with CUDA graphs and
 current kernels, and how it depends on the tensor-parallel degree, is
 not measured in the sources read here.</li>
 <li><strong>Which latency metric to optimise.</strong> Percentile
-objectives on TTFT and TBT are standard; Andes argues for a per-request
+objectives on TTFT and TBT are standard. Andes argues for a per-request
 metric that accounts for reading speed. Whether QoE-based scheduling
 helps when output is consumed by programs (agents, tool calls) rather
 than read, and what replaces reading speed there, is open.</li>
@@ -2855,9 +2855,9 @@ running users see under eager prefill, and what TTFT does the new user
 get? What do both become under stall-free batching with a 512-token
 budget, and where in the step-time model does the extra TTFT come
 from?</li>
-<li>A reader consumes 4.8 tokens per second and the TTFT target is 1 s;
-each stream has 100 tokens. Stream A starts 2 s late and then delivers
-at reading speed; stream B starts on time at 20 tokens per second. Which
+<li>A reader consumes 4.8 tokens per second and the TTFT target is 1 s.
+Each stream has 100 tokens. Stream A starts 2 s late and then delivers
+at reading speed. Stream B starts on time at 20 tokens per second. Which
 has the better QoE, and why does a TPOT of 50 ms score no better than
 one of 200 ms?</li>
 <li>A live batch of 9 decode sequences replays a CUDA graph captured for
@@ -2897,7 +2897,7 @@ tokens per second.</li>
 ms. Stall-free with 512: longest gap 20.73 ms, TTFT 345.42 ms over 18
 iterations (17 chunks of 480 prompt tokens and one of 32), about 11%
 longer. The 17 full iterations are compute bound and each also carries
-the 32 decodes’ FLOPs, about 21 ms in all; the last 32-token chunk pays
+the 32 decodes’ FLOPs, about 21 ms in all. The last 32-token chunk pays
 the memory-bound floor of a step, about 12 ms more than its own
 arithmetic. The KV re-reads cost almost nothing here, because those
 iterations are compute bound.</li>
@@ -3058,6 +3058,6 @@ how one current engine is organised, dated January 2025 and December
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 175 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 175 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

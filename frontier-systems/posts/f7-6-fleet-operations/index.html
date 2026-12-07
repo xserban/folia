@@ -395,7 +395,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Running the fleet</h1>
 <p class="subtitle">control planes, cold start, multi-tenancy, failures and output correctness</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 55 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds sticky
@@ -436,10 +436,10 @@ what cost, which kinds of engine bug corrupt outputs silently, and how a
 release is checked before it reaches all users.</p>
 <p>This lecture therefore asks two groups of questions. For the fleet:
 what does the layer above the engines decide, and on which signals
-(load, cached prefixes, latency targets); how long does a new replica
-take to start and where does the time go; how is one replica shared
-among many fine-tuned variants; and how are failures, preempted machines
-and overload handled? For correctness: what do the engines’
+(load, cached prefixes, latency targets)? How long does a new replica
+take to start, and where does the time go? How is one replica shared
+among many fine-tuned variants? And how are failures, preempted
+machines, and overload handled? For correctness: what do the engines’
 deterministic modes guarantee and cost, what do recent silent bugs in
 serving engines have in common, and how many requests does a canary need
 to see a fault that affects a small share of traffic?</p>
@@ -455,42 +455,42 @@ fine-tuned the model with low-rank adapters, and demand follows the day
 with bursts. DeepSeek-V3’s disaggregated deployment from 7.3 is the
 example for placing pools that must start together (§2).</p>
 <p><strong>Status of the sources.</strong> The two halves of the lecture
-rest on different kinds of evidence. Routing, autoscaling and placement
+rest on different kinds of evidence. Routing, autoscaling, and placement
 are documented mainly by the projects that build them (NVIDIA’s Dynamo
 and Grove, llm-d, the SGLang router), in documentation and blog posts
-dated 2025–2026; no peer-reviewed paper describes any of these control
+dated 2025–2026. No peer-reviewed paper describes any of these control
 planes, and the synthesis paper cited above collects project reports
 rather than measuring. These parts are taught as current practice with
 dates and with their source named. Cold start, multi-tenant serving,
-live migration and preemption have peer-reviewed primaries
+live migration, and preemption have peer-reviewed primaries
 (ServerlessLLM, Punica, S-LoRA, Llumnix, SpotServe, RaidServe). The
 correctness half has two preprints with full evaluations (LLM-42, TBIK),
-a preprint and an author’s blog on integer-only inference (tritify,
+a preprint, and an author’s blog on integer-only inference (tritify,
 DetLLM), and detailed bug reports from the engines’ developers and
 users.</p>
 <p><strong>Overview.</strong> The background section introduces the
 vocabulary of the control plane. §1 treats routing, §2 scaling and
 placement, §3 the start of a replica (with an interactive budget,
 <a class="figref" href="#fig-coldstart">Figure 1</a>), §4 sharing a
-replica among fine-tuned variants, §5 failures, preemption, overload and
-the safety of cancelled transfers. §6 compares the engine modes that
+replica among fine-tuned variants, §5 failures, preemption, overload,
+and the safety of cancelled transfers. §6 compares the engine modes that
 make outputs reproducible, §7 the silent bugs and the checks that find
 them (with a canary calculator,
 <a class="figref" href="#fig-canary">Figure 2</a>), and §8 the evidence.
 A summary with defaults, open questions, questions to check yourself,
-further reading and the trail of sources follow.</p>
+further reading, and the trail of sources follow.</p>
 <p><strong>Related lectures.</strong> The split between engine and
-control plane, CUDA graphs and the first numbers on cold start are
-introduced in 1.3 §5. Batch invariance, the Anthropic postmortem and its
-incident figures are taught in 1.4 §6, and paired and clustered standard
-errors with Miller’s sample-size formula in 1.4 §7; evaluation
+control plane, CUDA graphs, and the first numbers on cold start are
+introduced in 1.3 §5. Batch invariance, the Anthropic postmortem, and
+its incident figures are taught in 1.4 §6, and paired and clustered
+standard errors with Miller’s sample-size formula in 1.4 §7. Evaluation
 statistics in depth are the subject of Part 8 §1 and drift monitoring of
 Part 8 §3. Failure rates of GPUs and their causes are 5.1’s, detection
 and recovery of training jobs 5.3’s, silent data corruption in hardware
 5.4’s. The training–inference mismatch in reinforcement learning, for
 which several of the determinism modes here were built, is 6.6’s. Within
-Part 7, the engine and prefix caching are 7.1’s, KV-cache tiers 7.2’s
-and prefill–decode pools 7.3’s; this lecture takes them as given.</p>
+Part 7, the engine and prefix caching are 7.1’s, KV-cache tiers 7.2’s,
+and prefill–decode pools 7.3’s. This lecture takes them as given.</p>
 <section id="background-the-control-plane-and-its-vocabulary"
 class="primer core">
 <h2 class="primer">Background: the control plane and its vocabulary</h2>
@@ -499,19 +499,19 @@ class="primer core">
 <em>engine</em> runs one copy of the model and decides, step by step,
 which requests share the GPU. The <em>control plane</em> sits above many
 engines: it sends each request to an engine, adds or removes engines as
-demand changes, places them on machines, restarts them when they fail
+demand changes, places them on machines, restarts them when they fail,
 and keeps them up to date. The control plane can read signals that the
-engines report, such as queue lengths, memory use and which prompts each
-engine has cached. Most current control planes run on Kubernetes, a
+engines report, such as queue lengths, memory use, and which prompts
+each engine has cached. Most current control planes run on Kubernetes, a
 system that starts and supervises containers on a cluster.</p>
 </div>
 <p>This section collects the terms the rest of the lecture uses. Readers
 who know 1.3 §5 and 7.1 can skip to §1.</p>
-<h3 id="engine-replica-and-control-plane">Engine, replica and control
+<h3 id="engine-replica-and-control-plane">Engine, replica, and control
 plane</h3>
 <p>A <em>replica</em> is one running copy of a model’s weights with its
-engine (vLLM, SGLang or TensorRT-LLM in current fleets), on one or
-several GPUs; a disaggregated deployment (7.3) has prefill and decode
+engine (vLLM, SGLang, or TensorRT-LLM in current fleets), on one or
+several GPUs. A disaggregated deployment (7.3) has prefill and decode
 replicas in separate <em>pools</em>. The engine decides which tokens
 enter each step and manages the <span class="term"
 data-def="The keys and values of previous tokens kept in memory during autoregressive decoding, so that each new token attends to them without recomputing them."
@@ -523,8 +523,8 @@ decode pool, a multi-tier cache, an autoscaler, and observability
 components</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.23130v1#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Sisodia 2026, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2609.23130" target="_blank" rel="noopener" data-title="From Inference Engine to Inference Control Plane: Connecting vLLM, llm-d, and the Evolution of Efficient Distributed LLM Serving" data-authors="Twinkll Sisodia">Sisodia 2026</a>).
 The <em>gateway</em> terminates client connections and applies policy
-(authentication, rate limits); the <em>router</em> chooses a replica;
-the <em>autoscaler</em> changes the number of replicas. Requests in a
+(authentication, rate limits). The <em>router</em> chooses a replica.
+The <em>autoscaler</em> changes the number of replicas. Requests in a
 fleet are not interchangeable. A deployment may hold <span class="claim"
 src="2609.23130v1#S6.SS3.p1">prefill and decode pools at different
 tensor-parallel widths, different accelerator types, or different model
@@ -560,7 +560,7 @@ tabindex="0">percentile</span>.</p>
 <p>Most open control planes run on <span class="term"
 data-def="An open-source system that schedules containers onto the machines of a cluster, restarts them when they fail and lets programs (operators) manage new kinds of objects; most open LLM control planes run on it."
 tabindex="0">Kubernetes</span>. Its unit is the <em>pod</em>, one or
-more containers scheduled together on one machine; a replica of a large
+more containers scheduled together on one machine. A replica of a large
 model is one pod per machine, so a multi-node replica is several pods.
 Kubernetes is extended with <em>custom resources</em> (new object types,
 such as “a disaggregated deployment”) and <em>operators</em>, programs
@@ -583,7 +583,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑨</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><msub><mi>r</mi><mi mathvariant="normal">a</mi></msub><mo>×</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub></mrow></msup></mrow><annotation encoding="application/x-tex">\mathbf A \in \mathbb{R}^{r_{\mathrm a} \times d_{\mathrm{in}}}</annotation></semantics></math>,
 where the rank
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi mathvariant="normal">a</mi></msub><annotation encoding="application/x-tex">r_{\mathrm a}</annotation></semantics></math>
-is small; for an input
+is small. For an input
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 the adapted layer computes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑾</mi><mi>x</mi><mo>+</mo><mi mathvariant="bold-italic">𝑩</mi><mi mathvariant="bold-italic">𝑨</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\mathbf W x + \mathbf B \mathbf A x</annotation></semantics></math>.
@@ -593,7 +593,7 @@ The matrices are bold to keep them apart from 1.1’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
 (bandwidth). The pair
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑨</mi><mo>,</mo><mi mathvariant="bold-italic">𝑩</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathbf A, \mathbf B)</annotation></semantics></math>
-for every adapted matrix is the <em>adapter</em>; serving many adapters
+for every adapted matrix is the <em>adapter</em>. Serving many adapters
 on one copy of the base weights is the subject of §4.</p>
 <h3 id="notation">Notation</h3>
 <table>
@@ -721,7 +721,7 @@ least busy one. For language models a second signal matters: a replica
 that already holds the start of the prompt in its cache can skip that
 part of the prompt’s processing. The two signals pull against each
 other. Always following the cache piles requests onto the few replicas
-that hold popular prefixes, so they queue; ignoring the cache recomputes
+that hold popular prefixes, so they queue. Ignoring the cache recomputes
 the same prompts again and again. Current routers combine both, staying
 with the cache-warm replica until its queue grows past a threshold. How
 much this buys depends on how much of the traffic shares prefixes: large
@@ -767,7 +767,7 @@ to
 , or recompute on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.23130v1#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Sisodia 2026, Section 4 KV State Becomes a Distributed Resource</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2609.23130" target="_blank" rel="noopener" data-title="From Inference Engine to Inference Control Plane: Connecting vLLM, llm-d, and the Evolution of Efficient Distributed LLM Serving" data-authors="Twinkll Sisodia">Sisodia 2026</a>).
-Transferring state is the KV movement of 7.2 and 7.3; the other three
+Transferring state is the KV movement of 7.2 and 7.3. The other three
 are routing decisions.</p>
 <p><strong>Worked numbers.</strong> The trade-off can be priced in
 prefill time. An SGLang router write-up poses it with illustrative
@@ -784,7 +784,7 @@ prefilling at an assumed MFU of 0.5 processes
 prompt tokens per second, ignoring the attention term (1.1’s constants).
 Replica A then reaches the request’s first token after about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>000</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>024</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>28</mn><mo>,</mo><mn>000</mn><mo>=</mo><mn>0.39</mn></mrow><annotation encoding="application/x-tex">(10{,}000 + 1{,}024)/28{,}000 = 0.39</annotation></semantics></math>
-s; an idle replica B that recomputes an 8,192-token prompt needs
+s. An idle replica B that recomputes an 8,192-token prompt needs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>,</mo><mn>192</mn><mi>/</mi><mn>28</mn><mo>,</mo><mn>000</mn><mo>=</mo><mn>0.29</mn></mrow><annotation encoding="application/x-tex">8{,}192/28{,}000 = 0.29</annotation></semantics></math>
 s (our arithmetic). B wins although it does eight times as much prefill
 for this request. With 2,000 tokens queued on A instead, A needs 0.11 s
@@ -793,7 +793,7 @@ tokens + uncached tokens of this request) divided by its prefill rate,
 and the router’s task is to estimate both terms.</p>
 <h3 id="current-cache-aware-routers">Current cache-aware routers</h3>
 <p>Three open control planes implement the combination. Dynamo and llm-d
-are documented by their developers; SGLang’s router is described here
+are documented by their developers. SGLang’s router is described here
 from a practitioner’s walkthrough of its code.</p>
 <p><em>SGLang’s router.</em> Each engine publishes load reports and
 events for every cached block it stores or evicts, so the router can
@@ -836,13 +836,13 @@ src="url_docs-dynamo-nvidia-com-dynamo-v-0-7-0-design-docs-overall-ar#p9">a
 global radix tree
 registry</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>
 of cached blocks
-(<a class="cite" href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" data-title="High Level Architecture">NVIDIA, Dynamo v0.7 architecture docs</a>);
-the current README describes it as routing <span class="claim"
+(<a class="cite" href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" data-title="High Level Architecture">NVIDIA, Dynamo v0.7 architecture docs</a>).
+The current README describes it as routing <span class="claim"
 src="github_ai-dynamo_dynamo#t5">based on worker load and KV cache
 overlap</span><label id="note-15" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ai-dynamo/dynamo" target="_blank" rel="noopener" title="paragraph t5">NVIDIA, Dynamo README, Core Capabilities</a></span></span>
 (<a class="cite" href="https://github.com/ai-dynamo/dynamo" target="_blank" rel="noopener" data-title="ai-dynamo/dynamo">NVIDIA, Dynamo README</a>).</p>
 <p><em>llm-d</em> puts the decision in an Endpoint Picker (EPP)
-consulted by an Envoy proxy; the picker <span class="claim"
+consulted by an Envoy proxy. The picker <span class="claim"
 src="url_llm-d-ai-docs-0-7-architecture#p4">scores and selects model
 server pods based on real-time metrics, KV-cache affinity, and
 configured
@@ -957,7 +957,7 @@ down long before it reports full use. Control planes therefore scale on
 the latency targets themselves, or on the queue and memory signals that
 predict them. A second problem is that a new replica starts with an
 empty cache, and taking a replica away throws away the requests and
-caches it holds; one research system moves running requests between
+caches it holds. One research system moves running requests between
 replicas to make both cheaper. Finally, a disaggregated deployment has
 parts that are useless alone, a prefill pool without its decode pool, so
 they must be placed together and near each other.</p>
@@ -967,7 +967,7 @@ they must be placed together and near each other.</p>
 replicas above a threshold. For an LLM engine that signal is weak in
 both directions. The device counters of 1.4 §1 report a kernel as
 running whether or not it uses the GPU well, and a batching engine fills
-its batch long before a latency target is missed; conversely, a replica
+its batch long before a latency target is missed. Conversely, a replica
 can miss its TTFT target with headroom in memory because prompts queue
 behind a long prefill. The signals that predict what users see are the
 ones of the background section: queue length and age, uncached prompt
@@ -1003,16 +1003,16 @@ TCO</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">
 (total cost of ownership), referenced to a timestamp in a conference
 talk by Alibaba
 (<a class="cite" href="https://github.com/ai-dynamo/dynamo" target="_blank" rel="noopener" data-title="ai-dynamo/dynamo">NVIDIA, Dynamo README</a>).
-The README names no baseline, model, hardware or definition of a breach,
-and none of the sources cited here gives them; the figure says that a
-deployment reported an improvement, not how large an improvement to
-expect.</p>
+The README names no baseline, model, hardware, or definition of a
+breach, and none of the sources cited here gives them. The figure says
+that a deployment reported an improvement, not how large an improvement
+to expect.</p>
 <p>llm-d offers two routes. The simpler is Kubernetes’ own horizontal
 autoscaling on <span class="claim"
 src="url_llm-d-ai-docs-0-7-architecture#p16">metrics exported by the EPP
 (like queue
 depth)</span><label id="note-30" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://llm-d.ai/docs/0.7/architecture" target="_blank" rel="noopener" title="paragraph p16">llm-d v0.7 architecture docs, Autoscaling</a></span></span>,
-the Endpoint Picker (EPP) of §1; the other, the Workload Variant
+the Endpoint Picker (EPP) of §1. The other, the Workload Variant
 Autoscaler, <span class="claim"
 src="url_llm-d-ai-docs-0-7-architecture#p16">minimizes cost by routing
 traffic across different model variants (e.g., different hardware or
@@ -1020,7 +1020,7 @@ quantization) while meeting latency
 targets</span><sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>
 (<a class="cite" href="https://llm-d.ai/docs/0.7/architecture" target="_blank" rel="noopener" data-title="Architecture">llm-d v0.7 architecture docs</a>).
 The second reflects a property of LLM fleets that web autoscalers do not
-have: replicas of the same model differ in hardware, quantization and
+have: replicas of the same model differ in hardware, quantisation, and
 parallelism, so the question is which variant to add, not only how
 many.</p>
 <p>Routing and scaling act on the same requests. <span class="claim"
@@ -1031,7 +1031,7 @@ oscillation.</span><label id="note-31" for="sn-39" class="margin-toggle sidenote
 (<a class="cite" href="https://arxiv.org/abs/2609.23130" target="_blank" rel="noopener" data-title="From Inference Engine to Inference Control Plane: Connecting vLLM, llm-d, and the Evolution of Efficient Distributed LLM Serving" data-authors="Twinkll Sisodia">Sisodia 2026</a>)
 A replica added under load receives few cache-affine requests and many
 cold ones, so it is slower than the replicas it relieves until its cache
-fills; a router that then avoids it as slow delays the relief. None of
+fills. A router that then avoids it as slow delays the relief. None of
 the sources cited here measures this interaction.</p>
 <h3 id="live-migration-of-running-requests-llumnix">Live migration of
 running requests: Llumnix</h3>
@@ -1046,7 +1046,7 @@ by analogy with moving processes between CPU cores
 (<a class="cite" href="https://arxiv.org/abs/2406.03243" target="_blank" rel="noopener" data-title="Llumnix: Dynamic Scheduling for Large Language Model Serving" data-authors="Biao Sun, Ziming Huang, Hanyu Zhao, and 4 others">Sun et al. 2024d</a>).</p>
 <p>The mechanism is live migration of a request together with its KV
 cache. Copying the cache while the request is paused would stall it for
-the whole copy; Llumnix instead works by <span class="claim"
+the whole copy. Llumnix instead works by <span class="claim"
 src="2406.03243v1#S4.SS2.p1">exploiting a key characteristic of LLM
 inference: the KV cache is
 append-only</span><label id="note-33" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.03243v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Sun et al. 2024d, Section 4.2 Live Migration of LLM Requests</a></span></span>
@@ -1100,7 +1100,7 @@ VMs</span><label id="note-39" for="sn-48" class="margin-toggle sidenote-number">
 of four A10 GPUs each
 (<a class="cite" href="https://arxiv.org/abs/2406.03243" target="_blank" rel="noopener" data-title="Llumnix: Dynamic Scheduling for Large Language Model Serving" data-authors="Biao Sun, Ziming Huang, Hanyu Zhao, and 4 others">Sun et al. 2024d</a>).
 The migration measurements above used two instances of LLaMA-7B or
-LLaMA-30B with sequences up to 8k tokens; the serving and autoscaling
+LLaMA-30B with sequences up to 8k tokens. The serving and autoscaling
 experiments used <span class="claim" src="2406.03243v1#S6.SS3.p1">16
 LLaMA-7B
 instances</span><label id="note-40" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.03243v1#S6.SS3.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.p1">Sun et al. 2024d, Section 6.3 Serving Performance</a></span></span>,
@@ -1116,8 +1116,8 @@ src="2406.03243v1#S6.SS3.SSS0.Px1.p2">Llumnix outperforms INFaaS++ in
 mean and P99 prefill latencies by up to 2.2
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 and 5.5
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math></span><label id="note-42" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.03243v1#S6.SS3.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S6.SS3.SSS0.Px1.p2">Sun et al. 2024d, Section 6.3 Serving Performance, ‘Real datasets’</a></span></span>;
-with autoscaling, <span class="claim"
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math></span><label id="note-42" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.03243v1#S6.SS3.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S6.SS3.SSS0.Px1.p2">Sun et al. 2024d, Section 6.3 Serving Performance, ‘Real datasets’</a></span></span>.
+With autoscaling, <span class="claim"
 src="2406.03243v1#S6.SS5.p3">Llumnix achieves similar P99 prefill
 latency (roughly 5s, the red dash line) while saving 36% of the cost
 compared to
@@ -1159,8 +1159,8 @@ with gang scheduling at several levels <span class="claim"
 src="url_docs-nvidia-com-dynamo-v1-3-0-kubernetes-deployment-scale-gr#p13">to
 prevent resource deadlocks and ensure all components of a disaggregated
 system start
-together</span><label id="note-47" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/dynamo/v1.3.0/kubernetes-deployment/scale/grove" target="_blank" rel="noopener" title="paragraph p13">NVIDIA, Grove documentation, Flexible Gang Scheduling</a></span></span>;
-placement uses <span class="claim"
+together</span><label id="note-47" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/dynamo/v1.3.0/kubernetes-deployment/scale/grove" target="_blank" rel="noopener" title="paragraph p13">NVIDIA, Grove documentation, Flexible Gang Scheduling</a></span></span>.
+Placement uses <span class="claim"
 src="url_docs-nvidia-com-dynamo-v1-3-0-kubernetes-deployment-scale-gr#p15">network
 topology pack and spread constraints to optimize for both network
 performance and service
@@ -1177,8 +1177,8 @@ and “<span class="claim"
 src="url_spheron-network-blog-nvidia-grove-kubernetes-disaggregated-i#p56">If
 your cluster is near capacity, a large PodCliqueSet may hold its gang
 pending while smaller, already-schedulable workloads
-wait</span><label id="note-50" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/nvidia-grove-kubernetes-disaggregated-inference-guide/" target="_blank" rel="noopener" title="paragraph p56">Spheron, Grove guide, What to Watch Out For</a></span></span>”;
-it also records that <span class="claim"
+wait</span><label id="note-50" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/nvidia-grove-kubernetes-disaggregated-inference-guide/" target="_blank" rel="noopener" title="paragraph p56">Spheron, Grove guide, What to Watch Out For</a></span></span>”.
+It also records that <span class="claim"
 src="url_spheron-network-blog-nvidia-grove-kubernetes-disaggregated-i#p53">Grove
 is alpha (v0.1.0-alpha.x at time of
 writing)</span><label id="note-51" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/nvidia-grove-kubernetes-disaggregated-inference-guide/" target="_blank" rel="noopener" title="paragraph p53">Spheron, Grove guide, What to Watch Out For</a></span></span>
@@ -1213,10 +1213,10 @@ signal.</span><label for="mn-63" class="margin-toggle">&#8853;</label><input typ
 <div class="l1">
 <p><strong>In short.</strong> A new replica cannot serve until its
 weights are in GPU memory and its engine is ready. For a 70B model the
-weights alone are 140 GB; fetched from remote storage they take tens of
+weights alone are 140 GB. Fetched from remote storage they take tens of
 seconds, read from local disks between a few and about ten seconds,
 copied from the server’s own memory a fraction of a second. After the
-weights, the engine still has to start its runtime, compile kernels and
+weights, the engine still has to start its runtime, compile kernels, and
 record the GPU work of a decode step, which took over a minute in one
 measured case and can dominate once the weights are close. While a
 replica starts, the extra demand that triggered it waits in a queue, so
@@ -1227,7 +1227,7 @@ running, or saving a fully started engine and restoring it.</p>
 </div>
 <h3 id="stages-of-start-up-and-their-cost">Stages of start-up and their
 cost</h3>
-<p>1.3 §5 introduced the stages; here they are with their costs.
+<p>1.3 §5 introduced the stages. Here they are with their costs.
 NVIDIA’s documentation for Dynamo’s snapshot feature describes the
 engine stage as one in which <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#p21">communicators
@@ -1269,14 +1269,14 @@ remote storage, <span class="claim"
 src="2401.14351v2#S2.SS3.p3">acquiring an LLM checkpoint with a size of
 130GB (e.g., LLaMA-2-70B [76]) from S3 or blob storage takes a minimum
 of 26 seconds using a fast commodity network capable of
-5GB/s</span><label id="note-57" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Fu et al. 2024, Section 2.3 Challenges with Serverless LLM Inference</a></span></span>;
-inside the server, <span class="claim" src="2401.14351v2#S3.SS1.p2">an
+5GB/s</span><label id="note-57" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Fu et al. 2024, Section 2.3 Challenges with Serverless LLM Inference</a></span></span>.
+Inside the server, <span class="claim" src="2401.14351v2#S3.SS1.p2">an
 8-GPU server utilizing PCIe 5.0 technology can achieve an aggregated
 bandwidth of 512 GB/s between the host memory and GPUs, and around 60
 GB/s from NVMe SSDs (RAID 0) to host
 memory</span><label id="note-58" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Fu et al. 2024, Section 3.1 Design Intuitions</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2401.14351" target="_blank" rel="noopener" data-title="ServerlessLLM: Low-Latency Serverless Inference for Large Language Models" data-authors="Yao Fu, Leyang Xue, Yeqi Huang, and 4 others">Fu et al. 2024</a>);
-its own testbed’s NVMe array ran at <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2401.14351" target="_blank" rel="noopener" data-title="ServerlessLLM: Low-Latency Serverless Inference for Large Language Models" data-authors="Yao Fu, Leyang Xue, Yeqi Huang, and 4 others">Fu et al. 2024</a>).
+Its own testbed’s NVMe array ran at <span class="claim"
 src="2401.14351v2#S7.SS2.p2">12
 GB/s</span><label id="note-59" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S7.SS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.p2">Fu et al. 2024, Section 7.2 ServerlessLLM Checkpoint Loading</a></span></span>.
 For 140 GB these give 28 s from remote storage at 5 GB/s, 11.7 s from 12
@@ -1323,7 +1323,7 @@ loaded multiple
 times</span><label id="note-62" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Fu et al. 2024, Section 4.1 Loading-Optimized Checkpoints</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2401.14351" target="_blank" rel="noopener" data-title="ServerlessLLM: Low-Latency Serverless Inference for Large Language Models" data-authors="Yao Fu, Leyang Xue, Yeqi Huang, and 4 others">Fu et al. 2024</a>).
 The format groups each GPU’s tensors into partitions of raw bytes read
-in large sequential chunks; reads bypass the operating system’s page
+in large sequential chunks. Reads bypass the operating system’s page
 cache and land in pinned memory, and a pipeline moves chunks from
 network to disk to memory to GPU. On its 12 GB/s array the loader is
 “<span class="claim" src="2401.14351v2#S7.SS2.p3">6X and 3.6X faster
@@ -1385,14 +1385,14 @@ with <span class="claim" src="github_ai-dynamo_dynamo#t4">ModelExpress
 weight streaming (DeepSeek-V3 on
 H200)</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>,
 without naming the baseline
-(<a class="cite" href="https://github.com/ai-dynamo/dynamo" target="_blank" rel="noopener" data-title="ai-dynamo/dynamo">NVIDIA, Dynamo README</a>);
+(<a class="cite" href="https://github.com/ai-dynamo/dynamo" target="_blank" rel="noopener" data-title="ai-dynamo/dynamo">NVIDIA, Dynamo README</a>).
 1.3 §5 gives the README’s per-path table for another model.</p>
 <h3 id="checkpoint-and-restore-of-an-initialised-engine">Checkpoint and
 restore of an initialised engine</h3>
 <p>Initialisation can be done once and saved. Dynamo’s snapshot feature
 freezes a fully initialised engine process with CRIU (a Linux tool that
 saves a process to disk) and NVIDIA’s cuda-checkpoint for the GPU state,
-and restores it on a new node; the checkpoint is taken <span
+and restores it on a new node. The checkpoint is taken <span
 class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#p25">after
 the engine initializes but before distributed runtime
@@ -1413,7 +1413,7 @@ NVIDIA’s patches parallelise the reads, and for a <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#t1">129
 GiB</span><label id="note-73" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA, Dynamo Snapshot post, Results</a></span></span>
 image restore falls from 119 s to 15 s against a bandwidth floor of 11
-s; the patches <span class="claim"
+s. The patches <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#p33">are
 not yet
 shipped</span><label id="note-74" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="paragraph p33">NVIDIA, Dynamo Snapshot post, Optimization #2: Speeding up CRIU</a></span></span>
@@ -1455,7 +1455,7 @@ and adds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{add}}</annotation></semantics></math>
 replicas, which serve from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">y</mi></mrow></msub><mo>=</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\mathrm{ready}} = T_{\mathrm{react}} + T_{\mathrm{start}}</annotation></semantics></math>.
-Until then the excess queues; afterwards the queue drains at the spare
+Until then the excess queues. Afterwards the queue drains at the spare
 capacity
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>−</mo><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Λ</mi></mrow><annotation encoding="application/x-tex">n_{\mathrm{add}} - \Delta\Lambda</annotation></semantics></math>.
 We write
@@ -1486,8 +1486,8 @@ replicas finish just as the new ones start: it waits
 s, an order of magnitude above a first-token target of about a second
 (our arithmetic, fluid model). A fleet scaling up from zero replicas
 would leave its first request waiting the full 132 s. Loaded from host
-memory with the same initialisation, the queue clears at 209 s; with
-initialisation removed as well, at 61 s (our arithmetic;
+memory with the same initialisation, the queue clears at 209 s. With
+initialisation removed as well, at 61 s (our arithmetic,
 <a class="figref" href="#fig-coldstart">Figure 1</a>). Requests that
 cannot wait are rejected instead (§5), which is the same cost counted
 differently.</p>
@@ -1499,12 +1499,12 @@ remote storage at 5 GB/s (28 s), 74 s of engine initialisation, 30 s for
 the autoscaler to act, one replica’s worth of extra demand met by two
 new replicas: the new replicas serve at 132 s, and the queue is empty
 again at 264 s. <em>Try:</em> load from host memory: loading drops to
-0.27 s, but the start still takes 74 s and the queue clears at 209 s;
-then set initialisation to zero, as a restored snapshot would approach:
+0.27 s, but the start still takes 74 s and the queue clears at 209 s.
+Then set initialisation to zero, as a restored snapshot would approach:
 the queue clears at 61 s. At the research level, add only one replica
 for one replica’s worth of demand: the queue never drains.
 <em>Simplified:</em> constant demand after one step, no shedding or
-retries, a fixed reaction time; the bandwidths are those of
+retries, a fixed reaction time. The bandwidths are those of
 ServerlessLLM’s 8-GPU servers and the 74 s of initialisation one
 practitioner’s measurement on a smaller model.</p>
 </div>
@@ -1576,7 +1576,7 @@ grouped-query attention, as in 7.1), the four projections give
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo>+</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>024</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo>+</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>51</mn><mo>,</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">(8{,}192 + 8{,}192) + 2(8{,}192 + 1{,}024) + (8{,}192 + 8{,}192) = 51{,}200</annotation></semantics></math>
 per unit of rank per layer. A rank-16 adapter in BF16 is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>80</mn><mo>×</mo><mn>51</mn><mo>,</mo><mn>200</mn><mo>=</mo><mn>131</mn></mrow><annotation encoding="application/x-tex">2 \times 16 \times 80 \times 51{,}200 = 131</annotation></semantics></math>
-MB, 0.09% of the 140 GB base; 10 GB of GPU memory holds 76 of them (our
+MB, 0.09% of the 140 GB base. 10 GB of GPU memory holds 76 of them (our
 arithmetic). Punica gives the general range: <span class="claim"
 src="2310.18547v1#S2.SS2.p2">Each fine-tuned model only adds 0.1% to 1%
 of the model
@@ -1589,7 +1589,7 @@ model</span><label id="note-81" for="sn-94" class="margin-toggle sidenote-number
 against a decode step of <span class="claim"
 src="2310.18547v1#S5.SS2.p3">around
 30ms</span><label id="note-82" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.18547v1#S5.SS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS2.p3">Chen et al. 2023c, Section 5.2 On-demand model loading</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2310.18547" target="_blank" rel="noopener" data-title="Punica: Multi-Tenant LoRA Serving" data-authors="Lequn Chen, Zihao Ye, Yongji Wu, and 3 others">Chen et al. 2023c</a>);
+(<a class="cite" href="https://arxiv.org/abs/2310.18547" target="_blank" rel="noopener" data-title="Punica: Multi-Tenant LoRA Serving" data-authors="Lequn Chen, Zihao Ye, Yongji Wu, and 3 others">Chen et al. 2023c</a>).
 ServerlessLLM loads a 1 GB, rank-32 adapter of a 70B model in <span
 class="claim"
 src="2401.14351v2#S7.SS2.p5">83.5ms</span><label id="note-83" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S7.SS2.p5" target="_blank" rel="noopener" title="paragraph S7.SS2.p5">Fu et al. 2024, Section 7.2 ServerlessLLM Checkpoint Loading</a></span></span>
@@ -1598,7 +1598,7 @@ src="2401.14351v2#S7.SS2.p5">83.5ms</span><label id="note-83" for="sn-96" class=
 <p>Merging an adapter into the base weights
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑾</mi><mo>+</mo><mi mathvariant="bold-italic">𝑩</mi><mi mathvariant="bold-italic">𝑨</mi></mrow><annotation encoding="application/x-tex">\mathbf W + \mathbf B \mathbf A</annotation></semantics></math>)
 is free at inference time and costs a full copy of the weights per
-adapter; S-LoRA notes that with many adapters <span class="claim"
+adapter. S-LoRA notes that with many adapters <span class="claim"
 src="2311.03285v3#S4.SS1.p3">merging the weights into the base model
 leads to multiple weight copies and missed batching
 opportunities</span><label id="note-84" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2311.03285v3#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">Sheng et al. 2023, Section 4.1 Batching</a></span></span>
@@ -1680,8 +1680,8 @@ token</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87
 Its baselines cannot batch across adapters, and “<span class="claim"
 src="2310.18547v1#S7.SS0.SSS0.Px2.p1">We omit the model switching costs
 for baseline
-systems</span><label id="note-91" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.18547v1#S7.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S7.SS0.SSS0.Px2.p1">Chen et al. 2023c, Section 7 Evaluation, ‘Baselines’</a></span></span>”;
-for the 70B model on eight GPUs, “<span class="claim"
+systems</span><label id="note-91" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.18547v1#S7.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S7.SS0.SSS0.Px2.p1">Chen et al. 2023c, Section 7 Evaluation, ‘Baselines’</a></span></span>”.
+For the 70B model on eight GPUs, “<span class="claim"
 src="2310.18547v1#S7.SS2.SSS0.Px2.p2 2310.18547v1#S7.SS2.SSS0.Px2.p1">In
 the presence of multiple LoRA models, vLLM’s throughput is around 21 to
 25 tok/s, whereas when serving the backbone, vLLM can achieve 457
@@ -1715,8 +1715,8 @@ class="claim" src="url_blog-ecitis-org-serving-many-lora-adapters#p28">A
 prefix cache keyed on tokens alone will serve one tenant’s cached
 attention state to another. This is a data-leak bug, not a quality bug,
 and it is
-silent.</span><label id="note-95" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" title="paragraph p28">Ecitis, serving many LoRA adapters, Correctness across tenants</a></span></span>;
-a cached prefix computed with one adapter is wrong under another, so the
+silent.</span><label id="note-95" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" title="paragraph p28">Ecitis, serving many LoRA adapters, Correctness across tenants</a></span></span>.
+A cached prefix computed with one adapter is wrong under another, so the
 adapter must be part of the cache key. Likewise “<span class="claim"
 src="url_blog-ecitis-org-serving-many-lora-adapters#p31">A batched
 sampler that reads one temperature applies one tenant’s settings to
@@ -1753,7 +1753,7 @@ since a cold adapter fetched synchronously delays every request in its
 batch.</p>
 </section>
 <section id="faults-preemption-and-overload" class="core">
-<h2>5. Faults, preemption and overload</h2>
+<h2>5. Faults, preemption, and overload</h2>
 <div class="l1">
 <p><strong>In short.</strong> Hardware fails in a serving fleet as in a
 training cluster, but the damage is different. A training job is one
@@ -1776,15 +1776,15 @@ failure</h3>
 restart (5.3), and silent data corruption (5.4). Serving differs in its
 unit of loss. Replicas are independent, so a failed GPU stops one
 replica, and the loss is the requests in flight on it and their KV
-caches; other replicas continue. The recovery options can be ordered by
+caches. Other replicas continue. The recovery options can be ordered by
 how much state they keep:</p>
 <ol type="1">
 <li><em>Retry.</em> Resend the request to another replica from the
-start; the client sees either an error and a retry or a restarted
+start. The client sees either an error and a retry or a restarted
 stream.</li>
 <li><em>Recompute from tokens.</em> Keep the tokens generated so far
 outside the engine, send prompt and tokens to another replica, which
-prefills them and continues. The stream continues; the cost is one
+prefills them and continues. The stream continues. The cost is one
 prefill of the whole context.</li>
 <li><em>Move the KV cache.</em> Copy the cache to another replica before
 or while the source stops (Llumnix in §2 does this for planned
@@ -1796,8 +1796,8 @@ so a failure loses only what was not yet copied.</li>
 describes “<span class="claim" src="github_ai-dynamo_dynamo#t5">Canary
 health checks + in-flight request
 migration</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>”
-(<a class="cite" href="https://github.com/ai-dynamo/dynamo" target="_blank" rel="noopener" data-title="ai-dynamo/dynamo">NVIDIA, Dynamo README</a>);
-a secondary walkthrough of its code gives the mechanism: <span
+(<a class="cite" href="https://github.com/ai-dynamo/dynamo" target="_blank" rel="noopener" data-title="ai-dynamo/dynamo">NVIDIA, Dynamo README</a>).
+A secondary walkthrough of its code gives the mechanism: <span
 class="claim"
 src="url_blog-shubhamtatvamasi-com-inside-nvidia-dynamo-deep-dive#p77">If
 the stream breaks mid-generation with a migratable error, a new stream
@@ -1811,7 +1811,7 @@ stream</span><sup class="sn-ref"><a href="#note-101" title="Same source as note 
 The prefill of the resent context is the price, and with cache-aware
 routing the new replica may already hold part of it. Recomputing from
 tokens produces the same output only if the new replica computes the
-same numbers as the old one, which is the subject of §6; with sampling
+same numbers as the old one, which is the subject of §6. With sampling
 at nonzero temperature it continues a valid generation, not the same
 one.</p>
 <h3 id="gpu-loss-inside-a-tensor-parallel-replica-raidserve">GPU loss
@@ -1833,7 +1833,7 @@ with the implementations of state-of-the-art serving engines such as
 SGLang and
 vLLM</span><label id="note-103" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p62">RaidServe, MLSys, Section 4.1 Offline Throughput under Faulty Environments</a></span></span>,
 so a replica that loses one of eight GPUs falls back to four, idling
-three; running on seven instead splits a model with eight KV heads
+three. Running on seven instead splits a model with eight KV heads
 unevenly, <span class="claim"
 src="url_proceedings-mlsys-org-paper-files-paper-2026-file-507b4aacef#p16">resulting
 in up to a 2× slowdown in
@@ -1844,8 +1844,8 @@ state from host memory. During normal running, <span class="claim"
 src="url_proceedings-mlsys-org-paper-files-paper-2026-file-507b4aacef#p36">newly
 generated KVCache pages are copied to CPU memory in the background
 during normal
-execution</span><label id="note-105" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p36">RaidServe, MLSys, Section 3.2 Lightning Recovery</a></span></span>;
-after a failure, <span class="claim"
+execution</span><label id="note-105" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p36">RaidServe, MLSys, Section 3.2 Lightning Recovery</a></span></span>.
+After a failure, <span class="claim"
 src="url_proceedings-mlsys-org-paper-files-paper-2026-file-507b4aacef#p37">surviving
 GPUs directly reuse their local KVCache, while only the missing portion
 is restored from host
@@ -1970,7 +1970,7 @@ waiting when its deadline
 passes</span><label id="note-120" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.shubhamtatvamasi.com/inside-nvidia-dynamo-deep-dive" target="_blank" rel="noopener" title="paragraph p49">Tatvamasi, Dynamo deep dive, Queueing and policy classes</a></span></span>
 instead of serving it late
 (<a class="cite" href="https://blog.shubhamtatvamasi.com/inside-nvidia-dynamo-deep-dive" target="_blank" rel="noopener" data-title="NVIDIA Dynamo Deep Dive: KV Routing, NIXL &amp; Planner">Tatvamasi, Dynamo deep dive</a>).
-A rejection is visible and can be retried; a request served after its
+A rejection is visible and can be retried. A request served after its
 deadline uses capacity and still fails its target.</p>
 <h3 id="cancelled-transfers-and-cross-request-leakage">Cancelled
 transfers and cross-request leakage</h3>
@@ -2017,8 +2017,8 @@ and held slots are never returned to the prefix cache
 The hold <span class="claim"
 src="url_lmsys-org-blog-2026-10-26-cf-security#p37">became the default
 in
-v0.5.21</span><sup class="sn-ref"><a href="#note-125" title="Same source as note 125">125</a></sup>;
-an optional checksum of the transferred pages adds a check on the data
+v0.5.21</span><sup class="sn-ref"><a href="#note-125" title="Same source as note 125">125</a></sup>.
+An optional checksum of the transferred pages adds a check on the data
 itself
 (<a class="cite" href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" data-title="SGLang security update: improving request isolation">LMSYS 2026, SGLang request isolation</a>).
 The general rule the post states applies to any engine that frees memory
@@ -2068,7 +2068,7 @@ GB</span><label id="note-130" for="sn-152" class="margin-toggle sidenote-number"
 model twice, even with randomness turned off, can give two different
 answers. The main reason is that a serving engine processes each request
 together with whatever other requests are present, and the order in
-which the GPU adds numbers changes with the size of that group; small
+which the GPU adds numbers changes with the size of that group. Small
 rounding differences then flip a token, and the rest of the answer
 follows a different path. Engines now offer modes that fix the order of
 additions so that a request’s result does not depend on its neighbours.
@@ -2085,7 +2085,7 @@ outputs in a fleet</h3>
 <p>1.4 §6 explains the cause: floating-point addition is not
 associative, and kernels choose their reduction order by batch shape, so
 the same request computes slightly different numbers in different
-batches; <span class="term"
+batches. <span class="term"
 data-def="The property that a kernel’s result for one input does not depend on how many other inputs are processed with it; lost when the batch size changes the order of a reduction (1.4)."
 tabindex="0">batch invariance</span> is the property that a request’s
 result does not depend on the rest of its batch. 6.6 treats the
@@ -2095,7 +2095,7 @@ operational. Recovery by recomputation (§5) continues a stream on
 another replica, and the continuation matches only if both compute the
 same numbers. A release check that compares the outputs of an old and a
 new engine version (§7) can use exact comparison only if each version
-repeats itself; otherwise every comparison needs a statistical test. And
+repeats itself. Otherwise every comparison needs a statistical test. And
 a user’s report of a bad answer can be replayed only if the answer can
 be reproduced.</p>
 <h3 id="scope-of-the-available-guarantees">Scope of the available
@@ -2108,7 +2108,7 @@ Thinking Machines Lab’s batch-invariant kernels and adds attention
 kernels with a fixed split size, chunked prefill aligned to that split,
 and seeded sampling
 (<a class="cite" href="https://www.lmsys.org/blog/2025-09-22-sglang-deterministic/" target="_blank" rel="noopener" data-title="Towards Deterministic Inference in SGLang and Reproducible RL Training">LMSYS 2025, SGLang deterministic inference</a>).
-Its test sends the same prompts in batches of varying composition; over
+Its test sends the same prompts in batches of varying composition. Over
 <span class="claim"
 src="url_lmsys-org-blog-2025-09-22-sglang-deterministic#p16">50 sampling
 trials</span><label id="note-131" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2025-09-22-sglang-deterministic/" target="_blank" rel="noopener" title="paragraph p16">LMSYS 2025, SGLang deterministic inference, Verifying Deterministic Behavior</a></span></span>,
@@ -2176,7 +2176,7 @@ paragraph’s statement that <span class="claim"
 src="2601.17768v2#S5.SS1.p3">LLM-42 ’s throughput improves monotonically
 as the fraction of deterministic requests
 decreases</span><sup class="sn-ref"><a href="#note-140" title="Same source as note 140">140</a></sup>,
-so the four figures appear to be in reverse order; either way the gap is
+so the four figures appear to be in reverse order. Either way the gap is
 1–8% at these shares
 (<a class="cite" href="https://arxiv.org/abs/2601.17768" target="_blank" rel="noopener" data-title="LLM-42: Enabling Determinism in LLM Inference with Verified Speculation" data-authors="Raja Gond, Aditya K Kamath, Ramachandran Ramjee, Ashish Panwar">Gond et al. 2026</a>).
 In the same runs, SGLang’s deterministic mode cost <span class="claim"
@@ -2214,7 +2214,7 @@ so that the sum has the same shape whatever the width
 (<a class="cite" href="https://arxiv.org/abs/2511.17826" target="_blank" rel="noopener" data-title="Deterministic Inference across Tensor Parallel Sizes That Eliminates Training-Inference Mismatch" data-authors="Ziyang Zhang, Xinheng Ding, Jiayi Yuan, and 4 others">Zhang et al. 2025b</a>).
 Combined with batch-invariant operations (BIO) for the work inside each
 GPU, and run in vLLM over 12 configurations (tensor-parallel widths 1,
-2, 4, and 8, with three batch sizes; nine for the 32B model) on two GPU
+2, 4, and 8, with three batch sizes, nine for the 32B model) on two GPU
 types, <span class="claim" src="2511.17826v2#S5.SS3.p2">BIO+TBIK
 achieves a strictly zero Maximum Probability Divergence across all
 experimental
@@ -2291,18 +2291,19 @@ not.</span><label id="note-155" for="sn-180" class="margin-toggle sidenote-numbe
 <details class="deep" id="features-outside-the-deterministic-modes"><summary>Features outside the deterministic modes <span class="lvl-tag">Research level</span></summary>
 <p>Each mode is defined for a subset of the engine. SGLang’s covers
 dense models at tensor-parallel width 1 or 2, with the prefix cache only
-on one attention backend; vLLM’s is reported non-invariant for fused
-mixture-of-experts kernels; TBIK’s reproducibility runs in vLLM used
-neither CUDA graphs nor prefix caching; LLM-42 without prefix sharing or
-speculative decoding. None of the sources covers quantized weight
-formats in floating-point serving, and TBIK names them as future work. A
-fleet serving a mixture-of-experts model at wide expert parallelism
-(7.3) has, as of these sources, no published deterministic mode at all.
-The cost figures are also measured with different baselines: SGLang’s
-against its own normal mode with CUDA graphs on; TBIK’s against vanilla
-BF16 in SGLang; DetLLM’s speed against an fp16 baseline without CUDA
-graphs, of which the author writes: <span class="claim"
-src="url_nathan-rs-posts-detllm#p34">Not an apples-to-apples
+on one attention backend. vLLM’s is reported non-invariant for fused
+mixture-of-experts kernels. TBIK’s reproducibility runs in vLLM used
+neither CUDA graphs nor prefix caching, and LLM-42’s are without prefix
+sharing or speculative decoding. None of the sources covers quantised
+weight formats in floating-point serving, and TBIK names them as future
+work. A fleet serving a mixture-of-experts model at wide expert
+parallelism (7.3) has, as of these sources, no published deterministic
+mode at all. The cost figures are also measured with different
+baselines: SGLang’s against its own normal mode with CUDA graphs on,
+TBIK’s against vanilla BF16 in SGLang, and DetLLM’s speed against an
+fp16 baseline without CUDA graphs, of which the author writes: <span
+class="claim" src="url_nathan-rs-posts-detllm#p34">Not an
+apples-to-apples
 comparison.</span><sup class="sn-ref"><a href="#note-152" title="Same source as note 152">152</a></sup>
 (<a class="cite" href="https://nathan.rs/posts/detllm/" target="_blank" rel="noopener" data-title="Eliminating Nondeterminism in LLM Inference with Integer-Only Arithmetic">Barry 2026, DetLLM post</a>).</p>
 </details>
@@ -2321,7 +2322,7 @@ rates. A fleet therefore checks a release before it reaches all users,
 by sending a small share of traffic, a canary, to the new version. How
 many canary requests are needed depends on what the check looks at. A
 check that can recognise a broken answer on its own needs several
-hundred requests for a fault that touches one request in a hundred; a
+hundred requests for a fault that touches one request in a hundred. A
 check that only compares average scores needs tens of thousands, because
 the fault barely moves the average.</p>
 </div>
@@ -2363,7 +2364,7 @@ They noticed it through a confidence signal: “<span class="claim"
 src="url_ai21-com-blog-vllm-debugging-mamba-bug#p4">We caught it by
 monitoring max logprobs across
 generations</span><label id="note-160" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="paragraph p4">AI21, vLLM Mamba debugging post, The problem: gibberish in the haystack</a></span></span>”,
-since the gibberish came with high confidence; they then compared vLLM’s
+since the gibberish came with high confidence. They then compared vLLM’s
 probabilities for the same tokens with those of a reference
 implementation
 (<a class="cite" href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" data-title="One token to corrupt them all: a vLLM debugging tale">AI21, vLLM Mamba debugging post</a>).
@@ -2398,7 +2399,7 @@ src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p1">intermit
 degraded Claude’s response
 quality</span><label id="note-163" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p1">Anthropic 2025, postmortem, ¶1</a></span></span>
 between August and early September, is the most detailed public account
-of such faults in a production fleet; 1.4 §6 gives its account and
+of such faults in a production fleet. 1.4 §6 gives its account and
 figures. Here we take only what it says about release checks. The first
 bug, the routing error of §1, <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p11">initially
@@ -2442,12 +2443,12 @@ on true production
 systems</span><sup class="sn-ref"><a href="#note-170" title="Same source as note 170">170</a></sup>
 (<a class="cite" href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" data-title="A postmortem of three recent issues">Anthropic 2025, postmortem</a>).</p>
 <h3 id="levels-of-release-checks">Levels of release checks</h3>
-<p>A new engine version, kernel, configuration or routing policy can be
+<p>A new engine version, kernel, configuration, or routing policy can be
 checked at four levels, in order of how directly a failure shows:</p>
 <ol type="1">
 <li><em>Bitwise replay.</em> With a deterministic mode (§6) on both
 versions, replay a fixed prompt set and compare outputs exactly. Any
-difference is a finding; the check is cheap and needs no statistics, but
+difference is a finding. The check is cheap and needs no statistics, but
 it applies only where a deterministic mode exists, and it flags intended
 numerical changes too.</li>
 <li><em>Probability comparison.</em> Score fixed sequences with the new
@@ -2493,7 +2494,7 @@ For two versions of the same weights, the between-item term
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ω</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\omega^2</annotation></semantics></math>
 comes only from the corrupted items,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">g</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>f</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">g</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mi mathvariant="normal">Δ</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">f_{\mathrm{bug}}(1 - f_{\mathrm{bug}})\Delta_{\mathrm{sc}}^2</annotation></semantics></math>,
-which we neglect; what remains is the variance
+which we neglect. What remains is the variance
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi mathvariant="normal">d</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_{\mathrm d}^2</annotation></semantics></math>
 of the per-item score difference that the fault does not cause, mainly
 sampling at nonzero temperature
@@ -2539,7 +2540,7 @@ the counts are 50 and 137. The parameters
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">\Delta_{\mathrm{sc}}</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi mathvariant="normal">d</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_{\mathrm d}^2</annotation></semantics></math>
-are assumptions, not measurements; the gap between the two designs at
+are assumptions, not measurements. The gap between the two designs at
 small
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">g</mi></mrow></msub><annotation encoding="application/x-tex">f_{\mathrm{bug}}</annotation></semantics></math>
 is what they illustrate
@@ -2549,15 +2550,15 @@ is what they illustrate
 that corrupts a share
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">g</mi></mrow></msub><annotation encoding="application/x-tex">f_{\mathrm{bug}}</annotation></semantics></math>
 of requests, for a per-output check (teal) and for a paired comparison
-of mean scores (slate), on logarithmic axes; formulas of §7. Defaults: a
-check that flags one corrupted output in five, a corrupted output losing
-0.5 of a 0–1 score, a per-item variance
+of mean scores (slate), on logarithmic axes, with the formulas of §7.
+Defaults: a check that flags one corrupted output in five, a corrupted
+output losing 0.5 of a 0–1 score, a per-item variance
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi mathvariant="normal">d</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\sigma_{\mathrm d}^2 = 1/9</annotation></semantics></math>
 that the fault does not cause, 80% power, and a 5% false-positive rate.
 At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>=</mo><mn>0.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">f_{\mathrm{bug}} = 0.8\%</annotation></semantics></math>
 the check needs 1,006 requests and the mean comparison 54,507, a ratio
-of 54; at 16% they need 50 and 137. <em>Try:</em> move
+of 54. At 16% they need 50 and 137. <em>Try:</em> move
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">g</mi></mrow></msub><annotation encoding="application/x-tex">f_{\mathrm{bug}}</annotation></semantics></math>
 down: the teal line rises with slope one, the slate line with slope two,
 so the gap widens. At the Mechanism level, lower the score loss: only
@@ -2567,7 +2568,7 @@ or the power. <em>Simplified:</em> independent requests, a fixed flag
 probability, and a normal approximation for the paired test with a
 per-item variance that does not shrink with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">g</mi></mrow></msub><annotation encoding="application/x-tex">f_{\mathrm{bug}}</annotation></semantics></math>
-(sampling at nonzero temperature, not two deterministic engines); all
+(sampling at nonzero temperature, not two deterministic engines). All
 three parameters are our assumptions.</p>
 </div>
 <p><span class="view" data-status="proposed">In our reading, this
@@ -2583,7 +2584,7 @@ incidents.</span><label for="mn-200" class="margin-toggle">&#8853;</label><input
 goes to the new version. Two properties of §1 interact with it. Session
 stickiness keeps a canary user on the canary for the whole conversation,
 which concentrates any harm on a few users, as the postmortem’s routing
-bug did; and cache-aware routing sends requests to the canary only after
+bug did. And cache-aware routing sends requests to the canary only after
 its cache warms, so early canary traffic is unrepresentative. The
 synthesis paper lists <em>rollout revision</em> among the signals a
 controller should read (background section), which would let routing and
@@ -2660,16 +2661,16 @@ at 5% lower TCO</td>
 </tr>
 <tr>
 <td style="text-align: left;">Live migration of requests</td>
-<td style="text-align: left;">Llumnix, 16 A10 GPUs; migration: LLaMA-7B
-and LLaMA-30B, sequences up to 8k tokens; serving and autoscaling: 16
+<td style="text-align: left;">Llumnix, 16 A10 GPUs, migration: LLaMA-7B
+and LLaMA-30B, sequences up to 8k tokens, serving and autoscaling: 16
 LLaMA-7B instances, traces up to 6k tokens</td>
 <td style="text-align: left;"><span class="claim"
 src="2406.03243v1#S6.SS2.p2">roughly 20-30
 ms</span><sup class="sn-ref"><a href="#note-35" title="Same source as note 35">35</a></sup>
-downtime; <span class="claim" src="2406.03243v1#S6.SS5.p3">36% of the
+downtime, <span class="claim" src="2406.03243v1#S6.SS5.p3">36% of the
 cost</span><sup class="sn-ref"><a href="#note-43" title="Same source as note 43">43</a></sup>
 saved at equal P99 prefill latency</td>
-<td style="text-align: left;">recompute (3.5 s for 8k); INFaaS++</td>
+<td style="text-align: left;">recompute (3.5 s for 8k), INFaaS++</td>
 <td style="text-align: left;">peer-reviewed (OSDI 2024)
 (<a class="cite" href="https://arxiv.org/abs/2406.03243" target="_blank" rel="noopener" data-title="Llumnix: Dynamic Scheduling for Large Language Model Serving" data-authors="Biao Sun, Ziming Huang, Hanyu Zhao, and 4 others">Sun et al. 2024d</a>)</td>
 </tr>
@@ -2680,9 +2681,9 @@ A5000/A40 servers</td>
 <td style="text-align: left;"><span class="claim"
 src="2401.14351v2#S7.SS2.p3">6X and 3.6X faster than PyTorch and
 Safetensors</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>
-for OPT-2.7B, 8.2× and 4.7× for LLaMA-2-70B, from 12 GB/s NVMe; 7.5 s vs
+for OPT-2.7B, 8.2× and 4.7× for LLaMA-2-70B, from 12 GB/s NVMe, 7.5 s vs
 213 s start for OPT-30B on GSM8K</td>
-<td style="text-align: left;">PyTorch, Safetensors; Ray Serve</td>
+<td style="text-align: left;">PyTorch, Safetensors, Ray Serve</td>
 <td style="text-align: left;">peer-reviewed (OSDI 2024)
 (<a class="cite" href="https://arxiv.org/abs/2401.14351" target="_blank" rel="noopener" data-title="ServerlessLLM: Low-Latency Serverless Inference for Large Language Models" data-authors="Yao Fu, Leyang Xue, Yeqi Huang, and 4 others">Fu et al. 2024</a>)</td>
 </tr>
@@ -2727,7 +2728,7 @@ switching cost omitted</td>
 <td style="text-align: left;">S-LoRA, Llama-7B, one A100 80GB</td>
 <td style="text-align: left;"><span class="claim"
 src="2311.03285v3#S7.SS2.p2">2,000
-adapters</span><sup class="sn-ref"><a href="#note-93" title="Same source as note 93">93</a></sup>;
+adapters</span><sup class="sn-ref"><a href="#note-93" title="Same source as note 93">93</a></sup>,
 up to 4× vLLM-packed</td>
 <td style="text-align: left;">vLLM-packed, PEFT</td>
 <td style="text-align: left;">peer-reviewed (MLSys 2024)
@@ -2749,7 +2750,7 @@ full system, <span class="claim"
 src="url_proceedings-mlsys-org-paper-files-paper-2026-file-507b4aacef#t6">15
 ms</span><sup class="sn-ref"><a href="#note-110" title="Same source as note 110">110</a></sup>
 oracle</td>
-<td style="text-align: left;">recompute; TP4 fallback for
+<td style="text-align: left;">recompute, TP4 fallback for
 throughput</td>
 <td style="text-align: left;">peer-reviewed (MLSys)
 (<a class="cite" href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="RAIDSERVE: HIGH-PERFORMANCE RESILIENT SERVING">RaidServe, MLSys</a>)</td>
@@ -2784,7 +2785,7 @@ dataset</td>
 <td style="text-align: left;"><span class="claim"
 src="2601.17768v2#S5.SS1.p3">within 8%, 2%, 1% and
 1%</span><sup class="sn-ref"><a href="#note-140" title="Same source as note 140">140</a></sup>
-at 5%, 10%, 20%, and 50% deterministic traffic (order as printed; see
+at 5%, 10%, 20%, and 50% deterministic traffic (order as printed, see
 §6)</td>
 <td style="text-align: left;">SGLang non-deterministic</td>
 <td style="text-align: left;">preprint
@@ -2816,7 +2817,7 @@ affected</span><sup class="sn-ref"><a href="#note-156" title="Same source as not
 </table>
 <p><strong>Comparability.</strong> The research systems are measured on
 models of 7B to 70B parameters, mostly on previous-generation GPUs (A10,
-A100, T4, A5000), and against open engines of their time; none reports a
+A100, T4, A5000), and against open engines of their time. None reports a
 frontier-scale mixture-of-experts deployment. Speedups for loading
 depend on the storage path, and the snapshot measurements are on warm
 nodes with local NVMe. The control-plane figures name a baseline at best
@@ -2824,9 +2825,9 @@ nodes with local NVMe. The control-plane figures name a baseline at best
 use different baselines (SGLang’s normal mode, vanilla BF16 in SGLang,
 an fp16 baseline without CUDA graphs), so the numbers cannot be lined
 up.</p>
-<p><strong>Gaps.</strong> No peer-reviewed paper describes Dynamo, llm-d
-or SGLang’s router; no study measures the routing–autoscaling
-interaction the synthesis paper names; canary sizing and release
+<p><strong>Gaps.</strong> No peer-reviewed paper describes Dynamo,
+llm-d, or SGLang’s router. No study measures the routing–autoscaling
+interaction the synthesis paper names. Canary sizing and release
 practice for LLM serving have no published measurements beyond incident
 reports.</p>
 </section>
@@ -2841,7 +2842,7 @@ parts: weights close to the GPU, and engine initialisation cut or saved.
 Serve many fine-tuned variants as adapters on one base model, with the
 adapter in every cache key. Keep the tokens of every stream outside the
 engine so a failure costs a prefill, not a restart. Use deterministic
-modes for debugging, release comparison and RL, not by default. Check
+modes for debugging, release comparison, and RL, not by default. Check
 releases with probability comparisons and per-output tests as well as
 averaged evaluations, since the latter need far more traffic to see a
 rare fault.</p>
@@ -2849,10 +2850,10 @@ rare fault.</p>
 <p>The start-up time is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><msub><mi>T</mi><mi mathvariant="normal">q</mi></msub><mo>+</mo><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><msub><mi>B</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\mathrm{start}} = T_{\mathrm q} + M_{\mathrm{ckpt}}/B_{\mathrm{tier}} + T_{\mathrm{init}}</annotation></semantics></math>
 and a burst leaves a backlog of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta\Lambda(T_{\mathrm{react}} + T_{\mathrm{start}})</annotation></semantics></math>;
-an adapter is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi mathvariant="normal">a</mi></msub><mo>=</mo><mi>e</mi><mspace width="0.167em"></mspace><msub><mi>r</mi><mi mathvariant="normal">a</mi></msub><mi>L</mi><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>+</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">M_{\mathrm a} = e\,r_{\mathrm a} L \sum(d_{\mathrm{in}} + d_{\mathrm{out}})</annotation></semantics></math>;
-a per-output canary needs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta\Lambda(T_{\mathrm{react}} + T_{\mathrm{start}})</annotation></semantics></math>.
+An adapter is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi mathvariant="normal">a</mi></msub><mo>=</mo><mi>e</mi><mspace width="0.167em"></mspace><msub><mi>r</mi><mi mathvariant="normal">a</mi></msub><mi>L</mi><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>+</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">M_{\mathrm a} = e\,r_{\mathrm a} L \sum(d_{\mathrm{in}} + d_{\mathrm{out}})</annotation></semantics></math>.
+A per-output canary needs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi mathvariant="normal">c</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mtext mathvariant="normal">power</mtext><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>f</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">g</mi></mrow></msub><msub><mi>p</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">n_{\mathrm c} = \ln(1-\text{power})/\ln(1 - f_{\mathrm{bug}}p_{\mathrm{flag}})</annotation></semantics></math>
 requests, a paired mean comparison
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi mathvariant="normal">I</mi></msub><mo>+</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><msubsup><mi>σ</mi><mi mathvariant="normal">d</mi><mn>2</mn></msubsup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">g</mi></mrow></msub><msub><mi mathvariant="normal">Δ</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(z_{\mathrm I} + z_{\mathrm{II}})^2\sigma_{\mathrm d}^2/(f_{\mathrm{bug}}\Delta_{\mathrm{sc}})^2</annotation></semantics></math>.
@@ -2874,64 +2875,64 @@ In short:</p>
 <tr>
 <td style="text-align: left;">Routing signal</td>
 <td style="text-align: left;">Prefix affinity bounded by load (factor or
-latency estimate); match the signal to the bottleneck</td>
-<td style="text-align: left;">§1; llm-d’s three workloads (project
+latency estimate), match the signal to the bottleneck</td>
+<td style="text-align: left;">§1, llm-d’s three workloads (project
 report)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Router capacity</td>
 <td style="text-align: left;">Replicate the router and measure its CPU
 per request</td>
-<td style="text-align: left;">§1; llm-d EPP CPU-bound</td>
+<td style="text-align: left;">§1, llm-d EPP CPU-bound</td>
 </tr>
 <tr>
 <td style="text-align: left;">Scaling signal</td>
 <td style="text-align: left;">Queue age, uncached tokens waiting, KV
 use, TTFT and ITL against targets, per pool</td>
-<td style="text-align: left;">§2; Dynamo Planner, llm-d autoscalers
+<td style="text-align: left;">§2, Dynamo Planner, llm-d autoscalers
 (documentation)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Scale-in</td>
 <td style="text-align: left;">Drain by migration or by token-level
 recompute, not by waiting</td>
-<td style="text-align: left;">§2, §5; Llumnix</td>
+<td style="text-align: left;">§2, §5, Llumnix</td>
 </tr>
 <tr>
 <td style="text-align: left;">Placement of disaggregated pools</td>
-<td style="text-align: left;">Gang-schedule the whole set; pack each
+<td style="text-align: left;">Gang-schedule the whole set, pack each
 prefill–decode group within one fast network domain</td>
-<td style="text-align: left;">§2; Grove (documentation)</td>
+<td style="text-align: left;">§2, Grove (documentation)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Weight loading</td>
 <td style="text-align: left;">Checkpoints on local NVMe or in host
-memory, loaded in large sequential reads; peer copy where available</td>
-<td style="text-align: left;">§3; ServerlessLLM, Model Streamer</td>
+memory, loaded in large sequential reads, peer copy where available</td>
+<td style="text-align: left;">§3, ServerlessLLM, Model Streamer</td>
 </tr>
 <tr>
 <td style="text-align: left;">Engine initialisation</td>
 <td style="text-align: left;">Capture fewer graph sizes, size the KV
-cache explicitly; snapshot and restore single-node engines</td>
-<td style="text-align: left;">§3; practitioner measurement, NVIDIA
+cache explicitly, snapshot and restore single-node engines</td>
+<td style="text-align: left;">§3, practitioner measurement, NVIDIA
 blog</td>
 </tr>
 <tr>
 <td style="text-align: left;">Many fine-tuned variants</td>
 <td style="text-align: left;">LoRA adapters on a shared base,
 mixed-adapter kernels, adapter in the cache key</td>
-<td style="text-align: left;">§4; Punica, S-LoRA</td>
+<td style="text-align: left;">§4, Punica, S-LoRA</td>
 </tr>
 <tr>
 <td style="text-align: left;">GPU failure</td>
-<td style="text-align: left;">Keep streamed tokens outside the engine;
-resend with the tokens; back up KV to host where recovery time
+<td style="text-align: left;">Keep streamed tokens outside the engine,
+resend with the tokens, back up KV to host where recovery time
 matters</td>
-<td style="text-align: left;">§5; Dynamo, RaidServe</td>
+<td style="text-align: left;">§5, Dynamo, RaidServe</td>
 </tr>
 <tr>
 <td style="text-align: left;">Overload</td>
-<td style="text-align: left;">Admit what can finish; reject past
+<td style="text-align: left;">Admit what can finish, reject past
 deadline at the router</td>
 <td style="text-align: left;">§5</td>
 </tr>
@@ -2939,19 +2940,19 @@ deadline at the router</td>
 <td style="text-align: left;">Freeing transferred memory</td>
 <td style="text-align: left;">Hold until the writer acknowledges or a
 timeout passes</td>
-<td style="text-align: left;">§5; SGLang</td>
+<td style="text-align: left;">§5, SGLang</td>
 </tr>
 <tr>
 <td style="text-align: left;">Determinism</td>
 <td style="text-align: left;">Per-request or per-deployment mode for
-debugging, release comparison, evals and RL; check its scope: models,
+debugging, release comparison, evals and RL, check its scope: models,
 tensor-parallel widths, and features differ by mode (§6)</td>
 <td style="text-align: left;">§6</td>
 </tr>
 <tr>
 <td style="text-align: left;">Release checks</td>
-<td style="text-align: left;">Bitwise replay where possible;
-log-probability comparison against a reference; per-output tests; paired
+<td style="text-align: left;">Bitwise replay where possible,
+log-probability comparison against a reference, per-output tests, paired
 evals sized for the effect</td>
 <td style="text-align: left;">§7</td>
 </tr>
@@ -2965,10 +2966,11 @@ evals sized for the effect</td>
 warns that routing and autoscaling, treated as independent loops, can
 oscillate. How large is the effect in a real fleet, and which signals
 should the two loops share to avoid it?</li>
-<li><strong>Control planes compared.</strong> Dynamo, llm-d and SGLang’s
-router make similar decisions with different signals and policies. Under
-one model, hardware and trace, how do they compare in goodput and tail
-latency, and how much of the difference is the routing policy?</li>
+<li><strong>Control planes compared.</strong> Dynamo, llm-d, and
+SGLang’s router make similar decisions with different signals and
+policies. Under one model, hardware, and trace, how do they compare in
+goodput and tail latency, and how much of the difference is the routing
+policy?</li>
 <li><strong>Start-up at frontier scale.</strong> The measured snapshot
 and loading results are for single-node models. What does start-up cost
 for a multi-node, wide expert-parallel deployment (7.3), where network
@@ -2994,7 +2996,7 @@ chosen?</li>
 <h2>11. Check yourself</h2>
 <ol type="1">
 <li>A router must place an 8,192-token request whose first 7,168 tokens
-are cached on replica A, which has 2,000 prompt tokens queued; replica B
+are cached on replica A, which has 2,000 prompt tokens queued. Replica B
 is idle and has nothing cached. Each replica prefills 28,000 tokens per
 second. Which replica gives the earlier first token? How many queued
 tokens on A make the two equal?</li>
@@ -3040,28 +3042,28 @@ tokens, the cached part.</li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>140</mn><mi>/</mi><mn>5</mn><mo>=</mo><mn>28</mn></mrow><annotation encoding="application/x-tex">140/5 = 28</annotation></semantics></math>
 s,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>140</mn><mi>/</mi><mn>60</mn><mo>=</mo><mn>2.3</mn></mrow><annotation encoding="application/x-tex">140/60 = 2.3</annotation></semantics></math>
-s and
+s, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>140</mn><mi>/</mi><mn>512</mn><mo>=</mo><mn>0.27</mn></mrow><annotation encoding="application/x-tex">140/512 = 0.27</annotation></semantics></math>
-s; starts take 102 s, 76.3 s and 74.3 s. With
+s. Starts take 102 s, 76.3 s, and 74.3 s. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Λ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta\Lambda = 1</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{react}} = 30</annotation></semantics></math>
-s, the backlog is 132, 106.3 and 104.3 replica-seconds of work.
-Initialisation dominates the last two; removing it (as a restored
+s, the backlog is 132, 106.3, and 104.3 replica-seconds of work.
+Initialisation dominates the last two. Removing it (as a restored
 snapshot approaches) brings the backlog to about 30
 replica-seconds.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>8</mn><mo>×</mo><mn>80</mn><mo>×</mo><mn>51</mn><mo>,</mo><mn>200</mn><mo>=</mo><mn>65.5</mn></mrow><annotation encoding="application/x-tex">2 \times 8 \times 80 \times 51{,}200 = 65.5</annotation></semantics></math>
-MB; about 152 fit in 10 GB. Memory allows hundreds (S-LoRA also keeps
-adapters in host memory and fetches them as needed); what limits
+MB. About 152 fit in 10 GB. Memory allows hundreds (S-LoRA also keeps
+adapters in host memory and fetches them as needed). What limits
 throughput is whether requests for different adapters can share one
 batch, which is what SGMV and S-LoRA’s kernels provide.</li>
-<li>Retry from the start; recompute from the tokens produced so far;
-move the KV cache; restore a backed-up KV cache. RaidServe measured 22 s
+<li>Retry from the start, recompute from the tokens produced so far,
+move the KV cache, restore a backed-up KV cache. RaidServe measured 22 s
 for recomputing the cache and 530 ms for restoring it from host memory
 (120 ms with its full system). To continue with the same text, the new
 replica must compute the same numbers as the old one for the resent
 tokens (a deterministic mode with the same scope on both), and sampling
-must be seeded; otherwise it continues with a valid but different
+must be seeded. Otherwise it continues with a valid but different
 text.</li>
 <li>Per-output:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>0.2</mn><mi>/</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.0016</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mn>006</mn></mrow><annotation encoding="application/x-tex">\ln 0.2/\ln(1 - 0.0016) = 1{,}006</annotation></semantics></math>.
@@ -3088,12 +3090,12 @@ is a synthesis, and its own planner a proposal.</li>
 <li>Sun et al., “Llumnix”
 (<a class="cite" href="https://arxiv.org/abs/2406.03243" target="_blank" rel="noopener" data-title="Llumnix: Dynamic Scheduling for Large Language Model Serving" data-authors="Biao Sun, Ziming Huang, Hanyu Zhao, and 4 others">Sun et al. 2024d</a>):
 live migration of requests with their KV cache, and how virtual usage
-turns load balancing, de-fragmentation, priorities and scale-in into one
-policy.</li>
+turns load balancing, de-fragmentation, priorities, and scale-in into
+one policy.</li>
 <li>Fu et al., “ServerlessLLM”
 (<a class="cite" href="https://arxiv.org/abs/2401.14351" target="_blank" rel="noopener" data-title="ServerlessLLM: Low-Latency Serverless Inference for Large Language Models" data-authors="Yao Fu, Leyang Xue, Yeqi Huang, and 4 others">Fu et al. 2024</a>):
 the loading-optimised checkpoint format, the multi-tier loader,
-token-based migration and the start-time estimator.</li>
+token-based migration, and the start-time estimator.</li>
 <li>Chen et al., “Punica”
 (<a class="cite" href="https://arxiv.org/abs/2310.18547" target="_blank" rel="noopener" data-title="Punica: Multi-Tenant LoRA Serving" data-authors="Lequn Chen, Zihao Ye, Yongji Wu, and 3 others">Chen et al. 2023c</a>),
 and Sheng et al., “S-LoRA”
@@ -3228,6 +3230,6 @@ rule.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 216 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 216 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

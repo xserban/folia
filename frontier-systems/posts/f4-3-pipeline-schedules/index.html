@@ -396,7 +396,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Pipeline schedules</h1>
 <p class="subtitle">bubbles, activation memory and the zero-bubble family</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 55 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -438,26 +438,26 @@ differently.</p>
 <p><strong>Running example.</strong> Llama 3 405B was pre-trained on
 8,192 H100 GPUs with 16 pipeline stages, tensor parallelism of degree 8
 inside each server and 64 data-parallel copies, on 8,192-token sequences
-with 32 sequences per pipeline per step; a later phase used 16,384 GPUs
+with 32 sequences per pipeline per step. A later phase used 16,384 GPUs
 with 16 sequences per pipeline. §1 and §2 work out what its schedule
 costs. Two mixture-of-experts runs serve as contrasts: DeepSeek-V3 (16
 stages with DualPipe, §5) and Kimi K2 (16 stages with interleaved 1F1B,
 §5).</p>
-<p><strong>Plan.</strong> The background section defines the terms. §1
-derives the bubble of GPipe and 1F1B and the memory each needs; §2 adds
-interleaved stages and the point-to-point traffic; §3 splits the
-backward pass (Zero Bubble); §4 treats activation memory as a quantity a
+<p><strong>Overview.</strong> The background section defines the terms.
+§1 derives the bubble of GPipe and 1F1B and the memory each needs. §2
+adds interleaved stages and the point-to-point traffic. §3 splits the
+backward pass (Zero Bubble). §4 treats activation memory as a quantity a
 schedule can be designed for (V-shaped schedules, sequence-level
-pipelining, recomputation and offloading); §5 covers bidirectional
-schedules and the overlap of expert communication; §6 collects the
+pipelining, recomputation, and offloading). §5 covers bidirectional
+schedules and the overlap of expert communication. §6 collects the
 evidence with its settings. A summary with defaults, open questions,
-questions to check yourself and the trail of sources follow.</p>
+questions to check yourself, and the trail of sources follow.</p>
 <p><strong>Related lectures.</strong> 1.1 §3 counts the memory of a
 training step (16 bytes per parameter, Korthikanti et al.’s activation
 formula, ZeRO), 1.2 describes the fabrics that carry pipeline traffic
 between servers, and 1.3 §4 places pipeline schedules in the software
 stack. In Part 4, 4.1 covers sharded data parallelism and offloading,
-4.2 tensor, sequence and context parallelism, 4.4 the expert all-to-all
+4.2 tensor, sequence, and context parallelism, 4.4 the expert all-to-all
 and its runtimes, and 4.5 how the parallelism axes are combined.
 Asynchronous pipelines, which avoid the bubble by relaxing the
 optimizer’s semantics, are named in §1 and left out. Using bubbles for
@@ -465,13 +465,13 @@ redundant computation belongs to Part 5, pipelining in inference to Part
 7.</p>
 <section id="background-stages-micro-batches-and-the-three-passes"
 class="primer core">
-<h2 class="primer">Background: stages, micro-batches and the three
+<h2 class="primer">Background: stages, micro-batches, and the three
 passes</h2>
 <div class="l1">
 <p><strong>In short.</strong> A pipeline cuts a model by depth into
 stages on different accelerators. A batch is cut into micro-batches.
 Each micro-batch passes forward through every stage and then backward
-through every stage in reverse order; the backward pass of a layer
+through every stage in reverse order. The backward pass of a layer
 computes two gradients, one that the previous layer needs to continue
 and one for the layer’s own weights. Between its forward and backward
 pass, a micro-batch’s activations stay in the memory of every stage it
@@ -493,14 +493,14 @@ We write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{pp}}</annotation></semantics></math>
 for the number of stages (the papers write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-or PP; in 1.1,
+or PP. In 1.1,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 is the number of data-parallel ranks). With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 layers, each stage holds about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>/</mi><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub></mrow><annotation encoding="application/x-tex">L/p_{\mathrm{pp}}</annotation></semantics></math>
 of them. A stage may itself be a group of accelerators that split each
-layer by tensor parallelism (4.2); in Llama 3, each stage is a server of
+layer by tensor parallelism (4.2). In Llama 3, each stage is a server of
 8 GPUs.</p>
 <p>The batch that one pipeline processes per optimizer step is cut into
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{mb}}</annotation></semantics></math>
@@ -516,26 +516,26 @@ for one large batch.</p>
 <p>For one micro-batch, a stage runs:</p>
 <ul>
 <li>a <strong>forward pass</strong> (F), which takes the activations
-from the previous stage and sends its output to the next;</li>
+from the previous stage and sends its output to the next.</li>
 <li>an <strong><span class="term"
 data-def="The gradient of the loss with respect to a layer’s input; the previous stage needs it to continue the backward pass (Zero Bubble’s B pass)."
 tabindex="0">input-gradient</span> pass</strong> (B), which takes the
 gradient with respect to the stage’s output from the next stage and
 computes the gradient with respect to its input, which it sends back to
-the previous stage;</li>
+the previous stage.</li>
 <li>a <strong><span class="term"
 data-def="The gradient of the loss with respect to a layer’s parameters; nothing else waits for it until the optimizer step, so it can be deferred (Zero Bubble’s W pass)."
 tabindex="0">weight-gradient</span> pass</strong> (W), which computes
 the gradient with respect to the stage’s own parameters.</li>
 </ul>
 <p>Frameworks usually run B and W as one backward pass. Zero Bubble
-names the three passes F, B and W; because 1.1 uses
+names the three passes F, B, and W. Because 1.1 uses
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
 for bandwidth and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
 for work, this series writes only their times,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>F</mi></msub><annotation encoding="application/x-tex">T_F</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub><annotation encoding="application/x-tex">T_B</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub><annotation encoding="application/x-tex">T_B</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>W</mi></msub><annotation encoding="application/x-tex">T_W</annotation></semantics></math>,
 for one micro-batch on one stage. An unsplit backward pass takes
@@ -571,8 +571,8 @@ bubble</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"
 <span class="claim" src="2104.04473v5#S2.SS2.p3">Asynchronous and
 bounded-staleness approaches such as PipeMare, PipeDream, and
 PipeDream-2BW do away with flushes completely, but relax weight update
-semantics</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>;
-they are not treated here.</p>
+semantics</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>.
+They are not treated here.</p>
 <h3 id="point-to-point-communication">Point-to-point communication</h3>
 <p>Stages exchange activations and gradients by <span class="term"
 data-def="A transfer from one rank to one other rank (send and receive), as opposed to a collective in which the whole group takes part."
@@ -708,13 +708,13 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <h2>1. The pipeline bubble: GPipe and 1F1B</h2>
 <div class="l1">
 <p><strong>In short.</strong> At the start of a step, the last stage
-waits while the first micro-batch travels down the pipeline; at the end,
+waits while the first micro-batch travels down the pipeline. At the end,
 the first stage waits while the last backward pass travels back up. With
 16 stages and 32 micro-batches per step this idle time is about a third
 of the step. More micro-batches shrink its share, but the batch size is
 usually fixed by the optimisation, so more micro-batches means smaller
 ones or fewer data-parallel copies. GPipe, which runs all forward passes
-before any backward pass, keeps the activations of every micro-batch;
+before any backward pass, keeps the activations of every micro-batch.
 1F1B, which alternates forward and backward passes after a short
 warm-up, keeps at most as many micro-batches as there are stages. Both
 have the same idle time. The first stage stores the most, about a whole
@@ -897,22 +897,22 @@ lecture’s code: each row is a device, each box a pass labelled with its
 micro-batch, the shaded background idle time. Under 1F1B (the default) a
 device is idle for 27.3% of the step, the closed form
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>11</mn></mrow><annotation encoding="application/x-tex">3/11</annotation></semantics></math>,
-and the devices store at most 4, 3, 2 and 1 micro-batches’ activations.
+and the devices store at most 4, 3, 2, and 1 micro-batches’ activations.
 GPipe has the same idle share with 8 micro-batches stored on every
 device; interleaved 1F1B with two chunks per device has 15.8% idle at
-5.5 micro-batches’ worth on the first device; ZB-H1 11.1% at 4; ZB-H2 0%
-at 7; our V-shaped schedule 0% at 4 on every device. <em>Try:</em>
+5.5 micro-batches’ worth on the first device, ZB-H1 11.1% at 4, ZB-H2 0%
+at 7, and our V-shaped schedule 0% at 4 on every device. <em>Try:</em>
 compare GPipe and 1F1B, then raise the number of micro-batches and watch
-the idle share fall; switch to 8 devices; at the Mechanism level, switch
-to the profiled pass times of Zero Bubble’s 1.5B model, where
+the idle share fall, switch to 8 devices, and at the Mechanism level
+switch to the profiled pass times of Zero Bubble’s 1.5B model, where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>W</mi></msub><annotation encoding="application/x-tex">T_W</annotation></semantics></math>
 is about half of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>F</mi></msub><annotation encoding="application/x-tex">T_F</annotation></semantics></math>
 and the zero-bubble schedules keep some bubble. <em>Simplified:</em> a
-greedy simulator with fixed pass times; communication time only in the
-profiled setting; the V-shaped schedule is our approximation of ZB-V,
-not its published order; memory counts activations only, with half of a
-micro-batch’s activations held between its input-gradient and
+greedy simulator with fixed pass times. Communication time is included
+only in the profiled setting. The V-shaped schedule is our approximation
+of ZB-V, not its published order. Memory counts activations only, with
+half of a micro-batch’s activations held between its input-gradient and
 weight-gradient passes.</p>
 </div>
 <h3 id="worked-numbers-llama-3-405b">Worked numbers: Llama 3 405B</h3>
@@ -922,7 +922,7 @@ src="2407.21783v3#S3.T4">8,192 GPUs at TP 8, CP 1, PP 16, DP 64,
 TFLOPs per GPU and 43%
 MFU</span><label id="note-17" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Grattafiori et al. 2024, Table 4</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
-The paper does not state the micro-batch size; we assume one sequence
+The paper does not state the micro-batch size. We assume one sequence
 per micro-batch, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}} = 16</annotation></semantics></math>
 and
@@ -953,7 +953,7 @@ with Llama 3’s interleaved schedule (§2).</p>
 global batch is fixed by the optimisation, and it is the product of
 data-parallel copies, micro-batches per pipeline and micro-batch size.
 More data parallelism for more GPUs leaves fewer micro-batches per
-pipeline and a larger bubble; Narayanan et al. observe that <span
+pipeline and a larger bubble. Narayanan et al. observe that <span
 class="claim" src="2104.04473v5#S5.SS3.SSS1.p1">the higher batch size
 scales better since the pipeline bubble is amortized over more
 microbatches</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S5.SS3.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS1.p1">Narayanan et al. 2021, 5.3. Pipeline Parallelism, ‘5.3.1. Weak Scaling’</a></span></span>
@@ -973,14 +973,14 @@ bottleneck</span><sup class="sn-ref"><a href="#note-20" title="Same source as no
 Its fix is to <span class="claim"
 src="2407.21783v3#S3.SS3.SSS2.p6">reduce one Transformer layer each from
 the first and the last
-stages</span><label id="note-21" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p6" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p6">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>;
+stages</span><label id="note-21" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p6" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p6">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.
 Zero Bubble’s experiments do the same, so that <span class="claim"
 src="2401.10241v1#S5.SS1.p1">both the initial and final pipeline stages
 possess one fewer transformer layer compared to the intermediate
 stages</span><label id="note-22" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10241v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Qi et al. 2023, Section 5.1 Setup</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2401.10241" target="_blank" rel="noopener" data-title="Zero Bubble Pipeline Parallelism" data-authors="Penghui Qi, Xinyi Wan, Guangxing Huang, Min Lin">Qi et al. 2023</a>).
 A pipeline runs at the pace of its slowest stage, so any imbalance adds
-to the bubble; §4 returns to schedules that rebalance memory and
+to the bubble, and §4 returns to schedules that rebalance memory and
 computation.</p>
 </details>
 </section>
@@ -993,7 +993,7 @@ several times on its way through, and the start-up and wind-down phases
 become shorter in proportion. With four slices per device, the idle time
 falls to a quarter. The price is more messages between devices, one per
 slice boundary, and somewhat more stored activations on the first
-device. Llama 3 used this schedule without saying how many slices; with
+device. Llama 3 used this schedule without saying how many slices. With
 four slices per device (our assumption) and the numbers of its training
 run, the idle share would fall from about a third of the step to about a
 tenth. On the same model, a framework study measured 30% more throughput
@@ -1014,7 +1014,7 @@ chunks per device (also called <span class="term"
 data-def="One of several model chunks assigned to the same device in an interleaved schedule (Megatron’s VPP, Llama 3’s V); the device cycles through its chunks."
 tabindex="0">virtual pipeline stages</span>), a pass on one chunk takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>F</mi></msub><mi>/</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">T_F/v</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mi>/</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">T_B/v</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mi>/</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">T_B/v</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>W</mi></msub><mi>/</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">T_W/v</annotation></semantics></math>,
 and the fill and drain consist of chunk passes. <span class="claim"
@@ -1117,14 +1117,15 @@ pass of one micro-batch on one stage costs about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3.16</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>×</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo>=</mo><mn>5.2</mn><mo>×</mo><msup><mn>10</mn><mn>13</mn></msup></mrow><annotation encoding="application/x-tex">2 \times 3.16\times 10^{9} \times 8{,}192 = 5.2\times10^{13}</annotation></semantics></math>
 FLOPs per GPU (405B parameters over 128 GPUs, matrix multiplications of
 the weights only), about 130 ms at the 400 TFLOP/s Llama 3 reports. A
-send is about 0.5% of a forward pass; with
+send is about 0.5% of a forward pass. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v = 4</annotation></semantics></math>
 there are four times as many sends, still a few percent, and they
 overlap with computation if issued asynchronously. These are our
-estimates for an idealised network; latency, congestion and the order in
-which sends wait on each other add to them, which is why Llama 3 adopted
-<span class="claim" src="2407.21783v3#S3.SS3.SSS2.p6">asynchronous
-point-to-point communication in PP, which considerably speeds up
+estimates for an idealised network. Latency, congestion, and the order
+in which sends wait on each other add to them, which is why Llama 3
+adopted <span class="claim"
+src="2407.21783v3#S3.SS3.SSS2.p6">asynchronous point-to-point
+communication in PP, which considerably speeds up
 training</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).</p>
 <p>The measured effect of interleaving depends on the batch. On GPT-3
@@ -1209,7 +1210,7 @@ therefore consistent with heavy interleaving, of the order of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v = 4</annotation></semantics></math>
 to 8, or about one or two layers per chunk with 126 layers on 16 stages.
 This is an inference from our assumption of one sequence per
-micro-batch; data-parallel communication also changes between the two
+micro-batch. Data-parallel communication also changes between the two
 configurations.</p>
 <p>A controlled comparison on the same model exists. TorchTitan,
 PyTorch’s pre-training framework, trained Llama 3.1 405B on <span
@@ -1242,7 +1243,7 @@ communication</span><sup class="sn-ref"><a href="#note-21" title="Same source as
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
 Under our assumption of one sequence per micro-batch, the 16,384-GPU
 configuration has exactly as many micro-batches as stages (16), so the
-first option would matter only with fewer, longer micro-batches; the
+first option would matter only with fewer, longer micro-batches. The
 second is the trade between communication and memory that the next
 sections take up. With these and other memory optimisations, <span
 class="claim" src="2407.21783v3#S3.SS3.SSS2.p6">we could pre-train Llama
@@ -1346,7 +1347,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 sequence length
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
 hidden size
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
 attention heads
@@ -1358,7 +1359,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub><mo>=</mo><mn>2</mn><msub><mi>T</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">T_{B}+T_{W}=2T_{F}</annotation></semantics></math></span><label id="note-40" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10241v1#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">Qi et al. 2023, Section 2.3 Quantitative analyses</a></span></span>
 when time is proportional to FLOPs. The memory column has a second
 consequence: once the input gradient is computed, most of a
-micro-batch’s activations can be freed; <span class="claim"
+micro-batch’s activations can be freed: <span class="claim"
 src="2401.10241v1#S2.SS3.p2">after B completes, it releases some
 activations not used anymore but keeps some extra gradients for
 W</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>
@@ -1454,15 +1455,15 @@ is about half of
 (Zero Bubble’s Table 9, quoted in the next subsection), so neither
 reaches its equal-time value: weight-gradient passes that are shorter
 than the gaps cannot fill them. The ZB-H2 bound is reached when
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub><mo>≤</mo><mn>2</mn><msub><mi>T</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">T_F + T_B \le 2T_W</annotation></semantics></math>;
-with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub><mo>≤</mo><mn>2</mn><msub><mi>T</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">T_F + T_B \le 2T_W</annotation></semantics></math>.
+With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub><mo>=</mo><mn>2</mn><msub><mi>T</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">T_B + T_W = 2T_F</annotation></semantics></math>
 this requires
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>W</mi></msub><mo>≥</mo><msub><mi>T</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">T_W \ge T_F</annotation></semantics></math>,
 which the FLOP counts above never quite allow
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mspace width="0.167em"></mspace><mi>s</mi><mi>b</mi><msup><mi>h</mi><mn>2</mn></msup><mo>&lt;</mo><mi>s</mi><mi>b</mi><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mn>24</mn><mi>h</mi><mo>+</mo><mn>4</mn><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">24\,sbh^2 &lt; sbh(24h+4s)</annotation></semantics></math>),
 and the gap grows with the sequence length. For the handcrafted
-schedules, “zero bubble” is a statement about equal pass times; the
+schedules, “zero bubble” is a statement about equal pass times. The
 searched schedules below come close to it with measured times.</p>
 <p>For Llama 3’s setting
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}} = 16</annotation></semantics></math>,
@@ -1484,7 +1485,7 @@ stream</span><label id="note-45" for="sn-60" class="margin-toggle sidenote-numbe
 Zero Bubble therefore searches schedules automatically, given
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{pp}}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{mb}}</annotation></semantics></math>,
-a memory limit and the measured times
+a memory limit, and the measured times
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>F</mi></msub><annotation encoding="application/x-tex">T_F</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub><annotation encoding="application/x-tex">T_B</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>W</mi></msub><annotation encoding="application/x-tex">T_W</annotation></semantics></math>,
@@ -1494,8 +1495,8 @@ strategy, which always generates an optimal or near optimal solution
 especially when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
 is large
-enough</span><label id="note-46" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10241v1#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Qi et al. 2023, Section 3 Automatic pipeline scheduling</a></span></span>;
-an integer linear program can refine it at small scale. The heuristic
+enough</span><label id="note-46" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10241v1#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Qi et al. 2023, Section 3 Automatic pipeline scheduling</a></span></span>.
+An integer linear program can refine it at small scale. The heuristic
 follows the rule the handcrafted schedules suggest: <span class="claim"
 src="2401.10241v1#S3.SS1.p2">we insert W to fill the bubble when there
 is a gap larger than
@@ -1508,8 +1509,8 @@ searched with the limit
 <span class="claim" src="2401.10241v1#S5.SS1.p2">which is the least
 amount of memory to empirically achieve close to zero
 bubble</span><label id="note-48" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10241v1#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Qi et al. 2023, Section 5.1 Setup</a></span></span>.
-Below it the bubble rate falls almost linearly as the limit grows;
-empirically, <span class="claim" src="2401.10241v1#S5.SS4.p1">we find
+Below it the bubble rate falls almost linearly as the limit grows.
+Empirically, <span class="claim" src="2401.10241v1#S5.SS4.p1">we find
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>p</mi><msub><mi>M</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">2pM_{B}</annotation></semantics></math>
 a good threshold for achieving close to zero bubble rate when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>F</mi></msub><mo>≈</mo><msub><mi>T</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">T_{F}\approx T_{B}</annotation></semantics></math>
@@ -1550,7 +1551,7 @@ src="2401.10241v1#S5.T5">1F1B 0.2431, 1F1B-I 0.1055, ZB-H1 0.1585, ZB-H2
 0.1083, ZB-1p 0.1585 and ZB-2p
 0.0433</span><label id="note-51" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10241v1#S5.T5" target="_blank" rel="noopener" title="paragraph S5.T5">Qi et al. 2023, Table 5</a></span></span>.
 The searched ZB-2p reaches 0.0433 where the handcrafted ZB-H2, with
-nearly the same memory, stays at 0.1083; the search is worth having when
+nearly the same memory, stays at 0.1083. The search is worth having when
 pass times differ. For interleaving, the paper runs <span class="claim"
 src="2401.10241v1#S5.SS1.p2">the maximum number of chunks to ensure
 least bubble, i.e. each transformer layer serves as a
@@ -1576,7 +1577,7 @@ Zero Bubble’s answer is <span class="claim" src="2401.10241v1#S4.p3">to
 replace the before-hand synchronizations with a post update
 validation</span><label id="note-53" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10241v1#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Qi et al. 2023, Section 4 Bypassing optimizer synchronizations</a></span></span>:
 each stage updates its weights using the partially reduced state it has
-received from the stages after it; the fully reduced state is passed
+received from the stages after it. The fully reduced state is passed
 back during the next step’s warm-up, and if it shows that clipping or a
 NaN check should have intervened, the update is rolled back and redone.
 We call this <span class="term"
@@ -1769,7 +1770,7 @@ holds chunk
 whose activations live long, and chunk
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn><mo>−</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">2p_{\mathrm{pp}} - 1 - i</annotation></semantics></math>,
 whose activations live briefly.</p>
-<h3 id="v-min-v-half-and-v-zb">V-Min, V-Half and V-ZB</h3>
+<h3 id="v-min-v-half-and-v-zb">V-Min, V-Half, and V-ZB</h3>
 <p>By choosing the offsets between passes in the building block, the
 authors obtain three V-shaped schedules with different memory budgets.
 With
@@ -1845,8 +1846,8 @@ and V-ZB
 with
 none</span><label id="note-73" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.15362v4#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Qi et al. 2024, Table 1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.15362" target="_blank" rel="noopener" data-title="Pipeline Parallelism with Controllable Memory" data-authors="Penghui Qi, Xinyi Wan, Nyamdavaa Amar, Min Lin">Qi et al. 2024</a>).
-The thirds and halves are limits for many devices; <span class="claim"
-src="2405.15362v4#S3.SS2.p1">the exact peak memory is
+The thirds and halves are limits for many devices, while <span
+class="claim" src="2405.15362v4#S3.SS2.p1">the exact peak memory is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mfrac><mrow><mi>d</mi><mo>+</mo><mn>2</mn></mrow><mn>3</mn></mfrac><mo stretchy="false" form="postfix">⌉</mo><mfrac><mi>M</mi><mi>d</mi></mfrac></mrow><annotation encoding="application/x-tex">\lceil\frac{d+2}{3}\rceil\frac{M}{d}</annotation></semantics></math>
 for V-Min, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mfrac><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mo stretchy="false" form="postfix">⌉</mo><mfrac><mi>M</mi><mi>d</mi></mfrac></mrow><annotation encoding="application/x-tex">\lceil\frac{d+1}{2}\rceil\frac{M}{d}</annotation></semantics></math>
@@ -1864,7 +1865,7 @@ V-Min stores
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>A</mi></mrow><annotation encoding="application/x-tex">8A</annotation></semantics></math>)
 and V-Half
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>A</mi></mrow><annotation encoding="application/x-tex">5A</annotation></semantics></math>
-(0.625); for
+(0.625). For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}} = 16</annotation></semantics></math>,
 0.375 and 0.56 of 1F1B’s (our arithmetic). Fewer stored micro-batches
 cost idle time: <span class="claim" src="2405.15362v4#S3.SS2.p1">V-Min
@@ -1888,23 +1889,23 @@ in the authors’ judgement.</p>
 stored activations of the busiest device (relative to 1F1B), for the
 schedules of the timeline figure, simulated with the measured pass and
 communication times of Zero Bubble’s 1.5B model on 8 devices with 24
-micro-batches. 1F1B is idle 24.3% of the step; GPipe 23.0% at three
+micro-batches. 1F1B is idle 24.3% of the step, GPipe 23.0% at three
 times the memory (GPipe’s slightly lower value comes from the send times
-of this setting, which its back-to-back forward passes hide; without
-them both are 22.6%); interleaved 1F1B with two chunks 14.0% at 1.44
-times; ZB-H1 15.9% at the same memory as 1F1B; our V-shaped schedule
-12.4% at the same memory; ZB-H2 10.8% at 1.875 times. The simulator’s
-values for 1F1B, ZB-H1 and ZB-H2 equal the bubble rates of Zero Bubble’s
-Table 5. <em>Try:</em> switch to equal pass times, where ZB-H2 reaches
-zero and our V-shaped schedule about 1%; raise the number of
-micro-batches and watch every schedule move down while the memory stays
-fixed, except GPipe’s. <em>Simplified:</em> activation memory only, with
-half of a micro-batch’s activations assumed held between its two
-backward passes (Zero Bubble’s Table 1 implies more, about 94% without
-attention scores; the busiest device’s peak does not depend on it);
-parameter memory and the doubled messages of V-shaped schedules are not
-shown; our greedy V-shaped schedule is not Zero Bubble’s ZB-V, which is
-closer to ZB-H2’s bubble at 1F1B’s memory.</p>
+of this setting, which its back-to-back forward passes hide, and without
+them both are 22.6%), interleaved 1F1B with two chunks 14.0% at 1.44
+times, ZB-H1 15.9% at the same memory as 1F1B, our V-shaped schedule
+12.4% at the same memory, and ZB-H2 10.8% at 1.875 times. The
+simulator’s values for 1F1B, ZB-H1, and ZB-H2 equal the bubble rates of
+Zero Bubble’s Table 5. <em>Try:</em> switch to equal pass times, where
+ZB-H2 reaches zero and our V-shaped schedule about 1%. Raise the number
+of micro-batches and watch every schedule move down while the memory
+stays fixed, except GPipe’s. <em>Simplified:</em> activation memory
+only, with half of a micro-batch’s activations assumed held between its
+two backward passes (Zero Bubble’s Table 1 implies more, about 94%
+without attention scores, but the busiest device’s peak does not depend
+on it). Parameter memory and the doubled messages of V-shaped schedules
+are not shown. Our greedy V-shaped schedule is not Zero Bubble’s ZB-V,
+which is closer to ZB-H2’s bubble at 1F1B’s memory.</p>
 </div>
 <details class="deep" id="unequal-pass-times"><summary>Unequal pass times <span class="lvl-tag">Research level</span></summary>
 <p>The equal-time tables hide a difference between the three schedules.
@@ -2004,7 +2005,7 @@ baseline</span><sup class="sn-ref"><a href="#note-68" title="Same source as note
 with the grid search
 (<a class="cite" href="https://arxiv.org/abs/2405.15362" target="_blank" rel="noopener" data-title="Pipeline Parallelism with Controllable Memory" data-authors="Penghui Qi, Xinyi Wan, Nyamdavaa Amar, Min Lin">Qi et al. 2024</a>).
 The best configurations at 1,024 tokens use pure pipeline parallelism
-over all 40 GPUs; the authors explain the preference for pipelines over
+over all 40 GPUs. The authors explain the preference for pipelines over
 tensor parallelism by measurements in which <span class="claim"
 src="2405.15362v4#A4.SS4.p2">a higher-degree of TP even with larger
 microbatch size still suffers from lower single-pass
@@ -2076,7 +2077,7 @@ optimized for long-context training in LLMs, which may result in
 performance degradation when dealing with short context such as
 4k/8k</span><label id="note-93" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.03488v5#Sx1.p1" target="_blank" rel="noopener" title="paragraph Sx1.p1">Sun et al. 2024a, Limitations</a></span></span>.
 TeraPipe, an earlier scheme of the same kind, split GPipe’s
-micro-batches into token spans; <span class="claim"
+micro-batches into token spans: <span class="claim"
 src="2406.03488v5#S2.p2">by using finer schedulable units (token spans),
 TeraPipe reduces the bubble ratio while being more memory-efficient than
 GPipe</span><label id="note-94" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.03488v5#S2.p2" target="_blank" rel="noopener" title="paragraph S2.p2">Sun et al. 2024a, Section 2 Related Work</a></span></span>
@@ -2089,7 +2090,7 @@ data-def="Moving stored activations from accelerator memory to host (CPU) memory
 tabindex="0">activation offloading</span>). Kimi K2 does so for all
 activations it neither recomputes nor compresses (§5). Qi et al.’s group
 extended the V-shaped schedules with offloading in a later paper,
-PipeOffload, which we have not retrieved; offloading in general belongs
+PipeOffload, which we have not retrieved. Offloading in general belongs
 to 4.1.</p>
 <details class="deep" id="worked-numbers-llama-3-405b-activations"><summary>Worked numbers: Llama 3 405B activations <span class="lvl-tag">Research level</span></summary>
 <p>A rough estimate shows why the first stage is the constraint, and
@@ -2099,13 +2100,13 @@ Korthikanti et al.’s
 bytes per layer, the activation memory of a standard transformer layer
 with tensor and sequence parallelism of degree
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
-when the attention scores are not stored (1.1 §3; FlashAttention does
-not store them). For Llama 3 405B
+when the attention scores are not stored (1.1 §3), as FlashAttention
+ensures. For Llama 3 405B
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>8</mn><mo>,</mo><mn>192</mn></mrow><annotation encoding="application/x-tex">s = 8{,}192</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b = 1</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>16</mn><mo>,</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">h = 16{,}384</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">t = 8</annotation></semantics></math>)
-this is 570 MB per layer and GPU; with about 8 layers per stage,
+this is 570 MB per layer and GPU. With about 8 layers per stage,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>≈</mo><mn>4.6</mn></mrow><annotation encoding="application/x-tex">A \approx 4.6</annotation></semantics></math>
 GB. Under 1F1B the first stage holds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mi>A</mi><mo>=</mo><mn>16</mn><mi>A</mi><mo>≈</mo><mn>73</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}}A = 16A \approx 73</annotation></semantics></math>
@@ -2122,7 +2123,7 @@ so each GPU keeps about 6.3 GB of BF16 weights
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>405</mn><mtext mathvariant="normal">B</mtext><mi>/</mi><mn>128</mn></mrow><annotation encoding="application/x-tex">405\text{B}/128</annotation></semantics></math>
 parameters) and well under 1 GB of sharded gradients and optimizer state
 over the 64 data-parallel copies. Under plain 1F1B the total is thus
-about 80 GB, at an H100’s capacity with nothing to spare; with
+about 80 GB, at an H100’s capacity with nothing to spare. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v = 4</annotation></semantics></math>
 (an assumed value) about 97 GB, above it. Yet Llama 3 trained at 8K
 tokens without activation checkpointing. The estimate is too crude to
@@ -2134,7 +2135,7 @@ i.e. a SwiGLU block of width
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.25</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">3.25h</annotation></semantics></math>
 and grouped-query attention), the first and last stages hold one layer
 fewer, and the paper describes memory optimisations whose effect it does
-not quantify. The paper does not give its activation budget; our
+not quantify. The paper does not give its activation budget. Our
 arithmetic shows only that the first stage’s activations, not the
 weights, are the quantity a schedule must be chosen for.</p>
 </details>
@@ -2243,8 +2244,8 @@ the weight-gradient part and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>&amp;</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">F\&amp;B</annotation></semantics></math>
 <span class="claim" src="2412.19437v2#S3.T2">the execution time of two
 mutually overlapped forward and backward
-chunks</span><label id="note-102" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">DeepSeek-AI et al. 2024b, Table 2</a></span></span>;
-translated into ours
+chunks</span><label id="note-102" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">DeepSeek-AI et al. 2024b, Table 2</a></span></span>.
+Translated into ours
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>→</mo><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">B \to T_B + T_W</annotation></semantics></math>):</p>
 <table>
 <colgroup>
@@ -2303,8 +2304,8 @@ with twice the parameters and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>P</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">PP+1</annotation></semantics></math>
 units of activation memory per
 device</span><sup class="sn-ref"><a href="#note-102" title="Same source as note 102">102</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>);
-its ZB1P row, translated, is Zero Bubble’s ZB-H1. DeepSeek’s summary:
+(<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>).
+Its ZB1P row, translated, is Zero Bubble’s ZB-H1. DeepSeek’s summary:
 <span class="claim" src="2412.19437v2#S3.SS2.SSS1.p3">DualPipe
 significantly reduces the pipeline bubbles while only increasing the
 peak activation memory by
@@ -2334,10 +2335,10 @@ and an overlapped pair that takes as long as its parts
 the bubbles are 45 units for 1F1B, 15 for ZB1P and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">7 \times (3 + 1 - 2) = 14</annotation></semantics></math>
 for DualPipe (our arithmetic). The bubble of DualPipe is close to
-ZB1P’s; what it adds is the overlap of the all-to-all inside
+ZB1P’s. What it adds is the overlap of the all-to-all inside
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>F</mi><mi>&amp;</mi><mi>B</mi></mrow></msub><annotation encoding="application/x-tex">T_{F\&amp;B}</annotation></semantics></math>,
 which with a 1:1 computation-to-communication ratio is worth far more
-than the bubble. The formula is derived, not measured; DeepSeek-V3’s
+than the bubble. The formula is derived, not measured. DeepSeek-V3’s
 report gives no ablation of DualPipe against other schedules.</p>
 <p>The DualPipe repository adds a variant: <span class="claim"
 src="github_deepseek-ai_dualpipe#p3">DualPipeV is a concise V-shape
@@ -2354,7 +2355,7 @@ instead of
 In DualPipeV each of the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>P</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">PP/2</annotation></semantics></math>
 devices holds two different stages, an early and a late one, as in a
-V-shaped schedule; the “2×” parameters per device are two distinct
+V-shaped schedule. The “2×” parameters per device are two distinct
 stages, not a replica, so DualPipeV keeps DualPipe’s overlap without its
 duplicate weights.</p>
 <h3 id="kimi-k2">Kimi K2</h3>
@@ -2362,31 +2363,31 @@ duplicate weights.</p>
 uses <span class="claim" src="2507.20534v2#S2.SS4.SSS2.p1">16-way
 Pipeline Parallelism (PP) with virtual stages, 16-way Expert Parallelism
 (EP), and ZeRO-1 Data
-Parallelism</span><label id="note-107" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>).
+Parallelism</span><label id="note-107" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).
 Its report explains the choice against DualPipe directly. <span
 class="claim" src="2507.20534v2#S2.SS4.SSS2.Px1.p1">By increasing the
 number of warm-up micro-batches, we can overlap EP all-to-all
 communication with computation under the standard interleaved 1F1B
-schedule</span><label id="note-108" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px1.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’</a></span></span>.
+schedule</span><label id="note-108" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px1.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’</a></span></span>.
 <span class="claim" src="2507.20534v2#S2.SS4.SSS2.Px1.p1">In comparison,
 DualPipe doubles the memory required for parameters and gradients,
 necessitating an increase in parallelism to compensate. Increasing PP
 introduces more bubbles, while increasing EP, as discussed below, incurs
 higher
-overhead</span><sup class="sn-ref"><a href="#note-108" title="Same source as note 108">108</a></sup>;
-for a model of this size <span class="claim"
+overhead</span><sup class="sn-ref"><a href="#note-108" title="Same source as note 108">108</a></sup>.
+For a model of this size <span class="claim"
 src="2507.20534v2#S2.SS4.SSS2.Px1.p1">the additional costs are
 prohibitively
 high</span><sup class="sn-ref"><a href="#note-108" title="Same source as note 108">108</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>).
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).
 Interleaving brings its own cost, more pipeline messages, which K2 hides
 with Zero Bubble’s split: <span class="claim"
 src="2507.20534v2#S2.SS4.SSS2.Px1.p2">we decouple the weight-gradient
 computation from each micro-batch’s backward pass and execute it in
 parallel with the corresponding PP communication. Consequently, all PP
 communications can be effectively overlapped except for the warm-up
-phase</span><label id="note-109" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px1.p2">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’</a></span></span>.</p>
+phase</span><label id="note-109" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px1.p2">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’</a></span></span>.</p>
 <p>The expert-parallel degree follows from the overlap budget. K2 has
 fewer attention heads than DeepSeek-V3, so less attention computation to
 hide communication behind: <span class="claim"
@@ -2395,31 +2396,31 @@ time in K2 (which has 64 attention heads compared to 128 heads in
 DeepSeek-V3) necessitates minimizing the time of EP operations. This is
 achieved by adopting the smallest feasible EP parallelization strategy,
 specifically EP =
-16</span><label id="note-110" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px2.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘Smaller EP size’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>).</p>
+16</span><label id="note-110" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px2.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Smaller EP size’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).</p>
 <p>Memory is then the binding constraint, and it binds on the first
 stages: the remaining memory is too small for the activations, <span
 class="claim" src="2507.20534v2#S2.SS4.SSS3.p1">especially for the
 initial pipeline stages that accumulate the largest activations during
 the 1F1B warm-up
-phase</span><label id="note-111" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘2.4.3 Activation Reduction’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>).
-K2 combines three levers from §4: recomputation of <span class="claim"
-src="2507.20534v2#S2.SS4.SSS3.Px1.p1">inexpensive, high-footprint
-stages, including LayerNorm, SwiGLU, and MLA
-up-projections</span><label id="note-112" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.Px1.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘Selective recomputation’</a></span></span>;
-storage of some activations in FP8 (<span class="claim"
+phase</span><label id="note-111" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.3 Activation Reduction’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).
+K2 combines three levers from §4: (i) recomputation of <span
+class="claim" src="2507.20534v2#S2.SS4.SSS3.Px1.p1">inexpensive,
+high-footprint stages, including LayerNorm, SwiGLU, and MLA
+up-projections</span><label id="note-112" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.Px1.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Selective recomputation’</a></span></span>,
+(ii) storage of some activations in FP8 (<span class="claim"
 src="2507.20534v2#S2.SS4.SSS3.Px2.p1">inputs of MoE up-projections and
 SwiGLU are compressed to FP8-E4M3 in 1
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 128 tiles with FP32
-scales</span><label id="note-113" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.Px2.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘FP8 storage for insensitive activations’</a></span></span>);
-and offloading: <span class="claim"
+scales</span><label id="note-113" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.Px2.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘FP8 storage for insensitive activations’</a></span></span>),
+and (iii) offloading: <span class="claim"
 src="2507.20534v2#S2.SS4.SSS3.Px3.p1">all remaining activations are
 offloaded to CPU RAM. A copy engine is responsible for streaming the
 offload and onload, overlapping with both computation and communication
-kernels</span><label id="note-114" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px3.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.Px3.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘Activation CPU offload’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>).</p>
+kernels</span><label id="note-114" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px3.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.Px3.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Activation CPU offload’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).</p>
 <details class="deep" id="megatron-core-merged-forward-and-backward-in-1f1b"><summary>Megatron-Core: merged forward and backward in 1F1B <span class="lvl-tag">Research level</span></summary>
 <p>The 2026 account of Megatron-Core’s mixture-of-experts support
 measures the problem DualPipe addresses: <span class="claim"
@@ -2473,7 +2474,7 @@ distribution (e.g., a 24-layer model with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">PP</mtext><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\text{PP}=4</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">VPP</mtext><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\text{VPP}=2</annotation></semantics></math>
 distributes layers as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[6,6,6,6]</annotation></semantics></math>)</span><label id="note-122" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S7.SS5.p1" target="_blank" rel="noopener" title="paragraph S7.SS5.p1">Yan et al. 2026, 7.5. Flexible Asymmetric Virtual Pipeline Parallelism</a></span></span>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[6,6,6,6]</annotation></semantics></math>)</span><label id="note-122" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S7.SS5.p1" target="_blank" rel="noopener" title="paragraph S7.SS5.p1">Yan et al. 2026, 7.5. Flexible Asymmetric Virtual Pipeline Parallelism</a></span></span>.
 Flexible Asymmetric VPP places different numbers and kinds of layers per
 virtual stage: for DeepSeek-V3 <span class="claim"
 src="2603.07685v2#S7.SS5.p2">at
@@ -2502,12 +2503,12 @@ communication), so they do not measure the schedule alone.</p>
 <h3 id="comparison-of-the-three-runs">Comparison of the three runs</h3>
 <p>The three runs agree on the mechanism and differ in the constraint
 that binds. All three split the backward pass to hide communication and
-fill gaps; all three treat expert communication as a cost of the same
+fill gaps. All three treat expert communication as a cost of the same
 order as the bubble. DeepSeek-V3’s large expert-parallel degree made the
-second weight copy cheap, so DualPipe’s memory cost was acceptable; Kimi
+second weight copy cheap, so DualPipe’s memory cost was acceptable. Kimi
 K2’s smaller expert-parallel degree and trillion parameters made it
 unacceptable. DualPipeV removes the duplicate by placing two stages per
-device, so weight memory alone no longer separates the options;
+device, so weight memory alone no longer separates the options.
 Megatron-Core reaches comparable overlap within interleaved 1F1B and
 reports it faster than DualPipeV at large virtual-pipeline sizes, with
 the gap shrinking at large pipeline sizes and micro-batch counts. No
@@ -2519,12 +2520,12 @@ published study compares the three on the same model and cluster.</p>
 <p><strong>In short.</strong> The table collects the measured results of
 this lecture with their setting. Most schedule comparisons were run by
 the schedules’ authors, on at most a few dozen A100 GPUs and models up
-to about 100B parameters, against Megatron-LM’s 1F1B; the largest
+to about 100B parameters, against Megatron-LM’s 1F1B. The largest
 controlled comparison, by a framework team, used 512 GPUs on Llama 3.1
 405B. The production reports (Llama 3, DeepSeek-V3, Kimi K2) describe
 the schedule they used but do not compare it with the alternatives on
 the same run. Numbers from different rows are not comparable: they
-differ in hardware, model, sequence length, memory budget and
+differ in hardware, model, sequence length, memory budget, and
 baseline.</p>
 </div>
 <table>
@@ -2675,19 +2676,19 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2407.2178
 96 GPUs. The exceptions are TorchTitan’s interleaved-against-1F1B
 measurement on 512 GPUs (Llama 3.1 405B) and AdaPipe’s recomputation and
 partitioning comparisons on up to 2,048 NPUs. The production runs at
-thousands of GPUs report one schedule each; none reports an ablation of
+thousands of GPUs report one schedule each. None reports an ablation of
 its schedule.</li>
 <li><em>Baselines.</em> Zero Bubble and its successors compare with
-Megatron-LM’s 1F1B and interleaved 1F1B as implemented in 2023–2024;
-Hanayo with Chimera and others; Seq1F1B with Megatron’s 1F1B. No
+Megatron-LM’s 1F1B and interleaved 1F1B as implemented in 2023–2024,
+Hanayo with Chimera and others, and Seq1F1B with Megatron’s 1F1B. No
 retrieved study compares DualPipe with ZB-V or V-Half, or any of them
 with Llama 3’s tunable interleaving.</li>
 <li><em>Computed and measured bubbles.</em> Zero Bubble’s bubble rates
-are computed from profiled pass times, not measured on the run; the
+are computed from profiled pass times, not measured on the run. The
 profiled execution of ZB-2p has slightly more bubbles. DeepSeek-V3’s
 DualPipe formula is derived.</li>
 <li><em>Missing primaries.</em> GPipe, PipeDream, DAPPLE, Chimera,
-TeraPipe, PipeMare and PipeOffload were not retrieved; their
+TeraPipe, PipeMare, and PipeOffload were not retrieved. Their
 descriptions here come from the papers that discuss them.</li>
 </ul>
 </details>
@@ -2696,10 +2697,10 @@ descriptions here come from the papers that discuss them.</li>
 <h2>7. Summary and defaults</h2>
 <div class="l1">
 <p><strong>In short.</strong> A pipeline schedule trades idle time,
-stored activations and messages. Idle time falls with more
-micro-batches, more chunks per device or a split backward pass; stored
-activations fall with V-shaped placements, recomputation, offloading or
-shorter units of work; messages grow with chunks and V shapes. The first
+stored activations, and messages. Idle time falls with more
+micro-batches, more chunks per device, or a split backward pass. Stored
+activations fall with V-shaped placements, recomputation, offloading, or
+shorter units of work. Messages grow with chunks and V shapes. The first
 stage is where memory runs out. For mixture-of-experts models, hiding
 the expert all-to-all matters as much as the bubble.</p>
 </div>
@@ -2823,8 +2824,8 @@ devices, two distinct stages per device, no replica</td>
 </tbody>
 </table>
 <p>Idle share of the step:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mtext mathvariant="normal">bubble</mtext><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">bubble</mtext><mo>+</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\phi = \text{bubble}/(\text{bubble} + n_{\mathrm{mb}}(T_F+T_B+T_W))</annotation></semantics></math>;
-for 1F1B
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mtext mathvariant="normal">bubble</mtext><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">bubble</mtext><mo>+</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\phi = \text{bubble}/(\text{bubble} + n_{\mathrm{mb}}(T_F+T_B+T_W))</annotation></semantics></math>.
+For 1F1B
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>+</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\phi = \frac{p_{\mathrm{pp}}-1}{n_{\mathrm{mb}}+p_{\mathrm{pp}}-1}</annotation></semantics></math>.
 Narayanan’s and Llama 3’s ratio divides by the ideal time instead:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow><mrow><mi>v</mi><mspace width="0.167em"></mspace><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub></mrow></mfrac><annotation encoding="application/x-tex">\frac{p_{\mathrm{pp}}-1}{v\,n_{\mathrm{mb}}}</annotation></semantics></math>.</p>
@@ -2836,7 +2837,7 @@ for the configuration before anything else: for Llama 3 405B,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}} = 16</annotation></semantics></math>
 with 32 micro-batches gives 0.32 under 1F1B and 0.10 with four chunks
 per device (TorchTitan measured 30% more throughput from interleaving on
-this model); halving the micro-batches per pipeline (more data
+this model). Halving the micro-batches per pipeline (more data
 parallelism at a fixed batch) raises both.</li>
 <li>Size memory for the first stage:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mi>A</mi></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}}A</annotation></semantics></math>
@@ -2849,14 +2850,14 @@ elements per micro-batch and boundary, divided by the tensor-parallel
 degree with scatter–gather, times
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
 with interleaving. For dense models at 8K tokens they are small next to
-compute; check them when micro-batches are short or links slow.</li>
+compute. Check them when micro-batches are short or links slow.</li>
 <li>If pass times are profiled, use Zero Bubble’s automatic schedules or
-the V-shaped ones rather than the handcrafted ones; with unequal times,
+the V-shaped ones rather than the handcrafted ones. With unequal times,
 ZB-H2 keeps a bubble.</li>
 <li>For mixture-of-experts models, budget the expert all-to-all first.
 The options are a bidirectional schedule (DualPipe, or DualPipeV, which
 avoids the weight replica) and interleaved 1F1B with merged
-forward–backward pairs; Megatron-Core found the latter faster than
+forward–backward pairs. Megatron-Core found the latter faster than
 DualPipeV at large virtual-pipeline sizes and the two close at large
 pipeline sizes and micro-batch counts. No study compares them on the
 same production run.</li>
@@ -2869,9 +2870,9 @@ computed or measured.</li>
 <h2>8. Open questions</h2>
 <ol type="1">
 <li><strong>Schedules at production scale.</strong> No retrieved study
-compares DualPipe, ZB-V, V-Half and tuned interleaved 1F1B on the same
+compares DualPipe, ZB-V, V-Half, and tuned interleaved 1F1B on the same
 model and cluster at thousands of GPUs. The production reports each
-describe one schedule; the largest controlled comparison of schedules is
+describe one schedule. The largest controlled comparison of schedules is
 TorchTitan’s interleaved 1F1B against 1F1B on 512 GPUs, and the
 zero-bubble and V-shaped schedules were compared on at most 40.</li>
 <li><strong>Where Llama 3’s memory goes.</strong> Korthikanti et al.’s
@@ -2958,11 +2959,11 @@ layers, so the product is
 layers’ worth, independent of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{pp}}</annotation></semantics></math>.</li>
 <li>The previous stage needs the input gradient to continue the backward
-pass; nothing needs the weight gradient until the optimizer step.</li>
+pass. Nothing needs the weight gradient until the optimizer step.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>47</mn><mo>=</mo><mn>0.32</mn></mrow><annotation encoding="application/x-tex">15/47 = 0.32</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>143</mn><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">15/143 = 0.10</annotation></semantics></math>;
-with 16 micro-batches,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>143</mn><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">15/143 = 0.10</annotation></semantics></math>.
+With 16 micro-batches,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>31</mn><mo>=</mo><mn>0.48</mn></mrow><annotation encoding="application/x-tex">15/31 = 0.48</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>79</mn><mo>=</mo><mn>0.19</mn></mrow><annotation encoding="application/x-tex">15/79 = 0.19</annotation></semantics></math>
@@ -2980,8 +2981,8 @@ and enough micro-batches. Its bubble
 is zero only if
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>W</mi></msub><mo>≥</mo><msub><mi>T</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">T_W \ge T_F</annotation></semantics></math>
 (given
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub><mo>=</mo><mn>2</mn><msub><mi>T</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">T_B+T_W = 2T_F</annotation></semantics></math>);
-measured
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub><mo>=</mo><mn>2</mn><msub><mi>T</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">T_B+T_W = 2T_F</annotation></semantics></math>).
+Measured
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>W</mi></msub><annotation encoding="application/x-tex">T_W</annotation></semantics></math>
 was about half of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>F</mi></msub><annotation encoding="application/x-tex">T_F</annotation></semantics></math>,
@@ -3000,14 +3001,14 @@ of 1F1B’s.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mspace width="0.167em"></mspace><mi>h</mi><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s\,h \times 2</annotation></semantics></math>
 bytes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo>×</mo><mn>16</mn><mo>,</mo><mn>384</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>268</mn></mrow><annotation encoding="application/x-tex">= 8{,}192 \times 16{,}384 \times 2 = 268</annotation></semantics></math>
-MB; 33.5 MB per GPU over 8 tensor-parallel GPUs; about 0.67 ms at 50
-GB/s, against about 130 ms of forward compute per stage at 400 TFLOP/s,
-under 1%.</li>
+MB, or 33.5 MB per GPU over 8 tensor-parallel GPUs, which takes about
+0.67 ms at 50 GB/s, against about 130 ms of forward compute per stage at
+400 TFLOP/s, under 1%.</li>
 <li>A global gradient norm for clipping and a global NaN/Inf check, each
 an all-reduce over all stages. Zero Bubble updates first on partially
 reduced information and validates afterwards, rolling back if needed.
 Without it, ZB-2p was about 8% slower.</li>
-<li>DualPipe doubles parameter and gradient memory; compensating with
+<li>DualPipe doubles parameter and gradient memory. Compensating with
 more pipeline or expert parallelism would add bubbles or communication.
 K2 used interleaved 1F1B with more warm-up micro-batches to overlap the
 all-to-all, and ran decoupled weight-gradient computation in parallel
@@ -3026,12 +3027,12 @@ relaxed, on up to 32 A100s with models of 1.5B to 28.3B parameters. The
 <li>Narayanan et al., “Efficient large-scale language model training on
 GPU clusters using Megatron-LM”
 (<a class="cite" href="https://arxiv.org/abs/2104.04473" target="_blank" rel="noopener" data-title="Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM" data-authors="Deepak Narayanan, Mohammad Shoeybi, Jared Casper, and 9 others">Narayanan et al. 2021</a>),
-§2.2 and §4.1: the bubble of GPipe and 1F1B, the interleaved schedule
+§2.2 and §4.1: the bubble of GPipe and 1F1B, the interleaved schedule,
 and scatter–gather, with the measurements of §2.</li>
 <li>Qi et al., “Zero bubble pipeline parallelism”
 (<a class="cite" href="https://arxiv.org/abs/2401.10241" target="_blank" rel="noopener" data-title="Zero Bubble Pipeline Parallelism" data-authors="Penghui Qi, Xinyi Wan, Guangxing Huang, Min Lin">Qi et al. 2023</a>):
 the split backward pass, the handcrafted and searched schedules,
-post-validation and ZB-V (§3); Table 2 and Table 5 are worth reading
+post-validation, and ZB-V (§3). Table 2 and Table 5 are worth reading
 next to <a class="figref" href="#fig-tradeoff">Figure 2</a>.</li>
 <li>Qi et al., “Pipeline parallelism with controllable memory”
 (<a class="cite" href="https://arxiv.org/abs/2405.15362" target="_blank" rel="noopener" data-title="Pipeline Parallelism with Controllable Memory" data-authors="Penghui Qi, Xinyi Wan, Nyamdavaa Amar, Min Lin">Qi et al. 2024</a>):
@@ -3051,7 +3052,7 @@ stages (§5).</li>
 </section>
 
 
-<section id="references" class="core"><h2>References</h2><ol><li><span>DeepSeek-AI 2025, DualPipe repository. </span>deepseek-ai/DualPipe. <a href="https://github.com/deepseek-ai/DualPipe" rel="noopener">https://github.com/deepseek-ai/DualPipe</a></li><li><span>DeepSeek-AI, Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang, Bochao Wu, Chengda Lu, Chenggang Zhao, Chengqi Deng, Chenyu Zhang, Chong Ruan, Damai Dai, Daya Guo, Dejian Yang, Deli Chen, Dongjie Ji, Erhang Li, Fangyun Lin, Fucong Dai, Fuli Luo, Guangbo Hao, Guanting Chen, Guowei Li, H. Zhang, Han Bao, Hanwei Xu, Haocheng Wang, Haowei Zhang, Honghui Ding, Huajian Xin, Huazuo Gao, Hui Li, Hui Qu, J. L. Cai, Jian Liang, Jianzhong Guo, Jiaqi Ni, Jiashi Li, Jiawei Wang, Jin Chen, Jingchang Chen, Jingyang Yuan, Junjie Qiu, Junlong Li, Junxiao Song, Kai Dong, Kai Hu, Kaige Gao, Kang Guan, Kexin Huang, Kuai Yu, Lean Wang, Lecong Zhang, Lei Xu, Leyi Xia, Liang Zhao, Litong Wang, Liyue Zhang, Meng Li, Miaojun Wang, Mingchuan Zhang, Minghua Zhang, Minghui Tang, Mingming Li, Ning Tian, Panpan Huang, Peiyi Wang, Peng Zhang, Qiancheng Wang, Qihao Zhu, Qinyu Chen, Qiushi Du, R. J. Chen, R. L. Jin, Ruiqi Ge, Ruisong Zhang, Ruizhe Pan, Runji Wang, Runxin Xu, Ruoyu Zhang, Ruyi Chen, S. S. Li, Shanghao Lu, Shangyan Zhou, Shanhuang Chen, Shaoqing Wu, Shengfeng Ye, Shengfeng Ye, Shirong Ma, Shiyu Wang, Shuang Zhou, Shuiping Yu, Shunfeng Zhou, Shuting Pan, T. Wang, Tao Yun, Tian Pei, Tianyu Sun, W. L. Xiao, Wangding Zeng, Wanjia Zhao, Wei An, Wen Liu, Wenfeng Liang, Wenjun Gao, Wenqin Yu, Wentao Zhang, X. Q. Li, Xiangyue Jin, Xianzu Wang, Xiao Bi, Xiaodong Liu, Xiaohan Wang, Xiaojin Shen, Xiaokang Chen, Xiaokang Zhang, Xiaosha Chen, Xiaotao Nie, Xiaowen Sun, Xiaoxiang Wang, Xin Cheng, Xin Liu, Xin Xie, Xingchao Liu, Xingkai Yu, Xinnan Song, Xinxia Shan, Xinyi Zhou, Xinyu Yang, Xinyuan Li, Xuecheng Su, Xuheng Lin, Y. K. Li, Y. Q. Wang, Y. X. Wei, Y. X. Zhu, Yang Zhang, Yanhong Xu, Yanhong Xu, Yanping Huang, Yao Li, Yao Zhao, Yaofeng Sun, Yaohui Li, Yaohui Wang, Yi Yu, Yi Zheng, Yichao Zhang, Yifan Shi, Yiliang Xiong, Ying He, Ying Tang, Yishi Piao, Yisong Wang, Yixuan Tan, Yiyang Ma, Yiyuan Liu, Yongqiang Guo, Yu Wu, Yuan Ou, Yuchen Zhu, Yuduan Wang, Yue Gong, Yuheng Zou, Yujia He, Yukun Zha, Yunfan Xiong, Yunxian Ma, Yuting Yan, Yuxiang Luo, Yuxiang You, Yuxuan Liu, Yuyang Zhou, Z. F. Wu, Z. Z. Ren, Zehui Ren, Zhangli Sha, Zhe Fu, Zhean Xu, Zhen Huang, Zhen Zhang, Zhenda Xie, Zhengyan Zhang, Zhewen Hao, Zhibin Gou, Zhicheng Ma, Zhigang Yan, Zhihong Shao, Zhipeng Xu, Zhiyu Wu, Zhongyu Zhang, Zhuoshu Li, Zihui Gu, Zijia Zhu, Zijun Liu, Zilin Li, Ziwei Xie, Ziyang Song, Ziyi Gao, Zizheng Pan. </span>DeepSeek-V3 Technical Report. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">https://arxiv.org/abs/2412.19437</a></li><li><span>Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad Al-Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten, Alex Vaughan, Amy Yang, Angela Fan, Anirudh Goyal, Anthony Hartshorn, Aobo Yang, Archi Mitra, Archie Sravankumar, Artem Korenev, Arthur Hinsvark, Arun Rao, Aston Zhang, Aurelien Rodriguez, Austen Gregerson, Ava Spataru, Baptiste Roziere, Bethany Biron, Binh Tang, Bobbie Chern, Charlotte Caucheteux, Chaya Nayak, Chloe Bi, Chris Marra, Chris McConnell, Christian Keller, Christophe Touret, Chunyang Wu, Corinne Wong, Cristian Canton Ferrer, Cyrus Nikolaidis, Damien Allonsius, Daniel Song, Danielle Pintz, Danny Livshits, Danny Wyatt, David Esiobu, Dhruv Choudhary, Dhruv Mahajan, Diego Garcia-Olano, Diego Perino, Dieuwke Hupkes, Egor Lakomkin, Ehab AlBadawy, Elina Lobanova, Emily Dinan, Eric Michael Smith, Filip Radenovic, Francisco Guzmán, Frank Zhang, Gabriel Synnaeve, Gabrielle Lee, Georgia Lewis Anderson, Govind Thattai, Graeme Nail, Gregoire Mialon, Guan Pang, Guillem Cucurell, Hailey Nguyen, Hannah Korevaar, Hu Xu, Hugo Touvron, Iliyan Zarov, Imanol Arrieta Ibarra, Isabel Kloumann, Ishan Misra, Ivan Evtimov, Jack Zhang, Jade Copet, Jaewon Lee, Jan Geffert, Jana Vranes, Jason Park, Jay Mahadeokar, Jeet Shah, Jelmer van der Linde, Jennifer Billock, Jenny Hong, Jenya Lee, Jeremy Fu, Jianfeng Chi, Jianyu Huang, Jiawen Liu, Jie Wang, Jiecao Yu, Joanna Bitton, Joe Spisak, Jongsoo Park, Joseph Rocca, Joshua Johnstun, Joshua Saxe, Junteng Jia, Kalyan Vasuden Alwala, Karthik Prasad, Kartikeya Upasani, Kate Plawiak, Ke Li, Kenneth Heafield, Kevin Stone, Khalid El-Arini, Krithika Iyer, Kshitiz Malik, Kuenley Chiu, Kunal Bhalla, Kushal Lakhotia, Lauren Rantala-Yeary, Laurens van der Maaten, Lawrence Chen, Liang Tan, Liz Jenkins, Louis Martin, Lovish Madaan, Lubo Malo, Lukas Blecher, Lukas Landzaat, Luke de Oliveira, Madeline Muzzi, Mahesh Pasupuleti, Mannat Singh, Manohar Paluri, Marcin Kardas, Maria Tsimpoukelli, Mathew Oldham, Mathieu Rita, Maya Pavlova, Melanie Kambadur, Mike Lewis, Min Si, Mitesh Kumar Singh, Mona Hassan, Naman Goyal, Narjes Torabi, Nikolay Bashlykov, Nikolay Bogoychev, Niladri Chatterji, Ning Zhang, Olivier Duchenne, Onur Çelebi, Patrick Alrassy, Pengchuan Zhang, Pengwei Li, Petar Vasic, Peter Weng, Prajjwal Bhargava, Pratik Dubal, Praveen Krishnan, Punit Singh Koura, Puxin Xu, Qing He, Qingxiao Dong, Ragavan Srinivasan, Raj Ganapathy, Ramon Calderer, Ricardo Silveira Cabral, Robert Stojnic, Roberta Raileanu, Rohan Maheswari, Rohit Girdhar, Rohit Patel, Romain Sauvestre, Ronnie Polidoro, Roshan Sumbaly, Ross Taylor, Ruan Silva, Rui Hou, Rui Wang, Saghar Hosseini, Sahana Chennabasappa, Sanjay Singh, Sean Bell, Seohyun Sonia Kim, Sergey Edunov, Shaoliang Nie, Sharan Narang, Sharath Raparthy, Sheng Shen, Shengye Wan, Shruti Bhosale, Shun Zhang, Simon Vandenhende, Soumya Batra, Spencer Whitman, Sten Sootla, Stephane Collot, Suchin Gururangan, Sydney Borodinsky, Tamar Herman, Tara Fowler, Tarek Sheasha, Thomas Georgiou, Thomas Scialom, Tobias Speckbacher, Todor Mihaylov, Tong Xiao, Ujjwal Karn, Vedanuj Goswami, Vibhor Gupta, Vignesh Ramanathan, Viktor Kerkez, Vincent Gonguet, Virginie Do, Vish Vogeti, Vítor Albiero, Vladan Petrovic, Weiwei Chu, Wenhan Xiong, Wenyin Fu, Whitney Meers, Xavier Martinet, Xiaodong Wang, Xiaofang Wang, Xiaoqing Ellen Tan, Xide Xia, Xinfeng Xie, Xuchao Jia, Xuewei Wang, Yaelle Goldschlag, Yashesh Gaur, Yasmine Babaei, Yi Wen, Yiwen Song, Yuchen Zhang, Yue Li, Yuning Mao, Zacharie Delpierre Coudert, Zheng Yan, Zhengxing Chen, Zoe Papakipos, Aaditya Singh, Aayushi Srivastava, Abha Jain, Adam Kelsey, Adam Shajnfeld, Adithya Gangidi, Adolfo Victoria, Ahuva Goldstand, Ajay Menon, Ajay Sharma, Alex Boesenberg, Alexei Baevski, Allie Feinstein, Amanda Kallet, Amit Sangani, Amos Teo, Anam Yunus, Andrei Lupu, Andres Alvarado, Andrew Caples, Andrew Gu, Andrew Ho, Andrew Poulton, Andrew Ryan, Ankit Ramchandani, Annie Dong, Annie Franco, Anuj Goyal, Aparajita Saraf, Arkabandhu Chowdhury, Ashley Gabriel, Ashwin Bharambe, Assaf Eisenman, Azadeh Yazdan, Beau James, Ben Maurer, Benjamin Leonhardi, Bernie Huang, Beth Loyd, Beto De Paola, Bhargavi Paranjape, Bing Liu, Bo Wu, Boyu Ni, Braden Hancock, Bram Wasti, Brandon Spence, Brani Stojkovic, Brian Gamido, Britt Montalvo, Carl Parker, Carly Burton, Catalina Mejia, Ce Liu, Changhan Wang, Changkyu Kim, Chao Zhou, Chester Hu, Ching-Hsiang Chu, Chris Cai, Chris Tindal, Christoph Feichtenhofer, Cynthia Gao, Damon Civin, Dana Beaty, Daniel Kreymer, Daniel Li, David Adkins, David Xu, Davide Testuggine, Delia David, Devi Parikh, Diana Liskovich, Didem Foss, Dingkang Wang, Duc Le, Dustin Holland, Edward Dowling, Eissa Jamil, Elaine Montgomery, Eleonora Presani, Emily Hahn, Emily Wood, Eric-Tuan Le, Erik Brinkman, Esteban Arcaute, Evan Dunbar, Evan Smothers, Fei Sun, Felix Kreuk, Feng Tian, Filippos Kokkinos, Firat Ozgenel, Francesco Caggioni, Frank Kanayet, Frank Seide, Gabriela Medina Florez, Gabriella Schwarz, Gada Badeer, Georgia Swee, Gil Halpern, Grant Herman, Grigory Sizov, Guangyi, Zhang, Guna Lakshminarayanan, Hakan Inan, Hamid Shojanazeri, Han Zou, Hannah Wang, Hanwen Zha, Haroun Habeeb, Harrison Rudolph, Helen Suk, Henry Aspegren, Hunter Goldman, Hongyuan Zhan, Ibrahim Damlaj, Igor Molybog, Igor Tufanov, Ilias Leontiadis, Irina-Elena Veliche, Itai Gat, Jake Weissman, James Geboski, James Kohli, Janice Lam, Japhet Asher, Jean-Baptiste Gaya, Jeff Marcus, Jeff Tang, Jennifer Chan, Jenny Zhen, Jeremy Reizenstein, Jeremy Teboul, Jessica Zhong, Jian Jin, Jingyi Yang, Joe Cummings, Jon Carvill, Jon Shepard, Jonathan McPhie, Jonathan Torres, Josh Ginsburg, Junjie Wang, Kai Wu, Kam Hou U, Karan Saxena, Kartikay Khandelwal, Katayoun Zand, Kathy Matosich, Kaushik Veeraraghavan, Kelly Michelena, Keqian Li, Kiran Jagadeesh, Kun Huang, Kunal Chawla, Kyle Huang, Lailin Chen, Lakshya Garg, Lavender A, Leandro Silva, Lee Bell, Lei Zhang, Liangpeng Guo, Licheng Yu, Liron Moshkovich, Luca Wehrstedt, Madian Khabsa, Manav Avalani, Manish Bhatt, Martynas Mankus, Matan Hasson, Matthew Lennie, Matthias Reso, Maxim Groshev, Maxim Naumov, Maya Lathi, Meghan Keneally, Miao Liu, Michael L. Seltzer, Michal Valko, Michelle Restrepo, Mihir Patel, Mik Vyatskov, Mikayel Samvelyan, Mike Clark, Mike Macey, Mike Wang, Miquel Jubert Hermoso, Mo Metanat, Mohammad Rastegari, Munish Bansal, Nandhini Santhanam, Natascha Parks, Natasha White, Navyata Bawa, Nayan Singhal, Nick Egebo, Nicolas Usunier, Nikhil Mehta, Nikolay Pavlovich Laptev, Ning Dong, Norman Cheng, Oleg Chernoguz, Olivia Hart, Omkar Salpekar, Ozlem Kalinli, Parkin Kent, Parth Parekh, Paul Saab, Pavan Balaji, Pedro Rittner, Philip Bontrager, Pierre Roux, Piotr Dollar, Polina Zvyagina, Prashant Ratanchandani, Pritish Yuvraj, Qian Liang, Rachad Alao, Rachel Rodriguez, Rafi Ayub, Raghotham Murthy, Raghu Nayani, Rahul Mitra, Rangaprabhu Parthasarathy, Raymond Li, Rebekkah Hogan, Robin Battey, Rocky Wang, Russ Howes, Ruty Rinott, Sachin Mehta, Sachin Siby, Sai Jayesh Bondu, Samyak Datta, Sara Chugh, Sara Hunt, Sargun Dhillon, Sasha Sidorov, Satadru Pan, Saurabh Mahajan, Saurabh Verma, Seiji Yamamoto, Sharadh Ramaswamy, Shaun Lindsay, Shaun Lindsay, Sheng Feng, Shenghao Lin, Shengxin Cindy Zha, Shishir Patil, Shiva Shankar, Shuqiang Zhang, Shuqiang Zhang, Sinong Wang, Sneha Agarwal, Soji Sajuyigbe, Soumith Chintala, Stephanie Max, Stephen Chen, Steve Kehoe, Steve Satterfield, Sudarshan Govindaprasad, Sumit Gupta, Summer Deng, Sungmin Cho, Sunny Virk, Suraj Subramanian, Sy Choudhury, Sydney Goldman, Tal Remez, Tamar Glaser, Tamara Best, Thilo Koehler, Thomas Robinson, Tianhe Li, Tianjun Zhang, Tim Matthews, Timothy Chou, Tzook Shaked, Varun Vontimitta, Victoria Ajayi, Victoria Montanez, Vijai Mohan, Vinay Satish Kumar, Vishal Mangla, Vlad Ionescu, Vlad Poenaru, Vlad Tiberiu Mihailescu, Vladimir Ivanov, Wei Li, Wenchen Wang, Wenwen Jiang, Wes Bouaziz, Will Constable, Xiaocheng Tang, Xiaojian Wu, Xiaolan Wang, Xilun Wu, Xinbo Gao, Yaniv Kleinman, Yanjun Chen, Ye Hu, Ye Jia, Ye Qi, Yenda Li, Yilin Zhang, Ying Zhang, Yossi Adi, Youngjin Nam, Yu, Wang, Yu Zhao, Yuchen Hao, Yundi Qian, Yunlu Li, Yuzi He, Zach Rait, Zachary DeVito, Zef Rosnbrick, Zhaoduo Wen, Zhenyu Yang, Zhiwei Zhao, Zhiyu Ma. </span>The Llama 3 Herd of Models. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">https://arxiv.org/abs/2407.21783</a></li><li><span>Vijay Korthikanti, Jared Casper, Sangkug Lym, Lawrence McAfee, Michael Andersch, Mohammad Shoeybi, Bryan Catanzaro. </span>Reducing Activation Recomputation in Large Transformer Models. <a href="https://arxiv.org/abs/2205.05198" rel="noopener">https://arxiv.org/abs/2205.05198</a></li><li><span>Wanchao Liang, Tianyu Liu, Less Wright, Will Constable, Andrew Gu, Chien-Chin Huang, Iris Zhang, Wei Feng, Howard Huang, Junjie Wang, Sanket Purandare, Gokul Nadathur, Stratos Idreos. </span>TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training. <a href="https://arxiv.org/abs/2410.06511" rel="noopener">https://arxiv.org/abs/2410.06511</a></li><li><span>Ziming Liu, Shenggan Cheng, Haotian Zhou, Yang You. </span>Hanayo: Harnessing Wave-like Pipeline Parallelism for Enhanced Large Model Training Efficiency. <a href="https://arxiv.org/abs/2308.15762" rel="noopener">https://arxiv.org/abs/2308.15762</a></li><li><span>Deepak Narayanan, Mohammad Shoeybi, Jared Casper, Patrick LeGresley, Mostofa Patwary, Vijay Anand Korthikanti, Dmitri Vainbrand, Prethvi Kashinkunti, Julie Bernauer, Bryan Catanzaro, Amar Phanishayee, Matei Zaharia. </span>Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM. <a href="https://arxiv.org/abs/2104.04473" rel="noopener">https://arxiv.org/abs/2104.04473</a></li><li><span>Penghui Qi, Xinyi Wan, Guangxing Huang, Min Lin. </span>Zero Bubble Pipeline Parallelism. <a href="https://arxiv.org/abs/2401.10241" rel="noopener">https://arxiv.org/abs/2401.10241</a></li><li><span>Penghui Qi, Xinyi Wan, Nyamdavaa Amar, Min Lin. </span>Pipeline Parallelism with Controllable Memory. <a href="https://arxiv.org/abs/2405.15362" rel="noopener">https://arxiv.org/abs/2405.15362</a></li><li><span>Sea AI Lab, zero-bubble repository. </span>sail-sg/zero-bubble-pipeline-parallelism. <a href="https://github.com/sail-sg/zero-bubble-pipeline-parallelism" rel="noopener">https://github.com/sail-sg/zero-bubble-pipeline-parallelism</a></li><li><span>Ao Sun, Weilin Zhao, Xu Han, Cheng Yang, Xinrong Zhang, Zhiyuan Liu, Chuan Shi, Maosong Sun. </span>Seq1F1B: Efficient Sequence-Level Pipeline Parallelism for Large Language Model Training. <a href="https://arxiv.org/abs/2406.03488" rel="noopener">https://arxiv.org/abs/2406.03488</a></li><li><span>Sun et al. 2024b (AdaPipe). </span>AdaPipe: Optimizing Pipeline Parallelism with Adaptive Recomputation and Partitioning. <a href="https://pacman.cs.tsinghua.edu.cn/~cwg/publication/10-1145-3620666-3651359/10-1145-3620666-3651359.pdf" rel="noopener">https://pacman.cs.tsinghua.edu.cn/~cwg/publication/10-1145-3620666-3651359/10-1145-3620666-3651359.pdf</a></li><li><span>Kimi Team, Yifan Bai, Yiping Bao, Y. Charles, Cheng Chen, Guanduo Chen, Haiting Chen, Huarong Chen, Jiahao Chen, Ningxin Chen, Ruijue Chen, Yanru Chen, Yuankun Chen, Yutian Chen, Zhuofu Chen, Jialei Cui, Hao Ding, Mengnan Dong, Angang Du, Chenzhuang Du, Dikang Du, Yulun Du, Yu Fan, Yichen Feng, Kelin Fu, Bofei Gao, Chenxiao Gao, Hongcheng Gao, Peizhong Gao, Tong Gao, Yuyao Ge, Shangyi Geng, Qizheng Gu, Xinran Gu, Longyu Guan, Haiqing Guo, Jianhang Guo, Xiaoru Hao, Tianhong He, Weiran He, Wenyang He, Yunjia He, Chao Hong, Hao Hu, Yangyang Hu, Zhenxing Hu, Weixiao Huang, Zhiqi Huang, Zihao Huang, Tao Jiang, Zhejun Jiang, Xinyi Jin, Yongsheng Kang, Guokun Lai, Cheng Li, Fang Li, Haoyang Li, Ming Li, Wentao Li, Yang Li, Yanhao Li, Yiwei Li, Zhaowei Li, Zheming Li, Hongzhan Lin, Xiaohan Lin, Zongyu Lin, Chengyin Liu, Chenyu Liu, Hongzhang Liu, Jingyuan Liu, Junqi Liu, Liang Liu, Shaowei Liu, T. Y. Liu, Tianwei Liu, Weizhou Liu, Yangyang Liu, Yibo Liu, Yiping Liu, Yue Liu, Zhengying Liu, Enzhe Lu, Haoyu Lu, Lijun Lu, Yashuo Luo, Shengling Ma, Xinyu Ma, Yingwei Ma, Shaoguang Mao, Jie Mei, Xin Men, Yibo Miao, Siyuan Pan, Yebo Peng, Ruoyu Qin, Zeyu Qin, Bowen Qu, Zeyu Shang, Lidong Shi, Shengyuan Shi, Feifan Song, Jianlin Su, Zhengyuan Su, Lin Sui, Xinjie Sun, Flood Sung, Yunpeng Tai, Heyi Tang, Jiawen Tao, Qifeng Teng, Chaoran Tian, Chensi Wang, Dinglu Wang, Feng Wang, Hailong Wang, Haiming Wang, Jianzhou Wang, Jiaxing Wang, Jinhong Wang, Shengjie Wang, Shuyi Wang, Si Wang, Xinyuan Wang, Yao Wang, Yejie Wang, Yiqin Wang, Yuxin Wang, Yuzhi Wang, Zhaoji Wang, Zhengtao Wang, Zhengtao Wang, Zhexu Wang, Chu Wei, Qianqian Wei, Haoning Wu, Wenhao Wu, Xingzhe Wu, Yuxin Wu, Chenjun Xiao, Jin Xie, Xiaotong Xie, Weimin Xiong, Boyu Xu, Jinjing Xu, L. H. Xu, Lin Xu, Suting Xu, Weixin Xu, Xinran Xu, Yangchuan Xu, Ziyao Xu, Jing Xu, Jing Xu, Junjie Yan, Yuzi Yan, Hao Yang, Xiaofei Yang, Yi Yang, Ying Yang, Zhen Yang, Zhilin Yang, Zonghan Yang, Haotian Yao, Xingcheng Yao, Wenjie Ye, Zhuorui Ye, Bohong Yin, Longhui Yu, Enming Yuan, Hongbang Yuan, Mengjie Yuan, Siyu Yuan, Haobing Zhan, Dehao Zhang, Hao Zhang, Wanlu Zhang, Xiaobin Zhang, Yadong Zhang, Yangkun Zhang, Yichi Zhang, Yizhi Zhang, Yongting Zhang, Yu Zhang, Yutao Zhang, Yutong Zhang, Zheng Zhang, Haotian Zhao, Yikai Zhao, Zijia Zhao, Huabin Zheng, Shaojie Zheng, Longguang Zhong, Jianren Zhou, Xinyu Zhou, Zaida Zhou, Jinguo Zhu, Zhen Zhu, Weiyu Zhuang, Xinxing Zu. </span>Kimi K2: Open Agentic Intelligence. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">https://arxiv.org/abs/2507.20534</a></li><li><span>Zijie Yan, Hongxiao Bai, Xin Yao, Dennis Liu, Tong Liu, Hongbin Liu, Pingtian Li, Evan Wu, Shiqing Fan, Li Tao, Robin Zhang, Yuzhong Wang, Shifang Xu, Jack Chang, Xuwen Chen, Kunlun Li, Yan Bai, Gao Deng, Nan Zheng, Vijay Anand Korthikanti, Abhinav Khattar, Ethan He, Soham Govande, Sangkug Lym, Zhongbo Zhu, Qi Zhang, Haochen Yuan, Xiaowei Ren, Deyu Fu, Tailai Ma, Shunkang Zhang, Jiang Shao, Ray Wang, Vasudevan Rengasamy, Rachit Garg, Santosh Bhavani, Xipeng Li, Chandler Zhou, David Wu, Yingcan Wei, Ashwath Aithal, Michael Andersch, Mohammad Shoeybi, Jiajie Yao, June Yang. </span>Scalable Training of Mixture-of-Experts Models with Megatron Core. <a href="https://arxiv.org/abs/2603.07685" rel="noopener">https://arxiv.org/abs/2603.07685</a></li></ol></section></article></main>
+<section id="references" class="core"><h2>References</h2><ol><li><span>DeepSeek-AI 2025, DualPipe repository. </span>deepseek-ai/DualPipe. <a href="https://github.com/deepseek-ai/DualPipe" rel="noopener">https://github.com/deepseek-ai/DualPipe</a></li><li><span>DeepSeek-AI, Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang, Bochao Wu, Chengda Lu, Chenggang Zhao, Chengqi Deng, Chenyu Zhang, Chong Ruan, Damai Dai, Daya Guo, Dejian Yang, Deli Chen, Dongjie Ji, Erhang Li, Fangyun Lin, Fucong Dai, Fuli Luo, Guangbo Hao, Guanting Chen, Guowei Li, H. Zhang, Han Bao, Hanwei Xu, Haocheng Wang, Haowei Zhang, Honghui Ding, Huajian Xin, Huazuo Gao, Hui Li, Hui Qu, J. L. Cai, Jian Liang, Jianzhong Guo, Jiaqi Ni, Jiashi Li, Jiawei Wang, Jin Chen, Jingchang Chen, Jingyang Yuan, Junjie Qiu, Junlong Li, Junxiao Song, Kai Dong, Kai Hu, Kaige Gao, Kang Guan, Kexin Huang, Kuai Yu, Lean Wang, Lecong Zhang, Lei Xu, Leyi Xia, Liang Zhao, Litong Wang, Liyue Zhang, Meng Li, Miaojun Wang, Mingchuan Zhang, Minghua Zhang, Minghui Tang, Mingming Li, Ning Tian, Panpan Huang, Peiyi Wang, Peng Zhang, Qiancheng Wang, Qihao Zhu, Qinyu Chen, Qiushi Du, R. J. Chen, R. L. Jin, Ruiqi Ge, Ruisong Zhang, Ruizhe Pan, Runji Wang, Runxin Xu, Ruoyu Zhang, Ruyi Chen, S. S. Li, Shanghao Lu, Shangyan Zhou, Shanhuang Chen, Shaoqing Wu, Shengfeng Ye, Shengfeng Ye, Shirong Ma, Shiyu Wang, Shuang Zhou, Shuiping Yu, Shunfeng Zhou, Shuting Pan, T. Wang, Tao Yun, Tian Pei, Tianyu Sun, W. L. Xiao, Wangding Zeng, Wanjia Zhao, Wei An, Wen Liu, Wenfeng Liang, Wenjun Gao, Wenqin Yu, Wentao Zhang, X. Q. Li, Xiangyue Jin, Xianzu Wang, Xiao Bi, Xiaodong Liu, Xiaohan Wang, Xiaojin Shen, Xiaokang Chen, Xiaokang Zhang, Xiaosha Chen, Xiaotao Nie, Xiaowen Sun, Xiaoxiang Wang, Xin Cheng, Xin Liu, Xin Xie, Xingchao Liu, Xingkai Yu, Xinnan Song, Xinxia Shan, Xinyi Zhou, Xinyu Yang, Xinyuan Li, Xuecheng Su, Xuheng Lin, Y. K. Li, Y. Q. Wang, Y. X. Wei, Y. X. Zhu, Yang Zhang, Yanhong Xu, Yanhong Xu, Yanping Huang, Yao Li, Yao Zhao, Yaofeng Sun, Yaohui Li, Yaohui Wang, Yi Yu, Yi Zheng, Yichao Zhang, Yifan Shi, Yiliang Xiong, Ying He, Ying Tang, Yishi Piao, Yisong Wang, Yixuan Tan, Yiyang Ma, Yiyuan Liu, Yongqiang Guo, Yu Wu, Yuan Ou, Yuchen Zhu, Yuduan Wang, Yue Gong, Yuheng Zou, Yujia He, Yukun Zha, Yunfan Xiong, Yunxian Ma, Yuting Yan, Yuxiang Luo, Yuxiang You, Yuxuan Liu, Yuyang Zhou, Z. F. Wu, Z. Z. Ren, Zehui Ren, Zhangli Sha, Zhe Fu, Zhean Xu, Zhen Huang, Zhen Zhang, Zhenda Xie, Zhengyan Zhang, Zhewen Hao, Zhibin Gou, Zhicheng Ma, Zhigang Yan, Zhihong Shao, Zhipeng Xu, Zhiyu Wu, Zhongyu Zhang, Zhuoshu Li, Zihui Gu, Zijia Zhu, Zijun Liu, Zilin Li, Ziwei Xie, Ziyang Song, Ziyi Gao, Zizheng Pan. </span>DeepSeek-V3 Technical Report. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">https://arxiv.org/abs/2412.19437</a></li><li><span>Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad Al-Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten, Alex Vaughan, Amy Yang, Angela Fan, Anirudh Goyal, Anthony Hartshorn, Aobo Yang, Archi Mitra, Archie Sravankumar, Artem Korenev, Arthur Hinsvark, Arun Rao, Aston Zhang, Aurelien Rodriguez, Austen Gregerson, Ava Spataru, Baptiste Roziere, Bethany Biron, Binh Tang, Bobbie Chern, Charlotte Caucheteux, Chaya Nayak, Chloe Bi, Chris Marra, Chris McConnell, Christian Keller, Christophe Touret, Chunyang Wu, Corinne Wong, Cristian Canton Ferrer, Cyrus Nikolaidis, Damien Allonsius, Daniel Song, Danielle Pintz, Danny Livshits, Danny Wyatt, David Esiobu, Dhruv Choudhary, Dhruv Mahajan, Diego Garcia-Olano, Diego Perino, Dieuwke Hupkes, Egor Lakomkin, Ehab AlBadawy, Elina Lobanova, Emily Dinan, Eric Michael Smith, Filip Radenovic, Francisco Guzmán, Frank Zhang, Gabriel Synnaeve, Gabrielle Lee, Georgia Lewis Anderson, Govind Thattai, Graeme Nail, Gregoire Mialon, Guan Pang, Guillem Cucurell, Hailey Nguyen, Hannah Korevaar, Hu Xu, Hugo Touvron, Iliyan Zarov, Imanol Arrieta Ibarra, Isabel Kloumann, Ishan Misra, Ivan Evtimov, Jack Zhang, Jade Copet, Jaewon Lee, Jan Geffert, Jana Vranes, Jason Park, Jay Mahadeokar, Jeet Shah, Jelmer van der Linde, Jennifer Billock, Jenny Hong, Jenya Lee, Jeremy Fu, Jianfeng Chi, Jianyu Huang, Jiawen Liu, Jie Wang, Jiecao Yu, Joanna Bitton, Joe Spisak, Jongsoo Park, Joseph Rocca, Joshua Johnstun, Joshua Saxe, Junteng Jia, Kalyan Vasuden Alwala, Karthik Prasad, Kartikeya Upasani, Kate Plawiak, Ke Li, Kenneth Heafield, Kevin Stone, Khalid El-Arini, Krithika Iyer, Kshitiz Malik, Kuenley Chiu, Kunal Bhalla, Kushal Lakhotia, Lauren Rantala-Yeary, Laurens van der Maaten, Lawrence Chen, Liang Tan, Liz Jenkins, Louis Martin, Lovish Madaan, Lubo Malo, Lukas Blecher, Lukas Landzaat, Luke de Oliveira, Madeline Muzzi, Mahesh Pasupuleti, Mannat Singh, Manohar Paluri, Marcin Kardas, Maria Tsimpoukelli, Mathew Oldham, Mathieu Rita, Maya Pavlova, Melanie Kambadur, Mike Lewis, Min Si, Mitesh Kumar Singh, Mona Hassan, Naman Goyal, Narjes Torabi, Nikolay Bashlykov, Nikolay Bogoychev, Niladri Chatterji, Ning Zhang, Olivier Duchenne, Onur Çelebi, Patrick Alrassy, Pengchuan Zhang, Pengwei Li, Petar Vasic, Peter Weng, Prajjwal Bhargava, Pratik Dubal, Praveen Krishnan, Punit Singh Koura, Puxin Xu, Qing He, Qingxiao Dong, Ragavan Srinivasan, Raj Ganapathy, Ramon Calderer, Ricardo Silveira Cabral, Robert Stojnic, Roberta Raileanu, Rohan Maheswari, Rohit Girdhar, Rohit Patel, Romain Sauvestre, Ronnie Polidoro, Roshan Sumbaly, Ross Taylor, Ruan Silva, Rui Hou, Rui Wang, Saghar Hosseini, Sahana Chennabasappa, Sanjay Singh, Sean Bell, Seohyun Sonia Kim, Sergey Edunov, Shaoliang Nie, Sharan Narang, Sharath Raparthy, Sheng Shen, Shengye Wan, Shruti Bhosale, Shun Zhang, Simon Vandenhende, Soumya Batra, Spencer Whitman, Sten Sootla, Stephane Collot, Suchin Gururangan, Sydney Borodinsky, Tamar Herman, Tara Fowler, Tarek Sheasha, Thomas Georgiou, Thomas Scialom, Tobias Speckbacher, Todor Mihaylov, Tong Xiao, Ujjwal Karn, Vedanuj Goswami, Vibhor Gupta, Vignesh Ramanathan, Viktor Kerkez, Vincent Gonguet, Virginie Do, Vish Vogeti, Vítor Albiero, Vladan Petrovic, Weiwei Chu, Wenhan Xiong, Wenyin Fu, Whitney Meers, Xavier Martinet, Xiaodong Wang, Xiaofang Wang, Xiaoqing Ellen Tan, Xide Xia, Xinfeng Xie, Xuchao Jia, Xuewei Wang, Yaelle Goldschlag, Yashesh Gaur, Yasmine Babaei, Yi Wen, Yiwen Song, Yuchen Zhang, Yue Li, Yuning Mao, Zacharie Delpierre Coudert, Zheng Yan, Zhengxing Chen, Zoe Papakipos, Aaditya Singh, Aayushi Srivastava, Abha Jain, Adam Kelsey, Adam Shajnfeld, Adithya Gangidi, Adolfo Victoria, Ahuva Goldstand, Ajay Menon, Ajay Sharma, Alex Boesenberg, Alexei Baevski, Allie Feinstein, Amanda Kallet, Amit Sangani, Amos Teo, Anam Yunus, Andrei Lupu, Andres Alvarado, Andrew Caples, Andrew Gu, Andrew Ho, Andrew Poulton, Andrew Ryan, Ankit Ramchandani, Annie Dong, Annie Franco, Anuj Goyal, Aparajita Saraf, Arkabandhu Chowdhury, Ashley Gabriel, Ashwin Bharambe, Assaf Eisenman, Azadeh Yazdan, Beau James, Ben Maurer, Benjamin Leonhardi, Bernie Huang, Beth Loyd, Beto De Paola, Bhargavi Paranjape, Bing Liu, Bo Wu, Boyu Ni, Braden Hancock, Bram Wasti, Brandon Spence, Brani Stojkovic, Brian Gamido, Britt Montalvo, Carl Parker, Carly Burton, Catalina Mejia, Ce Liu, Changhan Wang, Changkyu Kim, Chao Zhou, Chester Hu, Ching-Hsiang Chu, Chris Cai, Chris Tindal, Christoph Feichtenhofer, Cynthia Gao, Damon Civin, Dana Beaty, Daniel Kreymer, Daniel Li, David Adkins, David Xu, Davide Testuggine, Delia David, Devi Parikh, Diana Liskovich, Didem Foss, Dingkang Wang, Duc Le, Dustin Holland, Edward Dowling, Eissa Jamil, Elaine Montgomery, Eleonora Presani, Emily Hahn, Emily Wood, Eric-Tuan Le, Erik Brinkman, Esteban Arcaute, Evan Dunbar, Evan Smothers, Fei Sun, Felix Kreuk, Feng Tian, Filippos Kokkinos, Firat Ozgenel, Francesco Caggioni, Frank Kanayet, Frank Seide, Gabriela Medina Florez, Gabriella Schwarz, Gada Badeer, Georgia Swee, Gil Halpern, Grant Herman, Grigory Sizov, Guangyi, Zhang, Guna Lakshminarayanan, Hakan Inan, Hamid Shojanazeri, Han Zou, Hannah Wang, Hanwen Zha, Haroun Habeeb, Harrison Rudolph, Helen Suk, Henry Aspegren, Hunter Goldman, Hongyuan Zhan, Ibrahim Damlaj, Igor Molybog, Igor Tufanov, Ilias Leontiadis, Irina-Elena Veliche, Itai Gat, Jake Weissman, James Geboski, James Kohli, Janice Lam, Japhet Asher, Jean-Baptiste Gaya, Jeff Marcus, Jeff Tang, Jennifer Chan, Jenny Zhen, Jeremy Reizenstein, Jeremy Teboul, Jessica Zhong, Jian Jin, Jingyi Yang, Joe Cummings, Jon Carvill, Jon Shepard, Jonathan McPhie, Jonathan Torres, Josh Ginsburg, Junjie Wang, Kai Wu, Kam Hou U, Karan Saxena, Kartikay Khandelwal, Katayoun Zand, Kathy Matosich, Kaushik Veeraraghavan, Kelly Michelena, Keqian Li, Kiran Jagadeesh, Kun Huang, Kunal Chawla, Kyle Huang, Lailin Chen, Lakshya Garg, Lavender A, Leandro Silva, Lee Bell, Lei Zhang, Liangpeng Guo, Licheng Yu, Liron Moshkovich, Luca Wehrstedt, Madian Khabsa, Manav Avalani, Manish Bhatt, Martynas Mankus, Matan Hasson, Matthew Lennie, Matthias Reso, Maxim Groshev, Maxim Naumov, Maya Lathi, Meghan Keneally, Miao Liu, Michael L. Seltzer, Michal Valko, Michelle Restrepo, Mihir Patel, Mik Vyatskov, Mikayel Samvelyan, Mike Clark, Mike Macey, Mike Wang, Miquel Jubert Hermoso, Mo Metanat, Mohammad Rastegari, Munish Bansal, Nandhini Santhanam, Natascha Parks, Natasha White, Navyata Bawa, Nayan Singhal, Nick Egebo, Nicolas Usunier, Nikhil Mehta, Nikolay Pavlovich Laptev, Ning Dong, Norman Cheng, Oleg Chernoguz, Olivia Hart, Omkar Salpekar, Ozlem Kalinli, Parkin Kent, Parth Parekh, Paul Saab, Pavan Balaji, Pedro Rittner, Philip Bontrager, Pierre Roux, Piotr Dollar, Polina Zvyagina, Prashant Ratanchandani, Pritish Yuvraj, Qian Liang, Rachad Alao, Rachel Rodriguez, Rafi Ayub, Raghotham Murthy, Raghu Nayani, Rahul Mitra, Rangaprabhu Parthasarathy, Raymond Li, Rebekkah Hogan, Robin Battey, Rocky Wang, Russ Howes, Ruty Rinott, Sachin Mehta, Sachin Siby, Sai Jayesh Bondu, Samyak Datta, Sara Chugh, Sara Hunt, Sargun Dhillon, Sasha Sidorov, Satadru Pan, Saurabh Mahajan, Saurabh Verma, Seiji Yamamoto, Sharadh Ramaswamy, Shaun Lindsay, Shaun Lindsay, Sheng Feng, Shenghao Lin, Shengxin Cindy Zha, Shishir Patil, Shiva Shankar, Shuqiang Zhang, Shuqiang Zhang, Sinong Wang, Sneha Agarwal, Soji Sajuyigbe, Soumith Chintala, Stephanie Max, Stephen Chen, Steve Kehoe, Steve Satterfield, Sudarshan Govindaprasad, Sumit Gupta, Summer Deng, Sungmin Cho, Sunny Virk, Suraj Subramanian, Sy Choudhury, Sydney Goldman, Tal Remez, Tamar Glaser, Tamara Best, Thilo Koehler, Thomas Robinson, Tianhe Li, Tianjun Zhang, Tim Matthews, Timothy Chou, Tzook Shaked, Varun Vontimitta, Victoria Ajayi, Victoria Montanez, Vijai Mohan, Vinay Satish Kumar, Vishal Mangla, Vlad Ionescu, Vlad Poenaru, Vlad Tiberiu Mihailescu, Vladimir Ivanov, Wei Li, Wenchen Wang, Wenwen Jiang, Wes Bouaziz, Will Constable, Xiaocheng Tang, Xiaojian Wu, Xiaolan Wang, Xilun Wu, Xinbo Gao, Yaniv Kleinman, Yanjun Chen, Ye Hu, Ye Jia, Ye Qi, Yenda Li, Yilin Zhang, Ying Zhang, Yossi Adi, Youngjin Nam, Yu, Wang, Yu Zhao, Yuchen Hao, Yundi Qian, Yunlu Li, Yuzi He, Zach Rait, Zachary DeVito, Zef Rosnbrick, Zhaoduo Wen, Zhenyu Yang, Zhiwei Zhao, Zhiyu Ma. </span>The Llama 3 Herd of Models. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">https://arxiv.org/abs/2407.21783</a></li><li><span>Kimi Team, Yifan Bai, Yiping Bao, Y. Charles, Cheng Chen, Guanduo Chen, Haiting Chen, Huarong Chen, Jiahao Chen, Ningxin Chen, Ruijue Chen, Yanru Chen, Yuankun Chen, Yutian Chen, Zhuofu Chen, Jialei Cui, Hao Ding, Mengnan Dong, Angang Du, Chenzhuang Du, Dikang Du, Yulun Du, Yu Fan, Yichen Feng, Kelin Fu, Bofei Gao, Chenxiao Gao, Hongcheng Gao, Peizhong Gao, Tong Gao, Yuyao Ge, Shangyi Geng, Qizheng Gu, Xinran Gu, Longyu Guan, Haiqing Guo, Jianhang Guo, Xiaoru Hao, Tianhong He, Weiran He, Wenyang He, Yunjia He, Chao Hong, Hao Hu, Yangyang Hu, Zhenxing Hu, Weixiao Huang, Zhiqi Huang, Zihao Huang, Tao Jiang, Zhejun Jiang, Xinyi Jin, Yongsheng Kang, Guokun Lai, Cheng Li, Fang Li, Haoyang Li, Ming Li, Wentao Li, Yang Li, Yanhao Li, Yiwei Li, Zhaowei Li, Zheming Li, Hongzhan Lin, Xiaohan Lin, Zongyu Lin, Chengyin Liu, Chenyu Liu, Hongzhang Liu, Jingyuan Liu, Junqi Liu, Liang Liu, Shaowei Liu, T. Y. Liu, Tianwei Liu, Weizhou Liu, Yangyang Liu, Yibo Liu, Yiping Liu, Yue Liu, Zhengying Liu, Enzhe Lu, Haoyu Lu, Lijun Lu, Yashuo Luo, Shengling Ma, Xinyu Ma, Yingwei Ma, Shaoguang Mao, Jie Mei, Xin Men, Yibo Miao, Siyuan Pan, Yebo Peng, Ruoyu Qin, Zeyu Qin, Bowen Qu, Zeyu Shang, Lidong Shi, Shengyuan Shi, Feifan Song, Jianlin Su, Zhengyuan Su, Lin Sui, Xinjie Sun, Flood Sung, Yunpeng Tai, Heyi Tang, Jiawen Tao, Qifeng Teng, Chaoran Tian, Chensi Wang, Dinglu Wang, Feng Wang, Hailong Wang, Haiming Wang, Jianzhou Wang, Jiaxing Wang, Jinhong Wang, Shengjie Wang, Shuyi Wang, Si Wang, Xinyuan Wang, Yao Wang, Yejie Wang, Yiqin Wang, Yuxin Wang, Yuzhi Wang, Zhaoji Wang, Zhengtao Wang, Zhengtao Wang, Zhexu Wang, Chu Wei, Qianqian Wei, Haoning Wu, Wenhao Wu, Xingzhe Wu, Yuxin Wu, Chenjun Xiao, Jin Xie, Xiaotong Xie, Weimin Xiong, Boyu Xu, Jinjing Xu, L. H. Xu, Lin Xu, Suting Xu, Weixin Xu, Xinran Xu, Yangchuan Xu, Ziyao Xu, Jing Xu, Jing Xu, Junjie Yan, Yuzi Yan, Hao Yang, Xiaofei Yang, Yi Yang, Ying Yang, Zhen Yang, Zhilin Yang, Zonghan Yang, Haotian Yao, Xingcheng Yao, Wenjie Ye, Zhuorui Ye, Bohong Yin, Longhui Yu, Enming Yuan, Hongbang Yuan, Mengjie Yuan, Siyu Yuan, Haobing Zhan, Dehao Zhang, Hao Zhang, Wanlu Zhang, Xiaobin Zhang, Yadong Zhang, Yangkun Zhang, Yichi Zhang, Yizhi Zhang, Yongting Zhang, Yu Zhang, Yutao Zhang, Yutong Zhang, Zheng Zhang, Haotian Zhao, Yikai Zhao, Zijia Zhao, Huabin Zheng, Shaojie Zheng, Longguang Zhong, Jianren Zhou, Xinyu Zhou, Zaida Zhou, Jinguo Zhu, Zhen Zhu, Weiyu Zhuang, Xinxing Zu. </span>Kimi K2: Open Agentic Intelligence. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">https://arxiv.org/abs/2507.20534</a></li><li><span>Vijay Korthikanti, Jared Casper, Sangkug Lym, Lawrence McAfee, Michael Andersch, Mohammad Shoeybi, Bryan Catanzaro. </span>Reducing Activation Recomputation in Large Transformer Models. <a href="https://arxiv.org/abs/2205.05198" rel="noopener">https://arxiv.org/abs/2205.05198</a></li><li><span>Wanchao Liang, Tianyu Liu, Less Wright, Will Constable, Andrew Gu, Chien-Chin Huang, Iris Zhang, Wei Feng, Howard Huang, Junjie Wang, Sanket Purandare, Gokul Nadathur, Stratos Idreos. </span>TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training. <a href="https://arxiv.org/abs/2410.06511" rel="noopener">https://arxiv.org/abs/2410.06511</a></li><li><span>Ziming Liu, Shenggan Cheng, Haotian Zhou, Yang You. </span>Hanayo: Harnessing Wave-like Pipeline Parallelism for Enhanced Large Model Training Efficiency. <a href="https://arxiv.org/abs/2308.15762" rel="noopener">https://arxiv.org/abs/2308.15762</a></li><li><span>Deepak Narayanan, Mohammad Shoeybi, Jared Casper, Patrick LeGresley, Mostofa Patwary, Vijay Anand Korthikanti, Dmitri Vainbrand, Prethvi Kashinkunti, Julie Bernauer, Bryan Catanzaro, Amar Phanishayee, Matei Zaharia. </span>Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM. <a href="https://arxiv.org/abs/2104.04473" rel="noopener">https://arxiv.org/abs/2104.04473</a></li><li><span>Penghui Qi, Xinyi Wan, Guangxing Huang, Min Lin. </span>Zero Bubble Pipeline Parallelism. <a href="https://arxiv.org/abs/2401.10241" rel="noopener">https://arxiv.org/abs/2401.10241</a></li><li><span>Penghui Qi, Xinyi Wan, Nyamdavaa Amar, Min Lin. </span>Pipeline Parallelism with Controllable Memory. <a href="https://arxiv.org/abs/2405.15362" rel="noopener">https://arxiv.org/abs/2405.15362</a></li><li><span>Sea AI Lab, zero-bubble repository. </span>sail-sg/zero-bubble-pipeline-parallelism. <a href="https://github.com/sail-sg/zero-bubble-pipeline-parallelism" rel="noopener">https://github.com/sail-sg/zero-bubble-pipeline-parallelism</a></li><li><span>Ao Sun, Weilin Zhao, Xu Han, Cheng Yang, Xinrong Zhang, Zhiyuan Liu, Chuan Shi, Maosong Sun. </span>Seq1F1B: Efficient Sequence-Level Pipeline Parallelism for Large Language Model Training. <a href="https://arxiv.org/abs/2406.03488" rel="noopener">https://arxiv.org/abs/2406.03488</a></li><li><span>Sun et al. 2024b (AdaPipe). </span>AdaPipe: Optimizing Pipeline Parallelism with Adaptive Recomputation and Partitioning. <a href="https://pacman.cs.tsinghua.edu.cn/~cwg/publication/10-1145-3620666-3651359/10-1145-3620666-3651359.pdf" rel="noopener">https://pacman.cs.tsinghua.edu.cn/~cwg/publication/10-1145-3620666-3651359/10-1145-3620666-3651359.pdf</a></li><li><span>Zijie Yan, Hongxiao Bai, Xin Yao, Dennis Liu, Tong Liu, Hongbin Liu, Pingtian Li, Evan Wu, Shiqing Fan, Li Tao, Robin Zhang, Yuzhong Wang, Shifang Xu, Jack Chang, Xuwen Chen, Kunlun Li, Yan Bai, Gao Deng, Nan Zheng, Vijay Anand Korthikanti, Abhinav Khattar, Ethan He, Soham Govande, Sangkug Lym, Zhongbo Zhu, Qi Zhang, Haochen Yuan, Xiaowei Ren, Deyu Fu, Tailai Ma, Shunkang Zhang, Jiang Shao, Ray Wang, Vasudevan Rengasamy, Rachit Garg, Santosh Bhavani, Xipeng Li, Chandler Zhou, David Wu, Yingcan Wei, Ashwath Aithal, Michael Andersch, Mohammad Shoeybi, Jiajie Yao, June Yang. </span>Scalable Training of Mixture-of-Experts Models with Megatron Core. <a href="https://arxiv.org/abs/2603.07685" rel="noopener">https://arxiv.org/abs/2603.07685</a></li></ol></section></article></main>
 <script>(()=>{var xe=Object.defineProperty;var de=(t,e)=>{for(var o in e)xe(t,o,{get:e[o],enumerable:!0})};var le={};de(le,{mount:()=>Be});var fe={gpipe:(t,e)=>(t-1)*(e.F+e.B+e.W),"1f1b":(t,e)=>(t-1)*(e.F+e.B+e.W),interleaved:(t,e,o)=>(t-1)*(e.F+e.B+e.W)/o,zbh1:(t,e)=>(t-1)*(e.F+e.B-e.W),zbh2:(t,e)=>(t-1)*(e.F+e.B-2*e.W),dualpipe:(t,e)=>(t/2-1)*(e.FB+e.B-2*e.W)},ie=(t,e)=>t*(e.F+e.B+e.W),ue=(t,e)=>Math.max(0,t)/(e+Math.max(0,t));var pe={F:1,B:1,W:1,p2p:0,aw:.5},K=pe,Q={F:18.522,B:18.086,W:9.337,p2p:.601,aw:.5};function ge(t,e,o){let c=[];for(let n=0;n<o;n++)c.push(t==="v"?n<e?n:2*e-1-n:n%e);return c}var O={gpipe:{label:"GPipe",fused:!0,place:"linear",v:1,cap:()=>1/0,mem:()=>1/0,fFirst:!0},"1f1b":{label:"1F1B",fused:!0,place:"linear",v:1,cap:(t,e)=>e-t,mem:(t,e)=>e-t},interleaved:{label:"interleaved 1F1B",fused:!0,place:"linear",v:null,order:"megatron"},zbh1:{label:"ZB-H1",fused:!1,place:"linear",v:1,cap:(t,e)=>e-t,mem:(t,e,o)=>e-t+t*o},zbh2:{label:"ZB-H2",fused:!1,place:"linear",v:1,cap:(t,e)=>2*(e-t)-1,mem:(t,e,o)=>2*(e-t)-1+2*t*o},zbv:{label:"V-shape (ZB-V-like)",fused:!1,place:"v",v:2,cap:(t,e)=>e,cap0:(t,e)=>(2*e-t-1)/2,mem:(t,e)=>e}};function ve(t,e,o,c){let n=[],i=[];for(let h=0;h<o*c;h++){let a=Math.floor(h/(e*c))*e+h%e,d=Math.floor(h/e)%c;n.push([a,d]),i.push([a,c-1-d])}let B=Math.min(o*c,(e-t-1)*2+(c-1)*e),b=[];for(let h=0;h<B;h++)b.push(["F",...n[h]]);let p=B,m=0;for(;p<o*c;)b.push(["F",...n[p++]]),b.push(["BW",...i[m++]]);for(;m<o*c;)b.push(["BW",...i[m++]]);return b}function J(t,{p:e=4,m:o=8,v:c=2,times:n=pe}={}){let i=O[t],B=i.place==="v"?2:i.v??c,b=i.place==="v"?2*e:B*e,p=ge(i.place,e,b),m=n.F/B,h=n.B/B,a=n.W/B,d=n.p2p??0,j=n.aw??.5,x=1/B,v={},W=(s,r,f)=>`${s},${r},${f}`,S=[],y=new Array(e).fill(0),z=new Array(e).fill(0),L=new Array(e).fill(0),E=new Array(e).fill(0),I=Array.from({length:e},(s,r)=>[...Array(b).keys()].filter(f=>p[f]===r)),l=Array.from({length:e},(s,r)=>({seq:i.order==="megatron"?ve(r,e,o,B).map(([f,k,q])=>[f,k,I[r][q]]):null,pos:0,fNext:{},wq:[],bq:[],done:0}));for(let s of l)for(let r=0;r<b;r++)s.fNext[r]=0;let _=e*0+b*o*(i.fused?2:3),R=(s,r,f)=>{if(s==="F"){if(r===0)return 0;let q=v[W("F",r-1,f)];return q==null?null:q+(p[r-1]===p[r]?0:d)}if(s==="B"||s==="BW"){let q=v[W("F",r,f)];if(q==null)return null;if(r===b-1)return q;let H=i.fused?"BW":"B",V=v[W(H,r+1,f)];return V==null?null:Math.max(q,V+(p[r+1]===p[r]?0:d))}return v[W("B",r,f)]},D={F:m,B:h,W:a,BW:h+a},ne=(s,r)=>{let f=0;for(let k=0;k<o;k++)v[W("F",r,k)]!=null&&v[W(i.fused?"BW":"B",r,k)]==null&&f++;return f*x};function g(s,r,f,k,q){let H=q+D[r];S.push({dev:s,kind:r,mb:k,stage:f,chunk:I[s].indexOf(f),t0:q,t1:H}),v[W(r,f,k)]=H,y[s]=H,r==="F"?(z[s]+=x,E[s]+=x):r==="B"?(z[s]+=-x+j*x,E[s]-=x):r==="W"?z[s]-=j*x:(z[s]-=x,E[s]-=x),L[s]=Math.max(L[s],z[s]),l[s].done++}let C=0;for(;S.length<_&&C++<1e6;){let s=-1;for(let u=0;u<e;u++)l[u].done<I[u].length*o*(i.fused?2:3)&&(s<0||y[u]<y[s])&&(s=u);let r=y[s],f=l[s],k=[],q=!1;if(f.seq){let[u,w,A]=f.seq[f.pos],N=R(u,A,w);N!=null&&k.push([u,A,w,Math.max(r,N)])}else{let u=I[s];for(let M of[...u].sort(($,P)=>P-$))for(let $=0;$<o;$++){let P=i.fused?"BW":"B";if(v[W(P,M,$)]!=null)continue;if(v[W("F",M,$)]==null)break;let oe=R(P,M,$);oe!=null&&k.push([P,M,$,Math.max(r,oe)]);break}let w=i.cap(s,e),A=i.mem(s,e,j),N=i.cap0?u.length&&ne(s,u[0]):0;for(let M of[...u].sort(($,P)=>P-$)){let $=f.fNext[M];if($>=o)continue;let P=R("F",M,$);if(!(P==null||!(i.cap0&&M===u[0]?N+x<=i.cap0(s,e)+1e-9:i.cap0||E[s]+x<=w+1e-9))){if(z[s]+x>A+1e-9){q=!0;continue}k.push(["F",M,$,Math.max(r,P)])}}if(!i.fused)for(let[M,$]of f.wq)k.push(["W",M,$,r])}let H=I[s].some(u=>f.fNext[u]<o),V=k.filter(u=>u[0]!=="W"&&u[3]<=r+1e-12),G=null;if(V.length){let u=i.fFirst&&H?["F","BW","B"]:["BW","B","F"];V.sort((w,A)=>u.indexOf(w[0])-u.indexOf(A[0])||A[1]-w[1]||w[2]-A[2]),i.fFirst&&H&&V[0][0]!=="F"?G=null:G=V[0]}if(!G&&!i.fused&&f.wq.length&&(k.filter(w=>w[0]!=="W").reduce((w,A)=>Math.min(w,A[3]),1/0)>=r+a-1e-12||q)&&(G=["W",...f.wq[0],r]),G){let[u,w,A,N]=G;u==="W"&&f.wq.shift(),u==="F"&&f.fNext[w]++,u==="B"&&f.wq.push([w,A]),f.seq&&(f.pos++,u==="F"&&(f.fNext[w]=Math.max(f.fNext[w],A+1))),g(s,u,w,A,N)}else{let u=k.filter(M=>M[3]>r).map(M=>M[3]),w=1/0;for(let M=0;M<e;M++)M!==s&&y[M]>r&&(w=Math.min(w,y[M]));let A=Math.min(m,h,i.fused?h+a:a),N=Math.min(...u,w===1/0?1/0:w,r+A);N>r||(N=r+A),y[s]=N}}if(S.length<_)throw new Error(`simulate(${t}): deadlock after ${S.length} of ${_} passes`);let U=new Array(e).fill(1/0),Z=new Array(e).fill(0);for(let s of S)U[s.dev]=Math.min(U[s.dev],s.t0),Z[s.dev]=Math.max(Z[s.dev],s.t1);let ae=U.map((s,r)=>Z[r]-s),re=Math.max(...ae),ce=ie(o,n),be=Math.max(...Z);return{ops:S,span:ae,cost:re,makespan:be,ideal:ce,phi:1-ce/re,peak:L,peakMax:Math.max(...L),p:e,m:o,v:B,S:b,name:t}}function T(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function ee(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let o;window.addEventListener("resize",()=>{clearTimeout(o),o=setTimeout(t,120)})}function F(t,e={},...o){let c=document.createElement(t);for(let[n,i]of Object.entries(e))n==="class"?c.className=i:n.startsWith("on")?c.addEventListener(n.slice(2),i):i!==!1&&i!=null&&c.setAttribute(n,i===!0?"":i);for(let n of o.flat())n!=null&&c.append(n.nodeType?n:document.createTextNode(n));return c}function Y(t,e,o,c,n){let i=F("select",{id:t},o.map(([B,b])=>F("option",{value:B,selected:B===c},b)));return i.addEventListener("change",()=>n(i.value)),{el:F("label",{class:"ctl",for:t},F("span",{class:"ctl-name"},e),i),input:i}}function X(t,e,o,c){let n=F("div",{class:"seg",role:"radiogroup"});for(let[i,B]of e){let b=`${t}-${i}`,p=F("input",{type:"radio",name:t,id:b,value:i,checked:i===o});p.addEventListener("change",()=>p.checked&&c(i)),n.append(p,F("label",{for:b},B))}return n}function te(t,e=1){let o=window.devicePixelRatio||1,c=t.clientWidth||300,n=Math.round(c*e);t.style.height=n+"px",t.width=Math.round(c*o),t.height=Math.round(n*o);let i=t.getContext("2d");return i.setTransform(o,0,0,o,0,0),i.clearRect(0,0,c,n),{ctx:i,W:c,H:n}}var we={gpipe:"gpipe","1f1b":"1f1b",interleaved:"interleaved",zbh1:"zbh1",zbh2:"zbh2"};function Be(t){let e={name:"1f1b",p:4,m:8,times:"unit"},o=F("canvas",{class:"hist",role:"img"}),c=F("div",{class:"fig-readout"}),n=Y("tl-s","schedule",Object.entries(O).map(([m,h])=>[m,h.label+(m==="interleaved"?" (v = 2)":"")]),e.name,m=>{e.name=m,p()}),i=X("tl-p",[["4","p = 4"],["8","p = 8"]],"4",m=>{e.p=+m,e.m<e.p&&(e.m=e.p),p()}),B=Y("tl-m","micro-batches",["4","8","12","16","24"].map(m=>[m,`n = ${m}`]),"8",m=>{e.m=+m,p()}),b=X("tl-t",[["unit","T_F = T_B = T_W"],["zb","profiled (Zero Bubble 1.5B)"]],"unit",m=>{e.times=m,p()});b.dataset.minLevel="2",t.append(F("div",{class:"fig-panel"},o,c),F("div",{class:"controls"},n.el,i,B.el,b));function p(){let m=e.times==="zb"?Q:K,h=e.name==="interleaved"?Math.ceil(Math.max(e.m,e.p)/e.p)*e.p:Math.max(e.m,e.p),a=J(e.name,{p:e.p,m:h,v:2,times:m}),{ctx:d,W:j,H:x}=te(o,.16+.055*e.p);d.font=`11px ${T("--sans")}`,d.textBaseline="middle";let v=64,W=6,S=j-v-8,y=(x-W-30)/e.p,z=a.makespan,L=g=>v+g/z*S,E={F:T("--decay"),B:T("--write"),BW:T("--write"),W:T("--read")};for(let g=0;g<e.p;g++){let C=W+g*y;d.fillStyle=T("--erase"),d.globalAlpha=.18,d.fillRect(v,C+2,S,y-4),d.globalAlpha=1,d.fillStyle=T("--muted"),d.textAlign="right",d.fillText(`device ${g+1}`,v-6,C+y/2)}d.textAlign="center";for(let g of a.ops){let C=W+g.dev*y,U=L(g.t0),Z=Math.max(1,L(g.t1)-L(g.t0)-.6);d.fillStyle=E[g.kind],d.fillRect(U,C+2,Z,y-4),g.chunk===1&&a.v>1&&(d.fillStyle=T("--bg"),d.globalAlpha=.35,d.fillRect(U,C+2,Z,(y-4)/3),d.globalAlpha=1),Z>13&&y>14&&(d.fillStyle=T("--bg"),d.fillText(String(g.mb+1),U+Z/2,C+y/2))}let I=[["forward",E.F],[O[e.name].fused?"backward (input + weight gradient)":"input-gradient pass",E.B]];O[e.name].fused||I.push(["weight-gradient pass",E.W]),I.push(["idle (bubble)",T("--erase")]);let l=v;d.textAlign="left";for(let[g,C]of I)d.fillStyle=C,d.globalAlpha=g.startsWith("idle")?.35:1,d.fillRect(l,x-18,10,10),d.globalAlpha=1,d.fillStyle=T("--muted"),d.fillText(g,l+14,x-13),l+=d.measureText(g).width+30;let _=we[e.name],R=_?ue(fe[_](e.p,m,2),ie(h,m)):null,D=g=>(100*g).toFixed(1)+"%",ne=a.peak.map(g=>g.toFixed(1)).join(", ");c.replaceChildren(F("p",{},`${h!==e.m?`(${e.m} micro-batches raised to ${h}: ${e.name==="interleaved"?"the interleaved schedule needs a multiple of the number of devices":"at least one per device"}.) `:""}${O[e.name].label}${e.name==="interleaved"?" with v = 2 chunks per device":""}, ${e.p} devices, ${h} micro-batches: idle share of the step \u03C6 = ${D(a.phi)}${R!=null&&e.times==="unit"?` (closed form ${D(R)})`:""}. Peak stored activations per device, in units of one micro-batch on one full stage: ${ne}.`),F("p",{"data-min-level":"2"},`\u03C6 = 1 \u2212 n\xB7(T_F + T_B + T_W) / (longest per-device span), Zero Bubble's bubble rate. ${e.times==="zb"?"Pass times T_F 18.5, T_B 18.1, T_W 9.3, T_p2p 0.6 ms (Qi et al. 2023, Table 9, measured for p = 8, n = 24).":"Equal pass times, no communication time."} A_W = A/2 assumed for memory held between an input-gradient and its weight-gradient pass (Zero Bubble's Table 1 implies about 0.94 A without attention scores; the first device's peak does not depend on it). Greedy simulator; the V-shape schedule is our approximation of ZB-V.`)),o.setAttribute("aria-label",c.textContent)}p(),ee(p)}var se={};de(se,{mount:()=>ye});function ye(t){let e={p:8,m:24,times:"zb"},o=F("canvas",{class:"hist",role:"img"}),c=F("div",{class:"fig-readout"}),n=X("to-p",[["4","p = 4"],["8","p = 8"]],"8",p=>{e.p=+p,e.m<e.p&&(e.m=e.p),b()}),i=Y("to-m","micro-batches",["8","16","24","32","48"].map(p=>[p,`n = ${p}`]),"24",p=>{e.m=+p,b()}),B=X("to-t",[["zb","profiled (Zero Bubble 1.5B)"],["unit","T_F = T_B = T_W"]],"zb",p=>{e.times=p,b()});t.append(F("div",{class:"fig-panel"},o,c),F("div",{class:"controls"},n,i.el,B));function b(){let p=e.times==="zb"?Q:K,m=Math.max(e.m,e.p),h=Object.keys(O).map(l=>{let _=J(l,{p:e.p,m,v:2,times:p});return{k:l,label:O[l].label+(l==="interleaved"?" v=2":""),phi:_.phi,mem:_.peakMax/e.p}}),{ctx:a,W:d,H:j}=te(o,.55);a.font=`12px ${T("--sans")}`;let x=56,v=10,W=d-x-16,S=j-v-44,y=Math.max(2.25,...h.filter(l=>l.k!=="gpipe").map(l=>l.mem))*1.05,z=Math.max(.3,...h.map(l=>l.phi))*1.1,L=l=>x+Math.min(l,y)/y*W,E=l=>v+(1-l/z)*S;a.strokeStyle=T("--rule"),a.fillStyle=T("--muted"),a.textBaseline="middle";for(let l=0;l<=z+1e-9;l+=.1)a.beginPath(),a.moveTo(x,E(l)),a.lineTo(x+W,E(l)),a.stroke(),a.textAlign="right",a.fillText(`${Math.round(l*100)}%`,x-4,E(l));a.textBaseline="top",a.textAlign="center";for(let l=0;l<=y;l+=.5)a.beginPath(),a.moveTo(L(l),v),a.lineTo(L(l),v+S),a.stroke(),a.fillText(`${l}\xD7`,L(l),v+S+4);a.fillText("peak stored activations of the busiest device, relative to 1F1B (p_pp A)",x+W/2,v+S+22),a.save(),a.translate(12,v+S/2),a.rotate(-Math.PI/2),a.fillText("idle share of the step \u03C6",0,-6),a.restore();for(let l of h){let _=l.mem>y,R=L(l.mem),D=E(l.phi);a.fillStyle=l.k.startsWith("zb")?T("--write"):l.k==="1f1b"?T("--read"):T("--decay"),a.beginPath(),a.arc(R,D,5,0,2*Math.PI),a.fill(),a.fillStyle=T("--ink"),a.textAlign=R>x+W-90?"right":"left",a.textBaseline="middle",a.fillText(`${l.label}${_?` (${l.mem.toFixed(1)}\xD7 \u2192)`:""}`,R+(a.textAlign==="right"?-8:8),D-9)}let I=l=>(100*l).toFixed(1)+"%";c.replaceChildren(F("p",{},`${e.p} devices, ${m} micro-batches: `+h.map(l=>`${l.label} ${I(l.phi)} at ${l.mem.toFixed(2)}\xD7`).join("; ")+"."),F("p",{"data-min-level":"2"},`Simulated by the same code as the timeline figure. ${e.times==="zb"?"Pass and communication times of Zero Bubble's 1.5B model (Table 9); at p = 8, n = 24 the simulator reproduces the paper's bubble rates for 1F1B (24.31%), ZB-H1 (15.85%) and ZB-H2 (10.83%).":"Equal pass times without communication: the closed forms of Table 2 hold."} Memory counts activations only, with A_W = A/2 assumed (Zero Bubble's Table 1 implies about 0.94 A; the busiest device's peak does not depend on it); parameters and the doubled communication of V-shaped schedules are not on this chart.`)),o.setAttribute("aria-label",c.textContent)}b(),ee(b)}var Me={timeline:le,tradeoff:se},Fe={1:"Intuition",2:"Mechanism",3:"Research"},he="frontier-level";function me(t,e=!0){document.documentElement.dataset.level=t;for(let o of document.querySelectorAll(".depth button"))o.setAttribute("aria-pressed",String(o.dataset.level===String(t)));for(let o of document.querySelectorAll("details.deep"))o.open=t===3;if(e)try{localStorage.setItem(he,String(t))}catch{}}function Te(){let t=2;try{let e=+localStorage.getItem(he);Fe[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>me(+e.dataset.level));me(t,!1)}function We(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=Me[t.dataset.widget];if(!e)continue;let o=document.createElement("div");o.className="widget",t.prepend(o);try{e.mount(o,{variant:t.dataset.variant})}catch(c){o.textContent="This figure could not be drawn.",console.error(c)}}}function ke(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,o=n=>{if(document.documentElement.dataset.level==="3")return;t.textContent=n.dataset.def,t.hidden=!1;let i=n.getBoundingClientRect(),B=Math.min(320,window.innerWidth-32);t.style.width=B+"px",t.style.left=Math.max(16,Math.min(i.left+window.scrollX,window.scrollX+window.innerWidth-B-16))+"px",t.style.top=i.bottom+window.scrollY+6+"px",n.setAttribute("aria-describedby","term-pop")},c=n=>{e||(t.hidden=!0,n?.removeAttribute("aria-describedby"))};for(let n of document.querySelectorAll(".term"))n.addEventListener("mouseenter",()=>o(n)),n.addEventListener("mouseleave",()=>c(n)),n.addEventListener("focus",()=>o(n)),n.addEventListener("blur",()=>{e=null,c(n)}),n.addEventListener("click",i=>{i.stopPropagation(),e=e===n?null:n,e?o(n):c(n)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",n=>{n.key==="Escape"&&(e=null,t.hidden=!0)})}Te();ke();We();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -3153,6 +3154,6 @@ stages (§5).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-06 · 173 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 173 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -405,7 +405,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>From documents to batches</h1>
 <p class="subtitle">tokenization, storage formats and deterministic data loading</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 50 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds how the
@@ -417,37 +417,38 @@ lecture builds on 1.1 (FLOP accounting) and 1.4 (delivered performance),
 and follows the documents produced in 2.1 to 2.3.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>Lectures 2.1 to 2.3 end with a set of documents: extracted, filtered,
-deduplicated, decontaminated and assigned mixture weights. A
+deduplicated, decontaminated, and assigned mixture weights. A
 pre-training job does not read documents. It reads, once per <span
 class="term"
 data-def="One update of the model parameters from the gradient of one global batch."
-tabindex="0">optimizer step</span>, a <span class="term"
+tabindex="0">optimiser step</span>, a <span class="term"
 data-def="All sequences whose gradients enter one optimizer step, across every data-parallel rank and every accumulated micro-batch."
 tabindex="0">global batch</span>: a fixed number of sequences of a fixed
 number of integer token ids, split across thousands of accelerators.
 This lecture follows a document along the path between the two, and asks
 which decisions on that path change the cost of training, the
 reproducibility of experiments and the throughput of the job.</p>
-<p>Three groups of decisions are made on the way.</p>
+<p><strong>Overview.</strong> Three groups of decisions are made on the
+way.</p>
 <ol type="1">
-<li><em>The tokenizer</em> (§1–§4). It cuts bytes into tokens from a
+<li><em>The tokeniser</em> (§1–§4). It cuts bytes into tokens from a
 fixed vocabulary. The number of bytes per token sets how many tokens,
 and therefore how many FLOPs, a document costs, how much text fits in a
 context window, and how much more some languages pay than others. The
 vocabulary size adds parameters and changes how often each embedding is
-trained. The tokenizer is fixed before pre-training, and changing it
-afterwards requires at least substantial continued training; comparing
-two tokenizers fairly is also difficult (§3). Byte-level models that
+trained. The tokeniser is fixed before pre-training, and changing it
+afterwards requires at least substantial continued training. Comparing
+two tokenisers fairly is also difficult (§3). Byte-level models that
 learn their own segmentation are the alternative (§4).</li>
 <li><em>Storage and transformation</em> (§5, §6). The corpus can be
-tokenized and packed into ready-made sequences offline, or stored as raw
+tokenised and packed into ready-made sequences offline, or stored as raw
 shards and transformed while the job runs. Packing several documents
 into one sequence avoids padding, but decides which documents share a
 sequence and whether they may attend to each other.</li>
 <li><em>The loader’s guarantees</em> (§7, §8). The loader must keep the
 accelerators busy and deliver batches in an order that can be reproduced
 after a failure, even when the job resumes on a different number of
-accelerators. Online tokenization and packing make this hard, because
+accelerators. Online tokenisation and packing make this hard, because
 the position of a sample in the stream then depends on everything before
 it. Production traces show where the input path actually stalls.</li>
 </ol>
@@ -461,18 +462,18 @@ run. The numbers are ours unless a claim says otherwise.</p>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>≈</mo><mn>6</mn><mi>N</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">C \approx 6ND</annotation></semantics></math>,
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
-excluding embeddings) is from 1.1 §2; symbols are those of the series.
+excluding embeddings) is from 1.1 §2. Symbols are those of the series.
 Lecture 1.4 §1 shows why device counters do not reveal an input-pipeline
 stall, §3 defines the effective training time ratio, §6 explains batch
 invariance and §7 the standard errors that decide whether two ablations
 differ. The curation engines that produce the documents are in 2.1,
 mixture weights in 2.3. Checkpoint I/O and storage-fabric fault
-tolerance are the subject of Part 5 §4; this lecture keeps the input
+tolerance are the subject of Part 5 §4. This lecture keeps the input
 path and points there.</p>
 <section id="background-bytes-tokens-and-batches" class="primer core">
-<h2 class="primer">Background: bytes, tokens and batches</h2>
+<h2 class="primer">Background: bytes, tokens, and batches</h2>
 <div class="l1">
-<p><strong>In short.</strong> Text is stored as bytes. A tokenizer
+<p><strong>In short.</strong> Text is stored as bytes. A tokeniser
 groups bytes into tokens from a fixed list, the vocabulary, and replaces
 each token by its number in the list. The model sees only these numbers:
 it turns each into a vector at the input, and at the output it gives a
@@ -492,7 +493,7 @@ most other scripts. A <span class="term"
 data-def="One unit of a language model’s input and output: an entry of its fixed vocabulary, usually a byte sequence such as a word, part of a word or a punctuation mark, identified by an integer id."
 tabindex="0">token</span> is an entry of a fixed vocabulary of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
-entries, each a byte string; a tokenizer maps a text of
+entries, each a byte string. A tokeniser maps a text of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{byte}}</annotation></semantics></math>
 bytes to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">k</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{tok}}</annotation></semantics></math>
@@ -506,7 +507,7 @@ tabindex="0">embedding matrix</span> maps each id to a vector of width
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
 so it has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">V h</annotation></semantics></math>
-parameters; the output projection, unless tied to it, has another
+parameters. The output projection, unless tied to it, has another
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">h V</annotation></semantics></math>
 and is followed by a <span class="term"
 data-def="The function that turns a vector of scores into probabilities: exponentiate each score and divide by the sum. At a language model’s output it gives a probability for every token in the vocabulary."
@@ -531,38 +532,38 @@ over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">k_{\mathrm{acc}}</annotation></semantics></math>
 micro-batches (<span class="term"
 data-def="Summing the gradients of several micro-batches before one optimizer step, so that a fixed global batch can be reached with fewer accelerators or less memory."
-tabindex="0">gradient accumulation</span>); the global batch is
+tabindex="0">gradient accumulation</span>). The global batch is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>=</mo><mi>p</mi><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><msub><mi>k</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub></mrow><annotation encoding="application/x-tex">b_{\mathrm{glob}} = p\,b\,k_{\mathrm{acc}}</annotation></semantics></math>
 sequences. In the running example
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>8</mn><mo>,</mo><mn>192</mn></mrow><annotation encoding="application/x-tex">s = 8{,}192</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>024</mn></mrow><annotation encoding="application/x-tex">b_{\mathrm{glob}} = 1{,}024</annotation></semantics></math>,
-so one optimizer step reads about 8.4 million tokens. Every rank must
+so one optimiser step reads about 8.4 million tokens. Every rank must
 finish its share before the gradients are combined (<span class="term"
 data-def="A communication operation in which every accelerator of a group takes part, such as all-reduce, all-gather or reduce-scatter (1.1)."
 tabindex="0">collective</span>, 1.1 §4), so a rank that waits for data
 delays all of them.</p>
-<p><strong>Shards, host and loader.</strong> Datasets are stored as many
-<span class="term"
+<p><strong>Shards, host, and loader.</strong> Datasets are stored as
+many <span class="term"
 data-def="One file holding a contiguous slice of a dataset, typically tens of megabytes to gigabytes, read sequentially; datasets are stored as many shards so that many readers can work in parallel."
 tabindex="0">shards</span>, files of contiguous samples that are read
 sequentially. The data loader is the program, usually running on the
 CPUs of the same machines as the accelerators, that reads shards,
-transforms samples (decoding, tokenizing, packing), forms batches and
+transforms samples (decoding, tokenising, packing), forms batches and
 hands them to the training loop ahead of time, so that loading overlaps
 with computation.</p>
 </section>
-<section id="subword-tokenization" class="core">
-<h2>1. Subword tokenization</h2>
+<section id="subword-tokenisation" class="core">
+<h2>1. Subword tokenisation</h2>
 <div class="l1">
-<p><strong>In short.</strong> Byte-pair encoding (BPE), the tokenizer of
+<p><strong>In short.</strong> Byte-pair encoding (BPE), the tokeniser of
 most large open models, is learned by counting. Start with single bytes.
 Find the two neighbouring tokens that occur together most often in a
 sample of text, glue them into a new token, and repeat until the
 vocabulary has the size you want. Common words end up as one token, rare
 words as several pieces. Before counting, the text is split at spaces,
 so a token can be a word or part of a word but never span two words.
-Lifting that rule late in tokenizer training lets frequent phrases such
+Lifting that rule late in tokeniser training lets frequent phrases such
 as “of the” become single tokens, which shortens text by up to a
 third.</p>
 </div>
@@ -580,7 +581,7 @@ data</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1
 (<a class="cite" href="https://arxiv.org/abs/2503.13423" target="_blank" rel="noopener" data-title="SuperBPE: Space Travel for Language Models" data-authors="Alisa Liu, Jonathan Hayase, Valentin Hofmann, and 3 others">Liu et al. 2025b</a>).
 Training has two steps.</p>
 <ol type="1">
-<li><em>Pretokenization</em> <span class="claim"
+<li><em>Pretokenisation</em> <span class="claim"
 src="2503.13423v3#S2.SS1.p2">splits the text into chunks that limit the
 extent of tokenization; merges cannot bridge these
 chunks</span><label id="note-2" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.13423v3#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Liu et al. 2025b, Section 2.1 Background on BPE</a></span></span>.
@@ -588,7 +589,7 @@ chunks</span><label id="note-2" for="sn-4" class="margin-toggle sidenote-number"
 pretokenization in BPE consists of splitting on whitespace so that
 common word sequences do not become a single
 token.</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>
-In byte-level tokenizers of the GPT family a word keeps its leading
+In byte-level tokenisers of the GPT family a word keeps its leading
 space, so ” loader” and “loader” are different strings.</li>
 <li><em>Merging.</em> <span class="claim"
 src="2503.13423v3#S2.SS1.p3">Training text is first split into bytes;
@@ -616,27 +617,27 @@ loaders and trainers, 244 bytes of ASCII with 22 distinct byte values.
 The first merges are ” t” (19 occurrences), “he” (16) and ” the” (14):
 the space-prefixed article is the commonest string. After 50 merges the
 first sentence, “the loader reads the shard and the loader packs the
-tokens.”, is 11 tokens, one per word; the whole corpus is 65 tokens,
+tokens.”, is 11 tokens, one per word. The whole corpus is 65 tokens,
 3.75 bytes per token. Plain BPE stops after 69 merges, when no pair
 occurs twice inside a word: the corpus is then 46 tokens, exactly one
 per pretoken, at 5.30 bytes per token. That is a ceiling: with
-whitespace pretokenization, a token can never be longer than the word it
+whitespace pretokenisation, a token can never be longer than the word it
 sits in.</p>
 <div id="fig-bpe" class="figure" data-widget="bpe">
 <p><strong>Figure 1.</strong> Byte-level BPE trained on a 244-byte toy
 corpus: bytes per token of the corpus against the number of merges.
 Plain BPE (grey) stops at 5.30 bytes per token, the average length of a
-pretoken (dashed); allowing merges across spaces after merge 40 (teal)
+pretoken (dashed). Allowing merges across spaces after merge 40 (teal)
 passes that ceiling. In the caption state (50 merges, superwords after
 merge 40) the corpus is 65 tokens with plain BPE and 59 with superwords,
 and the first sentence 11 against 8 tokens: ” loader reads the”, ” and
 the” and ” packs the” have become single tokens, while the sentence’s
 first word is split into “t” and “he”, because the merge of “the”
 without a leading space was not among the first 40. <em>Try:</em> move
-the merges to 69 and beyond; at the Mechanism level, move the transition
+the merges to 69 and beyond. At the Mechanism level, move the transition
 point to 0 and compare the tokens with those of a late transition. The
 corpus is invented and tiny, so the superword stage soon memorises whole
-phrases; on real corpora the gain is measured on held-out text (§2).</p>
+phrases. On real corpora the gain is measured on held-out text (§2).</p>
 </div>
 <h3 id="superword-tokens">Superword tokens</h3>
 <p>The whitespace ceiling can be removed. SuperBPE <span class="claim"
@@ -656,7 +657,7 @@ Outside quotations we write the transition point as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">w</mi></mrow></msub><annotation encoding="application/x-tex">t_{\mathrm{sw}}</annotation></semantics></math>,
 because
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
-is 1.1’s tensor-parallel degree. Starting without any pretokenization is
+is 1.1’s tensor-parallel degree. Starting without any pretokenisation is
 worse, because the greedy merges then produce <span class="claim"
 src="2503.13423v3#S2.SS3.p3">tokens that often consist of the end of the
 previous word and start of the next
@@ -668,14 +669,14 @@ src="2503.13423v3#S4.SS2.SSS0.Px1.p2">often capture common multi-word
 expressions</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.13423v3#S4.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p2">Liu et al. 2025b, Section 4.2 Loss distribution analysis, ‘Low-loss tokens’</a></span></span>,
 such as “by accident” and “for a living”,
 (<a class="cite" href="https://arxiv.org/abs/2503.13423" target="_blank" rel="noopener" data-title="SuperBPE: Space Travel for Language Models" data-authors="Alisa Liu, Jonathan Hayase, Valentin Hofmann, and 3 others">Liu et al. 2025b</a>).
-Training the tokenizer is cheap: <span class="claim"
+Training the tokeniser is cheap: <span class="claim"
 src="2503.13423v3#S2.SS2.p2">SuperBPE tokenizers train in a few hours on
 100
 CPUs</span><label id="note-9" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.13423v3#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Liu et al. 2025b, Section 2.2 SuperBPE tokenization</a></span></span>.</p>
-<h3 id="production-tokenizers">Production tokenizers</h3>
+<h3 id="production-tokenisers">Production tokenisers</h3>
 <p>The large open models whose reports were read for this lecture use
-BPE; in its byte-level form it starts from the 256 byte values, so that
-any text can be encoded. Qwen3’s tokenizer <span class="claim"
+BPE. In its byte-level form it starts from the 256 byte values, so that
+any text can be encoded. Qwen3’s tokeniser <span class="claim"
 src="2505.09388v1#S2.p4">implements byte-level byte-pair encoding (BBPE,
 Brown et al., 2020; Wang et al., 2020; Sennrich et al., 2016) with a
 vocabulary size of
@@ -687,8 +688,8 @@ tokens</span><label id="note-11" for="sn-14" class="margin-toggle sidenote-numbe
 built from OpenAI’s tiktoken vocabulary <span class="claim"
 src="2407.21783v3#S3.SS2.p2">with 28K additional tokens to better
 support non-English
-languages</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>;
-compared with Llama 2, it <span class="claim"
+languages</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>.
+Compared with Llama 2, it <span class="claim"
 src="2407.21783v3#S3.SS2.p2">improves compression rates on a sample of
 English data from 3.17 to 3.94 characters per
 token</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>,
@@ -697,12 +698,12 @@ src="2407.21783v3#S3.SS2.p2">improved both compression ratios and
 downstream performance, with no impact on English
 tokenization</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
-DeepSeek-V3’s tokenizer <span class="claim"
+DeepSeek-V3’s tokeniser <span class="claim"
 src="2412.19437v2#S4.SS1.p3">employs Byte-level BPE (Shibata et al.,
 1999) with an extended vocabulary of 128K
 tokens</span><label id="note-12" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">DeepSeek-AI et al. 2024b, Section 4.1 Data Construction</a></span></span>,
-with a pretokenizer that joins punctuation and line breaks. That choice
-shows how a tokenizer detail reaches evaluation: the joined tokens <span
+with a pretokeniser that joins punctuation and line breaks. That choice
+shows how a tokeniser detail reaches evaluation: the joined tokens <span
 class="claim" src="2412.19437v2#S4.SS1.p3">may introduce the token
 boundary bias (Lundberg, 2023) when the model processes multi-line
 prompts without terminal line
@@ -712,7 +713,7 @@ src="2412.19437v2#S4.SS1.p3">we randomly split a certain proportion of
 such combined tokens during
 training</span><sup class="sn-ref"><a href="#note-12" title="Same source as note 12">12</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>).</p>
-<p>Many open models do not design a tokenizer at all: <span
+<p>Many open models do not design a tokeniser at all: <span
 class="claim"
 src="url_raw-githubusercontent-com-mlresearch-v306-main-assets-altint#p9">the
 design of the tokenizer is often treated as an afterthought, with many
@@ -724,20 +725,20 @@ shelf</span><label id="note-13" for="sn-21" class="margin-toggle sidenote-number
 (the Unigram language model of Kudo, 2018, usually trained with the
 SentencePiece library, which does not assume whitespace). Neither paper
 was among the texts read for this lecture, so this note gives no claims
-about them; the mechanisms and evidence below concern BPE and its
+about them. The mechanisms and evidence below concern BPE and its
 variants.</p>
 </details>
 </section>
 <section id="what-the-vocabulary-costs" class="core">
 <h2>2. What the vocabulary costs</h2>
 <div class="l1">
-<p><strong>In short.</strong> A tokenizer that packs more text into each
+<p><strong>In short.</strong> A tokeniser that packs more text into each
 token makes every document cheaper: fewer tokens to train on, more text
 in the same context window, and faster generation. It does this by
 enlarging the vocabulary, which has its own costs: a bigger table of
 token vectors, a bigger output layer, and many rare tokens that are seen
-too seldom to be learned well. The same tokenizer also charges different
-languages very different prices for the same content. And a tokenizer
+too seldom to be learned well. The same tokeniser also charges different
+languages very different prices for the same content. And a tokeniser
 that compresses best is not always the one that trains the best
 model.</p>
 </div>
@@ -747,8 +748,8 @@ encoding efficiency can be measured in bytes-per-token, i.e., how many
 UTF-8 bytes are encoded, on average, in each token over a large corpus
 of
 text</span><label id="note-14" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.13423v3#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">Liu et al. 2025b, Section 2.3 Encoding efficiency</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2503.13423" target="_blank" rel="noopener" data-title="SuperBPE: Space Travel for Language Models" data-authors="Alisa Liu, Jonathan Hayase, Valentin Hofmann, and 3 others">Liu et al. 2025b</a>);
-this is
+(<a class="cite" href="https://arxiv.org/abs/2503.13423" target="_blank" rel="noopener" data-title="SuperBPE: Space Travel for Language Models" data-authors="Alisa Liu, Jonathan Hayase, Valentin Hofmann, and 3 others">Liu et al. 2025b</a>).
+This is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
 in our notation. For a fixed amount of text, the token count, and with
 it the training compute of 1.1 §2, scales as
@@ -767,13 +768,13 @@ bytes-per-token</span><label id="note-15" for="sn-23" class="margin-toggle siden
 whereas <span class="claim" src="2503.13423v3#S2.SS3.p2">SuperBPE
 exceeds this upper bound with a mere ~12k vocabulary size and reaches
 5.55 bytes-per-token at 50K and 6.63 at
-200k</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>;
-<span class="claim" src="2503.13423v3#abstract">when limiting vocabulary
-size to 200k, SuperBPE encodes a fixed piece of text with up to 33%
-fewer tokens on average than
+200k</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>,
+and <span class="claim" src="2503.13423v3#abstract">when limiting
+vocabulary size to 200k, SuperBPE encodes a fixed piece of text with up
+to 33% fewer tokens on average than
 BPE</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2503.13423" target="_blank" rel="noopener" data-title="SuperBPE: Space Travel for Language Models" data-authors="Alisa Liu, Jonathan Hayase, Valentin Hofmann, and 3 others">Liu et al. 2025b</a>).
-On a different English sample, Llama 3’s tokenizer <span class="claim"
+On a different English sample, Llama 3’s tokeniser <span class="claim"
 src="2407.21783v3#S3.SS2.p2">improves compression rates on a sample of
 English data from 3.17 to 3.94 characters per
 token</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>
@@ -790,7 +791,7 @@ tokens, 37% of one 8,192-token sequence. At SuperBPE’s 6.63 bytes per
 token it would be about 1,810 tokens. The two rates were measured on
 different English samples, so the ratio,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.94</mn><mi>/</mi><mn>6.63</mn><mo>=</mo><mn>0.59</mn></mrow><annotation encoding="application/x-tex">3.94/6.63 = 0.59</annotation></semantics></math>,
-only indicates the size of the effect; the like-for-like figure is
+only indicates the size of the effect. The like-for-like figure is
 SuperBPE’s own
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.45</mn><mi>/</mi><mn>6.63</mn><mo>=</mo><mn>0.67</mn></mrow><annotation encoding="application/x-tex">4.45/6.63 = 0.67</annotation></semantics></math>,
 a third fewer tokens. At
@@ -799,7 +800,7 @@ FLOPs per token, the token count is the training cost of the document: a
 third fewer tokens is a third less compute for the same bytes, if the
 model learns as much per byte (§3 shows why that last condition is hard
 to check).</p>
-<h3 id="tokenization-premiums-across-languages">Tokenization premiums
+<h3 id="tokenisation-premiums-across-languages">Tokenisation premiums
 across languages</h3>
 <p>A vocabulary learned mostly on English text compresses English best.
 Petrov et al. measure the gap on parallel text: <span class="claim"
@@ -808,10 +809,10 @@ can have drastically different tokenization lengths, with differences up
 to 15 times in some
 cases</span><label id="note-16" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.15425v2#p3" target="_blank" rel="noopener" title="paragraph p3">Petrov et al. 2023, abstract</a></span></span>.
 They call the ratio of token counts for the same content the
-tokenization premium: <span class="claim" src="2305.15425v2#p18">the
+tokenisation premium: <span class="claim" src="2305.15425v2#p18">the
 ratio |t(sA)|/|t(sB)| is the premium for A relative to
 B</span><label id="note-17" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.15425v2#p18" target="_blank" rel="noopener" title="paragraph p18">Petrov et al. 2023, Section 3 Measuring Tokenizer Parity</a></span></span>.
-For one widely used tokenizer, <span class="claim"
+For one widely used tokeniser, <span class="claim"
 src="2305.15425v2#p7">the ChatGPT/GPT-4 tokenizer uses about 1.6 times
 more tokens for Italian than English, 2.6 for Bulgarian, 3 for
 Arabic</span><label id="note-18" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.15425v2#p7" target="_blank" rel="noopener" title="paragraph p7">Petrov et al. 2023, Section 1 Introduction</a></span></span>.
@@ -862,7 +863,7 @@ One
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>×</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">V \times h</annotation></semantics></math>
 matrix is then
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>128</mn><mo>,</mo><mn>000</mn><mo>×</mo><mn>16</mn><mo>,</mo><mn>384</mn><mo>=</mo><mn>2.10</mn></mrow><annotation encoding="application/x-tex">128{,}000 \times 16{,}384 = 2.10</annotation></semantics></math>
-billion parameters; assuming untied input and output matrices (our
+billion parameters. Assuming untied input and output matrices (our
 assumption), the two hold 4.19 billion, about 1.0% of 405 billion. The
 output projection costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>h</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">2hV</annotation></semantics></math>
@@ -910,7 +911,7 @@ corpora, while using only about half the FLOPS and accelerator memory
 during
 inference</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2502.01637" target="_blank" rel="noopener" data-title="Scaling Embedding Layers in Language Models" data-authors="Da Yu, Edith Cohen, Badih Ghazi, and 5 others">Yu et al. 2025c</a>).</p>
-<details class="deep" id="optimization-with-a-heavy-tailed-vocabulary"><summary>Optimization with a heavy-tailed vocabulary <span class="lvl-tag">Research level</span></summary>
+<details class="deep" id="optimisation-with-a-heavy-tailed-vocabulary"><summary>Optimisation with a heavy-tailed vocabulary <span class="lvl-tag">Research level</span></summary>
 <p>Kunstner and Bach study why the long tail is hard for plain gradient
 descent. On a linear model of Zipf-distributed classes, <span
 class="claim" src="2505.19227v1#abstract">the case
@@ -925,8 +926,8 @@ number of iterations scales only with the square-root of the dimension,
 leading to a large improvement for large
 vocabularies</span><sup class="sn-ref"><a href="#note-26" title="Same source as note 26">26</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2505.19227" target="_blank" rel="noopener" data-title="Scaling Laws for Gradient Descent and Sign Descent for Linear Bigram Models under Zipf’s Law" data-authors="Frederik Kunstner, Francis Bach">Kunstner and Bach 2025</a>).
-The result is for a stylised model, not a transformer; it explains why
-the dimension that matters is the vocabulary size and why the optimizer
+The result is for a stylised model, not a transformer. It explains why
+the dimension that matters is the vocabulary size and why the optimiser
 choice interacts with it.</p>
 </details>
 <h3 id="downstream-effect-of-better-compression">Downstream effect of
@@ -943,8 +944,8 @@ src="2503.13423v3#abstract">our model trained with SuperBPE achieves an
 average +4.0% absolute improvement over the BPE baseline across 30
 downstream tasks (including +8.2% on MMLU), while simultaneously
 requiring 27% less compute at inference
-time</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>;
-it <span class="claim" src="2503.13423v3#S3.SS2.p2">outperforms the
+time</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>.
+It <span class="claim" src="2503.13423v3#S3.SS2.p2">outperforms the
 baseline by 4.0% on average and wins on 25 of 30 individual
 tasks</span><label id="note-28" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.13423v3#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Liu et al. 2025b, Section 3.2 Results on downstream tasks</a></span></span>.
 The transition point that compresses best is not the best for the model:
@@ -959,14 +960,14 @@ tokenizer for LM pretraining is not necessarily the most
 encoding-efficient</span><label id="note-30" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.13423v3#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Liu et al. 2025b, Section 2.3 Encoding efficiency</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.13423" target="_blank" rel="noopener" data-title="SuperBPE: Space Travel for Language Models" data-authors="Alisa Liu, Jonathan Hayase, Valentin Hofmann, and 3 others">Liu et al. 2025b</a>).</p>
 <p>Other vocabulary constructions report smaller token savings, at
-smaller vocabularies. The Length-MAX tokenizer <span class="claim"
+smaller vocabularies. The Length-MAX tokeniser <span class="claim"
 src="2511.20849v2#abstract">obtains its vocabulary by casting a
 length-weighted objective maximization as a graph partitioning problem
 and developing a greedy approximation
-algorithm</span><label id="note-31" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.20849v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dong and Su 2025, abstract</a></span></span>;
-<span class="claim" src="2511.20849v2#abstract">it yields 14–18% fewer
-tokens than Byte Pair Encoding (BPE) across vocabulary sizes from 10K to
-50K, and the reduction is 13.0% when the size is
+algorithm</span><label id="note-31" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.20849v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dong and Su 2025, abstract</a></span></span>,
+and <span class="claim" src="2511.20849v2#abstract">it yields 14–18%
+fewer tokens than Byte Pair Encoding (BPE) across vocabulary sizes from
+10K to 50K, and the reduction is 13.0% when the size is
 64K</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>,
 and GPT-2 models trained on it need fewer steps to a fixed loss: <span
 class="claim" src="2511.20849v2#abstract">training GPT-2 models at 124M,
@@ -979,15 +980,15 @@ The threshold is a per-token loss (for the 124M model, <span
 class="claim" src="2511.20849v2#S4.SS2.SSS0.Px1.p1">the Length-MAX model
 reached a validation loss of 2.0 after 75k steps, compared with 92k for
 BPE</span><label id="note-32" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.20849v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p1">Dong and Su 2025, Section 4.2 Training and Inference Cost, ‘Convergence speed’</a></span></span>),
-and the text gives no per-byte normalisation; by §3’s argument a
-per-token loss compared across tokenizers mixes encoding with learning,
-and each step of the more compressive tokenizer also covers more text.
+and the text gives no per-byte normalisation. By §3’s argument a
+per-token loss compared across tokenisers mixes encoding with learning,
+and each step of the more compressive tokeniser also covers more text.
 SupraTok reports that <span class="claim" src="2508.11857v3#abstract">at
 100k vocabulary on the same unfiltered training data, SupraTok improves
 compression over standard BPE by 17.5% and over the official SuperBPE
 implementation by
-1.8%</span><label id="note-33" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.11857v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Tănase and Pelican 2025, abstract</a></span></span>;
-on MMLU its larger backbone scores <span class="claim"
+1.8%</span><label id="note-33" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.11857v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Tănase and Pelican 2025, abstract</a></span></span>.
+On MMLU its larger backbone scores <span class="claim"
 src="2508.11857v3#S4.T8">34.2 ± 0.5 against 31.1 ± 0.4 for BPE (10.0%
 relative)</span><label id="note-34" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.11857v3#S4.T8" target="_blank" rel="noopener" title="paragraph S4.T8">Tănase and Pelican 2025, Table 8</a></span></span>,
 and the smaller one 27.9 against 25.5, near the 25% chance level (§9).
@@ -997,9 +998,9 @@ compressive, it covers more raw text before reaching that
 budget</span><label id="note-35" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.11857v3#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">Tănase and Pelican 2025, Section 4.1 Experimental Methodology</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2508.11857" target="_blank" rel="noopener" data-title="SupraTok: Cross-Boundary Tokenization for Enhanced Language Model Performance" data-authors="Andrei-Valentin Tănase, Elena Pelican">Tănase and Pelican 2025</a>).
 Both papers train much smaller models than SuperBPE’s 8B (up to 1.3B for
-Length-MAX; 12- and 24-layer backbones for SupraTok).</p>
-<details class="deep" id="controlled-tokenizer-comparisons"><summary>Controlled tokenizer comparisons <span class="lvl-tag">Research level</span></summary>
-<p>Most comparisons of tokenizers across published models are
+Length-MAX, and 12- and 24-layer backbones for SupraTok).</p>
+<details class="deep" id="controlled-tokeniser-comparisons"><summary>Controlled tokeniser comparisons <span class="lvl-tag">Research level</span></summary>
+<p>Most comparisons of tokenisers across published models are
 confounded, because <span class="claim"
 src="url_raw-githubusercontent-com-mlresearch-v306-main-assets-altint#p10">differences
 in training data, training duration, and architecture make it difficult
@@ -1015,16 +1016,16 @@ initialization</span><label id="note-37" for="sn-58" class="margin-toggle sideno
 Such controlled sets are what the metric dispute of §3 needs.</p>
 </details>
 </section>
-<section id="comparing-tokenizers" class="core">
-<h2>3. Comparing tokenizers</h2>
+<section id="comparing-tokenisers" class="core">
+<h2>3. Comparing tokenisers</h2>
 <div class="l1">
-<p><strong>In short.</strong> To choose a tokenizer you train models
+<p><strong>In short.</strong> To choose a tokeniser you train models
 with each and compare them. The obvious score, the average loss per
-token, is unfair: a tokenizer that cuts text into many small tokens
+token, is unfair: a tokeniser that cuts text into many small tokens
 makes each token easy to predict. The usual fix is to measure loss per
 byte of text instead, which is the same for everyone. But even this is
 not neutral. Two models that have learned nothing at all get different
-per-byte scores just because their tokenizers differ. A recent paper
+per-byte scores just because their tokenisers differ. A recent paper
 shows that no single score can be fair in every sense at once, so the
 honest approach is to say what question a score answers and to check the
 conclusion on downstream tasks with error bars.</p>
@@ -1034,7 +1035,7 @@ byte</h3>
 <p>The training loss is the <span class="term"
 data-def="The training loss of a language model: minus the log of the probability the model assigned to the token that actually came next, summed or averaged over tokens. In bits when the log is base 2, in nats when it is natural."
 tabindex="0">cross-entropy</span> of each next token. Averaged over
-tokens it cannot compare tokenizers: <span class="claim"
+tokens it cannot compare tokenisers: <span class="claim"
 src="2611.04215v1#S1.p2">one standard metric, the token-averaged
 negative log likelihood, is unfair because it divides the total loss by
 the number of tokens, and different tokenizers cut the same text into
@@ -1047,7 +1048,7 @@ though all models are equally
 untrained</span><label id="note-39" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04215v1#S2.p5" target="_blank" rel="noopener" title="paragraph S2.p5">Schaeffer and Koyejo 2026, Section 2 Myth #1: Bits-Per-Byte Is Agnostic to the Tokenizer and/or the Vocabulary Size</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2611.04215" target="_blank" rel="noopener" data-title="Tokenizer Myths and Where To Find Them" data-authors="Rylan Schaeffer, Sanmi Koyejo">Schaeffer and Koyejo 2026</a>).</p>
 <p>The standard repair divides by the byte count, which belongs to the
-text and not to the tokenizer. In SuperBPE’s notation, <span
+text and not to the tokeniser. In SuperBPE’s notation, <span
 class="claim" src="2503.13423v3#S4.SS1.p1">bits-per-byte is defined as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">BPB</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">CE</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msub><mi>n</mi><mtext mathvariant="normal">bytes</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{BPB}(x)=\mathcal{L}_{\text{CE}}(x)/(\ln(2)\cdot n_{\text{bytes}})</annotation></semantics></math></span><label id="note-40" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.13423v3#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Liu et al. 2025b, Section 4.1 Language modeling</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2503.13423" target="_blank" rel="noopener" data-title="SuperBPE: Space Travel for Language Models" data-authors="Alisa Liu, Jonathan Hayase, Valentin Hofmann, and 3 others">Liu et al. 2025b</a>).
@@ -1072,8 +1073,8 @@ bits for every token, so</p>
 </annotation></semantics></math></p>
 <p>A larger vocabulary raises the numerator and usually raises
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
-too; <span class="claim" src="2611.04215v1#S1.p3">the two factors move
-in opposite directions as the vocabulary grows, which permits a BPB
+too, and <span class="claim" src="2611.04215v1#S1.p3">the two factors
+move in opposite directions as the vocabulary grows, which permits a BPB
 minimum (around 24K on English web
 text)</span><label id="note-42" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04215v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Schaeffer and Koyejo 2026, Section 1 Introduction</a></span></span>.
 So <span class="claim" src="2611.04215v1#abstract">using untrained
@@ -1093,7 +1094,7 @@ million</span><label id="note-43" for="sn-65" class="margin-toggle sidenote-numb
 bits per byte with BPE and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>17.61</mn><mi>/</mi><mn>6.63</mn><mo>=</mo><mn>2.66</mn></mrow><annotation encoding="application/x-tex">17.61/6.63 = 2.66</annotation></semantics></math>
 with SuperBPE. Neither model knows anything, yet SuperBPE “wins” by 1.30
-bits per byte, simply because each of its tokens covers more bytes; the
+bits per byte, simply because each of its tokens covers more bytes. The
 ratio of the two scores is the ratio of the encoding efficiencies,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.45</mn><mi>/</mi><mn>6.63</mn><mo>=</mo><mn>0.67</mn></mrow><annotation encoding="application/x-tex">4.45/6.63 = 0.67</annotation></semantics></math>.
 Schaeffer and Koyejo measure the same effect on their own held-out
@@ -1106,20 +1107,20 @@ models</span><sup class="sn-ref"><a href="#note-43" title="Same source as note 4
 (<a class="cite" href="https://arxiv.org/abs/2611.04215" target="_blank" rel="noopener" data-title="Tokenizer Myths and Where To Find Them" data-authors="Rylan Schaeffer, Sanmi Koyejo">Schaeffer and Koyejo 2026</a>).
 The two gaps need not agree, for two reasons. Our 1.30 uses
 bytes-per-token figures measured on SuperBPE’s evaluation corpus, not
-theirs. And the 6.63 need not be the released tokenizer’s value:
+theirs. And the 6.63 need not be the released tokeniser’s value:
 encoding efficiency depends on the transition point, with <span
 class="claim"
 src="2503.13423v3#S2.SS3.p4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>80</mn><mi mathvariant="normal">k</mi></mrow><annotation encoding="application/x-tex">t=80\mathrm{k}</annotation></semantics></math>
 achieving the best encoding
 efficiency</span><sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>,
-while the released tokenizer uses
+while the released tokeniser uses
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>=</mo><mn>180</mn></mrow><annotation encoding="application/x-tex">t_{\mathrm{sw}} = 180</annotation></semantics></math>K,
 and <span class="claim" src="2503.13423v3#S3.SS2.p3">later transition
 points empirically cede some gains in encoding efficiency in exchange
 for further improvements in
 performance</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2503.13423" target="_blank" rel="noopener" data-title="SuperBPE: Space Travel for Language Models" data-authors="Alisa Liu, Jonathan Hayase, Valentin Hofmann, and 3 others">Liu et al. 2025b</a>).
-In either case, both gaps show that a BPB difference between tokenizers
+In either case, both gaps show that a BPB difference between tokenisers
 starts from a non-zero baseline before any learning.</p>
 <details class="deep" id="bits-per-byte-against-task-scores"><summary>Bits per byte against task scores <span class="lvl-tag">Research level</span></summary>
 <p>The same tension appears in trained models. SuperBPE’s 8B model
@@ -1162,12 +1163,12 @@ GSM8K</span><label id="note-49" for="sn-74" class="margin-toggle sidenote-number
 </details>
 <details class="deep" id="unigram-normalized-loss"><summary>Unigram-normalized loss <span class="lvl-tag">Research level</span></summary>
 <p>An alternative used to fit scaling laws for vocabulary size subtracts
-what the tokenizer alone predicts: <span class="claim"
+what the tokeniser alone predicts: <span class="claim"
 src="2611.04215v1#S4.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℒ</mi><mi>u</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{u}</annotation></semantics></math>
 is the model’s loss per token minus that of the tokenizer’s unigram
 distribution</span><label id="note-50" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04215v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Schaeffer and Koyejo 2026, Section 4 Myth #3: Different “Tokenizer-Agnostic” Metrics Yield Consistent Results</a></span></span>.
 Splitting its logarithm shows that it inherits BPB’s dependence on the
-tokenizer, because <span class="claim"
+tokeniser, because <span class="claim"
 src="2611.04215v1#S4.SS0.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℒ</mi><mi>u</mi></msub><annotation encoding="application/x-tex">\mathcal{L}_{u}</annotation></semantics></math>
 is the difference between the model’s BPB and that of its tokenizer’s
 unigram model, converted back to a per-token
@@ -1178,7 +1179,7 @@ In our symbols (base of the logarithm aside),</p>
 \mathcal{L}_u \;=\; c\,\big[\mathrm{BPB}(\text{model}) - \mathrm{BPB}(\text{unigram})\big],
 </annotation></semantics></math></p>
 <p>where the unigram model predicts every token with its frequency in
-the tokenized corpus, ignoring context.</p>
+the tokenised corpus, ignoring context.</p>
 <p>Tao et al. justified the metric by a correlation with bits per
 character (BPC, BPB times a constant on one text) across their models.
 Schaeffer and Koyejo re-analyse those runs: <span class="claim"
@@ -1220,10 +1221,10 @@ comparison: <span class="claim" src="2611.04215v1#A5.p1">the 35K model’s
 reported average accuracy over seven benchmarks is 0.6 points
 higher</span><label id="note-55" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04215v1#A5.p1" target="_blank" rel="noopener" title="paragraph A5.p1">Schaeffer and Koyejo 2026, Appendix E Table 2 of Tao et al. (2024) Does Not Support Their Law</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2611.04215" target="_blank" rel="noopener" data-title="Tokenizer Myths and Where To Find Them" data-authors="Rylan Schaeffer, Sanmi Koyejo">Schaeffer and Koyejo 2026</a>).
-Tao et al.’s paper itself was not among the texts read for this lecture;
-these statements are the re-analysis, not the original.</p>
+Tao et al.’s paper itself was not among the texts read for this lecture.
+These statements are the re-analysis, not the original.</p>
 </details>
-<h3 id="neutrality-of-tokenizer-metrics">Neutrality of tokenizer
+<h3 id="neutrality-of-tokeniser-metrics">Neutrality of tokeniser
 metrics</h3>
 <p>Schaeffer and Koyejo prove that the problem cannot be fixed by a
 better formula: <span class="claim" src="2611.04215v1#abstract">no
@@ -1232,10 +1233,10 @@ predictions the same score, and tie all untrained models, so choosing a
 metric is choosing a research
 question</span><sup class="sn-ref"><a href="#note-41" title="Same source as note 41">41</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2611.04215" target="_blank" rel="noopener" data-title="Tokenizer Myths and Where To Find Them" data-authors="Rylan Schaeffer, Sanmi Koyejo">Schaeffer and Koyejo 2026</a>).
-BPB keeps the first two properties and answers “which tokenizer and
-model together encode this text in fewer bits?”; it does not answer
+BPB keeps the first two properties and answers “which tokeniser and
+model together encode this text in fewer bits?”. It does not answer
 “which model learned more?”.</p>
-<p>For a practitioner choosing a tokenizer this leaves a procedure.
+<p>For a practitioner choosing a tokeniser this leaves a procedure.
 Train candidates at matched training FLOPs, as SuperBPE does (§2).
 Report BPB with the untrained baseline
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mi>V</mi><mi>/</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">\log_2 V / c</annotation></semantics></math>
@@ -1255,11 +1256,11 @@ Doing this naively is expensive, because a text has four or five times
 more bytes than tokens. The two leading designs group bytes into
 variable-length chunks and run the large part of the model once per
 chunk. One decides where chunks end using a small helper model that
-measures how predictable the next byte is; the other learns the
+measures how predictable the next byte is. The other learns the
 boundaries together with the rest of the network. At around a billion to
-eight billion parameters both match ordinary tokenized models, and both
+eight billion parameters both match ordinary tokenised models, and both
 average about four and a half bytes per chunk, close to what a good
-tokenizer achieves. For the data path, the first design moves a model
+tokeniser achieves. For the data path, the first design moves a model
 into the data loader.</p>
 </div>
 <h3 id="byte-latent-transformer">Byte Latent Transformer</h3>
@@ -1277,7 +1278,7 @@ processing data during both training and
 inference</span><label id="note-57" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.09871v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Pagnoni et al. 2024, Section 2 Patching: From Individual Bytes to Groups of Bytes</a></span></span>:
 patch size plays the role that bytes per token
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
-plays for a tokenizer.</p>
+plays for a tokeniser.</p>
 <p>Patch boundaries come from a separate model. <span class="claim"
 src="2412.09871v1#S2.SS3.p2">We train a small byte-level auto-regressive
 language model on the training data for BLT and compute next byte
@@ -1310,7 +1311,7 @@ dataloading</span><label id="note-59" for="sn-88" class="margin-toggle sidenote-
 In the paper’s experiments the entropy model is <span class="claim"
 src="2412.09871v1#S4.SS2.p1">a transformer with 100M
 parameters</span><label id="note-60" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.09871v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Pagnoni et al. 2024, Section 4.2 Entropy Model</a></span></span>,
-so “lightweight” is relative to the main model; it is a neural network
+so “lightweight” is relative to the main model. It is a neural network
 in the input path, with the CPU or accelerator budget that implies
 (§8).</p>
 <p>At equal training FLOPs, the paper’s patch sizes are comparable to
@@ -1353,13 +1354,13 @@ boundary, <span class="claim"
 src="2507.07955v2#S1.SS0.SSSx2.p3">59.9→66.3 on XWinograd-zh compared to
 tokenized Transformer) and DNA language modeling (3.6× improved data
 efficiency compared to isotropic
-models)</span><label id="note-66" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.07955v2#S1.SS0.SSSx2.p3" target="_blank" rel="noopener" title="paragraph S1.SS0.SSSx2.p3">Hwang et al. 2025b, Section 1 Introduction, ‘Hierarchical Chunking: From Data to Abstractions’</a></span></span>;
-the DNA comparison is against byte-level models without chunking, not
-against a BPE tokenizer.</p>
+models)</span><label id="note-66" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.07955v2#S1.SS0.SSSx2.p3" target="_blank" rel="noopener" title="paragraph S1.SS0.SSSx2.p3">Hwang et al. 2025b, Section 1 Introduction, ‘Hierarchical Chunking: From Data to Abstractions’</a></span></span>.
+The DNA comparison is against byte-level models without chunking, not
+against a BPE tokeniser.</p>
 <details class="deep" id="learned-boundaries-by-reinforcement-learning"><summary>Learned boundaries by reinforcement learning <span class="lvl-tag">Research level</span></summary>
 <p>Dauncey et al. treat the boundary decision as a discrete action and
 train it with score-function gradient estimates from reinforcement
-learning; <span class="claim"
+learning, and <span class="claim"
 src="url_raw-githubusercontent-com-mlresearch-v306-main-assets-daunce#p1">we
 demonstrate that the resultant method outperforms prior proposed
 straight-through estimates, both qualitatively and quantitatively at the
@@ -1378,7 +1379,7 @@ below the largest BLT and H-Net models.</p>
 </details>
 <h3 id="consequences-for-the-data-path">Consequences for the data
 path</h3>
-<p>For the loader, a byte-level model removes the tokenizer but not the
+<p>For the loader, a byte-level model removes the tokeniser but not the
 need to decide units: sequence length and batch size are now in bytes
 (or in expected patches), BLT keeps <span class="claim"
 src="2412.09871v1#S4.SS3.p1">the number of bytes in each batch remains
@@ -1388,26 +1389,26 @@ and the encoding step moves from an offline vocabulary to a model
 evaluated per byte
 (<a class="cite" href="https://arxiv.org/abs/2412.09871" target="_blank" rel="noopener" data-title="Byte Latent Transformer: Patches Scale Better Than Tokens" data-authors="Artidoro Pagnoni, Ram Pasunuru, Pedro Rodriguez, and 11 others">Pagnoni et al. 2024</a>).
 Of the frontier models whose reports were read for this lecture, Llama
-3, DeepSeek-V3 and Qwen3 all use fixed BPE vocabularies (§1).</p>
+3, DeepSeek-V3, and Qwen3 all use fixed BPE vocabularies (§1).</p>
 </section>
 <section id="storage-and-transformation" class="core">
 <h2>5. Storage and transformation</h2>
 <div class="l1">
 <p><strong>In short.</strong> There are two ways to get from stored
-documents to token sequences. One does all the work in advance: tokenize
+documents to token sequences. One does all the work in advance: tokenise
 everything, pack it into sequences, shuffle, and write the result to
 disk, so that training only reads. The other stores the documents once
 and does the work while training runs, on the CPUs next to the
 accelerators. Doing it in advance is simple and reproducible, but every
-change of tokenizer, mixture or sequence length means rewriting the
+change of tokeniser, mixture, or sequence length means rewriting the
 whole dataset, and for video the prepared copy can be tens of times
 larger than the original. Doing it while training runs is flexible but
 makes the loader a program with memory, which is what makes exact
 resumption hard (§7). The file format decides how cheaply a sample can
 be found and how cheaply the order can be shuffled.</p>
 </div>
-<h3 id="offline-materialization-and-online-transformation">Offline
-materialization and online transformation</h3>
+<h3 id="offline-materialisation-and-online-transformation">Offline
+materialisation and online transformation</h3>
 <p>The steps between a document and a training sequence are not all
 one-to-one. <span class="claim" src="2610.03087v1#S2.p2">Tokenization
 with splitting is 1-to-n: a long document becomes multiple subsequences.
@@ -1471,17 +1472,17 @@ data</span><label id="note-77" for="sn-109" class="margin-toggle sidenote-number
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" data-title="Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)">Chen et al. 2026 (OSDI)</a>).
 For text alone it is light (§8).</p>
 <p><strong>Running example.</strong> The 12,000-byte document becomes
-about 3,046 tokens (§2). Stored as 32-bit token ids (our assumption;
+about 3,046 tokens (§2). Stored as 32-bit token ids (our assumption,
 16-bit ids cannot hold a 128,000-entry vocabulary, since
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>16</mn></msup><mo>=</mo><mn>65</mn><mo>,</mo><mn>536</mn></mrow><annotation encoding="application/x-tex">2^{16} = 65{,}536</annotation></semantics></math>),
-the tokenized copy takes
+the tokenised copy takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>046</mn><mo>×</mo><mn>4</mn><mo>≈</mo><mn>12.2</mn></mrow><annotation encoding="application/x-tex">3{,}046 \times 4 \approx 12.2</annotation></semantics></math>
-KB, roughly the size of the original text. A materialized text corpus is
-therefore not much larger than the raw one; it is the obligation to
-rebuild it after every change of tokenizer, mixture or sequence length
+KB, roughly the size of the original text. A materialised text corpus is
+therefore not much larger than the raw one. It is the obligation to
+rebuild it after every change of tokeniser, mixture, or sequence length
 that costs. For video, the decoded copy is the 40-fold expansion
 above.</p>
-<details class="deep" id="online-tokenization-needs-a-token-budget"><summary>Online tokenization needs a token budget <span class="lvl-tag">Research level</span></summary>
+<details class="deep" id="online-tokenisation-needs-a-token-budget"><summary>Online tokenisation needs a token budget <span class="lvl-tag">Research level</span></summary>
 <p>Mixture weights are usually stated in tokens, but an online loader
 reads bytes before it knows how many tokens they will become. Zephon’s
 documentation describes the workaround: <span class="claim"
@@ -1522,7 +1523,7 @@ for this lecture, so no per-format figures are given here.</p>
 <p>The ByteDance design separates the order from the bytes, with three
 structures. Samples are written once into 20 GB bins. Map files
 translate a sample identifier into a byte offset and length within a
-bin; <span class="claim"
+bin, and <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p104">our
 production datasets contain roughly ten thousand map files totaling
 about 0.7
@@ -1557,7 +1558,7 @@ of dataset
 is addressed by the sample pointer
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒟</mi><mo>,</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p=(\mathcal{D},i,j)</annotation></semantics></math></span><label id="note-84" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Böther et al. 2026, 4.3. Data model</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2610.03087" target="_blank" rel="noopener" data-title="Zephon: Elastic Determinism for Online, Stateful Foundation Model Data Loading Pipelines" data-authors="Maximilian Böther, Josh Wills, Ties Robroek, and 14 others">Böther et al. 2026</a>).
-Fixing the order of <em>inputs</em> is the easy half; §7 is about fixing
+Fixing the order of <em>inputs</em> is the easy half. §7 is about fixing
 the order of <em>outputs</em> after stateful transformations.</p>
 <h3 id="where-the-work-runs">Where the work runs</h3>
 <p>Both systems run the loader on the training hosts. Zephon’s authors
@@ -1587,19 +1588,19 @@ nothing, but it cuts many documents in two, so the model sees the end of
 a document without its beginning. A middle way fits whole documents into
 sequences like packing boxes, which cuts few documents and wastes
 little. A second choice is whether a token may look back at the
-previous, unrelated document in the same sequence; a mask can forbid
+previous, unrelated document in the same sequence. A mask can forbid
 it.</p>
 </div>
 <h3 id="three-ways-to-fill-a-sequence">Three ways to fill a
 sequence</h3>
 <p>Let a sequence hold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
-tokens. Three strategies are in use;
+tokens. Three strategies are in use.
 <a class="figref" href="#fig-packing">Figure 2</a> applies them to 2,000
 synthetic documents.</p>
 <ol type="1">
 <li><em>One document per sequence.</em> Each document starts a new
-sequence; the remainder is padding, which costs compute and produces no
+sequence. The remainder is padding, which costs compute and produces no
 gradient. Documents longer than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
 are cut into pieces of
@@ -1615,17 +1616,17 @@ Olmo 3 does for most of its training: <span class="claim"
 src="2512.13961v2#S3.SS6.SSS4.Px2.p1">during pretraining and
 midtraining, we follow the standard approach of concatenating documents
 and splitting them into fixed-length training
-sequences</span><label id="note-87" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px2.p1">Olmo et al. 2025, Section 3.6 Stage 3: Long-context Extension, ‘Document packing’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).</li>
+sequences</span><label id="note-87" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px2.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Document packing’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).</li>
 <li><em>Best-fit packing.</em> Documents (or pieces of documents longer
 than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>)
 are placed, largest first, into the open sequence with the least
 remaining room that still fits them, as in bin packing. Documents are
 cut only when they are longer than
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>;
-the remaining room in each sequence is padded. Ding et al. (2024)
-proposed it for language-model training; their paper was not among the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>.
+The remaining room in each sequence is padded. Ding et al. (2024)
+proposed it for language-model training. Their paper was not among the
 texts read here, and the version in
 <a class="figref" href="#fig-packing">Figure 2</a> is our simplified
 one.</li>
@@ -1637,24 +1638,24 @@ Concatenate-and-split puts the first document and 3,192 tokens of the
 second into sequence 1, and the remaining 808 tokens of the second with
 the third into sequence 2: one document of three is split. Best-fit
 places 5,000 first, puts 4,000 in a new sequence (it does not fit beside
-5,000), then puts 3,000 beside 5,000, leaving 192 tokens free; the
+5,000), then puts 3,000 beside 5,000, leaving 192 tokens free. The
 second sequence holds 4,000 and waits for more documents. No document is
 split.</p>
 <div id="fig-packing" class="figure" data-widget="packing">
 <p><strong>Figure 2.</strong> Packing 2,000 synthetic documents
 (log-normal lengths, sample median 842 tokens, mean 1,672) into
 sequences of 8,192 tokens. Left: the first 16 sequences of the chosen
-strategy (grey: document tokens; ochre outline: a piece of a document
-that was cut; light magenta: padding). Right: padding share and share of
+strategy (grey: document tokens, ochre outline: a piece of a document
+that was cut, light magenta: padding). Right: padding share and share of
 documents cut, for all three strategies. In the caption state (best-fit,
 a buffer of 64 documents) the documents fill 425 sequences with 3.9%
 padding, and 2.4% of documents are cut, which are exactly the 47 longer
-than a sequence; concatenate-and-split fills 409 sequences with 0.2%
+than a sequence. Concatenate-and-split fills 409 sequences with 0.2%
 padding but cuts 18.4% of documents, and one document per sequence needs
 2,069 sequences, 80.3% of them padding. <em>Try:</em> at the Mechanism
-level, enlarge the best-fit buffer; padding falls towards the
+level, enlarge the best-fit buffer. Padding falls towards the
 concatenate-and-split value while the share of documents cut stays at
-its minimum. The lengths are invented; real corpora have heavier
+its minimum. The lengths are invented. Real corpora have heavier
 tails.</p>
 </div>
 <h3 id="effect-of-document-splitting">Effect of document splitting</h3>
@@ -1675,7 +1676,7 @@ and <span class="claim" src="2512.13961v2#S3.SS6.SSS4.Px2.p1">compared
 to the naive concatenate-then-split approach, best-fit packing yields
 substantially improved performance on long-context
 benchmarks</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 DeepSeek-V3 cites the same source for its pre-training corpus: <span
 class="claim" src="2412.19437v2#S4.SS1.p1">we implement the document
 packing method for data integrity but do not incorporate cross-sample
@@ -1687,7 +1688,7 @@ training</span><label id="note-88" for="sn-125" class="margin-toggle sidenote-nu
 earlier documents unless an <span class="term"
 data-def="A matrix that sets which earlier positions each token may attend to. In a packed sequence a block-diagonal (document) mask stops tokens from attending across document boundaries."
 tabindex="0">attention mask</span> forbids it. A block-diagonal document
-mask restricts attention to the token’s own document; for the sequence
+mask restricts attention to the token’s own document. For the sequence
 of the worked example built by best-fit, it allows attention within the
 5,000-token block and within the 3,000-token block, and nowhere between
 them. The frontier reports read here differ. Llama 3: <span
@@ -1704,8 +1705,8 @@ Olmo 3 masks in its long-context stage: <span class="claim"
 src="2512.13961v2#S3.SS6.SSS4.Px3.p1">during long-context extension, we
 apply intra-document masking to ensure that each training sequence
 attends only to tokens originating from the same underlying
-document</span><label id="note-89" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px3.p1">Olmo et al. 2025, Section 3.6 Stage 3: Long-context Extension, ‘Intra-document masking’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+document</span><label id="note-89" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Intra-document masking’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 None of the three reports gives an ablation with numbers, so the
 evidence that the mask matters is limited to qualitative statements
 about long-sequence training.</p>
@@ -1718,8 +1719,8 @@ above,
 against
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>,</mo><msup><mn>000</mn><mn>2</mn></msup><mo>=</mo><mn>6.4</mn><mo>×</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">8{,}000^2 = 6.4 \times 10^7</annotation></semantics></math>
 without a mask, about half. Whether a kernel turns that into saved time
-depends on whether it skips masked blocks; 1.3 covers the attention
-kernels.</p>
+depends on whether it skips masked blocks. The attention kernels are
+covered in 1.3.</p>
 <h3 id="statefulness-of-packing">Statefulness of packing</h3>
 <p>All three strategies decide a document’s position from the documents
 before it: concatenate-and-split from the running offset, best-fit from
@@ -1741,7 +1742,7 @@ one wants the model to see exactly the same batches in exactly the same
 order, otherwise two runs that should be identical differ, and a small
 difference between two experiments cannot be trusted. When the loader
 only reads prepared sequences this is easy: the position in the data is
-a number. When the loader tokenizes and packs on the fly, the position
+a number. When the loader tokenises and packs on the fly, the position
 depends on half-filled sequences held in memory, and how those fill up
 depends on how the work was split across machines. The fix shown here
 divides the data into a fixed number of independent streams, called
@@ -1766,12 +1767,12 @@ prototype runs intended for large GPU counts on smaller allocations,
 using gradient accumulation to simulate the target global batch
 size</span><label id="note-91" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Böther et al. 2026, 1. Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2610.03087" target="_blank" rel="noopener" data-title="Zephon: Elastic Determinism for Online, Stateful Foundation Model Data Loading Pipelines" data-authors="Maximilian Böther, Josh Wills, Ties Robroek, and 14 others">Böther et al. 2026</a>).
-Failures make the same demand within one run; Böther et al. cite a
+Failures make the same demand within one run. Böther et al. cite a
 projection that <span class="claim" src="2610.03087v1#S1.p5">Kokolis et
 al. (2025) project a mean-time-to-failure of 1.8 h for 16 k GPU training
 jobs</span><label id="note-92" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Böther et al. 2026, 1. Introduction</a></span></span>,
 and a job that resumes on fewer healthy nodes changes its data-parallel
-degree. The cost of failures in lost time is 1.4 §3’s subject; here the
+degree. The cost of failures in lost time is 1.4 §3’s subject. Here the
 question is whether the data after a restart is the data that would have
 come.</p>
 <p>The property has a name: <span class="claim"
@@ -1809,8 +1810,8 @@ can be located from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
 without evaluating the preceding input
 prefix.</span><label id="note-95" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S2.p4" target="_blank" rel="noopener" title="paragraph S2.p4">Böther et al. 2026, 2. Stateful n n -to- m m data loading pipelines</a></span></span>
-A pre-tokenized, pre-packed dataset with a global index (§5) is
-indexable; online packing is not. In a non-indexable pipeline <span
+A pre-tokenised, pre-packed dataset with a global index (§5) is
+indexable. Online packing is not. In a non-indexable pipeline <span
 class="claim" src="2610.03087v1#S2.p4">any change to the execution that
 alters how state accumulates (worker count, backend, cluster topology)
 silently changes the output
@@ -1839,8 +1840,8 @@ change the output order in worker-based loaders, coupling a performance
 choice to training
 semantics</span><sup class="sn-ref"><a href="#note-76" title="Same source as note 76">76</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2610.03087" target="_blank" rel="noopener" data-title="Zephon: Elastic Determinism for Online, Stateful Foundation Model Data Loading Pipelines" data-authors="Maximilian Böther, Josh Wills, Ties Robroek, and 14 others">Böther et al. 2026</a>).
-The documentation of Grain, Mosaic Streaming and Energon was not among
-the texts read for this lecture; these characterisations are Böther et
+The documentation of Grain, Mosaic Streaming, and Energon was not among
+the texts read for this lecture. These characterisations are Böther et
 al.’s.</p>
 <h3 id="lanes">Lanes</h3>
 <p>Zephon’s answer is to fix the unit of determinism independently of
@@ -1854,7 +1855,7 @@ Streaming’s canonical nodes (Mosaic ML Team, 2022b) to non-indexable,
 stateful
 pipelines.</span><sup class="sn-ref"><a href="#note-99" title="Same source as note 99">99</a></sup>
 Each lane has its own input stream and its own operator state (packing
-bins, shuffle buffer); the lanes a rank owns share one pipeline and its
+bins, shuffle buffer). The lanes a rank owns share one pipeline and its
 workers, and ranks own lanes, not samples.</p>
 <p>In our symbols (Zephon’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>,
@@ -1872,12 +1873,13 @@ each lane contributes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msub><mi>b</mi><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">b</mi></mrow></msub><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">q = b_{\mathrm{glob}}/n_{\mathrm{lane}}</annotation></semantics></math>
 sequences to every global batch. Write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-for the optimizer-step index and
+for the optimiser-step index and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
 for the lane index (Zephon’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math>,
+while
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
 is 1.1’s tensor-parallel degree). If
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><mn>0</mn></mrow></msub><mo>,</mo><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">z_{i,0}, z_{i,1}, \dots</annotation></semantics></math>
@@ -1942,7 +1944,7 @@ and the micro-batch must divide 32. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">b = 4</annotation></semantics></math>,
 the 16-replica run gives each rank 2 lanes and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>024</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>×</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">k_{\mathrm{acc}} = 1{,}024/(16 \times 4) = 16</annotation></semantics></math>
-accumulation steps; the 8-replica run gives each rank 4 lanes and
+accumulation steps. The 8-replica run gives each rank 4 lanes and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">k_{\mathrm{acc}} = 32</annotation></semantics></math>.
 Both see the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℬ</mi><mi>n</mi></msub><annotation encoding="application/x-tex">\mathcal{B}_n</annotation></semantics></math>.
@@ -1978,11 +1980,11 @@ batch from the lane loader and from a rank-sharded loader, in which rank
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 reads documents
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>,</mo><mi>r</mi><mo>+</mo><mi>p</mi><mo>,</mo><mi>r</mi><mo>+</mo><mn>2</mn><mi>p</mi><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">r, r+p, r+2p, \dots</annotation></semantics></math>
-and packs them itself; each is compared with its own 8-rank run. The
+and packs them itself. Each is compared with its own 8-rank run. The
 lane loader’s batch is computed from the lanes alone, so by construction
 it cannot depend on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>;
-what the figure shows is which rank produces each part, and what goes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.
+What the figure shows is which rank produces each part, and what goes
 wrong without lanes. In the caption state
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">p = 4</annotation></semantics></math>,
 step 0) the lane loader’s batch is the same as on 8 ranks, and the
@@ -1991,19 +1993,19 @@ a sequence depends on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.
 <em>Try:</em>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">p = 3</annotation></semantics></math>,
-which does not divide 8 lanes; and steps
+which does not divide 8 lanes, and steps
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 = 0 to 9 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p = 1</annotation></semantics></math>,
 2 and 4.</p>
 </div>
-<details class="deep" id="workers-randomness-and-resumption"><summary>Workers, randomness and resumption <span class="lvl-tag">Research level</span></summary>
+<details class="deep" id="workers-randomness-and-resumption"><summary>Workers, randomness, and resumption <span class="lvl-tag">Research level</span></summary>
 <p>Inside a lane, work is parallelised without changing the order.
 Stateful operators are split <span class="claim"
 src="2610.03087v1#S5.SS2.p1">into a stateful accumulator and stateless
 workers, orchestrated by a
-pump</span><label id="note-106" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Böther et al. 2026, 5.2. Stage execution and the operator pump</a></span></span>;
-for packing, <span class="claim" src="2610.03087v1#S5.SS2.p3">a packing
+pump</span><label id="note-106" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Böther et al. 2026, 5.2. Stage execution and the operator pump</a></span></span>.
+For packing, <span class="claim" src="2610.03087v1#S5.SS2.p3">a packing
 accumulator holds partially filled bins until they reach the target
 length</span><label id="note-107" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S5.SS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS2.p3">Böther et al. 2026, 5.2. Stage execution and the operator pump</a></span></span>,
 and since <span class="claim" src="2610.03087v1#S5.SS2.p4">workers may
@@ -2126,7 +2128,7 @@ src="2610.03087v1#S6.SS2.p8">Identical global batches do not imply
 bit-identical losses or model
 states</span><label id="note-123" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S6.SS2.p8" target="_blank" rel="noopener" title="paragraph S6.SS2.p8">Böther et al. 2026, 6.2. Elastic determinism</a></span></span>,
 because a different number of ranks changes the order of floating-point
-reductions; batch invariance of kernels is 1.4 §6’s subject. The
+reductions. Batch invariance of kernels is 1.4 §6’s subject. The
 configuration must also stay fixed: <span class="claim"
 src="url_pytorch-org-blog-bringing-elastically-deterministic-data-loa#p20">the
 data, tokenizer, seed, mixture, context length, and global batch size
@@ -2166,13 +2168,13 @@ compute-bound.</span><label id="note-126" for="sn-175" class="margin-toggle side
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" data-title="Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)">Chen et al. 2026 (OSDI)</a>).
 The running example shows why. Our run reads
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>024</mn><mo>×</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo>≈</mo><mn>8.4</mn></mrow><annotation encoding="application/x-tex">1{,}024 \times 8{,}192 \approx 8.4</annotation></semantics></math>
-million tokens per step; at about 165 tokens per second per GPU, the
+million tokens per step. At about 165 tokens per second per GPU, the
 rate 1.4 §2 derives for Llama 3 405B on 16,384 GPUs, a step on 16,384
 GPUs takes about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8.4</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>384</mn><mo>×</mo><mn>165</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>3.1</mn></mrow><annotation encoding="application/x-tex">8.4 \times 10^6 / (16{,}384 \times 165) \approx 3.1</annotation></semantics></math>
 s, and, spread over 2,048 hosts of 8 GPUs (our assumption), each host’s
 loader delivers about 4,096 tokens per step, roughly 16 KB of text (our
-arithmetic). Tokenizing 16 KB in 3.1 s is negligible for a host’s CPUs.
+arithmetic). Tokenising 16 KB in 3.1 s is negligible for a host’s CPUs.
 For text the open questions are therefore the guarantees of §7, and
 whether the loader’s CPU work disturbs the training process on the same
 host.</p>
@@ -2184,8 +2186,8 @@ stalls</span><label id="note-127" for="sn-176" class="margin-toggle sidenote-num
 where utps (usable tokens per second) counts <span class="claim"
 src="2610.03087v1#S8.SS1.SSS2.p1">the total number of non-padding tokens
 across all GPUs divided by wall-clock time and GPU
-count</span><label id="note-128" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S8.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS2.p1">Böther et al. 2026, 8.1. Throughput, ‘8.1.2. VLM pipeline’</a></span></span>;
-a loader built by researchers stayed below it, while Grain and Zephon
+count</span><label id="note-128" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S8.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS2.p1">Böther et al. 2026, 8.1. Throughput, ‘8.1.2. VLM pipeline’</a></span></span>.
+A loader built by researchers stayed below it, while Grain and Zephon
 scaled past it and <span class="claim"
 src="2610.03087v1#S8.SS1.SSS2.p3">at DOP 32 their per-GPU throughput is
 effectively tied (29.8 k vs. 29.9 k). At DOP 64, Grain leads by ca. 8 %
@@ -2286,7 +2288,7 @@ aborts the transformation and returns raw bytes to the training
 dataloader.</span><label id="note-136" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p119">Chen et al. 2026 (OSDI), Section 5.3 Storage-Side Transformation Offload</a></span></span>
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" data-title="Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)">Chen et al. 2026 (OSDI)</a>)</p>
 <p>The reported effect, where P99 is the 99th percentile and MFU is
-model FLOPs utilization (1.4 §2): <span class="claim"
+model FLOPs utilisation (1.4 §2): <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p120">the P99
 data loading latency drops by 85.7%, effectively mitigating the
 straggler effect. In terms of training efficiency, stall time due to
@@ -2325,8 +2327,8 @@ which reduces
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{slow}}</annotation></semantics></math>
 in the formula above rather than the cost of each slow sample.</p>
 <details class="deep" id="checkpoint-and-evaluation-io-on-the-same-storage"><summary>Checkpoint and evaluation I/O on the same storage <span class="lvl-tag">Research level</span></summary>
-<p>Two of the study’s three headline numbers concern checkpoint traffic;
-the third is the 63.2% stall reduction above: <span class="claim"
+<p>Two of the study’s three headline numbers concern checkpoint traffic.
+The third is the 63.2% stall reduction above: <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p10">together,
 these techniques reduce wasted GPU hours per evaluation from 16,800 to
 4,000, shorten checkpoint loading time at each training start by 40.8%,
@@ -2347,8 +2349,8 @@ Network.</span><label id="note-144" for="sn-198" class="margin-toggle sidenote-n
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" data-title="Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)">Chen et al. 2026 (OSDI)</a>)
 The share of an evaluation cycle spent merging is therefore about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.566</mn><mo>×</mo><mn>0.848</mn><mo>≈</mo><mn>48</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.566 \times 0.848 \approx 48\%</annotation></semantics></math>
-(our arithmetic). Checkpoint I/O belongs to Part 5 §4; the point for
-this lecture is that input data, checkpoints and evaluation share the
+(our arithmetic). Checkpoint I/O belongs to Part 5 §4. The point for
+this lecture is that input data, checkpoints, and evaluation share the
 storage system, and the loader’s guarantees (§7) and the storage
 system’s predictability depend on the same fixed order.</p>
 </details>
@@ -2357,12 +2359,12 @@ system’s predictability depend on the same fixed order.</p>
 <h2>9. Evidence</h2>
 <div class="l1">
 <p><strong>In short.</strong> The table collects the measured figures
-used in this lecture with their setting. The tokenizer results come from
+used in this lecture with their setting. The tokeniser results come from
 papers that each train their own models, at scales from 124 million to 8
-billion parameters, and compare with different baselines; their numbers
+billion parameters, and compare with different baselines. Their numbers
 cannot be lined up against each other. The loader results come from two
 systems papers, one of them from the loader’s authors and one from a
-single operator’s production fleet; neither has been reproduced
+single operator’s production fleet. Neither has been reproduced
 independently.</p>
 </div>
 <table>
@@ -2385,7 +2387,7 @@ independently.</p>
 <td style="text-align: left;">Bytes per token, BPE</td>
 <td style="text-align: left;">4.45 at 200K; ceiling 4.68</td>
 <td style="text-align: left;">English evaluation corpus of SuperBPE,
-whitespace pretokenization</td>
+whitespace pretokenisation</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2503.13423" target="_blank" rel="noopener" data-title="SuperBPE: Space Travel for Language Models" data-authors="Alisa Liu, Jonathan Hayase, Valentin Hofmann, and 3 others">Liu et al. 2025b</a>)</td>
 </tr>
@@ -2421,10 +2423,10 @@ given in the passage</td>
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2412.09871" target="_blank" rel="noopener" data-title="Byte Latent Transformer: Patches Scale Better Than Tokens" data-authors="Artidoro Pagnoni, Ram Pasunuru, Pedro Rodriguez, and 11 others">Pagnoni et al. 2024</a>)</td>
 </tr>
 <tr>
-<td style="text-align: left;">Tokenization premium</td>
+<td style="text-align: left;">Tokenisation premium</td>
 <td style="text-align: left;">up to 15× between languages; 1.6× Italian,
 2.6× Bulgarian, 3× Arabic vs English</td>
-<td style="text-align: left;">parallel corpora, one GPT tokenizer for
+<td style="text-align: left;">parallel corpora, one GPT tokeniser for
 the per-language figures</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2305.15425" target="_blank" rel="noopener" data-title="Language Model Tokenizers Introduce Unfairness Between Languages" data-authors="Aleksandar Petrov, Emanuele La Malfa, Philip H. S. Torr, Adel Bibi">Petrov et al. 2023</a>)</td>
@@ -2581,27 +2583,27 @@ style="text-align: left;">(<a class="cite" href="https://www.usenix.org/system/f
 </table>
 <details class="deep" id="gaps-in-the-evidence"><summary>Gaps in the evidence <span class="lvl-tag">Research level</span></summary>
 <ul>
-<li><strong>Tokenizers at frontier scale.</strong> The largest
-controlled tokenizer comparison read here is SuperBPE’s 8B pair; the
-frontier models of §1 report their tokenizer choices with one sentence
+<li><strong>Tokenisers at frontier scale.</strong> The largest
+controlled tokeniser comparison read here is SuperBPE’s 8B pair. The
+frontier models of §1 report their tokeniser choices with one sentence
 of justification each, and no ablation.</li>
-<li><strong>A neutral tokenizer metric.</strong> §3 shows that none
-exists in the full sense. Published tokenizer gains are stated in BPB,
-in token counts or on downstream tasks with single runs; few report
+<li><strong>A neutral tokeniser metric.</strong> §3 shows that none
+exists in the full sense. Published tokeniser gains are stated in BPB,
+in token counts, or on downstream tasks with single runs. Few report
 standard errors.</li>
 <li><strong>Document masks.</strong> Llama 3’s statement that the mask
 mattered little in standard pre-training and more for long sequences is
-qualitative; Olmo 3 uses a mask in long-context extension; DeepSeek-V3
-omits the mask; none reports an ablation. No measured comparison at
+qualitative. Olmo 3 uses a mask in long-context extension, DeepSeek-V3
+omits the mask, and none reports an ablation. No measured comparison at
 scale was among the texts read.</li>
 <li><strong>Packing strategy at scale.</strong> Olmo 3 reports that
 best-fit packing improves long-context benchmarks, without numbers in
-the paragraph read here; Ding et al.’s original study was not read.</li>
+the paragraph read here. Ding et al.’s original study was not read.</li>
 <li><strong>Formats.</strong> No measured comparison of storage formats
-for training was among the texts read; the format statements in §5 are
+for training was among the texts read. The format statements in §5 are
 design choices of two systems, not benchmarks.</li>
 <li><strong>Independent replication of loader results.</strong> Zephon’s
-evaluation is by its authors; the ByteDance figures come from one
+evaluation is by its authors. The ByteDance figures come from one
 operator’s fleet and are not reproducible outside it.</li>
 </ul>
 </details>
@@ -2609,8 +2611,8 @@ operator’s fleet and are not reproducible outside it.</li>
 <section id="summary-and-defaults" class="core">
 <h2>10. Summary and defaults</h2>
 <div class="l1">
-<p><strong>In short.</strong> The tokenizer sets the price of every
-document in tokens and therefore in compute; choose it deliberately,
+<p><strong>In short.</strong> The tokeniser sets the price of every
+document in tokens and therefore in compute. Choose it deliberately,
 measure it per language, and judge it on downstream tasks at matched
 compute rather than on any single loss metric. Pack documents to avoid
 padding, prefer packings that cut few documents when long context
@@ -2618,7 +2620,7 @@ matters, and decide explicitly whether documents may attend to each
 other. Make the loader reproduce the same batches after a failure and at
 a different number of accelerators, because otherwise small differences
 between experiments are noise. For text the loader is rarely the
-bottleneck; for images and video it often is, and the rare very large
+bottleneck. For images and video it often is, and the rare very large
 sample sets the pace.</p>
 </div>
 <ul>
@@ -2626,68 +2628,68 @@ sample sets the pace.</p>
 Report
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
 (bytes per token) per language and domain of the training mix, not only
-on English; the token count, and the training cost, of a document scale
+on English. The token count, and the training cost, of a document scale
 as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">1/c</annotation></semantics></math>
 (§2).</li>
 <li><strong>Account for the vocabulary separately.</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>
-excludes embeddings; add
+excludes embeddings. Add
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>V</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">2Vh</annotation></semantics></math>
 parameters (untied) and about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>h</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">6hV</annotation></semantics></math>
 training FLOPs per token for the output projection, which matter for
 small models (§2).</li>
-<li><strong>Compare tokenizers at matched training FLOPs, on tasks, with
+<li><strong>Compare tokenisers at matched training FLOPs, on tasks, with
 error bars.</strong> Report BPB with its untrained baseline
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mi>V</mi><mi>/</mi><mi>c</mi></mrow><annotation encoding="application/x-tex">\log_2 V / c</annotation></semantics></math>,
-and do not treat BPB, per-token loss or unigram-normalized loss as
-tokenizer-neutral (§3; 1.4 §7).</li>
+and do not treat BPB, per-token loss, or unigram-normalized loss as
+tokeniser-neutral (§3 and 1.4 §7).</li>
 <li><strong>Expect superword and byte-level methods to change the data
-path.</strong> Superword tokenizers need a second training stage but no
-loader changes; byte-level models with entropy patching put a model into
+path.</strong> Superword tokenisers need a second training stage but no
+loader changes. Byte-level models with entropy patching put a model into
 the loader (§1, §4).</li>
-<li><strong>Materialize when the pipeline is fixed; transform online
+<li><strong>Materialise when the pipeline is fixed, and transform online
 when it changes.</strong> Offline copies make loading indexable and
-simple; online transformation avoids rewriting the corpus but makes the
+simple. Online transformation avoids rewriting the corpus but makes the
 loader stateful (§5).</li>
-<li><strong>Pack; choose the cut rule deliberately.</strong>
-Concatenate-and-split wastes no compute but cuts documents; best-fit
-cuts only documents longer than the sequence at a small padding cost;
-state whether a document mask is used (§6).</li>
+<li><strong>Pack, and choose the cut rule deliberately.</strong>
+Concatenate-and-split wastes no compute but cuts documents. Best-fit
+cuts only documents longer than the sequence at a small padding cost.
+State whether a document mask is used (§6).</li>
 <li><strong>Require elastic determinism for experiments that will be
 compared.</strong> Fix the lane count as a common multiple of the
 data-parallel degrees you expect to use, keep
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>∣</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p \mid n_{\mathrm{lane}}</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>∣</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">b \mid q</annotation></semantics></math>,
-keep data, tokenizer, seed, mixture, sequence length and global batch
+keep data, tokeniser, seed, mixture, sequence length, and global batch
 fixed, and use kernels that are batch-invariant if bit-identical losses
-are needed (§7; 1.4 §6).</li>
+are needed (§7 and 1.4 §6).</li>
 <li><strong>Size the input path against the slowest host, not the
 average.</strong> Plan the order offline, balance heavy samples across
-hosts, and move decoding to spare CPUs where they exist; measure stall
-time per step, which device counters do not show (§8; 1.4 §1).</li>
+hosts, and move decoding to spare CPUs where they exist. Measure stall
+time per step, which device counters do not show (§8 and 1.4 §1).</li>
 </ul>
 </section>
 <section id="open-questions" class="core">
 <h2>11. Open questions</h2>
 <div class="l1">
 <p><strong>In short.</strong> It is not settled how to compare
-tokenizers fairly, whether models that read raw bytes will replace
-tokenizers at the largest scales, how much cross-document attention and
+tokenisers fairly, whether models that read raw bytes will replace
+tokenisers at the largest scales, how much cross-document attention and
 document splitting matter, or what the input path should look like when
 most training data is video.</p>
 </div>
 <ul>
-<li><strong>What to optimise a tokenizer for.</strong> §3 shows that
+<li><strong>What to optimise a tokeniser for.</strong> §3 shows that
 every metric answers a different question. Which question predicts
 downstream quality at frontier scale, and whether it depends on the
-training mix, is open; controlled suites with identical models
+training mix, is open. Controlled suites with identical models
 (TokSuite) are a start.</li>
 <li><strong>Vocabulary size and model scale.</strong> Whether the
 optimal vocabulary grows with model size, as Tao et al. argued, is
-unresolved after the re-analysis of their fits; the corrected optimum is
+unresolved after the re-analysis of their fits. The corrected optimum is
 broad (any value from 10K to 64K fits nearly as well).</li>
 <li><strong>Byte-level models at the frontier.</strong> BLT and H-Net
 match BPE at up to 8B parameters. Whether that holds at hundreds of
@@ -2695,17 +2697,17 @@ billions, and what it does to the loader (an entropy model per byte, or
 learned chunking inside the model), is not yet known.</li>
 <li><strong>Masking and packing.</strong> The frontier reports read here
 differ on the document mask (Llama 3 and Olmo 3’s long-context stage use
-one, DeepSeek-V3 does not) without published ablations; the effect of
+one, DeepSeek-V3 does not) without published ablations. The effect of
 document splitting on long-context ability is reported but not
 quantified in the texts read here.</li>
 <li><strong>Determinism beyond the batch.</strong> Elastic determinism
-fixes the data; bit-identical training across topologies also needs
+fixes the data. Bit-identical training across topologies also needs
 batch-invariant kernels and fixed reduction orders, whose cost in
 training at scale is not published for most stacks.</li>
 <li><strong>The input path for video.</strong> Decoding inflates data by
-one to two orders of magnitude; whether decoding belongs on host CPUs,
-storage CPUs, accelerators or in an offline copy depends on the cluster,
-and no general guidance is established.</li>
+one to two orders of magnitude. Whether decoding belongs on host CPUs,
+storage CPUs, accelerators, or in an offline copy depends on the
+cluster, and no general guidance is established.</li>
 </ul>
 </section>
 <section id="check-yourself" class="core">
@@ -2719,7 +2721,7 @@ at 3.94 and at 4.45 bytes per token. How many tokens is it in each case,
 and by what factor does its training compute differ?</li>
 <li>What bits per byte does a model that is uniform over a 128,000-token
 vocabulary score at 4.0 bytes per token, and at 4.4? What does the
-difference say about the two tokenizers?</li>
+difference say about the two tokenisers?</li>
 <li>Why does the token-averaged loss favour small vocabularies when
 comparing untrained models? Why does bits per byte not fully repair
 this?</li>
@@ -2749,13 +2751,13 @@ What per-host probability keeps this below 10%?</li>
 <li>Why does caching transformed samples not solve the multimodal
 transformation bottleneck in the production study, and what does?</li>
 <li>§3 computes a gap of 1.30 bits per byte between uniform models on
-BPE and SuperBPE at 200K; Schaeffer and Koyejo measure 0.88. Why can
+BPE and SuperBPE at 200K. Schaeffer and Koyejo measure 0.88. Why can
 both be right?</li>
 <li>Train BPE by hand on the single word “aaabdaaabac” (no spaces, so
-pretokenization does nothing), counting overlapping pairs and breaking
+pretokenisation does nothing), counting overlapping pairs and breaking
 ties by first occurrence. Give the first three merges and the token
 count after each. What is the encoding efficiency at the end?</li>
-<li>Paper A reports that a larger vocabulary gives lower bits per byte;
+<li>Paper A reports that a larger vocabulary gives lower bits per byte,
 paper B, from the same kind of runs, that a smaller one gives lower
 unigram-normalized loss. What can and cannot be concluded about which
 vocabulary is better?</li>
@@ -2765,8 +2767,8 @@ vocabulary is better?</li>
 Answers
 </summary>
 <ol type="1">
-<li>With whitespace pretokenization merges cannot cross a pretoken
-boundary, so the best possible tokenization is one token per pretoken:
+<li>With whitespace pretokenisation merges cannot cross a pretoken
+boundary, so the best possible tokenisation is one token per pretoken:
 244 bytes over 46 pretokens is 5.30. After 69 merges no pair occurs
 twice inside a pretoken. Lifting the restriction lets frequent
 multi-word strings (” and the”, ” packs the”) become tokens, so a token
@@ -2778,15 +2780,15 @@ At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>
 FLOPs per token the compute ratio is the token ratio,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.94</mn><mi>/</mi><mn>4.45</mn><mo>=</mo><mn>0.885</mn></mrow><annotation encoding="application/x-tex">3.94/4.45 = 0.885</annotation></semantics></math>:
-about 11% less with the more efficient tokenizer, provided the model
+about 11% less with the more efficient tokeniser, provided the model
 learns as much per byte.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mn>128</mn><mo>,</mo><mn>000</mn><mo>=</mo><mn>16.97</mn></mrow><annotation encoding="application/x-tex">\log_2 128{,}000 = 16.97</annotation></semantics></math>
-bits per token;
+bits per token, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16.97</mn><mi>/</mi><mn>4.0</mn><mo>=</mo><mn>4.24</mn></mrow><annotation encoding="application/x-tex">16.97/4.0 = 4.24</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16.97</mn><mi>/</mi><mn>4.4</mn><mo>=</mo><mn>3.86</mn></mrow><annotation encoding="application/x-tex">16.97/4.4 = 3.86</annotation></semantics></math>
-bits per byte. Neither model has learned anything; the 0.38 difference
-is pure encoding efficiency. A BPB comparison between the two tokenizers
+bits per byte. Neither model has learned anything. The 0.38 difference
+is pure encoding efficiency. A BPB comparison between the two tokenisers
 starts with this offset.</li>
 <li>The token-averaged loss divides by the token count, and an untrained
 (uniform) model pays
@@ -2794,27 +2796,27 @@ starts with this offset.</li>
 per token, which is smallest for small
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>.
 Bits per byte divides by the byte count, which is fixed by the text, but
-the total loss still depends on the tokenizer through both the number of
-tokens and the bits per token, which do not cancel; untrained models
+the total loss still depends on the tokeniser through both the number of
+tokens and the bits per token, which do not cancel. Untrained models
 therefore still score differently.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>151</mn><mo>,</mo><mn>669</mn><mo>×</mo><mn>4</mn><mo>,</mo><mn>096</mn><mo>=</mo><mn>621</mn></mrow><annotation encoding="application/x-tex">151{,}669 \times 4{,}096 = 621</annotation></semantics></math>
 million per matrix, 1.24 billion for both. For a 1B model that is more
-than the rest of the model; for a 400B model it is about 0.3%. The
+than the rest of the model. For a 400B model it is about 0.3%. The
 output projection’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>h</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">6hV</annotation></semantics></math>
 training FLOPs per token scale the same way relative to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>.</li>
-<li>Concatenate-and-split: sequence 1 = 6,000 + 2,192 of document 2;
+<li>Concatenate-and-split: sequence 1 = 6,000 + 2,192 of document 2, and
 sequence 2 = the other 2,808 of document 2 + 3,000 + 2,000 = 7,808, then
 384 tokens of padding if the stream ends there. One document cut.
-Best-fit (largest first): 6,000 opens sequence 1 (2,192 left); 5,000
-opens sequence 2 (3,192 left); 3,000 fits only sequence 2 (192 left);
-2,000 fits sequence 1 (192 left). No document cut; 384 padding tokens of
-16,384, 2.3%.</li>
+Best-fit (largest first): 6,000 opens sequence 1 (2,192 left), 5,000
+opens sequence 2 (3,192 left), 3,000 fits only sequence 2 (192 left),
+and 2,000 fits sequence 1 (192 left). No document is cut, and the
+padding is 384 tokens of 16,384, 2.3%.</li>
 <li>Causal attention work grows with the square of the attended length.
 Without a mask it is about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>,</mo><msup><mn>192</mn><mn>2</mn></msup><mo>=</mo><mn>6.7</mn><mo>×</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">8{,}192^2 = 6.7 \times 10^7</annotation></semantics></math>
-position pairs (halved for causality); with the mask
+position pairs (halved for causality). With the mask
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>4</mn><mo>,</mo><msup><mn>096</mn><mn>2</mn></msup><mo>=</mo><mn>3.4</mn><mo>×</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">2 \times 4{,}096^2 = 3.4 \times 10^7</annotation></semantics></math>,
 so half of it. Whether that saves time depends on the kernel skipping
 masked blocks.</li>
@@ -2825,7 +2827,7 @@ On 16 replicas
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>∣</mo><mn>48</mn></mrow><annotation encoding="application/x-tex">16 \mid 48</annotation></semantics></math>,
 so the conditions hold and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℬ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\mathcal{B}_t</annotation></semantics></math>
-is unchanged; each rank owns 3 lanes and takes
+is unchanged. Each rank owns 3 lanes and takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>536</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>×</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">k_{\mathrm{acc}} = 1{,}536/(16 \times 8) = 12</annotation></semantics></math>
 accumulation steps (8 on 24 replicas). 32 does not divide 48, so a
 resume on 32 replicas would run, but without the guarantee.</li>
@@ -2839,7 +2841,7 @@ bins, measured at under 0.37 percentage points of tokens even when it
 flushes after every chunk of 1,024 sample pointers.</li>
 <li>No. Elastic determinism guarantees identical batches, not identical
 arithmetic. A different number of ranks changes the order of
-floating-point reductions, so the losses differ slightly; with lower
+floating-point reductions, so the losses differ slightly, with lower
 precision more. Bit-identical results need batch-invariant kernels and
 fixed reduction orders (1.4 §6).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.0005</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>1000</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><msup><mn>0.9995</mn><mn>1000</mn></msup><mo>≈</mo><mn>0.39</mn></mrow><annotation encoding="application/x-tex">1 - (1 - 0.0005)^{1000} = 1 - 0.9995^{1000} \approx 0.39</annotation></semantics></math>:
@@ -2850,25 +2852,25 @@ per host, about one batch in 9,500.</li>
 transformed samples rarely hits. What helped was fixing the order
 offline, which lets storage prepare the next step’s data while the
 current step runs, and moving decoding to idle storage-node CPUs with a
-fallback when they are busy; balancing heavy and light samples across
+fallback when they are busy. Balancing heavy and light samples across
 hosts is listed among the alternatives where storage has no spare
 CPUs.</li>
 <li>The inputs differ in two ways. Our 1.30 uses the bytes-per-token
-values that SuperBPE measured on its evaluation corpus (4.45 and 6.63);
+values that SuperBPE measured on its evaluation corpus (4.45 and 6.63).
 Schaeffer and Koyejo measure on their own held-out corpus. And they
-measure the released SuperBPE tokenizer with transition point 180K,
+measure the released SuperBPE tokeniser with transition point 180K,
 whereas encoding efficiency is highest at 80K and later transition
 points give some of it up, so the 6.63 need not be the released
-tokenizer’s value. Both show the same thing: a non-zero gap between
+tokeniser’s value. Both show the same thing: a non-zero gap between
 models that have learned nothing.</li>
 <li>“aa” occurs 4 times (overlapping): merge it, giving aa a b d aa a b
-a c, 9 tokens. Then (aa, a) and (a, b) both occur twice; (aa, a) comes
-first: aaa b d aaa b a c, 7 tokens. Then (aaa, b) twice: aaab d aaab a
-c, 5 tokens. 11 bytes in 5 tokens is 2.2 bytes per token.
+a c, 9 tokens. Then (aa, a) and (a, b) both occur twice, and (aa, a)
+comes first: aaa b d aaa b a c, 7 tokens. Then (aaa, b) twice: aaab d
+aaab a c, 5 tokens. 11 bytes in 5 tokens is 2.2 bytes per token.
 (js/math/batches.js trainBPE gives the same merges.)</li>
 <li>Little about which vocabulary is better. Both metrics depend on the
-tokenizer even for untrained models, so each difference contains an
-encoding part; the two metrics answer different questions, and on the
+tokeniser even for untrained models, so each difference contains an
+encoding part. The two metrics answer different questions, and on the
 same runs they select different vocabularies (§3). A conclusion needs
 models trained at matched FLOPs, compared on downstream tasks with
 standard errors, and BPB reported with its untrained baseline.</li>
@@ -2979,6 +2981,6 @@ standard errors, and BPB reported with its untrained baseline.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-06 · 198 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 198 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

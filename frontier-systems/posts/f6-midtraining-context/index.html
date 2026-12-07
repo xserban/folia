@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Mid-training and long-context extension</h1>
 <p class="subtitle">recipes and effective context</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 35 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds checkpoint
@@ -415,17 +415,17 @@ long run over trillions of tokens of mostly web text, with sequences of
 a few thousand tokens. Two short stages usually follow before
 post-training begins. In the first, often called <em>mid-training</em>,
 the learning rate is brought down while the model trains on a smaller
-mixture rich in mathematics, code, question answering and
+mixture rich in mathematics, code, question answering, and
 instruction-like data. In the second, the model trains on long documents
 so that it can accept inputs of tens or hundreds of thousands of tokens.
 Together these stages use a few percent of the pretraining tokens, and
 they decide much of what post-training starts from.</p>
 <p>This lecture asks three questions about them. How are the two stages
 composed: how are candidate datasets for the annealing mixture tested
-before they are used, how are long and short documents mixed, packed and
-masked, and are several checkpoints averaged? What do the stages cost,
-in tokens and in compute, relative to pretraining? And how much of the
-advertised context window does the resulting model actually use?</p>
+before they are used, how are long and short documents mixed, packed,
+and masked, and are several checkpoints averaged? What do the stages
+cost, in tokens and in compute, relative to pretraining? And how much of
+the advertised context window does the resulting model actually use?</p>
 <p><strong>Running example.</strong> Olmo 3 7B is the open model whose
 report documents every stage: 5.93 trillion tokens of pretraining with
 sequences of 8,192 tokens, a 100-billion-token mid-training stage whose
@@ -437,24 +437,24 @@ at a time.</p>
 <p><strong>Overview.</strong> The background section defines the stages,
 what a training sequence is when documents are packed into it, and the
 difference between the context a model accepts and the context it uses.
-§1 covers how data for the annealing stage are tested (microanneals,
+§1 covers how data for the annealing stage are tested (microanneals and
 integration tests) and, at the Research depth, how annealing runs are
 averaged. §2 gives the long-context data recipe: sources, the share of
-short documents, packing and masking, sequence length and instruction
+short documents, packing and masking, sequence length, and instruction
 tuning. §3 counts the cost of extension, per token and per stage, and
 compares the count with measured throughput. §4 defines effective
 context length and shows what the benchmarks measure. §5 collects the
-failure modes, §6 the evidence with its settings. A summary, open
-questions, questions to check yourself, further reading and the trail of
-sources follow.</p>
+failure modes and §6 the evidence with its settings. A summary, open
+questions, questions to check yourself, further reading, and the trail
+of sources follow.</p>
 <p><strong>Related lectures.</strong> Learning-rate schedules and the
 annealing law are taught in 2.3 §5 and 3.3 §6, and the three-stage map
-of production runs in 2.3 §6; this lecture takes them as known. Rotary
-position embeddings and the methods that stretch them (position
+of production runs in 2.3 §6, and this lecture takes them as known.
+Rotary position embeddings and the methods that stretch them (position
 interpolation, YaRN, raising the base, dropping the embeddings) are the
-subject of 3.1 §4; attention variants with smaller caches or linear
-cost, of 3.2; counting FLOPs, of 1.1 §2; context parallelism, which
-splits one long sequence across accelerators, of 4.2. Serving long
+subject of 3.1 §4. Attention variants with smaller caches or linear cost
+are covered in 3.2, counting FLOPs in 1.1 §2, and context parallelism,
+which splits one long sequence across accelerators, in 4.2. Serving long
 contexts belongs to Part 7, and the statistics of evaluation to 1.4 and
 Part 8. Preference optimization and reinforcement learning follow in
 6.2–6.6.</p>
@@ -462,12 +462,12 @@ Part 8. Preference optimization and reinforcement learning follow in
 id="background-stages-after-pretraining-training-sequences-and-context-length"
 class="primer core">
 <h2 class="primer">Background: stages after pretraining, training
-sequences and context length</h2>
+sequences, and context length</h2>
 <div class="l1">
 <p><strong>In short.</strong> After the main pretraining run, models are
 trained a little longer in two steps. Mid-training lowers the learning
-rate on a smaller, higher-quality mixture; context extension trains on
-long documents so that the model accepts long inputs. Extension comes
+rate on a smaller, higher-quality mixture, and context extension trains
+on long documents so that the model accepts long inputs. Extension comes
 last because attention over long sequences is expensive. During
 training, documents are packed end to end into sequences of fixed
 length, and a mask can stop a token from looking at other documents in
@@ -550,7 +550,7 @@ tabindex="0">rotary position embedding</span>: positions beyond the
 pretraining length produce rotation angles the model has never seen, and
 every extension recipe adjusts the rotation (3.1 §4).</p>
 <h3 id="sequences-documents-packing-and-masks">Sequences, documents,
-packing and masks</h3>
+packing, and masks</h3>
 <p>Training runs on sequences of a fixed length
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
 while documents have every length. <span class="term"
@@ -566,7 +566,7 @@ token of its sequence, including tokens of unrelated documents packed
 before it. An intra-document mask, a form of <span class="term"
 data-def="A matrix that sets which earlier positions each token may attend to. In a packed sequence a block-diagonal (document) mask stops tokens from attending across document boundaries."
 tabindex="0">attention mask</span>, blocks attention across document
-boundaries; Llama 3 uses <span class="claim"
+boundaries. Llama 3 uses <span class="claim"
 src="2407.21783v3#S3.SS2.p2">an attention mask that prevents
 self-attention between different documents within the same
 sequence</span><label id="note-10" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Grattafiori et al. 2024, Section 3.2 Model Architecture</a></span></span>
@@ -600,7 +600,7 @@ src="2410.02660v4#S3.SS1.SSS0.Px2.p1">all files from a repository
 concatenated into a single
 document</span><label id="note-14" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p1">Gao et al. 2024, Section 3.1 Code repositories and books are good sources of long-context data, ‘Code repo…</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2410.02660" target="_blank" rel="noopener" data-title="How to Train Long-Context Language Models (Effectively)" data-authors="Tianyu Gao, Alexander Wettig, Howard Yen, Danqi Chen">Gao et al. 2024</a>).
-Olmo 3 built its long-context pool from scientific PDFs; of its 639B
+Olmo 3 built its long-context pool from scientific PDFs. Of its 639B
 tokens, <span class="claim" src="2512.13961v2#S3.T11">21.5B are in
 documents of 512K–1M tokens and 26.9B in documents above
 1M</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T11" target="_blank" rel="noopener" title="paragraph S3.T11">Olmo Team 2025 (Olmo 3), Table 11</a></span></span>
@@ -799,7 +799,7 @@ integration tests in Olmo 3</h3>
 class="claim" src="2512.13961v2#S3.SS5.p1">lightweight, distributed
 feedback loops on individual data
 sources</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>
-and centralized integration tests of whole mixtures
+and centralised integration tests of whole mixtures
 (<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 The standard microanneal is fixed in size and compared against a matched
 baseline:</p>
@@ -859,7 +859,7 @@ checkpoints</span><label id="note-25" for="sn-35" class="margin-toggle sidenote-
 src="2512.13961v2#S3.SS5.SSS4.Px2.p2">training on our Gen-QA mix results
 in a substantial drop in math and code
 performance</span><label id="note-26" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS4.Px2.p2">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Performance shows substantial domain tradeoffs’</a></span></span>,
-while in the mathematics, code and reasoning mix <span class="claim"
+while in the mathematics, code, and reasoning mix <span class="claim"
 src="2512.13961v2#S3.SS5.SSS4.Px2.p2">math and code performance
 substantially exceeds that of our final mix—however, MC and GenQA
 performance take a notable
@@ -874,7 +874,7 @@ src="2512.13961v2#S3.SS5.SSS4.Px3.p1">the mix that includes these
 post-training elements performs better on every base eval
 measure</span><label id="note-27" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS4.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Thinking/instruct data benefits base performance’</a></span></span>.</p>
 <p>Formatting can break a model. Instruction data in chat format carry
-special tokens that pretraining never saw; with them, Olmo 3’s models
+special tokens that pretraining never saw. With them, Olmo 3’s models
 <span class="claim" src="2512.13961v2#S3.SS5.SSS4.Px4.p1">consistently
 output these special tokens at inference time, resulting in evaluation
 scores that are dramatically reduced (e.g. GSM8K drops from 49.43 to
@@ -920,8 +920,8 @@ seeds</span><label id="note-32" for="sn-45" class="margin-toggle sidenote-number
 improved the mathematics cluster by <span class="claim"
 src="2512.13961v2#S3.SS5.SSS4.Px6.p1">2.9 and 1.6 relative to the first
 and second midtraining
-runs</span><sup class="sn-ref"><a href="#note-32" title="Same source as note 32">32</a></sup>;
-for the 7B model, <span class="claim"
+runs</span><sup class="sn-ref"><a href="#note-32" title="Same source as note 32">32</a></sup>.
+For the 7B model, <span class="claim"
 src="2512.13961v2#S3.SS5.SSS4.Px6.p1">initial experimentation for the 7B
 model did not show similar gains from model
 merging</span><sup class="sn-ref"><a href="#note-32" title="Same source as note 32">32</a></sup>
@@ -978,8 +978,8 @@ tokens</span><label id="note-34" for="sn-50" class="margin-toggle sidenote-numbe
 and score the model on recall, retrieval-augmented generation,
 re-ranking, <span class="term"
 data-def="Learning a task from examples given in the prompt, without changing the model’s weights."
-tabindex="0">in-context learning</span> (ICL), question answering and
-summarization from HELMET, a benchmark suite of long-context application
+tabindex="0">in-context learning</span> (ICL), question answering, and
+summarisation from HELMET, a benchmark suite of long-context application
 tasks, averaged as “long”, and on short-context benchmarks averaged as
 “short”
 (<a class="cite" href="https://arxiv.org/abs/2410.02660" target="_blank" rel="noopener" data-title="How to Train Long-Context Language Models (Effectively)" data-authors="Tianyu Gao, Alexander Wettig, Howard Yen, Danqi Chen">Gao et al. 2024</a>).
@@ -1001,7 +1001,7 @@ while the improvement is less clear or does not exist when evaluated
 before
 SFT</span><label id="note-36" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S2.SS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.p3">Gao et al. 2024, Section 2.2 Evaluating after supervised fine-tuning</a></span></span>.
 Olmo 3 developed its recipe on one suite and tested it on another, RULER
-(a synthetic suite of retrieval, tracing and aggregation tasks, §4) and
+(a synthetic suite of retrieval, tracing, and aggregation tasks, §4) and
 HELMET: <span class="claim" src="2512.13961v2#S3.SS6.SSS0.Px4.p1">we use
 RULER as the primary metric to guide our long-context recipe
 development</span><label id="note-37" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS0.Px4.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Overall results’</a></span></span>,
@@ -1035,7 +1035,7 @@ Two filters were tested. A compression filter, <span class="claim"
 src="2512.13961v2#S3.SS6.SSS1.Px2.p1">removing the 20% of text that is
 most compressible and the 20% of text that is least
 compressible</span><label id="note-40" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS1.Px2.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Data filtering’</a></span></span>
-as measured by gzip, was kept; filters based on long-context perplexity
+as measured by gzip, was kept. Filters based on long-context perplexity
 were not, since <span class="claim"
 src="2512.13961v2#S3.SS6.SSS1.Px2.p3">none of these possibilities
 outperform the gzip
@@ -1059,12 +1059,12 @@ document, in two variants. CWE (common word extraction) asks for
 question-answer pairs whose answers are <span class="claim"
 src="2512.13961v2#S3.SS6.SSS2.Px2.p2">the exact number of times each
 unigram occurs in the
-partition</span><label id="note-44" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS2.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS2.Px2.p2">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Synthetic aggregation tasks’</a></span></span>;
+partition</span><label id="note-44" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS2.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS2.Px2.p2">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Synthetic aggregation tasks’</a></span></span>.
 REX (rewriting expressions) asks for <span class="claim"
 src="2512.13961v2#S3.SS6.SSS2.Px2.p2">an aggregation task matching one
 of the following 12
 vignettes</span><sup class="sn-ref"><a href="#note-44" title="Same source as note 44">44</a></sup>,
-such as a summary, a quiz or a debate about a noun phrase of the
+such as a summary, a quiz, or a debate about a noun phrase of the
 document. The CWE documents supplied <span class="claim"
 src="2512.13961v2#S3.T11">1.94B tokens (3.88%) of the 50B-token
 mix</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>
@@ -1118,7 +1118,7 @@ for Olmo 3 7B and 100B tokens for Olmo 3
 (<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 The two studies measure different things (ProLong both long and short
 tasks after SFT, Olmo 3 the drop on short base evaluations), so their
-optimal shares are not in conflict; they agree that the long share stays
+optimal shares are not in conflict. They agree that the long share stays
 well below 100%.</p>
 <p>Qwen3 shapes the length distribution inside its long corpus instead:
 <span class="claim" src="2505.09388v1#S3.SS2.p2">75% of text between
@@ -1126,7 +1126,7 @@ well below 100%.</p>
 16,384</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener" data-title="Qwen3 Technical Report" data-authors="An Yang, Anfeng Li, Baosong Yang, and 57 others">Yang et al. 2025a</a>).</p>
 <p>What the short data are matters too. ProLong’s Table 6 compares short
-mixtures; with SlimPajama as the short component, the model reached
+mixtures. With SlimPajama as the short component, the model reached
 <span class="claim" src="2410.02660v4#S3.T6">52.9 long and 64.2 short,
 against the original Llama 3 8B’s short average of
 66.0</span><label id="note-49" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S3.T6" target="_blank" rel="noopener" title="paragraph S3.T6">Gao et al. 2024, Table 6</a></span></span>,
@@ -1193,8 +1193,8 @@ of
 for the 64K setting and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.28</mn><mo>×</mo><msup><mn>10</mn><mn>8</mn></msup></mrow><annotation encoding="application/x-tex">1.28\times 10^{8}</annotation></semantics></math>
 for the 512K
-setting</span><label id="note-55" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S6.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.SSS0.Px1.p1">Gao et al. 2024, Section 6.1 Final recipe, ‘RoPE frequency base tuning’</a></span></span>;
-in its base ablation, the long average grows from <span class="claim"
+setting</span><label id="note-55" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S6.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.SSS0.Px1.p1">Gao et al. 2024, Section 6.1 Final recipe, ‘RoPE frequency base tuning’</a></span></span>.
+In its base ablation, the long average grows from <span class="claim"
 src="2410.02660v4#A2.T18">29.1 at a base of 0.5M to 48.7 at
 4M</span><label id="note-56" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#A2.T18" target="_blank" rel="noopener" title="paragraph A2.T18">Gao et al. 2024, Table 18</a></span></span>
 and to 54.6 at 8M
@@ -1203,7 +1203,7 @@ Qwen3 raises <span class="claim" src="2505.09388v1#S3.SS2.p2">the base
 frequency of RoPE from 10,000 to 1,000,000 using the ABF
 technique</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
 and adds YaRN and Dual Chunk Attention at inference
-(<a class="cite" href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener" data-title="Qwen3 Technical Report" data-authors="An Yang, Anfeng Li, Baosong Yang, and 57 others">Yang et al. 2025a</a>);
+(<a class="cite" href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener" data-title="Qwen3 Technical Report" data-authors="An Yang, Anfeng Li, Baosong Yang, and 57 others">Yang et al. 2025a</a>).
 ABF (adjusted base frequency) is the raising of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math>,
 and YaRN rescales the rotation frequencies unevenly across dimensions
@@ -1214,8 +1214,8 @@ layers with a 4,096-token window, and <span class="claim"
 src="2512.13961v2#S3.SS6.SSS0.Px3.p1">we apply YaRN (Peng et al., 2023)
 to full attention layers, and do not adjust positional embeddings on
 sliding-window attention
-layers</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>;
-in a window of 4,096 the relative distance between a query and a key
+layers</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>.
+In a window of 4,096 the relative distance between a query and a key
 never exceeds the 4,096 seen in pretraining, so only the full layers
 need the change
 (<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
@@ -1223,11 +1223,11 @@ need the change
 data-def="Attention in which each token sees only the previous w tokens (the window) instead of the whole sequence, so its cost per token stops growing beyond w."
 tabindex="0">Sliding-window attention</span> also changes the cost (§3).
 A different route removes the position embedding altogether after
-pretraining; DroPE, one preprint, reports that this <span class="claim"
+pretraining. DroPE, one preprint, reports that this <span class="claim"
 src="2512.12167v1#abstract">yields seamless zero-shot context extension
 without any long-context
 finetuning</span><label id="note-58" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.12167v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Gelberg et al. 2025, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.12167" target="_blank" rel="noopener" data-title="Extending the Context of Pretrained LLMs by Dropping Their Positional Embeddings" data-authors="Yoav Gelberg, Koshi Eguchi, Takuya Akiba, Edoardo Cetin">Gelberg et al. 2025</a>);
+(<a class="cite" href="https://arxiv.org/abs/2512.12167" target="_blank" rel="noopener" data-title="Extending the Context of Pretrained LLMs by Dropping Their Positional Embeddings" data-authors="Yoav Gelberg, Koshi Eguchi, Takuya Akiba, Edoardo Cetin">Gelberg et al. 2025</a>).
 3.1 §4 discusses it.</p>
 <h3 id="sequence-length-and-stages">Sequence length and stages</h3>
 <p>Longer training sequences help even below their length. ProLong
@@ -1266,7 +1266,7 @@ src="2410.02660v4#S4.SS0.SSS0.Px2.p2">training with longer sequences is
 more expensive, and may therefore not be the computationally optimal
 choice</span><label id="note-63" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S4.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px2.p2">Gao et al. 2024, Section 4 Scaling the Size and Length of the Training Data, ‘Increasing the training leng…</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2410.02660" target="_blank" rel="noopener" data-title="How to Train Long-Context Language Models (Effectively)" data-authors="Tianyu Gao, Alexander Wettig, Howard Yen, Danqi Chen">Gao et al. 2024</a>).</p>
-<p>Llama 3 grew the length gradually; it <span class="claim"
+<p>Llama 3 grew the length gradually. It <span class="claim"
 src="2407.21783v3#S3.SS4.SSS2.p1">increased context length gradually in
 six stages, starting from the original 8K context window and ending in
 the final 128K context
@@ -1423,7 +1423,7 @@ so its <span class="claim"
 src="2407.21783v3#S3.SS4.SSS2.p1">approximately 800B training
 tokens</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>
 of extension are 5.1% of its tokens
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>);
+(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
 Olmo 3 7B’s <span class="claim"
 src="2512.13961v2#Ax2.T35">5.93T</span><label id="note-72" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.T35" target="_blank" rel="noopener" title="paragraph Ax2.T35">Olmo Team 2025 (Olmo 3), Table 35</a></span></span>
 pretraining tokens make its 50B extension 0.84%
@@ -1445,7 +1445,7 @@ query heads of dimension
 together span the model width,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mspace width="0.167em"></mspace><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">a\,d_{\mathrm{head}} = h</annotation></semantics></math>
 (true of the four models in this section; 1.1 §2 notes PaLM 540B as an
-exception); counting only the keys a causal query can see reproduces the
+exception). Counting only the keys a causal query can see reproduces the
 context term of Kaplan et al.’s estimate, which 1.1 §2 quotes. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>n</mi><mo accent="true">‾</mo></mover><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">y</mi></mrow></msub><annotation encoding="application/x-tex">\bar n_{\mathrm{key}}</annotation></semantics></math>
 the mean number of keys a query attends to in a layer,</p>
@@ -1492,7 +1492,7 @@ and model dimension
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>)
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>8</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding="application/x-tex">N = 8 \times 10^9</annotation></semantics></math>,
-that length is about 61,000 tokens; for Llama 3 405B, 126 layers of
+that length is about 61,000 tokens. For Llama 3 405B, 126 layers of
 width 16,384, it is about 196,000 (our arithmetic). Below these lengths
 the matrix multiplies dominate; extension to 64K roughly doubles the
 cost of a token of an 8B model, and to 512K multiplies it by 8.5
@@ -1550,7 +1550,7 @@ floor. Simplified:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>
 with nominal parameter counts, attention counted over visible keys only,
 long documents filling the sequence and short ones at the pretraining
-length (both upper bounds); communication, kernel efficiency and memory
+length (both upper bounds); communication, kernel efficiency, and memory
 traffic are not counted.</p>
 </div>
 <h3 id="other-recipes">Other recipes</h3>
@@ -1576,14 +1576,14 @@ throughput per device at the end of each stage: for the 7B model, <span
 class="claim" src="2512.13961v2#Ax2.T34">7.7K, 8.5K and 4.0K tokens per
 second per
 device</span><label id="note-75" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.T34" target="_blank" rel="noopener" title="paragraph Ax2.T34">Olmo Team 2025 (Olmo 3), Table 34</a></span></span>
-in pretraining, mid-training and extension, and <span class="claim"
+in pretraining, mid-training, and extension, and <span class="claim"
 src="2512.13961v2#Ax2.T34">2.0K, 2.0K and
 1.3K</span><sup class="sn-ref"><a href="#note-75" title="Same source as note 75">75</a></sup>
 for the 32B model
 (<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 From mid-training (on 128 devices) to extension (on 256), the 7B model’s
-throughput fell by a factor of 2.1 where the FLOP count predicts 1.09;
-the 32B model’s by 1.5 where it predicts 1.05. In FLOP rates, the 7B
+throughput fell by a factor of 2.1 where the FLOP count predicts 1.09,
+and the 32B model’s by 1.5 where it predicts 1.05. In FLOP rates, the 7B
 model computed about 400 TFLOP/s per device in mid-training and about
 210 in extension (our arithmetic from the table and the cost model). The
 report warns that <span class="claim"
@@ -1592,8 +1592,8 @@ phase</span><sup class="sn-ref"><a href="#note-75" title="Same source as note 75
 and the extension ran with <span class="claim"
 src="2512.13961v2#S3.SS6.SSS4.Px4.p1">8-way context parallelism (CP) so
 that each device processes 8K tokens from each training
-instance</span><label id="note-76" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px4.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘LC training infrastructure’</a></span></span>;
-context parallelism adds communication inside every attention layer
+instance</span><label id="note-76" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px4.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘LC training infrastructure’</a></span></span>.
+Context parallelism adds communication inside every attention layer
 (4.2).</p>
 <p>ProLong shows the same gap at larger scale. Its two stages each
 trained 20B tokens, taking <span class="claim"
@@ -1602,7 +1602,7 @@ src="2410.02660v4#S5.T9">Stage 1: 20B tokens (2.2K H100 hours), Stage 2:
 hours)</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2410.02660" target="_blank" rel="noopener" data-title="How to Train Long-Context Language Models (Effectively)" data-authors="Tianyu Gao, Alexander Wettig, Howard Yen, Danqi Chen">Gao et al. 2024</a>).
 The second stage puts 23% of its tokens in 512K-token documents (from
-the recipe’s shares of code repositories, books and textbooks at 512K),
+the recipe’s shares of code repositories, books, and textbooks at 512K),
 and by the count above a token of the second stage costs 2.0 times a
 token of the first, while the measured cost per token is 5.5 times
 higher. In FLOP rates, the first stage ran at about 210 TFLOP/s per H100
@@ -1612,8 +1612,8 @@ parallelism</span><label id="note-77" for="sn-123" class="margin-toggle sidenote
 implemented <span class="claim"
 src="2410.02660v4#A1.SS3.SSS0.Px1.p1">based on DeepSpeed-Ulysses (Jacobs
 et al., 2023) across groups of 8 GPUs on the same
-node</span><label id="note-78" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#A1.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A1.SS3.SSS0.Px1.p1">Gao et al. 2024, A.3 Implementation details, ‘Technical stack’</a></span></span>;
-the authors kept 64K documents in part because <span class="claim"
+node</span><label id="note-78" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#A1.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A1.SS3.SSS0.Px1.p1">Gao et al. 2024, A.3 Implementation details, ‘Technical stack’</a></span></span>.
+The authors kept 64K documents in part because <span class="claim"
 src="2410.02660v4#A1.SS2.SSS0.Px3.p1">we can process these without
 sequence parallelism and the associated communication
 overhead</span><label id="note-79" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#A1.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph A1.SS2.SSS0.Px3.p1">Gao et al. 2024, A.2 Data processing, ‘Final data mixture’</a></span></span>
@@ -1695,7 +1695,7 @@ increases</span><sup class="sn-ref"><a href="#note-85" title="Same source as not
 the vanilla NIAH test to encompass variations with diverse types and
 quantities of
 needles</span><sup class="sn-ref"><a href="#note-85" title="Same source as note 85">85</a></sup>
-and adds multi-hop tracing and aggregation; the paper evaluates <span
+and adds multi-hop tracing and aggregation. The paper evaluates <span
 class="claim" src="2404.06654v3#abstract">17 long-context LMs with 13
 representative
 tasks</span><sup class="sn-ref"><a href="#note-85" title="Same source as note 85">85</a></sup>
@@ -1723,14 +1723,14 @@ L_{\mathrm{eff}} = \max\{s : x(s) &gt; x_{\mathrm{thr}}\} .
 these models all claim context sizes of 32K tokens or greater, only half
 of them can maintain satisfactory performance at the length of
 32K</span><sup class="sn-ref"><a href="#note-85" title="Same source as note 85">85</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2404.06654" target="_blank" rel="noopener" data-title="RULER: What’s the Real Context Size of Your Long-Context Language Models?" data-authors="Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, and 5 others">Hsieh et al. 2024</a>);
-by the paper’s Table 3, 10 of the 17 pass the threshold at 32K. Llama
+(<a class="cite" href="https://arxiv.org/abs/2404.06654" target="_blank" rel="noopener" data-title="RULER: What’s the Real Context Size of Your Long-Context Language Models?" data-authors="Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, and 5 others">Hsieh et al. 2024</a>).
+By the paper’s Table 3, 10 of the 17 pass the threshold at 32K. Llama
 3.1 8B, which claims 128K, has <span class="claim"
 src="2404.06654v3#S4.T3">an effective length of
-32K</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>;
+32K</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>,
 GPT-4 reaches <span class="claim"
-src="2404.06654v3#S4.T3">64K</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>;
-LWM, which claims 1M, is <span class="claim"
+src="2404.06654v3#S4.T3">64K</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>,
+and LWM, which claims 1M, is <span class="claim"
 src="2404.06654v3#S4.T3">below
 4K</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>.
 Across the 17 models the median ratio of effective to claimed length is
@@ -1751,8 +1751,8 @@ src="2502.05167v3#S4.SS3.p2">we define the threshold as 85% of the base
 score</span><label id="note-89" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Modarressi et al. 2025, Section 4.3 Evaluation Setup &amp; Metric</a></span></span>,
 where <span class="claim" src="2502.05167v3#S4.SS3.p2">evaluations at
 context lengths of 250, 500, and 1K are used to compute the base
-score</span><sup class="sn-ref"><a href="#note-89" title="Same source as note 89">89</a></sup>;
-a model is measured against itself, so a weak model is not failed for
+score</span><sup class="sn-ref"><a href="#note-89" title="Same source as note 89">89</a></sup>.
+A model is measured against itself, so a weak model is not failed for
 being weak at every length.</p>
 <p>The effective lengths are far shorter. <span class="claim"
 src="2502.05167v3#abstract">At 32K, for instance, 11 models drop below
@@ -1776,8 +1776,8 @@ of the gap. In one of the paper’s ablations, on Llama 3.3 70B at 32K, a
 one-hop question scores <span class="claim"
 src="2502.05167v3#S4.T6">93.1 when it is posed as multiple choice, which
 restores a literal match, and 56.2
-without</span><label id="note-92" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S4.T6" target="_blank" rel="noopener" title="paragraph S4.T6">Modarressi et al. 2025, Table 6</a></span></span>;
-in the multiple-choice form <span class="claim"
+without</span><label id="note-92" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S4.T6" target="_blank" rel="noopener" title="paragraph S4.T6">Modarressi et al. 2025, Table 6</a></span></span>.
+In the multiple-choice form <span class="claim"
 src="2502.05167v3#S4.SS4.SSS4.p1">the question includes four character
 names as answer options—three from the haystack and one correct answer
 from the
@@ -1829,7 +1829,7 @@ longer claimed length is marked with a dashed outline.</p>
 whether a model is good enough at a length, by one absolute standard; a
 relative threshold asks how much a model loses as the input grows,
 compared with itself. On RULER’s table, applying NoLiMa’s relative rule
-moves Llama 3.1 8B from 32K to 64K and LWM from below 4K to 16K; on
+moves Llama 3.1 8B from 32K to 64K and LWM from below 4K to 16K. On
 NoLiMa’s table, applying RULER’s fixed 85.6 leaves Llama 3.1 8B with no
 passing length and GPT-4o at 8K (our arithmetic). RULER’s authors note
 the trade-off: <span class="claim"
@@ -1873,7 +1873,7 @@ tokens, which Olmo 3’s table labels 65K)
 numbers in different reports: Llama 3.1 8B’s base model passes RULER’s
 threshold at 64K in Olmo 3’s table, its instruction-tuned version only
 at 32K in RULER’s paper, with different task configurations. Second,
-scores need not fall with length; Gemma 3 27B in
+scores need not fall with length: Gemma 3 27B in
 <a class="figref" href="#fig-effective">Figure 2</a> scores below the
 threshold at short lengths and above it at 32K. Third, the benchmarks
 rarely report noise; differences of one or two points between models, or
@@ -1899,7 +1899,7 @@ its single-fact task, <span class="claim"
 src="2406.10149v2#A9.F9">significantly improved their scores along
 context
 lengths</span><label id="note-102" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.10149v2#A9.F9" target="_blank" rel="noopener" title="paragraph A9.F9">Kuratov et al. 2024, Figure 9</a></span></span>
-on that task; for Mistral-7B the same fine-tuning <span class="claim"
+on that task. For Mistral-7B the same fine-tuning <span class="claim"
 src="2406.10149v2#A9.F9">results in degraded scores for other tasks
 (QA2-QA5)</span><sup class="sn-ref"><a href="#note-102" title="Same source as note 102">102</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2406.10149" target="_blank" rel="noopener" data-title="BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack" data-authors="Yuri Kuratov, Aydar Bulatov, Petr Anokhin, and 4 others">Kuratov et al. 2024</a>).</p>
@@ -1909,7 +1909,7 @@ src="2406.10149v2#A9.F9">results in degraded scores for other tasks
 <h2>5. Failure modes</h2>
 <div class="l1">
 <p><strong>In short.</strong> The stages fail in a few recurring ways.
-Extension can cost short-context skills, especially mathematics;
+Extension can cost short-context skills, especially mathematics, and
 training only on long documents makes this worse and can also hurt
 long-context skills after instruction tuning. A model can accept long
 inputs and not use them. Synthetic long instructions can hurt.
@@ -1924,8 +1924,8 @@ class="claim" src="2410.02660v4#S2.SS3.SSS0.Px1.p1">both training-free
 position extrapolation, as well as fine-tuning with an existing long
 data mixture (Fu et al., 2024) do not preserve the strong performance of
 Llama-3-8B on standard short-context
-tasks</span><label id="note-103" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S2.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px1.p1">Gao et al. 2024, Section 2.3 Checking that short-context performance is preserved, ‘Previous techniques de…</a></span></span>;
-on GSM8K, the model scores <span class="claim"
+tasks</span><label id="note-103" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S2.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px1.p1">Gao et al. 2024, Section 2.3 Checking that short-context performance is preserved, ‘Previous techniques de…</a></span></span>.
+On GSM8K, the model scores <span class="claim"
 src="2410.02660v4#S2.SS3.p3">44.7 before extension, 40.1 with position
 extrapolation and 40.6 after continued training on
 SlimPajama</span><label id="note-104" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Gao et al. 2024, Section 2.3 Checking that short-context performance is preserved, ‘Previous techniques de…</a></span></span>
@@ -1943,7 +1943,7 @@ src="2512.13961v2#S3.T13">61.4</span><sup class="sn-ref"><a href="#note-105" tit
 (<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 The report states this openly. It names a second trade-off, measured
 against its predecessor rather than between stages: compared with OLMo
-2, Olmo 3 gains on science, mathematics and code, which the authors
+2, Olmo 3 gains on science, mathematics, and code, which the authors
 attribute to <span class="claim" src="2512.13961v2#S3.SS7.p1">our
 emphasis and upsampling of STEM-related data during the pretraining and
 midtraining
@@ -2003,7 +2003,7 @@ data-def="Answering with the help of passages fetched from a document collection
 tabindex="0">Retrieval-augmented generation</span> sidesteps the long
 context, and <span class="term"
 data-def="Intermediate reasoning steps that a model writes before its final answer."
-tabindex="0">chain of thought</span> reasons over it; in these tests
+tabindex="0">chain of thought</span> reasons over it. In these tests
 neither restores the scores of short inputs.</p>
 <details class="deep" id="synthetic-long-instructions"><summary>Synthetic long instructions <span class="lvl-tag">Research level</span></summary>
 <p>ProLong’s SFT result is negative for synthetic long data in its
@@ -2050,7 +2050,7 @@ follow-ups were likely to be served by the same incorrect
 server</span><label id="note-112" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p13">Anthropic 2025, postmortem, 1. Context window routing error</a></span></span>
 (<a class="cite" href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" data-title="A postmortem of three recent issues">Anthropic 2025, postmortem</a>).
 A long-context configuration is a separate serving path with its own
-failure modes; Part 7 treats serving and routing.</p>
+failure modes. Part 7 treats serving and routing.</p>
 </details>
 </section>
 <section id="evidence" class="core">
@@ -2058,7 +2058,7 @@ failure modes; Part 7 treats serving and routing.</p>
 <div class="l1">
 <p><strong>In short.</strong> Most of what is known about these stages
 comes from two open reports (Olmo 3, ProLong) and three benchmark
-papers. The ablations use one model each, one seed and differences of a
+papers. The ablations use one model each, one seed, and differences of a
 few points, without error bars. Closed labs publish budgets and stage
 orders, not ablations. Effective lengths cannot be compared across
 benchmarks, since each uses its own tasks and its own threshold.</p>
@@ -2203,13 +2203,13 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2410.0266
 </table>
 <p><strong>Comparability.</strong> The ablation rows come from one base
 model each (Llama 3 8B for ProLong, Olmo 3 checkpoints for Olmo 3) and
-one run per setting; the papers give no seed variance, and many effects
+one run per setting. The papers give no seed variance, and many effects
 are one to three points on averages of a few hundred to a few thousand
 items. Their direction is more reliable than their size. The cost rows
 mix a FLOP count, which is ours, with measured throughput, which depends
-on hardware, parallelism and software at the time of the run. The
-effective-length rows use different tasks, lengths and thresholds and
-describe different model sets; a model’s effective length on one
+on hardware, parallelism, and software at the time of the run. The
+effective-length rows use different tasks, lengths, and thresholds, and
+describe different model sets, and a model’s effective length on one
 benchmark predicts its rank on another only loosely (§4). DroPE, a
 single preprint pointed to in §2, is not part of this table.</p>
 </section>
@@ -2256,15 +2256,15 @@ check</td>
 <tr>
 <td style="text-align: left;">Checkpoint averaging</td>
 <td style="text-align: left;">soups of runs with different data orders
-or seeds; or averaging along one run</td>
+or seeds, or averaging along one run</td>
 <td style="text-align: left;">OLMo 2, Olmo 3, Llama 3</td>
 <td style="text-align: left;">can fail on single tasks; gain
 size-dependent</td>
 </tr>
 <tr>
 <td style="text-align: left;">Long data</td>
-<td style="text-align: left;">code repositories and books; scientific
-PDFs; gzip filter</td>
+<td style="text-align: left;">code repositories and books, scientific
+PDFs, gzip filter</td>
 <td style="text-align: left;">ProLong, Olmo 3</td>
 <td style="text-align: left;">synthetic tasks not isolated</td>
 </tr>
@@ -2321,7 +2321,7 @@ large factors</td>
 <ol type="1">
 <li>Test each candidate source for the annealing mix with a microanneal
 of about a tenth of the stage’s tokens, half candidate and half web
-text, against a web-only anneal of the same size; promote sources that
+text, against a web-only anneal of the same size. Promote sources that
 win to full-size integration tests, and instruction-tune those
 checkpoints before deciding.</li>
 <li>Strip formatting that only post-training should introduce (special
@@ -2332,18 +2332,18 @@ documents, the rest from the mid-training mix; pack long documents
 whole; mask attention at document boundaries.</li>
 <li>Estimate the stage’s compute with the per-token count above, then
 multiply the long-sequence part by the slowdown measured on your own
-system at that length; budget context parallelism for lengths that do
+system at that length. Budget context parallelism for lengths that do
 not fit on one device.</li>
 <li>Choose a development benchmark for the tasks the model will serve,
 hold another out, evaluate after instruction tuning, and report
-effective length with the benchmark, the threshold and the scores at
+effective length with the benchmark, the threshold, and the scores at
 each length.</li>
 </ol>
 <p>One judgement goes beyond the evidence. <span class="view"
 data-status="proposed">Our view: because rules and benchmarks change an
 effective length by a factor of two to a hundred, a model report should
 publish the score at each tested length, with its noise, instead of a
-single effective-length number; a reader can then apply either
+single effective-length number, so that a reader can apply either
 rule.</span><label for="mn-193" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-193" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
 </section>
 <section id="open-questions" class="core">
@@ -2359,7 +2359,7 @@ instruction tuning, is a hypothesis. Whether the cause is the loss of
 short-context skills, a shift in the representations, or the SFT data’s
 length is open.</li>
 <li><strong>What synthetic long data do.</strong> ProLong finds that
-synthetic long instructions hurt in SFT; Olmo 3 puts synthetic
+synthetic long instructions hurt in SFT, and Olmo 3 puts synthetic
 aggregation tasks into its extension mix without an isolated ablation.
 Where in the pipeline synthetic long data help, if anywhere, has not
 been tested in one setting.</li>
@@ -2369,9 +2369,9 @@ the measured slowdowns are 2.1× and 5.5×. How much of the gap is
 communication for context parallelism, kernel efficiency at long
 lengths, waiting between devices with different lengths, or changes in
 the runs between stages is not reported.</li>
-<li><strong>Which benchmark predicts use.</strong> RULER, HELMET, NoLiMa
-and BABILong rank the same models differently. No retrieved study
-relates any of them to a model’s success on long inputs in
+<li><strong>Which benchmark predicts use.</strong> RULER, HELMET,
+NoLiMa, and BABILong rank the same models differently. No retrieved
+study relates any of them to a model’s success on long inputs in
 deployment.</li>
 </ol>
 </section>
@@ -2411,7 +2411,7 @@ anneal’s own gain; the web-only anneal of the same size isolates the
 candidate’s effect. The annealing phase is where the final model’s gains
 are collected and where late data have most influence, so the test
 reproduces the stage on the real model, at about a tenth of its 100B
-tokens; a model trained from scratch answers whether the data help
+tokens. A model trained from scratch answers whether the data help
 learning from the start (§1).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.34</mn><mo>×</mo><mn>1.26</mn><mo>+</mo><mn>0.66</mn><mo>=</mo><mn>1.09</mn></mrow><annotation encoding="application/x-tex">0.34 \times 1.26 + 0.66 = 1.09</annotation></semantics></math>
 times a pretraining token. Tokens:
@@ -2427,13 +2427,15 @@ so 16K passes and 32K fails: 16K. The fixed rule asks whether the model
 meets one absolute standard; the relative rule asks how much it loses
 against itself as the input grows. They answer different questions
 (§4).</li>
+<li><ol type="i">
 <li>The 512K sequences need sequence parallelism across 8 GPUs, with
-communication in every attention layer; devices with short sequences
-wait for those with long ones (ProLong measured 11.7% more throughput
-from per-document attention with minibatches reordered by length, almost
-all of it from the reordering); and the FLOP count omits work that does
-not scale with FLOPs, such as memory traffic, whose share at 512K the
-reports do not measure (§3).</li>
+communication in every attention layer. (ii) Devices with short
+sequences wait for those with long ones (ProLong measured 11.7% more
+throughput from per-document attention with minibatches reordered by
+length, almost all of it from the reordering). (iii) The FLOP count
+omits work that does not scale with FLOPs, such as memory traffic, whose
+share at 512K the reports do not measure (§3).</li>
+</ol></li>
 <li>Benchmarks of long context disagree on rankings. A recipe tuned on
 one suite may only improve that suite; choose a development suite that
 matches the intended tasks, keep a different one held out (as Olmo 3
@@ -2447,12 +2449,12 @@ kept HELMET), and evaluate after instruction tuning (§2, §4).</li>
 (<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>),
 §3.5 and §3.6, with Tables 11–13 and 33–35: the most complete open
 account of microanneals, integration tests, the long-context recipe, its
-cost and its evaluation.</li>
+cost, and its evaluation.</li>
 <li>Gao et al., “How to train long-context language models
 (effectively)”
 (<a class="cite" href="https://arxiv.org/abs/2410.02660" target="_blank" rel="noopener" data-title="How to Train Long-Context Language Models (Effectively)" data-authors="Tianyu Gao, Alexander Wettig, Howard Yen, Danqi Chen">Gao et al. 2024</a>):
 ProLong’s ablations of data sources, long share, short data, masking,
-RoPE base, sequence length and SFT data, each on a fixed budget.</li>
+RoPE base, sequence length, and SFT data, each on a fixed budget.</li>
 <li>Hsieh et al., “RULER”
 (<a class="cite" href="https://arxiv.org/abs/2404.06654" target="_blank" rel="noopener" data-title="RULER: What’s the Real Context Size of Your Long-Context Language Models?" data-authors="Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, and 5 others">Hsieh et al. 2024</a>),
 §3–§4: the task families and the fixed-threshold definition of effective
@@ -2577,6 +2579,6 @@ evidence.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 196 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.5 · 2026-12-07 · 196 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

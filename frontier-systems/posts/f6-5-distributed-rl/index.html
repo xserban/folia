@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Distributed RL systems</h1>
 <p class="subtitle">placement, asynchrony and weight synchronization</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations, a simulator and worked numbers) or Research
@@ -415,9 +415,9 @@ optimise).</em></p>
 two different programs. First the model <em>generates</em>: it writes
 responses to a batch of prompts, one token at a time, as an inference
 server would. Then the model is <em>trained</em>: the responses and
-their rewards go through a forward and backward pass and an optimizer
+their rewards go through a forward and backward pass and an optimiser
 step, as in pretraining. The first program is limited by how fast
-weights and cached keys and values can be read from memory; the second
+weights and cached keys and values can be read from memory, the second
 by how fast matrix multiplications run. The first wants many small model
 replicas, the second a few large sharded ones. And the first has a
 property that pretraining never had: its work items differ in length by
@@ -456,27 +456,27 @@ simulated in <a class="figref" href="#fig-tail">Figure 1</a> under three
 schedules, and the same workload split between generation and training
 pools in <a class="figref" href="#fig-split">Figure 2</a>. The published
 systems give the reference points: HybridFlow (veRL) and ReaL for
-sharing devices, AReaL, PipelineRL, StreamRL and prime-rl for separate
+sharing devices, AReaL, PipelineRL, StreamRL, and prime-rl for separate
 pools.</p>
 <p><strong>Overview.</strong> The background section introduces the two
 engines and the vocabulary of policy versions and staleness. §1 dissects
-one RL step and the long tail of response lengths; §2 compares
-placements and the cost of resharding weights between phases; §3 treats
+one RL step and the long tail of response lengths. §2 compares
+placements and the cost of resharding weights between phases. §3 treats
 asynchrony: partial rollouts, bounded staleness, in-flight weight
-updates and the corrections in the objective; §4 the transfer of weights
-itself; §5 the production frameworks and the faults peculiar to RL; §6
-the evidence and what it does and does not compare. A summary, open
-questions, questions to check yourself, further reading and the trail of
-sources follow.</p>
+updates, and the corrections in the objective. §4 covers the transfer of
+weights itself, §5 the production frameworks and the faults peculiar to
+RL, and §6 the evidence and what it does and does not compare. A
+summary, open questions, questions to check yourself, further reading,
+and the trail of sources follow.</p>
 <p><strong>Related lectures.</strong> 1.3 §5 introduces synchronous and
-asynchronous RL loops and AReaL in brief; this lecture goes one level
+asynchronous RL loops and AReaL in brief. This lecture goes one level
 deeper on each design. 6.3 owns the RL objectives (GRPO and its
-successors) and the off-policy updates inside one batch of rollouts; 6.4
-owns environments, sandboxes and agent rollouts; 6.6 owns the numerical
+successors) and the off-policy updates inside one batch of rollouts. 6.4
+owns environments, sandboxes, and agent rollouts. 6.6 owns the numerical
 mismatch between the training and inference engines and its corrections.
-The parallelism of the training side is Part 4’s; inference engines,
-continuous batching and KV-cache management are Part 7’s; failure rates,
-checkpointing and recovery are Part 5’s (5.1–5.3).</p>
+The parallelism of the training side is Part 4’s. Inference engines,
+continuous batching, and KV-cache management are Part 7’s, and failure
+rates, checkpointing, and recovery are Part 5’s (5.1–5.3).</p>
 <section id="background-two-engines-policy-versions-and-staleness"
 class="primer core">
 <h2 class="primer">Background: two engines, policy versions and
@@ -488,10 +488,10 @@ update the model. The inference engine keeps, for every response being
 written, a cache of the keys and values of its earlier tokens, and adds
 new responses to the running batch as old ones finish. The training
 engine splits the model and the batch across many accelerators. Each
-optimizer step creates a new <em>policy version</em>. A response written
-with an older version than the one being trained is <em>stale</em>; the
-number of versions between the two is its <em>lag</em>. Lag is what an
-asynchronous system pays for keeping its accelerators busy.</p>
+optimiser step creates a new <em>policy version</em>. A response written
+with an older version than the one being trained is <em>stale</em>, and
+the number of versions between the two is its <em>lag</em>. Lag is what
+an asynchronous system pays for keeping its accelerators busy.</p>
 </div>
 <p>This section collects the terms the rest of the lecture uses. Readers
 who know 1.3 §5 and 6.3 can skip to §1.</p>
@@ -512,7 +512,7 @@ data-def="The keys and values of previous tokens kept in memory during autoregre
 tabindex="0">KV cache</span> of the sequence. With few sequences in the
 batch, that reading dominates: decoding is memory-bound, and the step
 time grows only slowly with the number of sequences until the batch is
-large (1.1, 1.4; §1 gives a measurement). Throughput therefore comes
+large (1.1, 1.4, and a measurement in §1). Throughput therefore comes
 from running many sequences at once. An engine with <span class="term"
 data-def="Scheduling in an inference engine that adds a new request to the running batch as soon as another finishes, at the granularity of one decode step, instead of waiting for the whole batch to end (6.5; Part 7)."
 tabindex="0">continuous batching</span> admits a new sequence as soon as
@@ -522,24 +522,24 @@ batch a <em>slot</em>.</p>
 <p>Training runs on a framework such as Megatron-LM, PyTorch <span
 class="term"
 data-def="Fully sharded data parallelism: data parallelism in which parameters, gradients and optimizer state are split over the data-parallel group and parameters are all-gathered when a layer needs them (ZeRO stage 3; 4.1)."
-tabindex="0">FSDP</span> or DeepSpeed, which shards the model, its
-gradients and optimizer state across accelerators with <span
+tabindex="0">FSDP</span>, or DeepSpeed, which shards the model, its
+gradients and optimiser state across accelerators with <span
 class="term"
 data-def="Every accelerator holds a copy of the model and processes different examples; gradients are summed across copies after each step (Part 4)."
 tabindex="0">data parallelism</span>, <span class="term"
 data-def="Each weight matrix is split across accelerators, which exchange partial results inside every layer (Part 4)."
-tabindex="0">tensor parallelism</span> and <span class="term"
+tabindex="0">tensor parallelism</span>, and <span class="term"
 data-def="Consecutive layers are placed on different accelerators, and micro-batches flow through them in stages (Part 4)."
 tabindex="0">pipeline parallelism</span> (Part 4). A training step is
 compute-bound: large matrix multiplications over all tokens of the
 batch. Besides the policy update itself, one RL step may need forward
 passes of other models: a reference policy for the KL term, a reward
-model, and in proximal policy optimisation (PPO) a value model (6.2,
+model, and in proximal policy optimization (PPO) a value model (6.2,
 6.3). With a rule-based verifier, the reward is computed by a program on
 CPUs or in a sandbox (6.4).</p>
 <h3 id="policy-versions-lag-and-staleness">Policy versions, lag and
 staleness</h3>
-<p>Number the policies by the optimizer steps that produced them:
+<p>Number the policies by the optimiser steps that produced them:
 version
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{pol}}</annotation></semantics></math>
 is the policy after
@@ -592,7 +592,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>o</mi><msub><mo stretchy="false" form="postfix">|</mo><mi mathvariant="normal">max</mi></msub></mrow><annotation encoding="application/x-tex">\lvert o\rvert_{\max}</annotation></semantics></math></td>
 <td style="text-align: left;">length of response
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
-in tokens; generation budget (6.3)</td>
+in tokens, generation budget (6.3)</td>
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>,
 max length</td>
@@ -626,11 +626,11 @@ available slot-time</td>
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{pol}}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">\Delta v</annotation></semantics></math></td>
-<td style="text-align: left;">policy version; lag of a token in
+<td style="text-align: left;">policy version, lag of a token in
 versions</td>
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
-(AReaL); lag (PipelineRL)</td>
+(AReaL), lag (PipelineRL)</td>
 </tr>
 <tr>
 <td
@@ -672,7 +672,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{behav}}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">x</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{prox}}</annotation></semantics></math></td>
-<td style="text-align: left;">policy that generated a sample; recent
+<td style="text-align: left;">policy that generated a sample, recent
 policy that centres the trust region (§3)</td>
 <td style="text-align: left;">same (AReaL)</td>
 </tr>
@@ -680,7 +680,7 @@ policy that centres the trust region (§3)</td>
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math></td>
-<td style="text-align: left;">parameters (1.1); accelerators in a job
+<td style="text-align: left;">parameters (1.1), accelerators in a job
 (1.4)</td>
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
@@ -723,7 +723,7 @@ that <span class="claim" src="2405.11143v6#S1.p2">the inference phase
 often accounts for over 90% of the total RLHF (or RLVR)
 runtime</span><label id="note-5" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.11143v6#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Hu et al. 2024c, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.11143" target="_blank" rel="noopener" data-title="OpenRLHF: An Easy-to-use, Scalable and High-performance RLHF Framework" data-authors="Jian Hu, Xibin Wu, Wei Shen, and 12 others">Hu et al. 2024c</a>),
-a statement their paper does not measure; HybridFlow’s only figure is
+a statement their paper does not measure. HybridFlow’s only figure is
 for actor training and generation together, <span class="claim"
 src="2409.19256v2#S2.SS3.p2">58.9% of total RLHF time with
 HybridFlow</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">Sheng et al. 2024, 2.3. RLHF Characteristics</a></span></span>
@@ -738,7 +738,7 @@ while <span class="claim" src="2409.19256v2#S2.SS3.p2">using the same
 parallelism strategy (e.g., the same MP size) for generation can lead to
 GPU
 underutilization</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>
-because generation is memory-bound; <span class="claim"
+because generation is memory-bound, and <span class="claim"
 src="2409.19256v2#S2.SS3.p2">combining a larger DP size with a smaller
 MP
 size</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>
@@ -777,7 +777,7 @@ long-tail</span><label id="note-10" for="sn-14" class="margin-toggle sidenote-nu
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">u</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{upd}}</annotation></semantics></math>
 responses be generated together, one per slot, and let a decode step
 take the same time whatever the number of active slots (the memory-bound
-limit above; our simplification). The phase lasts
+limit above, our simplification). The phase lasts
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>o</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">\max_i |o_i|</annotation></semantics></math>
 steps, and slot
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
@@ -794,13 +794,13 @@ tokens and spread 0.8 (in natural-log units), capped at the budget of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>5</mn><mo>,</mo><mn>453</mn><mi>/</mi><mn>27</mn><mo>,</mo><mn>670</mn><mo>=</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">u_{\mathrm{slot}} = 5{,}453 / 27{,}670 = 0.20</annotation></semantics></math>
 (our numbers, <a class="figref" href="#fig-tail">Figure 1</a>).
 Four-fifths of the slot-time is spent waiting. The distribution is ours,
-chosen to resemble the long tails the papers describe; none of them
-publishes percentiles.</p>
+chosen to resemble the long tails the papers describe, though none of
+them publishes percentiles.</p>
 <div id="fig-tail" class="figure" data-widget="tail">
 <p><strong>Figure 1.</strong> Sixty-four generation slots over time
 under three schedules, computed by an event simulation. Each row is a
 slot; coloured bars are responses being generated, shaded by the policy
-version that writes them, and pale magenta is idle slot-time; a slate
+version that writes them, and pale magenta is idle slot-time. A slate
 lane at the top marks training (empty while the training time is 0).
 Response lengths are the 64 quantiles of a log-normal distribution
 (median 4,000 tokens, spread 0.8, budget 32,768), so the mean is 5,453
@@ -816,13 +816,13 @@ busy 90% of the time, with 2 or more 100%, and the largest lag grows to
 6. Switch to partial rollouts with a budget of 8,192 tokens per
 iteration (training time 0): the slots are busy 54% of the time and the
 largest lag is 3. Lower the spread to 0.4: the synchronous utilisation
-rises to 41%. <em>Simplified:</em> constant decode-step time whatever
-the number of active slots; no prefill or weight-transfer time; training
-time in units of the time one batch takes to generate at full
-utilisation; training runs on separate accelerators in the asynchronous
-mode and in turns with generation in the synchronous and partial-rollout
-modes; the asynchronous mode trains on responses in the order they
-finish.</p>
+rises to 41%. <em>Simplified:</em> (i) constant decode-step time
+whatever the number of active slots, (ii) no prefill or weight-transfer
+time, (iii) training time in units of the time one batch takes to
+generate at full utilisation, (iv) training on separate accelerators in
+the asynchronous mode and in turns with generation in the synchronous
+and partial-rollout modes, and (v) the asynchronous mode trains on
+responses in the order they finish.</p>
 </div>
 <h3 id="the-limit-of-adding-accelerators">The limit of adding
 accelerators</h3>
@@ -848,7 +848,7 @@ with a sequence length of
 generation time levelled off quickly as resources were added
 (<a class="cite" href="https://arxiv.org/abs/2504.15930" target="_blank" rel="noopener" data-title="StreamRL: Scalable, Heterogeneous, and Elastic RL for LLMs with Disaggregated Stream Generation" data-authors="Yinmin Zhong, Zili Zhang, Xiaoniu Song, and 11 others">Zhong et al. 2025</a>).</p>
 <p>The usual workaround in a synchronous system is to generate more data
-per step and take several optimizer steps on it, as R1-Zero did (6.3).
+per step and take several optimiser steps on it, as R1-Zero did (6.3).
 That is a lag of its own: <span class="claim"
 src="2509.19128v2#S1.p1">The common workaround of generating training
 data for multiple optimizer steps results in a lag between the currently
@@ -859,9 +859,8 @@ The systems that follow either share the accelerators between the phases
 and make the switch cheap (§2), or stop waiting for the longest response
 and accept a bounded lag (§3).</p>
 </section>
-<section id="placement-sharing-the-accelerators-or-splitting-them"
-class="core">
-<h2>2. Placement: sharing the accelerators or splitting them</h2>
+<section id="placement-of-generation-and-training" class="core">
+<h2>2. Placement of generation and training</h2>
 <div class="l1">
 <p><strong>In short.</strong> There are two ways to place generation and
 training. <em>Collocated</em> systems run both on the same accelerators,
@@ -872,24 +871,24 @@ idles the generation slots. <em>Disaggregated</em> systems give each
 phase its own pool and run them at the same time. They avoid the
 rearrangement and can use different hardware for each phase, but one
 pool waits whenever the other is slower, and the split must match the
-workload. The early literature found collocation faster at small scale;
-the later systems split the pools and add asynchrony (§3), which is what
+workload. The early literature found collocation faster at small scale.
+The later systems split the pools and add asynchrony (§3), which is what
 makes the split pay.</p>
 </div>
 <h3 id="collocated-split-and-standalone">Collocated, split and
 standalone</h3>
 <p>HybridFlow (the paper behind the veRL framework) names the options
 for the four models of PPO-based RLHF. Models placed on the same devices
-share memory and take turns; models on different devices run in parallel
-but wait for each other’s outputs. Its authors observe a trade-off: in
-their example plan, <span class="claim"
+share memory and take turns, while models on different devices run in
+parallel but wait for each other’s outputs. Its authors observe a
+trade-off: in their example plan, <span class="claim"
 src="2409.19256v2#S2.SS3.p4">actor and critic are placed separately,
 performing training in parallel, but incurring 1/3 of their GPU time
 being
 idle</span><label id="note-14" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Sheng et al. 2024, 2.3. RLHF Characteristics</a></span></span>
 during the other stages
 (<a class="cite" href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noopener" data-title="HybridFlow: A Flexible and Efficient RLHF Framework" data-authors="Guangming Sheng, Chi Zhang, Zilingfeng Ye, and 6 others">Sheng et al. 2024</a>).
-Separate placement also costs a weight transfer per iteration; quoting
+Separate placement also costs a weight transfer per iteration. Quoting
 the OpenRLHF report, they write that <span class="claim"
 src="2409.19256v2#S2.SS3.p2">aligning a 70B actor model requires
 transferring 140GB of model
@@ -905,9 +904,10 @@ A100s it compared colocating all four models, a separate pool per model
 of the cluster: <span class="claim" src="2409.19256v2#S8.SS3.p2">from 16
 to 64 GPUs, colocating all models on the same set of devices yields the
 best
-performance</span><label id="note-15" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S8.SS3.p2" target="_blank" rel="noopener" title="paragraph S8.SS3.p2">Sheng et al. 2024, 8.3. Model Placement</a></span></span>;
-<span class="claim" src="2409.19256v2#S8.SS3.p2">for 96 to 128 GPUs with
-34B models and 96 GPUs with 13B models, the split strategy becomes
+performance</span><label id="note-15" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S8.SS3.p2" target="_blank" rel="noopener" title="paragraph S8.SS3.p2">Sheng et al. 2024, 8.3. Model Placement</a></span></span>,
+while <span class="claim" src="2409.19256v2#S8.SS3.p2">for 96 to 128
+GPUs with 34B models and 96 GPUs with 13B models, the split strategy
+becomes
 optimal</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>,
 and for 13B models on 128 GPUs a standalone pool per model won
 (<a class="cite" href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noopener" data-title="HybridFlow: A Flexible and Efficient RLHF Framework" data-authors="Guangming Sheng, Chi Zhang, Zilingfeng Ye, and 6 others">Sheng et al. 2024</a>).
@@ -919,7 +919,7 @@ because the batch is fixed and more data parallelism lowers the ratio of
 computation to communication
 (<a class="cite" href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noopener" data-title="HybridFlow: A Flexible and Efficient RLHF Framework" data-authors="Guangming Sheng, Chi Zhang, Zilingfeng Ye, and 6 others">Sheng et al. 2024</a>).
 These runs forced every response to 1,024 tokens, so they say nothing
-about the long tail; they compare placements, not schedules.</p>
+about the long tail. They compare placements, not schedules.</p>
 <h3
 id="resharding-between-the-training-and-generation-layouts">Resharding
 between the training and generation layouts</h3>
@@ -938,13 +938,13 @@ size</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16"
 (<a class="cite" href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noopener" data-title="HybridFlow: A Flexible and Efficient RLHF Framework" data-authors="Guangming Sheng, Chi Zhang, Zilingfeng Ye, and 6 others">Sheng et al. 2024</a>).
 Each training replica is split into several “micro” data-parallel
 replicas for generation, and the generation groups are chosen so that
-every GPU already holds part of what it needs; the parameters are then
+every GPU already holds part of what it needs. The parameters are then
 all-gathered within each micro group only, and <span class="claim"
 src="2409.19256v2#S5.SS4.p2">the peak memory usage of model parameters
 in HybridFlow precisely matches the model partition size in
 generation</span><label id="note-17" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S5.SS4.p2" target="_blank" rel="noopener" title="paragraph S5.SS4.p2">Sheng et al. 2024, 5.4. Transition overhead</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noopener" data-title="HybridFlow: A Flexible and Efficient RLHF Framework" data-authors="Guangming Sheng, Chi Zhang, Zilingfeng Ye, and 6 others">Sheng et al. 2024</a>).
-Measured against DeepSpeed-Chat, OpenRLHF and NeMo-Aligner (where <span
+Measured against DeepSpeed-Chat, OpenRLHF, and NeMo-Aligner (where <span
 class="claim" src="2409.19256v2#S8.SS4.p1">OpenRLHF’s transition time
 includes weight synchronization time between two copies of the actor
 model</span><label id="note-18" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S8.SS4.p1" target="_blank" rel="noopener" title="paragraph S8.SS4.p1">Sheng et al. 2024, 8.4. 3D-HybridEngine</a></span></span>),
@@ -1000,8 +1000,8 @@ in the long-context scenario, while the introduction gives <span
 class="claim" src="2406.14088v2#S1.p6">54% on average and up to 81% with
 a longer context
 length</span><label id="note-23" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.14088v2#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Mei et al. 2024, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.14088" target="_blank" rel="noopener" data-title="ReaL: Efficient RLHF Training of Large Language Models with Parameter Reallocation" data-authors="Zhiyu Mei, Wei Fu, Kaiwei Li, and 3 others">Mei et al. 2024</a>);
-the second reading is the one the results section supports.</p>
+(<a class="cite" href="https://arxiv.org/abs/2406.14088" target="_blank" rel="noopener" data-title="ReaL: Efficient RLHF Training of Large Language Models with Parameter Reallocation" data-authors="Zhiyu Mei, Wei Fu, Kaiwei Li, and 3 others">Mei et al. 2024</a>).
+The second reading is the one the results section supports.</p>
 <details class="deep" id="details-of-the-reallocation-results"><summary>Details of the reallocation results <span class="lvl-tag">Research level</span></summary>
 <p>Two conditions of ReaL’s evaluation limit what it shows about
 reasoning RL. The workload was synthetic: <span class="claim"
@@ -1034,7 +1034,7 @@ in which source and destination devices are disjoint, which places
 OpenRLHF’s two-copy design inside the same framework
 (<a class="cite" href="https://arxiv.org/abs/2406.14088" target="_blank" rel="noopener" data-title="ReaL: Efficient RLHF Training of Large Language Models with Parameter Reallocation" data-authors="Zhiyu Mei, Wei Fu, Kaiwei Li, and 3 others">Mei et al. 2024</a>).</p>
 <p>Kimi k1.5 collocated at the level of containers. Megatron and vLLM
-ran side by side on the same GPUs; between phases, vLLM was stopped and
+ran side by side on the same GPUs. Between phases, vLLM was stopped and
 restarted with new weights moved over <span class="term"
 data-def="Remote direct memory access: a network card writes into or reads from another machine’s memory without involving either CPU; InfiniBand and RoCE (RDMA over Ethernet) provide it."
 tabindex="0">RDMA</span> by the Mooncake transfer engine, and the
@@ -1063,7 +1063,7 @@ Since <span class="claim" src="2504.15930v1#S1.p5">the generation stage
 is notably
 memory-bandwidth-bound</span><label id="note-32" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Zhong et al. 2025, 1. Introduction</a></span></span>
 and training compute-bound, a separate pool could use cheaper
-memory-rich accelerators for generation; StreamRL’s table lists the H20
+memory-rich accelerators for generation. StreamRL’s table lists the H20
 at <span class="claim" src="2504.15930v1#S2.T1">148 against 989.5 BF16
 TFLOPS</span><label id="note-33" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Zhong et al. 2025, Table 1</a></span></span>
 for the H800, with more <span class="term"
@@ -1120,7 +1120,7 @@ Split evenly, the disaggregated step is
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mn>0.375</mn></mrow><annotation encoding="application/x-tex">f_{\mathrm{gen}} = 0.375</annotation></semantics></math>),
 it is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1.33</mn><mo>,</mo><mn>0.80</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.33</mn></mrow><annotation encoding="application/x-tex">\max(1.33, 0.80) = 1.33</annotation></semantics></math>,
-a gain of 1.31 with the training pool idle 40% of the time; with AReaL’s
+a gain of 1.31 with the training pool idle 40% of the time. With AReaL’s
 three-quarters for inference it is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.67</mn><mo>,</mo><mn>2.0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2.0</mn></mrow><annotation encoding="application/x-tex">\max(0.67, 2.0) = 2.0</annotation></semantics></math>,
 slower than collocation, because the training pool is now the
@@ -1148,12 +1148,12 @@ training pool is idle 40% of the time. <em>Try:</em> move the split to
 to 0.75: the step is 2.00, slower than collocation. Raise the generation
 share to 0.75: the balanced split moves to 0.75. Raise the slot
 utilisation to 1 (equal response lengths): collocation takes 1.00 and
-the best split only matches it; disaggregation then pays only through
-cheaper hardware or a saved switch. <em>Simplified:</em> linear scaling
-within each pool; full slot utilisation in the asynchronous pool; the
-switch cost applies to the collocated step only, and the disaggregated
-step includes no weight-transfer time; staleness not shown (see
-<a class="figref" href="#fig-tail">Figure 1</a>).</p>
+the best split only matches it. Disaggregation then pays only through
+cheaper hardware or a saved switch. <em>Simplified:</em> (i) linear
+scaling within each pool, (ii) full slot utilisation in the asynchronous
+pool, (iii) the switch cost applies to the collocated step only, and the
+disaggregated step includes no weight-transfer time, and (iv) staleness
+not shown (see <a class="figref" href="#fig-tail">Figure 1</a>).</p>
 </div>
 <p>The published splits differ widely. AReaL’s authors settled on <span
 class="claim" src="2505.24298v5#S7.SS1.p3">allocating three-quarters of
@@ -1182,7 +1182,7 @@ generation and training times as the estimated
 latency</span><label id="note-39" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Zhong et al. 2025, 4.2. Stage Balancing</a></span></span>
 and selects the split for which that latency is smallest, which is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>f</mi><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow><mo>*</mo></msubsup><annotation encoding="application/x-tex">f^{*}_{\mathrm{gen}}</annotation></semantics></math>
-above with measured rather than linear costs; against an even split,
+above with measured rather than linear costs. Against an even split,
 <span class="claim" src="2504.15930v1#S7.SS2.p5">balanced stage
 latencies directly translate into the speedup of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.25</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.25\times</annotation></semantics></math></span><label id="note-40" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S7.SS2.p5" target="_blank" rel="noopener" title="paragraph S7.SS2.p5">Zhong et al. 2025, 7.2. Ablation Studies</a></span></span>
@@ -1201,7 +1201,7 @@ writing. All three keep the slots busier, and all three train on tokens
 written by older versions of the model. The lag cannot be avoided, only
 bounded and corrected: AReaL limits how far generation may run ahead and
 changes the objective so that the trust region is centred on a recent
-policy rather than on the stale one; PipelineRL updates the weights in
+policy rather than on the stale one. PipelineRL updates the weights in
 flight after every step and measures how off-policy the data is. In the
 published experiments moderate lag cost little accuracy once corrected,
 and large uncorrected lag cost a lot.</p>
@@ -1211,15 +1211,15 @@ and large uncorrected lag cost a lot.</p>
 piece of work. Partial rollouts <span class="claim"
 src="2501.12599v4#S2.SS6.SSS2.p1">establish a fixed output token budget,
 capping the length of each rollout
-trajectory</span><label id="note-41" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12599v4#S2.SS6.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS6.SSS2.p1">Kimi Team 2025 (Kimi k1.5), Section 2.6 RL Infrastructure, ‘2.6.2 Partial Rollouts for Long CoT RL’</a></span></span>;
-a response that exceeds it is saved to a <span class="term"
+trajectory</span><label id="note-41" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12599v4#S2.SS6.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS6.SSS2.p1">Kimi Team 2025 (Kimi k1.5), Section 2.6 RL Infrastructure, ‘2.6.2 Partial Rollouts for Long CoT RL’</a></span></span>,
+and a response that exceeds it is saved to a <span class="term"
 data-def="A store of generated samples (or unfinished responses) that the trainer reads from; in LLM RL it holds rollouts between generation and training (6.5)."
 tabindex="0">replay buffer</span> and continued in the next iteration
 (<a class="cite" href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener" data-title="Kimi k1.5: Scaling Reinforcement Learning with LLMs" data-authors="Kimi Team, Angang Du, Bofei Gao, and 93 others">Kimi Team 2025 (Kimi k1.5)</a>).
 When resumed, <span class="claim" src="2501.12599v4#S2.SS6.SSS2.p2">only
 the current iteration (iter n) requires on-policy
-computation</span><label id="note-42" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12599v4#S2.SS6.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS6.SSS2.p2">Kimi Team 2025 (Kimi k1.5), Section 2.6 RL Infrastructure, ‘2.6.2 Partial Rollouts for Long CoT RL’</a></span></span>;
-earlier segments are reused, and <span class="claim"
+computation</span><label id="note-42" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12599v4#S2.SS6.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS6.SSS2.p2">Kimi Team 2025 (Kimi k1.5), Section 2.6 RL Infrastructure, ‘2.6.2 Partial Rollouts for Long CoT RL’</a></span></span>.
+Earlier segments are reused, and <span class="claim"
 src="2501.12599v4#S2.SS6.SSS2.p2">certain segments can be excluded from
 loss
 computation</span><sup class="sn-ref"><a href="#note-42" title="Same source as note 42">42</a></sup>,
@@ -1236,8 +1236,8 @@ In our reading, the reason is that the responses that finish within an
 iteration are biased towards short ones.</p>
 <p>In <a class="figref" href="#fig-tail">Figure 1</a>’s partial-rollout
 mode with a budget of 8,192 tokens per iteration (training time 0), slot
-utilisation rises from 20% to 54% and the largest lag is 3 versions;
-with a budget of 4,096 it rises to 73% and the largest lag to 6 (our
+utilisation rises from 20% to 54% and the largest lag is 3 versions.
+With a budget of 4,096 it rises to 73% and the largest lag to 6 (our
 simulation). The budget trades one for the other, and slots still idle
 at the end of each iteration.</p>
 <h3 id="one-step-asynchrony">One-step asynchrony</h3>
@@ -1248,8 +1248,8 @@ run while step
 trains. StreamRL’s asynchronous mode does this, and <span class="claim"
 src="2504.15930v1#S4.SS1.p6">removes weight transmission completely from
 the critical
-path</span><label id="note-44" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S4.SS1.p6" target="_blank" rel="noopener" title="paragraph S4.SS1.p6">Zhong et al. 2025, 4.1. Overlapping Design</a></span></span>;
-its authors state that <span class="claim"
+path</span><label id="note-44" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S4.SS1.p6" target="_blank" rel="noopener" title="paragraph S4.SS1.p6">Zhong et al. 2025, 4.1. Overlapping Design</a></span></span>.
+Its authors state that <span class="claim"
 src="2504.15930v1#S4.SS1.p6">we do not introduce asynchronous samples
 beyond one
 step</span><sup class="sn-ref"><a href="#note-44" title="Same source as note 44">44</a></sup>
@@ -1280,16 +1280,16 @@ collected</span><label id="note-48" for="sn-63" class="margin-toggle sidenote-nu
 When a new version is ready, <span class="claim"
 src="2505.24298v5#S4.SS1.p2">the update_weights request interrupts all
 ongoing generations and loads parameters of new
-versions</span><label id="note-49" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Fu et al. 2025, Section 4.1 System Overview</a></span></span>;
-the workers discard the KV caches computed with the old weights,
+versions</span><label id="note-49" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Fu et al. 2025, Section 4.1 System Overview</a></span></span>.
+The workers discard the KV caches computed with the old weights,
 recompute them, and continue, so <span class="claim"
 src="2505.24298v5#S4.SS1.p2">such interruptions and in-flight weight
 updates would result in trajectories composed of segments produced by
 different model
 versions</span><sup class="sn-ref"><a href="#note-49" title="Same source as note 49">49</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2505.24298" target="_blank" rel="noopener" data-title="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning" data-authors="Wei Fu, Jiaxuan Gao, Xujie Shen, and 10 others">Fu et al. 2025</a>).
-The alternative is to wait for the longest response before updating;
-against it, <span class="claim"
+The alternative is to wait for the longest response before updating.
+Against it, <span class="claim"
 src="2505.24298v5#S7.SS5.SSS0.Px2.p1">interruptible generation raised
 generation throughput by 12% for a 1.5B model and 17% for a 7B model on
 4
@@ -1344,7 +1344,7 @@ of trained tokens come from an older version than the one being updated.
 When each update takes half as long as generating a batch, a bound of 1
 leaves the slots busy 90% of the time and a bound of 2 or more 100%,
 with the largest lag 6 and the mean 1.37 (our simulation). The rule is
-applied when a request starts; a long response that started within the
+applied when a request starts. A long response that started within the
 bound is trained when it finishes, several versions later, because our
 simulation takes responses in the order they complete. The paper’s text
 does not say how AReaL treats a response that outlives the bound.</p>
@@ -1375,8 +1375,8 @@ is
 here)
 (<a class="cite" href="https://arxiv.org/abs/2505.24298" target="_blank" rel="noopener" data-title="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning" data-authors="Wei Fu, Jiaxuan Gao, Xujie Shen, and 10 others">Fu et al. 2025</a>).
 The first factor corrects for sampling from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{behav}}</annotation></semantics></math>;
-the clip limits the move away from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{behav}}</annotation></semantics></math>,
+and the clip limits the move away from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">x</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{prox}}</annotation></semantics></math>.
 Clipping around
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{behav}}</annotation></semantics></math>
@@ -1448,7 +1448,7 @@ the wasteful waits for the last sequence to
 finish</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>
 and keep the generation batch at a constant size
 (<a class="cite" href="https://arxiv.org/abs/2509.19128" target="_blank" rel="noopener" data-title="PipelineRL: Faster On-policy Reinforcement Learning for Long Sequence Generation" data-authors="Alexandre Piché, Ehsan Kamalloo, Rafael Pardinas, and 2 others">Piché et al. 2025</a>).
-Because weights change after every optimizer step, <span class="claim"
+Because weights change after every optimiser step, <span class="claim"
 src="2509.19128v2#S4.p2">PipelineRL produces mixed-policy sequences in
 which earlier tokens are more off-policy than recent
 ones</span><label id="note-62" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.19128v2#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Piché et al. 2025, Section 4 Pushing the learning speed ceiling with PipelineRL</a></span></span>
@@ -1500,7 +1500,7 @@ with 1 for on-policy data
 <p>On 128 H100s training Qwen 2.5 7B on mathematics, PipelineRL <span
 class="claim" src="2509.19128v2#S5.SS0.SSS0.Px2.p1">learns ~2x
 faster</span><label id="note-65" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.19128v2#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px2.p1">Piché et al. 2025, Section 5 Experiments, ‘PipelineRL learns faster due to higher throughput’</a></span></span>
-than conventional synchronous RL with 32 optimizer steps per batch of
+than conventional synchronous RL with 32 optimiser steps per batch of
 rollouts, the largest number at which the baseline was stable
 (<a class="cite" href="https://arxiv.org/abs/2509.19128" target="_blank" rel="noopener" data-title="PipelineRL: Faster On-policy Reinforcement Learning for Long Sequence Generation" data-authors="Alexandre Piché, Ehsan Kamalloo, Rafael Pardinas, and 2 others">Piché et al. 2025</a>).
 Two qualifications matter. The baseline’s throughput was not measured at
@@ -1552,8 +1552,8 @@ When new weights arrive, <span class="claim"
 src="2512.16144v1#S2.SS1.SSS3.p3">the inference pool temporarily
 interrupts
 generation</span><label id="note-71" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.16144v1#S2.SS1.SSS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS3.p3">Prime Intellect 2025 (INTELLECT-3), Section 2.1 prime-rl: A Framework for Asynchronous Reinforcement Learning at Scale, ‘2.1.…</a></span></span>,
-loads them and continues, so one trajectory can span several policies;
-lag is bounded by discarding data rather than by throttling: <span
+loads them and continues, so one trajectory can span several policies.
+Lag is bounded by discarding data rather than by throttling: <span
 class="claim" src="2512.16144v1#S2.SS1.SSS3.p3">we control the maximum
 off-policyness by discarding rollouts which
 are</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>
@@ -1571,7 +1571,7 @@ sequence
 length</span><sup class="sn-ref"><a href="#note-38" title="Same source as note 38">38</a></sup>,
 and more than twice that without them
 (<a class="cite" href="https://arxiv.org/abs/2512.16144" target="_blank" rel="noopener" data-title="INTELLECT-3: Technical Report" data-authors="Prime Intellect Team, Mika Senghaas, Fares Obeid, and 20 others">Prime Intellect 2025 (INTELLECT-3)</a>).
-One run, no repetition; the comparison is the authors’ own.</p>
+One run, no repetition. The comparison is the authors’ own.</p>
 </section>
 <section id="weight-synchronisation" class="core">
 <h2>4. Weight synchronisation</h2>
@@ -1579,7 +1579,7 @@ One run, no repetition; the comparison is the authors’ own.</p>
 <p><strong>In short.</strong> After every update the generators need the
 new weights, or they keep sampling from an old policy. For a
 70-billion-parameter model in 16-bit precision that is 140 GB per
-update. Collocated systems rearrange the copy already in memory;
+update. Collocated systems rearrange the copy already in memory, while
 disaggregated systems send it over the network, by broadcast from the
 trainer, through a relay process, through shared storage, or peer to
 peer. At network speeds of tens of gigabytes per second per link the
@@ -1603,34 +1603,34 @@ bytes for
 parameters in <span class="term"
 data-def="Brain floating point: 1 sign, 8 exponent and 7 fraction bits; the exponent range of FP32 (largest value about 3.4 x 10^38) with less precision than FP16 (3.1; 1.2)."
 tabindex="0">BF16</span>, the 140 GB HybridFlow gives for a 70B actor.
-Asynchronous systems send it after every optimizer step; synchronous
-systems after every batch of rollouts. Gradients and optimizer state
+Asynchronous systems send it after every optimiser step, and synchronous
+systems after every batch of rollouts. Gradients and optimiser state
 stay with the trainer.</p>
 <p>Worked numbers (ours, with 1.2’s figure of 50 GB/s for one 400 Gb/s
-network interface): 140 GB over one interface takes 2.8 s; spread over
+network interface): 140 GB over one interface takes 2.8 s, spread over
 the 8 interfaces of an 8-GPU node with one interface per GPU (an
-assumption), each sending its shard, 0.35 s; over StreamRL’s 80 Gb/s
-cross-datacenter link (10 GB/s), 14 s. One DeepSeek-R1-Zero optimizer
-step took about 68 s on average (198 hours over 10,400 steps; 6.3’s
+assumption), each sending its shard, 0.35 s, and over StreamRL’s 80 Gb/s
+cross-datacentre link (10 GB/s), 14 s. One DeepSeek-R1-Zero optimiser
+step took about 68 s on average (198 hours over 10,400 steps, 6.3’s
 arithmetic) and one INTELLECT-3 step about 1,500 s, so a transfer of a
 few seconds is a few per cent of a step or less. It becomes the
 bottleneck only on slow links, with many small steps, or when generators
 must stop while it runs.</p>
 <h3 id="mechanisms">Mechanisms</h3>
 <p><em>In-place resharding.</em> A collocated system does not copy the
-weights to a separate pool of accelerators; it <span class="term"
+weights to a separate pool of accelerators. It <span class="term"
 data-def="A collective in which each rank contributes one shard and every rank ends with the concatenation of all shards (1.1)."
 tabindex="0">all-gathers</span> them from the training layout into the
 generation layout on the same devices (§2). The all-gather stays inside
-a node only when each generation group does; when the training shards
-span nodes it crosses the network (in HybridFlow’s 70B runs, eight
-pipeline stages on 8-GPU machines are gathered into generation replicas
-without pipeline stages; our reading of the layout), and Kimi k1.5,
-collocated as well, moved checkpoint shards between nodes over RDMA
-(below). HybridFlow confines this to the micro data-parallel groups, and
-AReaL’s authors describe separate pools as <span class="claim"
-src="2505.24298v5#S2.p3">completely eliminating resharding overhead from
-the critical training
+a node only when each generation group does, and when the training
+shards span nodes it crosses the network (in HybridFlow’s 70B runs,
+eight pipeline stages on 8-GPU machines are gathered into generation
+replicas without pipeline stages, our reading of the layout), and Kimi
+k1.5, collocated as well, moved checkpoint shards between nodes over
+RDMA (below). HybridFlow confines this to the micro data-parallel
+groups, and AReaL’s authors describe separate pools as <span
+class="claim" src="2505.24298v5#S2.p3">completely eliminating resharding
+overhead from the critical training
 path</span><label id="note-74" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S2.p3" target="_blank" rel="noopener" title="paragraph S2.p3">Fu et al. 2025, Section 2 Related Work</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2505.24298" target="_blank" rel="noopener" data-title="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning" data-authors="Wei Fu, Jiaxuan Gao, Xujie Shen, and 10 others">Fu et al. 2025</a>).</p>
 <p><em>Broadcast from the trainer.</em> PipelineRL’s Actor and Trainer
@@ -1645,7 +1645,7 @@ update
 request</span><label id="note-76" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ServiceNow/pipelinerl" target="_blank" rel="noopener" title="paragraph p54">ServiceNow, PipelineRL repository, Architecture and pipeline stages</a></span></span>
 to the generators and broadcasts the tensors over <span class="term"
 data-def="NVIDIA’s library of collective communication operations (all-reduce, all-gather and others) between GPUs; a rank that waits too long for a peer raises an NCCL timeout (5.1)."
-tabindex="0">NCCL</span>; on the generator side, a handler is called
+tabindex="0">NCCL</span>, and on the generator side, a handler is called
 <span class="claim" src="github_servicenow_pipelinerl#p51">to pause
 inference, broadcast new
 weights</span><label id="note-77" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ServiceNow/pipelinerl" target="_blank" rel="noopener" title="paragraph p51">ServiceNow, PipelineRL repository, Architecture and pipeline stages</a></span></span>
@@ -1653,15 +1653,15 @@ and reload them
 (<a class="cite" href="https://github.com/ServiceNow/pipelinerl" target="_blank" rel="noopener" data-title="ServiceNow/pipelinerl">ServiceNow, PipelineRL repository</a>).
 The same README’s summary says the weights arrive <span class="claim"
 src="github_servicenow_pipelinerl#p7">without halting
-sampling</span><label id="note-78" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ServiceNow/pipelinerl" target="_blank" rel="noopener" title="paragraph p7">ServiceNow, PipelineRL repository, Overview</a></span></span>;
-the detailed description is the more precise one: sampling pauses
+sampling</span><label id="note-78" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ServiceNow/pipelinerl" target="_blank" rel="noopener" title="paragraph p7">ServiceNow, PipelineRL repository, Overview</a></span></span>.
+The detailed description is the more precise one: sampling pauses
 briefly, and the sequences in progress continue.</p>
 <p><em>A relay process.</em> In prime-rl, a CPU process sits between the
 two pools and <span class="claim" src="2512.16144v1#S2.SS1.SSS1.p2">in
 the other direction, it relays updated model weights from the trainer to
 the inference
-service</span><label id="note-79" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.16144v1#S2.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p2">Prime Intellect 2025 (INTELLECT-3), Section 2.1 prime-rl: A Framework for Asynchronous Reinforcement Learning at Scale, ‘2.1.…</a></span></span>;
-the vLLM servers are <span class="claim"
+service</span><label id="note-79" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.16144v1#S2.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p2">Prime Intellect 2025 (INTELLECT-3), Section 2.1 prime-rl: A Framework for Asynchronous Reinforcement Learning at Scale, ‘2.1.…</a></span></span>.
+The vLLM servers are <span class="claim"
 src="2512.16144v1#S2.SS1.SSS1.p4">extended with custom endpoints to
 enable
 updating</span><label id="note-80" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.16144v1#S2.SS1.SSS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p4">Prime Intellect 2025 (INTELLECT-3), Section 2.1 prime-rl: A Framework for Asynchronous Reinforcement Learning at Scale, ‘2.1.…</a></span></span>
@@ -1674,7 +1674,7 @@ broadcast</span><label id="note-81" for="sn-108" class="margin-toggle sidenote-n
 from the trainer’s <span class="term"
 data-def="A layer with many expert feed-forward networks of which a router activates only a few per token, so that total parameters grow without growing the compute per token."
 tabindex="0">mixture-of-experts</span> (MoE) layout to the one vLLM
-expects; the report does not say which process performs the conversion
+expects. The report does not say which process performs the conversion
 (<a class="cite" href="https://arxiv.org/abs/2512.16144" target="_blank" rel="noopener" data-title="INTELLECT-3: Technical Report" data-authors="Prime Intellect Team, Mika Senghaas, Fares Obeid, and 20 others">Prime Intellect 2025 (INTELLECT-3)</a>).</p>
 <p><em>Shared storage.</em> AReaL’s trainers <span class="claim"
 src="2505.24298v5#S4.SS1.p4">store the resulting parameters in
@@ -1695,7 +1695,7 @@ data-def="Remote direct memory access: a network card writes into or reads from 
 tabindex="0">RDMA</span> by the Mooncake transfer engine
 (<a class="cite" href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener" data-title="Kimi k1.5: Scaling Reinforcement Learning with LLMs" data-authors="Kimi Team, Angang Du, Bofei Gao, and 93 others">Kimi Team 2025 (Kimi k1.5)</a>).</p>
 <p><em>Topology-aware trees and point-to-point links.</em> StreamRL
-builds broadcast trees that follow the network; <span class="claim"
+builds broadcast trees that follow the network, and <span class="claim"
 src="2504.15930v1#S6.p3">for cross-datacenter deployment with limited
 connection bandwidth,
 only</span><label id="note-85" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S6.p3" target="_blank" rel="noopener" title="paragraph S6.p3">Zhong et al. 2025, 6. Implementation</a></span></span>
@@ -1708,8 +1708,8 @@ overhead over a 80 Gbps dedicated
 link</span><label id="note-86" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S7.SS3.p1" target="_blank" rel="noopener" title="paragraph S7.SS3.p1">Zhong et al. 2025, 7.3. Cross-Datacenter and Heterogeneity</a></span></span>
 stays under 10 s, under 2% of an iteration
 (<a class="cite" href="https://arxiv.org/abs/2504.15930" target="_blank" rel="noopener" data-title="StreamRL: Scalable, Heterogeneous, and Elastic RL for LLMs with Disaggregated Stream Generation" data-authors="Yinmin Zhong, Zili Zhang, Xiaoniu Song, and 11 others">Zhong et al. 2025</a>).
-That is faster than our 14.4 s for 144 GB of BF16 weights at 10 GB/s;
-the paper does not state the format sent, so the difference is
+That is faster than our 14.4 s for 144 GB of BF16 weights at 10 GB/s.
+The paper does not state the format sent, so the difference is
 unexplained. RobustRL replaces collective communication with
 point-to-point transfers, because <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p19">collective
@@ -1733,7 +1733,7 @@ the others, so the trainer’s links are not the only source
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" data-title="RobustRL: Role-based Fault Tolerance System for RL Post-Training">Chen et al. 2026 (RobustRL)</a>).
 A pipelined chain or tree broadcast delivers a large message to every
 receiver in about the time of one transfer, plus a latency term per hop
-(1.1’s α–β model); a trainer that sent a separate copy to each of 40
+(1.1’s α–β model). A trainer that sent a separate copy to each of 40
 generator nodes over the same links would take 40 times as long (our
 reasoning).</p>
 <h3 id="version-tracking-and-identical-model-code">Version tracking and
@@ -1763,13 +1763,13 @@ RL stacks keep separate training and inference implementations
 of</span><label id="note-91" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" title="paragraph p6">PyTorch 2026, TorchTitan and TitanRL post, TitanRL</a></span></span>
 the model, and when a run goes wrong it is hard to tell whether the
 reward, the algorithm or the disagreement between the two copies is to
-blame; their TitanRL <span class="claim"
+blame. Their TitanRL <span class="claim"
 src="url_pytorch-org-blog-torchtitan-update-new-sota-models-performan#p6">keeps
 the same model from pretraining, post-training to inside
 vLLM</span><sup class="sn-ref"><a href="#note-91" title="Same source as note 91">91</a></sup>
 (<a class="cite" href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" data-title="TorchTitan Update: New SOTA Models, Performance at Scale, TitanRL">PyTorch 2026, TorchTitan and TitanRL post</a>).
 The numerical side of this mismatch, and the corrections for it, are
-6.6’s; batch-invariant kernels are 1.4 §6.</p>
+6.6’s. Batch-invariant kernels are 1.4 §6.</p>
 </section>
 <section id="frameworks-and-faults" class="core">
 <h2>5. Frameworks and faults</h2>
@@ -1778,13 +1778,13 @@ The numerical side of this mismatch, and the corrections for it, are
 of §2–§4: whether generation and training share devices, which engines
 they couple, how weights travel, and how much lag they allow. The newer
 ones (AReaL, PipelineRL, slime, prime-rl) separate the pools and run
-asynchronously; the earlier ones were synchronous as their papers
+asynchronously. The earlier ones were synchronous as their papers
 describe them (veRL through HybridFlow, ReaL), and OpenRLHF’s current
 report adds an asynchronous mode. Faults also look different in RL: a
 generator waiting for a tool looks idle, the job holds environment state
 that a restart destroys, and a recovered trainer must agree with the
 generators about which weights are current. One 2026 system recovers
-each role separately; failure handling in general is Part 5’s
+each role separately. Failure handling in general is Part 5’s
 subject.</p>
 </div>
 <h3 id="the-frameworks">The frameworks</h3>
@@ -1801,7 +1801,7 @@ subject.</p>
 <tr>
 <th style="text-align: left;">Framework</th>
 <th style="text-align: left;">Placement</th>
-<th style="text-align: left;">Engines (training; generation)</th>
+<th style="text-align: left;">Engines (training, generation)</th>
 <th style="text-align: left;">Weight path</th>
 <th style="text-align: left;">Lag allowed</th>
 <th style="text-align: left;">Source</th>
@@ -1812,10 +1812,10 @@ subject.</p>
 <td style="text-align: left;">OpenRLHF</td>
 <td style="text-align: left;">separate rollout and training engines,
 possibly on different clusters</td>
-<td style="text-align: left;">DeepSpeed; vLLM; Ray scheduling</td>
+<td style="text-align: left;">DeepSpeed, vLLM, Ray scheduling</td>
 <td style="text-align: left;">model slices to vLLM (mechanism and cost
 not stated)</td>
-<td style="text-align: left;">asynchronous mode stated; no bound or
+<td style="text-align: left;">asynchronous mode stated, no bound or
 correction given</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2405.11143" target="_blank" rel="noopener" data-title="OpenRLHF: An Easy-to-use, Scalable and High-performance RLHF Framework" data-authors="Jian Hu, Xibin Wu, Wei Shen, and 12 others">Hu et al. 2024c</a>)</td>
@@ -1823,7 +1823,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2405.1114
 <tr>
 <td style="text-align: left;">veRL (HybridFlow)</td>
 <td style="text-align: left;">colocated, split or standalone pools</td>
-<td style="text-align: left;">Megatron-LM, FSDP or DeepSpeed; vLLM</td>
+<td style="text-align: left;">Megatron-LM, FSDP or DeepSpeed / vLLM</td>
 <td style="text-align: left;">in-place resharding (3D-HybridEngine)</td>
 <td style="text-align: left;">synchronous in the paper</td>
 <td
@@ -1842,7 +1842,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2406.1408
 <tr>
 <td style="text-align: left;">Kimi k1.5</td>
 <td style="text-align: left;">same GPUs, containers in one pod</td>
-<td style="text-align: left;">Megatron; vLLM, restarted per phase</td>
+<td style="text-align: left;">Megatron / vLLM, restarted per phase</td>
 <td style="text-align: left;">shared memory, RDMA (Mooncake)</td>
 <td style="text-align: left;">partial rollouts</td>
 <td
@@ -1852,20 +1852,20 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2501.1259
 <td style="text-align: left;">AReaL</td>
 <td style="text-align: left;">separate pools, three-quarters
 generating</td>
-<td style="text-align: left;">Megatron-Core; SGLang</td>
-<td style="text-align: left;">distributed storage; generation
+<td style="text-align: left;">Megatron-Core, SGLang</td>
+<td style="text-align: left;">distributed storage / generation
 interrupted, KV cache recomputed</td>
 <td style="text-align: left;">bound
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>η</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">\eta_{\mathrm{st}}</annotation></semantics></math>
-(4 code, 8 maths); decoupled objective</td>
+(4 code, 8 maths) / decoupled objective</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2505.24298" target="_blank" rel="noopener" data-title="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning" data-authors="Wei Fu, Jiaxuan Gao, Xujie Shen, and 10 others">Fu et al. 2025</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;">PipelineRL</td>
 <td style="text-align: left;">separate pools (48 and 80 GPUs)</td>
-<td style="text-align: left;">DeepSpeed; vLLM</td>
-<td style="text-align: left;">NCCL broadcast, in flight; KV cache
+<td style="text-align: left;">DeepSpeed, vLLM</td>
+<td style="text-align: left;">NCCL broadcast, in flight / KV cache
 kept</td>
 <td style="text-align: left;">maximum lag</td>
 <td
@@ -1875,7 +1875,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2509.1912
 <td style="text-align: left;">StreamRL</td>
 <td style="text-align: left;">separate pools, possibly heterogeneous or
 in two datacentres</td>
-<td style="text-align: left;">own trainer; own generation service</td>
+<td style="text-align: left;">own trainer, own generation service</td>
 <td style="text-align: left;">topology-aware broadcast trees over
 RDMA</td>
 <td style="text-align: left;">one step</td>
@@ -1885,9 +1885,9 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2504.1593
 <tr>
 <td style="text-align: left;">slime</td>
 <td style="text-align: left;">separate modules around a data buffer</td>
-<td style="text-align: left;">Megatron; SGLang</td>
+<td style="text-align: left;">Megatron, SGLang</td>
 <td style="text-align: left;">shared storage (delta sync) or disk for
-external engines; default path not stated</td>
+external engines, default path not stated</td>
 <td style="text-align: left;">fully asynchronous example</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://github.com/THUDM/slime" target="_blank" rel="noopener" data-title="THUDM/slime">THUDM, slime repository</a>)</td>
@@ -1895,8 +1895,8 @@ style="text-align: left;">(<a class="cite" href="https://github.com/THUDM/slime"
 <tr>
 <td style="text-align: left;">prime-rl (INTELLECT-3)</td>
 <td style="text-align: left;">separate pools (44 and 16 nodes)</td>
-<td style="text-align: left;">FSDP2; vLLM</td>
-<td style="text-align: left;">relay process; layout converted during the
+<td style="text-align: left;">FSDP2, vLLM</td>
+<td style="text-align: left;">relay process, layout converted during the
 broadcast</td>
 <td style="text-align: left;">rollouts older than 8 versions
 discarded</td>
@@ -1907,7 +1907,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2512.1614
 <td style="text-align: left;">TitanRL</td>
 <td style="text-align: left;">not stated (one model definition in both
 engines)</td>
-<td style="text-align: left;">TorchTitan; vLLM</td>
+<td style="text-align: left;">TorchTitan, vLLM</td>
 <td style="text-align: left;">not stated</td>
 <td style="text-align: left;">asynchronous rollouts</td>
 <td
@@ -1919,7 +1919,7 @@ style="text-align: left;">(<a class="cite" href="https://pytorch.org/blog/torcht
 src="github_primeintellect-ai_prime-rl#p8">train 1T+ MoE models on 1000+
 GPUs</span><label id="note-92" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/PrimeIntellect-ai/prime-rl" target="_blank" rel="noopener" title="paragraph p8">Prime Intellect, prime-rl repository, Overview</a></span></span>
 (<a class="cite" href="https://github.com/PrimeIntellect-ai/prime-rl" target="_blank" rel="noopener" data-title="PrimeIntellect-ai/prime-rl">Prime Intellect, prime-rl repository</a>)
-as a capability; the INTELLECT-3 report describes <span class="claim"
+as a capability. The INTELLECT-3 report describes <span class="claim"
 src="2512.16144v1#abstract">scaling RL training up to 512
 H200s</span><label id="note-93" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.16144v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Prime Intellect 2025 (INTELLECT-3), abstract</a></span></span>
 for a 106B-parameter model, the size of its cluster of 64 nodes, of
@@ -1927,7 +1927,7 @@ which 60 nodes (480 GPUs) ran the RL stage of the final model (§2)
 (<a class="cite" href="https://arxiv.org/abs/2512.16144" target="_blank" rel="noopener" data-title="INTELLECT-3: Technical Report" data-authors="Prime Intellect Team, Mika Senghaas, Fares Obeid, and 20 others">Prime Intellect 2025 (INTELLECT-3)</a>).</p>
 <p>Agentic RL adds work between the generation steps: tool calls,
 sandbox start-up, reward computation. SkyRL-Agent splits each trajectory
-into stages and overlaps the CPU-bound ones with generation; its
+into stages and overlaps the CPU-bound ones with generation. Its
 pipelined dispatcher reached <span class="claim"
 src="2511.16108v1#S3.SS2.p3">approximately a
 1.55</span><label id="note-94" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.16108v1#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Cao et al. 2025, Section 3.2 Fine‑grained heterogeneous scheduling via the dispatcher</a></span></span>×
@@ -1967,7 +1967,7 @@ environments
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p31">The task
 can continue to run, which guarantees that the current
 rollout</span><label id="note-98" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p31">Chen et al. 2026 (RobustRL), Section 2.3 Opportunity and Challenge</a></span></span>
-state is kept; <span class="claim"
+state is kept, and <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p31">in the
 case of async training, the failure of a rollout does not
 affect</span><sup class="sn-ref"><a href="#note-98" title="Same source as note 98">98</a></sup>
@@ -2048,7 +2048,7 @@ src="url_cs224r-stanford-edu-projects-pdfs-henry-20bosch-20shurui-20l#p56">the
 effect is not a large mean shift in ρ; it is tail risk and KL
 drift</span><label id="note-107" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs224r.stanford.edu/projects/pdfs/Henry%20Bosch%20Shurui%20Liu%20submission_416282587/cs224r_proposal_1.pdf" target="_blank" rel="noopener" title="paragraph p56">Bosch and Liu, CS224R student project, Section 7.3 Trace Staleness in Ratio Tails and KL</a></span></span>
 (<a class="cite" href="https://cs224r.stanford.edu/projects/pdfs/Henry%20Bosch%20Shurui%20Liu%20submission_416282587/cs224r_proposal_1.pdf" target="_blank" rel="noopener" data-title="PipelineRL: Limits of Asynchronous Reinforcement Learning for Long-Horizon Trajectories">Bosch and Liu, CS224R student project</a>).
-At their scale, larger lag cost no reward over 500 steps; the authors
+At their scale, larger lag cost no reward over 500 steps. The authors
 themselves warn that larger models may behave differently. The general
 lesson stands independently of the scale: a check for non-finite weights
 before every transfer is cheap, and in an asynchronous system there is
@@ -2063,7 +2063,7 @@ caught.</p>
 its own choice of baseline, on its own models, hardware and response
 lengths, and several measure different things (tokens per second, hours
 to a fixed number of steps, reward per hour). The numbers show that each
-design helped in its setting; they cannot be lined up to rank the
+design helped in its setting. They cannot be lined up to rank the
 designs. Two effects recur: separating and overlapping the phases pays
 most when response lengths vary a lot, and lag costs accuracy unless the
 objective corrects for it.</p>
@@ -2095,7 +2095,7 @@ their settings</h3>
 <td style="text-align: left;">1.53×–20.57×</td>
 <td style="text-align: left;">DeepSpeed-Chat, OpenRLHF,
 NeMo-Aligner</td>
-<td style="text-align: left;">PPO, ReMax, Safe-RLHF; Llama 7B–70B;
+<td style="text-align: left;">PPO, ReMax, Safe-RLHF / Llama 7B–70B /
 responses fixed at 1,024 tokens</td>
 <td style="text-align: left;">up to 128 A100</td>
 <td style="text-align: left;">tokens per second (tokens of a global
@@ -2103,25 +2103,25 @@ batch over the time of one iteration)</td>
 </tr>
 <tr>
 <td style="text-align: left;">ReaL</td>
-<td style="text-align: left;">up to 3.58×; 54% mean, 81% at 8K
+<td style="text-align: left;">up to 3.58× / 54% mean, 81% at 8K
 context</td>
-<td style="text-align: left;">four RLHF systems; a Megatron-style
+<td style="text-align: left;">four RLHF systems, a Megatron-style
 plan</td>
-<td style="text-align: left;">PPO; LLaMA 7B–70B; synthetic,
+<td style="text-align: left;">PPO / LLaMA 7B–70B / synthetic,
 maximum-length generation</td>
 <td style="text-align: left;">up to 128 H100</td>
 <td style="text-align: left;">throughput</td>
 </tr>
 <tr>
 <td style="text-align: left;">AReaL</td>
-<td style="text-align: left;">2.57× throughput; 2.77× end-to-end
+<td style="text-align: left;">2.57× throughput, 2.77× end-to-end
 time</td>
-<td style="text-align: left;">verl (throughput scaling; training hours
-in its Table 1); its synchronous variant (the 2.77×)</td>
-<td style="text-align: left;">maths and code; 1.5B–32B</td>
+<td style="text-align: left;">verl (throughput scaling, training hours
+in its Table 1), its synchronous variant (the 2.77×)</td>
+<td style="text-align: left;">maths and code, 1.5B–32B</td>
 <td style="text-align: left;">16–48 nodes of 8 H800 for training, up to
 64 nodes in the scaling study</td>
-<td style="text-align: left;">throughput; hours for a fixed number of
+<td style="text-align: left;">throughput, hours for a fixed number of
 steps</td>
 </tr>
 <tr>
@@ -2129,7 +2129,7 @@ steps</td>
 <td style="text-align: left;">about 2× learning speed</td>
 <td style="text-align: left;">synchronous RL, 32 steps per batch
 (throughput estimated from 4 nodes)</td>
-<td style="text-align: left;">maths; Qwen 2.5 7B</td>
+<td style="text-align: left;">maths, Qwen 2.5 7B</td>
 <td style="text-align: left;">128 H100</td>
 <td style="text-align: left;">reward against time</td>
 </tr>
@@ -2137,7 +2137,7 @@ steps</td>
 <td style="text-align: left;">StreamRL</td>
 <td style="text-align: left;">1.30×–2.66× (one-step asynchronous)</td>
 <td style="text-align: left;">verl and its own collocated baseline</td>
-<td style="text-align: left;">PPO; Qwen2.5 7B–72B; lengths up to
+<td style="text-align: left;">PPO, Qwen2.5 7B–72B, lengths up to
 20K</td>
 <td style="text-align: left;">128 H800</td>
 <td style="text-align: left;">throughput</td>
@@ -2146,7 +2146,7 @@ steps</td>
 <td style="text-align: left;">StreamRL, across datacentres</td>
 <td style="text-align: left;">1.23×–1.31× per hardware cost</td>
 <td style="text-align: left;">single-datacentre StreamRL</td>
-<td style="text-align: left;">PPO; Qwen2.5 7B only</td>
+<td style="text-align: left;">PPO, Qwen2.5 7B only</td>
 <td style="text-align: left;">H800 trainer, 32 H20 generating</td>
 <td style="text-align: left;">throughput per hardware cost</td>
 </tr>
@@ -2154,7 +2154,7 @@ steps</td>
 <td style="text-align: left;">OpenRLHF</td>
 <td style="text-align: left;">1.22×–1.68×</td>
 <td style="text-align: left;">verl v0.4.0</td>
-<td style="text-align: left;">DAPO; 1.5B–14B; 1K–8K tokens</td>
+<td style="text-align: left;">DAPO, 1.5B–14B, 1K–8K tokens</td>
 <td style="text-align: left;">8 H200</td>
 <td style="text-align: left;">time per step</td>
 </tr>
@@ -2162,20 +2162,20 @@ steps</td>
 <td style="text-align: left;">INTELLECT-3 (prime-rl)</td>
 <td style="text-align: left;">step time more than halved</td>
 <td style="text-align: left;">its own run without in-flight updates</td>
-<td style="text-align: left;">agentic and reasoning RL; 106B MoE; 65,536
+<td style="text-align: left;">agentic and reasoning RL, 106B MoE, 65,536
 tokens</td>
 <td style="text-align: left;">60 nodes of 8 H200</td>
 <td style="text-align: left;">seconds per step</td>
 </tr>
 <tr>
 <td style="text-align: left;">RobustRL</td>
-<td style="text-align: left;">ETTR above 80% against 60%; 8.4–17.4%
+<td style="text-align: left;">ETTR above 80% against 60%, 8.4–17.4%
 shorter</td>
 <td style="text-align: left;">ByteRobust</td>
-<td style="text-align: left;">maths; Qwen3-8B; injected trainer
+<td style="text-align: left;">maths, Qwen3-8B, injected trainer
 faults</td>
 <td style="text-align: left;">256 H20</td>
-<td style="text-align: left;">ETTR; end-to-end time</td>
+<td style="text-align: left;">ETTR, end-to-end time</td>
 </tr>
 </tbody>
 </table>
@@ -2187,13 +2187,13 @@ class="claim" src="2409.19256v2#abstract">1.53
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 throughput
 improvement</span><label id="note-108" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Sheng et al. 2024, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noopener" data-title="HybridFlow: A Flexible and Efficient RLHF Framework" data-authors="Guangming Sheng, Chi Zhang, Zilingfeng Ye, and 6 others">Sheng et al. 2024</a>);
-the upper end is against NeMo-Aligner, whose generation <span
+(<a class="cite" href="https://arxiv.org/abs/2409.19256" target="_blank" rel="noopener" data-title="HybridFlow: A Flexible and Efficient RLHF Framework" data-authors="Guangming Sheng, Chi Zhang, Zilingfeng Ye, and 6 others">Sheng et al. 2024</a>).
+The upper end is against NeMo-Aligner, whose generation <span
 class="claim" src="2409.19256v2#S8.SS2.p2">is up to 81.2% of its RLHF
 iteration
 time</span><label id="note-109" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S8.SS2.p2" target="_blank" rel="noopener" title="paragraph S8.SS2.p2">Sheng et al. 2024, 8.2. End-to-End performance</a></span></span>
 because its engine lacked a KV cache, and the lower end is 7B on 128
-GPUs against OpenRLHF; the responses were fixed because <span
+GPUs against OpenRLHF. The responses were fixed because <span
 class="claim" src="2409.19256v2#S8.SS1.p5">the baseline systems may not
 incorporate continuous-batching
 optimization</span><label id="note-110" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S8.SS1.p5" target="_blank" rel="noopener" title="paragraph S8.SS1.p5">Sheng et al. 2024, 8.1. Experimental Setup</a></span></span>
@@ -2205,8 +2205,8 @@ higher training
 throughput</span><label id="note-111" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Fu et al. 2025, Section 1 Introduction</a></span></span>
 and <span class="claim" src="2505.24298v5#S7.SS2.p2">the end-to-end
 training time can be reduced by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.77</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.77\times</annotation></semantics></math></span><label id="note-112" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S7.SS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.p2">Fu et al. 2025, Section 7.2 End-to-End Comparison</a></span></span>;
-the second matches the 1.5B row, <span class="claim"
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.77</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.77\times</annotation></semantics></math></span><label id="note-112" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S7.SS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.p2">Fu et al. 2025, Section 7.2 End-to-End Comparison</a></span></span>.
+The second matches the 1.5B row, <span class="claim"
 src="2505.24298v5#S7.T1">verl 33.6 h, its synchronous variant 41.0 h,
 AReaL 14.8
 h</span><label id="note-113" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S7.T1" target="_blank" rel="noopener" title="paragraph S7.T1">Fu et al. 2025, Table 1</a></span></span>,
@@ -2233,7 +2233,7 @@ per hardware cost, on the 7B model against single-datacentre StreamRL
 OpenRLHF’s speedups are <span class="claim"
 src="2405.11143v6#S3.T1">geometric means of verl time over OpenRLHF
 time</span><label id="note-116" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.11143v6#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Hu et al. 2024c, Table 1</a></span></span>
-across lengths; recomputed from its own table, they are about 1.15, 1.18
+across lengths. Recomputed from its own table, they are about 1.15, 1.18
 and 1.39 rather than the stated 1.22, 1.42 and 1.68, and its 7B row at
 8K tokens differs by about 3% (226.4 s against 232.4 s)
 (<a class="cite" href="https://arxiv.org/abs/2405.11143" target="_blank" rel="noopener" data-title="OpenRLHF: An Easy-to-use, Scalable and High-performance RLHF Framework" data-authors="Jian Hu, Xibin Wu, Wei Shen, and 12 others">Hu et al. 2024c</a>)
@@ -2241,23 +2241,23 @@ and 1.39 rather than the stated 1.22, 1.42 and 1.68, and its 7B row at
 <h3 id="comparability-limits">Comparability limits</h3>
 <ul>
 <li><em>Baselines move.</em> Each paper compares against the systems
-available when it was written, at their versions (DeepSpeed-Chat
-v0.14.0, OpenRLHF v0.2.5 and NeMo-Aligner v0.2.0 for HybridFlow; verl of
-May 2025 for AReaL; verl v0.4.0 for OpenRLHF). A later version of a
-baseline may already contain the improvement.</li>
+available when it was written, at their versions (HybridFlow:
+DeepSpeed-Chat v0.14.0, OpenRLHF v0.2.5, and NeMo-Aligner v0.2.0. AReaL:
+verl of May 2025. OpenRLHF: verl v0.4.0). A later version of a baseline
+may already contain the improvement.</li>
 <li><em>Response lengths decide the gain.</em> Placement studies fixed
-the length (HybridFlow, ReaL); asynchronous systems gain most when
+the length (HybridFlow, ReaL). Asynchronous systems gain most when
 lengths vary, as PipelineRL’s authors state and §1 shows. A gain
 measured on one length distribution does not carry to another.</li>
 <li><em>Throughput is not learning speed.</em> Asynchrony raises samples
 per second and may lower reward per sample (§3). Only PipelineRL and
-AReaL report both; AReaL’s accuracy table and PipelineRL’s ESS are the
-evidence that the lag was harmless in their settings.</li>
+AReaL report both, and AReaL’s accuracy table and PipelineRL’s ESS are
+the evidence that the lag was harmless in their settings.</li>
 <li><em>Single runs.</em> None of the end-to-end comparisons reports
-variation across seeds; AReaL states this explicitly.</li>
+variation across seeds. AReaL states this explicitly.</li>
 <li><em>Scale.</em> The largest published asynchronous runs use tens of
 nodes (AReaL up to 48 for training and 64 in its scaling study,
-INTELLECT-3 60); frontier laboratories do not publish their RL systems
+INTELLECT-3 60). Frontier laboratories do not publish their RL systems
 in comparable detail.</li>
 </ul>
 <h3 id="evidence-on-staleness">Evidence on staleness</h3>
@@ -2333,7 +2333,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2512.1614
 <td style="text-align: left;">Student project, 0.5B</td>
 <td style="text-align: left;">lag cap up to 256 (largest observed lags
 in the 50–199 bucket), 500 steps</td>
-<td style="text-align: left;">no reward loss; ratio tails and KL drift
+<td style="text-align: left;">no reward loss, ratio tails and KL drift
 grow</td>
 <td
 style="text-align: left;">(<a class="cite" href="https://cs224r.stanford.edu/projects/pdfs/Henry%20Bosch%20Shurui%20Liu%20submission_416282587/cs224r_proposal_1.pdf" target="_blank" rel="noopener" data-title="PipelineRL: Limits of Asynchronous Reinforcement Learning for Long-Horizon Trajectories">Bosch and Liu, CS224R student project</a>)</td>
@@ -2347,11 +2347,11 @@ style="text-align: left;">(<a class="cite" href="https://cs224r.stanford.edu/pro
 <p><strong>In short.</strong> Generation dominates RL steps with long
 responses, and a synchronous step waits for its longest response, so
 most generation capacity idles. Collocated systems share devices between
-the phases and make the switch cheap by resharding weights in place;
-disaggregated systems give each phase its own pool, keep generation
-slots full by refilling them and updating weights in flight, and pay
-with lag, which they bound and correct in the objective. Moving the
-weights costs seconds per update when spread over many links. Every
+the phases and make the switch cheap by resharding weights in place,
+while disaggregated systems give each phase its own pool, keep
+generation slots full by refilling them and updating weights in flight,
+and pay with lag, which they bound and correct in the objective. Moving
+the weights costs seconds per update when spread over many links. Every
 published speedup is against its own baseline, and the lag’s effect on
 learning has been measured only at moderate scale.</p>
 </div>
@@ -2371,9 +2371,9 @@ learning has been measured only at moderate scale.</p>
 <tbody>
 <tr>
 <td style="text-align: left;">Idle generation slots</td>
-<td style="text-align: left;">synchronous barrier; long tail of response
+<td style="text-align: left;">synchronous barrier, long tail of response
 lengths</td>
-<td style="text-align: left;">partial rollouts (Kimi k1.5); continuous
+<td style="text-align: left;">partial rollouts (Kimi k1.5) / continuous
 refilling with in-flight updates (AReaL, PipelineRL, prime-rl)</td>
 </tr>
 <tr>
@@ -2382,35 +2382,35 @@ layouts</td>
 <td style="text-align: left;">memory-bound decoding, compute-bound
 training</td>
 <td style="text-align: left;">resharding to a generation layout
-(HybridFlow); per-call reallocation (ReaL); separate pools (OpenRLHF,
+(HybridFlow) / per-call reallocation (ReaL) / separate pools (OpenRLHF,
 AReaL, StreamRL)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Idle pool in a split</td>
 <td style="text-align: left;">wrong ratio of generation to training
 accelerators</td>
-<td style="text-align: left;">profiled split (StreamRL); asynchrony so
+<td style="text-align: left;">profiled split (StreamRL), asynchrony so
 both pools run at once</td>
 </tr>
 <tr>
 <td style="text-align: left;">Off-policy data from asynchrony</td>
 <td style="text-align: left;">generators a few versions behind</td>
 <td style="text-align: left;">staleness bound (AReaL), discarding old
-rollouts (prime-rl), maximum lag (PipelineRL); decoupled objective
-(AReaL); importance weights (6.3, 6.6)</td>
+rollouts (prime-rl), maximum lag (PipelineRL) / decoupled objective
+(AReaL) / importance weights (6.3, 6.6)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Weight transfer on the critical path</td>
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">2N</annotation></semantics></math>
 bytes per update over the network</td>
-<td style="text-align: left;">in-place resharding; broadcast trees and
-relays; one-step overlap (StreamRL)</td>
+<td style="text-align: left;">in-place resharding, broadcast trees and
+relays, one-step overlap (StreamRL)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Mixed versions within one response</td>
 <td style="text-align: left;">in-flight updates</td>
-<td style="text-align: left;">record per-token log-probabilities;
+<td style="text-align: left;">record per-token log-probabilities,
 recompute (AReaL) or keep (PipelineRL) the KV cache</td>
 </tr>
 <tr>
@@ -2418,21 +2418,21 @@ recompute (AReaL) or keep (PipelineRL) the KV cache</td>
 <td style="text-align: left;">pretraining fault tolerance
 assumptions</td>
 <td style="text-align: left;">role-based recovery and per-step weight
-checkpoints (RobustRL; Part 5)</td>
+checkpoints (RobustRL, Part 5)</td>
 </tr>
 </tbody>
 </table>
 <p>A checklist, restricted to what the papers support:</p>
 <ol type="1">
 <li>Measure the distribution of response lengths before choosing a
-design; the synchronous slot utilisation is its mean over its maximum
+design. The synchronous slot utilisation is its mean over its maximum
 (§1).</li>
 <li>On a small cluster with short or equal responses, collocate and
-reshard in place; HybridFlow’s placement study found collocation best up
+reshard in place. HybridFlow’s placement study found collocation best up
 to 64 GPUs (§2).</li>
 <li>If the pools are split, size them by profiling both phases, and
 revisit the ratio as response lengths grow during training (§2).</li>
-<li>With asynchrony, bound the lag and log it per token; correct the
+<li>With asynchrony, bound the lag and log it per token, and correct the
 objective for the version that generated each sample (§3).</li>
 <li>Spread weight transfers over many links, record the version with
 each sample, and check the weights for non-finite values before sending
@@ -2443,7 +2443,7 @@ against wall-clock time, not only throughput (§6).</li>
 <p><span class="view" data-status="proposed">In our reading, for
 long-chain reasoning RL above a few nodes the evidence favours separate
 pools with continuous refilling, in-flight updates, a lag bound of a few
-versions and a decoupled or importance-weighted objective; collocation
+versions, and a decoupled or importance-weighted objective; collocation
 remains the simpler choice for small clusters and short, uniform
 responses. The papers read here do not test this across designs on one
 workload.</span><label for="mn-150" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-150" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
@@ -2454,7 +2454,7 @@ workload.</span><label for="mn-150" class="margin-toggle">&#8853;</label><input 
 <li><strong>A controlled comparison of designs.</strong> Collocated,
 one-step, bounded-staleness and in-flight designs have each been
 compared with their authors’ choice of baseline. None of the published
-studies reviewed here runs them on one model, one length distribution
+studies reviewed here runs them on one model, one length distribution,
 and one cluster, in reward against wall-clock time, with spread across
 seeds.</li>
 <li><strong>How much lag is harmless at scale.</strong> AReaL’s ablation
@@ -2466,11 +2466,11 @@ the papers read.</li>
 <li><strong>Stale KV caches at long lengths.</strong> PipelineRL tested
 keeping the cache at 2,048 tokens and a maximum lag of 32. At tens of
 thousands of tokens, most of a response’s context was computed under
-older weights; whether recomputation then pays for its cost is
+older weights. Whether recomputation then pays for its cost is
 open.</li>
 <li><strong>The split over a run.</strong> Response lengths grow during
 reasoning RL (6.3), so the best split of accelerators moves. StreamRL
-adds generation capacity when imbalance appears; AReaL lists dynamic
+adds generation capacity when imbalance appears. AReaL lists dynamic
 adjustment as future work. How often to rebalance, and at what cost, is
 not settled.</li>
 <li><strong>Fault tolerance with long-lived environments.</strong>
@@ -2523,17 +2523,17 @@ Answers
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>,</mo><mn>453</mn><mi>/</mi><mn>27</mn><mo>,</mo><mn>670</mn><mo>=</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">5{,}453 / 27{,}670 = 0.20</annotation></semantics></math>.
 With spread 0.4:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>325</mn><mi>/</mi><mn>10</mn><mo>,</mo><mn>520</mn><mo>=</mo><mn>0.41</mn></mrow><annotation encoding="application/x-tex">4{,}325/10{,}520 = 0.41</annotation></semantics></math>.
-Each response is generated by one replica, one token per step; more
+Each response is generated by one replica, one token per step. More
 accelerators add replicas but do not shorten the longest response, and
 they lower the number of sequences per replica, which lowers throughput
 per accelerator in the memory-bound regime.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mn>0.5</mn><mi>/</mi><mn>0.4</mn><mo>+</mo><mn>0.5</mn><mo>=</mo><mn>1.75</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{coll}} = 0.5/0.4 + 0.5 = 1.75</annotation></semantics></math>
-ideal steps; generation
+ideal steps. Generation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.25</mn><mi>/</mi><mn>1.75</mn><mo>=</mo><mn>71</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1.25/1.75 = 71\%</annotation></semantics></math>.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.5</mn><mi>/</mi><mn>0.375</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.5</mn><mi>/</mi><mn>0.625</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1.33</mn><mo>,</mo><mn>0.80</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.33</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{dis}} = \max(0.5/0.375,\ 0.5/0.625) = \max(1.33, 0.80) = 1.33</annotation></semantics></math>,
 a speedup of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.75</mn><mi>/</mi><mn>1.33</mn><mo>=</mo><mn>1.31</mn></mrow><annotation encoding="application/x-tex">1.75/1.33 = 1.31</annotation></semantics></math>;
-the training pool is busy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.75</mn><mi>/</mi><mn>1.33</mn><mo>=</mo><mn>1.31</mn></mrow><annotation encoding="application/x-tex">1.75/1.33 = 1.31</annotation></semantics></math>.
+The training pool is busy
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.80</mn><mi>/</mi><mn>1.33</mn><mo>=</mo><mn>60</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.80/1.33 = 60\%</annotation></semantics></math>,
 idle 40%. Balanced split
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>f</mi><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow><mo>*</mo></msubsup><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">f^{*}_{\mathrm{gen}} = 0.5</annotation></semantics></math>,
@@ -2543,7 +2543,7 @@ so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>r</mi></msub><mo>−</mo><mn>1</mn><mo>≤</mo><mn>383</mn></mrow><annotation encoding="application/x-tex">N_r - 1 \le 383</annotation></semantics></math>:
 request number 384 is the last one admitted, so at most 384 requests.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\eta_{\mathrm{st}} = 0</annotation></semantics></math>
-is synchronous RL. The behaviour policy may be several versions old; a
+is synchronous RL. The behaviour policy may be several versions old. A
 trust region centred on it would pull the update back towards old
 policies, so AReaL corrects for sampling with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">x</mi></mrow></msub><mi>/</mi><msub><mi>π</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\pi_{\mathrm{prox}}/\pi_{\mathrm{behav}}</annotation></semantics></math>
@@ -2551,7 +2551,7 @@ and clips the ratio to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">x</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{prox}}</annotation></semantics></math>,
 the policy before the current update.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>140</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">GB</mtext><mi>/</mi><mn>50</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">GB/s</mtext><mo>=</mo><mn>2.8</mn></mrow><annotation encoding="application/x-tex">140\ \text{GB}/50\ \text{GB/s} = 2.8</annotation></semantics></math>
-s; over 8 interfaces 0.35 s.
+s, over 8 interfaces 0.35 s.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>470</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">GB</mtext><mi>/</mi><mn>100</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">GB/s</mtext><mo>=</mo><mn>4.7</mn></mrow><annotation encoding="application/x-tex">470\ \text{GB}/100\ \text{GB/s} = 4.7</annotation></semantics></math>
 s (RobustRL measured about 6 s). Against INTELLECT-3’s step of about
 1,500 s these are well under 1%.</li>
@@ -2562,9 +2562,9 @@ s (RobustRL measured about 6 s). Against INTELLECT-3’s step of about
 × throughput
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>S</mi><mi>/</mi><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta S/\Delta t</annotation></semantics></math>.
 Asynchrony raises throughput and may lower effectiveness through lag.
-The 2× is against conventional RL with 32 optimizer steps per batch,
+The 2× is against conventional RL with 32 optimiser steps per batch,
 whose throughput at 128 GPUs was estimated from 4 nodes and corrected
-rather than measured; and the introduction places the result on 4 nodes,
+rather than measured, and the introduction places the result on 4 nodes,
 while the experiment used 16.</li>
 </ol>
 </details>
@@ -2579,7 +2579,7 @@ between training and generation layouts, and the placement
 experiment.</li>
 <li>Fu et al., “AReaL”
 (<a class="cite" href="https://arxiv.org/abs/2505.24298" target="_blank" rel="noopener" data-title="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning" data-authors="Wei Fu, Jiaxuan Gao, Xujie Shen, and 10 others">Fu et al. 2025</a>),
-§4–§5 and §7.4: interruptible generation, the staleness bound and the
+§4–§5 and §7.4: interruptible generation, the staleness bound, and the
 decoupled PPO objective, with the ablation that shows what the
 correction buys.</li>
 <li>Piché et al., “PipelineRL”
@@ -2700,6 +2700,6 @@ keeps weight versions consistent (5.3 for the general mechanics).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 149 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 149 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

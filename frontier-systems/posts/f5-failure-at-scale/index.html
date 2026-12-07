@@ -396,7 +396,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Failure at scale</h1>
 <p class="subtitle">rates, causes, and the hardware fault surface</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 50 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers), or Research (adds where the
@@ -464,7 +464,7 @@ between jobs to keep faults away from them, and §7 collects the
 evidence. A summary with defaults, open questions, questions to check
 yourself, and the trail of sources follow.</p>
 <p><strong>Related lectures.</strong> 1.4 §3 defines effective training
-time and the first-order loss model and quotes the headline rates; this
+time and the first-order loss model and quotes the headline rates. This
 lecture does not repeat its worked example. 1.2 describes the hardware
 (<span class="term"
 data-def="High-bandwidth memory: the stacked DRAM next to the accelerator die that holds weights and activations between kernels (1.2)."
@@ -485,11 +485,11 @@ or a broken cable. An error is the wrong state it causes, and a failure
 is the moment a service, here the training job, stops doing its work.
 Papers count different events (errors, failures, incidents, or
 interruptions) and divide observed time by their count to get a “mean
-time between” them; the numbers are comparable only when the events are.
+time between” them. The numbers are comparable only when the events are.
 A training job holds all its machines at once and stops if any one of
 them fails. Clusters therefore test their nodes often and take failing
 ones out of service. GPU memory carries extra bits that correct
-single-bit errors and detect double-bit ones; when the GPU driver
+single-bit errors and detect double-bit ones. When the GPU driver
 detects a problem, it writes a numbered report to the system log.</p>
 </div>
 <p>This section collects the terms the rest of the lecture uses. Readers
@@ -505,7 +505,7 @@ cell may be overwritten before it is read), and not every error causes a
 failure (a code may correct it). A training job’s interruption is a
 failure of the job, and its cause may be a failure, an error, or a fault
 several layers down. The papers in this lecture are not consistent in
-their use of the words; we follow the definitions above and say which
+their use of the words. We follow the definitions above and say which
 event each paper counts.</p>
 <h3 id="mean-time-between-events">Mean time between events</h3>
 <p>The general term is <span class="term"
@@ -574,7 +574,7 @@ without correcting, any double-bit error. We write SBE for a corrected
 single-bit error and DBE for an uncorrectable double-bit error, as the
 papers do. <span class="term"
 data-def="Error-correcting code: extra bits stored with data in memory so that errors can be detected and some corrected; GPU memory uses SECDED, which corrects any single-bit error and detects double-bit errors (5.1)."
-tabindex="0">ECC</span> handles an SBE silently; a DBE cannot be
+tabindex="0">ECC</span> handles an SBE silently. A DBE cannot be
 repaired, and §4 follows what happens next.</p>
 <p>When the NVIDIA driver detects a GPU problem, it writes a numbered
 report to the system log: <span class="claim"
@@ -589,7 +589,7 @@ tabindex="0">XID error</span> codes. Collective communication between
 GPUs goes through <span class="term"
 data-def="NVIDIA’s library of collective communication operations (all-reduce, all-gather and others) between GPUs; a rank that waits too long for a peer raises an NCCL timeout (5.1)."
 tabindex="0">NCCL</span>, and a rank that waits too long for a peer
-raises an NCCL timeout; the back-end network of the clusters in this
+raises an NCCL timeout. The back-end network of the clusters in this
 lecture is mostly <span class="term"
 data-def="A network technology for clusters with remote direct memory access; the back-end network of many GPU training clusters (5.1)."
 tabindex="0">InfiniBand</span> or <span class="term"
@@ -631,10 +631,10 @@ links, interrupts the job at a steady rate, a job sixteen times larger
 is interrupted sixteen times as often. Meta’s research clusters show the
 pattern across sizes: jobs on 1,024 GPUs failed about every 8 hours,
 against 48 days for jobs on 8 GPUs, a job 128 times smaller. Llama 3 on
-16,384 GPUs was interrupted about every 3 hours; at the same rate per
+16,384 GPUs was interrupted about every 3 hours. At the same rate per
 GPU, a job of 1,024 GPUs would be interrupted about every 2 days. At
 16,384 GPUs a whole day without an interruption is very unlikely, so a
-large job must expect several restarts a day; at 131,072 GPUs it would
+large job must expect several restarts a day. At 131,072 GPUs it would
 be interrupted every 23 minutes. Fleets differ in their rate per GPU, so
 one fleet’s interval cannot simply be scaled to another fleet’s job
 size, and one fleet’s rate changes over time by a factor of seven.</p>
@@ -662,7 +662,7 @@ time
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>G</mi><mi>λ</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mrow><mtext mathvariant="normal">interruptions in </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>T</mi><mi mathvariant="normal">w</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>G</mi><mi>λ</mi><msub><mi>T</mi><mi mathvariant="normal">w</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mrow><mtext mathvariant="normal">no interruption in </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>T</mi><mi mathvariant="normal">w</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>G</mi><mi>λ</mi><msub><mi>T</mi><mi mathvariant="normal">w</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
 T_{\mathrm{int}} = \frac{1}{G\lambda}, \qquad \mathbb{E}[\text{interruptions in } T_{\mathrm{w}}] = G\lambda T_{\mathrm{w}}, \qquad P(\text{no interruption in } T_{\mathrm{w}}) = e^{-G\lambda T_{\mathrm{w}}} .
 </annotation></semantics></math></p>
-<p>The first is 1.4’s; the other two follow from the Poisson model of
+<p>The first is 1.4’s. The other two follow from the Poisson model of
 the background section. The probability of an uninterrupted window falls
 exponentially in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>,
@@ -687,7 +687,7 @@ lower
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>f</mi></msub><annotation encoding="application/x-tex">r_{f}</annotation></semantics></math>
 of
 2.34</span><label id="note-11" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21680v2#S3.p33" target="_blank" rel="noopener" title="paragraph S3.p33">Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters</a></span></span>
-failures per thousand node-days; that is about 34 and 12 interruptions
+failures per thousand node-days. That is about 34 and 12 interruptions
 per million GPU-hours (our arithmetic). Llama 3’s 419 unexpected
 interruptions in 1,296 hours on 16,384 GPUs are about 20 per million
 GPU-hours (1.4 §3), assuming all 16,384 GPUs ran for the whole window.
@@ -743,16 +743,16 @@ RSC-1</span><label id="note-16" for="sn-19" class="margin-toggle sidenote-number
 <p><strong>Figure 1.</strong> Mean time between interruptions of a
 synchronous job against its size, both on log scales, for a constant
 per-GPU rate, computed by the lecture’s code. Each line is one fleet’s
-rate; the dots are observed values and the hollow circles Meta’s
+rate. The dots are observed values and the hollow circles Meta’s
 projections. At the default state, 16,384 GPUs at Llama 3’s rate, the
 job is interrupted every 3.1 h on average, 7.76 interruptions are
 expected per day, and a day without any has probability
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.3</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">4.3 \times 10^{-4}</annotation></semantics></math>;
-at 131,072 GPUs the interval is 23 min. RSC-1’s fitted line passes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.3</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">4.3 \times 10^{-4}</annotation></semantics></math>.
+At 131,072 GPUs the interval is 23 min. RSC-1’s fitted line passes
 through Meta’s projections (1.8 h and 0.23 h) but gives 28.8 h at 1,024
-GPUs, 3.7 times the observed 7.9 h; the RSC-1 spike rate gives 40 min at
+GPUs, 3.7 times the observed 7.9 h. The RSC-1 spike rate gives 40 min at
 16,384 GPUs. <em>Try:</em> move the job size from 8 to 131,072 GPUs and
-read the chance of an uninterrupted day; at the Mechanism level, switch
+read the chance of an uninterrupted day. At the Mechanism level, switch
 between the fleets’ rates and the window lengths. <em>Simplified:</em>
 per-GPU rates are constant and independent, the rates come from
 different fleets, GPU generations, and definitions of a failure, and
@@ -773,7 +773,7 @@ arithmetic). With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>f</mi></msub><mo>=</mo><mn>6.50</mn></mrow><annotation encoding="application/x-tex">r_f = 6.50</annotation></semantics></math>
 per 1,000 node-days, a 1,024-GPU job (128 nodes) has an MTTF of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>000</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>6.5</mn><mo>×</mo><mn>128</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">1{,}000/(6.5 \times 128) = 1.2</annotation></semantics></math>
-days, or 28.8 h, against the observed 7.9 h; an 8-GPU job has 154 days
+days, or 28.8 h, against the observed 7.9 h. An 8-GPU job has 154 days
 against 47.7. The two observed points lie about 3.7 and 3.2 times below
 the fitted line. Their ratio, 145, is close to the ratio of job sizes,
 128, so the points themselves follow
@@ -786,10 +786,10 @@ jobs, we observe less predictable MTTFs, mostly due to experimental
 usage patterns that cause correlated
 NODE_FAIL</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2410.21680" target="_blank" rel="noopener" data-title="Revisiting Reliability in Large-Scale Machine Learning Research Clusters" data-authors="Apostolos Kokolis, Michael Kuchnik, John Hoffman, and 7 others">Kokolis et al. 2024</a>),
-and the fit uses only jobs above 128 GPUs; the figure’s points may count
+and the fit uses only jobs above 128 GPUs. The figure’s points may count
 failures differently (for example including job-level failures that the
 fit excludes). The paper does not say. For planning, the order of
-magnitude is robust; the factor of three is not.</p>
+magnitude is robust. The factor of three is not.</p>
 </details>
 <h3 id="worked-numbers-llama-3-and-the-window">Worked numbers: Llama 3
 and the window</h3>
@@ -814,7 +814,7 @@ of the interval (1.4 §3’s worked example).</p>
 <h2>2. Causes of interruptions</h2>
 <div class="l1">
 <p><strong>In short.</strong> In Llama 3’s run, GPUs caused most
-unexpected interruptions: faulty GPUs, then their HBM memory; software,
+unexpected interruptions: faulty GPUs, then their HBM memory. Software,
 network, host parts, and maintenance shared the rest. Because the job
 stops for any cause, removing one cause helps less than its share
 suggests: without any GPU-memory interruption the job would still be
@@ -873,9 +873,9 @@ category
 from the sum and nothing else.</p>
 <div id="fig-budget" class="figure" data-widget="budget">
 <p><strong>Figure 2.</strong> Llama 3 405B’s 419 unexpected
-interruptions in 54 days on 16,384 H100s, by component (Table 5; six
+interruptions in 54 days on 16,384 H100s, by component (Table 5, six
 small host rows grouped), with shares computed from the counts. Clicking
-a bar removes the category, as if its interruptions never happened; the
+a bar removes the category, as if its interruptions never happened. The
 readout gives the resulting mean interval. With nothing removed it is
 3.09 h. Removing GPU memory (HBM3 and SRAM) leaves 328 interruptions and
 3.95 h, 1.28 times longer. Removing all GPU rows leaves 151 and 8.58 h
@@ -884,7 +884,7 @@ host parts) leaves 95 and 13.6 h. Removing only “Faulty GPU” gives 4.78
 h. At 131,072 GPUs, the run without GPU interruptions would still be
 interrupted every 1.07 h, and without any hardware interruptions every
 1.71 h. <em>Try:</em> remove the categories one by one, largest first,
-and watch how slowly the interval grows; at the Mechanism level, rescale
+and watch how slowly the interval grows. At the Mechanism level, rescale
 to 131,072 GPUs. <em>Simplified:</em> categories are independent, and
 removing one leaves the others unchanged. The data are one 54-day
 window, with the paper’s categories as given, which include suspected
@@ -899,15 +899,15 @@ eight times larger divides the interval by eight.</p>
 <details class="deep" id="inconsistencies-in-table-5"><summary>Inconsistencies in Table 5 <span class="lvl-tag">Research level</span></summary>
 <p>The table’s percentages do not match its counts (our arithmetic). 148
 of 419 is 35.3%, not 30.1%. The text’s 58.7% for GPU issues is the sum
-of the printed GPU-row percentages; the GPU rows’ counts (148, 72, 19,
+of the printed GPU-row percentages. The GPU rows’ counts (148, 72, 19,
 17, 6, and 6) sum to 268, which is 64.0% of 419. The other rows’
 percentages match their counts within rounding, so the first row’s
 printed value is the likely error. The “approximately 78%” hardware
 share cannot be reproduced exactly from the rows either: GPU, network,
-NIC and host rows sum to 324 (77.3%), and adding unplanned host
+NIC, and host rows sum to 324 (77.3%), and adding unplanned host
 maintenance gives 356 (85.0%). The lecture uses counts and computes
 shares from them. Several categories are suspected causes rather than
-confirmed ones, and NCCL watchdog timeouts are listed as “Unknown”; the
+confirmed ones, and NCCL watchdog timeouts are listed as “Unknown”. The
 paper gives no attribution procedure.</p>
 </details>
 <h3 id="bytedances-incident-statistics">ByteDance’s incident
@@ -1059,7 +1059,7 @@ but infrastructure failures <span class="claim"
 src="2403.07648v2#S5.SS2.p2">take over 82% GPU resources (GPU Time) with
 only 11% failed job quantity
 (Num).</span><label id="note-30" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.07648v2#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Hu et al. 2024b, Section 5.2 Failure Characterization</a></span></span>
-Large pretraining jobs fail on hardware; small debugging jobs fail on
+Large pretraining jobs fail on hardware. Small debugging jobs fail on
 scripts. In Acme’s failure log, <span class="claim"
 src="2403.07648v2#S4.T3">54 NVLink errors took 30.25% of the GPU time
 lost to
@@ -1198,7 +1198,7 @@ found a poor fit to an exponential distribution, whereas gamma or
 Weibull distributions with decreasing failure rates (shapes of 0.7 to
 0.8) fit
 well</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>.</p>
-<h3 id="bathtub">Bathtub</h3>
+<h3 id="the-bathtub-curve">The bathtub curve</h3>
 <p>NCSA’s Delta cluster shows the bathtub’s left side on GPUs. <span
 class="claim" src="2503.11901v4#S4.SS1.p10">In the pre-operational
 period, i.e., the “infant-mortality” phase, Delta underwent extensive
@@ -1222,7 +1222,7 @@ trends</span><sup class="sn-ref"><a href="#note-37" title="Same source as note 3
 <span class="claim" src="2503.11901v4#S4.SS1.p10">with a mean of 0.7 and
 a standard deviation of 7.94 for the
 A100s</span><sup class="sn-ref"><a href="#note-37" title="Same source as note 37">37</a></sup>.
-No trend means no wear-out yet; it does not mean a steady rate, since
+No trend means no wear-out yet. It does not mean a steady rate, since
 the rate swings widely around its mean. Averaged over weeks, and once
 the early failures are out, a constant rate is a fair description of
 Delta’s operational period. Meta’s seven-fold swings (§1) and its
@@ -1257,7 +1257,7 @@ of the SBE interarrival times exceed 120
 hours</span><label id="note-43" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.03513v2#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Zhu et al. 2025c, 3.2. Interarrival Time of Errors</a></span></span>.</p>
 <p>A simple test of the exponential is the coefficient of variation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>v</mi></msub><annotation encoding="application/x-tex">c_v</annotation></semantics></math>
-of the times between events, the standard deviation over the mean; an
+of the times between events, the standard deviation over the mean. An
 exponential distribution has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>v</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c_v = 1</annotation></semantics></math>,
 bursts push it above 1, regular arrivals below. Zhu et al.’s Table 3
@@ -1283,7 +1283,7 @@ for single-bit errors on Delta and Perlmutter, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.31</mn><annotation encoding="application/x-tex">1.31</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.81</mn><annotation encoding="application/x-tex">1.81</annotation></semantics></math>
-for double-bit errors on Polaris and Perlmutter; the older V100 machine
+for double-bit errors on Polaris and Perlmutter. The older V100 machine
 Summit, with a <span class="claim" src="2508.03513v2#S4.T6">double-bit
 MTBE of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>122.62</mn><mo>±</mo><mn>81.64</mn></mrow><annotation encoding="application/x-tex">122.62 \pm 81.64</annotation></semantics></math>
@@ -1309,10 +1309,10 @@ src="2508.03513v2#S3.SS1.p2">observed error rates on different clusters
 can vary by over three orders of
 magnitude.</span><label id="note-48" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.03513v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Zhu et al. 2025c, 3.1. Overview of Errors</a></span></span></p>
 <p>Not every error interrupts a job, and bursts of corrected errors cost
-nothing directly; the double-bit rows are the ones that matter for
+nothing directly. The double-bit rows are the ones that matter for
 interruptions, and they too are bursty on the A100 machines. For a large
 job the bursts average out partly, because many GPUs contribute
-independently; they do not average out when the burst has a shared
+independently. They do not average out when the burst has a shared
 cause, such as a cooling fault or a bad firmware release.</p>
 <h3 id="nodes-with-a-history">Nodes with a history</h3>
 <p>SuperBench studies incidents of nodes in Azure’s A100 clusters and
@@ -1325,7 +1325,7 @@ incident.</span><label id="note-49" for="sn-78" class="margin-toggle sidenote-nu
 The paper measures, over the nodes of one cluster, the mean time from a
 node’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>-th
-incident to its next; the interval after the twentieth incident is 4.7
+incident to its next. The interval after the twentieth incident is 4.7
 times shorter than after the first (our arithmetic). The authors
 therefore model time to the next incident without a constant-rate
 assumption: <span class="claim"
@@ -1388,7 +1388,7 @@ checkpointing is not
 optimal</span><sup class="sn-ref"><a href="#note-53" title="Same source as note 53">53</a></sup>
 (<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).
 None of the GPU papers read for this lecture fits a Weibull shape to job
-interruptions; the LANL shapes of 0.7 to 0.8 are for CPU supercomputers
+interruptions. The LANL shapes of 0.7 to 0.8 are for CPU supercomputers
 of an earlier era. Snir et al. also note that <span class="claim"
 src="url_christian-engelmann-info-publications-snir14addressing-pdf#p134">no
 distribution fit well in the first years of the observed
@@ -1403,13 +1403,13 @@ in.</p>
 <div class="l1">
 <p><strong>In short.</strong> Most memory errors never reach the job.
 Single-bit errors are corrected by the code stored with the data. A
-double-bit error cannot be corrected; the GPU then retires the faulty
+double-bit error cannot be corrected. The GPU then retires the faulty
 row of memory, replacing it with a spare at the next reset, and stops
 only the processes that were using the bad memory, so that other
 programs and the GPU itself keep working. On NCSA’s H100s these
 mechanisms dealt with 92% of uncorrectable errors while keeping the GPU
 usable. But the process that touched the bad memory is the training job,
-so a contained error still ends the job; containment protects the
+so a contained error still ends the job. Containment protects the
 cluster, not the run. On the same cluster, the H100s, with 96 GB each,
 had uncorrectable memory errors 3.2 times as often per GPU as the 40 GB
 A100s that run beside them, with 2.4 times the memory.</p>
@@ -1537,8 +1537,8 @@ Two qualifiers apply. Delta’s H100s are part of GH200 superchips, and
 the authors note that <span class="claim"
 src="2503.11901v4#S2.SS1.p2">differences in CPU–GPU integration may lead
 to variations in resilience
-characteristics</span><label id="note-69" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.11901v4#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Cui et al. 2025a, 2.1. Delta Specifications</a></span></span>;
-and the H100 period is <span class="claim"
+characteristics</span><label id="note-69" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.11901v4#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Cui et al. 2025a, 2.1. Delta Specifications</a></span></span>.
+And the H100 period is <span class="claim"
 src="2503.11901v4#S3.SS1.p1">146 days from October 2024 to March
 2025</span><label id="note-70" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.11901v4#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Cui et al. 2025a, 3.1. Data Sources</a></span></span>,
 against 895 days for the A100s.</p>
@@ -1551,7 +1551,7 @@ per million GPU-hours (our arithmetic). Delta’s figure is 3.3 times
 higher. The two count different events (every uncorrectable error on a
 GPU, whether or not a job was running, against interruptions of one job
 attributed to HBM3), on different H100 packages, and either may include
-errors the other excludes; the comparison bounds the order of magnitude,
+errors the other excludes. The comparison bounds the order of magnitude,
 nothing more.</p>
 <details class="deep" id="other-gpu-errors-gsp-and-nvlink"><summary>Other GPU errors: GSP and NVLink <span class="lvl-tag">Research level</span></summary>
 <p>Delta’s other GPU errors show where the A100 and H100 differ. On
@@ -1585,7 +1585,7 @@ hardware errors predominantly lead to job failures, whereas memory
 errors are the primary cause of H100
 GPUs.</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>
 Llama 3’s table, with GSP and SRAM rows of 17 and 19, does not show the
-H100’s GSP to be negligible at 16,384 GPUs; the GSP timeouts that Meta
+H100’s GSP to be negligible at 16,384 GPUs. The GSP timeouts that Meta
 saw on A100s were a driver regression (§2).</p>
 </details>
 <details class="deep" id="single-bit-errors-as-warnings"><summary>Single-bit errors as warnings <span class="lvl-tag">Research level</span></summary>
@@ -1618,7 +1618,7 @@ news.</span><label id="note-78" for="sn-118" class="margin-toggle sidenote-numbe
 </details>
 <details class="deep" id="xid-codes-and-replacement-rules-vendor-and-secondary-sources"><summary>XID codes and replacement rules (vendor and secondary sources) <span class="lvl-tag">Research level</span></summary>
 <p>The operational layer of memory errors rests on NVIDIA’s
-documentation, which we did not consult directly; the lecture cites a
+documentation, which we did not consult directly. The lecture cites a
 cloud provider’s guide and a reseller’s notes that quote it, and flags
 them as such. Google’s guide groups the driver’s reports. <span
 class="claim"
@@ -1677,7 +1677,7 @@ src="url_eurokommerz-at-blog-xid-94-95-ecc-errors-row-remapping#p26">a
 third remap attempt for an uncorrectable error on a bank invokes HBM
 channel repair if a spare channel is
 available</span><label id="note-83" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eurokommerz.at/blog/xid-94-95-ecc-errors-row-remapping/" target="_blank" rel="noopener" title="paragraph p26">eurokommerz 2026, XID and row-remapping notes, When a memory error makes the card an RMA case</a></span></span>.
-These rules decide when a GPU leaves the fleet; they do not change how
+These rules decide when a GPU leaves the fleet. They do not change how
 often the job is interrupted before that.</p>
 </details>
 </section>
@@ -1781,8 +1781,8 @@ supercomputer.</span><sup class="sn-ref"><a href="#note-90" title="Same source a
 Jobs can tolerate an OCS failure by routing around it, and <span
 class="claim" src="url_usenix-org-system-files-nsdi24-zu-pdf#p120">95%
 of all TPUv4 training jobs opt in to fault-tolerant ICI
-routing</span><label id="note-91" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/nsdi24-zu.pdf" target="_blank" rel="noopener" title="paragraph p120">Zu et al. 2024 (TPUv4 resiliency), Section 5.3 Fault-tolerant Jobs</a></span></span>;
-with it, <span class="claim"
+routing</span><label id="note-91" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/nsdi24-zu.pdf" target="_blank" rel="noopener" title="paragraph p120">Zu et al. 2024 (TPUv4 resiliency), Section 5.3 Fault-tolerant Jobs</a></span></span>.
+With it, <span class="claim"
 src="url_usenix-org-system-files-nsdi24-zu-pdf#p23">tolerating
 occasional OCS failures or maintenance events with fault-tolerant
 routing further increases availability to
@@ -1814,7 +1814,7 @@ good or bad state for hardware
 components.</span><sup class="sn-ref"><a href="#note-95" title="Same source as note 95">95</a></sup>
 A <span class="term"
 data-def="A component that keeps working but worse than it should (a slow GPU, a link that retries, a degraded cable), so that it passes simple checks while slowing or destabilising a job (5.1)."
-tabindex="0">gray failure</span> does not stop a job; it slows it, or
+tabindex="0">gray failure</span> does not stop a job. It slows it, or
 hangs it when a collective waits for the slow member. <span
 class="claim" src="url_usenix-org-system-files-atc24-xiong-pdf#p31">A
 single node issue can cause an entire distributed training job with 100+
@@ -1905,7 +1905,7 @@ of them at random, the job contains none with probability
 For one defective part in a thousand, a 16,384-GPU job is free of them
 with probability
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.999</mn><mn>16384</mn></msup><mo>≈</mo><mn>8</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">0.999^{16384} \approx 8 \times 10^{-8}</annotation></semantics></math>
-and contains about 16 on average; for one in a hundred, a 1,024-GPU job
+and contains about 16 on average. For one in a hundred, a 1,024-GPU job
 is free of them with probability
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.4</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3.4 \times 10^{-5}</annotation></semantics></math>
 (our arithmetic). Meta states the qualitative version: <span
@@ -1974,7 +1974,7 @@ nodes to GPUs, 20.5% to memory modules (DIMMs), 15.4% to PCIe, 10.3% to
 EUD, 7.7% each to NICs and the BIOS, 5.1% to power supplies, and 2.6%
 each to optics and
 CPUs</span><label id="note-112" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21680v2#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Kokolis et al. 2024, Table in IV-A Identifying and Repairing Lemon Nodes</a></span></span>.
-EUD is not expanded in the paper; it is probably NVIDIA’s end-user
+EUD is not expanded in the paper. It is probably NVIDIA’s end-user
 diagnostic, a field test that flags faulty GPUs. This is §3’s “nodes
 with a history” turned into a procedure: a small set of nodes removed
 from service accounts for a large part of the failures of large
@@ -1995,7 +1995,7 @@ Delta’s pre-operational period, with a system MTBE of 0.15 h against 1.4
 h afterwards (§3), is a measured instance of the curve such testing aims
 to clip
 (<a class="cite" href="https://arxiv.org/abs/2503.11901" target="_blank" rel="noopener" data-title="Story of Two GPUs: Characterizing the Resilience of Hopper H100 and Ampere A100 GPUs" data-authors="Shengkun Cui, Archit Patke, Hung Nguyen, and 11 others">Cui et al. 2025a</a>).
-Commissioning problems are not only GPU faults; the commissioning of a
+Commissioning problems are not only GPU faults. The commissioning of a
 cluster at the company Imbue, as reported second-hand, found that <span
 class="claim" src="url_flexicloud-co-blogs-gpu-failure-rates#p37">about
 10% of new hosts failed to boot, and had to reseat internal PCIe cables
@@ -2008,8 +2008,8 @@ src="url_usenix-org-system-files-atc24-xiong-pdf#p13">qualification
 tests are performed by hardware vendors before delivery but it cannot
 address reliability issues that arise in cloud environment and
 services</span><label id="note-115" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/atc24-xiong.pdf" target="_blank" rel="noopener" title="paragraph p13">Xiong et al. 2024 (SuperBench), Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/atc24-xiong.pdf" target="_blank" rel="noopener" data-title="SuperBench: Improving Cloud AI Infrastructure Reliability with Proactive Validation">Xiong et al. 2024 (SuperBench)</a>);
-in particular, <span class="claim"
+(<a class="cite" href="https://www.usenix.org/system/files/atc24-xiong.pdf" target="_blank" rel="noopener" data-title="SuperBench: Improving Cloud AI Infrastructure Reliability with Proactive Validation">Xiong et al. 2024 (SuperBench)</a>).
+In particular, <span class="claim"
 src="url_usenix-org-system-files-atc24-xiong-pdf#p28">vendors typically
 only examine individual hardware components at full utilization during
 qualification tests, but some regressions occur exclusively under
@@ -2032,8 +2032,8 @@ In simulation, <span class="claim"
 src="url_usenix-org-system-files-atc24-xiong-pdf#p19">proactive
 validation in SuperBench can increase MTBI by 22.61× and 1.11× compared
 to the absence of validation and full set validation without benchmark
-selection</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>;
-the first factor is a simulated comparison with no validation at all,
+selection</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>.
+The first factor is a simulated comparison with no validation at all,
 and should be read as such.</p>
 <details class="deep" id="restarts-and-transient-faults"><summary>Restarts and transient faults <span class="lvl-tag">Research level</span></summary>
 <p>Most interruptions do not need a diagnosis to be survived. Alibaba
@@ -2063,8 +2063,8 @@ fast it can do so, is the subject of 5.3.</p>
 <p>NVIDIA’s <span class="term"
 data-def="NVIDIA’s Data Center GPU Manager: tools to monitor GPUs and run diagnostic tests of increasing length on them (5.1)."
 tabindex="0">DCGM</span> diagnostic is the common test harness.
-According to Kisnah’s guide (a practitioner’s blog; we did not consult
-NVIDIA’s documentation directly), <span class="claim"
+According to Kisnah’s guide (a practitioner’s blog, not NVIDIA’s
+documentation, which we did not consult directly), <span class="claim"
 src="url_rik-kisnah-ai-posts-gpu-burn-in-at-scale-reference-guide#p30">its
 <code>dcgmi diag</code> command runs tests in four levels. Each level
 includes everything below
@@ -2099,7 +2099,7 @@ what counted as a
 pass.</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>
 (<a class="cite" href="https://flexicloud.co/blogs/gpu-failure-rates" target="_blank" rel="noopener" data-title="GPU Failure Rates: How Often GPU Servers Fail">FlexiCloud 2026, GPU failure rates</a>)
 None of these sources reports how much a given burn-in reduces the later
-interruption rate; that number is missing from the literature read for
+interruption rate. That number is missing from the literature read for
 this lecture.</p>
 </details>
 </section>
@@ -2294,7 +2294,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2603.0373
 </tr>
 </tbody>
 </table>
-<h3 id="gaps">Gaps</h3>
+<h3 id="gaps-in-the-evidence">Gaps in the evidence</h3>
 <p>Four gaps limit what the evidence supports. First, no paper reports
 interruption rates for the same job on two hardware generations, so the
 effect of the generation (A100, H100, and rack-scale systems) on a job’s
@@ -2320,8 +2320,8 @@ GPUs and their memory cause most interruptions, but a broad tail of
 network, host, software, and human causes remains even if GPUs were
 perfect. Memory protection keeps most errors from spreading, but not
 from ending the job that touched the bad memory. The average rate is a
-good planning number; the variation around it, new hardware, bad weeks,
-and bad nodes, is where operators win most.</p>
+good planning number. The variation around it (new hardware, bad weeks,
+and bad nodes) is where operators win most.</p>
 </div>
 <table>
 <colgroup>
@@ -2408,14 +2408,14 @@ new cluster in its first months is likely to be worse (§3).</li>
 <li><em>Scaling.</em> Assume
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{int}}</annotation></semantics></math>
 falls as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>G</mi></mrow><annotation encoding="application/x-tex">1/G</annotation></semantics></math>;
-do not assume that a larger job will inherit a smaller job’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>G</mi></mrow><annotation encoding="application/x-tex">1/G</annotation></semantics></math>.
+Do not assume that a larger job will inherit a smaller job’s
 uninterrupted days.</li>
 <li><em>Budget.</em> Read root-cause tables by count, not by printed
 percentage, and expect the GPU rows to be about half to two thirds of
-the total; plan remedies for the tail too.</li>
+the total. Plan remedies for the tail too.</li>
 <li><em>Memory errors.</em> Treat every uncorrectable memory error as a
-job interruption, whether contained or not; containment and remapping
+job interruption, whether contained or not. Containment and remapping
 protect the node and the fleet, and spare rows run out.</li>
 <li><em>Screening.</em> Spend on removing bad parts before and between
 jobs (burn-in, health checks, and removal of repeat offenders): the
@@ -2503,8 +2503,8 @@ and
 Removing category
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
 multiplies the interval by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\lambda/(\lambda - \lambda_j)</annotation></semantics></math>;
-here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\lambda/(\lambda - \lambda_j)</annotation></semantics></math>.
+Here
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>j</mi></msub><mi>/</mi><mi>λ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>72</mn><mo>+</mo><mn>19</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>419</mn><mo>=</mo><mn>21.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\lambda_j/\lambda = (72 + 19)/419 = 21.7\%</annotation></semantics></math>,
 so the factor is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.217</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.28</mn></mrow><annotation encoding="application/x-tex">1/(1 - 0.217) = 1.28</annotation></semantics></math>.
@@ -2567,7 +2567,7 @@ validation (§§3, 5, 6).</li>
 (<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>)
 and Dong et al., “The C4 solution”
 (<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>),
-from Alibaba: incidents by symptom and by root cause (§2); both continue
+from Alibaba: incidents by symptom and by root cause (§2). Both continue
 in 5.3.</li>
 <li>Snir et al., “Addressing failures in exascale computing”
 (<a class="cite" href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" target="_blank" rel="noopener" data-title="Addressing Failures in Exascale Computing ∗">Snir et al. 2014</a>)
@@ -2681,6 +2681,6 @@ them.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 181 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.5 · 2026-12-07 · 181 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

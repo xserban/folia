@@ -398,7 +398,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Inference quantization</h1>
 <p class="subtitle">outliers, rotations and low-precision kernels</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds GPTQ’s
@@ -418,11 +418,11 @@ reads every weight from memory once, so a smaller number format means
 fewer bytes and a shorter step while the batch is small. Every prompt
 token and every token of a large batch multiplies by every weight, so a
 format that the tensor cores multiply faster means less arithmetic time.
-<em>Quantization</em> stores weights, and possibly the activations they
+<em>Quantisation</em> stores weights, and possibly the activations they
 multiply, in 8 or 4 bits instead. Llama 3.1 70B holds 140 GB of weights
-in BF16, 70 GB in an 8-bit format and about 36 GB in 4 bits with one
+in BF16, 70 GB in an 8-bit format, and about 36 GB in 4 bits with one
 scale per 128 weights (our arithmetic). Its larger sibling, Llama 3
-405B, needs about 810 GB in BF16; Meta reports that it <span
+405B, needs about 810 GB in BF16. Meta reports that it <span
 class="claim" src="2407.21783v3#S6.SS1.p1">does not fit in the GPU
 memory of a single machine with 8 Nvidia H100
 GPUs</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Grattafiori et al. 2024, Section 6.1 Pipeline Parallelism</a></span></span>
@@ -430,9 +430,9 @@ and reports FP8 inference as the alternative to splitting it over two
 machines
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).</p>
 <p>This lecture asks four questions. Which bottleneck does each
-quantization regime remove: storing only the weights in fewer bits, or
+quantisation regime remove: storing only the weights in fewer bits, or
 also the activations, so that the multiply itself runs in a narrower
-format? Why are activations harder to quantize than weights, and how do
+format? Why are activations harder to quantise than weights, and how do
 the main post-training methods (outlier migration, error-compensating
 rounding, activation-aware scaling, rotations) make 8- and 4-bit
 inference accurate? Which kernels and formats turn fewer bits into time
@@ -447,56 +447,57 @@ production recipe. Published results for smaller models (7B to 32B) and
 for the 70B distilled reasoning model of DeepSeek-R1 fill in accuracy
 where no 70B measurement exists.</p>
 <p><strong>Overview.</strong> The background section defines the
-quantizer, its granularity and the WxAy notation. §1 computes the time
+quantiser, its granularity, and the WxAy notation. §1 computes the time
 of a decode step in each regime and the batch at which weight-only
-quantization stops paying. §2 treats activation outliers and
+quantisation stops paying. §2 treats activation outliers and
 SmoothQuant, with Llama 3’s FP8 recipe. §3 covers weight-only
-quantization: GPTQ, AWQ and the MARLIN kernel. §4 covers 4-bit
+quantisation: GPTQ, AWQ, and the MARLIN kernel. §4 covers 4-bit
 activations through rotations (QuaRot, SpinQuant, FlatQuant). §5 sorts
 formats and kernels by hardware generation, with deployed checkpoints.
 §6 collects the accuracy evidence on reasoning models and on the
 transfer of recipes between models. §7 is the evidence table. A summary
 with defaults, open questions, questions to check yourself, further
-reading and the trail of sources follow.</p>
+reading, and the trail of sources follow.</p>
 <p><strong>Related lectures.</strong> 1.1 §1–§3 introduce the roofline,
 the peak rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>,
 the memory bandwidth
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>,
 and the ridge point
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>I</mi><mo>*</mo></msup><annotation encoding="application/x-tex">I^*</annotation></semantics></math>,
-and count bytes per parameter; this lecture uses its H100 constants (989
+and count bytes per parameter. This lecture uses its H100 constants (989
 TFLOP/s in BF16, 3.35 TB/s). 1.2 §2 tabulates each accelerator’s peak
 rate by format, and 1.2 §3 defines the number formats (FP8 E4M3 and
-E5M2, MXFP8, MXFP4, NVFP4); 3.4 §1 explains block scaling and the
+E5M2, MXFP8, MXFP4, NVFP4). 3.4 §1 explains block scaling and the
 Hadamard transform in training, §2 the accumulator, and §3 FP8 and FP4
 <em>training</em>. This lecture does not redefine them and teaches only
 the inference side. 7.1 §1 places the decode step on the roofline and
 defines the batch
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{crit}}</annotation></semantics></math>
-at which it turns compute bound, attention included. 7.2 §2 quantizes
+at which it turns compute bound, attention included. 7.2 §2 quantises
 the KV cache. 7.4 treats speculative decoding, which changes the same
-memory-bound step by other means. 6.6 discusses quantized rollouts in
+memory-bound step by other means. 6.6 discusses quantised rollouts in
 reinforcement learning, and 7.6 the numerical consistency of a served
 model.</p>
-<section id="background-quantizers-granularity-and-notation"
+<section id="background-quantisers-granularity-and-notation"
 class="primer core">
-<h2 class="primer">Background: quantizers, granularity and notation</h2>
+<h2 class="primer">Background: quantisers, granularity, and
+notation</h2>
 <div class="l1">
-<p><strong>In short.</strong> Quantizing a tensor means replacing each
+<p><strong>In short.</strong> Quantising a tensor means replacing each
 number by the nearest of a small set of levels, times a shared scale.
-With 8 bits there are 255 integer levels; with 4 bits only 15. A scale
+With 8 bits there are 255 integer levels. With 4 bits only 15. A scale
 shared by many numbers wastes levels when one of them is much larger
 than the rest, so the choice of <em>which</em> numbers share a scale
 matters as much as the number of bits. Weights are known in advance and
-can be prepared offline; activations change with every input and must be
-quantized while the model runs. A short label such as W4A16 says how
+can be prepared offline. Activations change with every input and must be
+quantised while the model runs. A short label such as W4A16 says how
 many bits the weights (W) and activations (A) keep.</p>
 </div>
 <p>This section collects the terms the rest of the lecture uses. Readers
 who know them can skip to §1.</p>
-<h3 id="the-quantizer">The quantizer</h3>
-<p>A symmetric integer quantizer with
+<h3 id="the-quantiser">The quantiser</h3>
+<p>A symmetric integer quantiser with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{bit}}</annotation></semantics></math>
 bits maps a real number
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
@@ -521,13 +522,13 @@ class="claim" src="2210.17323v2#S5.SS0.SSS0.Px3.p1">consists of rounding
 all weights to the nearest quantization
 level</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.17323v2#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p1">Frantar et al. 2022, Section 5 Experimental Validation, ‘Baselines’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener" data-title="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers" data-authors="Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh">Frantar et al. 2022</a>).
-An asymmetric quantizer adds a <span class="term"
+An asymmetric quantiser adds a <span class="term"
 data-def="In asymmetric quantization, the offset stored with each group’s scale so that the group’s minimum maps to the lowest level; values are recovered as scale x (level - zero point)."
 tabindex="0">zero point</span> so that the levels cover
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mi>X</mi><mo>,</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mi>X</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[\min X, \max X]</annotation></semantics></math>
 instead of a symmetric range.</p>
 <p>Worked example. A row of activations with values up to 2.0 and an
-8-bit symmetric quantizer has
+8-bit symmetric quantiser has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><mn>2</mn><mi>/</mi><mn>127</mn><mo>≈</mo><mn>0.0157</mn></mrow><annotation encoding="application/x-tex">\Delta = 2/127 \approx 0.0157</annotation></semantics></math>.
 If one entry of the same row is 200,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
@@ -536,12 +537,12 @@ grows to
 and every entry below 0.79 in magnitude rounds to zero. That is the
 problem of §2.</p>
 <h3 id="granularity">Granularity</h3>
-<p>The numbers that share a scale form the quantizer’s granularity.
+<p>The numbers that share a scale form the quantiser’s granularity.
 SmoothQuant lists the options: <span class="claim"
 src="2211.10438v7#S2.p3">the per-tensor quantization uses a single step
 size for the entire
 matrix</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.10438v7#S2.p3" target="_blank" rel="noopener" title="paragraph S2.p3">Xiao et al. 2022, Section 2 Preliminaries</a></span></span>,
-per-token quantization one step per row of activations, per-channel one
+per-token quantisation one step per row of activations, per-channel one
 per output channel of the weights, and group-wise one per group of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>w</mi></msub><annotation encoding="application/x-tex">g_w</annotation></semantics></math>
 consecutive input channels
@@ -552,12 +553,12 @@ src="2210.17323v2#S5.SS0.SSS0.Px7.p1">group-size 128
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math>
 0.15 extra
 bits)</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.17323v2#S5.SS0.SSS0.Px7.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px7.p1">Frantar et al. 2022, Section 5 Experimental Validation, ‘175 Billion Parameter Models’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener" data-title="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers" data-authors="Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh">Frantar et al. 2022</a>);
-with a 16-bit scale and no zero point it is exactly
+(<a class="cite" href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener" data-title="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers" data-authors="Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh">Frantar et al. 2022</a>).
+With a 16-bit scale and no zero point it is exactly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mi>/</mi><mn>128</mn><mo>=</mo><mn>0.125</mn></mrow><annotation encoding="application/x-tex">16/128 = 0.125</annotation></semantics></math>
 bits, so a 4-bit weight costs 4.125 bits (our arithmetic). Block scaling
 in the microscaling formats (one scale per 16 or 32 elements, stored in
-8 bits) is the hardware version of group-wise quantization; its
+8 bits) is the hardware version of group-wise quantisation. Its
 definition and its training use are in 1.2 §3 and 3.4 §1.</p>
 <p>A matrix multiply
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒀</mi><mo>=</mo><mi mathvariant="bold-italic">𝑿</mi><mi mathvariant="bold-italic">𝑾</mi></mrow><annotation encoding="application/x-tex">\mathbf Y = \mathbf X \mathbf W</annotation></semantics></math>
@@ -592,15 +593,15 @@ or the tensor core applies them in hardware (§5).</p>
 <h3 id="regimes-and-labels">Regimes and labels</h3>
 <p>A label
 W<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>A<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
-gives the bits of the weights and of the activations: W8A8 quantizes
+gives the bits of the weights and of the activations: W8A8 quantises
 both to 8 bits, W4A16 only the weights to 4 bits, with activations left
-in 16 bits; KV4 adds a 4-bit KV cache. The two families behave
-differently. In <em>weight-only</em> quantization (W8A16, W4A16, W3A16)
+in 16 bits. KV4 adds a 4-bit KV cache. The two families behave
+differently. In <em>weight-only</em> quantisation (W8A16, W4A16, W3A16)
 the kernel converts each weight back to BF16 before multiplying, so it
 saves bytes read but not arithmetic. In <em>weight–activation</em>
-quantization (W8A8 in INT8 or FP8, W4A4 in INT4, MXFP4 or NVFP4) both
+quantisation (W8A8 in INT8 or FP8, W4A4 in INT4, MXFP4, or NVFP4) both
 operands enter the tensor core in the narrow format, which saves
-arithmetic as well, at the cost of quantizing activations at run
+arithmetic as well, at the cost of quantising activations at run
 time.</p>
 <h3 id="static-and-dynamic-scales-calibration">Static and dynamic
 scales, calibration</h3>
@@ -609,7 +610,7 @@ scales can be computed <span class="claim"
 src="2211.10438v7#S2.p2">offline with the activations of some
 calibration samples, what we call static
 quantization</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.10438v7#S2.p2" target="_blank" rel="noopener" title="paragraph S2.p2">Xiao et al. 2022, Section 2 Preliminaries</a></span></span>,
-or from each tensor at run time (dynamic quantization)
+or from each tensor at run time (dynamic quantisation)
 (<a class="cite" href="https://arxiv.org/abs/2211.10438" target="_blank" rel="noopener" data-title="SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models" data-authors="Guangxuan Xiao, Ji Lin, Mickael Seznec, and 3 others">Xiao et al. 2022</a>).
 A <span class="term"
 data-def="A few hundred to a few thousand unlabelled inputs run through a model to measure activation ranges or curvature when choosing quantization scales."
@@ -618,11 +619,11 @@ sequences run through the model to measure ranges or curvature: 512
 sentences from the Pile for SmoothQuant, 128 segments of 2,048 tokens
 from C4 for GPTQ. All methods in §2–§4 are <span class="term"
 data-def="Converting a trained model’s weights (and possibly activations) to a lower-precision format without further training, usually with a small calibration set to choose scales (PTQ)."
-tabindex="0">post-training quantization</span> (PTQ): they change a
+tabindex="0">post-training quantisation</span> (PTQ): they change a
 trained model without training it further. <span class="term"
 data-def="Training or fine-tuning with quantization simulated in the forward pass, so that the weights adapt to the rounding they will see at inference (QAT)."
-tabindex="0">Quantization-aware training</span> (QAT) instead simulates
-the rounding during training or fine-tuning, so the weights adapt to it;
+tabindex="0">Quantisation-aware training</span> (QAT) instead simulates
+the rounding during training or fine-tuning, so the weights adapt to it.
 §5 gives one deployed example.</p>
 <h3 id="formats-by-bits-per-weight">Formats by bits per weight</h3>
 <table>
@@ -684,21 +685,21 @@ scales</td>
 </table>
 <p>The 4-bit floating-point formats differ from INT4 in where their 15
 values sit (closer together near zero) and in carrying their scales per
-block in hardware; 1.2 §3 gives their bytes per element (about 0.53 for
+block in hardware. 1.2 §3 gives their bytes per element (about 0.53 for
 MXFP4 and 0.56 for NVFP4, including scales).</p>
 </section>
-<section id="decode-step-time-by-quantization-regime" class="core">
-<h2>1. Decode-step time by quantization regime</h2>
+<section id="decode-step-time-by-quantisation-regime" class="core">
+<h2>1. Decode-step time by quantisation regime</h2>
 <div class="l1">
 <p><strong>In short.</strong> At small batch, a decode step is limited
 by reading the weights from memory, so anything that shrinks the weights
 shortens it: 4-bit weights make the linear layers close to four times
 faster. As the batch grows, the same weights serve more sequences and
-the multiplications become the bottleneck. Weight-only quantization
-still multiplies in 16 bits, so its gain shrinks and disappears; 8-bit
+the multiplications become the bottleneck. Weight-only quantisation
+still multiplies in 16 bits, so its gain shrinks and disappears. 8-bit
 floating point multiplies twice as fast on H100s and keeps its gain. At
 long context, reading the KV cache takes a growing share of each step,
-and weight quantization does nothing for it. Measurements agree: 4-bit
+and weight quantisation does nothing for it. Measurements agree: 4-bit
 weights roughly double single-user speed and give almost nothing at
 batch 256.</p>
 </div>
@@ -732,7 +733,7 @@ per GPU, the roofline of 1.1 bounds the time from below:</p>
 (7.1 §1) for the linear layers alone, without the attention term that
 7.1 includes. Below
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>b</mi><mi>f</mi><mo>*</mo></msubsup><annotation encoding="application/x-tex">b^{*}_f</annotation></semantics></math>
-the step is memory bound and its time is fixed; above it, the time grows
+the step is memory bound and its time is fixed. Above it, the time grows
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.</p>
 <p>Each regime changes one or both terms:</p>
@@ -773,36 +774,36 @@ GB200-class GPU (§5). Both terms shrink.</li>
 </ul>
 <p>Worked numbers for Llama 3.1 70B on 8 × H100 (our arithmetic). At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b = 1</annotation></semantics></math>
-the linear layers take 5.22 ms in BF16, 2.61 ms in FP8 and 1.35 ms in
+the linear layers take 5.22 ms in BF16, 2.61 ms in FP8, and 1.35 ms in
 W4A16. At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">b = 512</annotation></semantics></math>
-they take 9.06 ms in BF16, 4.53 ms in FP8 and 9.06 ms in W4A16: past its
-crossover of 76, the 4-bit model is exactly as fast as BF16, while FP8
-keeps its factor of 2. QDA, a 2026 preprint on agent-designed
-quantization recipes, states the same division of labour: <span
+they take 9.06 ms in BF16, 4.53 ms in FP8, and 9.06 ms in W4A16: past
+its crossover of 76, the 4-bit model is exactly as fast as BF16, while
+FP8 keeps its factor of 2. QDA, a 2026 preprint on agent-designed
+quantisation recipes, states the same division of labour: <span
 class="claim" src="2611.23388v1#S2.SS1.p1">smaller weights let a model
 fit on fewer GPUs and speed up decoding, which is bound by weight
 reads</span><label id="note-10" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23388v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Li et al. 2026e, Section 2.1 Quantized LLM Serving</a></span></span>,
-while quantized activations speed up compute-bound prefill and
+while quantised activations speed up compute-bound prefill and
 large-batch decoding
 (<a class="cite" href="https://arxiv.org/abs/2611.23388" target="_blank" rel="noopener" data-title="QDA: Closed-Loop LLM Quantization Design with Agents" data-authors="Xingyang Li, Tianlang Zhao, Song Han, Ligeng Zhu">Li et al. 2026e</a>).</p>
 <h3 id="attention-and-the-kv-cache-in-the-step">Attention and the KV
 cache in the step</h3>
-<p>Weight quantization changes only the linear layers. Attention over
+<p>Weight quantisation changes only the linear layers. Attention over
 the KV cache reads
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mspace width="0.167em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><mi>κ</mi></mrow><annotation encoding="application/x-tex">b\,s\,\kappa</annotation></semantics></math>
 bytes per step, where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
 is the context length and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
-the bytes cached per token (327,680 for Llama 3.1 70B in BF16; 7.2 §1),
+the bytes cached per token (327,680 for Llama 3.1 70B in BF16, 7.2 §1),
 and this term grows with both the batch and the context. At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">b = 64</annotation></semantics></math>
 and 8,192 tokens of context it takes 6.41 ms of an 11.63 ms BF16 step on
 8 × H100, and the W4A16 step falls only to 7.76 ms, a factor of 1.50
 instead of 3.88 (<a class="figref" href="#fig-regimes">Figure 1</a>). An
 FP8 KV cache (7.2 §2) halves that term. With an FP8 cache under both,
-the W4A16 step is 1.85× faster than the BF16 step; against BF16 weights
+the W4A16 step is 1.85× faster than the BF16 step. Against BF16 weights
 with a BF16 cache it is 2.56× faster. The same limit appears in
 measurements on mid-size models: every INT4 recipe is <span
 class="claim"
@@ -811,16 +812,16 @@ src="2611.04380v1#S3.p1"><math display="inline" xmlns="http://www.w3.org/1998/Ma
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.12</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.12\times</annotation></semantics></math>
 faster at batch size
 1</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>,
-short of 4× because dequantization, attention and KV-cache reads do not
+short of 4× because dequantisation, attention, and KV-cache reads do not
 shrink with the weights
 (<a class="cite" href="https://arxiv.org/abs/2611.04380" target="_blank" rel="noopener" data-title="Twice as Fast, Until It Isn’t: Quantized Serving of Mid-Size Open LLMs" data-authors="Smit Kadvani, Kriti Faujdar, Spurthi Tallam">Kadvani et al. 2026</a>).</p>
 <div id="fig-regimes" class="figure" data-widget="regimes">
 <p><strong>Figure 1.</strong> Time of one decode step of Llama 3.1 70B
-on eight GPUs against the batch size, for each quantization regime, from
+on eight GPUs against the batch size, for each quantisation regime, from
 the roofline of the linear layers plus attention over the KV cache. In
 the default state (8 × H100, 8,192-token context, BF16 cache, batch 64)
 a step takes 11.63 ms in BF16, 9.02 ms with FP8 weights and activations
-(1.29×) and 7.76 ms with INT4 weights (1.50×). <em>Try:</em> choose “no
+(1.29×), and 7.76 ms with INT4 weights (1.50×). <em>Try:</em> choose “no
 cache”: INT4 weights give 3.88× up to batch 64, 1.15× at batch 256 and
 none at 1,024, while FP8 gives 2.00× at every batch. Switch the cache to
 FP8 at batch 64 (at Mechanism depth): with the FP8 cache under both, the
@@ -828,8 +829,8 @@ INT4 step becomes 1.85× faster than the BF16 one. Switch to eight
 GB200-class GPUs: NVFP4 joins, 3.56× faster than BF16 at small batch
 without a cache, and still 4.00× at batch 1,024 where INT4 weights give
 nothing. <em>Simplified:</em> peak rates and bandwidths, no
-communication between GPUs, no dequantization cost, attention computed
-in BF16 in every regime; curves turn dashed where the KV caches no
+communication between GPUs, no dequantisation cost, attention computed
+in BF16 in every regime. Curves turn dashed where the KV caches no
 longer fit next to the weights.</p>
 </div>
 <h3 id="measured-speed-ups">Measured speed-ups</h3>
@@ -847,8 +848,8 @@ The authors derive the crossover the same way: an A10 has <span
 class="claim" src="2408.11743v1#S3.SS1.p1">a FLOPs/Bytes ratio of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">\approx 200</annotation></semantics></math></span><label id="note-12" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.11743v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Frantar et al. 2024, Section 3.1 Motivation</a></span></span>,
 and with 4-bit weights the step stays memory bound up to their
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>≈</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">b_{\mathrm{opt}} \approx 50</annotation></semantics></math>;
-our formula gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>≈</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">b_{\mathrm{opt}} \approx 50</annotation></semantics></math>.
+Our formula gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mo>×</mo><mn>0.516</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>52</mn></mrow><annotation encoding="application/x-tex">200 \times 0.516 / 2 = 52</annotation></semantics></math>.
 End to end inside the vLLM engine, the gain is smaller: <span
 class="claim" src="2408.11743v1#S1.SS0.SSS0.Px1.p5">up to a
@@ -864,7 +865,7 @@ the same shape. Qwen2.5-14B with GPTQ INT4 weights on one A100 decodes
 at <span class="claim" src="2611.04380v1#S3.T1">98.02 tokens/s against
 46.30 in
 BF16</span><label id="note-15" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04380v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Kadvani et al. 2026, Table 1</a></span></span>,
-2.12×; Gemma 3 12B with INT4 weights on an H100 is <span class="claim"
+2.12×. Gemma 3 12B with INT4 weights on an H100 is <span class="claim"
 src="2611.04380v1#S3.T1">1.37× (TorchAO) and 1.35× (AWQ) faster at batch
 1, and 1.02× and 1.01× at batch
 256</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>
@@ -877,8 +878,8 @@ and W4A16 still computes in 16 bits. FP8 is predicted to keep its
 speed-up at large batch, but, for the 9–20B models it covers, <span
 class="claim" src="2611.04380v1#S3.p1">no source tests FP8 above batch
 1</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2611.04380" target="_blank" rel="noopener" data-title="Twice as Fast, Until It Isn’t: Quantized Serving of Mid-Size Open LLMs" data-authors="Smit Kadvani, Kriti Faujdar, Spurthi Tallam">Kadvani et al. 2026</a>);
-the prediction is ours and theirs, not a measurement.</p>
+(<a class="cite" href="https://arxiv.org/abs/2611.04380" target="_blank" rel="noopener" data-title="Twice as Fast, Until It Isn’t: Quantized Serving of Mid-Size Open LLMs" data-authors="Smit Kadvani, Kriti Faujdar, Spurthi Tallam">Kadvani et al. 2026</a>).
+The prediction is ours and theirs, not a measurement.</p>
 <p>Prefill processes all prompt tokens of a sequence in one pass, so the
 number that sets its regime is the count of tokens,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
@@ -898,8 +899,8 @@ src="2407.21783v3#S6.SS2.p4">4,096 input tokens and 256 output
 tokens</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
 The gain is below 2× in part because only the feed-forward layers were
-quantized (§2).</p>
-<details class="deep" id="weight-only-quantization-as-a-memory-decision"><summary>Weight-only quantization as a memory decision <span class="lvl-tag">Research level</span></summary>
+quantised (§2).</p>
+<details class="deep" id="weight-only-quantisation-as-a-memory-decision"><summary>Weight-only quantisation as a memory decision <span class="lvl-tag">Research level</span></summary>
 <p>A weight-only format is also a memory choice: it lets a model fit on
 fewer GPUs, and the freed memory holds more KV cache. For
 throughput-bound serving at large batch, the same preprint concludes
@@ -914,10 +915,10 @@ FP16</span><label id="note-18" for="sn-23" class="margin-toggle sidenote-number"
 (<a class="cite" href="https://arxiv.org/abs/2408.11743" target="_blank" rel="noopener" data-title="MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models" data-authors="Elias Frantar, Roberto L. Castro, Jiale Chen, and 2 others">Frantar et al. 2024</a>),
 which keeps the kernel in its memory-bound range longer than a
 fixed-batch benchmark suggests. Moonshot AI’s Kimi K2 Thinking applies
-4-bit weight-only quantization to the experts of a mixture-of-experts
+4-bit weight-only quantisation to the experts of a mixture-of-experts
 model. Each token reads only a few experts, so by the roofline the
 expert layers stay memory bound to larger batches than a dense model’s
-(our reasoning); the lab reports <span class="claim"
+(our reasoning). The lab reports <span class="claim"
 src="hf_moonshotai_Kimi-K2-Thinking#p19">a roughly 2x generation speed
 improvement</span><label id="note-19" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/moonshotai/Kimi-K2-Thinking/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p19">Moonshot AI, Kimi K2 Thinking model card, 4. Native INT4 Quantization</a></span></span>
 (<a class="cite" href="https://huggingface.co/moonshotai/Kimi-K2-Thinking/raw/main/README.md" target="_blank" rel="noopener" data-title="moonshotai/Kimi-K2-Thinking">Moonshot AI, Kimi K2 Thinking model card</a>),
@@ -947,7 +948,7 @@ row, and a cap on the scales.</p>
 src="2211.10438v7#S3.p2">the weight distribution is quite uniform and
 flat, which is easy to
 quantize</span><label id="note-20" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.10438v7#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Xiao et al. 2022, Section 3 Review of Quantization Difficulty</a></span></span>,
-and earlier work had quantized weights to INT8 and INT4 without loss
+and earlier work had quantised weights to INT8 and INT4 without loss
 (<a class="cite" href="https://arxiv.org/abs/2211.10438" target="_blank" rel="noopener" data-title="SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models" data-authors="Guangxuan Xiao, Ji Lin, Mickael Seznec, and 3 others">Xiao et al. 2022</a>).
 Activations are not. In the inputs of the linear layers, <span
 class="claim" src="2211.10438v7#S3.p3">the scale of outliers in
@@ -988,7 +989,7 @@ LAMBADA)</span><label id="note-23" for="sn-29" class="margin-toggle sidenote-num
 INT8 activations with one scale per tensor <span class="claim"
 src="2211.10438v7#S3.T1">lower the accuracy from 71.6% to
 32.3%</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>,
-and one scale per token gives 31.7%; one scale per channel would keep
+and one scale per token gives 31.7%. One scale per channel would keep
 71.4%
 (<a class="cite" href="https://arxiv.org/abs/2211.10438" target="_blank" rel="noopener" data-title="SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models" data-authors="Guangxuan Xiao, Ji Lin, Mickael Seznec, and 3 others">Xiao et al. 2022</a>).
 The trouble is that a per-channel scale lies on the inner dimension of
@@ -1001,7 +1002,7 @@ kernels</span><label id="note-24" for="sn-31" class="margin-toggle sidenote-numb
 (<a class="cite" href="https://arxiv.org/abs/2211.10438" target="_blank" rel="noopener" data-title="SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models" data-authors="Guangxuan Xiao, Ji Lin, Mickael Seznec, and 3 others">Xiao et al. 2022</a>).</p>
 <p>LLM.int8(), an earlier method known to us through SmoothQuant’s
 comparison, kept the outlier channels in 16 bits and multiplied them
-separately; it <span class="claim"
+separately. It <span class="claim"
 src="2211.10438v7#S5.SS2.SSS0.Px1.p1">can match the floating point
 accuracy because they use floating-point values to represent outliers,
 which leads to a large latency
@@ -1014,12 +1015,12 @@ into the weights</h3>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
 by a factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>j</mi></msub><annotation encoding="application/x-tex">s_j</annotation></semantics></math>
-before quantizing:</p>
+before quantising:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒀</mi><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi mathvariant="bold-italic">𝑿</mi><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒔</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">m</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒔</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">m</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="bold-italic">𝑾</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf Y = \big(\mathbf X\,\mathrm{diag}(\mathbf s_{\mathrm{sm}})^{-1}\big)\,\big(\mathrm{diag}(\mathbf s_{\mathrm{sm}})\,\mathbf W\big).</annotation></semantics></math></p>
 <p>The product is unchanged in exact arithmetic. Dividing the outlier
 channels of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑿</mi><annotation encoding="application/x-tex">\mathbf X</annotation></semantics></math>
-by large factors flattens the activations; multiplying the matching rows
+by large factors flattens the activations. Multiplying the matching rows
 of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑾</mi><annotation encoding="application/x-tex">\mathbf W</annotation></semantics></math>
 by the same factors makes those rows larger, which a per-output-channel
@@ -1027,7 +1028,7 @@ weight scale can absorb. The division costs nothing at run time: <span
 class="claim" src="2211.10438v7#S4.p1">we can easily fuse the smoothing
 factor into previous layers’ parameters
 offline</span><label id="note-26" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.10438v7#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Xiao et al. 2022, Section 4 SmoothQuant</a></span></span>,
-for instance into the scale of the preceding normalization layer
+for instance into the scale of the preceding normalisation layer
 (<a class="cite" href="https://arxiv.org/abs/2211.10438" target="_blank" rel="noopener" data-title="SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models" data-authors="Guangxuan Xiao, Ji Lin, Mickael Seznec, and 3 others">Xiao et al. 2022</a>).
 The factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>j</mi></msub><annotation encoding="application/x-tex">s_j</annotation></semantics></math>,
@@ -1068,34 +1069,34 @@ the 256 levels, as SmoothQuant’s formula predicts.</p>
 <div id="fig-outliers" class="figure" data-widget="outliers">
 <p><strong>Figure 2.</strong> A toy linear layer (32 tokens, 128 input
 channels, 64 output channels) whose activations have two channels 100
-times larger than the others, quantized with round-to-nearest. Bars show
+times larger than the others, quantised with round-to-nearest. Bars show
 the largest |activation| of each input channel (top) and the largest
-|weight| in each input channel’s row (bottom) as the quantizer sees
-them; magenta marks the outlier channels, the ochre line one
-quantization step of the per-tensor activation scale. In the default
+|weight| in each input channel’s row (bottom) as the quantiser sees
+them. Magenta marks the outlier channels, the ochre line one
+quantisation step of the per-tensor activation scale. In the default
 state (outliers 100×, 8 bits, no transform, one scale per tensor) a
 typical channel uses about 2.0 of the 256 levels, the ordinary channels’
-activations are quantized with 66% relative error, and the layer’s
+activations are quantised with 66% relative error, and the layer’s
 output with 6.0%. <em>Try:</em> choose SmoothQuant: at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">q</mi></mrow></msub><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\alpha_{\mathrm{sq}} = 0.5</annotation></semantics></math>
 (the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">q</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{\mathrm{sq}}</annotation></semantics></math>
-slider, the error readout and the per-token option appear at Mechanism
+slider, the error readout, and the per-token option appear at Mechanism
 depth) the activation error of the ordinary channels falls to 5.3%, the
 weight error rises from 0.6% to 3.0%, and the output error falls to
-0.82%; at
+0.82%. At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">q</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha_{\mathrm{sq}} = 1</annotation></semantics></math>
 the weights reach 30% error and the output 2.6%. Choose the Hadamard
 rotation: the outliers spread over all channels and the output error is
 1.07%. The ordinary channels’ activation error, measured after the
 rotation is undone, now includes rounding error of the two outlier
-channels spread over every channel; at 4 bits it exceeds 100%, although
+channels spread over every channel. At 4 bits it exceeds 100%, although
 the output error is lower than without a transform. Switch to 4 bits:
 even with one scale per token and smoothing the output error stays near
 8% (from 21% without any transform). <em>Simplified:</em> Gaussian
-activations and weights from a fixed seed; weights scaled per output
-channel; the errors depend on the toy’s sizes and the number of outlier
-channels, which real models do not share.</p>
+activations and weights from a fixed seed, weights scaled per output
+channel, and errors that depend on the toy’s sizes and the number of
+outlier channels, which real models do not share.</p>
 </div>
 <h3 id="results-at-8-bits">Results at 8 bits</h3>
 <p>On OPT-175B, the naive W8A8 model and two earlier methods <span
@@ -1134,11 +1135,11 @@ class="claim" src="2211.10438v7#S5.SS4.p1">half number of the GPUs (16
 to 8) at a similar
 latency</span><label id="note-36" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.10438v7#S5.SS4.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.p1">Xiao et al. 2022, Section 5.4 Scaling Up: 530B Model Within a Single Node</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2211.10438" target="_blank" rel="noopener" data-title="SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models" data-authors="Guangxuan Xiao, Ji Lin, Mickael Seznec, and 3 others">Xiao et al. 2022</a>).
-These are INT8 kernels on Ampere; the 2× FP8 rate of §1 came later, with
+These are INT8 kernels on Ampere. The 2× FP8 rate of §1 came later, with
 Hopper.</p>
 <h3 id="fp8-in-production-llama-3-405b">FP8 in production: Llama 3
 405B</h3>
-<p>Meta’s FP8 inference for Llama 3 405B on H100s quantizes less than
+<p>Meta’s FP8 inference for Llama 3 405B on H100s quantises less than
 the whole model. It applies FP8 to <span class="claim"
 src="2407.21783v3#S6.SS2.p1">most parameters and activations in the
 feedforward network layers in the model, which account for roughly 50%
@@ -1187,25 +1188,25 @@ further: trained in FP8, it is released in it, and <span class="claim"
 src="github_deepseek-ai_deepseek-v3#p35">since FP8 training is natively
 adopted in our framework, we only provide FP8
 weights</span><label id="note-40" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" title="paragraph p35">DeepSeek-V3 README, 6. How to Run Locally</a></span></span>
-(<a class="cite" href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" data-title="deepseek-ai/deepseek-v3">DeepSeek-V3 README</a>);
-its training recipe is 3.4’s subject.</p>
+(<a class="cite" href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" data-title="deepseek-ai/deepseek-v3">DeepSeek-V3 README</a>).
+Its training recipe is 3.4’s subject.</p>
 </section>
-<section id="weight-only-quantization-gptq-awq-and-the-marlin-kernel"
+<section id="weight-only-quantisation-gptq-awq-and-the-marlin-kernel"
 class="core">
-<h2>3. Weight-only quantization: GPTQ, AWQ and the MARLIN kernel</h2>
+<h2>3. Weight-only quantisation: GPTQ, AWQ, and the MARLIN kernel</h2>
 <div class="l1">
 <p><strong>In short.</strong> Weights are known before serving, so they
-can be quantized carefully offline with as much computation as it takes.
+can be quantised carefully offline with as much computation as it takes.
 Rounding each weight to the nearest level works at 8 bits but loses
-accuracy at 4 bits and fails at 3. GPTQ quantizes one column of a weight
-matrix at a time and adjusts the columns not yet quantized to cancel the
+accuracy at 4 bits and fails at 3. GPTQ quantises one column of a weight
+matrix at a time and adjusts the columns not yet quantised to cancel the
 error it has just made in the layer’s output. AWQ notices that a small
 share of input channels matters most, the ones that meet large
 activations, and scales those channels up before rounding so that they
 lose less. Both bring 4-bit weights with one scale per 128 weights close
 to the original model on standard benchmarks. Turning the smaller
 weights into time saved needs a kernel that unpacks them inside the
-matrix multiply without slowing it down; MARLIN does this and keeps
+matrix multiply without slowing it down. MARLIN does this and keeps
 close to the ideal speed-up up to batches of 16 to 32.</p>
 </div>
 <h3 id="limits-of-round-to-nearest-at-low-bit-widths">Limits of
@@ -1223,7 +1224,7 @@ perplexity</span><sup class="sn-ref"><a href="#note-41" title="Same source as no
 (<a class="cite" href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener" data-title="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers" data-authors="Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh">Frantar et al. 2022</a>).</p>
 <h3 id="gptq-column-wise-error-compensation">GPTQ: column-wise error
 compensation</h3>
-<p>GPTQ quantizes one layer at a time. It writes the layer in the
+<p>GPTQ quantises one layer at a time. It writes the layer in the
 transposed form
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑾</mi><mi mathvariant="bold-italic">𝑿</mi></mrow><annotation encoding="application/x-tex">\mathbf W\mathbf X</annotation></semantics></math>,
 so in this subsection the rows of
@@ -1247,14 +1248,14 @@ class="claim" src="2210.17323v2#S3.SS0.SSS0.Px2.p2">whose Hessian is
 (<a class="cite" href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener" data-title="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers" data-authors="Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh">Frantar et al. 2022</a>),
 where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
-is the set of weights not yet quantized. We write
+is the set of weights not yet quantised. We write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑯</mi><mi mathvariant="normal">q</mi></msub><mo>=</mo><mn>2</mn><mi mathvariant="bold-italic">𝑿</mi><msup><mi mathvariant="bold-italic">𝑿</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf H_{\mathrm q} = 2\mathbf X\mathbf X^{\top}</annotation></semantics></math>
 for the full matrix and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝑯</mi><mi>F</mi></msub><annotation encoding="application/x-tex">\mathbf H_F</annotation></semantics></math>
 for its restriction to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>,
-as GPTQ does; it depends only on the inputs, not on the weights. The
-method descends from Optimal Brain Quantization, which works by <span
+as GPTQ does. It depends only on the inputs, not on the weights. The
+method descends from Optimal Brain Quantisation, which works by <span
 class="claim" src="2210.17323v2#S3.SS0.SSS0.Px2.p2">quantizing one
 weight at a time while always updating all not-yet-quantized weights, in
 order to compensate for the error incurred by quantizing a single
@@ -1286,7 +1287,7 @@ times, once per column, rather than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mtext mathvariant="normal">row</mtext></msub><mo>⋅</mo><msub><mi>d</mi><mtext mathvariant="normal">col</mtext></msub></mrow><annotation encoding="application/x-tex">d_{\text{row}}\cdot d_{\text{col}}</annotation></semantics></math>
 times, once per
 weight</span><label id="note-45" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.17323v2#S4.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px1.p2">Frantar et al. 2022, Section 4 The GPTQ Algorithm, ‘Step 1: Arbitrary Order Insight’</a></span></span>,
-and all rows of a column are quantized together
+and all rows of a column are quantised together
 (<a class="cite" href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener" data-title="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers" data-authors="Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh">Frantar et al. 2022</a>).</p>
 <p>The result is fast enough for the largest models: GPTQ <span
 class="claim" src="2210.17323v2#abstract">can quantize GPT models with
@@ -1346,7 +1347,7 @@ against 23.54 for plain rounding and 10.86 in FP16
 salient channels up by a factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s &gt; 1</annotation></semantics></math>
 (a scalar for this example, not the context length of §1) before
-quantization (and the activations down, folded into the previous
+quantisation (and the activations down, folded into the previous
 operator, as in SmoothQuant). A larger weight loses relatively less to
 rounding when the group’s scale is set by other weights. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s = 2</annotation></semantics></math>
@@ -1354,8 +1355,8 @@ on the same model, <span class="claim" src="2306.00978v6#S3.SS2.p4">the
 perplexity improves from 23.54 for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s=1</annotation></semantics></math>
 (simply RTN) to 11.92 for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s=2</annotation></semantics></math></span><label id="note-53" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.00978v6#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Lin et al. 2023a, Section 3.2 Protecting Salient Weights by Activation-aware Scaling</a></span></span>;
-larger factors hurt, because they raise the group’s maximum and with it
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s=2</annotation></semantics></math></span><label id="note-53" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.00978v6#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Lin et al. 2023a, Section 3.2 Protecting Salient Weights by Activation-aware Scaling</a></span></span>.
+Larger factors hurt, because they raise the group’s maximum and with it
 the error of the other channels
 (<a class="cite" href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener" data-title="AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration" data-authors="Ji Lin, Jiaming Tang, Haotian Tang, and 7 others">Lin et al. 2023a</a>).
 AWQ therefore searches for the factors in the form</p>
@@ -1398,10 +1399,10 @@ another, <span class="claim" src="2306.00978v6#S5.SS3.SSS0.Px2.p1">AWQ
 only increases the perplexity by 0.5-0.6, while GPTQ has 2.3-4.9 worse
 perplexity</span><label id="note-58" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.00978v6#S5.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS0.Px2.p1">Lin et al. 2023a, Section 5.3 Data Efficiency and Generalization, ‘Robust to the calibration set distributi…</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener" data-title="AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration" data-authors="Ji Lin, Jiaming Tang, Haotian Tang, and 7 others">Lin et al. 2023a</a>).
-This is the authors’ comparison; §6 shows a later study where the
+This is the authors’ comparison. §6 shows a later study where the
 ranking of the two depends on the model and the bit width.</p>
-<h3 id="kernels-dequantization-inside-the-main-loop">Kernels:
-dequantization inside the main loop</h3>
+<h3 id="kernels-dequantisation-inside-the-main-loop">Kernels:
+dequantisation inside the main loop</h3>
 <p>A W8A8 kernel multiplies integers or FP8 numbers directly and
 rescales the sum once in its epilogue (Background). A W4A16 kernel
 cannot: <span class="claim" src="2306.00978v6#S4.p1">W4A16 quantization
@@ -1410,8 +1411,8 @@ result, its dequantization must be incorporated into the primary
 computation loop for optimal performance, posing implementation
 challenges</span><label id="note-59" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.00978v6#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Lin et al. 2023a, Section 4 TinyChat: Mapping AWQ onto Edge Platforms</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener" data-title="AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration" data-authors="Ji Lin, Jiaming Tang, Haotian Tang, and 7 others">Lin et al. 2023a</a>).
-Each 4-bit weight is unpacked, converted to BF16 or FP16 and multiplied
-by its group’s scale before the tensor core sees it; AWQ counts <span
+Each 4-bit weight is unpacked, converted to BF16 or FP16, and multiplied
+by its group’s scale before the tensor core sees it. AWQ counts <span
 class="claim" src="2306.00978v6#S4.SS2.SSS0.Px2.p1">1 shift, 1 bitwise
 AND, and 1 FMA scaling operations, while the dequantized weight
 undergoes only 1 FMA
@@ -1420,7 +1421,7 @@ where an <span class="term"
 data-def="Fused multiply-add: the instruction a*b + c with one rounding; the general-purpose arithmetic units of a GPU are FMA units."
 tabindex="0">FMA</span> is one fused multiply–add
 (<a class="cite" href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener" data-title="AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration" data-authors="Ji Lin, Jiaming Tang, Haotian Tang, and 7 others">Lin et al. 2023a</a>).
-At batch 1 this overhead hides behind the memory reads; as the batch
+At batch 1 this overhead hides behind the memory reads. As the batch
 grows and each weight serves more rows, it competes with the useful
 arithmetic. GPTQ’s own kernel was a matrix–vector product for batch 1,
 and its speed-ups, <span class="claim"
@@ -1496,9 +1497,9 @@ outliers instead of moving them. Multiplying the activations by a
 rotation matrix, and the weights by its inverse, leaves the product
 unchanged but mixes every channel into every other, so one huge channel
 becomes many moderate ones. Most rotations can be folded into the
-weights offline; a few must be applied while the model runs. QuaRot uses
+weights offline. A few must be applied while the model runs. QuaRot uses
 random Hadamard rotations and brings Llama 2-70B to 4-bit weights,
-activations and KV cache with a small loss. Newer models are harder: on
+activations, and KV cache with a small loss. Newer models are harder: on
 Llama 3-70B the same method loses far more, and learned rotations
 (SpinQuant) or learned transforms (FlatQuant) close most of that gap.
 The speed-ups so far are measured on consumer GPUs and single
@@ -1515,7 +1516,7 @@ QuaRot’s table <span class="claim" src="2404.00456v2#S5.T1">takes the
 SmoothQuant numbers from an earlier paper, while its own rows also
 quantize the KV cache to 4
 bits</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2404.00456" target="_blank" rel="noopener" data-title="QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs" data-authors="Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others">Ashkboos et al. 2024</a>);
+(<a class="cite" href="https://arxiv.org/abs/2404.00456" target="_blank" rel="noopener" data-title="QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs" data-authors="Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others">Ashkboos et al. 2024</a>).
 FlatQuant’s table gives the same SmoothQuant numbers <span class="claim"
 src="2410.09426v4#S4.T1">for 4-bit weights and
 activations</span><label id="note-70" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.09426v4#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Sun et al. 2024e, Table 1</a></span></span>
@@ -1538,7 +1539,7 @@ tabindex="0">orthogonal matrix</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑸</mi><annotation encoding="application/x-tex">\mathbf Q</annotation></semantics></math>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑸</mi><msup><mi mathvariant="bold-italic">𝑸</mi><mi>⊤</mi></msup><mo>=</mo><mi mathvariant="bold-italic">𝑰</mi></mrow><annotation encoding="application/x-tex">\mathbf Q\mathbf Q^\top = \mathbf I</annotation></semantics></math>),</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑿</mi><mi mathvariant="bold-italic">𝑾</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑿</mi><mi mathvariant="bold-italic">𝑸</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msup><mi mathvariant="bold-italic">𝑸</mi><mi>⊤</mi></msup><mi mathvariant="bold-italic">𝑾</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf X\mathbf W = (\mathbf X\mathbf Q)(\mathbf Q^\top\mathbf W).</annotation></semantics></math></p>
-<p>A rotation mixes every input channel into every output channel; a
+<p>A rotation mixes every input channel into every output channel. A
 vector with one entry of 100 and many entries near 1 becomes, after a
 random rotation, a vector whose entries are all of similar size. In
 QuaRot’s terms, <span class="claim" src="2404.00456v2#S3.SS2.p1">a
@@ -1548,11 +1549,11 @@ element</span><label id="note-73" for="sn-92" class="margin-toggle sidenote-numb
 and multiplying by an orthogonal matrix reduces incoherence
 (<a class="cite" href="https://arxiv.org/abs/2404.00456" target="_blank" rel="noopener" data-title="QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs" data-authors="Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others">Ashkboos et al. 2024</a>).
 The difference from SmoothQuant is that the outlier is not moved into
-the weights; it is spread across channels on both sides.</p>
+the weights. It is spread across channels on both sides.</p>
 <p>A transformer has a <span class="term"
 data-def="The vector of width h that carries each token through a transformer; every attention and feed-forward block reads it and adds its output back to it (3.3)."
 tabindex="0">residual stream</span>: every block reads it through a
-normalization and adds its output back. If the whole stream is rotated
+normalisation and adds its output back. If the whole stream is rotated
 by one
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑸</mi><annotation encoding="application/x-tex">\mathbf Q</annotation></semantics></math>,
 the rotation can be folded into every weight matrix that reads from or
@@ -1563,7 +1564,7 @@ activations in a transformer can be transformed using an orthogonal
 matrix with no change to the model
 output</span><label id="note-74" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00456v2#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Ashkboos et al. 2024, Section 3.4 Computational Invariance</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2404.00456" target="_blank" rel="noopener" data-title="QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs" data-authors="Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others">Ashkboos et al. 2024</a>).
-The normalization layer between them commutes with the rotation: <span
+The normalisation layer between them commutes with the rotation: <span
 class="claim" src="2404.00456v2#S3.SS4.p1">RMSNorm divides the
 activations by their norm, and applying a rotation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑸</mi><annotation encoding="application/x-tex">{\mathbf{Q}}</annotation></semantics></math>
@@ -1574,9 +1575,9 @@ once its learned scale has been absorbed into the adjacent weights
 <h3 id="quarot">QuaRot</h3>
 <p>QuaRot chooses
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑸</mi><annotation encoding="application/x-tex">\mathbf Q</annotation></semantics></math>
-to be a randomized Hadamard matrix (a Hadamard matrix of
+to be a randomised Hadamard matrix (a Hadamard matrix of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\pm 1</annotation></semantics></math>
-entries, normalized, with random sign flips; 3.4 §1 introduces the
+entries, normalised, with random sign flips, 3.4 §1 introduces the
 transform). The structure makes it cheap: <span class="claim"
 src="2404.00456v2#S3.SS1.p1">the Walsh-Hadamard transform, which
 computes the matrix-vector product
@@ -1611,8 +1612,8 @@ and
 the queries and
 keys</span><label id="note-77" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00456v2#S4.SS0.SSS0.Px4.p2" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px4.p2">Ashkboos et al. 2024, Section 4 Method, ‘Stage 1d: Key Rotation’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2404.00456" target="_blank" rel="noopener" data-title="QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs" data-authors="Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others">Ashkboos et al. 2024</a>).
-Rotated keys and values also quantize better in the KV cache, which
-QuaRot stores in 4 bits (7.2 §2 treats KV-cache quantization);</li>
+Rotated keys and values also quantise better in the KV cache, which
+QuaRot stores in 4 bits (7.2 §2 treats KV-cache quantisation);</li>
 <li>the attention output, before the output projection
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝑾</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">\mathbf W_{\mathrm{out}}</annotation></semantics></math>:
 a per-head Hadamard is folded into the value and output weights, and the
@@ -1622,7 +1623,7 @@ between heads before Out_projection layer and fuse the inverse into the
 weights</span><label id="note-78" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00456v2#A1.SS1.p1" target="_blank" rel="noopener" title="paragraph A1.SS1.p1">Ashkboos et al. 2024, A.1 QuaRot on the Attention Module</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2404.00456" target="_blank" rel="noopener" data-title="QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs" data-authors="Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others">Ashkboos et al. 2024</a>).</li>
 </ul>
-<p>Weights are then quantized with GPTQ (§3) and activations per token
+<p>Weights are then quantised with GPTQ (§3) and activations per token
 with round-to-nearest. The outcome is a model in which <span
 class="claim" src="2404.00456v2#abstract">all matrix multiplications are
 performed in 4 bits, without any channels identified for retention in
@@ -1712,14 +1713,14 @@ of size
 for a layer width
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub><msub><mi>n</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">n_1 n_2</annotation></semantics></math>,
 so applying it to a vector costs two small matrix products instead of
-one large one; and the transform and the quantization run as one fused
+one large one. And the transform and the quantisation run as one fused
 kernel. With round-to-nearest weights at W4A4 on LLaMA-3-70B, WikiText-2
 perplexity is 2.86 in FP16 and <span class="claim"
 src="2410.09426v4#S4.T1">55.44 with QuaRot, 7.58 with SpinQuant and 3.78
 with
 FlatQuant</span><sup class="sn-ref"><a href="#note-70" title="Same source as note 70">70</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2410.09426" target="_blank" rel="noopener" data-title="FlatQuant: Flatness Matters for LLM Quantization" data-authors="Yuxuan Sun, Ruikang Liu, Haoli Bai, and 10 others">Sun et al. 2024e</a>).
-QuaRot’s own recipe quantizes the weights with GPTQ, and with GPTQ
+QuaRot’s own recipe quantises the weights with GPTQ, and with GPTQ
 weights the same table gives <span class="claim"
 src="2410.09426v4#S4.T1">6.60 for QuaRot, 6.21 for SpinQuant and 3.77
 for
@@ -1745,7 +1746,7 @@ with just three Hadamard
 transformations</span><label id="note-89" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.09426v4#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px3.p1">Sun et al. 2024e, Section 4.3 Inference Latency, ‘Overhead of Each Online Transformation’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2410.09426" target="_blank" rel="noopener" data-title="FlatQuant: Flatness Matters for LLM Quantization" data-authors="Yuxuan Sun, Ruikang Liu, Haoli Bai, and 10 others">Sun et al. 2024e</a>).
 SpinQuant offers a variant without online Hadamards, whose learned
-rotations fold entirely into the weights; on a laptop CPU it reports
+rotations fold entirely into the weights. On a laptop CPU it reports
 that <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2025-file-e5b1c0d4866f#p81">online
 Hadamard processing introduced a modest 8% increase in
@@ -1772,7 +1773,7 @@ speedup on RTX 3090 GPUs during the prefill stage (and up to 3.39
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 memory saving during the decoding
 stage)</span><label id="note-93" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00456v2#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Ashkboos et al. 2024, Section 6 Conclusion</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2404.00456" target="_blank" rel="noopener" data-title="QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs" data-authors="Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others">Ashkboos et al. 2024</a>);
+(<a class="cite" href="https://arxiv.org/abs/2404.00456" target="_blank" rel="noopener" data-title="QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs" data-authors="Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others">Ashkboos et al. 2024</a>).
 2.16× is the Llama 2-7B result in the evaluation section. FlatQuant
 reports <span class="claim" src="2410.09426v4#S4.SS3.SSS0.Px1.p1">up to
 2.30x speedup for prefill and 1.76x speedup for decoding under the batch
@@ -1785,12 +1786,12 @@ and <span class="claim" src="2410.09426v4#A3.SS8.SSS0.Px2.p1">256
 decoded
 tokens</span><label id="note-96" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.09426v4#A3.SS8.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph A3.SS8.SSS0.Px2.p1">Sun et al. 2024e, C.8 Additional Analysis of Inference Latency, ‘End-to-end Speedup’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2410.09426" target="_blank" rel="noopener" data-title="FlatQuant: Flatness Matters for LLM Quantization" data-authors="Yuxuan Sun, Ruikang Liu, Haoli Bai, and 10 others">Sun et al. 2024e</a>).
-No retrieved source measures these INT4 kernels on data-centre GPUs; on
+No retrieved source measures these INT4 kernels on data-centre GPUs. On
 Blackwell, 4-bit activations run in the FP4 formats of §5.</p>
 </details>
 <details class="deep" id="four-bit-attention"><summary>Four-bit attention <span class="lvl-tag">Research level</span></summary>
 <p>The KV cache and the attention products are the remaining 16-bit part
-of a W4A4 model. SageAttention3 quantizes both products of attention,
+of a W4A4 model. SageAttention3 quantises both products of attention,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑸</mi><msup><mi mathvariant="bold-italic">𝑲</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf Q\mathbf K^\top</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑷</mi><mi mathvariant="bold-italic">𝑽</mi></mrow><annotation encoding="application/x-tex">\mathbf P\mathbf V</annotation></semantics></math>
@@ -1798,7 +1799,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑸</mi><annotation encoding="application/x-tex">\mathbf Q</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑲</mi><annotation encoding="application/x-tex">\mathbf K</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑽</mi><annotation encoding="application/x-tex">\mathbf V</annotation></semantics></math>
-are queries, keys and values and
+are queries, keys and values, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑷</mi><annotation encoding="application/x-tex">\mathbf P</annotation></semantics></math>
 the attention probabilities, not the rotation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑸</mi><annotation encoding="application/x-tex">\mathbf Q</annotation></semantics></math>
@@ -1820,7 +1821,7 @@ range</span><sup class="sn-ref"><a href="#note-97" title="Same source as note 97
 (<a class="cite" href="https://arxiv.org/abs/2505.11594" target="_blank" rel="noopener" data-title="SageAttention3: Microscaling FP4 Attention for Inference and An Exploration of 8-Bit Training" data-authors="Jintao Zhang, Jia Wei, Pengle Zhang, and 6 others">Zhang et al. 2025d</a>).
 The method rescales each token’s row of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑷</mi><annotation encoding="application/x-tex">\mathbf P</annotation></semantics></math>
-before the block quantization. It reports, in tera-operations per
+before the block quantisation. It reports, in tera-operations per
 second, <span class="claim" src="2505.11594v3#abstract">1038 TOPS on
 RTX5090, which is a 5
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
@@ -1828,14 +1829,14 @@ speedup over the fastest FlashAttention on
 RTX5090</span><label id="note-98" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.11594v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhang et al. 2025d, abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2505.11594" target="_blank" rel="noopener" data-title="SageAttention3: Microscaling FP4 Attention for Inference and An Exploration of 8-Bit Training" data-authors="Jintao Zhang, Jia Wei, Pengle Zhang, and 6 others">Zhang et al. 2025d</a>),
 on a consumer Blackwell GPU and mostly for image and video generation
-models; no retrieved source evaluates it in a language-model serving
+models. No retrieved source evaluates it in a language-model serving
 engine.</p>
 </details>
 </section>
 <section id="formats-and-kernels-by-hardware-generation" class="core">
 <h2>5. Formats and kernels by hardware generation</h2>
 <div class="l1">
-<p><strong>In short.</strong> Which quantization regime saves time
+<p><strong>In short.</strong> Which quantisation regime saves time
 depends on what the GPU’s tensor cores can multiply. Ampere GPUs (A100)
 multiply 8-bit integers, which INT8 W8A8 methods such as SmoothQuant
 use, but not 8-bit floats, so FP8 or 4-bit weights there save memory
@@ -1848,9 +1849,9 @@ follow the hardware: DeepSeek-V3 ships in FP8, NVIDIA publishes
 DeepSeek-R1 in NVFP4 with nearly unchanged benchmark scores, and
 Moonshot AI trains Kimi K2 Thinking to run with 4-bit weights. A kernel
 also fixes small details, such as the precision of the stored scales,
-that the quantizer must match.</p>
+that the quantiser must match.</p>
 </div>
-<h3 id="what-each-generation-multiplies">What each generation
+<h3 id="formats-each-generation-multiplies">Formats each generation
 multiplies</h3>
 <table>
 <colgroup>
@@ -1947,7 +1948,7 @@ src="url_nvidia-com-en-us-data-center-gb200-nvl72#t1">dense is
 one-half</span><sup class="sn-ref"><a href="#note-103" title="Same source as note 103">103</a></sup>
 (<a class="cite" href="https://www.nvidia.com/en-us/data-center/gb200-nvl72/" target="_blank" rel="noopener" data-title="NVIDIA GB200 NVL72">NVIDIA, GB200 NVL72 product page</a>).
 Per GPU and dense, that is 2.5 PFLOP/s in BF16 and 10 in NVFP4, with 8
-TB/s of memory bandwidth (our arithmetic; these are the constants of
+TB/s of memory bandwidth (our arithmetic, these are the constants of
 <a class="figref" href="#fig-regimes">Figure 1</a>). The hardware
 applies the scales itself: <span class="claim"
 src="2509.25149v2#S2.p6">Tensor Cores compute partial dot-products over
@@ -1955,7 +1956,7 @@ the block, multiply each partial product by the corresponding scale
 factors</span><label id="note-104" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.25149v2#S2.p6" target="_blank" rel="noopener" title="paragraph S2.p6">NVIDIA et al. 2025b, Section 2 NVFP4 Format</a></span></span>
 and accumulate in FP32
 (<a class="cite" href="https://arxiv.org/abs/2509.25149" target="_blank" rel="noopener" data-title="Pretraining Large Language Models with NVFP4" data-authors="NVIDIA, Felix Abecassis, Anjulie Agrusa, and 87 others">NVIDIA et al. 2025b</a>),
-so the dequantization that W4A16 kernels perform in software (§3) costs
+so the dequantisation that W4A16 kernels perform in software (§3) costs
 no instructions. AMD’s current accelerator takes one of the two formats:
 the guide reports that <span class="claim"
 src="url_spheron-network-blog-nvfp4-vs-mxfp4-gpu-cloud-4bit-quantizat#p45">AMD
@@ -1978,19 +1979,19 @@ granularity (Background).</p>
 <p>The crossover batch shifts with the format. On a GB200-class GPU with
 these constants,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>b</mi><mo>*</mo></msup><annotation encoding="application/x-tex">b^{*}</annotation></semantics></math>
-is 313 for BF16 and FP8, 81 for W4A16 and 352 for NVFP4 (our
+is 313 for BF16 and FP8, 81 for W4A16, and 352 for NVFP4 (our
 arithmetic): NVFP4 shrinks both terms of the roofline by about the same
 factor and stays memory bound to about the same batch as BF16, while
 weight-only INT4 turns compute bound four times sooner.</p>
 <h3 id="deployed-checkpoints">Deployed checkpoints</h3>
 <p>FP8 has become a release format. DeepSeek-V3 is trained in FP8 and
-released only in it (§2); the README lists engines that serve it, for
+released only in it (§2). The README lists engines that serve it, for
 example vLLM, which <span class="claim"
 src="github_deepseek-ai_deepseek-v3#p34">supports DeepSeek-V3 model with
 FP8 and BF16 modes for tensor parallelism and pipeline
 parallelism</span><label id="note-107" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" title="paragraph p34">DeepSeek-V3 README, 6. How to Run Locally</a></span></span>
 (<a class="cite" href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" data-title="deepseek-ai/deepseek-v3">DeepSeek-V3 README</a>).</p>
-<p>NVIDIA’s NVFP4 version of DeepSeek-R1 quantizes the linear layers
+<p>NVIDIA’s NVFP4 version of DeepSeek-R1 quantises the linear layers
 only: <span class="claim" src="hf_nvidia_DeepSeek-R1-NVFP4#p14">only the
 weights and activations of the linear operators within transformers
 blocks are quantized. This optimization reduces the number of bits per
@@ -2005,7 +2006,7 @@ src="hf_nvidia_DeepSeek-R1-NVFP4#p9">NVIDIA
 Blackwell</span><label id="note-109" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p9">NVIDIA, DeepSeek-R1-NVFP4 model card, Model Overview</a></span></span>
 as the only supported hardware and was calibrated on <span class="claim"
 src="hf_nvidia_DeepSeek-R1-NVFP4#p12">cnn_dailymail</span><label id="note-110" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p12">NVIDIA, DeepSeek-R1-NVFP4 model card, Model Overview</a></span></span>,
-a news-summarization dataset. Its benchmark table, FP8 against FP4:</p>
+a news-summarisation dataset. Its benchmark table, FP8 against FP4:</p>
 <table>
 <thead>
 <tr>
@@ -2046,7 +2047,7 @@ a news-summarization dataset. Its benchmark table, FP8 against FP4:</p>
 src="hf_nvidia_DeepSeek-R1-NVFP4#p24">the model
 card’s</span><label id="note-111" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p24">NVIDIA, DeepSeek-R1-NVFP4 model card, Deploy with TensorRT-LLM</a></span></span>,
 with no sample counts or standard errors
-(<a class="cite" href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" data-title="nvidia/DeepSeek-R1-NVFP4">NVIDIA, DeepSeek-R1-NVFP4 model card</a>);
+(<a class="cite" href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" data-title="nvidia/DeepSeek-R1-NVFP4">NVIDIA, DeepSeek-R1-NVFP4 model card</a>).
 AIME 2024 has 30 problems, so one problem is 3.3 points. A cloud
 provider’s blog repeats NVIDIA’s results for NVFP4 checkpoints served
 with TensorRT-LLM on Blackwell: <span class="claim"
@@ -2057,7 +2058,7 @@ surpassing
 FP8</span><label id="note-112" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://lambda.com/blog/lambda-1cc-fp4-nvidia-hgx-b200" target="_blank" rel="noopener" title="paragraph p68">Lambda 2025, FP4 quantization blog, Conclusion</a></span></span>
 (<a class="cite" href="https://lambda.com/blog/lambda-1cc-fp4-nvidia-hgx-b200" target="_blank" rel="noopener" data-title="Accelerate Your AI Workflow with FP4 Quantization on Lambda">Lambda 2025, FP4 quantization blog</a>).
 The retrieved text does not state the accuracy metric, the batch, the
-sequence lengths or the number of GPUs, so the numbers cannot be
+sequence lengths, or the number of GPUs, so the numbers cannot be
 compared with any other in this lecture. The 2026 preprint on public
 timings found that for 9–20B models <span class="claim"
 src="2611.04380v1#abstract">FP4 has none against
@@ -2065,7 +2066,7 @@ BF16</span><label id="note-113" for="sn-144" class="margin-toggle sidenote-numbe
 no public timing
 (<a class="cite" href="https://arxiv.org/abs/2611.04380" target="_blank" rel="noopener" data-title="Twice as Fast, Until It Isn’t: Quantized Serving of Mid-Size Open LLMs" data-authors="Smit Kadvani, Kriti Faujdar, Spurthi Tallam">Kadvani et al. 2026</a>).</p>
 <p>Moonshot AI takes the other route for Kimi K2 Thinking, a
-mixture-of-experts reasoning model. Instead of quantizing after
+mixture-of-experts reasoning model. Instead of quantising after
 training, <span class="claim"
 src="hf_moonshotai_Kimi-K2-Thinking#p19">we adopt Quantization-Aware
 Training (QAT) during the post-training phase, applying INT4 weight-only
@@ -2083,11 +2084,11 @@ drops</span><label id="note-114" for="sn-146" class="margin-toggle sidenote-numb
 (§6). It calls the speed-up <span class="claim"
 src="hf_moonshotai_Kimi-K2-Thinking#p6">lossless</span><label id="note-115" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/moonshotai/Kimi-K2-Thinking/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p6">Moonshot AI, Kimi K2 Thinking model card, 1. Model Introduction</a></span></span>
 but reports no comparison with a 16-bit or FP8 version of the same
-model. Weight-only INT4 also runs on GPUs without FP4 tensor cores; the
+model. Weight-only INT4 also runs on GPUs without FP4 tensor cores. The
 card does not say whether this motivated the choice.</p>
 <h3 id="scale-formats-fixed-by-the-kernel">Scale formats fixed by the
 kernel</h3>
-<p>A quantized checkpoint is only correct for a kernel that reads its
+<p>A quantised checkpoint is only correct for a kernel that reads its
 scales as they were written. QDA, a single 2026 preprint on automated
 recipe search, states that <span class="claim"
 src="2611.23388v1#S2.SS1.p3">each kernel also fixes the precision of the
@@ -2139,7 +2140,7 @@ distilled DeepSeek-R1 models finds that 8-bit weights and activations,
 and 4-bit weights alone, stay within about one point of the original,
 but 4-bit activations and 3-bit weights lose much more, and hard
 competition problems lose up to four times as much as easy ones. The
-data used to calibrate the quantizer also matters more than for ordinary
+data used to calibrate the quantiser also matters more than for ordinary
 models. A 2026 study adds that the best recipe changes from model to
 model, so each new model needs its own search and its own evaluation,
 which costs tens of GPU-hours. Meta’s experience with Llama 3 points the
@@ -2151,8 +2152,8 @@ reasoning models</h3>
 src="2504.04823v2#abstract">the open-sourced DeepSeek-R1-Distilled Qwen
 and LLaMA families ranging from 1.5B to 70B parameters, QwQ-32B, and
 Qwen3-8B</span><label id="note-120" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.04823v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2025h, abstract</a></span></span>
-on competition mathematics, science questions and code, with
-weight-only, weight–activation and KV-cache quantization
+on competition mathematics, science questions, and code, with
+weight-only, weight–activation and KV-cache quantisation
 (<a class="cite" href="https://arxiv.org/abs/2504.04823" target="_blank" rel="noopener" data-title="Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models" data-authors="Ruikang Liu, Yuxuan Sun, Manyi Zhang, and 5 others">Liu et al. 2025h</a>).
 Its classes are <span class="claim"
 src="2504.04823v2#S3.SS2.p1">lossless (
@@ -2281,7 +2282,7 @@ src="2504.04823v2#S3.SS3.SSS0.Px1.p3">due to its zero-overhead
 advantage</span><label id="note-129" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.04823v2#S3.SS3.SSS0.Px1.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS0.Px1.p3">Liu et al. 2025h, Section 3.3 Comparisons of Quantization Algorithms, ‘AWQ is preferred over GPTQ for weigh…</a></span></span>,
 and FlatQuant for 4-bit weights and activations
 (<a class="cite" href="https://arxiv.org/abs/2504.04823" target="_blank" rel="noopener" data-title="Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models" data-authors="Ruikang Liu, Yuxuan Sun, Manyi Zhang, and 5 others">Liu et al. 2025h</a>).</p>
-<p>Two expectations are not borne out. Quantized models do not write
+<p>Two expectations are not borne out. Quantised models do not write
 longer answers to compensate: <span class="claim"
 src="2504.04823v2#abstract">contrary to expectations, quantized models
 do not exhibit increased output
@@ -2291,7 +2292,7 @@ low-bit quantization can lead to increased output lengths, particularly
 in smaller
 models</span><sup class="sn-ref"><a href="#note-122" title="Same source as note 122">122</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2504.04823" target="_blank" rel="noopener" data-title="Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models" data-authors="Ruikang Liu, Yuxuan Sun, Manyi Zhang, and 5 others">Liu et al. 2025h</a>).
-And at a fixed memory size, the larger quantized model wins. With <span
+And at a fixed memory size, the larger quantised model wins. With <span
 class="claim" src="2504.04823v2#S4.SS3.SSS0.Px1.p1">AWQ weight-only
 quantization, scored on
 LiveCodeBench</span><label id="note-130" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.04823v2#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px1.p1">Liu et al. 2025h, Section 4.3 Scaling Effects of Quantized Reasoning Models, ‘Model Size Scaling’</a></span></span>:
@@ -2329,11 +2330,11 @@ al.,
 (<a class="cite" href="https://arxiv.org/abs/2504.04823" target="_blank" rel="noopener" data-title="Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models" data-authors="Ruikang Liu, Yuxuan Sun, Manyi Zhang, and 5 others">Liu et al. 2025h</a>).
 The ranking of §3 therefore holds here too: AWQ is the less sensitive
 method. NVIDIA’s NVFP4 DeepSeek-R1 was calibrated on news articles (§5)
-and still matches FP8 on its benchmark table; the two results concern
+and still matches FP8 on its benchmark table. The two results concern
 different methods and formats and do not contradict each other.</p>
 <h3 id="transfer-of-recipes-between-models">Transfer of recipes between
 models</h3>
-<p>QDA, an agent that searches over quantization recipes, starts from
+<p>QDA, an agent that searches over quantisation recipes, starts from
 the observation that <span class="claim" src="2611.23388v1#abstract">the
 best quantization recipe differs across models and
 precisions</span><label id="note-134" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23388v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Li et al. 2026e, abstract</a></span></span>
@@ -2363,8 +2364,8 @@ two NVFP4 checkpoints published by others
 This is one preprint, by the method’s authors.</p>
 <details class="deep" id="cost-and-resolution-of-evaluation"><summary>Cost and resolution of evaluation <span class="lvl-tag">Research level</span></summary>
 <p>The cost of validating a recipe is the evaluation, not the
-quantization: GPTQ takes hours for a 70B model (§3), whereas a full
-evaluation of one quantized reasoning checkpoint <span class="claim"
+quantisation: GPTQ takes hours for a 70B model (§3), whereas a full
+evaluation of one quantised reasoning checkpoint <span class="claim"
 src="2611.23388v1#S3.SS2.p2">takes 23 GPU-hours on
 DeepSeek-R1-Distill-Llama-8B and 60–86 GPU-hours on our Qwen
 models</span><label id="note-136" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23388v1#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Li et al. 2026e, Section 3.2 Evaluating a Recipe Is Expensive</a></span></span>
@@ -2416,11 +2417,12 @@ divergence, as QDA does, is more sensitive to it.</p>
 <div class="l1">
 <p><strong>In short.</strong> Accuracy results come mostly from
 perplexity and short benchmarks on Llama 2 and Llama 3 models up to 70B,
-measured by each method’s authors; reasoning models have one systematic
+measured by each method’s authors. Reasoning models have one systematic
 study. Speed results come from different GPUs (A10, A100, RTX 3090, RTX
-5090, H100, H20, B200), different engines and different baselines, often
-for one layer or one transformer block. The table lists what each study
-measured and on what; the rows cannot be ranked against each other.</p>
+5090, H100, H20, B200), different engines, and different baselines,
+often for one layer or one transformer block. The table lists what each
+study measured and on what. The rows cannot be ranked against each
+other.</p>
 </div>
 <table>
 <colgroup>
@@ -2593,7 +2595,7 @@ speed-up against a baseline that needs more GPUs includes the saved
 communication.</li>
 <li><strong>Partial models and consumer GPUs.</strong> QuaRot’s and
 FlatQuant’s speed-ups are for a single transformer block or a full model
-on RTX 3090s; no retrieved study measures rotation-based W4A4 end to end
+on RTX 3090s. No retrieved study measures rotation-based W4A4 end to end
 on a data-centre GPU.</li>
 <li><strong>Authors compare their own methods.</strong> AWQ’s comparison
 with GPTQ, FlatQuant’s with QuaRot and SpinQuant, and QDA’s with public
@@ -2604,8 +2606,8 @@ width.</li>
 poorly to Llama 3 (QuaRot: 0.47 PPL loss on Llama 2-70B, 3.80 on Llama
 3-70B).</li>
 <li><strong>Vendor and lab statements.</strong> The NVFP4 DeepSeek-R1
-table, the Lambda throughput figures and the Kimi K2 speed-up come
-without sample sizes, variances or (for Lambda) settings.</li>
+table, the Lambda throughput figures, and the Kimi K2 speed-up come
+without sample sizes, variances, or (for Lambda) settings.</li>
 </ul>
 <h3 id="missing-experiments">Missing experiments</h3>
 <ul>
@@ -2699,13 +2701,13 @@ timings</td>
 class="view" data-status="proposed">Serve in FP8 W8A8 on Hopper and
 Blackwell, with per-row or per-token dynamic scales, an upper bound on
 activation scales, and the first and last layers in BF16. Use INT4
-weight-only quantization with groups of 128 (AWQ, or GPTQ with in-domain
+weight-only quantisation with groups of 128 (AWQ, or GPTQ with in-domain
 calibration data) when the model must fit on fewer GPUs or serves mostly
 small batches, and treat it as a memory decision at large batch. Use
 4-bit weights and activations only on Blackwell, with a transform-based
 method rather than plain rounding, and only after evaluating the target
 model on long reasoning generations against the FP8 version, not on
-perplexity or short benchmarks. Quantize the KV cache to FP8 whenever
+perplexity or short benchmarks. Quantise the KV cache to FP8 whenever
 long contexts dominate the
 step.</span><label for="mn-192" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-192" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
 </section>
@@ -2718,12 +2720,12 @@ up to 70B, with speed measured on consumer GPUs. Whether they keep
 accuracy on mixture-of-experts reasoning models at 4 bits, inside a
 production engine on Blackwell, is reported only by vendors and one
 preprint.</li>
-<li><strong>Why newer models are harder to quantize.</strong> QuaRot
-loses far more on Llama 3-70B than on Llama 2-70B, and SpinQuant calls
-LLaMA-3 models “hard to quantize”. None of the retrieved papers tests a
+<li><strong>Difficulty of quantising newer models.</strong> QuaRot loses
+far more on Llama 3-70B than on Llama 2-70B, and SpinQuant calls LLaMA-3
+models “hard to quantize”. None of the retrieved papers tests a
 cause.</li>
 <li><strong>QAT against PTQ for reasoning models.</strong> Moonshot AI’s
-statement that post-training quantization of a thinking model loses
+statement that post-training quantisation of a thinking model loses
 accuracy, and that QAT is lossless, comes without a comparison. How much
 of the reasoning-model losses of §6 a short QAT phase recovers, at what
 cost, is not measured in the retrieved sources.</li>
@@ -2732,7 +2734,7 @@ compared reward-model score distributions, QDA uses output divergence
 and long generations. Which cheap test predicts the failures that matter
 in deployment (corrupted answers, repetition loops) is open.</li>
 <li><strong>FP8 at large batch.</strong> The roofline predicts that FP8
-keeps its 2× at any batch where INT4 weights lose theirs; no retrieved
+keeps its 2× at any batch where INT4 weights lose theirs. No retrieved
 public timing tests FP8 above batch 1 for mid-size models.</li>
 </ol>
 </section>
@@ -2741,7 +2743,7 @@ public timing tests FP8 above batch 1 for mid-size models.</li>
 <ol type="1">
 <li>Llama 3.1 70B runs on 8 × H100. Ignoring attention, how long do the
 linear layers of one decode step take at batch 1 and at batch 512, in
-BF16, FP8 W8A8 and INT4 W4A16 with groups of 128? At what batch does
+BF16, FP8 W8A8, and INT4 W4A16 with groups of 128? At what batch does
 each regime turn compute bound? What changes when the context is 8,192
 tokens and the batch 64?</li>
 <li>An activation tensor has one channel whose largest value is 100
@@ -2756,7 +2758,7 @@ at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">q</mi></mrow></msub><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\alpha_{\mathrm{sq}} = 0.5</annotation></semantics></math>,
 and what are the two maxima after smoothing?</li>
 <li>Why is a W4A16 kernel harder to make fast than a W8A8 kernel?
-MARLIN’s paper gives both 3.87× and 3.33×; what does each number
+MARLIN’s paper gives both 3.87× and 3.33×. What does each number
 mean?</li>
 <li>QuaRot keeps 99% of Llama 2-70B’s zero-shot accuracy at W4A4KV4.
 What happens on Llama 3-70B, and on DeepSeek-R1-Distill-Llama-70B at
@@ -2792,17 +2794,17 @@ At
 9.06 ms (BF16, compute bound), 4.53 ms (FP8), 9.06 ms (W4A16, compute
 bound at the BF16 rate). Crossovers
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mo>*</mo></msup><mo>=</mo><msub><mi>P</mi><mi>f</mi></msub><msub><mi>e</mi><mi>w</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b^{*} = P_f e_w/(2B)</annotation></semantics></math>:
-295, 295 and 76. With an 8,192-token BF16 cache at
+295, 295, and 76. With an 8,192-token BF16 cache at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">b = 64</annotation></semantics></math>,
 attention adds 6.41 ms to every regime: 11.63 ms (BF16), 9.02 ms (FP8,
-1.29×), 7.76 ms (W4A16, 1.50×); with an FP8 cache under both, W4A16 is
+1.29×), 7.76 ms (W4A16, 1.50×). With an FP8 cache under both, W4A16 is
 1.85× faster than BF16 weights, and 2.56× faster than BF16 weights with
 a BF16 cache (§1,
 <a class="figref" href="#fig-regimes">Figure 1</a>).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>8</mn></msup><mi>/</mi><mn>100</mn><mo>=</mo><mn>2.56</mn></mrow><annotation encoding="application/x-tex">2^8/100 = 2.56</annotation></semantics></math>
 levels, the “2–3” of SmoothQuant.
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><msup><mn>64</mn><mn>0.5</mn></msup><mi>/</mi><msup><mn>0.25</mn><mn>0.5</mn></msup><mo>=</mo><mn>8</mn><mi>/</mi><mn>0.5</mn><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">s_j = 64^{0.5}/0.25^{0.5} = 8/0.5 = 16</annotation></semantics></math>;
-after smoothing,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><msup><mn>64</mn><mn>0.5</mn></msup><mi>/</mi><msup><mn>0.25</mn><mn>0.5</mn></msup><mo>=</mo><mn>8</mn><mi>/</mi><mn>0.5</mn><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">s_j = 64^{0.5}/0.25^{0.5} = 8/0.5 = 16</annotation></semantics></math>.
+After smoothing,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>X</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>/</mi><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\max|X_j|/s_j = 4</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>W</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>⋅</mi><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\max|W_j| \cdot s_j = 4</annotation></semantics></math>:
@@ -2813,23 +2815,23 @@ both maxima become
 (§2, <a class="figref" href="#fig-outliers">Figure 2</a>).</li>
 <li>In W8A8 both operands enter the tensor core in the stored format and
 the scales are applied once per output in the epilogue. In W4A16 every
-weight must be unpacked, converted to 16 bits and multiplied by its
+weight must be unpacked, converted to 16 bits, and multiplied by its
 group scale inside the main loop, so the conversion competes with the
-useful arithmetic once the batch is large; MARLIN hides it with
-bit-manipulation conversion, pipelining and an offline weight layout.
+useful arithmetic once the batch is large. MARLIN hides it with
+bit-manipulation conversion, pipelining, and an offline weight layout.
 3.87× is the ideal kernel speed-up at 4 bits with groups of 128
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mi>/</mi><mn>4.125</mn><mo>≈</mo><mn>3.88</mn></mrow><annotation encoding="application/x-tex">16/4.125 \approx 3.88</annotation></semantics></math>,
-written 3.87× in the paper); 3.33× is how much smaller the quantized
+written 3.87× in the paper). 3.33× is how much smaller the quantised
 model is than an FP16 model of the same perplexity, not a measured speed
 (§3).</li>
 <li>On Llama 3-70B, WikiText-2 perplexity rises from 2.86 to 6.66 and
 the zero-shot average falls from 79.94 to 69.21. On
 DeepSeek-R1-Distill-Llama-70B at W4A4KV4, QuaRot scores 9.4 on AIME-120
-against 58.3 in BF16; FlatQuant scores 54.2, and its average is 71.9
+against 58.3 in BF16. FlatQuant scores 54.2, and its average is 71.9
 against 74.3 (QuaRot 44.3) (§4, §6).</li>
 <li>H100s have no FP4 tensor cores, so 4 bits means W4A16: AWQ (or GPTQ
 calibrated on reasoning data) with groups of 128, which is within about
-one point on the 70B distilled model and speeds up small-batch decoding;
+one point on the 70B distilled model and speeds up small-batch decoding.
 FP8 W8A8 is the alternative for large batches. On GB200s, NVFP4 W4A4
 with a transform-based method (FlatQuant-like) can speed up decoding and
 prefill at every batch, but plain rounding or random rotations lose most
@@ -2848,19 +2850,19 @@ passed benchmarks while occasionally corrupting answers (§5, §6).</li>
 <li>Xiao et al., “SmoothQuant”
 (<a class="cite" href="https://arxiv.org/abs/2211.10438" target="_blank" rel="noopener" data-title="SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models" data-authors="Guangxuan Xiao, Ji Lin, Mickael Seznec, and 3 others">Xiao et al. 2022</a>),
 §3–§4: the activation-outlier measurements, the effective-levels
-argument and the migration formula.</li>
+argument, and the migration formula.</li>
 <li>Frantar et al., “GPTQ”
 (<a class="cite" href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener" data-title="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers" data-authors="Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh">Frantar et al. 2022</a>),
 §3–§4: the layer-wise objective, the column-wise update and the
-lazy-batch and Cholesky implementation.</li>
+lazy-batch, and Cholesky implementation.</li>
 <li>Lin et al., “AWQ”
 (<a class="cite" href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener" data-title="AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration" data-authors="Ji Lin, Jiaming Tang, Haotian Tang, and 7 others">Lin et al. 2023a</a>),
 §3–§4: salient channels, scaling instead of mixed precision, and why
-W4A16 kernels must dequantize in the main loop.</li>
+W4A16 kernels must dequantise in the main loop.</li>
 <li>Ashkboos et al., “QuaRot”
 (<a class="cite" href="https://arxiv.org/abs/2404.00456" target="_blank" rel="noopener" data-title="QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs" data-authors="Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others">Ashkboos et al. 2024</a>),
 §3–§4: computational invariance and where online Hadamard rotations are
-needed; appendix for Llama 3.</li>
+needed, and the appendix for Llama 3.</li>
 <li>Frantar et al., “MARLIN”
 (<a class="cite" href="https://arxiv.org/abs/2408.11743" target="_blank" rel="noopener" data-title="MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models" data-authors="Elias Frantar, Roberto L. Castro, Jiale Chen, and 2 others">Frantar et al. 2024</a>),
 §3: how a mixed-precision kernel keeps the 4-bit speed-up at batch sizes
@@ -2975,6 +2977,6 @@ and output-length results.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 191 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 191 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

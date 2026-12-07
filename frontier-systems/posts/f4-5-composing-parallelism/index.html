@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Composing parallelism at frontier scale</h1>
 <p class="subtitle">placement, auto-parallelization, low-communication training and case studies</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 50 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds how each
@@ -411,7 +411,7 @@ passage they rest on. This lecture builds on 1.1 (communication bounds),
 <h2 id="introduction">Introduction</h2>
 <p>Lectures 4.1 to 4.4 each take one way of dividing a training step
 over accelerators. Data parallelism replicates the model and splits the
-batch; its sharded form (ZeRO, FSDP) also splits the training state
+batch. Its sharded form (ZeRO, FSDP) also splits the training state
 (4.1). Tensor and sequence parallelism split each layer, and context
 parallelism splits each sequence (4.2). Pipeline parallelism splits the
 stack of layers (4.3). Expert parallelism places the experts of a
@@ -424,7 +424,7 @@ changes when the outermost one has to cross a slow link.</p>
 <ol type="1">
 <li><em>Degrees and the device count.</em> The degrees multiply to the
 number of accelerators, and the batch fixes how many sequences each
-data-parallel group receives. Memory, the batch and the model’s shape
+data-parallel group receives. Memory, the batch, and the model’s shape
 couple the choices (§1).</li>
 <li><em>Communication per axis.</em> Each kind of parallelism exchanges
 a characteristic amount of data at a characteristic frequency. Written
@@ -435,7 +435,7 @@ server and slower ones between servers and between groups of racks. The
 order in which the axes are laid out over the accelerators decides which
 traffic runs on which link (§3).</li>
 <li><em>Who chooses the plan.</em> Automatic planners search over these
-choices; production runs still use hand-built plans checked with simple
+choices. Production runs still use hand-built plans checked with simple
 models. What each planner has been shown to do, and at what scale, is
 the subject of §4.</li>
 <li><em>Crossing data centres.</em> When the data-parallel axis must
@@ -456,23 +456,23 @@ be worked out for a real run. Mixture-of-experts runs are the contrast:
 DeepSeek-V3 on 2,048 H800 GPUs
 (<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>)
 and Kimi K2
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>).
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).
 For training across sites, the example is INTELLECT-1, a 10B model
 trained on up to 14 nodes on three continents
 (<a class="cite" href="https://arxiv.org/abs/2412.01152" target="_blank" rel="noopener" data-title="INTELLECT-1 Technical Report" data-authors="Sami Jaghouar, Jack Min Ong, Manveer Basra, and 9 others">Jaghouar et al. 2024</a>).</p>
 <p><strong>Related lectures.</strong> The communication cost of
 collectives (the alpha–beta model, ring algorithms) and memory
-accounting are those of 1.1 §3–4; the scale-up and scale-out fabrics are
+accounting are those of 1.1 §3–4. The scale-up and scale-out fabrics are
 described in 1.2 §4, and DeepSeek-V3’s cluster in 1.2 §5. The software
 that expresses a layout over a mesh of devices (DTensor, GSPMD) is in
 1.3 §4. MFU is defined in 1.1 §5 and measured in 1.4 §2. Each kind of
-parallelism is treated in depth in 4.1 to 4.4; this lecture uses one
+parallelism is treated in depth in 4.1 to 4.4. This lecture uses one
 formula per kind and points there. Mixture-of-experts routing and load
-balancing belong to Part 3; failures and checkpointing to Part 5; the
-power limits of a single site to 1.4 §8 and Part 8.</p>
+balancing belong to Part 3, failures and checkpointing to Part 5, and
+the power limits of a single site to 1.4 §8 and Part 8.</p>
 <section id="background-meshes-groups-and-bandwidth-tiers"
 class="primer core">
-<h2 class="primer">Background: meshes, groups and bandwidth tiers</h2>
+<h2 class="primer">Background: meshes, groups, and bandwidth tiers</h2>
 <div class="l1">
 <p><strong>In short.</strong> Picture the accelerators of a job laid out
 in a grid with one dimension per kind of parallelism. Each accelerator
@@ -488,13 +488,13 @@ gets which links.</p>
 </div>
 <p>This section collects the terms the rest of the lecture uses. Readers
 who know 4.1 to 4.4 can skip to §1.</p>
-<p><strong>Ranks, meshes and groups.</strong> A <span class="term"
+<p><strong>Ranks, meshes, and groups.</strong> A <span class="term"
 data-def="One process of a distributed job, normally driving one accelerator; ranks are numbered 0 to G-1."
 tabindex="0">rank</span> is one process of the job, normally driving one
 accelerator. A <span class="term"
 data-def="An arrangement of a job’s ranks in a multi-dimensional array, one dimension per kind of parallelism; the ranks that differ in one coordinate form a group for that kind (4.5, 1.3)."
 tabindex="0">device mesh</span> arranges the ranks in a
-multi-dimensional array, one dimension per kind of parallelism; each
+multi-dimensional array, one dimension per kind of parallelism. Each
 rank has one coordinate per dimension. The ranks that share all
 coordinates but one form a group along the remaining dimension, and the
 <span class="term"
@@ -510,14 +510,14 @@ group</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number">
 The software that expresses such a mesh and the layout of each tensor
 over it (DTensor, GSPMD) is described in 1.3 §4.</p>
 <p><strong>The axes in one line each.</strong> Each kind of parallelism
-(an <em>axis</em> of the mesh below) is treated in its own lecture; here
+(an <em>axis</em> of the mesh below) is treated in its own lecture. Here
 is only what this lecture needs.</p>
 <ul>
 <li><span class="term"
 data-def="Each weight matrix is split across accelerators, which exchange partial results inside every layer (Part 4)."
 tabindex="0">Tensor parallelism</span> (TP, degree
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
-as in 1.1) splits the weight matrices of each layer; with <span
+as in 1.1) splits the weight matrices of each layer. With <span
 class="term"
 data-def="In Megatron-LM: splitting the layer norms, dropouts and residual additions, which tensor parallelism replicates, along the sequence across the tensor-parallel ranks. Some papers (DeepSpeed-Ulysses, USP, LoongTrain) use the name for what this series calls context parallelism (4.2)."
 tabindex="0">sequence parallelism</span> the activations between the
@@ -528,13 +528,13 @@ computation waits for them (4.2).</li>
 data-def="Splitting one sequence along its tokens across ranks for the whole layer, including attention, which then needs keys and values from other ranks (4.2)."
 tabindex="0">Context parallelism</span> (CP, degree
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{cp}}</annotation></semantics></math>)
-splits each sequence over ranks; attention then needs the keys and
+splits each sequence over ranks. Attention then needs the keys and
 values of the other parts of the sequence (4.2).</li>
 <li><span class="term"
 data-def="Consecutive layers are placed on different accelerators, and micro-batches flow through them in stages (Part 4)."
 tabindex="0">Pipeline parallelism</span> (PP, degree
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{pp}}</annotation></semantics></math>)
-splits the stack of layers into stages; each <span class="term"
+splits the stack of layers into stages. Each <span class="term"
 data-def="A slice of the batch that moves through the pipeline as one unit; the gradients of all micro-batches are summed before the optimizer step."
 tabindex="0">micro-batch</span> sends its activations forward and its
 gradients backward between neighbouring stages, <span class="term"
@@ -562,7 +562,7 @@ tabindex="0">all-to-all</span> exchanges per layer (4.4).</li>
 <p>We write the degrees
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>,</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>,</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>,</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>,</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub></mrow><annotation encoding="application/x-tex">t, p_{\mathrm{cp}}, p_{\mathrm{pp}}, p_{\mathrm{dp}}, p_{\mathrm{ep}}</annotation></semantics></math>
 in formulas, following 1.1 and 4.2–4.3, and the abbreviations TP, CP,
-PP, DP and EP in text and tables, as Llama 3 and most framework
+PP, DP, and EP in text and tables, as Llama 3 and most framework
 documentation do.</p>
 <p><strong>Bandwidth tiers.</strong> Communication time under the
 alpha–beta model is a latency term plus bytes divided by the bandwidth
@@ -604,14 +604,14 @@ so if all GPUs of a pod sent across pods at once, each would get about a
 seventh of its link rate.</p>
 <p><strong>Blocking and overlapped communication.</strong> Communication
 costs time only when the computation waits for it. A collective whose
-result the next operation needs is <em>blocking</em>; one that can run
+result the next operation needs is <em>blocking</em>. One that can run
 while unrelated computation proceeds on another stream is
 <em>overlapped</em> (CUDA streams are introduced in the background
 section of 1.4). Whether an axis’s traffic can be overlapped is as
 important for placement as its volume.</p>
 </section>
 <section id="degrees-the-device-count-and-the-batch" class="core">
-<h2>1. Degrees, the device count and the batch</h2>
+<h2>1. Degrees, the device count, and the batch</h2>
 <div class="l1">
 <p><strong>In short.</strong> The sizes of the mesh dimensions multiply
 to the number of accelerators. The batch fixes how many sequences there
@@ -643,9 +643,9 @@ On 16,384 GPUs with 8K-token sequences,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>1</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">8 \times 1 \times 16 \times 128</annotation></semantics></math>,
 and with 128K-token sequences,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">8 \times 16 \times 16 \times 8</annotation></semantics></math>
-(Table 4 of the report; the table’s columns are GPUs, TP, CP, PP, DP,
-sequence length, batch size per DP group, tokens per batch, TFLOP/s per
-GPU and MFU)
+(Table 4 of the report, whose columns are GPUs, TP, CP, PP, DP, sequence
+length, batch size per DP group, tokens per batch, TFLOP/s per GPU, and
+MFU)
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).</p>
 <h3 id="the-batch">The batch</h3>
 <p>The batch is chosen for optimisation, not for the cluster: Llama 3
@@ -661,8 +661,8 @@ sequences each (1.1), so</p>
 <p>Llama 3’s “batch size per DP” column is the number of sequences per
 data-parallel group per step. Taking one sequence per micro-batch
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b = 1</annotation></semantics></math>,
-our reading; the report does not state the micro-batch size), the three
-rows give
+our reading, since the report does not state the micro-batch size), the
+three rows give
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo>=</mo><mn>128</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo>=</mo><mn>8</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>131</mn><mo>,</mo><mn>072</mn><mo>=</mo><mn>16</mn><mo>,</mo><mn>777</mn><mo>,</mo><mn>216</mn></mrow><annotation encoding="application/x-tex">64 \times 32 \times 8{,}192 = 128 \times 16 \times 8{,}192 = 8 \times 16 \times 131{,}072 = 16{,}777{,}216</annotation></semantics></math>
 tokens, the “16M” of the table (our arithmetic). Context parallelism
 does not change the count: the
@@ -680,8 +680,8 @@ as
 in our symbols (the report’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>;
-4.3 derives it). At fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+with the derivation in 4.3). At fixed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>,
 halving the micro-batches doubles the idle fraction. Going from 8,192 to
 16,384 GPUs at 16M tokens doubled
@@ -726,8 +726,8 @@ data-parallel sharding, against 80 GB of HBM (our arithmetic). Llama 3’s
 FSDP <span class="claim" src="2407.21783v3#S3.SS3.SSS2.p2">shards
 optimizer states and gradients, but for model shards we do not reshard
 after forward
-computation</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p2">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>;
-the 6.3 GB of BF16 weights stay whole while the other 14 bytes per
+computation</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p2">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.
+The 6.3 GB of BF16 weights stay whole while the other 14 bytes per
 parameter are divided by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{dp}}</annotation></semantics></math>
 (our arithmetic, under 1.1’s 16-byte layout). The whole design aims to
@@ -745,7 +745,7 @@ With
 each tensor-parallel rank holds 16 query heads and exactly one key-value
 head. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}} = 16</annotation></semantics></math>,
-126 layers do not divide evenly; Llama 3 <span class="claim"
+126 layers do not divide evenly. Llama 3 <span class="claim"
 src="2407.21783v3#S3.SS3.SSS2.p6">removes one transformer layer each
 from the first and the last
 stages</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>,
@@ -763,7 +763,7 @@ Megatron-Core calls this parallel folding: <span class="claim"
 src="2603.07685v2#S3.SS3.SSS1.p3">Attention layers form groups over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">TP</mtext><mo>×</mo><mtext mathvariant="normal">CP</mtext><mo>×</mo><mtext mathvariant="normal">DP</mtext><mo>×</mo><mtext mathvariant="normal">PP</mtext></mrow><annotation encoding="application/x-tex">\text{TP}\times\text{CP}\times\text{DP}\times\text{PP}</annotation></semantics></math></span><label id="note-11" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S3.SS3.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p3">Yan et al. 2026, 3.3. Megatron-Core’s Solution: Parallel Folding and Multi-Dimensional Framework, ‘3.3.1.…</a></span></span>,
 expert layers over expert tensor parallelism, expert parallelism, expert
-data parallelism and the same pipeline stages, and <span class="claim"
+data parallelism, and the same pipeline stages, and <span class="claim"
 src="2603.07685v2#S3.SS3.SSS1.p4">the sole constraint: Pipeline
 Parallelism (PP) must remain consistent across both
 layouts</span><label id="note-12" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S3.SS3.SSS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p4">Yan et al. 2026, 3.3. Megatron-Core’s Solution: Parallel Folding and Multi-Dimensional Framework, ‘3.3.1.…</a></span></span>
@@ -783,7 +783,7 @@ src="2603.07685v2#S3.SS3.SSS2.p5">optimizer states are sharded among
 replicas of the same expert (via
 EDP)</span><label id="note-13" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S3.SS3.SSS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p5">Yan et al. 2026, 3.3. Megatron-Core’s Solution: Parallel Folding and Multi-Dimensional Framework, ‘3.3.2.…</a></span></span>.
 Folding lets the expert-parallel group span ranks that are tensor- or
-context-parallel for attention; it <span class="claim"
+context-parallel for attention. It <span class="claim"
 src="2603.07685v2#S3.SS3.SSS3.p1">eliminates the EP
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\leq</annotation></semantics></math>
 DP
@@ -803,7 +803,7 @@ Tensor Parallelism
 The paper does not state the data-parallel degree. From the identity,
 each pipeline stage has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>048</mn><mi>/</mi><mn>16</mn><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">2{,}048/16 = 128</annotation></semantics></math>
-GPUs; with
+GPUs. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t = p_{\mathrm{cp}} = 1</annotation></semantics></math>
 the attention layers are 128-way data-parallel, and with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{ep}} = 64</annotation></semantics></math>
@@ -814,18 +814,18 @@ each expert has
 replicas (our arithmetic). Kimi K2, a <span class="claim"
 src="2507.20534v2#S2.SS3.p1">1.04 trillion-parameter Mixture-of-Experts
 (MoE) transformer model with 32 billion activated
-parameters</span><label id="note-18" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">Team et al. 2025a, Section 2.3 Model Architecture</a></span></span>,
+parameters</span><label id="note-18" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">Kimi Team 2025 (Kimi K2), Section 2.3 Model Architecture</a></span></span>,
 can be trained <span class="claim" src="2507.20534v2#S2.SS4.SSS2.p1">on
 any number of nodes that is a multiple of
-32</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’</a></span></span>,
+32</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’</a></span></span>,
 with 16-way pipeline, 16-way expert and ZeRO-1 data parallelism
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>).
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).
 Sixteen stages times sixteen expert-parallel ranks is a model-parallel
-group of 256 GPUs, 32 nodes of eight; <span class="claim"
+group of 256 GPUs, 32 nodes of eight: <span class="claim"
 src="2507.20534v2#S2.SS4.SSS2.p2">storing the model parameters in BF16
 and their gradient accumulation buffer in FP32 requires approximately 6
 TB of GPU memory, distributed over a model-parallel group of 256
-GPUs</span><label id="note-20" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p2">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’</a></span></span>,
+GPUs</span><label id="note-20" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p2">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’</a></span></span>,
 consistent with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.04</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1.04 \times 10^{12} \times (2 + 4)</annotation></semantics></math>
 bytes
@@ -836,14 +836,14 @@ group, which is why the node count moves in steps of 32.</p>
 <p><strong>Figure 1.</strong> Llama 3’s 16-GPU example of
 four-dimensional parallelism, with every degree equal to 2, drawn on two
 servers of eight GPUs. Each box shows a GPU’s rank and its coordinates
-[TP CP PP DP]; ranks are numbered with the first axis of the order
+[TP CP PP DP]. Ranks are numbered with the first axis of the order
 varying fastest. Choosing an axis draws its eight groups of two GPUs,
 teal when both members are in one server and magenta when the group
 crosses between servers. <em>Try:</em> in the default order [TP, CP, PP,
-DP], only the DP groups cross (GPU0 with GPU8); in the reversed order,
+DP], only the DP groups cross (GPU0 with GPU8). In the reversed order,
 the TP groups cross instead. At the Mechanism level the readout gives
 the rank distance within a group, the product of the degrees of the axes
-listed before it. The figure computes the groups exactly; it is a 16-GPU
+listed before it. The figure computes the groups exactly. It is a 16-GPU
 illustration of the rule, not a model of a full cluster.</p>
 </div>
 </section>
@@ -878,7 +878,7 @@ bytes moves
 per rank, an all-reduce twice that. Time is then
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mi>x</mi></msub><annotation encoding="application/x-tex">Q_x</annotation></semantics></math>
 divided by the bandwidth of the tier the group runs on (§3), plus
-latency terms that we neglect at these message sizes. The model, layer
+latency terms that we neglect at these message sizes. The model, layer,
 and batch symbols are 1.1’s
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 layers, hidden size
@@ -926,44 +926,43 @@ Q_{\mathrm{cp}} \;=\; n_{\mathrm{mb}}\,\frac{L}{p_{\mathrm{pp}}}\cdot 2\,\frac{p
 </annotation></semantics></math></li>
 <li><em>Pipeline parallelism.</em> Each stage boundary carries a
 micro-batch’s activations forward and their gradients backward, once per
-model chunk; the activations are split over the tensor-parallel ranks
+model chunk. The activations are split over the tensor-parallel ranks
 (with sequence parallelism) and over the CP ranks:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mspace width="0.167em"></mspace><mi>v</mi><mo>⋅</mo><mi>b</mi><mspace width="0.167em"></mspace><mfrac><mi>s</mi><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">p</mi></mrow></msub></mfrac><mspace width="0.167em"></mspace><mfrac><mrow><mi>h</mi><mspace width="0.167em"></mspace><mi>e</mi></mrow><mi>t</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
 Q_{\mathrm{pp}} \;=\; 2\,n_{\mathrm{mb}}\,v\cdot b\,\frac{s}{p_{\mathrm{cp}}}\,\frac{h\,e}{t} .
 </annotation></semantics></math></li>
 <li><em>Data parallelism, fully sharded as in Llama 3.</em> The
 parameters of a model-parallel shard are all-gathered once per step in
-BF16 (2 bytes; they are not resharded between forward and backward) and
-Llama 3 <span class="claim"
-src="2407.21783v3#S3.SS3.SSS2.p10">reduce-scatters gradients in FP32
-across data-parallel
+BF16 (2 bytes, not resharded between forward and backward) and Llama 3
+<span class="claim" src="2407.21783v3#S3.SS3.SSS2.p10">reduce-scatters
+gradients in FP32 across data-parallel
 workers</span><label id="note-22" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p10" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p10">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>
 (4 bytes):
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">p</mi></mrow></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">p</mi></mrow></msub></mfrac><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mfrac><mi>N</mi><mrow><mi>t</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
 Q_{\mathrm{dp}} \;=\; \frac{p_{\mathrm{dp}}-1}{p_{\mathrm{dp}}}\cdot (2 + 4)\,\frac{N}{t\,p_{\mathrm{pp}}} .
 </annotation></semantics></math></li>
 </ul>
-<p>Assumptions:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b = 1</annotation></semantics></math>;
-no activation recomputation (Llama 3 <span class="claim"
+<p>Assumptions: (i)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b = 1</annotation></semantics></math>,
+(ii) no activation recomputation (Llama 3 <span class="claim"
 src="2407.21783v3#S3.SS3.SSS2.p6">could pre-train Llama 3 on sequences
 of 8K tokens without activation
-checkpointing</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>;
-recomputation would add forward-pass collectives);
+checkpointing</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>,
+while recomputation would add forward-pass collectives), (iii)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">v = 1</annotation></semantics></math>
 for the pipeline term (Llama 3 interleaves but does not state
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>;
-the traffic grows with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>);
-ring algorithms; the uneven first and last stages averaged out. The
-formulas are this lecture’s model, written from the mechanisms in 4.1 to
-4.3; they are not taken from one paper.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>,
+and the traffic grows with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>),
+(iv) ring algorithms, and (v) the uneven first and last stages averaged
+out. The formulas are this lecture’s model, written from the mechanisms
+in 4.1 to 4.3. They are not taken from one paper.</p>
 <h3 id="llama-3-405b-worked">Llama 3 405B, worked</h3>
 <p>With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>126</mn></mrow><annotation encoding="application/x-tex">L = 126</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>16</mn><mo>,</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">h = 16{,}384</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">n_{kv} = 8</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">d_{\mathrm{head}} = 128</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">d_{\mathrm{head}} = 128</annotation></semantics></math>,
 and BF16 activations
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">e = 2</annotation></semantics></math>),
 one 8,192-token micro-batch’s activations are
@@ -975,11 +974,11 @@ MB. For the 16,384-GPU, 8K-context configuration
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">n_{\mathrm{mb}} = 16</annotation></semantics></math>):</p>
 <ul>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn><mo>×</mo><mn>7.875</mn><mo>×</mo><mn>8</mn><mo>×</mo><mstyle displaystyle="false"><mfrac><mn>7</mn><mn>8</mn></mfrac></mstyle><mo>×</mo><mn>268</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">MB</mtext><mo>≈</mo><mn>237</mn></mrow><annotation encoding="application/x-tex">Q_{\mathrm{tp}} = 16 \times 7.875 \times 8 \times \tfrac{7}{8} \times 268\ \text{MB} \approx 237</annotation></semantics></math>
-GB;</li>
+GB,</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>2</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>268</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">MB</mtext><mi>/</mi><mn>8</mn><mo>≈</mo><mn>1.07</mn></mrow><annotation encoding="application/x-tex">Q_{\mathrm{pp}} = 2 \times 16 \times 268\ \text{MB}/8 \approx 1.07</annotation></semantics></math>
-GB;</li>
+GB,</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>127</mn><mn>128</mn></mfrac></mstyle><mo>×</mo><mn>6</mn><mo>×</mo><mn>3.16</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>≈</mo><mn>18.8</mn></mrow><annotation encoding="application/x-tex">Q_{\mathrm{dp}} = \tfrac{127}{128} \times 6 \times 3.16 \times 10^{9} \approx 18.8</annotation></semantics></math>
-GB;</li>
+GB,</li>
 </ul>
 <p>and for the 128K-context configuration
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{cp}} = 16</annotation></semantics></math>,
@@ -994,8 +993,8 @@ GB, and one TP rank’s keys and values for the whole sequence are
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>131</mn><mo>,</mo><mn>072</mn><mo>×</mo><mn>8</mn><mo>×</mo><mn>128</mn><mo>×</mo><mn>2</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>67</mn></mrow><annotation encoding="application/x-tex">2 \times 131{,}072 \times 8 \times 128 \times 2/8 = 67</annotation></semantics></math>
 MB per layer, giving
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn><mo>×</mo><mn>7.875</mn><mo>×</mo><mn>2</mn><mo>×</mo><mstyle displaystyle="false"><mfrac><mn>15</mn><mn>16</mn></mfrac></mstyle><mo>×</mo><mn>67</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">MB</mtext><mo>≈</mo><mn>15.9</mn></mrow><annotation encoding="application/x-tex">Q_{\mathrm{cp}} = 16 \times 7.875 \times 2 \times \tfrac{15}{16} \times 67\ \text{MB} \approx 15.9</annotation></semantics></math>
-GB (all our arithmetic;
-<a class="figref" href="#fig-placement">Figure 2</a> computes them).</p>
+GB (all our arithmetic, computed in
+<a class="figref" href="#fig-placement">Figure 2</a>).</p>
 <p>For scale, a training step at the reported throughput takes about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>,</mo><mn>777</mn><mo>,</mo><mn>216</mn><mo>×</mo><mn>6</mn><mo>×</mo><mn>405</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>384</mn><mo>×</mo><mn>400</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>6.2</mn></mrow><annotation encoding="application/x-tex">16{,}777{,}216 \times 6 \times 405 \times 10^9 / (16{,}384 \times 400 \times 10^{12}) \approx 6.2</annotation></semantics></math>
 s on 16,384 GPUs at 8K context, 11.6 s on 8,192 GPUs and 6.5 s at 128K
@@ -1005,10 +1004,10 @@ FLOPs per token, 1.1 §2). All three leave out attention. At 8,192 tokens
 its FLOPs add about 4% (with the causal mask) to 8% (without) to the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>
 term; at 131,072 tokens they add between about two-thirds of it (with
-the causal mask, which halves the work) and 1.3 times it (without; 1.4
-§2; our arithmetic). The real steps are therefore longer, most of all at
-128K, and the communication shares computed against these step times
-below are upper bounds.</p>
+the causal mask, which halves the work) and 1.3 times it (without, from
+1.4 §2 and our arithmetic). The real steps are therefore longer, most of
+all at 128K, and the communication shares computed against these step
+times below are upper bounds.</p>
 <h3 id="frequency-and-overlap">Frequency and overlap</h3>
 <p>The cost of a transfer is the part of it the computation waits
 for.</p>
@@ -1047,7 +1046,7 @@ previous layer’s gradients while the current one computes (4.1).</li>
 </ul>
 <p>The ratio of bytes to compute therefore runs in the opposite
 direction to the tolerance for slow links. Tensor parallelism moves the
-most and can hide the least; data parallelism moves an order of
+most and can hide the least. Data parallelism moves an order of
 magnitude less and can hide most of it. That is the argument for the
 placement rule of the next section.</p>
 </section>
@@ -1099,20 +1098,20 @@ group of one axis are then a fixed number of ranks apart, the axis’s
 <em>stride</em>: the product of the degrees listed before it. All groups
 of that axis lie inside blocks of consecutive ranks whose size is the
 stride times the axis’s degree. If that block size is at most the server
-size (8), every group of the axis communicates over NVLink; if it is at
+size (8), every group of the axis communicates over NVLink. If it is at
 most the pod size (3,072 in Llama 3’s cluster) and divides it, every
-group stays in one pod; otherwise some or all groups cross pods. In
+group stays in one pod. Otherwise some or all groups cross pods. In
 Llama 3’s 16,384-GPU, 8K-context configuration, TP has stride 1 and
-block 8, so it stays in the server; PP has stride 8 and block 128, so it
-stays in a pod; DP has stride 128 and spans all 16,384 GPUs. At 128K
-context, CP has block 128 and PP block 2,048; since 2,048 does not
+block 8, so it stays in the server. PP has stride 8 and block 128, so it
+stays in a pod. DP has stride 128 and spans all 16,384 GPUs. At 128K
+context, CP has block 128 and PP block 2,048. Since 2,048 does not
 divide 3,072, three of the eight blocks straddle a pod boundary, and 3/8
 of the PP groups cross pods (our arithmetic). Llama 3’s <span
 class="claim" src="2407.21783v3#S3.SS3.SSS1.p4">model parallelism
 methods (see Section 3.3.2) and training job scheduler (Choudhury et
 al., 2024) are all optimized to be aware of network
 topology</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>,
-aiming to minimise traffic across pods; the actual assignment of ranks
+aiming to minimise traffic across pods. The actual assignment of ranks
 to servers is not published, so the numbering above is an
 assumption.</p>
 <p><a class="figref" href="#fig-placement">Figure 2</a> puts the
@@ -1137,17 +1136,17 @@ for each axis of Llama 3 405B, in seconds at the bandwidth of the tier
 the axis lands on: teal inside a server (NVLink, 450 GB/s per
 direction), ochre inside a 3,072-GPU pod and magenta across pods (both
 at the 50 GB/s of a 400 Gbit/s network card). Bytes come from the
-formulas of §2 for the chosen configuration of Llama 3’s Table 4; the
-tier from the axis order, with ranks numbered server by server; the
-dashed line is the step time implied by the reported throughput and
+formulas of §2 for the chosen configuration of Llama 3’s Table 4. The
+tier comes from the axis order, with ranks numbered server by server.
+The dashed line is the step time implied by the reported throughput and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>
 FLOPs per token. <em>Try:</em> the default (16,384 GPUs, 8K context,
 order [TP, CP, PP, DP]) gives TP 237 GB in 0.53 s inside the server, PP
-1.1 GB and DP 18.8 GB in 0.38 s across pods, against a 6.2 s step; the
+1.1 GB and DP 18.8 GB in 0.38 s across pods, against a 6.2 s step. The
 reversed order moves TP across pods at 4.7 s. The 128K-context
 configuration adds CP, 15.9 GB in 0.32 s inside a pod; there the PP bar
 is coloured as inside a pod although 3/8 of its groups cross pods (the
-readout gives the split; at 50 GB/s the time is the same). At the
+readout gives the split, and at 50 GB/s the time is the same). At the
 Mechanism level,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v = 4</annotation></semantics></math>
 chunks per pipeline rank quadruples the pipeline traffic. Bandwidth
@@ -1160,7 +1159,7 @@ and the scale-up domain</h3>
 <p>Expert parallelism’s all-to-all is, like tensor parallelism, on the
 critical path of every mixture-of-experts layer unless it is overlapped
 (4.4), and it does not fit in one 8-GPU server for large expert counts.
-DeepSeek-V3’s 64-way expert parallelism spans 8 nodes; its cluster’s
+DeepSeek-V3’s 64-way expert parallelism spans 8 nodes. Its cluster’s
 <span class="claim" src="2412.19437v2#S3.SS2.SSS2.p1">NVLink offers a
 bandwidth of 160 GB/s, roughly 3.2 times that of IB (50
 GB/s)</span><label id="note-29" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.p1">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.2 Efficient Implementation of Cross-Node All-to-All…</a></span></span>,
@@ -1174,8 +1173,8 @@ the group: to keep expert-parallel communication inside the overlap
 window of its pipeline schedule, it adopted <span class="claim"
 src="2507.20534v2#S2.SS4.SSS2.Px2.p1">the smallest feasible EP
 parallelization strategy, specifically EP =
-16</span><label id="note-30" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px2.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘Smaller EP size’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>).
+16</span><label id="note-30" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px2.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Smaller EP size’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).
 Rack-scale systems change the tiers themselves: a GB300 NVL72 rack <span
 class="claim"
 src="url_developer-nvidia-com-blog-nvidia-blackwell-tops-mlperf-train#p3">connects
@@ -1197,12 +1196,12 @@ rules of thumb from its experiments on H100 clusters
 FSDP alone <span class="claim" src="2410.06511v3#S3.SS3.SSS1.p1">is
 often sufficient as the first degree of parallelism when communication
 is faster than computation (e.g., up to 512
-GPUs)</span><label id="note-33" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S3.SS3.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p1">Liang et al. 2024, Section 3.3 Scaling with TorchTitan 4D Parallelism, ‘3.3.1 Scaling with FSDP’</a></span></span>;
-beyond that, <span class="claim"
+GPUs)</span><label id="note-33" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S3.SS3.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p1">Liang et al. 2024, Section 3.3 Scaling with TorchTitan 4D Parallelism, ‘3.3.1 Scaling with FSDP’</a></span></span>.
+Beyond that, <span class="claim"
 src="2410.06511v3#S3.SS3.SSS1.p1">collective latency increases linearly
 with the world
-size</span><sup class="sn-ref"><a href="#note-33" title="Same source as note 33">33</a></sup>
-and tensor and pipeline parallelism are added; tensor parallelism stays
+size</span><sup class="sn-ref"><a href="#note-33" title="Same source as note 33">33</a></sup>,
+and tensor and pipeline parallelism are added. Tensor parallelism stays
 within a server, and <span class="claim"
 src="2410.06511v3#S3.SS3.SSS2.p1">scaling beyond 4192 GPUs requires
 combining TP with
@@ -1212,20 +1211,20 @@ src="2410.06511v3#S3.SS3.SSS4.p1">TP usually keeps the innner-most
 DeviceMesh
 dimension</span><label id="note-34" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S3.SS3.SSS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS4.p1">Liang et al. 2024, Section 3.3 Scaling with TorchTitan 4D Parallelism, ‘3.3.4 Long Context Training and 4D P…</a></span></span>.
 These are statements about the configurations TorchTitan tested, not
-derived limits; the 512 and 4,192 GPU thresholds depend on the model,
-the batch and the network.</p>
+derived limits. The 512 and 4,192 GPU thresholds depend on the model,
+the batch, and the network.</p>
 <p>4.1 §3 applies the same reasoning inside data parallelism: hybrid
 sharding keeps the sharding group inside a fast domain and replicates
 across it.</p>
 </section>
-<section id="automatic-parallelization-and-production-practice"
+<section id="automatic-parallelisation-and-production-practice"
 class="core">
-<h2>4. Automatic parallelization and production practice</h2>
+<h2>4. Automatic parallelisation and production practice</h2>
 <div class="l1">
-<p><strong>In short.</strong> Choosing the degrees, the order and the
+<p><strong>In short.</strong> Choosing the degrees, the order, and the
 per-layer sharding by hand takes expert time, so several systems search
 for a plan automatically. Some propagate a few sharding hints from the
-user to the whole program; others search a space of plans with a cost
+user to the whole program. Others search a space of plans with a cost
 model. Each reports speed-ups over its own baselines, but on 64 GPUs or
 fewer, with the exception of the annotation-driven GSPMD. Published
 frontier runs describe hand-built plans, chosen with memory estimators
@@ -1246,14 +1245,14 @@ and <span class="claim" src="2105.04663v2#abstract">infers the
 partitioning for every operator based on limited user
 annotations</span><sup class="sn-ref"><a href="#note-35" title="Same source as note 35">35</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2105.04663" target="_blank" rel="noopener" data-title="GSPMD: General and Scalable Parallelization for ML Computation Graphs" data-authors="Yuanzhong Xu, HyoukJoong Lee, Dehao Chen, and 13 others">Xu et al. 2021</a>).
-The user still chooses the mesh and the main shardings; the compiler
+The user still chooses the mesh and the main shardings. The compiler
 fills in the rest (1.3 §4 describes the mechanism). PartIR keeps the
 propagation but separates the strategy from the model code, with <span
 class="claim" src="2401.11202v4#abstract">a schedule-like API that
 incrementally rewrites the ML program intermediate representation (IR)
 after each
-strategy</span><label id="note-36" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.11202v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Alabed et al. 2024, abstract</a></span></span>;
-its propagation <span class="claim" src="2401.11202v4#S1.p4">avoids
+strategy</span><label id="note-36" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.11202v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Alabed et al. 2024, abstract</a></span></span>.
+Its propagation <span class="claim" src="2401.11202v4#S1.p4">avoids
 cost-based heuristics, relying instead on rewrite rules derived from the
 algebraic semantics of each
 operation</span><label id="note-37" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.11202v4#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Alabed et al. 2024, 1. Introduction</a></span></span>
@@ -1274,7 +1273,7 @@ its sub-mesh
 Galvatron-BMW uses <span class="claim" src="2307.02031v2#abstract">a
 decision tree approach for decomposition and
 pruning</span><label id="note-40" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.02031v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wang et al. 2023b, abstract</a></span></span>
-and dynamic programming over hybrid data, tensor, pipeline and sharded
+and dynamic programming over hybrid data, tensor, pipeline, and sharded
 data parallelism
 (<a class="cite" href="https://arxiv.org/abs/2307.02031" target="_blank" rel="noopener" data-title="Improving Automatic Parallel Training via Balanced Memory Workload Optimization" data-authors="Yujie Wang, Youhe Jiang, Xupeng Miao, and 5 others">Wang et al. 2023b</a>).
 nnScaler lets <span class="claim"
@@ -1363,8 +1362,8 @@ speedup on 4
 nodes</span><label id="note-43" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2201.12023v3#S8.SS1.p11" target="_blank" rel="noopener" title="paragraph S8.SS1.p11">Zheng et al. 2022, Section 8.1 End-to-End Performance</a></span></span>
 and <span class="claim" src="2201.12023v3#S8.SS1.p11">maintains linear
 scaling on 16 GPUs and scales well to 64
-GPUs</span><sup class="sn-ref"><a href="#note-43" title="Same source as note 43">43</a></sup>;
-on GPT-3-style models, <span class="claim"
+GPUs</span><sup class="sn-ref"><a href="#note-43" title="Same source as note 43">43</a></sup>.
+On GPT-3-style models, <span class="claim"
 src="2201.12023v3#S8.SS1.p8">compared to Megatron-LM, Alpa automatically
 generates execution plans and even achieves slightly better scaling on
 several
@@ -1410,9 +1409,9 @@ GPUs</span><label id="note-48" for="sn-65" class="margin-toggle sidenote-number"
 comparable with each other: each planner chose different baselines,
 models and hardware. A large ratio can come from a configuration the
 baseline could not express or that ran out of memory in the baseline,
-rather than from a better plan for a configuration both support; the
+rather than from a better plan for a configuration both support. The
 papers do not always separate the two. And the clusters evaluated are of
-32 to 64 GPUs, where the tiers of §3 are one or two levels deep; at that
+32 to 64 GPUs, where the tiers of §3 are one or two levels deep. At that
 scale Alpa’s “intra-op only” plans already <span class="claim"
 src="2201.12023v3#S8.SS1.p8">perform poorly on more than 16 GPUs because
 even the best plan has to communicate tensors heavily on cross-node
@@ -1450,7 +1449,7 @@ configurations</span><sup class="sn-ref"><a href="#note-25" title="Same source a
 DeepSeek-V3 and Kimi K2 describe configurations derived from their own
 pipeline schedules and memory budgets (§1, §3). Framework support has
 moved toward composable building blocks rather than search: TorchTitan
-composes FSDP, tensor, pipeline and context parallelism over one device
+composes FSDP, tensor, pipeline, and context parallelism over one device
 mesh and reports gains from stacking optimisations of <span
 class="claim" src="2410.06511v3#abstract">65.08% on Llama 3.1 8B at 128
 GPU scale (1D), 12.59% on Llama 3.1 70B at 256 GPU scale (2D), to 30% on
@@ -1463,8 +1462,8 @@ attention and expert layers
 (<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>).
 In each case the parallel configuration is an input chosen by the
 user.</p>
-<p>What is missing is a published test of a planner at frontier scale;
-§10 lists what such a test would need to report.</p>
+<p>What is missing is a published test of a planner at frontier scale,
+and §10 lists what such a test would need to report.</p>
 </section>
 <section
 id="training-across-data-centres-with-infrequent-synchronisation"
@@ -1480,8 +1479,8 @@ site train its own copy for H steps and only then averages how far each
 copy has moved, and applies that average with a second, outer optimizer.
 Communication falls by a factor of about H. The open question is the
 cost in model quality: at 4B and 10B parameters with two copies, the
-published results show no loss, and with four copies a small one;
-another group reports sixteen copies nearly matching a single copy at
+published results show no loss, and with four copies a small one.
+Another group reports sixteen copies nearly matching a single copy at
 15B with a different inner optimizer.</p>
 </div>
 <h3 id="the-data-parallel-axis-across-sites">The data-parallel axis
@@ -1557,7 +1556,7 @@ because
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-are 1.1’s tensor-parallel degree, inverse bandwidth and latency and the
+are 1.1’s tensor-parallel degree, inverse bandwidth, and latency and the
 bare symbols
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
@@ -1571,8 +1570,8 @@ is called a <span class="term"
 data-def="In DiLoCo and related methods, the difference between the parameters at the last synchronisation and a replica’s parameters after its inner steps, averaged across replicas and fed to an outer optimizer (4.5)."
 tabindex="0">pseudo-gradient</span>, or <span class="claim"
 src="2503.09799v1#S2.SS1.p2">an outer
-gradient</span><label id="note-54" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Charles et al. 2025, Section 2.1 DiLoCo: Distributed Low-Communication</a></span></span>;
-<span class="claim"
+gradient</span><label id="note-54" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Charles et al. 2025, Section 2.1 DiLoCo: Distributed Low-Communication</a></span></span>,
+and <span class="claim"
 src="2503.09799v1#S2.SS1.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">Δ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">\Delta^{(t)}</annotation></semantics></math>
 is generally not a gradient of any
 function</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>
@@ -1602,13 +1601,13 @@ size is
 but each of the DiLoCo replicas uses a local batch of size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">B/M</annotation></semantics></math></span><label id="note-58" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Charles et al. 2025, Section 2.2 Data-Parallel versus DiLoCo</a></span></span>.
 The outer state costs memory: Streaming DiLoCo counts parameters, Adam’s
-two moments, the outer copy of the parameters and the outer momentum, so
-<span class="claim" src="2501.18512v1#S2.SS5.p1">our method requires
+two moments, the outer copy of the parameters, and the outer momentum,
+so <span class="claim" src="2501.18512v1#S2.SS5.p1">our method requires
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>66</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">66\%</annotation></semantics></math>
 ( <span class="math inline">$\nicefrac{{5}}{{3}}$</span> ) more memory
 compared to
 Data-Parallel</span><label id="note-59" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18512v1#S2.SS5.p1" target="_blank" rel="noopener" title="paragraph S2.SS5.p1">Douillard et al. 2025, Section 2.5 Discussion on the memory overhead</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2501.18512" target="_blank" rel="noopener" data-title="Streaming DiLoCo with overlapping communication: Towards a Distributed Free Lunch" data-authors="Arthur Douillard, Yanislav Donchev, Keith Rush, and 11 others">Douillard et al. 2025</a>);
+(<a class="cite" href="https://arxiv.org/abs/2501.18512" target="_blank" rel="noopener" data-title="Streaming DiLoCo with overlapping communication: Towards a Distributed Free Lunch" data-authors="Arthur Douillard, Yanislav Donchev, Keith Rush, and 11 others">Douillard et al. 2025</a>).
 INTELLECT-1’s implementation <span class="claim"
 src="2412.01152v1#S2.SS1.p1">maintains the same GPU memory footprint as
 standard distributed
@@ -1641,7 +1640,9 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mn>0</mn></msub><annotation encoding="application/x-tex">W_0</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mn>1</mn></msub><annotation encoding="application/x-tex">W_1</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\varepsilon_0</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\varepsilon_1</annotation></semantics></math>;
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\varepsilon_1</annotation></semantics></math>,
+where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
 is 1.1’s work), and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
@@ -1668,7 +1669,7 @@ communication
 cost</span><label id="note-63" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#A1.SS2.SSS0.Px3.p3" target="_blank" rel="noopener" title="paragraph A1.SS2.SSS0.Px3.p3">Charles et al. 2025, A.2 Communication Time, ‘DiLoCo, M ≥ 2 Mgeq 2’</a></span></span>.
 With 400 Gbit/s inside and 100 Gbit/s across sites,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">H \ge 4</annotation></semantics></math>
-suffices (our arithmetic); the archetypes they use, from <span
+suffices (our arithmetic). The archetypes they use, from <span
 class="claim" src="2503.09799v1#A1.SS3.p2">400 gigabits per second and a
 latency of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mtext mathvariant="normal">high</mtext></msub><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\varepsilon_{\text{high}}=10^{-4}</annotation></semantics></math>
@@ -1681,7 +1682,7 @@ networks</span><label id="note-65" for="sn-89" class="margin-toggle sidenote-num
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">e = 2</annotation></semantics></math>),
 100 Gbit/s (12.5 GB/s) between sites, and the compute time per step that
 Charles et al. assume for Llama 3 405B in their Table 6, 26 s (from
-Kaplan’s FLOP rule at 60% utilisation; an assumption of that table).
+Kaplan’s FLOP rule at 60% utilisation, an assumption of that table).
 Neglecting the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mi>G</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1 - 1/G)</annotation></semantics></math>
 factor and latency, one cross-site all-reduce takes
@@ -1695,7 +1696,7 @@ DiLoCo with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">H = 100</annotation></semantics></math>
 pays 1.30 s per step on average,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">U</mi></mrow><mo>=</mo><mn>95.3</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\mathrm{CU} = 95.3\%</annotation></semantics></math>
-(all our arithmetic;
+(all our arithmetic, computed in
 <a class="figref" href="#fig-diloco">Figure 3</a>).</p>
 <p>The example leaves out the first, in-site term of the bound, and
 needs to say why. Charles et al.’s model gives each compute node the
@@ -1713,7 +1714,7 @@ step for Llama 3’s configuration, about 0.4 s at 50 GB/s, largely
 overlapped. We read
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>1</mn></msub><annotation encoding="application/x-tex">B_1</annotation></semantics></math>
 in the same way, as the bandwidth available to one exchange of the whole
-pseudo-gradient between sites; if every GPU had its own share of the
+pseudo-gradient between sites. If every GPU had its own share of the
 cross-site capacity, the cross-site term would shrink by the same
 sharding. Charles et al.’s own Table 6 uses <span class="claim"
 src="2503.09799v1#S5.T6">Streaming DiLoCo’s
@@ -1722,20 +1723,20 @@ whose assumptions about overlap the paper does not state, and gives for
 this model, with data parallelism, <span class="claim"
 src="2503.09799v1#S5.T6">126.5, 222.3, 268.3, 323.8 and
 323.8</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup>
-Gbit/s for 50, 80, 90, 95 and 99% utilisation, and with DiLoCo at
+Gbit/s for 50, 80, 90, 95, and 99% utilisation, and with DiLoCo at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">H = 100</annotation></semantics></math>,
 <span class="claim" src="2503.09799v1#S5.T6">2.0, 7.5, 16.0, 33.9 and
 126.5</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup>.
 Our no-overlap bound needs 94.7 Gbit/s for 95% at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">H = 100</annotation></semantics></math>,
-2.8 times the simulated 33.9; for data parallelism it needs about 9,500
+2.8 times the simulated 33.9. For data parallelism it needs about 9,500
 Gbit/s, 29 times the simulated 323.8 (our arithmetic). Charles et
 al. treat overlapping the outer communication with computation as a
 separate setting, whose <span class="claim"
 src="2503.09799v1#A1.SS2.SSS0.Px5.p1">impact on scaling would need to be
 examined
-independently</span><label id="note-67" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#A1.SS2.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph A1.SS2.SSS0.Px5.p1">Charles et al. 2025, A.2 Communication Time, ‘Overlapping communications’</a></span></span>;
-since the simulator’s assumptions are not stated, we do not reconcile
+independently</span><label id="note-67" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#A1.SS2.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph A1.SS2.SSS0.Px5.p1">Charles et al. 2025, A.2 Communication Time, ‘Overlapping communications’</a></span></span>.
+Since the simulator’s assumptions are not stated, we do not reconcile
 the two. The bound and the simulation agree that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
 in the hundreds brings a cross-site link of tens of Gbit/s within reach,
@@ -1745,9 +1746,9 @@ and the simulation is the more optimistic.</p>
 by compute plus cross-site communication time, against the number of
 inner steps
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
-between synchronisations (log scale;
+between synchronisations (log scale, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">H = 1</annotation></semantics></math>
-is data parallelism), for the lower bound
+as data parallelism), for the lower bound
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>e</mi><mi>N</mi><mi>/</mi><msub><mi>B</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">2eN/B_1</annotation></semantics></math>
 per synchronisation divided by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>.
@@ -1758,12 +1759,12 @@ Table 6 (0.8 s for 10B, 26 s for Llama 3 405B, 20 s for DeepSeek-V3
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">H = 100</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>95</mn></mrow><annotation encoding="application/x-tex">H = 95</annotation></semantics></math>
-for 95%; at 10 Gbit/s even
+for 95%. At 10 Gbit/s even
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">H = 100</annotation></semantics></math>
 gives 66.7%. At the Mechanism level, 8-bit or 4-bit values halve or
 quarter the communication. The figure assumes no overlap of
 communication with computation, leaves out the all-reduce inside each
-site (per GPU, only its shard, about 0.4 s for Llama 3 405B; see the
+site (per GPU, only its shard, about 0.4 s for Llama 3 405B. See the
 text) and says nothing about model quality, which depends on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
 and
@@ -1794,7 +1795,7 @@ class="claim" src="2503.09799v1#S4.T5">2.224 and 2.090 for data
 parallelism; 2.219 and 2.086 with one replica; 2.220 and 2.086 with two;
 2.230 (+0.18%) and 2.096 (+0.29%) with
 four</span><label id="note-71" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#S4.T5" target="_blank" rel="noopener" title="paragraph S4.T5">Charles et al. 2025, Table 5</a></span></span>.
-One and two replicas did slightly better than data parallelism; four did
+One and two replicas did slightly better than data parallelism. Four did
 slightly worse. One replica brings no communication saving.</li>
 <li>On the swept sizes, <span class="claim" src="2503.09799v1#S4.p3">on
 most model sizes, DiLoCo with
@@ -1841,7 +1842,7 @@ throughout</span><label id="note-77" for="sn-103" class="margin-toggle sidenote-
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">H = 30</annotation></semantics></math>
 unless stated, and simulated rather than physically separate sites. The
 claim supported is that with two replicas, at 4B and 10B, infrequent
-synchronisation did not cost loss in these runs; the sweeps also covered
+synchronisation did not cost loss in these runs. The sweeps also covered
 <span class="claim"
 src="2503.09799v1#S6.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">M\in\{1,2,4,8\}</annotation></semantics></math>
 … on models of size
@@ -1852,7 +1853,7 @@ where eight replicas cost the most (at 35M, <span class="claim"
 src="2503.09799v1#S4.T4">3.621 against 3.485 for data parallelism,
 +3.9%</span><label id="note-79" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Charles et al. 2025, Table 4</a></span></span>).
 Larger replica counts at larger sizes come from other groups: MuLoCo
-trained DiLoCo, MuLoCo and data-parallel baselines at 15B with one and
+trained DiLoCo, MuLoCo, and data-parallel baselines at 15B with one and
 sixteen workers (§6), and SparseLoCo was used for a 72B run without a
 matched baseline (§6). No study compares DiLoCo with data parallelism,
 on equal terms, at hundreds of billions of parameters.</p>
@@ -1889,21 +1890,21 @@ Charles et al. add that Streaming DiLoCo <span class="claim"
 src="2503.09799v1#A1.SS2.SSS0.Px4.p1">reduces peak communication over
 any step, but does not reduce total communication across
 training</span><label id="note-83" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#A1.SS2.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph A1.SS2.SSS0.Px4.p1">Charles et al. 2025, A.2 Communication Time, ‘Streaming DiLoCo’</a></span></span>
-relative to DiLoCo; the 400× is against data parallelism and combines
+relative to DiLoCo. The 400× is against data parallelism and combines
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>,
 quantisation and fragments.</p>
 </section>
 <section id="compression-and-decentralised-runs" class="core">
 <h2>6. Compression and decentralised runs</h2>
 <div class="l1">
-<p><strong>In short.</strong> Synchronising less often is one lever;
-sending fewer bits per synchronisation is the other. The values can be
+<p><strong>In short.</strong> Synchronising less often is one lever.
+Sending fewer bits per synchronisation is the other. The values can be
 quantised to 8 or 4 bits, or only the largest few percent of entries
 sent, with the rest kept locally and added in later. INTELLECT-1 trained
 a 10B model on 1 trillion tokens over nodes on three continents this
 way, spending 4 to 17% of the time on communication. Newer methods
 report hundreds to thousands of times less traffic than data
-parallelism, each in one paper and mostly at 2B parameters or less; the
+parallelism, each in one paper and mostly at 2B parameters or less. The
 exceptions are a 15B comparison with sixteen workers and a 72B
 collaborative run reported without a matched baseline.</p>
 </div>
@@ -1916,7 +1917,7 @@ providers</span><label id="note-84" for="sn-114" class="margin-toggle sidenote-n
 <span class="claim" src="2412.01152v1#S1.p2">on up to 112 H100 GPUs
 simultaneously</span><label id="note-85" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.01152v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Jaghouar et al. 2024, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2412.01152" target="_blank" rel="noopener" data-title="INTELLECT-1 Technical Report" data-authors="Sami Jaghouar, Jack Min Ong, Manveer Basra, and 9 others">Jaghouar et al. 2024</a>).
-Each node of eight GPUs is one replica: inside it, FSDP; across nodes,
+Each node of eight GPUs is one replica: inside it, FSDP. Across nodes,
 DiLoCo, where <span class="claim" src="2412.01152v1#S2.SS3.p2">the
 all-reduce operation of the outer optimizer is orchestrated such that
 only ranks responsible for the same shard
@@ -1948,16 +1949,16 @@ with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>=</mo><mn>38</mn><mo>×</mo><mn>60</mn><mo>=</mo><mn>2</mn><mo>,</mo><mn>280</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{inner}} = 38 \times 60 = 2{,}280</annotation></semantics></math>
 s:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>280</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>383</mn><mo>=</mo><mn>95.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">2{,}280/2{,}383 = 95.7\%</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>280</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>662</mn><mo>=</mo><mn>85.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">2{,}280/2{,}662 = 85.6\%</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>280</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>662</mn><mo>=</mo><mn>85.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">2{,}280/2{,}662 = 85.6\%</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>280</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>749</mn><mo>=</mo><mn>82.9</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">2{,}280/2{,}749 = 82.9\%</annotation></semantics></math>,
 the last within rounding of the printed 83.0 (our arithmetic). The MFU
 column falls in proportion:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>43.3</mn><mo>×</mo><mn>0.83</mn><mo>=</mo><mn>35.9</mn></mrow><annotation encoding="application/x-tex">43.3 \times 0.83 = 35.9</annotation></semantics></math>
-(our arithmetic). The all-reduce is not overlapped with the inner steps;
-a non-overlapped exchange per synchronisation is exactly the regime of
+(our arithmetic). The all-reduce is not overlapped with the inner steps.
+A non-overlapped exchange per synchronisation is exactly the regime of
 <a class="figref" href="#fig-diloco">Figure 3</a>.</p>
-<p>Nodes joined and left during training; a non-blocking join was tried,
+<p>Nodes joined and left during training. A non-blocking join was tried,
 but <span class="claim" src="2412.01152v1#S2.SS4.SSS2.p3">we observed
 small loss spikes in the new joiners’ initial
 steps</span><label id="note-91" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.01152v1#S2.SS4.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p3">Jaghouar et al. 2024, Section 2.4 Fault Tolerance and Dynamic Node Management, ‘2.4.2 Peer to Peer Checkpoint T…</a></span></span>,
@@ -2004,8 +2005,8 @@ src="2411.19870v2#S3.SS3.p2">using
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">k=8</annotation></semantics></math>
 already cuts data transfer by 85 times (7.5 MB vs. 637 MB) with no loss
 in
-accuracy</span><label id="note-96" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.19870v2#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Peng et al. 2024, Section 3.3 Downstream Evaluation</a></span></span>;
-at 1B, <span class="claim" src="2411.19870v2#S3.SS3.p2">55 MB per
+accuracy</span><label id="note-96" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.19870v2#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Peng et al. 2024, Section 3.3 Downstream Evaluation</a></span></span>.
+At 1B, <span class="claim" src="2411.19870v2#S3.SS3.p2">55 MB per
 step—an efficiency gain of 44
 times</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 96">96</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2411.19870" target="_blank" rel="noopener" data-title="DeMo: Decoupled Momentum Optimization" data-authors="Bowen Peng, Lizhang Chen, Baiyu Su, and 3 others">Peng et al. 2024</a>).
@@ -2036,7 +2037,7 @@ src="2508.15706v3#S4.SS4.SSS0.Px8.p1">was used in a real-world,
 collaborative, globally distributed training run of a 72B-parameter LLM
 in a low-bandwidth
 environment</span><label id="note-100" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.15706v3#S4.SS4.SSS0.Px8.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px8.p1">Sarfi et al. 2025, Section 4.4 SparseLoCo Evaluations, ‘Large scale deployment’</a></span></span>,
-the largest such run they know of; they judge the resulting model <span
+the largest such run they know of. They judge the resulting model <span
 class="claim" src="2508.15706v3#S4.SS4.SSS0.Px8.p1">competitive with
 similar models trained and open-sourced in high-bandwidth cluster
 settings</span><sup class="sn-ref"><a href="#note-100" title="Same source as note 100">100</a></sup>,
@@ -2184,8 +2185,8 @@ DiLoCo</span><sup class="sn-ref"><a href="#note-105" title="Same source as note 
 and <span class="claim" src="2508.15706v3#S3.T1">2.70 with 17.21 MB over
 163 for SparseLoCo at 3.12% density and 2
 bits</span><sup class="sn-ref"><a href="#note-105" title="Same source as note 105">105</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2508.15706" target="_blank" rel="noopener" data-title="Overcoming the Communication-Performance Tradeoff in LLM Pretraining" data-authors="Amir Sarfi, Benjamin Thérien, Joel Lidin, Eugene Belilovsky">Sarfi et al. 2025</a>);
-it improves on DiLoCo in loss, and data parallelism with AdamW remains
+(<a class="cite" href="https://arxiv.org/abs/2508.15706" target="_blank" rel="noopener" data-title="Overcoming the Communication-Performance Tradeoff in LLM Pretraining" data-authors="Amir Sarfi, Benjamin Thérien, Joel Lidin, Eugene Belilovsky">Sarfi et al. 2025</a>).
+It improves on DiLoCo in loss, and data parallelism with AdamW remains
 marginally the best. At 2B parameters with sixteen peers, its Table 4
 gives <span class="claim" src="2508.15706v3#S4.T4">a loss of 2.34 for
 AdamW data parallelism, 2.37 for DiLoCo and 2.36 for
@@ -2208,8 +2209,8 @@ perplexity
 increase</span><label id="note-108" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.03371v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Nedelkoski et al. 2025, Section 1 Introduction</a></span></span>,
 on <span class="claim" src="2510.03371v1#S3.SS1.p3">2 and 4
 nodes</span><label id="note-109" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.03371v1#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Nedelkoski et al. 2025, Section 3.1 Evaluation loss and communication</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2510.03371" target="_blank" rel="noopener" data-title="Distributed Low-Communication Training with Decoupled Momentum Optimization" data-authors="Sasho Nedelkoski, Alexander Acker, Odej Kao, and 2 others">Nedelkoski et al. 2025</a>);
-the transformer is small, <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2510.03371" target="_blank" rel="noopener" data-title="Distributed Low-Communication Training with Decoupled Momentum Optimization" data-authors="Sasho Nedelkoski, Alexander Acker, Odej Kao, and 2 others">Nedelkoski et al. 2025</a>).
+The transformer is small, <span class="claim"
 src="2510.03371v1#A1.SS4.p1">3 hidden layers, each containing 16
 self-attention heads, with an embedding dimension of
 896</span><label id="note-110" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.03371v1#A1.SS4.p1" target="_blank" rel="noopener" title="paragraph A1.SS4.p1">Nedelkoski et al. 2025, A.4 Additional details to the experimental setup</a></span></span>,
@@ -2219,8 +2220,8 @@ GPUs</span><sup class="sn-ref"><a href="#note-110" title="Same source as note 11
 MuLoCo’s largest runs <span class="claim" src="2505.23725v3#S5.p9">use
 HSDP with 16 FSDP ranks and 64 data-parallel
 ranks</span><label id="note-111" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.23725v3#S5.p9" target="_blank" rel="noopener" title="paragraph S5.p9">Thérien et al. 2025, Section 5 Empirical Evaluation</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2505.23725" target="_blank" rel="noopener" data-title="MuLoCo: Muon is a practical inner optimizer for DiLoCo" data-authors="Benjamin Thérien, Xiaolong Huang, Aaron Defazio, and 2 others">Thérien et al. 2025</a>);
-at that size it trained <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2505.23725" target="_blank" rel="noopener" data-title="MuLoCo: Muon is a practical inner optimizer for DiLoCo" data-authors="Benjamin Thérien, Xiaolong Huang, Aaron Defazio, and 2 others">Thérien et al. 2025</a>).
+At that size it trained <span class="claim"
 src="2505.23725v3#abstract">each method (six in total) using
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K=1</annotation></semantics></math>
 and
@@ -2235,8 +2236,8 @@ on <span class="claim"
 src="url_epfl-ch-labs-sacs-wp-content-uploads-2025-02-2024-fall-mika#p61">a
 data budget of 1B
 tokens</span><label id="note-113" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.epfl.ch/labs/sacs/wp-content/uploads/2025/02/2024-fall-mika.pdf" target="_blank" rel="noopener" title="paragraph p61">Senghaas 2025, EPFL project report (DiLoCo-SWARM), 4.2. Main Experiment: DiLoCo-SWARM</a></span></span>
-(<a class="cite" href="https://www.epfl.ch/labs/sacs/wp-content/uploads/2025/02/2024-fall-mika.pdf" target="_blank" rel="noopener" data-title="´ECOLE POLYTECHNIQUE F´ED´ERALE DE LAUSANNE">Senghaas 2025, EPFL project report (DiLoCo-SWARM)</a>);
-it is a course report, not a peer-reviewed result.</p>
+(<a class="cite" href="https://www.epfl.ch/labs/sacs/wp-content/uploads/2025/02/2024-fall-mika.pdf" target="_blank" rel="noopener" data-title="´ECOLE POLYTECHNIQUE F´ED´ERALE DE LAUSANNE">Senghaas 2025, EPFL project report (DiLoCo-SWARM)</a>).
+It is a course report, not a peer-reviewed result.</p>
 <p>None of these has been reproduced by a third party at the scale of
 §7, and the ratios are against different baselines (FP32 or BF16 data
 parallelism, dense DiLoCo at a given
@@ -2250,7 +2251,7 @@ so they cannot be ranked against each other from the papers.</p>
 <p><strong>In short.</strong> Published frontier runs share a pattern:
 the most communication-heavy split stays inside the fastest domain,
 pipeline parallelism spans servers, and data parallelism covers the
-rest. Dense models use tensor parallelism inside the server; the
+rest. Dense models use tensor parallelism inside the server. The
 mixture-of-experts runs in this lecture drop it and use expert
 parallelism instead. The benchmark results of 2026 time a fixed segment
 of these models’ training to a target quality: minutes on 2,000 to 8,000
@@ -2304,7 +2305,7 @@ RoCE per node</td>
 multiples of 32 nodes</td>
 <td style="text-align: left;">not reported as MFU</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>)</td>
+style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;">INTELLECT-1</td>
@@ -2325,26 +2326,26 @@ hours</span><label id="note-114" for="sn-153" class="margin-toggle sidenote-numb
 per trillion tokens, <span class="claim" src="2412.19437v2#S1.p6">3.7
 days on our cluster with 2048 H800
 GPUs</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>);
-the throughput and utilisation it implies are worked out in 1.1 §5 and
+(<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>).
+The throughput and utilisation it implies are worked out in 1.1 §5 and
 are not repeated here. Kimi K2’s nodes each have <span class="claim"
 src="2507.20534v2#S2.SS4.SSS1.p1">2 TB RAM and 8 GPUs connected by
 NVLink and NVSwitch within
-nodes</span><label id="note-115" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS1.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘2.4.1 Compute Cluster’</a></span></span>,
+nodes</span><label id="note-115" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS1.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.1 Compute Cluster’</a></span></span>,
 and its design aim is reuse: <span class="claim"
 src="2507.20534v2#S2.SS4.SSS2.p3">an identical parallelism configuration
 for both small- and large-scale
-experiments</span><label id="note-116" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p3">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>).
+experiments</span><label id="note-116" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p3">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).
 Kimi K2 also rejected DeepSeek’s bidirectional pipeline schedule because
 it <span class="claim" src="2507.20534v2#S2.SS4.SSS2.Px1.p1">doubles the
 memory required for parameters and
-gradients</span><label id="note-117" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px1.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’</a></span></span>,
+gradients</span><label id="note-117" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px1.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’</a></span></span>,
 a cost it judged too high at over a trillion parameters (4.3 compares
 the schedules).</p>
 <p>Two compositions recur. Dense runs keep tensor parallelism at the
 server size (8) and add pipeline stages until the model-parallel shard
-fits; the data-parallel degree is what remains, bounded by the batch
+fits. The data-parallel degree is what remains, bounded by the batch
 (§1). The mixture-of-experts runs keep expert parallelism as small as
 memory allows (Kimi K2) or confine its traffic with routing limits
 (DeepSeek-V3), and avoid tensor parallelism altogether. Cross-site
@@ -2364,7 +2365,7 @@ as a benchmark, NVIDIA’s post lists <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-blackwell-tops-mlperf-train#t1">DeepSeek-V3
 on 8,192 GB300 NVL72 GPUs in 2.02
 minutes</span><label id="note-119" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA 2026, MLPerf Training v6.0 post, Unprecedented scale and throughput across the scale-out fabric</a></span></span>
-and Llama 3.1 405B on 8,192 GB200 GPUs in 7.07 minutes; at this size the
+and Llama 3.1 405B on 8,192 GB200 GPUs in 7.07 minutes. At this size the
 entries were submitted by partners, <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-blackwell-tops-mlperf-train#p4">NVIDIA
 cloud service provider partners scaled up to 8,192 Blackwell
@@ -2402,21 +2403,21 @@ From its own numbers, doubling from 2,048 to 4,096 GPUs cut the time by
 76% (our arithmetic). The parallel configurations of these submissions
 are not given in the two sources.</p>
 <p>The NVIDIA post attributes measured end-to-end gains to individual
-changes in the software, each on this benchmark: router fusions and
+changes in the software, each on this benchmark: (i) router fusions and
 tuning of the expert-parallel communication library, <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-blackwell-tops-mlperf-train#p17">a
 performance gain of 5%
-end-to-end</span><label id="note-124" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph p17">NVIDIA 2026, MLPerf Training v6.0 post, 4. Router and hybrid EP optimizations</a></span></span>;
-overlap of the all-to-all with the 1F1B pipeline schedule, <span
+end-to-end</span><label id="note-124" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph p17">NVIDIA 2026, MLPerf Training v6.0 post, 4. Router and hybrid EP optimizations</a></span></span>,
+(ii) overlap of the all-to-all with the 1F1B pipeline schedule, <span
 class="claim"
 src="url_developer-nvidia-com-blog-nvidia-blackwell-tops-mlperf-train#p18">nearly
 100% A2A communication overlap, resulting in an overall 8% performance
-benefit</span><label id="note-125" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph p18">NVIDIA 2026, MLPerf Training v6.0 post, 5. 1F1B all-to-all overlap optimizations</a></span></span>;
-rebalancing the pipeline stages, which <span class="claim"
+benefit</span><label id="note-125" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph p18">NVIDIA 2026, MLPerf Training v6.0 post, 5. 1F1B all-to-all overlap optimizations</a></span></span>,
+(iii) rebalancing the pipeline stages, which <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-blackwell-tops-mlperf-train#p20">reduced
 pipeline imbalance to less than 1%, translating to a 4% E2E performance
-savings</span><label id="note-126" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph p20">NVIDIA 2026, MLPerf Training v6.0 post, 6. Minimizing imbalance between pipeline stages</a></span></span>;
-and kernel fusions with CUDA graphs, which <span class="claim"
+savings</span><label id="note-126" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph p20">NVIDIA 2026, MLPerf Training v6.0 post, 6. Minimizing imbalance between pipeline stages</a></span></span>,
+and (iv) kernel fusions with CUDA graphs, which <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-blackwell-tops-mlperf-train#p15">provide
 more than 8% end-to-end benefit on
 Deepseek-v3</span><label id="note-127" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph p15">NVIDIA 2026, MLPerf Training v6.0 post, 2. CuTe DSL and kernel fusions</a></span></span>
@@ -2433,15 +2434,15 @@ the post reports that with a newer software release GB300 throughput on
 DeepSeek-V3 <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-blackwell-tops-mlperf-train#p23">improved
 1.3x going from 1,298 TFLOPS/GPU to 1,648
-TFLOPS/GPU</span><label id="note-129" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph p23">NVIDIA 2026, MLPerf Training v6.0 post, Continuous full-stack co-design: Sum of all the parts</a></span></span>;
-the GPU count and precision of that measurement are not stated.</p>
+TFLOPS/GPU</span><label id="note-129" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph p23">NVIDIA 2026, MLPerf Training v6.0 post, Continuous full-stack co-design: Sum of all the parts</a></span></span>.
+The GPU count and precision of that measurement are not stated.</p>
 <h3 id="reading-a-published-run">Reading a published run</h3>
 <p>A configuration is comparable with another only when the same
 quantities are reported: the degrees and their order, the batch in
 tokens and sequences, the network tiers, the precision of the peak
 behind any MFU figure (1.4 §2), and whether the figure is for a full
 run, a steady-state window or a time-to-target benchmark. Llama 3’s
-report gives nearly all of these; most others give a subset, and vendor
+report gives nearly all of these. Most others give a subset, and vendor
 benchmark posts give results without the configuration.</p>
 </section>
 <section id="evidence" class="core">
@@ -2454,7 +2455,7 @@ speed-ups come from the planners’ authors, on 64 GPUs or fewer.
 Low-communication results come from one paper each, mostly at 2B
 parameters or less. The largest comparisons with data parallelism are at
 10B (two and four replicas) and 15B (sixteen workers, with a Muon inner
-optimizer); the largest cross-site run with detailed measurements is 10B
+optimizer). The largest cross-site run with detailed measurements is 10B
 on 112 GPUs, and a 72B collaborative run has no matched baseline.
 Nothing in the table compares an automatic planner or a cross-site
 method with a hand-built frontier configuration on the same
@@ -2500,7 +2501,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2412.1943
 weights and FP32 gradient buffers over 256 GPUs</td>
 <td style="text-align: left;">Kimi K2, 1.04T parameters</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>)</td>
+style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Compute utilisation</td>
@@ -2665,10 +2666,10 @@ measured per-axis communication time for a frontier run, or the cost of
 a wrong axis order.</li>
 <li><strong>Low-communication training at frontier size.</strong> The
 scaling-law study compares DiLoCo with data parallelism up to 10B with
-at most 4 replicas (8 replicas up to 2.4B); MuLoCo extends the
-comparison to 15B with 16 workers; Streaming DiLoCo’s comparison of
-total bits (its Table 1) is at 1B; INTELLECT-1 is 10B with no
-data-parallel baseline; the compression methods are at 2B or less in
+at most 4 replicas (8 replicas up to 2.4B). MuLoCo extends the
+comparison to 15B with 16 workers. Streaming DiLoCo’s comparison of
+total bits (its Table 1) is at 1B. INTELLECT-1 is 10B with no
+data-parallel baseline. The compression methods are at 2B or less in
 their controlled comparisons. Physically separate sites appear in
 INTELLECT-1, in SparseLoCo’s 72B collaborative run (no matched baseline)
 and in small-node experiments.</li>
@@ -2685,13 +2686,13 @@ composition.</li>
 <section id="summary-and-defaults" class="core">
 <h2>9. Summary and defaults</h2>
 <div class="l1">
-<p><strong>In short.</strong> Fix the batch and the memory budget first;
-they leave few choices of degrees. Put the axis that communicates in
+<p><strong>In short.</strong> Fix the batch and the memory budget first.
+They leave few choices of degrees. Put the axis that communicates in
 every layer inside the server, data parallelism outermost, pipeline and
 context parallelism in between. Check the per-axis traffic against the
 step time before running. Treat automatic planners as tools for small
 clusters until one is tested at scale. Synchronising every few hundred
-steps makes cross-site training feasible on paper; its effect on quality
+steps makes cross-site training feasible on paper. Its effect on quality
 has been measured against data parallelism up to 15B parameters.</p>
 </div>
 <ul>
@@ -2700,30 +2701,30 @@ has been measured against data parallelism up to 15B parameters.</p>
 and sequences per step
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">p</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">= p_{\mathrm{dp}}\,n_{\mathrm{mb}}\,b</annotation></semantics></math>.
 Memory sets the minimum model-parallel degree
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub></mrow><annotation encoding="application/x-tex">t\,p_{\mathrm{pp}}</annotation></semantics></math>;
-the batch and the pipeline’s need for micro-batches set the maximum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub></mrow><annotation encoding="application/x-tex">t\,p_{\mathrm{pp}}</annotation></semantics></math>.
+The batch and the pipeline’s need for micro-batches set the maximum
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{dp}}</annotation></semantics></math>
 (§1). Mixture-of-experts layers can use a second mesh with the same
 pipeline degree.</li>
 <li><strong>Traffic.</strong> Per GPU and step, tensor parallelism moves
-the most and hides the least; data parallelism moves an order of
-magnitude less, once per step, and overlaps; pipeline traffic is small
+the most and hides the least. Data parallelism moves an order of
+magnitude less, once per step, and overlaps. Pipeline traffic is small
 (§2). For Llama 3 405B on 16,384 GPUs: about 237, 19 and 1 GB.</li>
 <li><strong>Placement.</strong> Order the axes so that the first one
 varies fastest across neighbouring GPUs: [TP, CP, PP, DP] for a dense
-model. An axis whose group spans no more than a server stays on NVLink;
-check which axes cross pods (§3).</li>
+model. An axis whose group spans no more than a server stays on NVLink.
+Check which axes cross pods (§3).</li>
 <li><strong>Planners.</strong> Annotation propagation is in production
-use (1.3); search-based planners report large gains on 32–64 GPUs
+use (1.3). Search-based planners report large gains on 32–64 GPUs
 against their own baselines. Frontier runs use hand-built plans with
 memory and performance models (§4).</li>
 <li><strong>Across sites.</strong> DiLoCo divides cross-site traffic by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
 at the cost of 5/3 the memory of data parallelism (or CPU offload) and
-outer hyperparameters; quantisation and sparsification divide it
+outer hyperparameters. Quantisation and sparsification divide it
 further. Quality has been measured against data parallelism up to 10B
 with 4 replicas (small losses at 4) and, with a Muon inner optimizer, at
-15B with 16 workers; a 72B collaborative run had no matched baseline
+15B with 16 workers. A 72B collaborative run had no matched baseline
 (§5–6).</li>
 <li><strong>Reading a run.</strong> Compare runs only on matching
 quantities: degrees and order, batch, network tiers, peak precision, and
@@ -2735,7 +2736,7 @@ the window of the measurement (§7).</li>
 <ol type="1">
 <li><strong>Planners at frontier scale.</strong> A fair test of an
 automatic planner would fix a published configuration (for example Llama
-3’s), the same model, batch, precision and cluster, and report the
+3’s), the same model, batch, precision, and cluster, and report the
 planner’s plan, its search time, and the measured step time and MFU of
 both plans. No such test has been published.</li>
 <li><strong>Measured per-axis cost.</strong> Production reports give
@@ -2743,25 +2744,25 @@ throughput, not a breakdown of exposed communication per axis. A
 per-axis measurement on a frontier run would test the model of §2–3 and
 the extent of overlap.</li>
 <li><strong>Replica count and inner steps at scale.</strong> The
-scaling-law study shows small losses with four replicas at 4B and 10B;
+scaling-law study shows small losses with four replicas at 4B and 10B.
 MuLoCo reports sixteen workers nearly matching one at 15B. Whether more
 replicas or larger
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
 are affordable at hundreds of billions of parameters, measured against a
 matched baseline, is not known.</li>
 <li><strong>Composition of the compression methods.</strong>
-Quantisation, top-k with error feedback and infrequent synchronisation
+Quantisation, top-k with error feedback, and infrequent synchronisation
 are each reported to work. Their combination, and their interaction with
 the outer optimizer’s momentum, has been analysed only at small scale
-(SparseLoCo’s controlled comparisons are at 2B parameters or less; its
-72B run has no matched baseline).</li>
+(SparseLoCo’s controlled comparisons are at 2B parameters or less, and
+its 72B run has no matched baseline).</li>
 <li><strong>Elasticity.</strong> INTELLECT-1 added and removed nodes
 during training and observed loss spikes and instability when several
 nodes left at once. How to admit and drop replicas without harming the
 optimisation is open.</li>
 <li><strong>Expert parallelism beyond one domain.</strong> Rack-scale
-domains of 72 GPUs keep larger expert-parallel groups on the fast tier;
-how mixture-of-experts compositions change when the domain grows
+domains of 72 GPUs keep larger expert-parallel groups on the fast tier.
+How mixture-of-experts compositions change when the domain grows
 further, and how bursty all-to-all traffic interacts with the scale-out
 fabric, is not yet characterised in published runs.</li>
 </ol>
@@ -2773,14 +2774,14 @@ fabric, is not yet characterised in published runs.</li>
 most often, and why is it first in the order?</li>
 <li>Why can DiLoCo replicas sit in different data centres when ordinary
 data parallelism cannot? What does it cost?</li>
-<li>DeepSeek-V3 used 16-way pipeline, 64-way expert and ZeRO-1 data
+<li>DeepSeek-V3 used 16-way pipeline, 64-way expert, and ZeRO-1 data
 parallelism on 2,048 GPUs. Which axis is missing compared with Llama 3,
 and what does the paper say made that possible?</li>
-<li>Llama 3 on 16,384 GPUs uses TP 8, CP 16 and PP 16. What is the
+<li>Llama 3 on 16,384 GPUs uses TP 8, CP 16, and PP 16. What is the
 data-parallel degree? For DeepSeek-V3 (2,048 GPUs, PP 16, EP 64, no TP
 or CP), what are the attention data-parallel degree and the number of
 replicas of each expert?</li>
-<li>For Llama 3 405B with TP 8, PP 16, DP 128 and 16 sequences of 8,192
+<li>For Llama 3 405B with TP 8, PP 16, DP 128, and 16 sequences of 8,192
 tokens per data-parallel group, how many bytes does one GPU move for
 tensor parallelism per step? How long does that take at 450 GB/s and at
 50 GB/s?</li>
@@ -2797,7 +2798,7 @@ pipeline bubble formula.</li>
 server, which in a pod, and which cross pods, if ranks are numbered with
 the first axis fastest and pods hold 3,072 GPUs?</li>
 <li>At 4B and 10B parameters, what does Charles et al.’s Table 5 show
-for 1, 2 and 4 replicas compared with data parallelism? Which of these
+for 1, 2, and 4 replicas compared with data parallelism? Which of these
 settings reduces communication?</li>
 <li>INTELLECT-1 reports an all-reduce of 469 s after 38 minutes of inner
 steps. Compute the compute utilisation. Why is it a lower bound on what
@@ -2837,25 +2838,25 @@ so the model could be trained without it (§1).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>,</mo><mn>384</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">16{,}384/(8 \times 16 \times 16) = 8</annotation></semantics></math>.
 DeepSeek-V3:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>048</mn><mi>/</mi><mn>16</mn><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">2{,}048/16 = 128</annotation></semantics></math>
-GPUs per stage, so attention is 128-way data-parallel; with EP 64, each
-expert has
+GPUs per stage, so attention is 128-way data-parallel, and with EP 64
+each expert has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>128</mn><mi>/</mi><mn>64</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">128/64 = 2</annotation></semantics></math>
-replicas (our arithmetic; the paper does not state them).</li>
+replicas (our arithmetic, as the paper does not state them).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn><mo>×</mo><mn>7.875</mn><mo>×</mo><mn>8</mn><mo>×</mo><mstyle displaystyle="false"><mfrac><mn>7</mn><mn>8</mn></mfrac></mstyle><mo>×</mo><mn>268</mn></mrow><annotation encoding="application/x-tex">Q_{\mathrm{tp}} = 16 \times 7.875 \times 8 \times \tfrac78 \times 268</annotation></semantics></math>
 MB
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>237</mn></mrow><annotation encoding="application/x-tex">\approx 237</annotation></semantics></math>
-GB; 0.53 s at 450 GB/s, 4.7 s at 50 GB/s, against a step of about 6.2 s
-(§2–3).</li>
+GB, taking 0.53 s at 450 GB/s and 4.7 s at 50 GB/s, against a step of
+about 6.2 s (§2–3).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn><mo>×</mo><mn>405</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding="application/x-tex">2 \times 2 \times 405 \times 10^9</annotation></semantics></math>
 bytes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>/</mi><mn>12.5</mn></mrow><annotation encoding="application/x-tex">/ 12.5</annotation></semantics></math>
 GB/s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>129.6</mn></mrow><annotation encoding="application/x-tex">= 129.6</annotation></semantics></math>
-s per step for data parallelism;
+s per step for data parallelism, against
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>129.6</mn><mi>/</mi><mn>100</mn><mo>≈</mo><mn>1.3</mn></mrow><annotation encoding="application/x-tex">129.6/100 \approx 1.3</annotation></semantics></math>
 s per step on average for DiLoCo (§5).</li>
-<li>No. Different baselines, models and clusters (Alpa: DeepSpeed on MoE
-at 2–4 nodes; nnScaler: DeepSpeed, Megatron-LM and Alpa on
+<li>No. Different baselines, models, and clusters (Alpa: DeepSpeed on
+MoE at 2–4 nodes. nnScaler: DeepSpeed, Megatron-LM, and Alpa on
 SwinTransformer and AlphaFold2 on 32 V100s), each at 64 GPUs or fewer
 (§4).</li>
 <li>At fixed tokens per batch, doubling
@@ -2867,15 +2868,16 @@ halves. The bubble fraction
 doubles at fixed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
 (§1).</li>
-<li>TP (block of 8) in the server; CP (stride 8, block 128) in a pod; PP
-(stride 128, block 2,048) in a pod for 5/8 of its groups and across pods
-for 3/8, because 2,048 does not divide 3,072; DP across pods (§3).</li>
+<li>TP (block of 8) is in the server, CP (stride 8, block 128) in a pod,
+PP (stride 128, block 2,048) in a pod for 5/8 of its groups and across
+pods for 3/8 (because 2,048 does not divide 3,072), and DP across pods
+(§3).</li>
 <li>One and two replicas: about 0.2% lower loss than data parallelism at
-both sizes; four replicas: 0.18% and 0.29% higher. One replica brings no
-communication reduction; two and four do (§5).</li>
+both sizes. Four replicas: 0.18% and 0.29% higher. One replica brings no
+communication reduction. Two and four do (§5).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>280</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>280</mn><mo>+</mo><mn>469</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>82.9</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">2{,}280/(2{,}280 + 469) = 82.9\%</annotation></semantics></math>,
-printed as 83.0%. The all-reduce is not overlapped with the inner steps;
-overlapping it, as Streaming DiLoCo does, could raise the utilisation
+printed as 83.0%. The all-reduce is not overlapped with the inner steps.
+Overlapping it, as Streaming DiLoCo does, could raise the utilisation
 (§6).</li>
 <li>int8 instead of FP32 (4×) times synchronisation every 500 steps
 (500×). The run synchronised every 100 steps:
@@ -2887,11 +2889,11 @@ the node count (§6).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.54</mn><mi>/</mi><mn>3.09</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">5.54/3.09/2 = 0.90</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.09</mn><mi>/</mi><mn>2.02</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>0.76</mn></mrow><annotation encoding="application/x-tex">3.09/2.02/2 = 0.76</annotation></semantics></math>.
-The first doubling is close to linear; the second loses about a quarter
+The first doubling is close to linear. The second loses about a quarter
 (§7).</li>
-<li>The same model, batch, precision and cluster as the reference; the
-parallel configuration and its order; measured step time and MFU of both
-plans; for a planner, its search time; for a cross-site method, the
+<li>The same model, batch, precision, and cluster as the reference, the
+parallel configuration and its order, measured step time and MFU of both
+plans, for a planner its search time, and for a cross-site method the
 final loss against a data-parallel baseline and the bandwidth and
 latency of the links (§10).</li>
 </ol>
@@ -2908,15 +2910,15 @@ most complete public description of a dense frontier configuration.</li>
 <li>DeepSeek-AI, <em>DeepSeek-V3 Technical Report</em>, §3.1–3.2
 (<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>),
 and Kimi Team, <em>Kimi K2</em>, §2.4
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>):
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>):
 two mixture-of-experts compositions without tensor parallelism.</li>
 <li>Liang et al., <em>TorchTitan</em>
 (<a class="cite" href="https://arxiv.org/abs/2410.06511" target="_blank" rel="noopener" data-title="TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training" data-authors="Wanchao Liang, Tianyu Liu, Less Wright, and 10 others">Liang et al. 2024</a>):
-composable FSDP, tensor, pipeline and context parallelism over one
+composable FSDP, tensor, pipeline, and context parallelism over one
 device mesh, with guidance on when to add each.</li>
 <li>Zheng et al., <em>Alpa</em>
 (<a class="cite" href="https://arxiv.org/abs/2201.12023" target="_blank" rel="noopener" data-title="Alpa: Automating Inter- and Intra-Operator Parallelism for Distributed Deep Learning" data-authors="Lianmin Zheng, Zhuohan Li, Hao Zhang, and 9 others">Zheng et al. 2022</a>):
-the two-level view of automatic parallelization and its mapping onto the
+the two-level view of automatic parallelisation and its mapping onto the
 cluster.</li>
 <li>Charles et al., <em>Scaling Laws for DiLoCo</em>
 (<a class="cite" href="https://arxiv.org/abs/2503.09799" target="_blank" rel="noopener" data-title="Communication-Efficient Language Model Training Scales Reliably and Robustly: Scaling Laws for DiLoCo" data-authors="Zachary Charles, Gabriel Teston, Lucio Dery, and 5 others">Charles et al. 2025</a>):
@@ -2931,7 +2933,7 @@ overlapped, quantised synchronisation, and a run across continents.</li>
 </section>
 
 
-<section id="references" class="core"><h2>References</h2><ol><li><span>Sami Alabed, Daniel Belov, Bart Chrzaszcz, Juliana Franco, Dominik Grewe, Dougal Maclaurin, James Molloy, Tom Natan, Tamara Norman, Xiaoyue Pan, Adam Paszke, Norman A. Rink, Michael Schaarschmidt, Timur Sitdikov, Agnieszka Swietlik, Dimitrios Vytiniotis, Joel Wee. </span>PartIR: Composing SPMD Partitioning Strategies for Machine Learning. <a href="https://arxiv.org/abs/2401.11202" rel="noopener">https://arxiv.org/abs/2401.11202</a></li><li><span>Sami Alabed, Dominik Grewe, Norman Alexander Rink, Masha Samsikova, Timur Sitdikov, Agnieszka Swietlik, Dimitrios Vytiniotis, Daniel Belov. </span>TOAST: Fast and scalable auto-partitioning based on principled static analysis. <a href="https://arxiv.org/abs/2508.15010" rel="noopener">https://arxiv.org/abs/2508.15010</a></li><li><span>Pietro Cagnasso, Daniele Kopyshevskiy, Edouard Oyallon, Eugene Belilovsky. </span>SPICE: Sparse Parameter Gossip for LLM Pretraining. <a href="https://arxiv.org/abs/2611.23053" rel="noopener">https://arxiv.org/abs/2611.23053</a></li><li><span>Zachary Charles, Gabriel Teston, Lucio Dery, Keith Rush, Nova Fallen, Zachary Garrett, Arthur Szlam, Arthur Douillard. </span>Communication-Efficient Language Model Training Scales Reliably and Robustly: Scaling Laws for DiLoCo. <a href="https://arxiv.org/abs/2503.09799" rel="noopener">https://arxiv.org/abs/2503.09799</a></li><li><span>CoreWeave 2026, MLPerf Training v6.0 release. </span>CoreWeave Sets New AI Training Records in MLPerf® Training v6.0, Training DeepSeek-V3 in Approximately Two Minutes. <a href="https://investors.coreweave.com/news/news-details/2026/CoreWeave-Sets-New-AI-Training-Records-in-MLPerf-Training-v6-0-Training-DeepSeek-V3-in-Approximately-Two-Minutes/default.aspx" rel="noopener">https://investors.coreweave.com/news/news-details/2026/CoreWeave-Sets-New-AI-Training-Records-in-MLPerf-Training-v6-0-Training-DeepSeek-V3-in-Approximately-Two-Minutes/default.aspx</a></li><li><span>DeepSeek-AI, Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang, Bochao Wu, Chengda Lu, Chenggang Zhao, Chengqi Deng, Chenyu Zhang, Chong Ruan, Damai Dai, Daya Guo, Dejian Yang, Deli Chen, Dongjie Ji, Erhang Li, Fangyun Lin, Fucong Dai, Fuli Luo, Guangbo Hao, Guanting Chen, Guowei Li, H. Zhang, Han Bao, Hanwei Xu, Haocheng Wang, Haowei Zhang, Honghui Ding, Huajian Xin, Huazuo Gao, Hui Li, Hui Qu, J. L. Cai, Jian Liang, Jianzhong Guo, Jiaqi Ni, Jiashi Li, Jiawei Wang, Jin Chen, Jingchang Chen, Jingyang Yuan, Junjie Qiu, Junlong Li, Junxiao Song, Kai Dong, Kai Hu, Kaige Gao, Kang Guan, Kexin Huang, Kuai Yu, Lean Wang, Lecong Zhang, Lei Xu, Leyi Xia, Liang Zhao, Litong Wang, Liyue Zhang, Meng Li, Miaojun Wang, Mingchuan Zhang, Minghua Zhang, Minghui Tang, Mingming Li, Ning Tian, Panpan Huang, Peiyi Wang, Peng Zhang, Qiancheng Wang, Qihao Zhu, Qinyu Chen, Qiushi Du, R. J. Chen, R. L. Jin, Ruiqi Ge, Ruisong Zhang, Ruizhe Pan, Runji Wang, Runxin Xu, Ruoyu Zhang, Ruyi Chen, S. S. Li, Shanghao Lu, Shangyan Zhou, Shanhuang Chen, Shaoqing Wu, Shengfeng Ye, Shengfeng Ye, Shirong Ma, Shiyu Wang, Shuang Zhou, Shuiping Yu, Shunfeng Zhou, Shuting Pan, T. Wang, Tao Yun, Tian Pei, Tianyu Sun, W. L. Xiao, Wangding Zeng, Wanjia Zhao, Wei An, Wen Liu, Wenfeng Liang, Wenjun Gao, Wenqin Yu, Wentao Zhang, X. Q. Li, Xiangyue Jin, Xianzu Wang, Xiao Bi, Xiaodong Liu, Xiaohan Wang, Xiaojin Shen, Xiaokang Chen, Xiaokang Zhang, Xiaosha Chen, Xiaotao Nie, Xiaowen Sun, Xiaoxiang Wang, Xin Cheng, Xin Liu, Xin Xie, Xingchao Liu, Xingkai Yu, Xinnan Song, Xinxia Shan, Xinyi Zhou, Xinyu Yang, Xinyuan Li, Xuecheng Su, Xuheng Lin, Y. K. Li, Y. Q. Wang, Y. X. Wei, Y. X. Zhu, Yang Zhang, Yanhong Xu, Yanhong Xu, Yanping Huang, Yao Li, Yao Zhao, Yaofeng Sun, Yaohui Li, Yaohui Wang, Yi Yu, Yi Zheng, Yichao Zhang, Yifan Shi, Yiliang Xiong, Ying He, Ying Tang, Yishi Piao, Yisong Wang, Yixuan Tan, Yiyang Ma, Yiyuan Liu, Yongqiang Guo, Yu Wu, Yuan Ou, Yuchen Zhu, Yuduan Wang, Yue Gong, Yuheng Zou, Yujia He, Yukun Zha, Yunfan Xiong, Yunxian Ma, Yuting Yan, Yuxiang Luo, Yuxiang You, Yuxuan Liu, Yuyang Zhou, Z. F. Wu, Z. Z. Ren, Zehui Ren, Zhangli Sha, Zhe Fu, Zhean Xu, Zhen Huang, Zhen Zhang, Zhenda Xie, Zhengyan Zhang, Zhewen Hao, Zhibin Gou, Zhicheng Ma, Zhigang Yan, Zhihong Shao, Zhipeng Xu, Zhiyu Wu, Zhongyu Zhang, Zhuoshu Li, Zihui Gu, Zijia Zhu, Zijun Liu, Zilin Li, Ziwei Xie, Ziyang Song, Ziyi Gao, Zizheng Pan. </span>DeepSeek-V3 Technical Report. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">https://arxiv.org/abs/2412.19437</a></li><li><span>Arthur Douillard, Yanislav Donchev, Keith Rush, Satyen Kale, Zachary Charles, Zachary Garrett, Gabriel Teston, Dave Lacey, Ross McIlroy, Jiajun Shen, Alexandre Ramé, Arthur Szlam, Marc&#x27;Aurelio Ranzato, Paul Barham. </span>Streaming DiLoCo with overlapping communication: Towards a Distributed Free Lunch. <a href="https://arxiv.org/abs/2501.18512" rel="noopener">https://arxiv.org/abs/2501.18512</a></li><li><span>Mogens Henrik From, Jacob Nielsen, Lukas Galke Poech, Peter Schneider-Kamp. </span>DeToNATION: Decoupled Torch Network-Aware Training on Interlinked Online Nodes. <a href="https://arxiv.org/abs/2502.06728" rel="noopener">https://arxiv.org/abs/2502.06728</a></li><li><span>Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad Al-Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten, Alex Vaughan, Amy Yang, Angela Fan, Anirudh Goyal, Anthony Hartshorn, Aobo Yang, Archi Mitra, Archie Sravankumar, Artem Korenev, Arthur Hinsvark, Arun Rao, Aston Zhang, Aurelien Rodriguez, Austen Gregerson, Ava Spataru, Baptiste Roziere, Bethany Biron, Binh Tang, Bobbie Chern, Charlotte Caucheteux, Chaya Nayak, Chloe Bi, Chris Marra, Chris McConnell, Christian Keller, Christophe Touret, Chunyang Wu, Corinne Wong, Cristian Canton Ferrer, Cyrus Nikolaidis, Damien Allonsius, Daniel Song, Danielle Pintz, Danny Livshits, Danny Wyatt, David Esiobu, Dhruv Choudhary, Dhruv Mahajan, Diego Garcia-Olano, Diego Perino, Dieuwke Hupkes, Egor Lakomkin, Ehab AlBadawy, Elina Lobanova, Emily Dinan, Eric Michael Smith, Filip Radenovic, Francisco Guzmán, Frank Zhang, Gabriel Synnaeve, Gabrielle Lee, Georgia Lewis Anderson, Govind Thattai, Graeme Nail, Gregoire Mialon, Guan Pang, Guillem Cucurell, Hailey Nguyen, Hannah Korevaar, Hu Xu, Hugo Touvron, Iliyan Zarov, Imanol Arrieta Ibarra, Isabel Kloumann, Ishan Misra, Ivan Evtimov, Jack Zhang, Jade Copet, Jaewon Lee, Jan Geffert, Jana Vranes, Jason Park, Jay Mahadeokar, Jeet Shah, Jelmer van der Linde, Jennifer Billock, Jenny Hong, Jenya Lee, Jeremy Fu, Jianfeng Chi, Jianyu Huang, Jiawen Liu, Jie Wang, Jiecao Yu, Joanna Bitton, Joe Spisak, Jongsoo Park, Joseph Rocca, Joshua Johnstun, Joshua Saxe, Junteng Jia, Kalyan Vasuden Alwala, Karthik Prasad, Kartikeya Upasani, Kate Plawiak, Ke Li, Kenneth Heafield, Kevin Stone, Khalid El-Arini, Krithika Iyer, Kshitiz Malik, Kuenley Chiu, Kunal Bhalla, Kushal Lakhotia, Lauren Rantala-Yeary, Laurens van der Maaten, Lawrence Chen, Liang Tan, Liz Jenkins, Louis Martin, Lovish Madaan, Lubo Malo, Lukas Blecher, Lukas Landzaat, Luke de Oliveira, Madeline Muzzi, Mahesh Pasupuleti, Mannat Singh, Manohar Paluri, Marcin Kardas, Maria Tsimpoukelli, Mathew Oldham, Mathieu Rita, Maya Pavlova, Melanie Kambadur, Mike Lewis, Min Si, Mitesh Kumar Singh, Mona Hassan, Naman Goyal, Narjes Torabi, Nikolay Bashlykov, Nikolay Bogoychev, Niladri Chatterji, Ning Zhang, Olivier Duchenne, Onur Çelebi, Patrick Alrassy, Pengchuan Zhang, Pengwei Li, Petar Vasic, Peter Weng, Prajjwal Bhargava, Pratik Dubal, Praveen Krishnan, Punit Singh Koura, Puxin Xu, Qing He, Qingxiao Dong, Ragavan Srinivasan, Raj Ganapathy, Ramon Calderer, Ricardo Silveira Cabral, Robert Stojnic, Roberta Raileanu, Rohan Maheswari, Rohit Girdhar, Rohit Patel, Romain Sauvestre, Ronnie Polidoro, Roshan Sumbaly, Ross Taylor, Ruan Silva, Rui Hou, Rui Wang, Saghar Hosseini, Sahana Chennabasappa, Sanjay Singh, Sean Bell, Seohyun Sonia Kim, Sergey Edunov, Shaoliang Nie, Sharan Narang, Sharath Raparthy, Sheng Shen, Shengye Wan, Shruti Bhosale, Shun Zhang, Simon Vandenhende, Soumya Batra, Spencer Whitman, Sten Sootla, Stephane Collot, Suchin Gururangan, Sydney Borodinsky, Tamar Herman, Tara Fowler, Tarek Sheasha, Thomas Georgiou, Thomas Scialom, Tobias Speckbacher, Todor Mihaylov, Tong Xiao, Ujjwal Karn, Vedanuj Goswami, Vibhor Gupta, Vignesh Ramanathan, Viktor Kerkez, Vincent Gonguet, Virginie Do, Vish Vogeti, Vítor Albiero, Vladan Petrovic, Weiwei Chu, Wenhan Xiong, Wenyin Fu, Whitney Meers, Xavier Martinet, Xiaodong Wang, Xiaofang Wang, Xiaoqing Ellen Tan, Xide Xia, Xinfeng Xie, Xuchao Jia, Xuewei Wang, Yaelle Goldschlag, Yashesh Gaur, Yasmine Babaei, Yi Wen, Yiwen Song, Yuchen Zhang, Yue Li, Yuning Mao, Zacharie Delpierre Coudert, Zheng Yan, Zhengxing Chen, Zoe Papakipos, Aaditya Singh, Aayushi Srivastava, Abha Jain, Adam Kelsey, Adam Shajnfeld, Adithya Gangidi, Adolfo Victoria, Ahuva Goldstand, Ajay Menon, Ajay Sharma, Alex Boesenberg, Alexei Baevski, Allie Feinstein, Amanda Kallet, Amit Sangani, Amos Teo, Anam Yunus, Andrei Lupu, Andres Alvarado, Andrew Caples, Andrew Gu, Andrew Ho, Andrew Poulton, Andrew Ryan, Ankit Ramchandani, Annie Dong, Annie Franco, Anuj Goyal, Aparajita Saraf, Arkabandhu Chowdhury, Ashley Gabriel, Ashwin Bharambe, Assaf Eisenman, Azadeh Yazdan, Beau James, Ben Maurer, Benjamin Leonhardi, Bernie Huang, Beth Loyd, Beto De Paola, Bhargavi Paranjape, Bing Liu, Bo Wu, Boyu Ni, Braden Hancock, Bram Wasti, Brandon Spence, Brani Stojkovic, Brian Gamido, Britt Montalvo, Carl Parker, Carly Burton, Catalina Mejia, Ce Liu, Changhan Wang, Changkyu Kim, Chao Zhou, Chester Hu, Ching-Hsiang Chu, Chris Cai, Chris Tindal, Christoph Feichtenhofer, Cynthia Gao, Damon Civin, Dana Beaty, Daniel Kreymer, Daniel Li, David Adkins, David Xu, Davide Testuggine, Delia David, Devi Parikh, Diana Liskovich, Didem Foss, Dingkang Wang, Duc Le, Dustin Holland, Edward Dowling, Eissa Jamil, Elaine Montgomery, Eleonora Presani, Emily Hahn, Emily Wood, Eric-Tuan Le, Erik Brinkman, Esteban Arcaute, Evan Dunbar, Evan Smothers, Fei Sun, Felix Kreuk, Feng Tian, Filippos Kokkinos, Firat Ozgenel, Francesco Caggioni, Frank Kanayet, Frank Seide, Gabriela Medina Florez, Gabriella Schwarz, Gada Badeer, Georgia Swee, Gil Halpern, Grant Herman, Grigory Sizov, Guangyi, Zhang, Guna Lakshminarayanan, Hakan Inan, Hamid Shojanazeri, Han Zou, Hannah Wang, Hanwen Zha, Haroun Habeeb, Harrison Rudolph, Helen Suk, Henry Aspegren, Hunter Goldman, Hongyuan Zhan, Ibrahim Damlaj, Igor Molybog, Igor Tufanov, Ilias Leontiadis, Irina-Elena Veliche, Itai Gat, Jake Weissman, James Geboski, James Kohli, Janice Lam, Japhet Asher, Jean-Baptiste Gaya, Jeff Marcus, Jeff Tang, Jennifer Chan, Jenny Zhen, Jeremy Reizenstein, Jeremy Teboul, Jessica Zhong, Jian Jin, Jingyi Yang, Joe Cummings, Jon Carvill, Jon Shepard, Jonathan McPhie, Jonathan Torres, Josh Ginsburg, Junjie Wang, Kai Wu, Kam Hou U, Karan Saxena, Kartikay Khandelwal, Katayoun Zand, Kathy Matosich, Kaushik Veeraraghavan, Kelly Michelena, Keqian Li, Kiran Jagadeesh, Kun Huang, Kunal Chawla, Kyle Huang, Lailin Chen, Lakshya Garg, Lavender A, Leandro Silva, Lee Bell, Lei Zhang, Liangpeng Guo, Licheng Yu, Liron Moshkovich, Luca Wehrstedt, Madian Khabsa, Manav Avalani, Manish Bhatt, Martynas Mankus, Matan Hasson, Matthew Lennie, Matthias Reso, Maxim Groshev, Maxim Naumov, Maya Lathi, Meghan Keneally, Miao Liu, Michael L. Seltzer, Michal Valko, Michelle Restrepo, Mihir Patel, Mik Vyatskov, Mikayel Samvelyan, Mike Clark, Mike Macey, Mike Wang, Miquel Jubert Hermoso, Mo Metanat, Mohammad Rastegari, Munish Bansal, Nandhini Santhanam, Natascha Parks, Natasha White, Navyata Bawa, Nayan Singhal, Nick Egebo, Nicolas Usunier, Nikhil Mehta, Nikolay Pavlovich Laptev, Ning Dong, Norman Cheng, Oleg Chernoguz, Olivia Hart, Omkar Salpekar, Ozlem Kalinli, Parkin Kent, Parth Parekh, Paul Saab, Pavan Balaji, Pedro Rittner, Philip Bontrager, Pierre Roux, Piotr Dollar, Polina Zvyagina, Prashant Ratanchandani, Pritish Yuvraj, Qian Liang, Rachad Alao, Rachel Rodriguez, Rafi Ayub, Raghotham Murthy, Raghu Nayani, Rahul Mitra, Rangaprabhu Parthasarathy, Raymond Li, Rebekkah Hogan, Robin Battey, Rocky Wang, Russ Howes, Ruty Rinott, Sachin Mehta, Sachin Siby, Sai Jayesh Bondu, Samyak Datta, Sara Chugh, Sara Hunt, Sargun Dhillon, Sasha Sidorov, Satadru Pan, Saurabh Mahajan, Saurabh Verma, Seiji Yamamoto, Sharadh Ramaswamy, Shaun Lindsay, Shaun Lindsay, Sheng Feng, Shenghao Lin, Shengxin Cindy Zha, Shishir Patil, Shiva Shankar, Shuqiang Zhang, Shuqiang Zhang, Sinong Wang, Sneha Agarwal, Soji Sajuyigbe, Soumith Chintala, Stephanie Max, Stephen Chen, Steve Kehoe, Steve Satterfield, Sudarshan Govindaprasad, Sumit Gupta, Summer Deng, Sungmin Cho, Sunny Virk, Suraj Subramanian, Sy Choudhury, Sydney Goldman, Tal Remez, Tamar Glaser, Tamara Best, Thilo Koehler, Thomas Robinson, Tianhe Li, Tianjun Zhang, Tim Matthews, Timothy Chou, Tzook Shaked, Varun Vontimitta, Victoria Ajayi, Victoria Montanez, Vijai Mohan, Vinay Satish Kumar, Vishal Mangla, Vlad Ionescu, Vlad Poenaru, Vlad Tiberiu Mihailescu, Vladimir Ivanov, Wei Li, Wenchen Wang, Wenwen Jiang, Wes Bouaziz, Will Constable, Xiaocheng Tang, Xiaojian Wu, Xiaolan Wang, Xilun Wu, Xinbo Gao, Yaniv Kleinman, Yanjun Chen, Ye Hu, Ye Jia, Ye Qi, Yenda Li, Yilin Zhang, Ying Zhang, Yossi Adi, Youngjin Nam, Yu, Wang, Yu Zhao, Yuchen Hao, Yundi Qian, Yunlu Li, Yuzi He, Zach Rait, Zachary DeVito, Zef Rosnbrick, Zhaoduo Wen, Zhenyu Yang, Zhiwei Zhao, Zhiyu Ma. </span>The Llama 3 Herd of Models. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">https://arxiv.org/abs/2407.21783</a></li><li><span>Sami Jaghouar, Jack Min Ong, Manveer Basra, Fares Obeid, Jannik Straube, Michael Keiblinger, Elie Bakouch, Lucas Atkins, Maziyar Panahi, Charles Goddard, Max Ryabinin, Johannes Hagemann. </span>INTELLECT-1 Technical Report. <a href="https://arxiv.org/abs/2412.01152" rel="noopener">https://arxiv.org/abs/2412.01152</a></li><li><span>Wanchao Liang, Tianyu Liu, Less Wright, Will Constable, Andrew Gu, Chien-Chin Huang, Iris Zhang, Wei Feng, Howard Huang, Junjie Wang, Sanket Purandare, Gokul Nadathur, Stratos Idreos. </span>TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training. <a href="https://arxiv.org/abs/2410.06511" rel="noopener">https://arxiv.org/abs/2410.06511</a></li><li><span>Lin et al. 2024 (nnScaler, OSDI). </span>nnScaler: Constraint-Guided Parallelization Plan Generation for Deep Learning Training. <a href="https://www.usenix.org/system/files/osdi24-lin-zhiqi.pdf" rel="noopener">https://www.usenix.org/system/files/osdi24-lin-zhiqi.pdf</a></li><li><span>Sasho Nedelkoski, Alexander Acker, Odej Kao, Soeren Becker, Dominik Scheinert. </span>Distributed Low-Communication Training with Decoupled Momentum Optimization. <a href="https://arxiv.org/abs/2510.03371" rel="noopener">https://arxiv.org/abs/2510.03371</a></li><li><span>NVIDIA 2022, Hopper architecture post. </span>NVIDIA Hopper Architecture In-Depth. <a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/" rel="noopener">https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/</a></li><li><span>NVIDIA 2026, MLPerf Training v6.0 post. </span>NVIDIA Blackwell Tops MLPerf Training 6.0 with Industry-Leading Scale and Performance. <a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" rel="noopener">https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/</a></li><li><span>Bowen Peng, Lizhang Chen, Baiyu Su, Jeffrey Quesnelle, Diederik P. Kingma, Qiang Liu. </span>DeMo: Decoupled Momentum Optimization. <a href="https://arxiv.org/abs/2411.19870" rel="noopener">https://arxiv.org/abs/2411.19870</a></li><li><span>Amir Sarfi, Benjamin Thérien, Joel Lidin, Eugene Belilovsky. </span>Overcoming the Communication-Performance Tradeoff in LLM Pretraining. <a href="https://arxiv.org/abs/2508.15706" rel="noopener">https://arxiv.org/abs/2508.15706</a></li><li><span>Senghaas 2025, EPFL project report (DiLoCo-SWARM). </span>´ECOLE POLYTECHNIQUE F´ED´ERALE DE LAUSANNE. <a href="https://www.epfl.ch/labs/sacs/wp-content/uploads/2025/02/2024-fall-mika.pdf" rel="noopener">https://www.epfl.ch/labs/sacs/wp-content/uploads/2025/02/2024-fall-mika.pdf</a></li><li><span>Kimi Team, Yifan Bai, Yiping Bao, Y. Charles, Cheng Chen, Guanduo Chen, Haiting Chen, Huarong Chen, Jiahao Chen, Ningxin Chen, Ruijue Chen, Yanru Chen, Yuankun Chen, Yutian Chen, Zhuofu Chen, Jialei Cui, Hao Ding, Mengnan Dong, Angang Du, Chenzhuang Du, Dikang Du, Yulun Du, Yu Fan, Yichen Feng, Kelin Fu, Bofei Gao, Chenxiao Gao, Hongcheng Gao, Peizhong Gao, Tong Gao, Yuyao Ge, Shangyi Geng, Qizheng Gu, Xinran Gu, Longyu Guan, Haiqing Guo, Jianhang Guo, Xiaoru Hao, Tianhong He, Weiran He, Wenyang He, Yunjia He, Chao Hong, Hao Hu, Yangyang Hu, Zhenxing Hu, Weixiao Huang, Zhiqi Huang, Zihao Huang, Tao Jiang, Zhejun Jiang, Xinyi Jin, Yongsheng Kang, Guokun Lai, Cheng Li, Fang Li, Haoyang Li, Ming Li, Wentao Li, Yang Li, Yanhao Li, Yiwei Li, Zhaowei Li, Zheming Li, Hongzhan Lin, Xiaohan Lin, Zongyu Lin, Chengyin Liu, Chenyu Liu, Hongzhang Liu, Jingyuan Liu, Junqi Liu, Liang Liu, Shaowei Liu, T. Y. Liu, Tianwei Liu, Weizhou Liu, Yangyang Liu, Yibo Liu, Yiping Liu, Yue Liu, Zhengying Liu, Enzhe Lu, Haoyu Lu, Lijun Lu, Yashuo Luo, Shengling Ma, Xinyu Ma, Yingwei Ma, Shaoguang Mao, Jie Mei, Xin Men, Yibo Miao, Siyuan Pan, Yebo Peng, Ruoyu Qin, Zeyu Qin, Bowen Qu, Zeyu Shang, Lidong Shi, Shengyuan Shi, Feifan Song, Jianlin Su, Zhengyuan Su, Lin Sui, Xinjie Sun, Flood Sung, Yunpeng Tai, Heyi Tang, Jiawen Tao, Qifeng Teng, Chaoran Tian, Chensi Wang, Dinglu Wang, Feng Wang, Hailong Wang, Haiming Wang, Jianzhou Wang, Jiaxing Wang, Jinhong Wang, Shengjie Wang, Shuyi Wang, Si Wang, Xinyuan Wang, Yao Wang, Yejie Wang, Yiqin Wang, Yuxin Wang, Yuzhi Wang, Zhaoji Wang, Zhengtao Wang, Zhengtao Wang, Zhexu Wang, Chu Wei, Qianqian Wei, Haoning Wu, Wenhao Wu, Xingzhe Wu, Yuxin Wu, Chenjun Xiao, Jin Xie, Xiaotong Xie, Weimin Xiong, Boyu Xu, Jinjing Xu, L. H. Xu, Lin Xu, Suting Xu, Weixin Xu, Xinran Xu, Yangchuan Xu, Ziyao Xu, Jing Xu, Jing Xu, Junjie Yan, Yuzi Yan, Hao Yang, Xiaofei Yang, Yi Yang, Ying Yang, Zhen Yang, Zhilin Yang, Zonghan Yang, Haotian Yao, Xingcheng Yao, Wenjie Ye, Zhuorui Ye, Bohong Yin, Longhui Yu, Enming Yuan, Hongbang Yuan, Mengjie Yuan, Siyu Yuan, Haobing Zhan, Dehao Zhang, Hao Zhang, Wanlu Zhang, Xiaobin Zhang, Yadong Zhang, Yangkun Zhang, Yichi Zhang, Yizhi Zhang, Yongting Zhang, Yu Zhang, Yutao Zhang, Yutong Zhang, Zheng Zhang, Haotian Zhao, Yikai Zhao, Zijia Zhao, Huabin Zheng, Shaojie Zheng, Longguang Zhong, Jianren Zhou, Xinyu Zhou, Zaida Zhou, Jinguo Zhu, Zhen Zhu, Weiyu Zhuang, Xinxing Zu. </span>Kimi K2: Open Agentic Intelligence. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">https://arxiv.org/abs/2507.20534</a></li><li><span>Benjamin Thérien, Xiaolong Huang, Aaron Defazio, Irina Rish, Eugene Belilovsky. </span>MuLoCo: Muon is a practical inner optimizer for DiLoCo. <a href="https://arxiv.org/abs/2505.23725" rel="noopener">https://arxiv.org/abs/2505.23725</a></li><li><span>Yujie Wang, Youhe Jiang, Xupeng Miao, Fangcheng Fu, Shenhan Zhu, Xiaonan Nie, Yaofeng Tu, Bin Cui. </span>Improving Automatic Parallel Training via Balanced Memory Workload Optimization. <a href="https://arxiv.org/abs/2307.02031" rel="noopener">https://arxiv.org/abs/2307.02031</a></li><li><span>Yuanzhong Xu, HyoukJoong Lee, Dehao Chen, Blake Hechtman, Yanping Huang, Rahul Joshi, Maxim Krikun, Dmitry Lepikhin, Andy Ly, Marcello Maggioni, Ruoming Pang, Noam Shazeer, Shibo Wang, Tao Wang, Yonghui Wu, Zhifeng Chen. </span>GSPMD: General and Scalable Parallelization for ML Computation Graphs. <a href="https://arxiv.org/abs/2105.04663" rel="noopener">https://arxiv.org/abs/2105.04663</a></li><li><span>Zijie Yan, Hongxiao Bai, Xin Yao, Dennis Liu, Tong Liu, Hongbin Liu, Pingtian Li, Evan Wu, Shiqing Fan, Li Tao, Robin Zhang, Yuzhong Wang, Shifang Xu, Jack Chang, Xuwen Chen, Kunlun Li, Yan Bai, Gao Deng, Nan Zheng, Vijay Anand Korthikanti, Abhinav Khattar, Ethan He, Soham Govande, Sangkug Lym, Zhongbo Zhu, Qi Zhang, Haochen Yuan, Xiaowei Ren, Deyu Fu, Tailai Ma, Shunkang Zhang, Jiang Shao, Ray Wang, Vasudevan Rengasamy, Rachit Garg, Santosh Bhavani, Xipeng Li, Chandler Zhou, David Wu, Yingcan Wei, Ashwath Aithal, Michael Andersch, Mohammad Shoeybi, Jiajie Yao, June Yang. </span>Scalable Training of Mixture-of-Experts Models with Megatron Core. <a href="https://arxiv.org/abs/2603.07685" rel="noopener">https://arxiv.org/abs/2603.07685</a></li><li><span>Lianmin Zheng, Zhuohan Li, Hao Zhang, Yonghao Zhuang, Zhifeng Chen, Yanping Huang, Yida Wang, Yuanzhong Xu, Danyang Zhuo, Eric P. Xing, Joseph E. Gonzalez, Ion Stoica. </span>Alpa: Automating Inter- and Intra-Operator Parallelism for Distributed Deep Learning. <a href="https://arxiv.org/abs/2201.12023" rel="noopener">https://arxiv.org/abs/2201.12023</a></li><li><span>Zhanda Zhu, Christina Giannoula, Muralidhar Andoorveedu, Qidong Su, Karttikeya Mangalam, Bojian Zheng, Gennady Pekhimenko. </span>Mist: Efficient Distributed Training of Large Language Models via Memory-Parallelism Co-Optimization. <a href="https://arxiv.org/abs/2503.19050" rel="noopener">https://arxiv.org/abs/2503.19050</a></li></ol></section></article></main>
+<section id="references" class="core"><h2>References</h2><ol><li><span>Sami Alabed, Daniel Belov, Bart Chrzaszcz, Juliana Franco, Dominik Grewe, Dougal Maclaurin, James Molloy, Tom Natan, Tamara Norman, Xiaoyue Pan, Adam Paszke, Norman A. Rink, Michael Schaarschmidt, Timur Sitdikov, Agnieszka Swietlik, Dimitrios Vytiniotis, Joel Wee. </span>PartIR: Composing SPMD Partitioning Strategies for Machine Learning. <a href="https://arxiv.org/abs/2401.11202" rel="noopener">https://arxiv.org/abs/2401.11202</a></li><li><span>Sami Alabed, Dominik Grewe, Norman Alexander Rink, Masha Samsikova, Timur Sitdikov, Agnieszka Swietlik, Dimitrios Vytiniotis, Daniel Belov. </span>TOAST: Fast and scalable auto-partitioning based on principled static analysis. <a href="https://arxiv.org/abs/2508.15010" rel="noopener">https://arxiv.org/abs/2508.15010</a></li><li><span>Pietro Cagnasso, Daniele Kopyshevskiy, Edouard Oyallon, Eugene Belilovsky. </span>SPICE: Sparse Parameter Gossip for LLM Pretraining. <a href="https://arxiv.org/abs/2611.23053" rel="noopener">https://arxiv.org/abs/2611.23053</a></li><li><span>Zachary Charles, Gabriel Teston, Lucio Dery, Keith Rush, Nova Fallen, Zachary Garrett, Arthur Szlam, Arthur Douillard. </span>Communication-Efficient Language Model Training Scales Reliably and Robustly: Scaling Laws for DiLoCo. <a href="https://arxiv.org/abs/2503.09799" rel="noopener">https://arxiv.org/abs/2503.09799</a></li><li><span>CoreWeave 2026, MLPerf Training v6.0 release. </span>CoreWeave Sets New AI Training Records in MLPerf® Training v6.0, Training DeepSeek-V3 in Approximately Two Minutes. <a href="https://investors.coreweave.com/news/news-details/2026/CoreWeave-Sets-New-AI-Training-Records-in-MLPerf-Training-v6-0-Training-DeepSeek-V3-in-Approximately-Two-Minutes/default.aspx" rel="noopener">https://investors.coreweave.com/news/news-details/2026/CoreWeave-Sets-New-AI-Training-Records-in-MLPerf-Training-v6-0-Training-DeepSeek-V3-in-Approximately-Two-Minutes/default.aspx</a></li><li><span>DeepSeek-AI, Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang, Bochao Wu, Chengda Lu, Chenggang Zhao, Chengqi Deng, Chenyu Zhang, Chong Ruan, Damai Dai, Daya Guo, Dejian Yang, Deli Chen, Dongjie Ji, Erhang Li, Fangyun Lin, Fucong Dai, Fuli Luo, Guangbo Hao, Guanting Chen, Guowei Li, H. Zhang, Han Bao, Hanwei Xu, Haocheng Wang, Haowei Zhang, Honghui Ding, Huajian Xin, Huazuo Gao, Hui Li, Hui Qu, J. L. Cai, Jian Liang, Jianzhong Guo, Jiaqi Ni, Jiashi Li, Jiawei Wang, Jin Chen, Jingchang Chen, Jingyang Yuan, Junjie Qiu, Junlong Li, Junxiao Song, Kai Dong, Kai Hu, Kaige Gao, Kang Guan, Kexin Huang, Kuai Yu, Lean Wang, Lecong Zhang, Lei Xu, Leyi Xia, Liang Zhao, Litong Wang, Liyue Zhang, Meng Li, Miaojun Wang, Mingchuan Zhang, Minghua Zhang, Minghui Tang, Mingming Li, Ning Tian, Panpan Huang, Peiyi Wang, Peng Zhang, Qiancheng Wang, Qihao Zhu, Qinyu Chen, Qiushi Du, R. J. Chen, R. L. Jin, Ruiqi Ge, Ruisong Zhang, Ruizhe Pan, Runji Wang, Runxin Xu, Ruoyu Zhang, Ruyi Chen, S. S. Li, Shanghao Lu, Shangyan Zhou, Shanhuang Chen, Shaoqing Wu, Shengfeng Ye, Shengfeng Ye, Shirong Ma, Shiyu Wang, Shuang Zhou, Shuiping Yu, Shunfeng Zhou, Shuting Pan, T. Wang, Tao Yun, Tian Pei, Tianyu Sun, W. L. Xiao, Wangding Zeng, Wanjia Zhao, Wei An, Wen Liu, Wenfeng Liang, Wenjun Gao, Wenqin Yu, Wentao Zhang, X. Q. Li, Xiangyue Jin, Xianzu Wang, Xiao Bi, Xiaodong Liu, Xiaohan Wang, Xiaojin Shen, Xiaokang Chen, Xiaokang Zhang, Xiaosha Chen, Xiaotao Nie, Xiaowen Sun, Xiaoxiang Wang, Xin Cheng, Xin Liu, Xin Xie, Xingchao Liu, Xingkai Yu, Xinnan Song, Xinxia Shan, Xinyi Zhou, Xinyu Yang, Xinyuan Li, Xuecheng Su, Xuheng Lin, Y. K. Li, Y. Q. Wang, Y. X. Wei, Y. X. Zhu, Yang Zhang, Yanhong Xu, Yanhong Xu, Yanping Huang, Yao Li, Yao Zhao, Yaofeng Sun, Yaohui Li, Yaohui Wang, Yi Yu, Yi Zheng, Yichao Zhang, Yifan Shi, Yiliang Xiong, Ying He, Ying Tang, Yishi Piao, Yisong Wang, Yixuan Tan, Yiyang Ma, Yiyuan Liu, Yongqiang Guo, Yu Wu, Yuan Ou, Yuchen Zhu, Yuduan Wang, Yue Gong, Yuheng Zou, Yujia He, Yukun Zha, Yunfan Xiong, Yunxian Ma, Yuting Yan, Yuxiang Luo, Yuxiang You, Yuxuan Liu, Yuyang Zhou, Z. F. Wu, Z. Z. Ren, Zehui Ren, Zhangli Sha, Zhe Fu, Zhean Xu, Zhen Huang, Zhen Zhang, Zhenda Xie, Zhengyan Zhang, Zhewen Hao, Zhibin Gou, Zhicheng Ma, Zhigang Yan, Zhihong Shao, Zhipeng Xu, Zhiyu Wu, Zhongyu Zhang, Zhuoshu Li, Zihui Gu, Zijia Zhu, Zijun Liu, Zilin Li, Ziwei Xie, Ziyang Song, Ziyi Gao, Zizheng Pan. </span>DeepSeek-V3 Technical Report. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">https://arxiv.org/abs/2412.19437</a></li><li><span>Arthur Douillard, Yanislav Donchev, Keith Rush, Satyen Kale, Zachary Charles, Zachary Garrett, Gabriel Teston, Dave Lacey, Ross McIlroy, Jiajun Shen, Alexandre Ramé, Arthur Szlam, Marc&#x27;Aurelio Ranzato, Paul Barham. </span>Streaming DiLoCo with overlapping communication: Towards a Distributed Free Lunch. <a href="https://arxiv.org/abs/2501.18512" rel="noopener">https://arxiv.org/abs/2501.18512</a></li><li><span>Mogens Henrik From, Jacob Nielsen, Lukas Galke Poech, Peter Schneider-Kamp. </span>DeToNATION: Decoupled Torch Network-Aware Training on Interlinked Online Nodes. <a href="https://arxiv.org/abs/2502.06728" rel="noopener">https://arxiv.org/abs/2502.06728</a></li><li><span>Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad Al-Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten, Alex Vaughan, Amy Yang, Angela Fan, Anirudh Goyal, Anthony Hartshorn, Aobo Yang, Archi Mitra, Archie Sravankumar, Artem Korenev, Arthur Hinsvark, Arun Rao, Aston Zhang, Aurelien Rodriguez, Austen Gregerson, Ava Spataru, Baptiste Roziere, Bethany Biron, Binh Tang, Bobbie Chern, Charlotte Caucheteux, Chaya Nayak, Chloe Bi, Chris Marra, Chris McConnell, Christian Keller, Christophe Touret, Chunyang Wu, Corinne Wong, Cristian Canton Ferrer, Cyrus Nikolaidis, Damien Allonsius, Daniel Song, Danielle Pintz, Danny Livshits, Danny Wyatt, David Esiobu, Dhruv Choudhary, Dhruv Mahajan, Diego Garcia-Olano, Diego Perino, Dieuwke Hupkes, Egor Lakomkin, Ehab AlBadawy, Elina Lobanova, Emily Dinan, Eric Michael Smith, Filip Radenovic, Francisco Guzmán, Frank Zhang, Gabriel Synnaeve, Gabrielle Lee, Georgia Lewis Anderson, Govind Thattai, Graeme Nail, Gregoire Mialon, Guan Pang, Guillem Cucurell, Hailey Nguyen, Hannah Korevaar, Hu Xu, Hugo Touvron, Iliyan Zarov, Imanol Arrieta Ibarra, Isabel Kloumann, Ishan Misra, Ivan Evtimov, Jack Zhang, Jade Copet, Jaewon Lee, Jan Geffert, Jana Vranes, Jason Park, Jay Mahadeokar, Jeet Shah, Jelmer van der Linde, Jennifer Billock, Jenny Hong, Jenya Lee, Jeremy Fu, Jianfeng Chi, Jianyu Huang, Jiawen Liu, Jie Wang, Jiecao Yu, Joanna Bitton, Joe Spisak, Jongsoo Park, Joseph Rocca, Joshua Johnstun, Joshua Saxe, Junteng Jia, Kalyan Vasuden Alwala, Karthik Prasad, Kartikeya Upasani, Kate Plawiak, Ke Li, Kenneth Heafield, Kevin Stone, Khalid El-Arini, Krithika Iyer, Kshitiz Malik, Kuenley Chiu, Kunal Bhalla, Kushal Lakhotia, Lauren Rantala-Yeary, Laurens van der Maaten, Lawrence Chen, Liang Tan, Liz Jenkins, Louis Martin, Lovish Madaan, Lubo Malo, Lukas Blecher, Lukas Landzaat, Luke de Oliveira, Madeline Muzzi, Mahesh Pasupuleti, Mannat Singh, Manohar Paluri, Marcin Kardas, Maria Tsimpoukelli, Mathew Oldham, Mathieu Rita, Maya Pavlova, Melanie Kambadur, Mike Lewis, Min Si, Mitesh Kumar Singh, Mona Hassan, Naman Goyal, Narjes Torabi, Nikolay Bashlykov, Nikolay Bogoychev, Niladri Chatterji, Ning Zhang, Olivier Duchenne, Onur Çelebi, Patrick Alrassy, Pengchuan Zhang, Pengwei Li, Petar Vasic, Peter Weng, Prajjwal Bhargava, Pratik Dubal, Praveen Krishnan, Punit Singh Koura, Puxin Xu, Qing He, Qingxiao Dong, Ragavan Srinivasan, Raj Ganapathy, Ramon Calderer, Ricardo Silveira Cabral, Robert Stojnic, Roberta Raileanu, Rohan Maheswari, Rohit Girdhar, Rohit Patel, Romain Sauvestre, Ronnie Polidoro, Roshan Sumbaly, Ross Taylor, Ruan Silva, Rui Hou, Rui Wang, Saghar Hosseini, Sahana Chennabasappa, Sanjay Singh, Sean Bell, Seohyun Sonia Kim, Sergey Edunov, Shaoliang Nie, Sharan Narang, Sharath Raparthy, Sheng Shen, Shengye Wan, Shruti Bhosale, Shun Zhang, Simon Vandenhende, Soumya Batra, Spencer Whitman, Sten Sootla, Stephane Collot, Suchin Gururangan, Sydney Borodinsky, Tamar Herman, Tara Fowler, Tarek Sheasha, Thomas Georgiou, Thomas Scialom, Tobias Speckbacher, Todor Mihaylov, Tong Xiao, Ujjwal Karn, Vedanuj Goswami, Vibhor Gupta, Vignesh Ramanathan, Viktor Kerkez, Vincent Gonguet, Virginie Do, Vish Vogeti, Vítor Albiero, Vladan Petrovic, Weiwei Chu, Wenhan Xiong, Wenyin Fu, Whitney Meers, Xavier Martinet, Xiaodong Wang, Xiaofang Wang, Xiaoqing Ellen Tan, Xide Xia, Xinfeng Xie, Xuchao Jia, Xuewei Wang, Yaelle Goldschlag, Yashesh Gaur, Yasmine Babaei, Yi Wen, Yiwen Song, Yuchen Zhang, Yue Li, Yuning Mao, Zacharie Delpierre Coudert, Zheng Yan, Zhengxing Chen, Zoe Papakipos, Aaditya Singh, Aayushi Srivastava, Abha Jain, Adam Kelsey, Adam Shajnfeld, Adithya Gangidi, Adolfo Victoria, Ahuva Goldstand, Ajay Menon, Ajay Sharma, Alex Boesenberg, Alexei Baevski, Allie Feinstein, Amanda Kallet, Amit Sangani, Amos Teo, Anam Yunus, Andrei Lupu, Andres Alvarado, Andrew Caples, Andrew Gu, Andrew Ho, Andrew Poulton, Andrew Ryan, Ankit Ramchandani, Annie Dong, Annie Franco, Anuj Goyal, Aparajita Saraf, Arkabandhu Chowdhury, Ashley Gabriel, Ashwin Bharambe, Assaf Eisenman, Azadeh Yazdan, Beau James, Ben Maurer, Benjamin Leonhardi, Bernie Huang, Beth Loyd, Beto De Paola, Bhargavi Paranjape, Bing Liu, Bo Wu, Boyu Ni, Braden Hancock, Bram Wasti, Brandon Spence, Brani Stojkovic, Brian Gamido, Britt Montalvo, Carl Parker, Carly Burton, Catalina Mejia, Ce Liu, Changhan Wang, Changkyu Kim, Chao Zhou, Chester Hu, Ching-Hsiang Chu, Chris Cai, Chris Tindal, Christoph Feichtenhofer, Cynthia Gao, Damon Civin, Dana Beaty, Daniel Kreymer, Daniel Li, David Adkins, David Xu, Davide Testuggine, Delia David, Devi Parikh, Diana Liskovich, Didem Foss, Dingkang Wang, Duc Le, Dustin Holland, Edward Dowling, Eissa Jamil, Elaine Montgomery, Eleonora Presani, Emily Hahn, Emily Wood, Eric-Tuan Le, Erik Brinkman, Esteban Arcaute, Evan Dunbar, Evan Smothers, Fei Sun, Felix Kreuk, Feng Tian, Filippos Kokkinos, Firat Ozgenel, Francesco Caggioni, Frank Kanayet, Frank Seide, Gabriela Medina Florez, Gabriella Schwarz, Gada Badeer, Georgia Swee, Gil Halpern, Grant Herman, Grigory Sizov, Guangyi, Zhang, Guna Lakshminarayanan, Hakan Inan, Hamid Shojanazeri, Han Zou, Hannah Wang, Hanwen Zha, Haroun Habeeb, Harrison Rudolph, Helen Suk, Henry Aspegren, Hunter Goldman, Hongyuan Zhan, Ibrahim Damlaj, Igor Molybog, Igor Tufanov, Ilias Leontiadis, Irina-Elena Veliche, Itai Gat, Jake Weissman, James Geboski, James Kohli, Janice Lam, Japhet Asher, Jean-Baptiste Gaya, Jeff Marcus, Jeff Tang, Jennifer Chan, Jenny Zhen, Jeremy Reizenstein, Jeremy Teboul, Jessica Zhong, Jian Jin, Jingyi Yang, Joe Cummings, Jon Carvill, Jon Shepard, Jonathan McPhie, Jonathan Torres, Josh Ginsburg, Junjie Wang, Kai Wu, Kam Hou U, Karan Saxena, Kartikay Khandelwal, Katayoun Zand, Kathy Matosich, Kaushik Veeraraghavan, Kelly Michelena, Keqian Li, Kiran Jagadeesh, Kun Huang, Kunal Chawla, Kyle Huang, Lailin Chen, Lakshya Garg, Lavender A, Leandro Silva, Lee Bell, Lei Zhang, Liangpeng Guo, Licheng Yu, Liron Moshkovich, Luca Wehrstedt, Madian Khabsa, Manav Avalani, Manish Bhatt, Martynas Mankus, Matan Hasson, Matthew Lennie, Matthias Reso, Maxim Groshev, Maxim Naumov, Maya Lathi, Meghan Keneally, Miao Liu, Michael L. Seltzer, Michal Valko, Michelle Restrepo, Mihir Patel, Mik Vyatskov, Mikayel Samvelyan, Mike Clark, Mike Macey, Mike Wang, Miquel Jubert Hermoso, Mo Metanat, Mohammad Rastegari, Munish Bansal, Nandhini Santhanam, Natascha Parks, Natasha White, Navyata Bawa, Nayan Singhal, Nick Egebo, Nicolas Usunier, Nikhil Mehta, Nikolay Pavlovich Laptev, Ning Dong, Norman Cheng, Oleg Chernoguz, Olivia Hart, Omkar Salpekar, Ozlem Kalinli, Parkin Kent, Parth Parekh, Paul Saab, Pavan Balaji, Pedro Rittner, Philip Bontrager, Pierre Roux, Piotr Dollar, Polina Zvyagina, Prashant Ratanchandani, Pritish Yuvraj, Qian Liang, Rachad Alao, Rachel Rodriguez, Rafi Ayub, Raghotham Murthy, Raghu Nayani, Rahul Mitra, Rangaprabhu Parthasarathy, Raymond Li, Rebekkah Hogan, Robin Battey, Rocky Wang, Russ Howes, Ruty Rinott, Sachin Mehta, Sachin Siby, Sai Jayesh Bondu, Samyak Datta, Sara Chugh, Sara Hunt, Sargun Dhillon, Sasha Sidorov, Satadru Pan, Saurabh Mahajan, Saurabh Verma, Seiji Yamamoto, Sharadh Ramaswamy, Shaun Lindsay, Shaun Lindsay, Sheng Feng, Shenghao Lin, Shengxin Cindy Zha, Shishir Patil, Shiva Shankar, Shuqiang Zhang, Shuqiang Zhang, Sinong Wang, Sneha Agarwal, Soji Sajuyigbe, Soumith Chintala, Stephanie Max, Stephen Chen, Steve Kehoe, Steve Satterfield, Sudarshan Govindaprasad, Sumit Gupta, Summer Deng, Sungmin Cho, Sunny Virk, Suraj Subramanian, Sy Choudhury, Sydney Goldman, Tal Remez, Tamar Glaser, Tamara Best, Thilo Koehler, Thomas Robinson, Tianhe Li, Tianjun Zhang, Tim Matthews, Timothy Chou, Tzook Shaked, Varun Vontimitta, Victoria Ajayi, Victoria Montanez, Vijai Mohan, Vinay Satish Kumar, Vishal Mangla, Vlad Ionescu, Vlad Poenaru, Vlad Tiberiu Mihailescu, Vladimir Ivanov, Wei Li, Wenchen Wang, Wenwen Jiang, Wes Bouaziz, Will Constable, Xiaocheng Tang, Xiaojian Wu, Xiaolan Wang, Xilun Wu, Xinbo Gao, Yaniv Kleinman, Yanjun Chen, Ye Hu, Ye Jia, Ye Qi, Yenda Li, Yilin Zhang, Ying Zhang, Yossi Adi, Youngjin Nam, Yu, Wang, Yu Zhao, Yuchen Hao, Yundi Qian, Yunlu Li, Yuzi He, Zach Rait, Zachary DeVito, Zef Rosnbrick, Zhaoduo Wen, Zhenyu Yang, Zhiwei Zhao, Zhiyu Ma. </span>The Llama 3 Herd of Models. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">https://arxiv.org/abs/2407.21783</a></li><li><span>Sami Jaghouar, Jack Min Ong, Manveer Basra, Fares Obeid, Jannik Straube, Michael Keiblinger, Elie Bakouch, Lucas Atkins, Maziyar Panahi, Charles Goddard, Max Ryabinin, Johannes Hagemann. </span>INTELLECT-1 Technical Report. <a href="https://arxiv.org/abs/2412.01152" rel="noopener">https://arxiv.org/abs/2412.01152</a></li><li><span>Kimi Team, Yifan Bai, Yiping Bao, Y. Charles, Cheng Chen, Guanduo Chen, Haiting Chen, Huarong Chen, Jiahao Chen, Ningxin Chen, Ruijue Chen, Yanru Chen, Yuankun Chen, Yutian Chen, Zhuofu Chen, Jialei Cui, Hao Ding, Mengnan Dong, Angang Du, Chenzhuang Du, Dikang Du, Yulun Du, Yu Fan, Yichen Feng, Kelin Fu, Bofei Gao, Chenxiao Gao, Hongcheng Gao, Peizhong Gao, Tong Gao, Yuyao Ge, Shangyi Geng, Qizheng Gu, Xinran Gu, Longyu Guan, Haiqing Guo, Jianhang Guo, Xiaoru Hao, Tianhong He, Weiran He, Wenyang He, Yunjia He, Chao Hong, Hao Hu, Yangyang Hu, Zhenxing Hu, Weixiao Huang, Zhiqi Huang, Zihao Huang, Tao Jiang, Zhejun Jiang, Xinyi Jin, Yongsheng Kang, Guokun Lai, Cheng Li, Fang Li, Haoyang Li, Ming Li, Wentao Li, Yang Li, Yanhao Li, Yiwei Li, Zhaowei Li, Zheming Li, Hongzhan Lin, Xiaohan Lin, Zongyu Lin, Chengyin Liu, Chenyu Liu, Hongzhang Liu, Jingyuan Liu, Junqi Liu, Liang Liu, Shaowei Liu, T. Y. Liu, Tianwei Liu, Weizhou Liu, Yangyang Liu, Yibo Liu, Yiping Liu, Yue Liu, Zhengying Liu, Enzhe Lu, Haoyu Lu, Lijun Lu, Yashuo Luo, Shengling Ma, Xinyu Ma, Yingwei Ma, Shaoguang Mao, Jie Mei, Xin Men, Yibo Miao, Siyuan Pan, Yebo Peng, Ruoyu Qin, Zeyu Qin, Bowen Qu, Zeyu Shang, Lidong Shi, Shengyuan Shi, Feifan Song, Jianlin Su, Zhengyuan Su, Lin Sui, Xinjie Sun, Flood Sung, Yunpeng Tai, Heyi Tang, Jiawen Tao, Qifeng Teng, Chaoran Tian, Chensi Wang, Dinglu Wang, Feng Wang, Hailong Wang, Haiming Wang, Jianzhou Wang, Jiaxing Wang, Jinhong Wang, Shengjie Wang, Shuyi Wang, Si Wang, Xinyuan Wang, Yao Wang, Yejie Wang, Yiqin Wang, Yuxin Wang, Yuzhi Wang, Zhaoji Wang, Zhengtao Wang, Zhengtao Wang, Zhexu Wang, Chu Wei, Qianqian Wei, Haoning Wu, Wenhao Wu, Xingzhe Wu, Yuxin Wu, Chenjun Xiao, Jin Xie, Xiaotong Xie, Weimin Xiong, Boyu Xu, Jinjing Xu, L. H. Xu, Lin Xu, Suting Xu, Weixin Xu, Xinran Xu, Yangchuan Xu, Ziyao Xu, Jing Xu, Jing Xu, Junjie Yan, Yuzi Yan, Hao Yang, Xiaofei Yang, Yi Yang, Ying Yang, Zhen Yang, Zhilin Yang, Zonghan Yang, Haotian Yao, Xingcheng Yao, Wenjie Ye, Zhuorui Ye, Bohong Yin, Longhui Yu, Enming Yuan, Hongbang Yuan, Mengjie Yuan, Siyu Yuan, Haobing Zhan, Dehao Zhang, Hao Zhang, Wanlu Zhang, Xiaobin Zhang, Yadong Zhang, Yangkun Zhang, Yichi Zhang, Yizhi Zhang, Yongting Zhang, Yu Zhang, Yutao Zhang, Yutong Zhang, Zheng Zhang, Haotian Zhao, Yikai Zhao, Zijia Zhao, Huabin Zheng, Shaojie Zheng, Longguang Zhong, Jianren Zhou, Xinyu Zhou, Zaida Zhou, Jinguo Zhu, Zhen Zhu, Weiyu Zhuang, Xinxing Zu. </span>Kimi K2: Open Agentic Intelligence. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">https://arxiv.org/abs/2507.20534</a></li><li><span>Wanchao Liang, Tianyu Liu, Less Wright, Will Constable, Andrew Gu, Chien-Chin Huang, Iris Zhang, Wei Feng, Howard Huang, Junjie Wang, Sanket Purandare, Gokul Nadathur, Stratos Idreos. </span>TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training. <a href="https://arxiv.org/abs/2410.06511" rel="noopener">https://arxiv.org/abs/2410.06511</a></li><li><span>Lin et al. 2024 (nnScaler, OSDI). </span>nnScaler: Constraint-Guided Parallelization Plan Generation for Deep Learning Training. <a href="https://www.usenix.org/system/files/osdi24-lin-zhiqi.pdf" rel="noopener">https://www.usenix.org/system/files/osdi24-lin-zhiqi.pdf</a></li><li><span>Sasho Nedelkoski, Alexander Acker, Odej Kao, Soeren Becker, Dominik Scheinert. </span>Distributed Low-Communication Training with Decoupled Momentum Optimization. <a href="https://arxiv.org/abs/2510.03371" rel="noopener">https://arxiv.org/abs/2510.03371</a></li><li><span>NVIDIA 2022, Hopper architecture post. </span>NVIDIA Hopper Architecture In-Depth. <a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/" rel="noopener">https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/</a></li><li><span>NVIDIA 2026, MLPerf Training v6.0 post. </span>NVIDIA Blackwell Tops MLPerf Training 6.0 with Industry-Leading Scale and Performance. <a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" rel="noopener">https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/</a></li><li><span>Bowen Peng, Lizhang Chen, Baiyu Su, Jeffrey Quesnelle, Diederik P. Kingma, Qiang Liu. </span>DeMo: Decoupled Momentum Optimization. <a href="https://arxiv.org/abs/2411.19870" rel="noopener">https://arxiv.org/abs/2411.19870</a></li><li><span>Amir Sarfi, Benjamin Thérien, Joel Lidin, Eugene Belilovsky. </span>Overcoming the Communication-Performance Tradeoff in LLM Pretraining. <a href="https://arxiv.org/abs/2508.15706" rel="noopener">https://arxiv.org/abs/2508.15706</a></li><li><span>Senghaas 2025, EPFL project report (DiLoCo-SWARM). </span>´ECOLE POLYTECHNIQUE F´ED´ERALE DE LAUSANNE. <a href="https://www.epfl.ch/labs/sacs/wp-content/uploads/2025/02/2024-fall-mika.pdf" rel="noopener">https://www.epfl.ch/labs/sacs/wp-content/uploads/2025/02/2024-fall-mika.pdf</a></li><li><span>Benjamin Thérien, Xiaolong Huang, Aaron Defazio, Irina Rish, Eugene Belilovsky. </span>MuLoCo: Muon is a practical inner optimizer for DiLoCo. <a href="https://arxiv.org/abs/2505.23725" rel="noopener">https://arxiv.org/abs/2505.23725</a></li><li><span>Yujie Wang, Youhe Jiang, Xupeng Miao, Fangcheng Fu, Shenhan Zhu, Xiaonan Nie, Yaofeng Tu, Bin Cui. </span>Improving Automatic Parallel Training via Balanced Memory Workload Optimization. <a href="https://arxiv.org/abs/2307.02031" rel="noopener">https://arxiv.org/abs/2307.02031</a></li><li><span>Yuanzhong Xu, HyoukJoong Lee, Dehao Chen, Blake Hechtman, Yanping Huang, Rahul Joshi, Maxim Krikun, Dmitry Lepikhin, Andy Ly, Marcello Maggioni, Ruoming Pang, Noam Shazeer, Shibo Wang, Tao Wang, Yonghui Wu, Zhifeng Chen. </span>GSPMD: General and Scalable Parallelization for ML Computation Graphs. <a href="https://arxiv.org/abs/2105.04663" rel="noopener">https://arxiv.org/abs/2105.04663</a></li><li><span>Zijie Yan, Hongxiao Bai, Xin Yao, Dennis Liu, Tong Liu, Hongbin Liu, Pingtian Li, Evan Wu, Shiqing Fan, Li Tao, Robin Zhang, Yuzhong Wang, Shifang Xu, Jack Chang, Xuwen Chen, Kunlun Li, Yan Bai, Gao Deng, Nan Zheng, Vijay Anand Korthikanti, Abhinav Khattar, Ethan He, Soham Govande, Sangkug Lym, Zhongbo Zhu, Qi Zhang, Haochen Yuan, Xiaowei Ren, Deyu Fu, Tailai Ma, Shunkang Zhang, Jiang Shao, Ray Wang, Vasudevan Rengasamy, Rachit Garg, Santosh Bhavani, Xipeng Li, Chandler Zhou, David Wu, Yingcan Wei, Ashwath Aithal, Michael Andersch, Mohammad Shoeybi, Jiajie Yao, June Yang. </span>Scalable Training of Mixture-of-Experts Models with Megatron Core. <a href="https://arxiv.org/abs/2603.07685" rel="noopener">https://arxiv.org/abs/2603.07685</a></li><li><span>Lianmin Zheng, Zhuohan Li, Hao Zhang, Yonghao Zhuang, Zhifeng Chen, Yanping Huang, Yida Wang, Yuanzhong Xu, Danyang Zhuo, Eric P. Xing, Joseph E. Gonzalez, Ion Stoica. </span>Alpa: Automating Inter- and Intra-Operator Parallelism for Distributed Deep Learning. <a href="https://arxiv.org/abs/2201.12023" rel="noopener">https://arxiv.org/abs/2201.12023</a></li><li><span>Zhanda Zhu, Christina Giannoula, Muralidhar Andoorveedu, Qidong Su, Karttikeya Mangalam, Bojian Zheng, Gennady Pekhimenko. </span>Mist: Efficient Distributed Training of Large Language Models via Memory-Parallelism Co-Optimization. <a href="https://arxiv.org/abs/2503.19050" rel="noopener">https://arxiv.org/abs/2503.19050</a></li></ol></section></article></main>
 <script>(()=>{var se=Object.defineProperty;var O=(e,t)=>{for(var n in t)se(e,n,{get:t[n],enumerable:!0})};var K={};O(K,{mount:()=>pe});function j(e,t,n){let s={},o=e;for(let i of t)s[i]=o%n[i],o=Math.floor(o/n[i]);return s}function U(e,t,n){let s=1;for(let o of t){if(o===e)return s;s*=n[o]}throw new Error("unknown axis "+e)}function F(e,t,n){let s=t.reduce((f,c)=>f*n[c],1),o=U(e,t,n),i=n[e],u=[],m=new Set;for(let f=0;f<s;f++){if(m.has(f))continue;let c=[];for(let r=0;r<i;r++){let w=f+r*o;c.push(w),m.add(w)}u.push(c)}return u}function V(e,t,n,s=8){let o=F(e,t,n),i=o.filter(u=>new Set(u.map(m=>Math.floor(m/s))).size>1).length;return{groups:o.length,crossing:i}}var B={N:405e9,L:126,h:16384,nkv:8,dhead:128,e:2},I={"8K GPUs, 8K context":{G:8192,TP:8,CP:1,PP:16,DP:64,s:8192,nmb:32,tflops:430},"16K GPUs, 8K context":{G:16384,TP:8,CP:1,PP:16,DP:128,s:8192,nmb:16,tflops:400},"16K GPUs, 128K context":{G:16384,TP:8,CP:16,PP:16,DP:8,s:131072,nmb:16,tflops:380}};function re(e,t=B,n=1){let{TP:s,CP:o,PP:i,DP:u,s:m,nmb:f}=e,c=m/o,r=t.L/i,w=s>1?f*r*8*(s-1)/s*c*t.h*t.e:0,l=o>1?f*r*2*(o-1)/o*(2*m*t.nkv*t.dhead*t.e/s):0,y=i>1?2*f*n*c*t.h*t.e/s:0,p=u>1?(u-1)/u*6*t.N/(s*i):0;return{TP:w,CP:l,PP:y,DP:p}}var ie={TP:"every layer, blocking",CP:"every layer, exposed (small)",PP:"every micro-batch, overlappable",DP:"once per step, prefetched / overlapped"},Y={nodeSize:8,podSize:3072,nvlink:45e10,nic:5e10};function le(e,t,n,s=Y){let o=U(e,t,n),i=n[e];if(i===1)return"none";let u=o*i;return u<=s.nodeSize?"scale-up":u<=s.podSize?"pod":"cross-pod"}function ce(e,t,n,s){let o=F(e,t,n);return o.filter(u=>new Set(u.map(m=>Math.floor(m/s))).size>1).length/o.length}function J(e,t,n=B,s=1,o=Y){let i=re(e,n,s),u={TP:e.TP,CP:e.CP,PP:e.PP,DP:e.DP};return{rows:t.map(f=>{let c=le(f,t,u,o),r=c==="scale-up"?o.nvlink:o.nic,w=c==="none"?0:ce(f,t,u,o.podSize);return{axis:f,tier:c,podCross:w,bytes:i[f],seconds:c==="none"?0:i[f]/r,kind:ie[f]}}),stepSeconds:ae(e,n)}}function ae(e,t=B){return e.DP*e.nmb*e.s*6*t.N/(e.G*e.tflops*1e12)}var H={"[TP, CP, PP, DP] (Llama 3)":["TP","CP","PP","DP"],"[CP, TP, PP, DP]":["CP","TP","PP","DP"],"[PP, TP, CP, DP]":["PP","TP","CP","DP"],"[DP, PP, CP, TP] (reversed)":["DP","PP","CP","TP"]};function M({N:e,e:t=2,W0bits:n=4e11,W1bits:s,H:o=1,lat0:i=1e-4,lat1:u=.001,inner:m=!0}){let f=n/8,c=s/8,r=2*t*e/c+u,w=m?2*t*e/f+i:0,l=(2*t*e/c+u)/o;return{dp:r,inner:w,outer:l,diloco:w+l}}var E=(e,t)=>e/(e+t);function Q(e,t,{N:n,e:s=2,W1bits:o,lat1:i=.001}){let u=2*s*n/(o/8)+i,m=t*(1/e-1);return Math.ceil(u/m)}var q={"10B (Chinchilla)":{N:1e10,Tstep:.8},"405B (Llama 3)":{N:405e9,Tstep:26},"671B (DeepSeek-V3)":{N:671e9,Tstep:20}};function P(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function A(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let n;window.addEventListener("resize",()=>{clearTimeout(n),n=setTimeout(e,120)})}function g(e,t={},...n){let s=document.createElement(e);for(let[o,i]of Object.entries(t))o==="class"?s.className=i:o.startsWith("on")?s.addEventListener(o.slice(2),i):i!==!1&&i!=null&&s.setAttribute(o,i===!0?"":i);for(let o of n.flat())o!=null&&s.append(o.nodeType?o:document.createTextNode(o));return s}function L(e,t,n,s,o){let i=g("select",{id:e},n.map(([u,m])=>g("option",{value:u,selected:u===s},m)));return i.addEventListener("change",()=>o(i.value)),{el:g("label",{class:"ctl",for:e},g("span",{class:"ctl-name"},t),i),input:i}}function D(e,t,n,s){let o=g("div",{class:"seg",role:"radiogroup"});for(let[i,u]of t){let m=`${e}-${i}`,f=g("input",{type:"radio",name:e,id:m,value:i,checked:i===n});f.addEventListener("change",()=>f.checked&&s(i)),o.append(f,g("label",{for:m},u))}return o}function N(e,t=1){let n=window.devicePixelRatio||1,s=e.clientWidth||300,o=Math.round(s*t);e.style.height=o+"px",e.width=Math.round(s*n),e.height=Math.round(o*n);let i=e.getContext("2d");return i.setTransform(n,0,0,n,0,0),i.clearRect(0,0,s,o),{ctx:i,W:s,H:o}}var z={TP:2,CP:2,PP:2,DP:2},de={llama:["TP","CP","PP","DP"],rev:["DP","PP","CP","TP"],pp:["PP","TP","CP","DP"]},Z={llama:"[TP, CP, PP, DP] (Llama 3)",rev:"[DP, PP, CP, TP] (reversed)",pp:"[PP, TP, CP, DP]"};function pe(e){let t={axis:"TP",order:"llama"},n=g("canvas",{class:"hist",role:"img"}),s=g("div",{class:"fig-readout"}),o=D("mesh-axis",[["TP","TP groups"],["CP","CP groups"],["PP","PP groups"],["DP","DP groups"]],t.axis,m=>{t.axis=m,u()}),i=L("mesh-order","order, innermost first",Object.entries(Z),t.order,m=>{t.order=m,u()});i.el.setAttribute("data-min-level","2"),e.append(g("div",{class:"fig-panel"},n,s),g("div",{class:"controls"},o,i.el));function u(){let m=de[t.order],f=F(t.axis,m,z),c=V(t.axis,m,z,8),{ctx:r,W:w,H:l}=N(n,.42),y=16,p=18,x=Math.min((w-2*y-7*6)/8,70),S=x+26,v=a=>y+a%8*(x+6)+x/2,b=a=>26+Math.floor(a/8)*(S+p)+x/2;r.font=`12px ${P("--sans")}`,r.textBaseline="middle",r.textAlign="left";for(let a of[0,1])r.strokeStyle=P("--rule"),r.strokeRect(y-6,26+a*(S+p)-8,8*(x+6)+6,x+16),r.fillStyle=P("--muted"),r.fillText(`server ${a} (NVLink)`,y-4,26+a*(S+p)-16);for(let a of f){let C=new Set(a.map(T=>Math.floor(T/8))).size>1;if(r.strokeStyle=C?P("--erase"):P("--write"),r.lineWidth=2.5,r.beginPath(),C)r.moveTo(v(a[0]),b(a[0])+x/2),r.lineTo(v(a[1]),b(a[1])-x/2);else{let T=b(a[0])+x/2+6;r.moveTo(v(a[0]),T),r.lineTo(v(a[1]),T)}r.stroke(),r.lineWidth=1}for(let a=0;a<16;a++){let C=j(a,m,z);r.fillStyle=P("--bg"),r.strokeStyle=P("--ink-3"),r.fillRect(v(a)-x/2,b(a)-x/2,x,x),r.strokeRect(v(a)-x/2,b(a)-x/2,x,x),r.fillStyle=P("--ink"),r.textAlign="center",r.fillText(`GPU${a}`,v(a),b(a)-9),r.fillStyle=P("--muted"),r.fillText(["TP","CP","PP","DP"].map(T=>C[T]).join(" "),v(a),b(a)+9)}r.textAlign="left",r.fillStyle=P("--muted"),r.fillText("each box: rank, then its coordinates [TP CP PP DP]",y,l-8);let k=c.groups-c.crossing;s.replaceChildren(g("p",{},`${t.axis} groups under ${Z[t.order]}: ${c.groups} groups of 2 GPUs, e.g. GPU${f[0][0]} with GPU${f[0][1]}; ${k} stay inside a server (teal), ${c.crossing} cross between servers (magenta).`),g("p",{"data-min-level":"2"},`The members of a ${t.axis} group are ${f[0][1]-f[0][0]} ranks apart: the product of the degrees of the axes listed before ${t.axis}. Only the axes whose cumulative product stays within 8 keep every group inside a server.`)),n.setAttribute("aria-label",s.textContent)}u(),A(u)}var X={};O(X,{mount:()=>ue});var ee={"scale-up":"inside a server (NVLink, 450 GB/s)",pod:"inside a pod (NIC, 50 GB/s)","cross-pod":"across pods (NIC, 50 GB/s)",none:"degree 1, no traffic"},te={"scale-up":"--write",pod:"--read","cross-pod":"--erase",none:"--muted"};function ue(e){let t=Object.keys(I),n=Object.keys(H),s={cfg:t[1],order:n[0],v:1},o=g("canvas",{class:"hist",role:"img"}),i=g("div",{class:"fig-readout"}),u=L("pl-cfg","configuration",t.map(r=>[r,r]),s.cfg,r=>{s.cfg=r,c()}),m=L("pl-order","axis order, innermost first",n.map(r=>[r,r]),s.order,r=>{s.order=r,c()}),f=D("pl-v",[["1","v = 1"],["4","v = 4 chunks per rank"]],"1",r=>{s.v=+r,c()});f.dataset.minLevel="2",e.append(g("div",{class:"fig-panel"},o,i),g("div",{class:"controls"},u.el,m.el,f));function c(){let r=I[s.cfg],w=H[s.order],{rows:l,stepSeconds:y}=J(r,w,void 0,s.v),{ctx:p,W:x,H:S}=N(o,.45);p.font=`12px ${P("--sans")}`,p.textBaseline="middle";let v=150,b=10,k=x-v-20,a=(S-b-56)/4,C=Math.max(y,...l.map(d=>d.seconds))*1.1,T=d=>v+d/C*k;p.strokeStyle=P("--rule"),p.fillStyle=P("--muted"),p.textAlign="center";let W=C>8?2:1;for(let d=0;d<=C;d+=W)p.beginPath(),p.moveTo(T(d),b),p.lineTo(T(d),b+4*a),p.stroke(),p.fillText(`${d} s`,T(d),b+4*a+10);p.fillText("seconds per training step (bandwidth term only)",v+k/2,b+4*a+26),l.forEach((d,R)=>{let G=b+R*a+a/2;p.fillStyle=P("--ink"),p.textAlign="right",p.fillText(`${d.axis} (${(d.bytes/1e9).toFixed(d.bytes<1e10?2:0)} GB)`,v-8,G-7),p.fillStyle=P("--muted"),p.fillText(d.tier==="none"?"degree 1":d.tier,v-8,G+8),p.fillStyle=P(te[d.tier]),p.fillRect(v,G-a*.28,Math.max(T(d.seconds)-v,d.seconds>0?2:0),a*.56),p.textAlign="left",p.fillStyle=P("--ink"),d.seconds>0&&p.fillText(`${d.seconds.toFixed(2)} s`,T(d.seconds)+4,G)}),p.strokeStyle=P("--ink"),p.setLineDash([5,4]),p.beginPath(),p.moveTo(T(y),b),p.lineTo(T(y),b+4*a),p.stroke(),p.setLineDash([]),p.fillStyle=P("--ink"),p.textAlign="right",p.fillText(`step \u2248 ${y.toFixed(1)} s`,T(y)-4,b+6);let h=v;p.textAlign="left";for(let d of["scale-up","pod","cross-pod"])p.fillStyle=P(te[d]),p.fillRect(h,S-12,10,10),p.fillStyle=P("--muted"),p.fillText(ee[d],h+14,S-7),h+=p.measureText(ee[d]).width+30;let $=l.reduce((d,R)=>R.seconds>d.seconds?R:d);i.replaceChildren(g("p",{},`${s.cfg}, order ${s.order}: ${l.filter(d=>d.tier!=="none").map(d=>`${d.axis} ${(d.bytes/1e9).toFixed(1)} GB \u2192 ${d.seconds.toFixed(2)} s ${d.tier==="scale-up"?"inside the server":d.tier==="pod"?d.podCross>0?`inside a pod for ${Math.round(100*(1-d.podCross))}% of groups, across pods for the rest`:"inside a pod":"across pods"}`).join("; ")}. Step time from 6N at the reported throughput \u2248 ${y.toFixed(1)} s. Largest term: ${$.axis}, ${(100*$.seconds/y).toFixed(0)}% of the step.`),g("p",{"data-min-level":"2"},"TP traffic is blocking, every layer; PP is per micro-batch and overlaps; DP (FSDP) is once per step and is prefetched. A term above about a tenth of the step that cannot overlap is a placement problem.")),o.setAttribute("aria-label",i.textContent)}c(),A(c)}var _={};O(_,{mount:()=>he});var fe=[["0.5","0.5 Gbit/s (internet)"],["10","10 Gbit/s"],["100","100 Gbit/s"],["400","400 Gbit/s"]],me=[1,2,5,10,20,50,100,200,500,1e3,2e3];function he(e){let t=Object.keys(q),n={model:t[1],W:100,e:2},s=g("canvas",{class:"hist",role:"img"}),o=g("div",{class:"fig-readout"}),i=L("dl-model","model",t.map(c=>[c,c]),n.model,c=>{n.model=c,f()}),u=D("dl-w",fe,"100",c=>{n.W=+c,f()}),m=D("dl-e",[["2","BF16 (2 bytes)"],["1","8-bit"],["0.5","4-bit"]],"2",c=>{n.e=+c,f()});m.dataset.minLevel="2",e.append(g("div",{class:"fig-panel"},s,o),g("div",{class:"controls"},i.el,u,m));function f(){let c=q[n.model],r=n.W*1e9,w=me.map(h=>({H:h,cu:E(c.Tstep,M({N:c.N,e:n.e,W1bits:r,H:h,inner:!1}).outer)})),{ctx:l,W:y,H:p}=N(s,.5);l.font=`12px ${P("--sans")}`,l.textBaseline="middle";let x=50,S=12,v=y-x-20,b=p-S-44,k=h=>x+Math.log10(h)/Math.log10(2e3)*v,a=h=>S+(1-h)*b;l.strokeStyle=P("--rule"),l.fillStyle=P("--muted"),l.textAlign="right";for(let h of[0,.25,.5,.75,1])l.beginPath(),l.moveTo(x,a(h)),l.lineTo(x+v,a(h)),l.stroke(),l.fillText(`${h*100}%`,x-4,a(h));l.textAlign="center";for(let h of[1,10,100,1e3])l.beginPath(),l.moveTo(k(h),S),l.lineTo(k(h),S+b),l.stroke(),l.fillText(String(h),k(h),S+b+10);l.fillText("inner steps H between cross-site synchronisations (log scale; H = 1 is data-parallel)",x+v/2,S+b+28),l.strokeStyle=P("--read"),l.setLineDash([4,4]),l.beginPath(),l.moveTo(x,a(.95)),l.lineTo(x+v,a(.95)),l.stroke(),l.setLineDash([]),l.fillStyle=P("--read"),l.textAlign="left",l.fillText("95%",x+4,a(.95)+9),l.strokeStyle=P("--write"),l.lineWidth=2,l.beginPath();for(let h=0;h<=Math.log10(2e3)+1e-9;h+=.02){let $=10**h,d=E(c.Tstep,M({N:c.N,e:n.e,W1bits:r,H:$,inner:!1}).outer);h===0?l.moveTo(k($),a(d)):l.lineTo(k($),a(d))}l.stroke(),l.lineWidth=1;for(let[h,$]of[[1,"--erase"],[100,"--write"]]){let d=E(c.Tstep,M({N:c.N,e:n.e,W1bits:r,H:h,inner:!1}).outer);l.fillStyle=P($),l.beginPath(),l.arc(k(h),a(d),4,0,2*Math.PI),l.fill(),l.textAlign=h===1?"left":"center",l.fillText(`${(100*d).toFixed(1)}%`,k(h)+(h===1?8:0),a(d)-12)}let C=M({N:c.N,e:n.e,W1bits:r,H:1,inner:!1}).dp,T=M({N:c.N,e:n.e,W1bits:r,H:100,inner:!1}).outer,W=Q(.95,c.Tstep,{N:c.N,e:n.e,W1bits:r});o.replaceChildren(g("p",{},`${n.model}, ${n.W} Gbit/s between sites, ${n.e} bytes per value, assumed compute time ${c.Tstep} s per step. Data-parallel: ${C.toFixed(1)} s of all-reduce per step, compute utilisation ${(100*E(c.Tstep,C)).toFixed(1)}%. DiLoCo, H = 100: ${T.toFixed(2)} s per step on average, ${(100*E(c.Tstep,T)).toFixed(1)}%. H needed for 95%: ${W}.`),g("p",{"data-min-level":"2"},"Lower bound 2eN/W1 + latency per synchronisation, divided by H; no overlap of communication with compute, and the inner all-reduce inside each site is left out: there each GPU exchanges only its shard of the model (about 0.4 s per step for Llama 3 405B, \xA72). Whether the model still trains as well at that H is a separate question (see the evidence table).")),s.setAttribute("aria-label",o.textContent)}f(),A(f)}var Pe={mesh:K,placement:X,diloco:_},xe={1:"Intuition",2:"Mechanism",3:"Research"},ne="frontier-level";function oe(e,t=!0){document.documentElement.dataset.level=e;for(let n of document.querySelectorAll(".depth button"))n.setAttribute("aria-pressed",String(n.dataset.level===String(e)));for(let n of document.querySelectorAll("details.deep"))n.open=e===3;if(t)try{localStorage.setItem(ne,String(e))}catch{}}function ge(){let e=2;try{let t=+localStorage.getItem(ne);xe[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>oe(+t.dataset.level));oe(e,!1)}function ve(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=Pe[e.dataset.widget];if(!t)continue;let n=document.createElement("div");n.className="widget",e.prepend(n);try{t.mount(n,{variant:e.dataset.variant})}catch(s){n.textContent="This figure could not be drawn.",console.error(s)}}}function be(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,n=o=>{if(document.documentElement.dataset.level==="3")return;e.textContent=o.dataset.def,e.hidden=!1;let i=o.getBoundingClientRect(),u=Math.min(320,window.innerWidth-32);e.style.width=u+"px",e.style.left=Math.max(16,Math.min(i.left+window.scrollX,window.scrollX+window.innerWidth-u-16))+"px",e.style.top=i.bottom+window.scrollY+6+"px",o.setAttribute("aria-describedby","term-pop")},s=o=>{t||(e.hidden=!0,o?.removeAttribute("aria-describedby"))};for(let o of document.querySelectorAll(".term"))o.addEventListener("mouseenter",()=>n(o)),o.addEventListener("mouseleave",()=>s(o)),o.addEventListener("focus",()=>n(o)),o.addEventListener("blur",()=>{t=null,s(o)}),o.addEventListener("click",i=>{i.stopPropagation(),t=t===o?null:o,t?n(o):s(o)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",o=>{o.key==="Escape"&&(t=null,e.hidden=!0)})}ge();be();ve();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -3033,6 +3035,6 @@ overlapped, quantised synchronisation, and a run across continents.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-06 · 171 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.5 · 2026-12-07 · 171 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

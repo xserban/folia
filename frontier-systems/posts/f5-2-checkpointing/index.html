@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Checkpointing and effective training time</h1>
 <p class="subtitle">from Young–Daly to in-memory and replicated checkpoints</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -416,7 +416,7 @@ training state, a <em>checkpoint</em>. Two kinds of time are lost.
 Saving a checkpoint can pause training, and that cost recurs at every
 save. Resuming from a checkpoint repeats the work done since it was
 saved, and that cost recurs at every failure. Saving often makes the
-first loss large and the second small; saving rarely does the
+first loss large and the second small. Saving rarely does the
 opposite.</p>
 <p>This lecture asks three questions. What checkpoint interval minimises
 the total loss, for a given failure rate and checkpoint cost? How do
@@ -438,38 +438,39 @@ measured saving and loading a 405-billion-parameter model on 8,960 GPUs,
 and ByteRobust keeps per-step checkpoints in host memory.</p>
 <p><strong>Overview.</strong> The background section defines what a
 checkpoint contains and the quantities of the model. §1 derives the
-optimal interval (Young–Daly) and the loss at that interval; §2 extends
-the model to checkpoints that do not stop training; §3 covers
-asynchronous checkpoints; §4 checkpoints kept in the memory of peer
-machines and where their copies should live; §5 replication of the
-gradient stream and sparse checkpoints for mixture-of-experts models; §6
-resharding, loading a checkpoint into a different parallel layout; §7
-how silent errors change the interval; §8 collects the evidence with its
-settings. A summary with defaults, open questions, questions to check
-yourself, further reading and the trail of sources follow.</p>
+optimal interval (Young–Daly) and the loss at that interval. §2 extends
+the model to checkpoints that do not stop training, and §3 covers
+asynchronous checkpoints. §4 covers checkpoints kept in the memory of
+peer machines and where their copies should live, and §5 the replication
+of the gradient stream and sparse checkpoints for mixture-of-experts
+models. §6 covers resharding, which loads a checkpoint into a different
+parallel layout, and §7 how silent errors change the interval. §8
+collects the evidence with its settings. A summary with defaults, open
+questions, questions to check yourself, further reading, and the trail
+of sources follow.</p>
 <p><strong>Related lectures.</strong> 1.4 §3 defines ETTR and goodput
-and gives the first-order loss model this lecture starts from; 1.1 §3
-counts the bytes of training state; 4.1 shows how that state is sharded
-across accelerators. Failure rates, their causes and their growth with
-job size are the subject of 5.1; detecting failures, finding the faulty
-machine and restarting quickly (the restart time that this lecture takes
-as a parameter) of 5.3; silent data corruption of 5.4. Deterministic,
-elastic data order after a restart is treated in 2.4 §7, checkpointing
-in reinforcement-learning systems in Part 6, and failover in serving in
-Part 7.</p>
+and gives the first-order loss model this lecture starts from. 1.1 §3
+counts the bytes of training state, and 4.1 shows how that state is
+sharded across accelerators. Failure rates, their causes, and their
+growth with job size are the subject of 5.1. Detecting failures, finding
+the faulty machine, and restarting quickly (the restart time that this
+lecture takes as a parameter) are the subject of 5.3, and silent data
+corruption of 5.4. Deterministic, elastic data order after a restart is
+treated in 2.4 §7, checkpointing in reinforcement-learning systems in
+Part 6, and failover in serving in Part 7.</p>
 <section
 id="background-training-state-failures-and-the-cost-of-a-checkpoint"
 class="primer core">
-<h2 class="primer">Background: training state, failures and the cost of
+<h2 class="primer">Background: training state, failures, and the cost of
 a checkpoint</h2>
 <div class="l1">
 <p><strong>In short.</strong> A checkpoint is a copy of everything
 needed to continue training exactly where it stopped: the weights, the
-optimizer’s state, and the position of the data loader and random number
+optimiser’s state, and the position of the data loader and random number
 generators. For a 405-billion-parameter model it is about 6.5 terabytes.
 When any accelerator of a synchronous job fails, the whole job stops and
 later resumes from the last complete checkpoint. A job with many
-accelerators fails often because each of them can fail; with the failure
+accelerators fails often because each of them can fail. With the failure
 rate of Llama 3’s run, a 16,384-GPU job is interrupted about every three
 hours. Writing a checkpoint has two parts: copying the state out of
 accelerator memory, during which training must not change it, and
@@ -491,7 +492,7 @@ dataloader module, Random Number Generator (RNG) state, global training
 step number, and learning-rate
 scheduler</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>).
-The GPU state is large and sharded across accelerators (4.1); the CPU
+The GPU state is large and sharded across accelerators (4.1). The CPU
 state is small but easy to forget, and without it a resumed run would
 see different data or different random numbers. Where the data loader
 resumes, and whether it can resume on a different number of
@@ -517,7 +518,7 @@ job</h3>
 <p>A failure that stops a process, such as a crashed GPU or a lost
 machine, is a <span class="term"
 data-def="An error that stops the affected process or machine, so that it is noticed at once; contrasted with a silent error, which lets the computation continue with wrong values (5.2)."
-tabindex="0">fail-stop error</span>; errors that let the process
+tabindex="0">fail-stop error</span>. Errors that let the process
 continue with wrong values are silent and are treated in §7 and 5.4. In
 a synchronous job, <span class="claim"
 src="2407.21783v3#S3.SS3.SSS4.p1">a single GPU failure may require a
@@ -553,10 +554,10 @@ min at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>16</mn><mo>,</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">G = 16{,}384</annotation></semantics></math>.
 Whether
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
-is constant, and why it is what it is, are questions for 5.1; here
+is constant, and why it is what it is, are questions for 5.1. Here
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{int}}</annotation></semantics></math>
 is an input.</p>
-<h3 id="checkpoint-restart-and-their-costs">Checkpoint, restart and
+<h3 id="checkpoint-restart-and-their-costs">Checkpoint, restart, and
 their costs</h3>
 <p>The standard protocol in high-performance computing is
 <em>coordinated</em> checkpointing: <span class="claim"
@@ -578,7 +579,7 @@ checkpoint file from stable storage (recovery of duration
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>)</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>.
 This lecture writes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{rs}}</annotation></semantics></math>
-(1.4) for the whole restart, downtime and recovery together, and
+(1.4) for the whole restart, downtime, and recovery together, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{ld}}</annotation></semantics></math>
 for the loading part when it matters.</p>
 <p>Writing a checkpoint has two steps. <span class="claim"
@@ -597,7 +598,7 @@ times:</p>
 <ul>
 <li>the <strong>stall</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{ckpt}}</annotation></semantics></math>,
-the time a checkpoint stops training (1.4’s symbol);</li>
+the time a checkpoint stops training (1.4’s symbol), and</li>
 <li>the <strong>save time</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>≥</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\mathrm{save}} \ge T_{\mathrm{ckpt}}</annotation></semantics></math>,
 from the start of a checkpoint until it can be restored from.</li>
@@ -610,7 +611,7 @@ and some of them also shorten
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{save}}</annotation></semantics></math>
 by keeping the copy in memory instead of on remote storage.</p>
 <p>The step time sets a lower limit on the interval, since a checkpoint
-between two optimizer steps captures one state. In Llama 3’s 16,384-GPU
+between two optimiser steps captures one state. In Llama 3’s 16,384-GPU
 configuration, <span class="claim" src="2407.21783v3#S3.T4">16 sequences
 of 8,192 tokens per data-parallel group, 128 groups, 400 TFLOPs per
 GPU</span><label id="note-9" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Grattafiori et al. 2024, Table 4</a></span></span>
@@ -618,7 +619,7 @@ give
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>405</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>×</mo><mn>16.8</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">6 \times 405 \times 10^9 \times 16.8 \times 10^6</annotation></semantics></math>
 FLOPs per step at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>,</mo><mn>384</mn><mo>×</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">16{,}384 \times 400</annotation></semantics></math>
-TFLOP/s, a step of about 6.2 s (our arithmetic; attention FLOPs
+TFLOP/s, a step of about 6.2 s (our arithmetic, attention FLOPs
 excluded)
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).</p>
 <h3 id="notation">Notation</h3>
@@ -746,8 +747,8 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <section id="the-checkpoint-interval-youngdaly" class="core">
 <h2>1. The checkpoint interval: Young–Daly</h2>
 <div class="l1">
-<p><strong>In short.</strong> Checkpointing often wastes time saving;
-checkpointing rarely wastes time redoing work after each failure. The
+<p><strong>In short.</strong> Checkpointing often wastes time saving.
+Checkpointing rarely wastes time redoing work after each failure. The
 best interval balances the two, and at that interval they are equal. It
 grows with the square root of the time between failures and with the
 square root of the checkpoint’s cost. For Llama 3 405B on 16,384 GPUs,
@@ -769,8 +770,8 @@ failure</span><label id="note-10" for="sn-13" class="margin-toggle sidenote-numb
 Their derivation counts <em>waste</em>, <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p29">the fraction of
 time during which the application is not performing useful
-computations</span><label id="note-11" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p29">Benoit et al., Young/Daly overview, Section 2.2 The Young/Daly Formula</a></span></span>;
-one minus the waste is the ETTR of 1.4 §3. We follow it in the series’
+computations</span><label id="note-11" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p29">Benoit et al., Young/Daly overview, Section 2.2 The Young/Daly Formula</a></span></span>.
+One minus the waste is the ETTR of 1.4 §3. We follow it in the series’
 notation.</p>
 <p>Take a checkpoint every
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
@@ -903,7 +904,7 @@ and 61.7% at the same intervals.</p>
 <div id="fig-interval" class="figure" data-widget="interval">
 <p><strong>Figure 1.</strong> Share of wall-clock time lost against the
 checkpoint interval (log scale) for a synchronous job interrupted at
-Llama 3’s rate, split into checkpoint stalls, redone work and restarts,
+Llama 3’s rate, split into checkpoint stalls, redone work, and restarts,
 computed by the lecture’s first-order model. In the default state
 (16,384 GPUs, a blocking 0.5-min checkpoint, 5-min restarts) the job is
 interrupted every 186 min, the best interval is 13.6 min and ETTR is
@@ -911,14 +912,14 @@ interrupted every 186 min, the best interval is 13.6 min and ETTR is
 raise the job to 131,072 GPUs: the best interval falls to 4.8 min and
 ETTR to 57.7%. Switch the checkpoint to asynchronous (ByteCheckpoint’s
 measured 0.59-s stall and 51-s save for a 405B model, §3): the best
-interval at 16,384 GPUs is 1.9 min and ETTR 95.8%; at 131,072 GPUs the
+interval at 16,384 GPUs is 1.9 min and ETTR 95.8%. At 131,072 GPUs the
 save time, not Young–Daly’s 41 s, sets the interval at 51 s (grey
 region). Switch to in memory (a 0.02-s stall, a save within one 6.2-s
 step): the best interval is 21 s, about every third step, and ETTR
-97.1%; restarts take 2.7 of the 2.9 points lost; at the Mechanism level,
+97.1%. Restarts take 2.7 of the 2.9 points lost. At the Mechanism level,
 lower the restart time to 1 min and ETTR reaches 99.2%.
 <em>Simplified:</em> constant per-GPU failure rate, every interruption
-restarts the whole job, first-order loss; restart and
+restarts the whole job, first-order loss. Restart and
 blocking-checkpoint times are illustrative.</p>
 </div>
 <details class="deep" id="kokolis-et-al.s-expected-ettr"><summary>Kokolis et al.’s expected ETTR <span class="lvl-tag">Research level</span></summary>
@@ -957,7 +958,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{rs}}</annotation></semantics></math>
 are small against
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{int}}</annotation></semantics></math>
-(our derivation); under Young and Daly’s assumptions both reduce to
+(our derivation). Under Young and Daly’s assumptions both reduce to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\tau^*</annotation></semantics></math>.
 Compared with Monte Carlo simulation, <span class="claim"
 src="2410.21680v2#S3.p31">even for large, long-running hypothetical jobs
@@ -977,7 +978,7 @@ the expected loss approaches a full interval.</p>
 <details class="deep" id="how-exact-the-formula-is"><summary>How exact the formula is <span class="lvl-tag">Research level</span></summary>
 <p>The derivation above is a first-order argument. Its status depends on
 the failure distribution. If failures arrive as a Poisson process
-(exponentially distributed gaps; an <span class="term"
+(exponentially distributed gaps, an <span class="term"
 data-def="The distribution of the gaps between events of a Poisson process; it is memoryless: the chance of a failure in the next hour does not depend on how long the system has already run (5.2)."
 tabindex="0">exponential distribution</span>), the job behaves as <span
 class="claim" src="url_ittc-ku-edu-sun-publications-ic322-pdf#p31">a
@@ -1039,8 +1040,8 @@ the job. Frank et al. note that Young’s and Daly’s <span class="claim"
 src="url_salkhordeh-de-publication-checkpointing-ipdps-checkpointing#p6">cost
 functions with the assumption that failures nearly certainly happen
 within the runtime of a job, which holds for very long running and big
-jobs</span><label id="note-26" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://salkhordeh.de/publication/checkpointing-ipdps/checkpointing-ipdps.pdf" target="_blank" rel="noopener" title="paragraph p6">Frank et al. (IPDPS), I. INTRODUCTION</a></span></span>;
-on four HPC systems many jobs had only a medium chance of failing, and
+jobs</span><label id="note-26" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://salkhordeh.de/publication/checkpointing-ipdps/checkpointing-ipdps.pdf" target="_blank" rel="noopener" title="paragraph p6">Frank et al. (IPDPS), I. INTRODUCTION</a></span></span>.
+On four HPC systems many jobs had only a medium chance of failing, and
 an interval computed for that case gave <span class="claim"
 src="url_salkhordeh-de-publication-checkpointing-ipdps-checkpointing#p3">up
 to 40% checkpoint savings for individual
@@ -1060,7 +1061,7 @@ class="core">
 training at all, the formula of §1 would say: checkpoint continuously.
 Two things stop that. A checkpoint that is still being written cannot be
 restored from, so a failure during the write falls back to the previous
-one; and there is no point in saving more than once per training step.
+one. And there is no point in saving more than once per training step.
 With a stall of under a second and a write of under a minute, measured
 for a 405-billion-parameter model, the best interval for Llama 3’s run
 drops to about two minutes and the lost share to about 4%. With
@@ -1084,8 +1085,8 @@ when execution can progress with no penalty while a checkpoint is taken
 (full
 overlap)</span><label id="note-28" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p34">Benoit et al., Young/Daly overview, Section 2.4 Extensions</a></span></span>.
 The optimal period becomes
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>2</mn><mi>μ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>C</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2\mu(1-\alpha)C}</annotation></semantics></math>;
-in our terms, only the stall
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>2</mn><mi>μ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>C</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2\mu(1-\alpha)C}</annotation></semantics></math>.
+In our terms, only the stall
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">T_{\mathrm{ckpt}} = (1-\alpha)C</annotation></semantics></math>
 enters. At full overlap the period is zero, <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p34">which means that
@@ -1100,8 +1101,8 @@ to be under a minute
 achievable with asynchronous checkpoint writing strategies [61], though
 note that our analytical model was created with a classical checkpoint
 strategy in
-mind</span><label id="note-29" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21680v2#S3.p35" target="_blank" rel="noopener" title="paragraph S3.p35">Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters</a></span></span>;
-for about 12,000 GPUs, <span class="claim"
+mind</span><label id="note-29" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21680v2#S3.p35" target="_blank" rel="noopener" title="paragraph S3.p35">Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters</a></span></span>.
+For about 12,000 GPUs, <span class="claim"
 src="2410.21680v2#S3.p36">checkpoint write time overhead needs to be on
 the order of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>
@@ -1131,7 +1132,7 @@ interval plus the save in flight
 Averaged over a uniform failure time, the background part of the save
 adds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\mathrm{save}} - T_{\mathrm{ckpt}}</annotation></semantics></math>
-to the lost work of each failure (our derivation; for a blocking
+to the lost work of each failure (our derivation, for a blocking
 checkpoint,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\mathrm{save}} = T_{\mathrm{ckpt}}</annotation></semantics></math>
 and nothing is added). ByteCheckpoint’s authors make the same point:
@@ -1161,8 +1162,8 @@ training)</span><label id="note-35" for="sn-45" class="margin-toggle sidenote-nu
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msqrt><mrow><mn>2</mn><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow></msqrt><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tau^* = \max\big(\sqrt{2T_{\mathrm{int}}T_{\mathrm{ckpt}}},\, T_{\mathrm{step}},\, T_{\mathrm{save}}\big)</annotation></semantics></math>,
 since the loss is convex in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.
-The stall still sets the Young–Daly term; the save time adds a constant
-per failure and a floor; the restart is untouched.</p>
+The stall still sets the Young–Daly term. The save time adds a constant
+per failure and a floor. The restart is untouched.</p>
 <h3 id="worked-numbers-three-designs-for-llama-3-405b">Worked numbers:
 three designs for Llama 3 405B</h3>
 <p>Keep
@@ -1191,7 +1192,7 @@ s and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><mn>51</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{save}} = 51</annotation></semantics></math>
 s:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mo>*</mo></msup><mo>=</mo><msqrt><mrow><mn>2</mn><mo>×</mo><mn>186</mn><mo>×</mo><mn>0.0098</mn></mrow></msqrt><mo>=</mo><mn>1.9</mn></mrow><annotation encoding="application/x-tex">\tau^* = \sqrt{2 \times 186 \times 0.0098} = 1.9</annotation></semantics></math>
-min, above the 51-s floor; loss
+min, above the 51-s floor. Loss
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">= 0.005</annotation></semantics></math>
 (stalls)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.010</mn></mrow><annotation encoding="application/x-tex">+ 0.010</annotation></semantics></math>
@@ -1201,10 +1202,10 @@ min, above the 51-s floor; loss
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0.042</mn></mrow><annotation encoding="application/x-tex">= 0.042</annotation></semantics></math>,
 ETTR 95.8%.</li>
 <li><strong>In memory.</strong> ByteRobust measured blocking times of
-0.01–0.04 s per checkpoint (§4); take 0.02 s, a save that completes
+0.01–0.04 s per checkpoint (§4). Take 0.02 s, a save that completes
 within one 6.2-s step. Young–Daly gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mo>*</mo></msup><mo>=</mo><mn>21</mn></mrow><annotation encoding="application/x-tex">\tau^* = 21</annotation></semantics></math>
-s, about every three steps, not every step; loss
+s, about every three steps, not every step. Loss
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0009</mn><mo>+</mo><mn>0.0015</mn><mo>+</mo><mn>0.0269</mn><mo>=</mo><mn>0.029</mn></mrow><annotation encoding="application/x-tex">0.0009 + 0.0015 + 0.0269 = 0.029</annotation></semantics></math>,
 ETTR 97.1%.</li>
 </ul>
@@ -1216,10 +1217,10 @@ to come from memory and the replacement machine to be ready (5.3),
 brings ETTR to 99.2%. The same holds at larger scale. At 131,072 GPUs
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>23</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{int}} = 23</annotation></semantics></math>
 min), in-memory checkpoints with 5-min restarts give 77.5%, of which
-restarts take 21.6 points; with 1-min restarts, 94.7%. For the
+restarts take 21.6 points. With 1-min restarts, 94.7%. For the
 asynchronous design at that scale, the 51-s save, not Young–Daly’s 41 s,
 sets the interval.</p>
-<p>These values show where each design moves the loss; they are not
+<p>These values show where each design moves the loss. They are not
 measurements of any run. The checkpoint numbers come from
 ByteCheckpoint’s and ByteRobust’s own clusters, applied to Llama 3’s
 failure rate, and the restart time is illustrative. ByteRobust reports
@@ -1241,12 +1242,12 @@ so it includes the redone work that our model counts separately.</p>
 <p>The extended model separates three levers. The stall
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{ckpt}}</annotation></semantics></math>
 sets the Young–Daly term
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>2</mn><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2T_{\mathrm{ckpt}}/T_{\mathrm{int}}}</annotation></semantics></math>;
-below a second it is under 1% at Llama 3’s scale. The save time
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>2</mn><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2T_{\mathrm{ckpt}}/T_{\mathrm{int}}}</annotation></semantics></math>.
+Below a second it is under 1% at Llama 3’s scale. The save time
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{save}}</annotation></semantics></math>
 adds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\mathrm{save}}/T_{\mathrm{int}}</annotation></semantics></math>
-per failure and bounds the interval; a minute costs about half a point
+per failure and bounds the interval. A minute costs about half a point
 at 16,384 GPUs and over four at 131,072. The restart
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{rs}}</annotation></semantics></math>
 costs
@@ -1256,7 +1257,7 @@ and grows linearly with
 <span class="view" data-status="proposed">In our reading, the published
 systems have pushed the first two levers close to their floor for dense
 models, and the open problem at the next scale is the restart and the
-loading part of it; the systems of §4 attack both by keeping the
+loading part of it. The systems of §4 attack both by keeping the
 checkpoint in memory near the replacement
 machine.</span><label for="mn-49" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-49" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
 </details>
@@ -1266,7 +1267,7 @@ machine.</span><label for="mn-49" class="margin-toggle">&#8853;</label><input ty
 <div class="l1">
 <p><strong>In short.</strong> An asynchronous checkpoint splits the save
 in two. A quick copy from accelerator memory to the host’s memory needs
-a consistent state; the slow write from host memory to storage can run
+a consistent state. The slow write from host memory to storage can run
 while training continues. Copying while the weights are not changing,
 during the forward and backward passes, hides even the first part.
 Production systems that do this report stalls under a second for a
@@ -1282,7 +1283,7 @@ state to local CPU memory) and persist (flushing to durable storage)
 phases</span><label id="note-38" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.15411v5#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Gandhi and Kozyrakis 2024, Section 1 Introduction</a></span></span>,
 as its successors describe it
 (<a class="cite" href="https://arxiv.org/abs/2412.15411" target="_blank" rel="noopener" data-title="Sparse Checkpointing for Fast and Reliable MoE Training" data-authors="Swapnil Gandhi, Christos Kozyrakis">Gandhi and Kozyrakis 2024</a>).
-Training waits only for the snapshot; the persist runs in the background
+Training waits only for the snapshot. The persist runs in the background
 and determines
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{save}}</annotation></semantics></math>.</p>
 <p>The snapshot can itself be hidden. DataStates-LLM starts from the
@@ -1299,7 +1300,7 @@ backward pass from the GPU to the host memory without blocking the
 training
 iteration</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2406.10707" target="_blank" rel="noopener" data-title="DataStates-LLM: Lazy Asynchronous Checkpointing for Large Language Models" data-authors="Avinash Maurya, Robert Underwood, M. Mustafa Rafique, and 2 others">Maurya et al. 2024</a>).
-Only the optimizer step must wait until the copy has finished.</p>
+Only the optimiser step must wait until the copy has finished.</p>
 <p>The cost moves to the host. <span class="claim"
 src="2406.10707v1#S1.SS0.SSS0.Px5.p1">If the asynchronous flushes of the
 checkpointing data from the host memory to the lower-level storage
@@ -1315,7 +1316,7 @@ bounds the interval from below, and host memory must hold at least one
 full copy of the machine’s state while it is written.</p>
 <h3 id="measured-stalls-and-save-times">Measured stalls and save
 times</h3>
-<p>The published systems differ in model, scale, storage and baseline,
+<p>The published systems differ in model, scale, storage, and baseline,
 and their speedups are against different references (§8). Read in that
 light:</p>
 <ul>
@@ -1331,7 +1332,7 @@ faster checkpointing and 2.2
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 faster
 end-to-end</span><sup class="sn-ref"><a href="#note-41" title="Same source as note 41">41</a></sup>
-training than other checkpointing approaches; the 48× is for a 30B model
+training than other checkpointing approaches. The 48× is for a 30B model
 against DeepSpeed’s default synchronous checkpoint, and against an
 asynchronous checkpointer and TorchSnapshot the same experiment gives
 <span class="claim" src="2406.10707v1#S6.SS4.SSS0.Px2.p2">4.12
@@ -1390,8 +1391,8 @@ states</span><sup class="sn-ref"><a href="#note-46" title="Same source as note 4
 since neither baseline saves the data loader. In production, <span
 class="claim" src="2407.20143v4#S6.SS4.p2">average checkpoint stalls
 under 600ms, even at the largest scale with 8,960
-GPUs</span><label id="note-49" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.SS4.p2" target="_blank" rel="noopener" title="paragraph S6.SS4.p2">Wan et al. 2024, Section 6.4 Checkpointing in Real LFM Production</a></span></span>;
-the 405B run of §2 had a 0.59-s stall, a 51-s save and a 129-s
+GPUs</span><label id="note-49" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.SS4.p2" target="_blank" rel="noopener" title="paragraph S6.SS4.p2">Wan et al. 2024, Section 6.4 Checkpointing in Real LFM Production</a></span></span>.
+The 405B run of §2 had a 0.59-s stall, a 51-s save, and a 129-s
 load.</li>
 </ul>
 <p>ByteCheckpoint’s text says that <span class="claim"
@@ -1409,15 +1410,15 @@ TB/s</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2
 and still <span class="claim" src="2407.21783v3#S3.SS3.SSS1.p3">a major
 challenge is supporting the highly bursty checkpoint writes that
 saturate the storage fabric for short
-durations</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>;
-the team aimed <span class="claim" src="2407.21783v3#S3.SS3.SSS1.p3">to
+durations</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>.
+The team aimed <span class="claim" src="2407.21783v3#S3.SS3.SSS1.p3">to
 minimize GPU pause time during checkpointing and increase checkpoint
 frequency to reduce the amount of lost work after a
 recovery</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
 At the sustained rate, the 6.5 TB of state estimated in the background
 section would take about 3.2 s if every byte were written once and the
-fabric served this job alone (our arithmetic); the measured 51 s of §2
+fabric served this job alone (our arithmetic). The measured 51 s of §2
 shows how far a production save is from that bound. A pause of the whole
 job has a further cost that the ETTR model omits: <span class="claim"
 src="2407.21783v3#S3.SS3.SSS4.p7">all GPUs waiting for checkpointing or
@@ -1457,7 +1458,7 @@ remote storage as the place a failed job restarts from (§4).</p>
 <h2>4. In-memory checkpoints on peer machines</h2>
 <div class="l1">
 <p><strong>In short.</strong> The host memory of a GPU server is several
-times larger than its GPU memory and can hold a checkpoint; the network
+times larger than its GPU memory and can hold a checkpoint. The network
 between training machines is much faster than the path to remote
 storage. Keeping the latest checkpoint in host memory makes saving cheap
 and reloading fast. But a machine that fails may take its memory with
@@ -1484,8 +1485,8 @@ training</span><label id="note-54" for="sn-77" class="margin-toggle sidenote-num
 <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p33">to reduce the
 required storage
-capacity</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>;
-and the bandwidth of remote storage limits how often they could
+capacity</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>.
+And the bandwidth of remote storage limits how often they could
 checkpoint: <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p33">it takes 42 minutes
 to checkpoint the model states of MT-NLG [68] to the remote persistent
@@ -1591,8 +1592,8 @@ strategy</span><label id="note-61" for="sn-88" class="margin-toggle sidenote-num
 when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{mach}}</annotation></semantics></math>
 is a multiple of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{cp}}</annotation></semantics></math>;
-on 4 machines, <span class="claim"
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{cp}}</annotation></semantics></math>.
+On 4 machines, <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p58">the probability
 that training has to fetch remote persistent storage for failure
 recovery with the group placement strategy is 50% lower than that with
@@ -1613,7 +1614,7 @@ anywhere and for failures inside one rack.</p>
 <div id="fig-placement" class="figure" data-widget="placement">
 <p><strong>Figure 2.</strong> Where the copies of in-memory checkpoints
 live, and whether the job can restore from memory after several machines
-fail together; drawn for machines in racks of four, counted exactly over
+fail together. Drawn for machines in racks of four, counted exactly over
 all failure sets by the lecture’s code. In the default state (16
 machines, two copies, group placement of neighbours) machines 5 and 6
 have failed: they form one group, so their checkpoints are lost from
@@ -1623,8 +1624,8 @@ failed machines, group placement restores from memory with probability
 are in the same rack, group placement of neighbours restores 66.7% of
 the time and ring placement 50.0%, while a group placement strided
 across racks, whose two copies sit in different racks, always does.
-<em>Try:</em> click machines to fail and restore them; switch to four
-copies; fail a whole rack. <em>Simplified:</em> failures of whole
+<em>Try:</em> click machines to fail and restore them. Switch to four
+copies. Fail a whole rack. <em>Simplified:</em> failures of whole
 machines only, a fixed rack size of four, no fallback timing.</p>
 </div>
 <h3
@@ -1637,7 +1638,7 @@ and backing up checkpoints on both local and peer
 machines</span><label id="note-64" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S6.SS3.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.p1">Wan et al. 2025, 6.3. Over-Eviction-Aware Checkpointing</a></span></span>,
 in host memory and local SSDs
 (<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
-Avoiding remote storage also avoids its failures; for its remote store,
+Avoiding remote storage also avoids its failures. For its remote store,
 the Hadoop distributed file system (HDFS), ByteDance counted <span
 class="claim" src="2509.16293v4#S6.SS3.p1">1104 HDFS
 errors</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
@@ -1716,8 +1717,8 @@ memory.</span><label id="note-73" for="sn-105" class="margin-toggle sidenote-num
 The design <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p18">targets static and
 synchronous training with fixed computation
-resources</span><label id="note-74" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p18">Wang et al. 2023 (GEMINI), Section 1 Introduction</a></span></span>;
-a job that shrinks after a failure needs the resharding of §6.</p>
+resources</span><label id="note-74" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p18">Wang et al. 2023 (GEMINI), Section 1 Introduction</a></span></span>.
+A job that shrinks after a failure needs the resharding of §6.</p>
 <p>TierCheck, one 2026 preprint, makes the tiers explicit: <span
 class="claim" src="2605.17821v1#S1.p6">Tier-1 (local volatile memory),
 which retains local checkpoints for fast recovery, Tier-2 (neighbor
@@ -1746,7 +1747,7 @@ state-of-the-art baselines by 52.3-60.8% (Gemini), 56.9-70.4%
 (DataStates-LLM), and 68.2-82.7%
 (CheckFreq)</span><label id="note-79" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.17821v1#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Han et al. 2026, 5.2. Macrobenchmarks</a></span></span>.
 That overhead is an order of magnitude above ByteRobust’s 0.71% for
-per-step checkpoints; the clusters, models and baselines differ, and
+per-step checkpoints. The clusters, models, and baselines differ, and
 neither paper measures the other’s system.</p>
 </details>
 </section>
@@ -1755,11 +1756,11 @@ neither paper measures the other’s system.</p>
 <div class="l1">
 <p><strong>In short.</strong> Two further ideas reduce what must be
 copied. In plain data-parallel training, every step already sends all
-gradients over the network; a separate set of CPU machines can receive a
-copy of them and apply the same optimizer update to their own copy of
+gradients over the network. A separate set of CPU machines can receive a
+copy of them and apply the same optimiser update to their own copy of
 the model, which is then always one step behind at most.
 Mixture-of-experts models have so much state that even in-memory
-checkpoints of all of it each step slow training down; saving a
+checkpoints of all of it each step slow training down. Saving a
 different subset of experts at each step, and rebuilding a full
 checkpoint from these pieces after a failure, keeps the cost low. Both
 ideas are newer and tested on small clusters or in simulation.</p>
@@ -1777,15 +1778,15 @@ src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p10">model
 updates are deterministic: given a model state at
 time</span><label id="note-81" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p10">Bhardwaj et al. (Checkmate), Section 1 Introduction</a></span></span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
-and its gradients, the optimizer step gives the state at
+and its gradients, the optimiser step gives the state at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t+1</annotation></semantics></math>,
 on GPUs or anywhere else. Checkmate therefore <span class="claim"
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p12">replicates
 reduced gradients directly at programmable switches and multicasts them
 to shadow
 nodes</span><label id="note-82" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p12">Bhardwaj et al. (Checkmate), Section 1 Introduction</a></span></span>,
-CPU machines that run the optimizer on their own copy of the model and
-optimizer state. The training GPUs never stop: the stall is zero and the
+CPU machines that run the optimiser on their own copy of the model and
+optimiser state. The training GPUs never stop: the stall is zero and the
 checkpoint is at most one step old. In the terms of §2,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{ckpt}} = 0</annotation></semantics></math>
 and
@@ -1810,7 +1811,7 @@ src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p94">each
 LLaMA DP replica is split 2-way via pipeline
 parallelism</span><label id="note-84" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p94">Bhardwaj et al. (Checkmate), Section 6.1 Experimental Setup</a></span></span>,
 DP meaning data-parallel. The baselines were asynchronous PyTorch
-distributed checkpointing, CheckFreq and GEMINI, and none wrote to
+distributed checkpointing, CheckFreq, and GEMINI, and none wrote to
 remote storage: <span class="claim"
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p95">we set
 up in-memory nullfs [1] across all systems to prevent persistent storage
@@ -1841,7 +1842,7 @@ failures per
 GPU-hour</span><label id="note-88" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p128">Bhardwaj et al. (Checkmate), Section 6.7 GPU Savings at Scale</a></span></span>,
 of which
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>
-is 5%, not 0.5% (our arithmetic); the inconsistency is in the source.
+is 5%, not 0.5% (our arithmetic). The inconsistency is in the source.
 The paper also gives the cost of the alternative it replaces: with Llama
 3 405B on 16,384 GPUs, <span class="claim"
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p25">a
@@ -1866,7 +1867,7 @@ src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p142">fully
 adapting Checkmate to support FSDP and ZeRO requires a comprehensive
 evaluation of the trade-offs, which we leave as future
 work.</span><label id="note-91" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p142">Bhardwaj et al. (Checkmate), Section 8 Discussion</a></span></span>
-Frontier runs shard their optimizer state (4.1), so the approach is not
+Frontier runs shard their optimiser state (4.1), so the approach is not
 yet available to them as published.</p>
 <h3
 id="moevement-sparse-checkpoints-for-mixture-of-experts-models">MoEvement:
@@ -1946,7 +1947,7 @@ Measurements ran on <span class="claim" src="2412.15411v5#S5.SS1.p1">12
 Standard_NC96ads_A100_v4
 nodes</span><label id="note-99" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.15411v5#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Gandhi and Kozyrakis 2024, Section 5.1 Experimental Setup</a></span></span>
 (96 A100s) and on 128 H100s for low-precision training, with models up
-to 16.4B parameters; the ETTR of at least 0.94 holds there. For larger
+to 16.4B parameters. The ETTR of at least 0.94 holds there. For larger
 clusters, <span class="claim" src="2412.15411v5#S5.SS4.p1">due to the
 unavailability of a cluster with thousands of GPUs, we built a
 simulator</span><label id="note-100" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.15411v5#S5.SS4.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.p1">Gandhi and Kozyrakis 2024, Section 5.4 MoEvement Scalability</a></span></span>,
@@ -2012,7 +2013,7 @@ checkpoints of a frontier run.</p>
 <p><strong>In short.</strong> A checkpoint of a sharded model is a set
 of pieces, each belonging to one accelerator of one parallel layout.
 After a failure the job may not get the same number of machines back, or
-the team may want to change the layout; later, evaluation and
+the team may want to change the layout. Later, evaluation and
 post-training load the same checkpoint on far fewer accelerators.
 Resharding is loading a checkpoint into a layout different from the one
 that saved it. Systems that store each piece with a description of where
@@ -2021,12 +2022,12 @@ it belongs in the full tensor can do this at load time.</p>
 <h3 id="causes-of-layout-changes">Causes of layout changes</h3>
 <p>Sharded state (4.1) belongs to a layout: tensor-, pipeline- and
 data-parallel degrees and the way 4.1’s schemes split parameters and
-optimizer state over them. ByteCheckpoint’s authors list why a job’s
+optimiser state over them. ByteCheckpoint’s authors list why a job’s
 layout changes in production. <span class="claim"
 src="2407.20143v4#S1.p4">In pre-training, variations in parallelism
 occur when problematic machines are removed, the available GPU quota
-fluctuates</span><label id="note-108" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Wan et al. 2024, Section 1 Introduction</a></span></span>;
-more specifically, <span class="claim" src="2407.20143v4#S2.SS2.p2">GPU
+fluctuates</span><label id="note-108" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Wan et al. 2024, Section 1 Introduction</a></span></span>.
+More specifically, <span class="claim" src="2407.20143v4#S2.SS2.p2">GPU
 quota allocated for a training job of a large foundation model (LFM) can
 vary due to the removal of faulty machines [25, 22], adding new machines
 released from completed tasks, or running on tidal
@@ -2041,7 +2042,7 @@ creation.</span><sup class="sn-ref"><a href="#note-108" title="Same source as no
 <p>For fault tolerance the case that matters is the first: when a failed
 machine cannot be replaced at once, the job can continue on fewer
 machines rather than wait. Whether that is worth doing depends on the
-restart path of 5.3; the checkpoint must at least allow it.</p>
+restart path of 5.3. The checkpoint must at least allow it.</p>
 <h3 id="a-layout-free-representation">A layout-free representation</h3>
 <p>The approach is to describe every saved piece by its place in the
 full tensor rather than by the rank that wrote it. In ByteCheckpoint,
@@ -2059,13 +2060,13 @@ The open-source baselines, PyTorch’s distributed checkpoint (DCP) and
 Megatron’s distributed checkpoint, take the same approach, and
 ByteCheckpoint <span class="claim" src="2407.20143v4#S6.p1">is built
 upon DCP
-[58]</span><label id="note-111" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Wan et al. 2024, Section 6 Evaluation</a></span></span>;
-their documentation was not retrieved for this lecture.</p>
+[58]</span><label id="note-111" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Wan et al. 2024, Section 6 Evaluation</a></span></span>.
+Their documentation was not retrieved for this lecture.</p>
 <p>The bookkeeping has a cost at scale. <span class="claim"
 src="2407.20143v4#S4.SS1.p3">Planning the saving procedure for a 405B
 transformer model distributed across 8960 GPUs requires 62
 seconds</span><label id="note-112" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">Wan et al. 2024, Section 4.1 Optimized Plan Generation</a></span></span>,
-longer than the save itself; because the plan does not change within a
+longer than the save itself. Because the plan does not change within a
 run, <span class="claim" src="2407.20143v4#S4.SS1.p3">we introduce plan
 metadata caching, transforming the planning into a one-time
 cost.</span><sup class="sn-ref"><a href="#note-112" title="Same source as note 112">112</a></sup>
@@ -2077,7 +2078,7 @@ same</span><label id="note-113" for="sn-157" class="margin-toggle sidenote-numbe
 After a layout change, bit-for-bit equality is not expected, since the
 order of floating-point reductions changes (1.4 §6).</p>
 <p>The rest of the training state must also survive the change.
-Data-loader and random-number state belong to ranks too; a resumed job
+Data-loader and random-number state belong to ranks too. A resumed job
 that reads different data or draws different dropout masks is a
 different run. 2.4 §7 describes a data loader whose order is defined
 independently of the number of accelerators. ByteCheckpoint saves and
@@ -2090,7 +2091,7 @@ class="claim" src="2407.20143v4#S6.SS1.p6">improvements ranging from
 to 1.29
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math></span><label id="note-114" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.SS1.p6" target="_blank" rel="noopener" title="paragraph S6.SS1.p6">Wan et al. 2024, Section 6.1 Checkpointing Efficiency</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>),
-computed with its own formula, which charges one failure, a save and a
+computed with its own formula, which charges one failure, a save, and a
 load to every checkpoint interval of 100 steps (our reading of its
 Appendix C). With the full training state, data loader included, the
 same table gives on 2,400 GPUs <span class="claim"
@@ -2203,17 +2204,17 @@ so that an error found mid-interval costs only part of it.</p>
 <p>For training, a natural verification is a check on the step itself: a
 non-finite loss or gradient norm, or a comparison of a recomputed
 result. A silent error that produces plausible values passes such
-checks, and then the “verified” checkpoint is corrupted after all; the
+checks, and then the “verified” checkpoint is corrupted after all. The
 formula assumes a detector that catches every error, and a detector with
 recall below one leaves a residual risk that grows with the number of
 checkpoints kept without re-verification. <span class="view"
 data-status="proposed">In our reading, frontier runs should keep a few
 older checkpoints on durable storage, spaced further apart than the
-in-memory ones, as a fallback when corruption is discovered late; we
+in-memory ones, as a fallback when corruption is discovered late. We
 found no published measurement of how often this fallback is
 used.</span><label for="mn-169" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-169" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span>
 The rates of silent errors in accelerator fleets, the detectors in
-production and their recall are treated in 5.4.</p>
+production, and their recall are treated in 5.4.</p>
 </details>
 </section>
 <section id="evidence" class="core">
@@ -2222,7 +2223,7 @@ production and their recall are treated in 5.4.</p>
 <p><strong>In short.</strong> Each checkpointing system reports its own
 speedup against its own baseline, on its own cluster, and most on fewer
 than 200 GPUs. Only ByteDance’s two systems report measurements on
-thousands of GPUs, ByteCheckpoint’s from production runs; the
+thousands of GPUs, ByteCheckpoint’s from production runs. The
 large-scale numbers of the other systems come from simulation. The
 numbers in the table cannot be ranked against each other.</p>
 </div>
@@ -2360,17 +2361,17 @@ blocking serialisation, DataStates-LLM’s 48× is against a synchronous
 write, Checkmate’s are asynchronous and in-memory systems, and
 MoEvement’s 4× is against another sparse scheme. The metrics differ:
 stall time, end-to-end save time, recovery time, throughput at a fixed
-frequency, MFU loss and ETTR under an assumed MTBF each measure a
+frequency, MFU loss, and ETTR under an assumed MTBF each measure a
 different term of §2’s model. And the scales differ by two orders of
-magnitude, with checkpoint size per GPU, storage bandwidth and network
+magnitude, with checkpoint size per GPU, storage bandwidth, and network
 idle time all depending on scale.</p>
 <p><strong>What is missing.</strong> No retrieved study compares
-asynchronous, in-memory and gradient-replication designs on the same
+asynchronous, in-memory, and gradient-replication designs on the same
 model and cluster. No frontier pre-training report states its checkpoint
-interval, stall, save and restart times together, so the worked numbers
+interval, stall, save, and restart times together, so the worked numbers
 of §1 and §2 combine one operator’s failure rate with another’s
 checkpoint costs. The claim that checkpointing consumes 12–43% of
-training time circulates widely; its primary source was not identified
+training time circulates widely. Its primary source was not identified
 (1.4 §3 reports the same gap). The classical papers (Young 1974, Daly
 2006), CheckFreq, and the documentation of PyTorch’s and Megatron’s
 distributed checkpoints were not retrieved.</p>
@@ -2381,10 +2382,10 @@ distributed checkpoints were not retrieved.</p>
 <p><strong>In short.</strong> The best checkpoint interval balances time
 spent saving against work redone after failures, and the loss at that
 interval grows with the square root of the job’s size. Making the save
-not stop training shrinks the interval to minutes or seconds; what then
+not stop training shrinks the interval to minutes or seconds. What then
 remains is the save that is still in flight when a failure strikes, half
 a step, and above all the restart. In-memory checkpoints with copies
-outside the failure domain make both saving and reloading fast; remote
+outside the failure domain make both saving and reloading fast. Remote
 storage stays as a fallback.</p>
 </div>
 <table style="width:100%;">
@@ -2459,8 +2460,8 @@ as published)</td>
 <p>Loss model:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">R</mi></mrow><mo>≈</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><mi>τ</mi><mo>+</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>τ</mi><mi>/</mi><mn>2</mn><mo>+</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">1 - \mathrm{ETTR} \approx T_{\mathrm{ckpt}}/\tau + \big(\tau/2 + T_{\mathrm{save}} - T_{\mathrm{ckpt}} + T_{\mathrm{rs}}\big)/T_{\mathrm{int}}</annotation></semantics></math>
 with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>≥</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>,</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tau \ge \max(T_{\mathrm{step}}, T_{\mathrm{save}})</annotation></semantics></math>;
-at the Young–Daly optimum the first two terms equal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>≥</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>,</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tau \ge \max(T_{\mathrm{step}}, T_{\mathrm{save}})</annotation></semantics></math>.
+At the Young–Daly optimum the first two terms equal
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>2</mn><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2T_{\mathrm{ckpt}}/T_{\mathrm{int}}}</annotation></semantics></math>.
 With silent errors,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>τ</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi></mrow><mo>*</mo></msubsup><mo>=</mo><msqrt><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">\tau^*_{\mathrm{sil}} = \sqrt{T_{\mathrm{sil}}(T_{\mathrm{ver}} + T_{\mathrm{ckpt}})}</annotation></semantics></math>.</p>
@@ -2474,7 +2475,7 @@ and the three loss terms. For Llama 3’s rate on 16,384 GPUs and a
 0.5-min blocking checkpoint,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mo>*</mo></msup><mo>≈</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">\tau^* \approx 14</annotation></semantics></math>
 min and ETTR about 0.90.</li>
-<li>Measure the stall and the save time separately; report both, with
+<li>Measure the stall and the save time separately. Report both, with
 the interval. The stall sets the Young–Daly term, the save time a floor
 and a per-failure cost.</li>
 <li>Do not checkpoint more often than the model says. The optimum is
@@ -2485,7 +2486,7 @@ GPUs a 5-min restart costs 2.7% of the time, more than checkpoints and
 lost work together.</li>
 <li>Keep in-memory copies outside the failure domain of the original,
 defined by what the hardware and the recovery policy remove together (a
-rack, a parallel group); keep a durable copy on remote storage less
+rack, a parallel group). Keep a durable copy on remote storage less
 often.</li>
 <li>Make checkpoints reloadable into another layout, and save the
 data-loader and random-number state with them.</li>
@@ -2496,7 +2497,7 @@ data-loader and random-number state with them.</li>
 <ol type="1">
 <li><strong>Checkpoint parameters of frontier runs.</strong> No
 retrieved report of a frontier pre-training run states its checkpoint
-interval, stall, save time and restart time together with its failure
+interval, stall, save time, and restart time together with its failure
 rate. The worked numbers of this lecture combine Llama 3’s failure rate
 with ByteDance’s checkpoint costs.</li>
 <li><strong>Failure distributions and the interval.</strong> The
@@ -2506,17 +2507,17 @@ cluster in time (5.1), how far from optimal is a fixed interval, and
 does an adaptive one help at per-minute intervals?</li>
 <li><strong>Correlated failures and placement.</strong> In-memory
 placements are analysed for independent machine failures. How often do
-rack, switch or power failures take several machines, and how should
+rack, switch, or power failures take several machines, and how should
 copies be placed against them and against eviction policies at the same
 time?</li>
 <li><strong>Checkpoints and silent errors.</strong> Verified checkpoints
 assume a detector that catches every error. With detectors of partial
 recall (5.4), how many older checkpoints should be kept, how far apart,
 and on which tier?</li>
-<li><strong>Gradient replication with sharded optimizers.</strong>
+<li><strong>Gradient replication with sharded optimisers.</strong>
 Checkmate’s approach needs the full gradient on the network. Whether it
 can be extended to FSDP and ZeRO, where frontier runs keep their
-optimizer state, is open.</li>
+optimiser state, is open.</li>
 </ol>
 </section>
 <section id="check-yourself" class="core">
@@ -2558,8 +2559,8 @@ halves and
 The checkpoint-and-redone-work share
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>2</mn><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2T_{\mathrm{ckpt}}/T_{\mathrm{int}}}</annotation></semantics></math>
 grows by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mn>2</mn></msqrt><annotation encoding="application/x-tex">\sqrt 2</annotation></semantics></math>;
-the restart share
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mn>2</mn></msqrt><annotation encoding="application/x-tex">\sqrt 2</annotation></semantics></math>.
+The restart share
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi></mrow></msub><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\mathrm{rs}}/T_{\mathrm{int}}</annotation></semantics></math>
 doubles.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mo>*</mo></msup><mo>=</mo><msqrt><mrow><mn>2</mn><mo>×</mo><mn>186</mn><mo>×</mo><mn>0.5</mn></mrow></msqrt><mo>=</mo><mn>13.6</mn></mrow><annotation encoding="application/x-tex">\tau^* = \sqrt{2 \times 186 \times 0.5} = 13.6</annotation></semantics></math>
@@ -2573,24 +2574,24 @@ times their minimum:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.017</mn><mo>+</mo><mn>0.081</mn><mo>=</mo><mn>0.097</mn></mrow><annotation encoding="application/x-tex">0.017 + 0.081 = 0.097</annotation></semantics></math>
 instead of 0.073, ETTR about 0.88 (the optimum is flat).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mo>*</mo></msup><mo>=</mo><msqrt><mrow><mn>2</mn><mo>×</mo><mn>186</mn><mo>×</mo><mn>0.0098</mn></mrow></msqrt><mo>≈</mo><mn>1.9</mn></mrow><annotation encoding="application/x-tex">\tau^* = \sqrt{2 \times 186 \times 0.0098} \approx 1.9</annotation></semantics></math>
-min, above the 51-s save; loss
+min, above the 51-s save. Loss
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>0.005</mn><mo>+</mo><mn>0.010</mn><mo>+</mo><mn>0.027</mn><mo>=</mo><mn>0.042</mn></mrow><annotation encoding="application/x-tex">\approx 0.005 + 0.010 + 0.027 = 0.042</annotation></semantics></math>,
-ETTR about 0.96. The restart dominates; faster loading (from memory) and
+ETTR about 0.96. The restart dominates. Faster loading (from memory) and
 a ready replacement (5.3) reduce it.</li>
 <li>Group:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>8</mn><mi>/</mi><mn>120</mn><mo>=</mo><mn>93.3</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1 - 8/120 = 93.3\%</annotation></semantics></math>;
-ring:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>8</mn><mi>/</mi><mn>120</mn><mo>=</mo><mn>93.3</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1 - 8/120 = 93.3\%</annotation></semantics></math>.
+Ring:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>16</mn><mi>/</mi><mn>120</mn><mo>=</mo><mn>86.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1 - 16/120 = 86.7\%</annotation></semantics></math>.
 If the failed pair is always in one rack (6 pairs in each of 4 racks, 24
 pairs), group placement of neighbours loses a group for 8 of them and
 restores 66.7% of the time, and ring placement loses a checkpoint for
-the 12 consecutive pairs and restores 50%; placing the copies of each
+the 12 consecutive pairs and restores 50%. Placing the copies of each
 group in different racks restores every time.</li>
 <li>A fail-stop error is detected at once, on average half-way through
-an interval, so half an interval is lost; a silent error is detected
+an interval, so half an interval is lost. A silent error is detected
 only by the verification at the end of the interval, so the whole
 interval is lost. A verification must precede each checkpoint so that
-every saved checkpoint is correct; otherwise the latest checkpoint may
+every saved checkpoint is correct. Otherwise the latest checkpoint may
 already contain the error.</li>
 </ol>
 </details>
@@ -2615,7 +2616,7 @@ traffic (§4 here).</li>
 <li>Wan et al., “ByteCheckpoint”
 (<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>):
 a production checkpointing system with load-time resharding, and the
-measured stall, save and load times of a 405B model on 8,960 GPUs (§3,
+measured stall, save, and load times of a 405B model on 8,960 GPUs (§3,
 §6).</li>
 <li>Bhardwaj et al., “Checkmate”
 (<a class="cite" href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" data-title="Checkmate: Zero Performance Overhead Model Checkpointing via Network Gradient Replication">Bhardwaj et al. (Checkmate)</a>)
@@ -2729,6 +2730,6 @@ two different ways to make per-step checkpoints cheap (§5).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 168 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 168 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

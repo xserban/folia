@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Detection, localisation and recovery of failures in large training jobs</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers), or Research (adds detection
@@ -432,8 +432,8 @@ to 16,384 H100 GPUs. From its reported interruption count, 1.4 §3
 derives a mean time between interruptions of about 186 minutes for the
 whole job. Every per-failure cost in this lecture is converted to a
 share of that job’s time. ByteDance’s production stack is the second
-case: its papers on MegaScale, ByteRobust and Mycroft report detection,
-localisation and restart times stage by stage, on jobs of about 10,000
+case: its papers on MegaScale, ByteRobust, and Mycroft report detection,
+localisation, and restart times stage by stage, on jobs of about 10,000
 GPUs.</p>
 <p><strong>Overview.</strong> The background section defines the terms:
 collectives and timeouts, explicit and implicit failures, fail-stop and
@@ -442,8 +442,8 @@ failure stage by stage and turns it into a share of the job’s time. §2
 covers detection; §3 localisation of a failed or slow rank; §4
 restarting quickly; §5 recovery that does not stop the whole job. §6
 collects the evidence with its settings. A summary with defaults, open
-questions, questions to check yourself, further reading and the trail of
-sources follow.</p>
+questions, questions to check yourself, further reading, and the trail
+of sources follow.</p>
 <p><strong>Related lectures.</strong> 1.4 §3 defines the effective
 training time ratio (ETTR) and the restart time
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{rs}}</annotation></semantics></math>
@@ -460,16 +460,16 @@ incidents in Part 8.</p>
 <section
 id="background-collectives-timeouts-and-the-stages-of-a-recovery"
 class="primer core">
-<h2 class="primer">Background: collectives, timeouts and the stages of a
-recovery</h2>
+<h2 class="primer">Background: collectives, timeouts, and the stages of
+a recovery</h2>
 <div class="l1">
 <p><strong>In short.</strong> In a synchronous job, accelerators meet at
 every collective operation and none can pass until all have arrived. A
 failed or slow accelerator therefore holds up all the others, and the
 others are the ones that complain: after a timeout of many minutes they
 report a communication error, while the faulty one may report nothing.
-Some failures announce themselves (a crash with an error message);
-others do not (a hang, a slowdown). Recovering from any of them takes
+Some failures announce themselves (a crash with an error message).
+Others do not (a hang, a slowdown). Recovering from any of them takes
 several steps: noticing, finding the culprit, getting a working set of
 machines, and restoring the training state. Each step costs time on
 every accelerator of the job.</p>
@@ -560,7 +560,7 @@ errors</span><label id="note-6" for="sn-9" class="margin-toggle sidenote-number"
 (<a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>).
 A rank that runs slower than its peers is a <span class="term"
 data-def="A rank that runs slower than its peers; in synchronous training every other rank waits for it at the next collective, so the whole job runs at its pace (5.3)."
-tabindex="0">straggler</span>; a component that works, but worse than it
+tabindex="0">straggler</span>. A component that works, but worse than it
 should, is a <span class="term"
 data-def="A component that keeps working but worse than it should (a slow GPU, a link that retries, a degraded cable), so that it passes simple checks while slowing or destabilising a job (5.1)."
 tabindex="0">gray failure</span> (5.1). Silent data corruption, which
@@ -763,7 +763,7 @@ wall-clock time spent on productive training) is</p>
 \mathrm{ETTR} \;\approx\; \frac{T_{\mathrm{int}}}{T_{\mathrm{int}} + C_{\mathrm{f}}} \;\approx\; 1 - \frac{C_{\mathrm{f}}}{T_{\mathrm{int}}} \quad (C_{\mathrm{f}} \ll T_{\mathrm{int}}),
 </annotation></semantics></math></p>
 <p>where the right-hand form is the failure part of 1.4’s first-order
-model; the stalls of the checkpoints themselves,
+model. The stalls of the checkpoints themselves,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><mi>τ</mi></mrow><annotation encoding="application/x-tex">T_{\mathrm{ckpt}}/\tau</annotation></semantics></math>,
 add to the loss (5.2). The left-hand form is a simple renewal
 approximation: it assumes that no second failure strikes during a
@@ -796,7 +796,7 @@ and CUDA configuration, and a final 15-minute recomputation phase.
 Collectively, this results in a downtime of 68
 minutes.</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">He et al. 2023, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>).
-Detection, replacement and restore: 30, 9 and 29 minutes.</li>
+Detection, replacement, and restore: 30, 9, and 29 minutes.</li>
 <li><strong>C4</strong>, a 175B-parameter job on 2,400 GPUs at Alibaba:
 before its detection system was deployed, the downtime caused by errors
 was <span class="claim"
@@ -836,8 +836,8 @@ minutes of loading the latest checkpoint
 (<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).
 In C4’s job, six months later, the error-induced downtime was <span
 class="claim"
-src="2406.04594v2#S4.SS2.SSS1.p1">1.16%</span><label id="note-14" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S4.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p1">Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’</a></span></span>;
-the paper notes that <span class="claim"
+src="2406.04594v2#S4.SS2.SSS1.p1">1.16%</span><label id="note-14" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S4.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p1">Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’</a></span></span>.
+The paper notes that <span class="claim"
 src="2406.04594v2#S4.SS2.SSS1.p3">the average error rate has decreased
 by
 3.33x</span><label id="note-15" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S4.SS2.SSS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p3">Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’</a></span></span>
@@ -852,7 +852,7 @@ checkpoint loading and 53 seconds for
 recomputation</span><label id="note-16" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Kim et al. 2026a, 1. Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>).</p>
 <h3 id="worked-numbers-llama-3-405b">Worked numbers: Llama 3 405B</h3>
-<p>The Llama 3 report gives none of these stage times; its team <span
+<p>The Llama 3 report gives none of these stage times. Its team <span
 class="claim" src="2407.21783v3#S3.SS3.SSS4.p3">reduced job startup and
 checkpointing time, and developed tools for fast diagnosis and problem
 resolution</span><label id="note-17" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS4.p3">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…</a></span></span>
@@ -876,8 +876,8 @@ C_{\mathrm{f}} = 30 + 15 + 12.8 + 17.2 = 75.0 \text{ min}, \qquad \mathrm{ETTR} 
 </annotation></semantics></math></p>
 <p>about the share of time C4 lost before its tooling. The first-order
 form would give
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>75</mn><mi>/</mi><mn>186</mn><mo>=</mo><mn>0.60</mn></mrow><annotation encoding="application/x-tex">1 - 75/186 = 0.60</annotation></semantics></math>;
-the gap shows that the approximation is strained.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>75</mn><mi>/</mi><mn>186</mn><mo>=</mo><mn>0.60</mn></mrow><annotation encoding="application/x-tex">1 - 75/186 = 0.60</annotation></semantics></math>.
+The gap shows that the approximation is strained.</p>
 <p>A fast recovery has two forms, because the fastest restore needs the
 same hardware. Both detect by inspection in 30 s and localise by
 collective tracing in 20 s (Mycroft, §3). If the failure leaves the
@@ -893,7 +893,7 @@ pre-initialised spare, above). Then
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi mathvariant="normal">f</mi></msub><mo>=</mo><mn>3.5</mn></mrow><annotation encoding="application/x-tex">C_{\mathrm{f}} = 3.5</annotation></semantics></math>
 min and ETTR is 98.2%. At 131,072 GPUs, eight times as many,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>23.2</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{int}} = 23.2</annotation></semantics></math>
-min, and the two fast paths give ETTR 95.3% and 87.0%; the
+min, and the two fast paths give ETTR 95.3% and 87.0%. The
 timeout-driven one, 23.6%. Leto’s authors make the same point with
 Meta’s projected time to failure of 0.23 h at 131,072 GPUs: <span
 class="claim" src="2610.00687v1#S2.SS3.p5">an illustrative recovery cost
@@ -901,8 +901,8 @@ of 88 seconds per failure would consume roughly 10.6% of wall-clock
 time</span><label id="note-18" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S2.SS3.p5" target="_blank" rel="noopener" title="paragraph S2.SS3.p5">Kim et al. 2026a, 2.3. The Cost of Reconstructing State</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>),
 a first-order share
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi mathvariant="normal">f</mi></msub><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{\mathrm{f}}/T_{\mathrm{int}}</annotation></semantics></math>);
-the renewal form gives 9.6%.</p>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi mathvariant="normal">f</mi></msub><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{\mathrm{f}}/T_{\mathrm{int}}</annotation></semantics></math>).
+The renewal form gives 9.6%.</p>
 <p>The order in which stages are shortened matters less than their sum,
 but the sum is dominated by the slowest stage. Replacing only the
 timeout by inspection saves 29.5 min and leaves 45.5 min. Replacing only
@@ -911,7 +911,7 @@ Each fast stage pays off fully only when the others are fast too, which
 is why the production systems below address all four.</p>
 <div id="fig-recovery" class="figure" data-widget="recovery">
 <p><strong>Figure 1.</strong> Unproductive time per failure, split into
-detection, localisation, replacement and restore, for a job interrupted
+detection, localisation, replacement, and restore, for a job interrupted
 at Llama 3’s rate, and the resulting effective training time ratio. Each
 stage offers options whose times come from different papers (named in
 the readout). In the default state (16,384 GPUs; NCCL timeout, stop-time
@@ -926,9 +926,9 @@ to 23.6% with the default options. Choosing the in-place restore sets
 replacement to none, because retained state stays on the failed machine.
 <em>Simplified:</em> constant per-GPU failure rate; ETTR
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>+</mo><msub><mi>C</mi><mi mathvariant="normal">f</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\approx T_{\mathrm{int}}/(T_{\mathrm{int}} + C_{\mathrm{f}})</annotation></semantics></math>
-(first-order value at the Mechanism level); checkpoint stalls omitted;
-the bar’s scale widens from 80 to 160 min when the total exceeds 80 min
-(manual diagnosis); stage times measured by different operators on
+(first-order value at the Mechanism level). Checkpoint stalls omitted.
+The bar’s scale widens from 80 to 160 min when the total exceeds 80 min
+(manual diagnosis). Stage times measured by different operators on
 different hardware and combined here, so the totals are not measurements
 of any run.</p>
 </div>
@@ -985,7 +985,7 @@ out and return a completion error before the network card is up
 again</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).
 A timeout long enough to ride out transient faults is therefore too long
-to detect hangs; faster detection has to come from another signal.</p>
+to detect hangs. Faster detection has to come from another signal.</p>
 <h3 id="step-time-and-heartbeat-monitors">Step-time and heartbeat
 monitors</h3>
 <p>A training job has a regular rhythm, and a departure from it is a
@@ -1095,8 +1095,8 @@ device</span><label id="note-32" for="sn-44" class="margin-toggle sidenote-numbe
 and fires when a sampled rank <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p88">stalls
 mid-operation with real-time state log but without producing completion
-log</span><label id="note-33" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p88">Deng et al. 2025 (Mycroft), Section 4.3 Real-time Trigger Mechanism</a></span></span>;
-it flags a performance problem <span class="claim"
+log</span><label id="note-33" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p88">Deng et al. 2025 (Mycroft), Section 4.3 Real-time Trigger Mechanism</a></span></span>.
+It flags a performance problem <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p88">if its
 throughput drops by half or the operation interval
 doubles</span><sup class="sn-ref"><a href="#note-33" title="Same source as note 33">33</a></sup>.
@@ -1163,12 +1163,12 @@ A real hang is detected after
 plus the monitor’s polling interval. A slowdown
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow></msub><annotation encoding="application/x-tex">x_{\mathrm{slow}}</annotation></semantics></math>
 is detected only if
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>&gt;</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">1 + x_{\mathrm{slow}} &gt; k_{\mathrm{thr}}</annotation></semantics></math>;
-for smaller slowdowns a second rule is needed, such as Mycroft’s halving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>&gt;</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">1 + x_{\mathrm{slow}} &gt; k_{\mathrm{thr}}</annotation></semantics></math>.
+For smaller slowdowns a second rule is needed, such as Mycroft’s halving
 of throughput or ByteRobust’s repeated aggregation (§3). The cost of a
 missed slowdown accumulates for as long as it lasts, at the rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x_{\mathrm{slow}}/(1 + x_{\mathrm{slow}})</annotation></semantics></math>
-of the job’s time; a 10% straggler left in place for a day costs about
+of the job’s time. A 10% straggler left in place for a day costs about
 2.2 hours of the job (our arithmetic), more than a timeout-driven
 recovery.</p>
 <p>Profilers that see every kernel would catch more, but at a cost.
@@ -1197,7 +1197,7 @@ drop in bus bandwidth in our experiments; and NVRx relies on a low
 sampling rate and provides results every 60
 seconds</span><label id="note-41" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p35">Deng et al. 2025 (Mycroft), Section 2.3 Current Reliability Solutions</a></span></span>
 (<a class="cite" href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" data-title="Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training">Deng et al. 2025 (Mycroft)</a>).
-1.4 §4 treats these profilers as performance tools; here the point is
+1.4 §4 treats these profilers as performance tools. Here the point is
 that always-on detection must cost at most a few percent, or it costs
 more than the failures it catches.</p>
 </section>
@@ -1253,8 +1253,8 @@ ByteRobust’s diagnoser <span class="claim"
 src="2509.16293v4#S4.SS2.p2">first runs NVIDIA Extended Utility
 Diagnostics (EUD) to check for obvious GPU errors and, if there are
 none, an intra-machine all-to-all
-test</span><label id="note-45" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Wan et al. 2025, 4.2. Hierarchical Stop-time Checks</a></span></span>;
-if everything passes, it <span class="claim"
+test</span><label id="note-45" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Wan et al. 2025, 4.2. Hierarchical Stop-time Checks</a></span></span>.
+If everything passes, it <span class="claim"
 src="2509.16293v4#S4.SS2.p3">assumes that the failures are caused by
 transient faults such as temporary link flapping, switches down,
 connection reset, etc. The training job is then directly
@@ -1344,7 +1344,7 @@ communications</span><label id="note-55" for="sn-78" class="margin-toggle sideno
 4-stage, 8-replica job computes 10% slower. Its pipeline finishes later
 than the other seven, and every data-parallel all-reduce starts only
 when the last replica arrives. The healthy ranks therefore spend the
-difference waiting inside the all-reduce; the ranks of the slow pipeline
+difference waiting inside the all-reduce. The ranks of the slow pipeline
 arrive last and wait least. C4 uses this: in a ring all-reduce the
 receivers drive the transfer, and <span class="claim"
 src="2406.04594v2#S3.SS1.p8">by comparing the wait time of receivers, we
@@ -1394,8 +1394,8 @@ class="claim" src="2606.20374v2#S9.SS5.p3">the out-of-band monitoring
 system reported a “server port down” event on one of the affected nodes,
 which operations initially attributed as the root cause and scheduled
 for network
-repair</span><label id="note-62" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S9.SS5.p3" target="_blank" rel="noopener" title="paragraph S9.SS5.p3">Zhou et al. 2026a, 9.5. Case 5: Compute Straggler with Misleading Out-of-band Metrics</a></span></span>;
-the fault was compute, and <span class="claim"
+repair</span><label id="note-62" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S9.SS5.p3" target="_blank" rel="noopener" title="paragraph S9.SS5.p3">Zhou et al. 2026a, 9.5. Case 5: Compute Straggler with Misleading Out-of-band Metrics</a></span></span>.
+The fault was compute, and <span class="claim"
 src="2606.20374v2#S9.SS5.p3">communication anomalies observed at the
 infrastructure level do not necessarily originate from network hardware
 itself—they can be secondary effects of compute degradation propagating
@@ -1412,7 +1412,7 @@ in Kokolis et al.’s example
 data-parallel replicas (columns), one rank per machine, with one faulty
 rank (click any rank to move it). For a <em>slow</em> rank, the colour
 shows the chosen metric. Default (rank in stage 2, replica 3, 10%
-slower; metric step time): every rank shows the same step, 1.09 healthy
+slower, metric step time): every rank shows the same step, 1.09 healthy
 steps (9% slower), and all 32 ranks are suspects. <em>Try:</em> switch
 the metric to the time in the all-reduce: the healthy ranks spend 0.19
 of a healthy step in it (0.09 waiting for the slow pipeline, 0.10
@@ -1423,14 +1423,14 @@ Switch to compute time: only the faulty rank stands out (0.99 against
 faulty rank in a kernel, its pipeline neighbours in send/receive, all
 others in the all-reduce: 4 suspects) with the logs written at the
 timeout (only the hung rank writes none: 1 suspect, after the timeout).
-<em>Simplified:</em> one rank per machine; compute 0.9 and all-reduce
-0.1 of a healthy step, illustrative; a slow stage delays its whole
-pipeline by the same amount; no noise in the timings, so real systems
+<em>Simplified:</em> one rank per machine. Compute 0.9 and all-reduce
+0.1 of a healthy step, illustrative. A slow stage delays its whole
+pipeline by the same amount. No noise in the timings, so real systems
 need thresholds and repetition (ByteRobust aggregates every 10 s;
 Mycroft flags a rank that starts or ends 1 s later than its peers).</p>
 </div>
 <h3 id="over-eviction-and-bisection">Over-eviction and bisection</h3>
-<p>Localising to one machine takes time; localising to a group is fast.
+<p>Localising to one machine takes time. Localising to a group is fast.
 ByteRobust chooses the group: it <span class="claim"
 src="2509.16293v4#S1.p8">favors rapid fault isolation over exhaustive
 localization</span><label id="note-63" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Wan et al. 2025, 1. Introduction</a></span></span>,
@@ -1502,8 +1502,8 @@ ARGUS compares phase durations within each parallel group (coefficient
 of variation, CV, and z-scores) and, for compute-only phases, <span
 class="claim" src="2606.20374v2#S6.SS1.p2">a high CV within the
 corresponding group directly indicates a straggler rank whose compute is
-slower</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>;
-its three automated levels <span class="claim"
+slower</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>.
+Its three automated levels <span class="claim"
 src="2606.20374v2#S6.p2">reduce the search scope from tens of thousands
 of ranks to single-digit ranks and time
 windows</span><label id="note-69" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Zhou et al. 2026a, 6. Progressive Diagnosis</a></span></span>.
@@ -1540,7 +1540,7 @@ offline. The forensics of such incidents is Part 8’s subject.</p>
 job needs replacements, and then every process must start again and load
 the training state. The slowest way is to put the whole job back in the
 scheduler’s queue, which takes many minutes at scale. Faster: keep a few
-spare machines already started and tested, asleep, ready to join; only
+spare machines already started and tested, asleep, ready to join. Only
 the replaced machines change. How many spares? Enough to cover the
 number of machines that fail at once almost always, which a simple
 probability model puts at a handful for a thousand machines. Code
@@ -1579,8 +1579,8 @@ environment initialization is performed on each new standby machine,
 including machine self-checks to ensure its healthy status, image
 installation, and library downloading, which then enters a low-power
 sleep
-mode</span><label id="note-77" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S6.SS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.p2">Wan et al. 2025, 6.2. Warm Standby Machines</a></span></span>;
-on eviction the standbys are woken and join, so that <span class="claim"
+mode</span><label id="note-77" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S6.SS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.p2">Wan et al. 2025, 6.2. Warm Standby Machines</a></span></span>.
+On eviction the standbys are woken and join, so that <span class="claim"
 src="2509.16293v4#S6.SS2.p2">only a minimal number of machines change in
 the event of a failure and subsequent job restart; the remainder
 continue exactly as
@@ -1597,13 +1597,13 @@ versus reschedule, and is within just
 of the oracle upper
 bound</span><label id="note-78" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.SS2.SSS1.p4" target="_blank" rel="noopener" title="paragraph S8.SS2.SSS1.p4">Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’</a></span></span>.
 These ratios are for a weighted average over simulated failure scenarios
-on 1,024 machines, not for one measured incident; the paper <span
+on 1,024 machines, not for one measured incident. The paper <span
 class="claim" src="2509.16293v4#S8.SS2.SSS1.p4">computes a
 weighted-average scheduling time (WAS) by weighting each scenario
 according to a binomial
 distribution</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>.
 Dividing the 768-s requeue by 10.87 gives about 71 s per replacement,
-the value used in §1 (our estimate; the two numbers come from different
+the value used in §1 (our estimate, the two numbers come from different
 experiments).</p>
 <p>C4 reserves standbys by construction: <span class="claim"
 src="2406.04594v2#S3.SS1.p2">we have allocated 64 backup GPUs across 8
@@ -1657,7 +1657,7 @@ It does not state
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi mathvariant="normal">d</mi></msub><annotation encoding="application/x-tex">p_{\mathrm{d}}</annotation></semantics></math>.
 A grid search shows that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi mathvariant="normal">d</mi></msub><annotation encoding="application/x-tex">p_{\mathrm{d}}</annotation></semantics></math>
-between 0.00117 and 0.00125 reproduces all four values (our fit); at
+between 0.00117 and 0.00125 reproduces all four values (our fit). At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi mathvariant="normal">d</mi></msub><mo>=</mo><mn>0.0012</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{d}} = 0.0012</annotation></semantics></math>,
 the mean number of failed machines per day at 1,024 machines is 1.2, and
 the pool of 4 is more than three times the mean. At Llama 3’s rate, an
@@ -1719,7 +1719,7 @@ s</span><label id="note-88" for="sn-126" class="margin-toggle sidenote-number"><
 for a 405B model on 8,960 GPUs
 (<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>).
 Recomputation, half a checkpoint interval on average, is usually the
-larger part; in-memory checkpoints (5.2) shorten both. Leto measured the
+larger part. In-memory checkpoints (5.2) shorten both. Leto measured the
 remaining initialisation separately: with in-memory checkpoints and a
 pre-initialised spare, recovery took <span class="claim"
 src="2610.00687v1#S1.p2">35 seconds for remaining initialization and
@@ -1728,7 +1728,7 @@ recomputation</span><sup class="sn-ref"><a href="#note-16" title="Same source as
 on 64 A100s
 (<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>).</p>
 <section id="requeue-reschedule-and-standby-compared" class="details">
-<h3>Requeue, reschedule and standby compared</h3>
+<h3>Requeue, reschedule, and standby compared</h3>
 <p>ByteRobust’s three options differ in what they redo. A requeue
 reallocates and reinitialises every machine. A reschedule allocates only
 replacements but must still pull images, run checks, and start them. A
@@ -1749,10 +1749,10 @@ arithmetic). The evaluation cluster is <span class="claim"
 src="2509.16293v4#S8.p2">a total of 1024 machines, each equipped with 16
 NVIDIA L20 48GB GPUs connected via 30GB/s PCIe, resulting in over 16,384
 GPUs in
-total</span><label id="note-91" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.p2" target="_blank" rel="noopener" title="paragraph S8.p2">Wan et al. 2025, 8. Evaluation</a></span></span>;
-the production jobs ran on Hopper GPUs. Restart times on a cluster of
-H100 machines with NVLink and InfiniBand would differ in absolute value;
-the ratios are the transferable part.</p>
+total</span><label id="note-91" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.p2" target="_blank" rel="noopener" title="paragraph S8.p2">Wan et al. 2025, 8. Evaluation</a></span></span>.
+The production jobs ran on Hopper GPUs. Restart times on a cluster of
+H100 machines with NVLink and InfiniBand would differ in absolute value.
+The ratios are the transferable part.</p>
 <p>Kokolis et al.’s cluster model treats every restart as a requeue with
 an overhead
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mn>0</mn></msub><annotation encoding="application/x-tex">u_0</annotation></semantics></math>
@@ -1767,7 +1767,7 @@ the replacement term of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi mathvariant="normal">f</mi></msub><annotation encoding="application/x-tex">C_{\mathrm{f}}</annotation></semantics></math>
 is paid once per failure and failures scale with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
-(§1); this is the case for standbys.</p>
+(§1). This is the case for standbys.</p>
 </section>
 </section>
 <section id="recovery-without-a-full-restart" class="core">
@@ -1847,8 +1847,8 @@ groups</span><label id="note-101" for="sn-140" class="margin-toggle sidenote-num
 Membership is decided anew at each step, <span class="claim"
 src="github_meta-pytorch_torchft#p24">which can greatly improve
 efficiency by avoiding stopping the world training on
-errors</span><label id="note-102" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/meta-pytorch/torchft" target="_blank" rel="noopener" title="paragraph p24">meta-pytorch/torchft, Lighthouse</a></span></span>;
-a group that fails drops out of the quorum, and when it returns it can
+errors</span><label id="note-102" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/meta-pytorch/torchft" target="_blank" rel="noopener" title="paragraph p24">meta-pytorch/torchft, Lighthouse</a></span></span>.
+A group that fails drops out of the quorum, and when it returns it can
 <span class="claim" src="github_meta-pytorch_torchft#p11">do live
 recovery from a healthy
 peer</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>
@@ -1860,7 +1860,7 @@ weights</span><label id="note-103" for="sn-143" class="margin-toggle sidenote-nu
 such as PyTorch’s distributed data parallel (DDP) or hybrid sharded data
 parallel (HSDP, fully sharded data parallel within a group and DDP
 across groups). A failure inside a replica group (a tensor- or
-pipeline-parallel peer) still takes that whole group out; the other
+pipeline-parallel peer) still takes that whole group out. The other
 groups continue with a smaller global batch until it returns. The README
 reports no measurements; LocalSGD and DiLoCo modes <span class="claim"
 src="github_meta-pytorch_torchft#p19">are currently
@@ -1963,8 +1963,8 @@ reset</span><label id="note-116" for="sn-159" class="margin-toggle sidenote-numb
 Leto <span class="claim" src="2610.00687v1#S1.p4">pairs each active
 trainer with a lightweight state manager and a shadow trainer on the
 same
-node</span><label id="note-117" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Kim et al. 2026a, 1. Introduction</a></span></span>;
-the shadow <span class="claim" src="2610.00687v1#S1.p4">prepares the
+node</span><label id="note-117" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Kim et al. 2026a, 1. Introduction</a></span></span>.
+The shadow <span class="claim" src="2610.00687v1#S1.p4">prepares the
 remaining process state, including CUDA contexts and NCCL communicators,
 for the same GPUs and training rank. After a HOF, the shadow takes over
 and reattaches to the retained
@@ -1998,8 +1998,8 @@ points</span><label id="note-122" for="sn-167" class="margin-toggle sidenote-num
 (<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>).
 The measurements are on <span class="claim"
 src="2610.00687v1#abstract">6- and 72-GPU NVIDIA A100
-clusters</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>;
-the 131,072-GPU result is from a simulator.</p>
+clusters</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>.
+The 131,072-GPU result is from a simulator.</p>
 <p>How much does in-place recovery cover? It depends on the share of
 failures that leave hardware usable, and the sources disagree by a
 factor of three. Leto cites two numbers: <span class="claim"
@@ -2015,7 +2015,7 @@ reattempts</span><label id="note-124" for="sn-170" class="margin-toggle sidenote
 after all tests passed
 (<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>),
 which excludes failures that were handled by eviction but might also
-have allowed a restart in place; the second is Unicron’s share of <span
+have allowed a restart in place. The second is Unicron’s share of <span
 class="claim" src="2401.00134v1#S1.p3">transient
 faults</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>
 on one cluster
@@ -2040,7 +2040,7 @@ src="2610.07688v1#abstract">when process-group re-formation takes
 seconds, mechanisms differ more in runtime overhead than restore
 speed</span><sup class="sn-ref"><a href="#note-125" title="Same source as note 125">125</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2610.07688" target="_blank" rel="noopener" data-title="FailBench: Evaluating Fault Tolerance Across Distributed Training Architectures" data-authors="Khaled Aljbab, Amine Barrak">Aljbab and Barrak 2026</a>).
-The scale is small and the result is a single 2026 preprint; it supports
+The scale is small and the result is a single 2026 preprint. It supports
 the point that a mechanism’s cost in failure-free steps belongs in its
 budget.</p>
 <p>Reinforcement-learning post-training changes the picture, because its
@@ -2054,21 +2054,21 @@ whereas <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p18">rollouts
 can idle their GPUs while awaiting external tool responses, causing
 false
-positives</span><sup class="sn-ref"><a href="#note-126" title="Same source as note 126">126</a></sup>;
-it recovers only the failed role
+positives</span><sup class="sn-ref"><a href="#note-126" title="Same source as note 126">126</a></sup>.
+It recovers only the failed role
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" data-title="RobustRL: Role-based Fault Tolerance System for RL Post-Training">Chen et al. 2026 (RobustRL)</a>).
-Peer comparison assumes peers that do the same work; that assumption is
+Peer comparison assumes peers that do the same work. That assumption is
 what fails there.</p>
 </section>
 <section id="evidence" class="core">
 <h2>6. Evidence</h2>
 <div class="l1">
 <p><strong>In short.</strong> The strongest evidence comes from
-production systems at ByteDance, Alibaba and Meta, each describing its
+production systems at ByteDance, Alibaba, and Meta, each describing its
 own stack on its own jobs, without a common baseline. Several of the
 newer systems are single preprints measured on small clusters, with
 large scale reached by simulation. The numbers in the table describe
-what each system achieved where it was built; they cannot be ranked.</p>
+what each system achieved where it was built. They cannot be ranked.</p>
 </div>
 <table>
 <colgroup>
@@ -2225,24 +2225,24 @@ style="text-align: left;">(<a class="cite" href="https://www.usenix.org/system/f
 self-reported by the operators that built the systems, and none reports
 all four stages of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi mathvariant="normal">f</mi></msub><annotation encoding="application/x-tex">C_{\mathrm{f}}</annotation></semantics></math>
-for the same incidents; the budgets of §1 combine stages from different
+for the same incidents. The budgets of §1 combine stages from different
 papers. Second, the speedups are against each paper’s own baseline,
 often the slowest option (a requeue, a timeout, a checkpoint reload), so
 they say how much worse the default is more than how the systems
 compare. Third, the mechanisms that avoid a full restart (§5) are
-evaluated on tens of GPUs; their benefit at frontier scale depends on
+evaluated on tens of GPUs. Their benefit at frontier scale depends on
 the share of failures they cover, which is not well measured.</p>
 </section>
 <section id="summary-and-defaults" class="core">
 <h2>7. Summary and defaults</h2>
 <div class="l1">
 <p><strong>In short.</strong> Each failure costs detection,
-localisation, replacement and restore time on every accelerator, and
+localisation, replacement, and restore time on every accelerator, and
 failures become more frequent as jobs grow, so every stage has to be
-fast. Detection should not wait for a timeout; localisation should
+fast. Detection should not wait for a timeout. Localisation should
 compare ranks that do the same work and accept removing a small group
-rather than search for one machine; replacements should be ready before
-they are needed; and the training state should come back from memory,
+rather than search for one machine. Replacements should be ready before
+they are needed. And the training state should come back from memory,
 ideally on the same hardware.</p>
 </div>
 <table>
@@ -2312,7 +2312,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">R</mi></mrow><mo>≈</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>+</mo><msub><mi>C</mi><mi mathvariant="normal">f</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{ETTR} \approx T_{\mathrm{int}}/(T_{\mathrm{int}} + C_{\mathrm{f}})</annotation></semantics></math>,
 which is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msub><mi>C</mi><mi mathvariant="normal">f</mi></msub><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">1 - C_{\mathrm{f}}/T_{\mathrm{int}}</annotation></semantics></math>
-to first order; checkpoint stalls add
+to first order. Checkpoint stalls add
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><mi>τ</mi></mrow><annotation encoding="application/x-tex">T_{\mathrm{ckpt}}/\tau</annotation></semantics></math>
 (5.2).</p>
 <p><strong>Defaults for a first estimate.</strong></p>
@@ -2331,21 +2331,21 @@ threshold of about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">3\times</annotation></semantics></math>
 the mean step, heartbeats, and health inspection every few seconds.</li>
 <li>Localise by comparison within a parallel role. For hangs, group
-stack traces; for slowdowns, look for the rank that waits least and
+stack traces. For slowdowns, look for the rank that waits least and
 computes longest. Evict the parallel group first and search
 offline.</li>
 <li>Keep warm standbys at the P99 of daily simultaneous machine
-failures; at ByteRobust’s fitted rate this is 4 machines per 1,024.</li>
+failures. At ByteRobust’s fitted rate this is 4 machines per 1,024.</li>
 <li>Restore from memory, not remote storage (5.2), and apply code
 changes in place.</li>
 <li>Count the failure-free overhead of every mechanism (monitoring,
-shadow processes, replicas) in the same budget as the time it saves; a
+shadow processes, replicas) in the same budget as the time it saves. A
 few percent of overhead equals the whole failure loss of a fast
 recovery.</li>
 </ol>
 <p><strong>Our view (proposed).</strong> Detection and localisation now
 take seconds in the best-reported systems, and the restore can take tens
-of seconds; at 16,384 GPUs and Llama 3’s failure rate, the recovery
+of seconds. At 16,384 GPUs and Llama 3’s failure rate, the recovery
 itself is no longer the main loss. At 131,072 GPUs, even the fast paths
 lose about 5% (in place) to 13% (with a spare) of the time (§1). Beyond
 that scale, mechanisms that keep most of the job running while a part
@@ -2356,13 +2356,13 @@ This view awaits confirmation.</p>
 <h2>8. Open questions</h2>
 <ol type="1">
 <li><strong>Stage times of frontier runs.</strong> No retrieved report
-states detection, localisation, replacement and restore times for the
+states detection, localisation, replacement, and restore times for the
 same incidents of one frontier run. The budgets in §1 combine stages
 from different operators and hardware.</li>
 <li><strong>Share of failures that leave hardware usable.</strong>
 In-place recovery and process-level restarts help only for such
 failures. The cited shares range from 22.7% (ByteRobust, reattempts
-after tests passed) to 73% (Unicron, one cluster); neither measures what
+after tests passed) to 73% (Unicron, one cluster). Neither measures what
 Leto calls a hardware-operable failure.</li>
 <li><strong>Small slowdowns.</strong> A straggler that adds a few
 percent per step crosses no step-time threshold, yet costs hours per
@@ -2374,13 +2374,13 @@ healthy machines for time. How many healthy machines do production
 systems evict per real fault, how long do they take to return, and does
 the trade still hold at 100,000 accelerators?</li>
 <li><strong>Correlated failures and standby pools.</strong> The binomial
-P99 assumes independent machine failures. How often do switch, rack or
+P99 assumes independent machine failures. How often do switch, rack, or
 power failures exceed the pool, and how should pools be sized against
 them?</li>
 <li><strong>Fault tolerance below the replica group.</strong>
 Per-replica-group designs (torchft) tolerate the loss of whole
 data-parallel groups. Frontier jobs place tensor and pipeline groups
-across many machines; how much of a job continues when one of them
+across many machines. How much of a job continues when one of them
 fails, and at what effect on the optimisation?</li>
 </ol>
 </section>
@@ -2424,20 +2424,20 @@ min; ETTR
 a strained approximation). The timeout is the largest stage: replacing
 it by 30 s of inspection leaves
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi mathvariant="normal">f</mi></msub><mo>=</mo><mn>45.5</mn></mrow><annotation encoding="application/x-tex">C_{\mathrm{f}} = 45.5</annotation></semantics></math>
-min and an ETTR of about 0.80; the other three stages still dominate, so
+min and an ETTR of about 0.80. The other three stages still dominate, so
 the gain is partial (§1,
 <a class="figref" href="#fig-recovery">Figure 1</a>).</li>
-<li>Shorter. Its peers reach the all-reduce first and wait for it; it
+<li>Shorter. Its peers reach the all-reduce first and wait for it. It
 arrives last and waits least. All ranks of its pipeline arrive equally
 late and spend 0.10 of a healthy step in the all-reduce (transfer only,
 no wait), against 0.19 (0.09 of it waiting) for the others in the
 default of <a class="figref" href="#fig-localise">Figure 2</a>, so the
-time in the all-reduce narrows the suspects to one pipeline; the compute
+time in the all-reduce narrows the suspects to one pipeline. The compute
 time (0.99 against 0.90) singles out the rank (§3).</li>
 <li>Compute degradation on that group’s GPUs. Because the other groups
 were already waiting when the slow group arrived, its collective
 finished quickly (the inverse pattern), and the port-down event was a
-secondary effect or a coincidence; the compute-only phases were several
+secondary effect or a coincidence. The compute-only phases were several
 times longer. Communication symptoms can come from slow computation
 propagated through collectives (§3).</li>
 <li>Mean
@@ -2445,17 +2445,17 @@ propagated through collectives (§3).</li>
 machines. The pool covers the 99th percentile of the binomial count,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">[</mo><mi>K</mi><mo>≤</mo><mn>4</mn><mo stretchy="false" form="postfix">]</mo><mo>≈</mo><mn>0.99</mn></mrow><annotation encoding="application/x-tex">\Pr[K \le 4] \approx 0.99</annotation></semantics></math>
 at this rate (our fit), so that a day with more failures than standbys
-is rare (about 1%); a pool of one machine, close to the mean, would run
+is rare (about 1%). A pool of one machine, close to the mean, would run
 out on about a third of days (our arithmetic) (§4).</li>
 <li>Two in the worst case (three failures can take every copy of one
-stage); eight at best (two of the three copies of each of four stages).
+stage). Eight at best (two of the three copies of each of four stages).
 Beyond the worst case, it depends on which nodes fail. If every copy of
 some stage is lost, the pipelines cannot be recovered and training must
 go back to a checkpoint. If a complete copy of the model survives,
 Oobleck reconfigures and continues, as long as the remaining nodes can
 hold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f_{\mathrm{tol}}+1</annotation></semantics></math>
-replicas; only when they cannot does it save its progress, inform the
+replicas. Only when they cannot does it save its progress, inform the
 user, and exit (§5).</li>
 </ol>
 </details>
@@ -2471,7 +2471,7 @@ statistics (§2–§4).</li>
 <li>Jiang et al., “MegaScale”
 (<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>),
 §4–§6: heartbeats, detection from RDMA (remote direct memory access)
-traffic, self-check tests and the lessons of network flapping
+traffic, self-check tests, and the lessons of network flapping
 (§2–§3).</li>
 <li>Dong et al., “C4”
 (<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>):
@@ -2483,7 +2483,7 @@ tracing inside NCCL to detect stalls in seconds and find the flow that
 stopped (§2–§3).</li>
 <li>He et al., “Unicron”
 (<a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>):
-the cost decomposition, a step-time threshold and severity-based
+the cost decomposition, a step-time threshold, and severity-based
 escalation (§2, §5).</li>
 <li>Kim et al., “Leto”
 (<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>):
@@ -2595,6 +2595,6 @@ stage-by-stage restore times (§5).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 177 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 177 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

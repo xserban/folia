@@ -390,7 +390,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Allocating the token budget</h1>
 <p class="subtitle">repetition, mixing, synthetic data and annealing curricula</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 75 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the scope
@@ -409,18 +409,18 @@ parameters trained on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
 tokens costs about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>≈</mo><mn>6</mn><mi>N</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">C \approx 6ND</annotation></semantics></math>
-FLOPs. Lectures 2.1 and 2.2 turn the web, code repositories and scanned
-documents into a finite supply of unique, filtered and deduplicated
+FLOPs. Lectures 2.1 and 2.2 turn the web, code repositories, and scanned
+documents into a finite supply of unique, filtered, and deduplicated
 tokens. This lecture is about the step between the two: how a
 pretraining run spends its
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
 tokens on that supply.</p>
-<p>Four decisions make up the allocation, and each has its own
-section.</p>
+<p><strong>Overview.</strong> Four decisions make up the allocation, and
+each has its own section.</p>
 <ol type="1">
 <li><em>How often to repeat.</em> When the run needs more tokens than
 the best data can supply, some documents are seen more than once. A few
-passes over a corpus cost little; many passes over part of it can cost a
+passes over a corpus cost little. Many passes over part of it can cost a
 large share of the compute (§2).</li>
 <li><em>In which proportions to mix.</em> A corpus is divided into
 domains (web pages by topic and quality, code by language, mathematics,
@@ -430,7 +430,7 @@ experiment in its own right, run on small proxy models (§3).</li>
 <li><em>Whether to add synthetic tokens.</em> A language model can
 rewrite real documents into new forms, adding tokens without adding
 repetition. Training on model output in a loop, without real data,
-degrades models; the conditions under which it does not are now partly
+degrades models. The conditions under which it does not are now partly
 understood (§4).</li>
 <li><em>In which order.</em> The learning rate falls over the course of
 a run, and data seen while it falls has a large effect on the final
@@ -439,43 +439,43 @@ data in the final decay, and long documents at the end to extend the
 context window (§5, §6).</li>
 </ol>
 <p>§1 sets out the arithmetic that links the four: tokens, unique
-tokens, epochs and upsampling factors.</p>
+tokens, epochs, and upsampling factors.</p>
 <p><strong>Running example.</strong> Olmo 3, a family of 7B and 32B
-models whose data, mixing procedure and training stages are documented
+models whose data, mixing procedure, and training stages are documented
 in full
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 Its pretraining mix, Dolma 3 Mix, draws <span class="claim"
-src="2512.13961v2#S3.T4">5.93T</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Olmo et al. 2025, Table 4</a></span></span>
+src="2512.13961v2#S3.T4">5.93T</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Olmo Team 2025 (Olmo 3), Table 4</a></span></span>
 tokens from a pool of 9.31T, repeating some sources several times and
 leaving out much of others (§1, §2). Its mixing weights come from a
 swarm of small proxy models and are updated as new data arrive (§3).
 After pretraining, a 100B-token mid-training mix concentrates
-mathematics, code, question answering and instruction data, and a
+mathematics, code, question answering, and instruction data, and a
 long-context stage follows (§6): Olmo 3 trains on <span class="claim"
 src="2512.13961v2#S2.SS1.SSS0.Px2.p1">Dolma 3 Dolmino Mix, our
 100B-token data curated to boost target capabilities across code, math,
 and general knowledge QA
-domains</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px2.p1">Olmo et al. 2025, Section 2.1 Base Model Training, ‘Data curriculum’</a></span></span>.
-Qwen3, Llama 3 and SmolLM2 serve as further examples of staged runs, and
-Nemotron-CC as an example of synthetic data at scale.</p>
+domains</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px2.p1">Olmo Team 2025 (Olmo 3), Section 2.1 Base Model Training, ‘Data curriculum’</a></span></span>.
+Qwen3, Llama 3, and SmolLM2 serve as further examples of staged runs,
+and Nemotron-CC as an example of synthetic data at scale.</p>
 <p><strong>Related lectures.</strong> The FLOP count
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>≈</mo><mn>6</mn><mi>N</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">C \approx 6ND</annotation></semantics></math>
-is derived in 1.1 §2 and only used here; the compute-optimal ratio of
+is derived in 1.1 §2 and only used here. The compute-optimal ratio of
 tokens to parameters is taken from Hoffmann et al. (§1). Standard errors
 and sample sizes for comparing two training runs or two evaluations are
-in 1.4 §7; §3 applies them to data ablations. Filtering and quality
+in 1.4 §7. §3 applies them to data ablations. Filtering and quality
 classifiers (2.1) and deduplication (2.2) produce the supply this
 lecture allocates, and 2.1 §6 introduces the trade-off between quality
-and supply that §1 and §2 develop; tokenization and the dataloader (2.4)
+and supply that §1 and §2 develop. Tokenisation and the dataloader (2.4)
 turn the allocation into batches. Learning-rate schedules and the
 loss-landscape view of them are the subject of 3.3 §6, position
 encodings for long contexts of 3.1 §4, mid-training and long-context
 recipes of Part 6 §1, and verifier-filtered reasoning data of Part 6
-§3–4; the sections here give the allocation view and point there for
+§3–4. The sections here give the allocation view and point there for
 depth.</p>
 <section id="background-tokens-domains-proxies-and-schedules"
 class="primer core">
-<h2 class="primer">Background: tokens, domains, proxies and
+<h2 class="primer">Background: tokens, domains, proxies, and
 schedules</h2>
 <div class="l1">
 <p><strong>In short.</strong> A pretraining run reads a fixed number of
@@ -486,7 +486,7 @@ recur in this lecture. A <em>mixture</em> says what fraction of the
 tokens each domain receives. A <em>proxy model</em> is a much smaller
 model trained on a candidate mixture to estimate, cheaply, how the large
 model would do. A <em>learning-rate schedule</em> sets how large each
-update is over the run; it usually rises briefly, stays high, and falls
+update is over the run. It usually rises briefly, stays high, and falls
 towards the end.</p>
 </div>
 <p>This section collects the terms the rest of the lecture uses. Readers
@@ -494,7 +494,7 @@ who have trained language models can skip to §1.</p>
 <p><strong>Tokens and the budget.</strong> A <span class="term"
 data-def="One unit of a language model’s input and output: an entry of its fixed vocabulary, usually a byte sequence such as a word, part of a word or a punctuation mark, identified by an integer id."
 tabindex="0">token</span> is the unit a language model reads, usually a
-word or a piece of a word produced by the tokenizer (2.4). A run with
+word or a piece of a word produced by the tokeniser (2.4). A run with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 parameters trained on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
@@ -527,7 +527,8 @@ domain
 receives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mi>D</mi></mrow><annotation encoding="application/x-tex">w_i D</annotation></semantics></math>
 of the training tokens. Its <em>upsampling factor</em> is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mi>D</mi><mi>/</mi><msub><mi>U</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">u_i = w_i D / U_i</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mi>D</mi><mi>/</mi><msub><mi>U</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">u_i = w_i D / U_i</annotation></semantics></math>,
+and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u_i &lt; 1</annotation></semantics></math>
 means part of the domain is left out,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u_i &gt; 1</annotation></semantics></math>
@@ -536,7 +537,7 @@ within the web, or quality buckets within a topic.</p>
 <p><strong>Loss and metrics.</strong> Training minimises the <span
 class="term"
 data-def="The training loss of a language model: minus the log of the probability the model assigned to the token that actually came next, summed or averaged over tokens. In bits when the log is base 2, in nats when it is natural."
-tabindex="0">cross-entropy loss</span> of next-token prediction; we
+tabindex="0">cross-entropy loss</span> of next-token prediction. We
 write the mean loss per token
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi mathvariant="script">ℒ</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{\mathcal{L}}</annotation></semantics></math>,
 in nats: 2.4’s total cross-entropy
@@ -544,8 +545,8 @@ in nats: 2.4’s total cross-entropy
 of a text divided by its number of tokens
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 is 1.1’s number of layers). Loss on held-out text is the cheapest signal
-of progress. Because the loss depends on the tokenizer, comparisons
-across tokenizers use <span class="term"
+of progress. Because the loss depends on the tokeniser, comparisons
+across tokenisers use <span class="term"
 data-def="Cross-entropy of a text divided by its length in bytes and by ln 2: the loss measured per byte of raw text rather than per token, so that models with different tokenizers can be compared (2.4)."
 tabindex="0">bits per byte</span> instead. Downstream benchmarks
 (multiple-choice questions, code that must pass tests, mathematics
@@ -553,7 +554,7 @@ problems) are closer to what is wanted but noisy at small scale.</p>
 <p><strong>Scaling laws.</strong> A <span class="term"
 data-def="An empirical formula, usually a power law, that predicts a model’s loss from its parameters, training tokens or compute, fitted on a series of smaller runs (2.3)."
 tabindex="0">scaling law</span> is a fitted formula that predicts the
-loss from model size, data and compute. Hoffmann et al. fit <span
+loss from model size, data, and compute. Hoffmann et al. fit <span
 class="claim"
 src="2203.15556v1#S3.SS3.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>L</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>,</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>≜</mo><mi>E</mi><mo>+</mo><mfrac><mi>A</mi><msup><mi>N</mi><mi>α</mi></msup></mfrac><mo>+</mo><mfrac><mi>B</mi><msup><mi>D</mi><mi>β</mi></msup></mfrac></mrow><annotation encoding="application/x-tex">\hat{L}(N,D)\triangleq E+\frac{A}{N^{\alpha}}+\frac{B}{D^{\beta}}</annotation></semantics></math></span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.15556v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Hoffmann et al. 2022, Section 3.3 Approach 3: Fitting a parametric loss function</a></span></span>,
 where the first term is the loss of an ideal model of the text, the
@@ -576,10 +577,10 @@ with exponents 0.34 for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 and 0.28 for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>,
-belong to one dataset and one tokenizer; they are shown here only to
+belong to one dataset and one tokeniser. They are shown here only to
 illustrate the form of a scaling law. The law assumes every token is
-new: it says nothing about repetition, mixtures or synthetic data, which
-is why each of these needs its own experiments.</p>
+new: it says nothing about repetition, mixtures, or synthetic data,
+which is why each of these needs its own experiments.</p>
 <p><strong>Proxy models.</strong> Data decisions are tested on <span
 class="term"
 data-def="A small model trained cheaply to predict how a choice (a data mixture, a filter, a dataset) would affect a much larger target model (2.3)."
@@ -611,9 +612,9 @@ data placement matters most (§5, §6).</p>
 <h2>1. The token budget</h2>
 <div class="l1">
 <p><strong>In short.</strong> Compute and model size fix how many tokens
-a run reads; curation fixes how many distinct tokens of each kind exist.
+a run reads. Curation fixes how many distinct tokens of each kind exist.
 Olmo 3’s 7B model read 5.93 trillion tokens drawn from a
-9.31-trillion-token pool, yet its code, mathematics and paper sources
+9.31-trillion-token pool, yet its code, mathematics, and paper sources
 were each seen two to four and a half times, while at least 44% of the
 web pool was never used. The pool is large on average and small where it
 matters: the best data run out first. When they do, a run can repeat
@@ -635,7 +636,7 @@ tokens</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"
 Models meant to be served cheaply are trained far beyond that point,
 because a smaller model trained longer costs less per generated token.
 Olmo 3 7B trained on 5.93T tokens
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>),
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>),
 about 850 tokens per parameter and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>7</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>5.93</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>2.5</mn><mo>×</mo><msup><mn>10</mn><mn>23</mn></msup></mrow><annotation encoding="application/x-tex">6 \times (7 \times 10^9) \times (5.93 \times 10^{12}) \approx 2.5 \times 10^{23}</annotation></semantics></math>
 FLOPs (our arithmetic, with
@@ -669,8 +670,8 @@ passes. Doubling the run to 12T tokens at the same weight makes it
 <h3 id="the-olmo-3-pretraining-mix">The Olmo 3 pretraining mix</h3>
 <p>Olmo 3’s Table 4 gives, for each source, the tokens in the pool and
 in the 5.93T-token training mix
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>);
-for code, for example, <span class="claim" src="2512.13961v2#S3.T4">137B
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
+For code, for example, <span class="claim" src="2512.13961v2#S3.T4">137B
 tokens in the pool and 409B (6.89%) in the
 mix</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
 Dividing one by the other gives the upsampling factor of each source
@@ -731,12 +732,12 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 </tbody>
 </table>
 <p>The largest source is undersampled, and selection within it does the
-work of filtering (2.1); the small, dense sources (code, mathematics,
+work of filtering (2.1). The small, dense sources (code, mathematics,
 papers with LaTeX) are repeated. Olmo 3 caps repetition explicitly:
 <span class="claim" src="2512.13961v2#S3.SS4.SSS4.Px1.p2">we avoid
 repeating any domain more than approximately
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>−</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">4-7</annotation></semantics></math>
-times</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px1.p2">Olmo et al. 2025, Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’</a></span></span>,
+times</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px1.p2">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’</a></span></span>,
 which turns the available tokens of each domain into an upper bound on
 its weight.</p>
 <p>The web factor of 0.55 is also an average. Within each web topic,
@@ -747,8 +748,8 @@ quality. The paper’s example, <span class="claim"
 src="2512.13961v2#S3.SS4.SSS4.Px2.p1">when constructing a 250B token mix
 from a 1T token pool, flat quality-filtering (as in DCLM) would simply
 select the top
-quartile</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px2.p1">Olmo et al. 2025, Section 3.4 Stage 1: Pretraining, ‘Quality-aware upsampling’</a></span></span>;
-instead, <span class="claim"
+quartile</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px2.p1">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Quality-aware upsampling’</a></span></span>.
+Instead, <span class="claim"
 src="2512.13961v2#S3.SS4.SSS4.Px2.p1">including multiple copies of the
 top 5% and single copies of the remaining data to reach the target token
 count</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">7</a></sup>
@@ -756,11 +757,11 @@ gave better results in data-constrained experiments. Each topic’s curve
 is set by its mixing weight, the total token count and <span
 class="claim" src="2512.13961v2#S3.SS4.SSS4.Px2.p3">a maximum upsampling
 factor of 7 (empirically
-determined)</span><label id="note-8" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px2.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px2.p3">Olmo et al. 2025, Section 3.4 Stage 1: Pretraining, ‘Quality-aware upsampling’</a></span></span>.
+determined)</span><label id="note-8" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px2.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px2.p3">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Quality-aware upsampling’</a></span></span>.
 The illustrative curve in the paper discards <span class="claim"
 src="2512.13961v2#S3.F10">the bottom 40% of
-data</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.F10" target="_blank" rel="noopener" title="paragraph S3.F10">Olmo et al. 2025, Figure 10</a></span></span>
-and resamples the top 5% seven times. Filtering, repetition and mixing
+data</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.F10" target="_blank" rel="noopener" title="paragraph S3.F10">Olmo Team 2025 (Olmo 3), Figure 10</a></span></span>
+and resamples the top 5% seven times. Filtering, repetition, and mixing
 are here one decision, expressed as a repeat count per document.</p>
 <div id="fig-budget" class="figure" data-widget="budget">
 <p><strong>Figure 1.</strong> Upsampling factor
@@ -774,7 +775,7 @@ arXiv 2.37 times, while the web pool is undersampled (0.55).
 <em>Try:</em> raise
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
 to 15T and see which sources cross the four-epoch mark and Olmo 3’s cap
-of about 7; then lower it to 1T. The figure holds the weights fixed,
+of about 7. Then lower it to 1T. The figure holds the weights fixed,
 which a real team would not do: as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
 grows, the weights of small sources are lowered to respect the cap
@@ -799,13 +800,13 @@ fewer tokens. This moves away from the size that is cheapest to
 serve.</li>
 </ul>
 <p>The choice is made per domain. In Olmo 3 the web pool was large
-enough to be filtered hard; mathematics and code were repeated;
-synthetic and instruction-style data were held back for later stages,
+enough to be filtered hard. Mathematics and code were repeated.
+Synthetic and instruction-style data were held back for later stages,
 partly because <span class="claim" src="2512.13961v2#S3.SS4.p2">task
 data often does not meet the pool size needed to impact our pretraining
 stage, even with synthetic
-generation</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Olmo et al. 2025, Section 3.4 Stage 1: Pretraining</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).</p>
+generation</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).</p>
 </section>
 <section id="repetition" class="core">
 <h2>2. Repetition</h2>
@@ -813,7 +814,7 @@ generation</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-n
 <p><strong>In short.</strong> Seeing the same text again teaches a model
 less than seeing new text, but not nothing. When a whole corpus is
 repeated evenly, the first few passes are almost as useful as fresh
-data; later passes help less and less. With stronger regularisation, ten
+data. Later passes help less and less. With stronger regularisation, ten
 passes over a small, carefully filtered dataset can even beat one pass
 over a ten-times larger, noisier one. Repeating only <em>part</em> of
 the data is different: at a fixed share of the budget, repeating a
@@ -823,12 +824,12 @@ times. Measured as compute, the damage is large: in one controlled
 study, a run that spent 10% of its tokens on repeats, at the most
 damaging repeat count and for the study’s largest (344M-parameter)
 model, ended where a clean run would have been with two-thirds of the
-compute; smaller models lost less.</p>
+compute. Smaller models lost less.</p>
 </div>
 <h3 id="two-regimes-of-repetition">Two regimes of repetition</h3>
 <p>Repetition enters a run in two ways. <em>Whole-corpus</em> repetition
 happens when the budget exceeds the supply and the data are reused in
-further epochs; every document is seen about
+further epochs. Every document is seen about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{ep}}</annotation></semantics></math>
 times. <em>Partial</em> repetition happens when some documents appear
 many more times than others: duplicates that deduplication missed (2.2),
@@ -837,7 +838,7 @@ given a large weight. The two have been studied separately and behave
 differently.</p>
 <h3 id="whole-corpus-repetition">Whole-corpus repetition</h3>
 <p>The reference study of whole-corpus repetition, Muennighoff et
-al. (2023), was not among the texts read for this lecture; we report it
+al. (2023), was not among the texts read for this lecture. We report it
 as two later papers summarise it (2.1 §6 reports it through
 Nemotron-CC). Fang et al. write that <span class="claim"
 src="2503.07879v2#S2.SS0.SSS0.Px2.p1">for a fixed compute budget,
@@ -917,7 +918,7 @@ have 12.6B parameters and are trained on 252B tokens; the default weight
 decay is
 0.0316</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.07879v2#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Fang et al. 2025, Table 1</a></span></span>.
 Ten epochs at the default weight decay lose 0.061 against one epoch of
-the same data; doubling the weight decay recovers more than half of the
+the same data. Doubling the weight decay recovers more than half of the
 gap (our arithmetic). Even then, ten epochs of DCLM-baseline remain
 below one epoch of it: the result is a win over the <em>lower-quality
 superset</em>, not a free lunch. The authors also warn that <span
@@ -935,8 +936,8 @@ a count from a function of its quality, as in Olmo 3’s upsampling curves
 (§1). When a large pool is cut down to a small budget, <span
 class="claim" src="2503.07879v2#S4.p4">the best strategy is greedily
 selecting high quality documents according to our metric without
-repeating</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.07879v2#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Fang et al. 2025, Section 4 Repeating Documents To Create Better Datasets</a></span></span>;
-when data are scarce, <span class="claim" src="2503.07879v2#S4.p5">the
+repeating</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.07879v2#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Fang et al. 2025, Section 4 Repeating Documents To Create Better Datasets</a></span></span>.
+When data are scarce, <span class="claim" src="2503.07879v2#S4.p5">the
 best strategy is applying a linear function to balance the tradeoff
 between exploring diverse documents and exploiting high quality
 documents</span><label id="note-18" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.07879v2#S4.p5" target="_blank" rel="noopener" title="paragraph S4.p5">Fang et al. 2025, Section 4 Repeating Documents To Create Better Datasets</a></span></span>.
@@ -991,8 +992,8 @@ parameter times an over-training multiplier.</p>
 src="2606.24998v1#S4.SS1.p2">Configurations with many repeats of a tiny
 pool, or few repeats of a large pool, generally produce smaller loss
 increases than configurations in
-between</span><label id="note-24" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24998v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Chudnovsky et al. 2026, Section 4.1 Eval loss is non-monotonic in the repeat count</a></span></span>;
-at the worst repeat count, held-out loss is <span class="claim"
+between</span><label id="note-24" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24998v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Chudnovsky et al. 2026, Section 4.1 Eval loss is non-monotonic in the repeat count</a></span></span>.
+At the worst repeat count, held-out loss is <span class="claim"
 src="2606.24998v1#S4.SS1.p1">1.0 to 4.2% above the corresponding
 no-repetition baseline, with median
 3.1%</span><label id="note-25" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24998v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Chudnovsky et al. 2026, Section 4.1 Eval loss is non-monotonic in the repeat count</a></span></span>.
@@ -1006,8 +1007,8 @@ tokens, while the 344M-parameter model peaks at
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi mathvariant="normal">r</mi></msub><mo>≈</mo><mn>4.5</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">D_{\mathrm{r}}\approx 4.5\times 10^{6}</annotation></semantics></math>
 tokens</span><label id="note-26" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24998v1#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p1">Chudnovsky et al. 2026, Section 4.2 Peak locations are consistent with a power-law trend in model size, ‘Observed…</a></span></span>.
-Larger models are hurt most by fewer repeats of larger pools;
-extrapolating the fitted trend to very large models, the authors read it
+Larger models are hurt most by fewer repeats of larger pools.
+Extrapolating the fitted trend to very large models, the authors read it
 as a statement that <span class="claim" src="2606.24998v1#S4.SS2.p3">the
 model’s memorization capacity grows faster than
 compute</span><label id="note-27" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24998v1#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Chudnovsky et al. 2026, Section 4.2 Peak locations are consistent with a power-law trend in model size</a></span></span>.</p>
@@ -1050,21 +1051,21 @@ gap, and the loss-space view systematically understates the practical
 cost</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>.</p>
 <div id="fig-repeat" class="figure" data-widget="repeat">
 <p><strong>Figure 2.</strong> The cost of repetition read as compute.
-The curve is Chudnovsky et al.’s fitted loss of runs without repetition;
-a run with repeats ends above the curve at its own compute, and the
+The curve is Chudnovsky et al.’s fitted loss of runs without repetition.
+A run with repeats ends above the curve at its own compute, and the
 dashed line reads back the compute a clean run needs to reach the same
 loss. In the caption state (344M parameters, loss 2.6% above the clean
 run), a clean run gets there with 67% of the compute: a
 compute-equivalent loss of 33%. <em>Try:</em> set the loss increase to
-1%; then, at the Mechanism level, switch to the 34M model and compare
+1%. Then, at the Mechanism level, switch to the 34M model and compare
 how much compute the same percentage costs. The curve is fitted to six
-small runs on one corpus; the loss increase is set by hand, not
+small runs on one corpus. The loss increase is set by hand, not
 simulated.</p>
 </div>
 <p>To explain why the middle hurts most, the authors use a linear
 regression that cannot represent everything in its data, trained on
 unique examples plus a block of duplicated ones. Duplicates share their
-unexplained part, so the model fits it as if it were signal; <span
+unexplained part, so the model fits it as if it were signal, and <span
 class="claim" src="2606.24998v1#S4.SS4.SSS0.Px2.p1">the extra factor of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 is what makes duplication qualitatively different from adding more
@@ -1085,7 +1086,7 @@ that <span class="claim" src="2606.24998v1#A8.p1">the largest model has
 344M parameters, and all runs use one Qwen3-style architecture family,
 one tokenizer, one corpus, and a fixed repeated-token fraction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">f=0.1</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>,
-with one run per cell and no seed variance; they <span class="claim"
+with one run per cell and no seed variance. They <span class="claim"
 src="2606.24998v1#S4.SS3.SSS0.Px1.p1">treat the absolute
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">G</mi></mrow><annotation encoding="application/x-tex">\mathrm{CEG}</annotation></semantics></math>
 and
@@ -1095,7 +1096,7 @@ robust
 finding</span><label id="note-35" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24998v1#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px1.p1">Chudnovsky et al. 2026, Section 4.3 Repetition can cause an 𝒪 ⁡ ( 1 ) mathcalO(1) Compute-Equivalent Loss, ‘Sensi…</a></span></span>.
 Their power law for the peak, <span class="claim"
 src="2606.24998v1#S4.SS2.p3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">k</mi></mrow></msup><mo>=</mo><mn>2.31</mn><mo>×</mo><msup><mn>10</mn><mn>10</mn></msup><msup><mi>N</mi><mrow><mi>−</mi><mn>0.96</mn></mrow></msup></mrow><annotation encoding="application/x-tex">R^{\mathrm{peak}} =2.31\times 10^{10}N^{-0.96}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-27" title="Same source as note 27">27</a></sup>,
-is fitted on the same six sizes; extrapolated, it gives about 8 repeats
+is fitted on the same six sizes. Extrapolated, it gives about 8 repeats
 at 7B parameters and about 2 at 32B (our arithmetic), far outside the
 measured range, and the authors read it for very large models only <span
 class="claim" src="2606.24998v1#S4.SS2.p3">as a statement that the
@@ -1147,7 +1148,7 @@ classifies web pages by topic and by format, <span class="claim"
 src="2502.10341v3#S2.SS1.p3">24 categories per
 taxonomy</span><label id="note-38" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.10341v3#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Wettig et al. 2025, Section 2.1 Human-in-the-loop design of domain taxonomies</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2502.10341" target="_blank" rel="noopener" data-title="Organize the Web: Constructing Domains Enhances Pre-Training Data Curation" data-authors="Alexander Wettig, Kyle Lo, Sewon Min, and 3 others">Wettig et al. 2025</a>).
-The mixture is a probability vector over domains; in the survey of
+The mixture is a probability vector over domains. In the survey of
 Albalak et al., <span class="claim"
 src="2402.16827v3#S3.SS8.SSS0.Px1.p1">to sample a data point, we first
 sample a domain index
@@ -1175,8 +1176,8 @@ baseline</span><label id="note-41" for="sn-49" class="margin-toggle sidenote-num
 on nine tasks, and mixing topic and format together a <span
 class="claim" src="2502.10341v3#S4.SS4.SSS0.Px2.p1">3.0% absolute gain
 overall, which narrowly beats the FineWeb-Edu quality
-classifier</span><label id="note-42" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.10341v3#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px2.p1">Wettig et al. 2025, Section 4.4 Results, ‘Topic and format mixtures can be combined’</a></span></span>;
-on top of quality filters, mixing raised <span class="claim"
+classifier</span><label id="note-42" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.10341v3#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px2.p1">Wettig et al. 2025, Section 4.4 Results, ‘Topic and format mixtures can be combined’</a></span></span>.
+On top of quality filters, mixing raised <span class="claim"
 src="2502.10341v3#S4.SS4.SSS0.Px3.p1">the average performance of
 FineWeb-Edu and DCLM-fasttext by 2.0% and
 1.0%</span><label id="note-43" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.10341v3#S4.SS4.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px3.p1">Wettig et al. 2025, Section 4.4 Results, ‘Domain mixtures improve quality filters’</a></span></span>
@@ -1187,18 +1188,18 @@ Albalak et al. classes both as offline: each fixes the weights before
 the main run.</p>
 <p><em>Weights learned during a proxy run, then frozen.</em> DoReMi
 trains a small model with a robust objective that upweights domains
-where it lags a reference model; <span class="claim"
+where it lags a reference model. <span class="claim"
 src="2402.16827v3#S3.SS8.SSS0.Px3.p2">DoReMi first optimizes the domain
 weights with a small proxy model, then uses the optimized domain weights
 (the time-averaged domain weights over the optimization trajectory) to
 train a larger
-model</span><label id="note-44" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16827v3#S3.SS8.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S3.SS8.SSS0.Px3.p2">Albalak et al. 2024, Section 3.8 Data Mixing, ‘Principled approaches’</a></span></span>;
+model</span><label id="note-44" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16827v3#S3.SS8.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S3.SS8.SSS0.Px3.p2">Albalak et al. 2024, Section 3.8 Data Mixing, ‘Principled approaches’</a></span></span>.
 DoGE uses the same scheme but <span class="claim"
 src="2402.16827v3#S3.SS8.SSS0.Px3.p2">optimizes the gradient alignment
 between each domain and all other
 domains</span><sup class="sn-ref"><a href="#note-44" title="Same source as note 44">44</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2402.16827" target="_blank" rel="noopener" data-title="A Survey on Data Selection for Language Models" data-authors="Alon Albalak, Yanai Elazar, Sang Michael Xie, and 11 others">Albalak et al. 2024</a>).
-Neither paper was among the texts read; we rely on the survey’s
+Neither paper was among the texts read. We rely on the survey’s
 descriptions.</p>
 <p><em>Offline regression</em> trains a swarm of proxies on fixed
 mixtures and fits a model from weights to scores. Olmix, the procedure
@@ -1209,7 +1210,7 @@ fit a regression model on this swarm to predict performance from mixture
 weights, and 3. select a final mix that optimizes predicted
 performance</span><label id="note-45" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/chen26dd/chen26dd.pdf" target="_blank" rel="noopener" title="paragraph p5">Olmix: A Framework for Data Mixing Throughout LM Development, 1. Introduction</a></span></span>
 (<a class="cite" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/chen26dd/chen26dd.pdf" target="_blank" rel="noopener" data-title="Olmix: A Framework for Data Mixing Throughout LM Development">Olmix: A Framework for Data Mixing Throughout LM Development</a>).
-The methods differ in proxy size, swarm size and regression family.
+The methods differ in proxy size, swarm size, and regression family.
 RegMix (not retrieved) is listed in Olmix’s comparison with 1M-parameter
 proxies and a swarm of <span class="claim"
 src="url_raw-githubusercontent-com-mlresearch-v306-main-assets-chen26#t2">512
@@ -1236,8 +1237,8 @@ src="2606.08167v3#A1.T3"><math display="inline" xmlns="http://www.w3.org/1998/Ma
 (<a class="cite" href="https://arxiv.org/abs/2606.08167" target="_blank" rel="noopener" data-title="Explaining Data Mixing Scaling Laws" data-authors="Rui Dai, Shuran Zheng">Dai and Zheng 2026</a>)
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 is their number of domains, our
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{dom}}</annotation></semantics></math>;
-the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{dom}}</annotation></semantics></math>.
+The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
 in the second formula are regression coefficients, not mixture weights).
 Olmix fits, for each task, <span class="claim"
@@ -1311,20 +1312,20 @@ regression, sets the weight.</p>
 <div id="fig-mix" class="figure" data-widget="mix">
 <p><strong>Figure 3.</strong> A mixture search in miniature. Dots are
 proxy runs at different code shares (their mean loss over two tasks,
-with noise); the solid curve is the exponential law fitted to them, the
+with noise). The solid curve is the exponential law fitted to them, the
 dotted curve the true law of this synthetic example. The filled dot is
 the chosen mixture, the ring the true optimum. In the caption state (12
 runs, noise 0.01, no cap) the fit picks 29.0% code against a true
 optimum of 26.9%, at a cost of 0.0006 in mean loss. <em>Try:</em> at the
 Mechanism level, raise the noise to 0.03 (the cost grows to 0.0038),
 then cut the swarm to 6 runs (the fit fails and picks 50%, the edge of
-the sampled range) or raise it to 40 (0.0018); then set a repeat cap of
+the sampled range) or raise it to 40 (0.0018). Then set a repeat cap of
 4×. At low noise a small swarm can be lucky, so judge swarm size at the
-Research level by changing the seed. The two task laws are invented;
-only their functional form and the cap (Olmo 3’s code pool and token
+Research level by changing the seed. The two task laws are invented.
+Only their functional form and the cap (Olmo 3’s code pool and token
 budget) come from the papers.</p>
 </div>
-<h3 id="proxy-size-swarm-size-and-transfer">Proxy size, swarm size and
+<h3 id="proxy-size-swarm-size-and-transfer">Proxy size, swarm size, and
 transfer</h3>
 <p>Three conditions decide whether a proxy-chosen mixture is good for
 the target model. The first is that proxies rank mixtures as the target
@@ -1359,7 +1360,7 @@ The third is that differences exceed noise. Proxy losses can differ
 between mixtures by amounts comparable to run-to-run variation (none of
 the mixing texts read here measures the two side by side), and the
 comparison of two mixtures is a paired comparison of two runs, with the
-standard errors and sample sizes of 1.4 §7; most mixing papers report
+standard errors and sample sizes of 1.4 §7. Most mixing papers report
 single runs per mixture.</p>
 <p>Rankings of whole corpora can also be predicted from very small
 models with better metrics. Patel et al. use the DataDecide testbed of
@@ -1381,13 +1382,13 @@ of the
 target</span><sup class="sn-ref"><a href="#note-59" title="Same source as note 59">59</a></sup>
 for comparable accuracy
 (<a class="cite" href="https://arxiv.org/abs/2605.18607" target="_blank" rel="noopener" data-title="Forecasting Downstream Performance of LLMs With Proxy Metrics" data-authors="Arkil Patel, Siva Reddy, Marius Mosbach, Dzmitry Bahdanau">Patel et al. 2026</a>).
-The target is 1B parameters; whether rankings at
+The target is 1B parameters. Whether rankings at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><annotation encoding="application/x-tex">10^{-5}</annotation></semantics></math>
 of the compute transfer to frontier targets is not shown.</p>
 <h3 id="olmo-3-swarm-conditional-mixing-and-upsampling">Olmo 3: swarm,
-conditional mixing and upsampling</h3>
+conditional mixing, and upsampling</h3>
 <p>Olmo 3 applies this procedure to its pretraining mix
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 Its base procedure <span class="claim"
 src="2512.13961v2#S3.SS4.SSS4.Px1.p2">follows a swarm-based approach
 inspired by RegMix (Liu et al., 2024a), Data Mixing Laws (Ye et al.,
@@ -1411,10 +1412,10 @@ and sources arrived late. Rather than rerunning the swarm, Olmo 3 used
 src="2512.13961v2#S3.SS4.SSS4.Px1.p3">treat the existing optimized mix
 as a single virtual domain with frozen mixing ratios, then re-run the
 base procedure over this virtual domain plus any new or modified
-domains</span><label id="note-60" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px1.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px1.p3">Olmo et al. 2025, Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’</a></span></span>.
+domains</span><label id="note-60" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px1.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px1.p3">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’</a></span></span>.
 It ran <span class="claim" src="2512.13961v2#S3.SS4.SSS4.Px1.p4">three
 rounds of our conditional mixing
-procedure</span><label id="note-61" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px1.p4" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px1.p4">Olmo et al. 2025, Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’</a></span></span>:
+procedure</span><label id="note-61" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px1.p4" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px1.p4">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’</a></span></span>:
 the 24 web topics (optimised on DCLM-Baseline as a stand-in for the
 final web pool), then the programming languages of Stack-Edu with web
 text fixed at 75% and code at 25%, then the 24 topics of the PDF data.
@@ -1429,20 +1430,20 @@ runs)
 <p>The result moved weight towards technical content: for web text <span
 class="claim" src="2512.13961v2#S3.SS4.SSS4.Px1.p6">the optimized
 mixture dramatically upweights STEM
-domains</span><label id="note-63" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px1.p6" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px1.p6">Olmo et al. 2025, Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’</a></span></span>,
+domains</span><label id="note-63" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px1.p6" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px1.p6">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’</a></span></span>,
 and on 1B models trained for five times the Chinchilla tokens it <span
 class="claim" src="2512.13961v2#S3.SS4.SSS4.Px1.p6">obtains an average
 improvement of 0.056 and max of 0.209 (in BPB), while only 13 out of 54
 tasks show degradations, none of which exceed
 0.035</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>.
 Within each topic, quality-aware upsampling (§1) then sets the repeat
-count of each quality bucket; its curves are of the form <span
+count of each quality bucket. Its curves are of the form <span
 class="claim"
-src="2512.13961v2#Ax2.SS2.SSS4.Px2.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>a</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>p</mi></msup><mo>⋅</mo><msup><mi>e</mi><mrow><mi>λ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">C(x-a)^{p}\cdot e^{\lambda(x-a)}</annotation></semantics></math></span><label id="note-64" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS4.Px2.p2" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS4.Px2.p2">Olmo et al. 2025, A.2 Base Model Additional Data Details: Pretraining, ‘Parameterizing the solution space’</a></span></span>
+src="2512.13961v2#Ax2.SS2.SSS4.Px2.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>a</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>p</mi></msup><mo>⋅</mo><msup><mi>e</mi><mrow><mi>λ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">C(x-a)^{p}\cdot e^{\lambda(x-a)}</annotation></semantics></math></span><label id="note-64" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS4.Px2.p2" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS4.Px2.p2">Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘Parameterizing the solution space’</a></span></span>
 above a cut-off
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
 in quality percentile, with <span class="claim"
-src="2512.13961v2#Ax2.SS2.SSS4.Px3.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">M=7</annotation></semantics></math></span><label id="note-65" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS4.Px3.p1" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS4.Px3.p1">Olmo et al. 2025, A.2 Base Model Additional Data Details: Pretraining, ‘Implementation details’</a></span></span>
+src="2512.13961v2#Ax2.SS2.SSS4.Px3.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">M=7</annotation></semantics></math></span><label id="note-65" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS4.Px3.p1" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS4.Px3.p1">Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘Implementation details’</a></span></span>
 as the maximum and the bottom 40% discarded.</p>
 <details class="deep" id="mixing-at-other-scales-of-granularity"><summary>Mixing at other scales of granularity <span class="lvl-tag">Research level</span></summary>
 <p>Mixtures can also be set per document. SampleMix assigns each
@@ -1451,8 +1452,8 @@ document a sampling weight from its quality and its diversity, with
 src="acl_2025.findings-emnlp.741#p34"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\alpha \in [0, 1]</annotation></semantics></math>
 the weighting factor that balances the contribution of diversity
 relative to
-quality</span><label id="note-66" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2025.findings-emnlp.741.pdf" target="_blank" rel="noopener" title="paragraph p34">SampleMix: A Sample-wise Pre-training Data Mixing Strategy b, Section 2.4.1 SamplingWeight Calculation</a></span></span>;
-training <span class="claim"
+quality</span><label id="note-66" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2025.findings-emnlp.741.pdf" target="_blank" rel="noopener" title="paragraph p34">SampleMix: A Sample-wise Pre-training Data Mixing Strategy b, Section 2.4.1 SamplingWeight Calculation</a></span></span>.
+Training <span class="claim"
 src="acl_2025.findings-emnlp.741#p43">1B-parameters LLaMA models (Dubey
 et al., 2024) from scratch with 100B
 tokens</span><label id="note-67" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2025.findings-emnlp.741.pdf" target="_blank" rel="noopener" title="paragraph p43">SampleMix: A Sample-wise Pre-training Data Mixing Strategy b, Section 3.2 Training Setup</a></span></span>,
@@ -1478,7 +1479,7 @@ because <span class="claim" src="2502.02737v1#S4.p2">the high cost of
 pretraining SmolLM2 (around $250,000 USD of GPU compute) motivated our
 “online”
 approach</span><label id="note-71" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.02737v1#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Allal et al. 2025, Section 4 Pretraining</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2502.02737" target="_blank" rel="noopener" data-title="SmolLM2: When Smol Goes Big – Data-Centric Training of a Small Language Model" data-authors="Loubna Ben Allal, Anton Lozhkov, Elie Bakouch, and 19 others">Allal et al. 2025</a>);
+(<a class="cite" href="https://arxiv.org/abs/2502.02737" target="_blank" rel="noopener" data-title="SmolLM2: When Smol Goes Big – Data-Centric Training of a Small Language Model" data-authors="Loubna Ben Allal, Anton Lozhkov, Elie Bakouch, and 19 others">Allal et al. 2025</a>).
 Llama 3 used <span class="claim"
 src="2407.21783v3#S3.SS1.SSS2.p1">knowledge classification and scaling
 law
@@ -1504,7 +1505,7 @@ optimisation.</p>
 <h2>4. Synthetic data</h2>
 <div class="l1">
 <p><strong>In short.</strong> A language model can write training data
-for another. Early work generated textbook-like text from scratch; most
+for another. Early work generated textbook-like text from scratch. Most
 current pipelines instead <em>rephrase</em> real documents (as a
 question-and-answer list, a summary, a table, a clean encyclopedia-style
 article), which adds new tokens while keeping the facts of a real
@@ -1544,8 +1545,8 @@ tabindex="0">pass@1</span> is the share of problems solved by the first
 sample). The generator was prompted for diversity, which <span
 class="claim" src="2306.11644v2#S2.SS2.SSSx1.p1">is obtained by
 providing constraints on topics and target audience of the generated
-textbook</span><label id="note-76" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.11644v2#S2.SS2.SSSx1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSSx1.p1">Gunasekar et al. 2023, Section 2.2 Creation of synthetic textbook-quality datasets, ‘The synthetic textbook data…</a></span></span>;
-the authors also <span class="claim" src="2306.11644v2#S6.p3">noticed
+textbook</span><label id="note-76" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.11644v2#S2.SS2.SSSx1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSSx1.p1">Gunasekar et al. 2023, Section 2.2 Creation of synthetic textbook-quality datasets, ‘The synthetic textbook data…</a></span></span>.
+The authors also <span class="claim" src="2306.11644v2#S6.p3">noticed
 that GPT-3.5 data has a high error
 rate</span><label id="note-77" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.11644v2#S6.p3" target="_blank" rel="noopener" title="paragraph S6.p3">Gunasekar et al. 2023, Section 6 Conclusion</a></span></span>.</p>
 <p>Rephrasing starts from a real document. WRAP <span class="claim"
@@ -1639,8 +1640,8 @@ Three findings bear on allocation:</p>
 <li><em>The generator can be small.</em> <span class="claim"
 src="2604.13977v2#abstract">Increasing the size of the generator model
 beyond 1B parameters provides no additional
-benefit</span><sup class="sn-ref"><a href="#note-91" title="Same source as note 91">91</a></sup>;
-with one prompt, <span class="claim"
+benefit</span><sup class="sn-ref"><a href="#note-91" title="Same source as note 91">91</a></sup>.
+With one prompt, <span class="claim"
 src="2604.13977v2#S4.SS2.SSS0.Px1.p1">the 1B model (15.31) outperforms
 the 27B variant
 (14.76)</span><label id="note-95" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.13977v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p1">Niklaus et al. 2026, Section 4.2 Generator Model, ‘Parameter Scale’</a></span></span>
@@ -1662,7 +1663,7 @@ mix</span><label id="note-98" for="sn-118" class="margin-toggle sidenote-number"
 </ul>
 <p>These studies measure benchmarks at 1–8B parameters and tens of
 billions to a trillion tokens. They show that rephrasing raises the
-value of a token budget; they do not show what happens when a large
+value of a token budget. They do not show what happens when a large
 share of the <em>web itself</em> is model-generated, the question of the
 next subsection.</p>
 <h3 id="training-on-model-output-in-a-loop">Training on model output in
@@ -1688,8 +1689,8 @@ resampling a dataset of the same size at each generation, they find that
 <span class="claim" src="2404.01413v2#S2.SS1.SSS0.Px2.p1">as the number
 of model-fitting iterations increased, accumulating data led to
 equal-or-lower test cross
-entropy</span><label id="note-101" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.01413v2#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px2.p1">Gerstgrasser et al. 2024, Section 2.1 Transformer-Based Causal Language Modeling, ‘Results’</a></span></span>;
-replacing data raised the test cross-entropy of the 9M GPT-2 model from
+entropy</span><label id="note-101" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.01413v2#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px2.p1">Gerstgrasser et al. 2024, Section 2.1 Transformer-Based Causal Language Modeling, ‘Results’</a></span></span>.
+Replacing data raised the test cross-entropy of the 9M GPT-2 model from
 <span class="claim" src="2404.01413v2#A3.T2">1.82 to 2.39 after four
 iterations and 2.91 after
 ten</span><label id="note-102" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.01413v2#A3.T2" target="_blank" rel="noopener" title="paragraph A3.T2">Gerstgrasser et al. 2024, Table 2</a></span></span>,
@@ -1699,21 +1700,21 @@ while accumulating lowered it to 1.74.</p>
 inputs is fitted by least squares on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
 samples with label noise of variance
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>;
-each generation relabels the same inputs with the previous fit plus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>.
+Each generation relabels the same inputs with the previous fit plus
 fresh noise. When each generation’s data replace the last, the test
 error after
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{gen}}</annotation></semantics></math>
 generations grows linearly, <span class="claim"
-src="2404.01413v2#S3.SS2.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>E</mi><mtext mathvariant="normal">test</mtext><mtext mathvariant="normal">Replace</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>w</mi><mo accent="true">̂</mo></mover><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msup><mi>σ</mi><mn>2</mn></msup><mi>d</mi></mrow><mrow><mi>T</mi><mo>−</mo><mi>d</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">E_{\text{test}}^{\text{Replace}}(\hat{w}_{n})=\frac{\sigma^{2}d}{T-d-1}\times n</annotation></semantics></math></span><label id="note-103" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.01413v2#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Gerstgrasser et al. 2024, Section 3.2 Precise Test Error Characterization Under Accumulating Data</a></span></span>;
-when they accumulate,</p>
+src="2404.01413v2#S3.SS2.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>E</mi><mtext mathvariant="normal">test</mtext><mtext mathvariant="normal">Replace</mtext></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>w</mi><mo accent="true">̂</mo></mover><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msup><mi>σ</mi><mn>2</mn></msup><mi>d</mi></mrow><mrow><mi>T</mi><mo>−</mo><mi>d</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">E_{\text{test}}^{\text{Replace}}(\hat{w}_{n})=\frac{\sigma^{2}d}{T-d-1}\times n</annotation></semantics></math></span><label id="note-103" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.01413v2#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Gerstgrasser et al. 2024, Section 3.2 Precise Test Error Characterization Under Accumulating Data</a></span></span>.
+When they accumulate,</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>E</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><mrow><msup><mi>σ</mi><mn>2</mn></msup><mi>d</mi></mrow><mrow><mi>T</mi><mo>−</mo><mi>d</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow></msub></munderover><mfrac><mn>1</mn><msup><mi>i</mi><mn>2</mn></msup></mfrac><mspace width="0.278em"></mspace><mo>≤</mo><mspace width="0.278em"></mspace><mfrac><mrow><msup><mi>σ</mi><mn>2</mn></msup><mi>d</mi></mrow><mrow><mi>T</mi><mo>−</mo><mi>d</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>⋅</mo><mfrac><msup><mi>π</mi><mn>2</mn></msup><mn>6</mn></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
 E^{\mathrm{acc}}(n_{\mathrm{gen}}) \;=\; \frac{\sigma^{2}d}{T-d-1}\sum_{i=1}^{n_{\mathrm{gen}}}\frac{1}{i^{2}} \;\le\; \frac{\sigma^{2}d}{T-d-1}\cdot\frac{\pi^{2}}{6},
 </annotation></semantics></math></p>
 <p><span class="claim" src="2404.01413v2#Thmtheorem2.p1">bounded
 independently of the number of
 generations</span><label id="note-104" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.01413v2#Thmtheorem2.p1" target="_blank" rel="noopener" title="paragraph Thmtheorem2.p1">Gerstgrasser et al. 2024, Section 3.2 Precise Test Error Characterization Under Accumulating Data</a></span></span>.
-The first factor is the error of the first fit; the bound is 1.645 times
+The first factor is the error of the first fit. The bound is 1.645 times
 that (our arithmetic). The mechanism is dilution: <span class="claim"
 src="2404.01413v2#S3.SS2.p4">because iteration
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
@@ -1738,12 +1739,12 @@ synthetic data replace the previous data (magenta), when a fully
 synthetic dataset grows to the accumulated size (slate), and when
 synthetic data accumulate on top of the real data (teal). In the caption
 state, after 10 generations the errors are 10, 2.93 and 1.55 times the
-first fit’s; the accumulate curve never crosses π²/6 ≈ 1.645.
+first fit’s. The accumulate curve never crosses π²/6 ≈ 1.645.
 <em>Try:</em> step to generation 30 and compare how far apart the curves
 have moved. The closed forms hold for ordinary least squares with
 Gaussian inputs, a fixed design and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>≥</mo><mi>d</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T \ge d + 2</annotation></semantics></math>;
-they are not a model of language-model pretraining.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>≥</mo><mi>d</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T \ge d + 2</annotation></semantics></math>.
+They are not a model of language-model pretraining.</p>
 </div>
 <p>The bound does not mean accumulation is harmless in every model. In
 the paper’s own image experiments with variational autoencoders, <span
@@ -1766,8 +1767,8 @@ Their key finding is that <span class="claim"
 src="2510.16657v3#abstract">by injecting information through an external
 synthetic data verifier, whether a human or a better model, synthetic
 retraining will not cause model
-collapse</span><label id="note-109" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.16657v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yi et al. 2025, abstract</a></span></span>;
-in one round, <span class="claim" src="2510.16657v3#S3.SS1.p7">verified
+collapse</span><label id="note-109" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.16657v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yi et al. 2025, abstract</a></span></span>.
+In one round, <span class="claim" src="2510.16657v3#S3.SS1.p7">verified
 synthetic data leads to improvement precisely when the variance
 reduction outweighs the bias
 introduced</span><label id="note-110" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.16657v3#S3.SS1.p7" target="_blank" rel="noopener" title="paragraph S3.SS1.p7">Yi et al. 2025, Section 3.1 Source of Improvement: Bias–Variance Trade-off with Verifier’s Bias</a></span></span>.
@@ -1785,7 +1786,7 @@ src="2510.16657v3#abstract">unless the verifier is perfectly reliable,
 these early gains will plateau and may even
 reverse</span><sup class="sn-ref"><a href="#note-109" title="Same source as note 109">109</a></sup>.
 Their experiments, linear regression, a conditional VAE on MNIST and
-SmolLM2-135M fine-tuned for summarisation, show the same shape; on
+SmolLM2-135M fine-tuned for summarisation, show the same shape. On
 MNIST, with the loop starting from a generator trained on only 500 real
 images and improving substantially on it, <span class="claim"
 src="2510.16657v3#S5.SS2.SSS0.Px2.p1">a baseline CVAE trained on 60K
@@ -1827,7 +1828,7 @@ shifted a 1.3B base model’s preference between paired entities from
 <span class="claim" src="2607.15267v1#S5.T1">52.5% to 63.7%, 71.2% and
 71.5%</span><label id="note-119" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.15267v1#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Graf et al. 2026, Table 1</a></span></span>,
 an effect much reduced after supervised fine-tuning. HalfLife concerns
-adversarial content, not model collapse; the two papers answer different
+adversarial content, not model collapse. The two papers answer different
 questions about the same crawl.</p>
 </details>
 </section>
@@ -1835,8 +1836,8 @@ questions about the same crawl.</p>
 <h2>5. Learning-rate schedules and annealing</h2>
 <div class="l1">
 <p><strong>In short.</strong> The learning rate sets how far each update
-moves the model. While it is high, the loss falls slowly and noisily;
-when it is lowered, the loss drops quickly, as if noise were being
+moves the model. While it is high, the loss falls slowly and noisily.
+When it is lowered, the loss drops quickly, as if noise were being
 averaged away. A cosine schedule lowers it gradually over the whole run
 and must know the run’s length in advance. A warmup-stable-decay
 schedule keeps it high and lowers it only in a short final cooldown,
@@ -1854,15 +1855,15 @@ documented: <span class="claim" src="2405.18392v3#S1.p2">the cosine
 schedule achieves optimal loss only when the cycle length matches the
 training duration, but underestimates the model performance during
 training</span><label id="note-120" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.18392v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Hägele et al. 2024, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2405.18392" target="_blank" rel="noopener" data-title="Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations" data-authors="Alexander Hägele, Elie Bakouch, Atli Kosson, and 3 others">Hägele et al. 2024</a>);
-in their own runs, <span class="claim" src="2405.18392v3#S2.p4">at
+(<a class="cite" href="https://arxiv.org/abs/2405.18392" target="_blank" rel="noopener" data-title="Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations" data-authors="Alexander Hägele, Elie Bakouch, Atli Kosson, and 3 others">Hägele et al. 2024</a>).
+In their own runs, <span class="claim" src="2405.18392v3#S2.p4">at
 specific step counts, the best perplexity is always achieved by the
 cosine schedule that matches the
 length</span><label id="note-121" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.18392v3#S2.p4" target="_blank" rel="noopener" title="paragraph S2.p4">Hägele et al. 2024, Section 2 Background: Cosine Learning Rate Schedule for LLMs</a></span></span>.
 A run cannot be extended once the learning rate is low, since <span
 class="claim" src="2405.18392v3#S2.p4">rewarming leads to spikes of
 which the training only slowly
-recovers</span><sup class="sn-ref"><a href="#note-121" title="Same source as note 121">121</a></sup>;
+recovers</span><sup class="sn-ref"><a href="#note-121" title="Same source as note 121">121</a></sup>,
 and every intermediate checkpoint of a cosine run is a poor estimate of
 what a shorter run would have reached. For data experiments this means
 one full run per training length.</p>
@@ -1873,7 +1874,7 @@ src="2404.06395v3#S4.SS2.p1">we propose to explicitly divide the
 training stage into the high learning rate stage and learning rate decay
 stage. We name it as the Warmup-Stable-Decay (WSD)
 LRS</span><label id="note-122" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.06395v3#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Hu et al. 2024a, Section 4.2 WSD LRS</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2404.06395" target="_blank" rel="noopener" data-title="MiniCPM: Unveiling the Potential of Small Language Models with Scalable Training Strategies" data-authors="Shengding Hu, Yuge Tu, Xu Han, and 22 others">Hu et al. 2024a</a>);
+(<a class="cite" href="https://arxiv.org/abs/2404.06395" target="_blank" rel="noopener" data-title="MiniCPM: Unveiling the Potential of Small Language Models with Scalable Training Strategies" data-authors="Shengding Hu, Yuge Tu, Xu Han, and 22 others">Hu et al. 2024a</a>).
 Hägele et al. note that the same schedule <span class="claim"
 src="2405.18392v3#S3.p2">has previously been referred to as a
 trapezoidal (Zhai et al.,
@@ -1917,7 +1918,7 @@ of the constant schedule is that it does not require one to specify the
 number of training steps in
 advance</span><label id="note-124" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.18392v3#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Hägele et al. 2024, Section 3.1 The Advantages</a></span></span>:
 any checkpoint of the stable phase can be cooled down to give a finished
-model, and training can continue from the stable phase afterwards;
+model, and training can continue from the stable phase afterwards.
 MiniCPM puts it as <span class="claim" src="2404.06395v3#S4.SS3.p2">we
 can reuse the model before decay and continue training with the previous
 high learning
@@ -1929,8 +1930,8 @@ cooldown schedule even for different training
 durations</span><label id="note-126" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.18392v3#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Hägele et al. 2024, Section 3.2 Experimental Comparison</a></span></span>,
 with a constant learning rate <span class="claim"
 src="2405.18392v3#S3.F3">at half of the optimal cosine maximum
-LR</span><label id="note-127" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.18392v3#S3.F3" target="_blank" rel="noopener" title="paragraph S3.F3">Hägele et al. 2024, Figure 3</a></span></span>;
-<span class="claim" src="2405.18392v3#S3.SS2.p5">the benefits of
+LR</span><label id="note-127" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.18392v3#S3.F3" target="_blank" rel="noopener" title="paragraph S3.F3">Hägele et al. 2024, Figure 3</a></span></span>,
+and <span class="claim" src="2405.18392v3#S3.SS2.p5">the benefits of
 extended cooldown periods plateau at around
 20%</span><label id="note-128" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.18392v3#S3.SS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS2.p5">Hägele et al. 2024, Section 3.2 Experimental Comparison</a></span></span>.
 MiniCPM reports that <span class="claim"
@@ -1969,8 +1970,8 @@ a function of its schedule
 \bar{\mathcal{L}}(s) \;=\; \bar{\mathcal{L}}_\infty \;+\; A_{\mathrm{ann}}\, S_1^{-\gamma_S} \;-\; C_{\mathrm{ann}}\, S_2, \qquad S_1 = \sum_{i=1}^{s} \eta_i, \qquad S_2 = \sum_{i=1}^{s} m_i,\;\; m_i = \lambda_{\mathrm{m}}\, m_{i-1} + (\eta_{i-1} - \eta_i).
 </annotation></semantics></math></p>
 <p>In their notation <span class="claim"
-src="2408.11029v2#S0.Ex1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>L</mi><mn>0</mn></msub><mo>+</mo><mi>A</mi><mo>⋅</mo><msubsup><mi>S</mi><mn>1</mn><mrow><mi>−</mi><mi>α</mi></mrow></msubsup><mo>−</mo><mi>C</mi><mo>⋅</mo><msub><mi>S</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">L(s)=L_{0}+A\cdot S_{1}^{-\alpha}-C\cdot S_{2}</annotation></semantics></math></span><label id="note-134" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.11029v2#S0.Ex1" target="_blank" rel="noopener" title="paragraph S0.Ex1">Tissue et al. 2024, S0.Ex1</a></span></span>;
-we write
+src="2408.11029v2#S0.Ex1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>L</mi><mn>0</mn></msub><mo>+</mo><mi>A</mi><mo>⋅</mo><msubsup><mi>S</mi><mn>1</mn><mrow><mi>−</mi><mi>α</mi></mrow></msubsup><mo>−</mo><mi>C</mi><mo>⋅</mo><msub><mi>S</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">L(s)=L_{0}+A\cdot S_{1}^{-\alpha}-C\cdot S_{2}</annotation></semantics></math></span><label id="note-134" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.11029v2#S0.Ex1" target="_blank" rel="noopener" title="paragraph S0.Ex1">Tissue et al. 2024, S0.Ex1</a></span></span>.
+We write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi mathvariant="script">ℒ</mi><mo accent="true">‾</mo></mover><mi>∞</mi></msub><annotation encoding="application/x-tex">\bar{\mathcal{L}}_\infty</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">A_{\mathrm{ann}}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">C_{\mathrm{ann}}</annotation></semantics></math>
@@ -2005,8 +2006,8 @@ annealing</span><label id="note-136" for="sn-158" class="margin-toggle sidenote-
 A constant schedule has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_2 = 0</annotation></semantics></math>
 and the largest
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mn>1</mn></msub><annotation encoding="application/x-tex">S_1</annotation></semantics></math>;
-lowering the learning rate buys
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mn>1</mn></msub><annotation encoding="application/x-tex">S_1</annotation></semantics></math>.
+Lowering the learning rate buys
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mn>2</mn></msub><annotation encoding="application/x-tex">S_2</annotation></semantics></math>
 at the cost of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mn>1</mn></msub><annotation encoding="application/x-tex">S_1</annotation></semantics></math>,
@@ -2040,16 +2041,16 @@ S2</span><label id="note-141" for="sn-163" class="margin-toggle sidenote-number"
 <p><strong>Worked example.</strong> With these constants,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\eta_{\max} = 2 \times 10^{-4}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi mathvariant="normal">m</mi></msub><mo>=</mo><mn>0.999</mn></mrow><annotation encoding="application/x-tex">\lambda_{\mathrm{m}} = 0.999</annotation></semantics></math>
-and warmup ignored, our implementation gives for 20K steps: a constant
-learning rate,
+and warmup ignored, our implementation gives for 20K steps: (i) a
+constant learning rate,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><mn>4.00</mn></mrow><annotation encoding="application/x-tex">S_1 = 4.00</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_2 = 0</annotation></semantics></math>,
-final loss 2.828; cosine to zero,
+final loss 2.828, (ii) cosine to zero,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><mn>2.00</mn></mrow><annotation encoding="application/x-tex">S_1 = 2.00</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>=</mo><mn>0.198</mn></mrow><annotation encoding="application/x-tex">S_2 = 0.198</annotation></semantics></math>,
-loss 2.840; WSD with a 20% linear cooldown,
+loss 2.840, and (iii) WSD with a 20% linear cooldown,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><mn>3.60</mn></mrow><annotation encoding="application/x-tex">S_1 = 3.60</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>=</mo><mn>0.151</mn></mrow><annotation encoding="application/x-tex">S_2 = 0.151</annotation></semantics></math>,
@@ -2071,19 +2072,19 @@ better</span><label id="note-143" for="sn-165" class="margin-toggle sidenote-num
 (top) and the loss curves the annealing law predicts for them (bottom),
 with Tissue et al.’s fitted constants for a 594M model. In the caption
 state (20K steps, a 20% linear cooldown), WSD ends at 2.778 against
-2.840 for cosine; the WSD curve lies above the cosine curve from about
+2.840 for cosine. The WSD curve lies above the cosine curve from about
 step 9,500, when cosine’s falling learning rate starts to pay, until
 shortly after the shaded cooldown begins (about step 16,300), and ends
 below it. <em>Try:</em> shorten the cooldown to 2% and lengthen it to
-60%; at the Mechanism level, set 60K steps and find the best cooldown.
-The law is fitted on one model, one dataset and one peak learning rate;
-warmup is ignored; the curves are predictions, not measured runs.</p>
+60%. At the Mechanism level, set 60K steps and find the best cooldown.
+The law is fitted on one model, one dataset, and one peak learning rate.
+Warmup is ignored. The curves are predictions, not measured runs.</p>
 </div>
 <p>The law also places the best cooldown. In the paper’s analysis <span
 class="claim" src="2408.11029v2#S4.SS5.p2">a moderate annealing ratio,
 typically around 10% to 20%, is
-optimal</span><label id="note-144" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.11029v2#S4.SS5.p2" target="_blank" rel="noopener" title="paragraph S4.SS5.p2">Tissue et al. 2024, Section 4.5 Determining Optimal Annealing Ratio of WSD LRS</a></span></span>;
-with linear cooldowns, our implementation finds the optimum near 24% of
+optimal</span><label id="note-144" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.11029v2#S4.SS5.p2" target="_blank" rel="noopener" title="paragraph S4.SS5.p2">Tissue et al. 2024, Section 4.5 Determining Optimal Annealing Ratio of WSD LRS</a></span></span>.
+With linear cooldowns, our implementation finds the optimum near 24% of
 20K steps and 20% of 60K steps. Wang et al. fit a related law to dense
 and mixture-of-experts models and report that <span class="claim"
 src="2512.13705v1#Sx5.SSx1.SSSx1.p1">the optimal annealing ratio follows
@@ -2094,8 +2095,8 @@ class="claim" src="2512.13705v1#Sx5.SSx4.SSSx1.p3">the annealing
 strategy can be directly inferred from the total training steps or
 maximum learning
 rate</span><label id="note-146" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13705v1#Sx5.SSx4.SSSx1.p3" target="_blank" rel="noopener" title="paragraph Sx5.SSx4.SSSx1.p3">Wang et al. 2025c, Across Steps Transferability, ‘Observation 4: R opt Rtextopt Scaling Across Steps T T’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.13705" target="_blank" rel="noopener" data-title="Scaling and Transferability of Annealing Strategies in Large Language Model Training" data-authors="Siqi Wang, Zhengyu Chen, Teng Xiao, and 5 others">Wang et al. 2025c</a>);
-their results are <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2512.13705" target="_blank" rel="noopener" data-title="Scaling and Transferability of Annealing Strategies in Large Language Model Training" data-authors="Siqi Wang, Zhengyu Chen, Teng Xiao, and 5 others">Wang et al. 2025c</a>).
+Their results are <span class="claim"
 src="2512.13705v1#A1.SSx2.p2">based on single-run
 trajectories</span><label id="note-147" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13705v1#A1.SSx2.p2" target="_blank" rel="noopener" title="paragraph A1.SSx2.p2">Wang et al. 2025c, Fitting Procedure and Error Estimation</a></span></span>.</p>
 <h3 id="data-in-the-cooldown">Data in the cooldown</h3>
@@ -2124,7 +2125,7 @@ finetuning</span><label id="note-149" for="sn-172" class="margin-toggle sidenote
 §6 shows how production runs use it.</p>
 <details class="deep" id="scope-of-the-evidence-1"><summary>Scope of the evidence <span class="lvl-tag">Research level</span></summary>
 <p>The schedule comparisons are at small scale: Hägele et al. train up
-to 1B parameters on 460B tokens, plus a single short 8B run; the
+to 1B parameters on 460B tokens, plus a single short 8B run. The
 annealing law is fitted at 594M (with extensions to 1.7B and to
 published curves), and its authors note that <span class="claim"
 src="url_papers-nips-cc-paper-files-paper-2025-file-830b1abc6d2da85f2#p36">loss
@@ -2151,12 +2152,12 @@ stretched cosine: <span class="claim" src="2512.13961v2#S3.F4">the first
 half of the learning rate schedule is a cosine schedule over 5T tokens.
 We stretch the second half of the schedule to reach a target length of
 one epoch (5.93T
-tokens)</span><label id="note-153" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.F4" target="_blank" rel="noopener" title="paragraph S3.F4">Olmo et al. 2025, Figure 3</a></span></span>,
-ending at 10% of the peak; Llama 3 405B uses <span class="claim"
+tokens)</span><label id="note-153" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.F4" target="_blank" rel="noopener" title="paragraph S3.F4">Olmo Team 2025 (Olmo 3), Figure 3</a></span></span>,
+ending at 10% of the peak. Llama 3 405B uses <span class="claim"
 src="2407.21783v3#S3.SS4.SSS1.p1">a linear warm up of 8,000 steps, and a
 cosine learning rate
 schedule</span><label id="note-154" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p1">Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>);
+(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
 SmolLM2 uses <span class="claim" src="2502.02737v1#S4.SS1.p1">a Warmup
 Stable Decay (WSD) (Hu et al., 2024; Zhai et al., 2022) learning rate
 schedule to avoid setting a fixed training
@@ -2172,7 +2173,7 @@ to zero on a different mixture (§6).</p>
 <p><strong>In short.</strong> Large runs are no longer trained on one
 fixed mixture. They start with a broad mixture dominated by web text,
 then, while the learning rate falls, switch to a smaller mixture rich in
-mathematics, code, question answering and instruction-like data, and
+mathematics, code, question answering, and instruction-like data, and
 finally train on long documents to extend the context window. The second
 stage, often called mid-training, uses a hundred billion to a few
 trillion tokens, between about 2% (Olmo 3) and 14% (Qwen3) of the run,
@@ -2193,8 +2194,8 @@ Olmo 3 develops its base model <span class="claim"
 src="2512.13961v2#S2.SS1.p1">in three stages of pretraining for up to
 5.9T tokens (Section §3.4), midtraining for 100 billion tokens (Section
 §3.5), and the newly added long-context
-extension</span><label id="note-157" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Olmo et al. 2025, Section 2.1 Base Model Training</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+extension</span><label id="note-157" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Olmo Team 2025 (Olmo 3), Section 2.1 Base Model Training</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 Qwen3 trains <span class="claim" src="2505.09388v1#S3.SS2.p2">on over 30
 trillion tokens using a sequence length of 4,096
 tokens</span><label id="note-158" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09388v1#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Yang et al. 2025a, Section 3.2 Pre-training Stage</a></span></span>,
@@ -2208,7 +2209,7 @@ The order of the last two stages varies: <span class="claim"
 src="2512.13961v2#S3.SS6.SSS0.Px2.p1">Llama 3.1 models apply
 long-context extension prior to midtraining, Qwen 2.5 and 3 perform it
 afterwards, and GLM 4.5 applies extension only after supervised
-finetuning</span><label id="note-159" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS0.Px2.p1">Olmo et al. 2025, Section 3.6 Stage 3: Long-context Extension, ‘High variance in open-model recipes’</a></span></span>.</p>
+finetuning</span><label id="note-159" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS0.Px2.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘High variance in open-model recipes’</a></span></span>.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -2263,18 +2264,18 @@ learning rate</td>
 following passages. Olmo 3’s stage table gives <span class="claim"
 src="2512.13961v2#Ax2.T35">sequence lengths of 8,192 for pretraining and
 midtraining and 65,536 for the 50B-token long-context
-extension</span><label id="note-160" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.T35" target="_blank" rel="noopener" title="paragraph Ax2.T35">Olmo et al. 2025, Table 35</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>);
+extension</span><label id="note-160" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.T35" target="_blank" rel="noopener" title="paragraph Ax2.T35">Olmo Team 2025 (Olmo 3), Table 35</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 Qwen3’s long-context stage trains <span class="claim"
 src="2505.09388v1#S3.SS2.p2">on hundreds of billions of tokens with a
 sequence length of 32,768
 tokens</span><sup class="sn-ref"><a href="#note-158" title="Same source as note 158">158</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener" data-title="Qwen3 Technical Report" data-authors="An Yang, Anfeng Li, Baosong Yang, and 57 others">Yang et al. 2025a</a>);
-during its final 40M tokens Llama 3 <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener" data-title="Qwen3 Technical Report" data-authors="An Yang, Anfeng Li, Baosong Yang, and 57 others">Yang et al. 2025a</a>).
+During its final 40M tokens Llama 3 <span class="claim"
 src="2407.21783v3#S3.SS4.SSS3.p1">linearly annealed the learning rate to
 0, maintaining a context length of 128K
 tokens</span><label id="note-161" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS4.SSS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS3.p1">Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.3 Annealing’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>);
+(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
 SmolLM2’s <span class="claim" src="2502.02737v1#S4.T3">stages 1-3 are
 during stable phase (no
 decay)</span><label id="note-162" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.02737v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Allal et al. 2025, Table 3</a></span></span>,
@@ -2301,16 +2302,16 @@ pretraining).</p>
 <p>Olmo 3’s Dolmino mix shows what such a stage contains. It draws <span
 class="claim" src="2512.13961v2#S3.SS5.p1">100B high-quality tokens
 sampled from a brand new data
-pool</span><label id="note-166" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.p1">Olmo et al. 2025, Section 3.5 Stage 2: Midtraining</a></span></span>
+pool</span><label id="note-166" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.p1">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining</a></span></span>
 and targets <span class="claim" src="2512.13961v2#S3.SS5.SSS2.p1">five
 core capabilities during midtraining: improved math and coding, better
 knowledge elicitation through QA, and bootstrapping instruction
 following and reasoning ability ahead of
-post-training</span><label id="note-167" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS2.p1">Olmo et al. 2025, Section 3.5 Stage 2: Midtraining, ‘3.5.2 Capability Improvements for Final Data Mix’</a></span></span>.
+post-training</span><label id="note-167" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS2.p1">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘3.5.2 Capability Improvements for Final Data Mix’</a></span></span>.
 Synthetic data, held back from pretraining (§1), enters here: a
 synthetic Python set and code with fill-in-the-middle formatting each
 take <span class="claim" src="2512.13961v2#S3.T5">10.0B
-(10.0%)</span><label id="note-168" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T5" target="_blank" rel="noopener" title="paragraph S3.T5">Olmo et al. 2025, Table 5</a></span></span>
+(10.0%)</span><label id="note-168" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T5" target="_blank" rel="noopener" title="paragraph S3.T5">Olmo Team 2025 (Olmo 3), Table 5</a></span></span>
 of the mix. The learning rate is reset for this stage and decays
 linearly to zero: the 7B model’s pretraining peak and final values are
 <span class="claim"
@@ -2322,7 +2323,7 @@ and its midtraining starts at
 and ends at
 0</span><sup class="sn-ref"><a href="#note-160" title="Same source as note 160">160</a></sup>.
 The paper does not explain why mid-training starts above the learning
-rate at which pretraining ended; it is a fresh linear decay, not an
+rate at which pretraining ended. It is a fresh linear decay, not an
 accelerated continuation of the pretraining schedule.</p>
 <p>SmolLM2’s stage-wise numbers show the effect of such a stage on a
 small model. In its decay stage <span class="claim"
@@ -2331,15 +2332,15 @@ of the
 mixture</span><label id="note-169" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.02737v1#S4.SS5.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.SSS0.Px1.p1">Allal et al. 2025, Section 4.5 Decay phase: stage 4, ‘Data mixture’</a></span></span>
 and Stack-Edu code was <span class="claim"
 src="2502.02737v1#S4.SS5.SSS0.Px1.p1">set … to 24% of the
-mixture</span><sup class="sn-ref"><a href="#note-169" title="Same source as note 169">169</a></sup>;
-the average mathematics score rose from 7.27 after stage 3 to 22.07
+mixture</span><sup class="sn-ref"><a href="#note-169" title="Same source as note 169">169</a></sup>.
+The average mathematics score rose from 7.27 after stage 3 to 22.07
 after stage 4, and code from 16.75 to 23.21, in the paper’s table <span
 class="claim" src="2502.02737v1#S4.T3">Math | 3.21 | 3.7 | 7.27 | 22.07
 // Code | 8.87 | 10.56 | 16.75 |
 23.21</span><sup class="sn-ref"><a href="#note-162" title="Same source as note 162">162</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2502.02737" target="_blank" rel="noopener" data-title="SmolLM2: When Smol Goes Big – Data-Centric Training of a Small Language Model" data-authors="Loubna Ben Allal, Anton Lozhkov, Elie Bakouch, and 19 others">Allal et al. 2025</a>).
 Part of such a jump is the cooldown itself (§5), which lowers the loss
-whatever the data; the stage-wise table does not separate the two.</p>
+whatever the data. The stage-wise table does not separate the two.</p>
 <h3 id="annealing-runs-as-a-test-of-data">Annealing runs as a test of
 data</h3>
 <p>The same mechanism gives a cheap test of a candidate dataset. Instead
@@ -2350,8 +2351,8 @@ small domain-specific datasets, Llama 3 anneals a half-trained 8B model
 linearly to zero on 40B tokens and gives <span class="claim"
 src="2407.21783v3#S3.SS1.SSS3.p3">30% weight to the new dataset and the
 remaining 70% weight to the default data
-mix</span><label id="note-170" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS1.SSS3.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS3.p3">Grattafiori et al. 2024, Section 3.1 Pre-Training Data, ‘3.1.3 Annealing Data’</a></span></span>;
-no results of these tests are reported. A separate experiment anneals on
+mix</span><label id="note-170" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS1.SSS3.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS3.p3">Grattafiori et al. 2024, Section 3.1 Pre-Training Data, ‘3.1.3 Annealing Data’</a></span></span>.
+No results of these tests are reported. A separate experiment anneals on
 the GSM8k and MATH <em>training sets</em> themselves: annealing <span
 class="claim" src="2407.21783v3#S3.SS1.SSS3.p2">improved the performance
 of a pre-trained Llama 3 8B model on the GSM8k and MATH validation sets
@@ -2368,29 +2369,29 @@ Olmo 3 runs “microanneals”: <span class="claim"
 src="2512.13961v2#S3.SS5.SSS1.Px1.p2">1) select a target dataset, 2)
 sample 5B tokens, 3) match this with 5B web tokens, 4) anneal on the
 resulting 10B
-mix</span><label id="note-172" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS1.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS1.Px1.p2">Olmo et al. 2025, Section 3.5 Stage 2: Midtraining, ‘Targeted capability boosts’</a></span></span>,
+mix</span><label id="note-172" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS1.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS1.Px1.p2">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Targeted capability boosts’</a></span></span>,
 compared with a 10B web-only anneal
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 A microanneal measures a dataset’s value at the end of training, where
 it will be used, at a cost of about 0.2% of the pretraining tokens (10B
-of 5.93T; our arithmetic).</p>
+of 5.93T, our arithmetic).</p>
 <h3 id="long-context-extension">Long-context extension</h3>
 <p>The last stage trains on long documents with a longer context window.
 Its data recipe is short documents mixed with long ones: Olmo 3 uses
 <span class="claim" src="2512.13961v2#S3.SS6.SSS0.Px3.p1">34%
 long-context data with 66% high-quality short-context data sampled from
 Dolma 3 Dolmino
-Mix</span><label id="note-173" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS0.Px3.p1">Olmo et al. 2025, Section 3.6 Stage 3: Long-context Extension, ‘Olmo 3 long-context recipe’</a></span></span>,
+Mix</span><label id="note-173" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS0.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Olmo 3 long-context recipe’</a></span></span>,
 because <span class="claim" src="2512.13961v2#S3.SS6.SSS3.Px1.p1">a 66%
 / 34% mix of long-context to short-context data drops performance on a
 subset of OlmoBaseEval by 2.5
-points</span><label id="note-174" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS3.Px1.p1">Olmo et al. 2025, Section 3.6 Stage 3: Long-context Extension, ‘Interleaving long- and short-context data’</a></span></span>
+points</span><label id="note-174" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS3.Px1.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Interleaving long- and short-context data’</a></span></span>
 against 0.8 for the reverse. Qwen3’s long-context corpus <span
 class="claim" src="2505.09388v1#S3.SS2.p2">includes 75% of text between
 16,384 to 32,768 tokens in length, and 25% of text between 4,096 to
 16,384 in
 length</span><sup class="sn-ref"><a href="#note-158" title="Same source as note 158">158</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener" data-title="Qwen3 Technical Report" data-authors="An Yang, Anfeng Li, Baosong Yang, and 57 others">Yang et al. 2025a</a>);
+(<a class="cite" href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener" data-title="Qwen3 Technical Report" data-authors="An Yang, Anfeng Li, Baosong Yang, and 57 others">Yang et al. 2025a</a>).
 Llama 3 <span class="claim" src="2407.21783v3#S3.SS4.SSS2.p1">increased
 context length gradually in six stages, starting from the original 8K
 context window and ending in the final 128K context
@@ -2408,12 +2409,12 @@ ran mid-training twice with different data orders and averaged the
 results: <span class="claim" src="2512.13961v2#S3.SS5.SSS4.Px6.p1">for
 Olmo 3 Base 32B, we observe noteworthy performance improvement from
 merging two independent midtraining runs with differing
-seeds</span><label id="note-176" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px6.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS4.Px6.p1">Olmo et al. 2025, Section 3.5 Stage 2: Midtraining, ‘Model souping can improve midtraining performance’</a></span></span>,
+seeds</span><label id="note-176" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px6.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS4.Px6.p1">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Model souping can improve midtraining performance’</a></span></span>,
 and after the long-context stage it averages <span class="claim"
 src="2512.13961v2#S3.SS6.SSS4.Px5.p1">the last three checkpoints from
 the end of the extension run (at steps 10,000, 11,000, and
-11,921)</span><label id="note-177" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px5.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px5.p1">Olmo et al. 2025, Section 3.6 Stage 3: Long-context Extension, ‘Model souping’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+11,921)</span><label id="note-177" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px5.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px5.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Model souping’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 Llama 3 does the same within its annealing stage: <span class="claim"
 src="2407.21783v3#S3.SS4.SSS3.p1">the average of model checkpoints
 (Polyak (1991) averaging) during
@@ -2431,7 +2432,7 @@ in the texts read here.</p>
 this lecture relies on, with the setting of each. Most come from models
 of a few billion parameters or fewer, or from single production runs
 described by their own teams. The repetition and mixing results are
-controlled but small; the production recipes are large but not
+controlled but small. The production recipes are large but not
 controlled. Few results have been reproduced by a second group.</p>
 </div>
 <table>
@@ -2536,7 +2537,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2605.1860
 <td style="text-align: left;">−0.056 mean BPB, 13 of 54 tasks worse</td>
 <td style="text-align: left;">1B, 5× Chinchilla tokens</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>)</td>
+style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Rephrasing (WRAP)</td>
@@ -2623,7 +2624,7 @@ in the paper’s Table 1
 <ul>
 <li><strong>Repetition at scale.</strong> The controlled studies of
 partial repetition stop at 344M parameters, those of whole-corpus
-repetition at 12.6B; frontier runs repeat high-quality sources several
+repetition at 12.6B. Frontier runs repeat high-quality sources several
 times and upsample the best documents up to seven times without
 published ablations at their own scale.</li>
 <li><strong>Proxy-to-target transfer.</strong> Mixing methods validate
@@ -2632,10 +2633,10 @@ hold for 30B–400B targets trained on 10T+ tokens, where the repetition
 implied by a mixture differs, is not shown in the texts read.</li>
 <li><strong>Statistics of data ablations.</strong> Most mixing and
 repetition results are single runs per configuration, with differences
-of tenths of a point to a few points; few report seed variance or paired
+of tenths of a point to a few points. Few report seed variance or paired
 standard errors (1.4 §7).</li>
 <li><strong>Long-run synthetic data.</strong> The collapse analyses are
-linear models and small generators; the large rephrasing studies measure
+linear models and small generators. The large rephrasing studies measure
 one round of synthesis. How a web that increasingly contains model
 output affects future crawls is not measured.</li>
 <li><strong>Primary sources not read.</strong> Muennighoff et al. on
@@ -2665,9 +2666,9 @@ compute
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mi>D</mi><mi>/</mi><msub><mi>U</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">u_i = w_i D / U_i</annotation></semantics></math>
 (§1). A mixture whose weights imply more than a handful of passes over a
 small domain is a repetition decision, whether intended or not.</li>
-<li><strong>Repeat whole sources a few times; regularise if
+<li><strong>Repeat whole sources a few times, and regularise if
 more.</strong> Summaries of the whole-corpus evidence put the point of
-clear diminishing returns at about four epochs; ten epochs of strongly
+clear diminishing returns at about four epochs. Ten epochs of strongly
 filtered data can still beat a ten-times larger, looser superset if
 weight decay is raised with the repeat count (§2).</li>
 <li><strong>Watch partial repetition.</strong> At a fixed share of
@@ -2679,22 +2680,22 @@ the share of repeated tokens (§2).</li>
 supply.</strong> Use proxies large enough to rank mixtures as the target
 would (tens of millions of parameters for 1B targets in Olmix’s study),
 at least a few runs per domain, and a repetition cap in the
-optimisation; update with conditional mixing when domains change
+optimisation. Update with conditional mixing when domains change
 (§3).</li>
 <li><strong>Compare mixtures with error bars.</strong> A mixture
-comparison is a paired comparison of runs; differences of a few tenths
+comparison is a paired comparison of runs. Differences of a few tenths
 of a point need repeated runs or paired standard errors (1.4 §7).</li>
 <li><strong>Rephrase, mix, keep the originals.</strong> Rephrasing real
 documents into structured forms with a generator of about 1B parameters
-adds useful tokens; keep real data in the mix and track the provenance
+adds useful tokens. Keep real data in the mix and track the provenance
 of synthetic data. Do not train on model output alone (§4).</li>
 <li><strong>Filter synthetic data, and know the limit.</strong> A
 verifier makes repeated synthesis converge, but to what the verifier
-knows; gains plateau unless it is reliable (§4; Part 6 §3–4).</li>
+knows. Gains plateau unless it is reliable (§4 and Part 6 §3–4).</li>
 <li><strong>Use the decay.</strong> Prefer a schedule that lets the
-decay be placed and repeated (WSD or a stage with a fresh decay);
-concentrate high-quality, mathematics, code and instruction-like data
-there; test candidate datasets with short annealing runs from a
+decay be placed and repeated (WSD or a stage with a fresh decay).
+Concentrate high-quality, mathematics, code, and instruction-like data
+there. Test candidate datasets with short annealing runs from a
 checkpoint (§5, §6).</li>
 </ul>
 </section>
@@ -2712,7 +2713,7 @@ crawls.</p>
 partial-repetition peak has been measured up to 344M parameters and the
 whole-corpus results up to 12.6B. Whether upsampling the best documents
 up to seven times in a multi-trillion-token run is on the harmful side
-of a peak has not been published; measuring it needs controlled runs
+of a peak has not been published. Measuring it needs controlled runs
 with seed variance at a scale only a few groups can afford.</li>
 <li><strong>Transfer of mixtures across scale and budget.</strong> Proxy
 swarms are validated against 1B targets. How mixture rankings change
@@ -2734,7 +2735,7 @@ general text, where no test suite exists, what a verifier is, and how
 reliable it must be, is open.</li>
 <li><strong>Statistics of data ablations.</strong> Most published data
 decisions rest on single runs. Standard practice for the number of
-seeds, paired designs and minimum detectable differences in data
+seeds, paired designs, and minimum detectable differences in data
 ablations has not formed.</li>
 </ul>
 </section>
@@ -2820,8 +2821,8 @@ Answers
 <ol type="1">
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>409</mn><mi>/</mi><mn>137</mn><mo>≈</mo><mn>2.99</mn></mrow><annotation encoding="application/x-tex">u = 409/137 \approx 2.99</annotation></semantics></math>.
 The weight is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>409</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>930</mn><mo>≈</mo><mn>6.9</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">409/5{,}930 \approx 6.9\%</annotation></semantics></math>;
-at 12T tokens the same weight takes about 828B tokens,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>409</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>930</mn><mo>≈</mo><mn>6.9</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">409/5{,}930 \approx 6.9\%</annotation></semantics></math>.
+At 12T tokens the same weight takes about 828B tokens,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≈</mo><mn>6.0</mn></mrow><annotation encoding="application/x-tex">u \approx 6.0</annotation></semantics></math>,
 still under a cap of 7 but over a cap of 4 (our arithmetic).</li>
 <li>About 140B tokens. Olmo 3 7B sees 5.93T, about 850 tokens per
@@ -2829,7 +2830,7 @@ parameter (our arithmetic), roughly forty times the Chinchilla ratio:
 training past the compute-optimal point for cheaper inference multiplies
 the tokens needed, and high-quality sources run out first (§1).</li>
 <li>No. Ten epochs of DCLM-baseline score 0.523 on their core metric
-against 0.550 for one epoch of fresh DCLM-baseline; the comparison that
+against 0.550 for one epoch of fresh DCLM-baseline. The comparison that
 favours repetition is against a different, lower-quality superset. They
 also scaled weight decay up with the number of repeats, which recovered
 part of the gap (§2).</li>
@@ -2845,18 +2846,18 @@ loss of about 33% (our arithmetic). Because loss falls slowly with
 compute (exponent 0.317), a small loss difference corresponds to a large
 compute ratio.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>25</mn><mo>=</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">3 \times 25 = 75</annotation></semantics></math>
-runs; Olmo 3’s rule of five times the number of domains gives 120.</li>
+runs. Olmo 3’s rule of five times the number of domains gives 120.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>137</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>930</mn><mo>≈</mo><mn>9.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">4 \times 137/5{,}930 \approx 9.2\%</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>×</mo><mn>137</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>930</mn><mo>≈</mo><mn>16.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">7 \times 137/5{,}930 \approx 16.2\%</annotation></semantics></math>
-(our arithmetic). It got about 6.9%, which is below both caps; at that
+(our arithmetic). It got about 6.9%, which is below both caps. At that
 weight code was not supply-limited.</li>
 <li>Small proxies may rank mixtures differently from the target, because
 what a tiny model can learn from a domain differs from what a large one
 can. Olmix measured a Spearman rank correlation of 73 (in per cent)
 between 1M proxies and 1B targets, against 89.6 for 30M proxies trained
 on 3B tokens. Whether 30M proxies suffice for 30B–400B targets is not
-shown; the authors advise re-estimating the smallest reliable proxy
+shown. The authors advise re-estimating the smallest reliable proxy
 size.</li>
 <li>New tokens with the same facts in other forms: more passes over the
 information of high-quality documents without verbatim repetition, and
@@ -2871,7 +2872,7 @@ Accumulate:
 (our arithmetic), below the bound
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>π</mi><mn>2</mn></msup><mi>/</mi><mn>6</mn><mo>≈</mo><mn>1.645</mn></mrow><annotation encoding="application/x-tex">\pi^2/6 \approx 1.645</annotation></semantics></math>.</li>
 <li>To the verifier’s own estimate (its “knowledge centre”), not to the
-true parameters. Early rounds reduce variance; once the remaining error
+true parameters. Early rounds reduce variance. Once the remaining error
 is mostly the verifier’s bias, more rounds cannot reduce it, so gains
 plateau and can reverse if the verifier is biased (§4).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><mn>20</mn><mo>,</mo><mn>000</mn><mo>×</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">S_1 = 20{,}000 \times 2 \times 10^{-4} = 4</annotation></semantics></math>,
@@ -2898,8 +2899,8 @@ leaving less room to improve. Note also that the annealing data here are
 the benchmarks’ own training sets, not a candidate pretraining dataset
 (§6).</li>
 <li>The run-to-run variation of each mixture’s score, ideally from
-several seeds; whether the two runs share seeds and data order (a paired
-design); the number and correlation of benchmark items; and whether the
+several seeds, whether the two runs share seeds and data order (a paired
+design), the number and correlation of benchmark items, and whether the
 proxy scale ranks mixtures as the target would. Without these a
 0.4-point difference cannot be distinguished from noise (1.4 §7,
 §3).</li>
@@ -2913,7 +2914,7 @@ and
 Setting the derivative of the mean loss to zero gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.375</mn><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mn>1.5</mn><mi>p</mi></mrow></msup><mo>=</mo><mn>4.8</mn><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mi>−</mi><mn>8</mn><mi>p</mi></mrow></msup></mrow><annotation encoding="application/x-tex">0.375\,e^{1.5p} = 4.8\,e^{-8p}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>12.8</mn><mi>/</mi><mn>9.5</mn><mo>≈</mo><mn>27</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">p = \ln 12.8 / 9.5 \approx 27\%</annotation></semantics></math>
-(our arithmetic; these are the invented laws of
+(our arithmetic, these are the invented laws of
 <a class="figref" href="#fig-mix">Figure 3</a>). A 4× cap on Stack-Edu’s
 137B tokens in 5.93T allows only 9.2%, so the cap, not the fit, sets the
 weight. For the choice to hold at 7B, proxy rankings must transfer to
@@ -3028,6 +3029,6 @@ target’s budget must be acceptable (§3).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-06 · 210 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 210 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

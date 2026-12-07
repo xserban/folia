@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Matching text at scale</h1>
 <p class="subtitle">deduplication, decontamination and membership inference</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 50 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds what the
@@ -428,7 +428,7 @@ training. <em>Membership inference</em> asks, after training and without
 the training data, whether a model was trained on a given text. All
 three represent a text by something cheaper to compare than the text
 itself: a hash, a set of short word sequences, a short signature, an
-embedding vector or the model’s own token probabilities. Each then
+embedding vector, or the model’s own token probabilities. Each then
 applies a threshold to a similarity score. Each makes two kinds of
 error. It can miss a repeat (a false negative), or it can flag two texts
 that are only alike (a false positive). This lecture follows how the
@@ -449,13 +449,13 @@ detects. §6 explains why the authors deduplicated each snapshot on its
 own rather than the corpus as a whole: removing every repeat across
 snapshots made the data worse.</p>
 <p>Lecture 2.1 describes the pipeline stages around deduplication: text
-extraction, language identification and quality filtering. Lecture 2.3
+extraction, language identification, and quality filtering. Lecture 2.3
 takes over where this one stops, with how often the surviving documents
 should be repeated during training. The design of benchmarks that resist
 contamination is treated in Part 8.</p>
 <section id="background-sets-hashes-embeddings-and-detectors"
 class="primer core">
-<h2 class="primer">Background: sets, hashes, embeddings and
+<h2 class="primer">Background: sets, hashes, embeddings, and
 detectors</h2>
 <div class="l1">
 <p><strong>In short.</strong> Computers compare texts cheaply by turning
@@ -484,8 +484,8 @@ tabindex="0">n-gram</span> is a run of
 consecutive words or tokens. Deduplication papers also call it a
 <em>shingle</em>. A document becomes the set of its n-grams. “The
 council voted on Tuesday” has the word 3-grams <em>the council
-voted</em>, <em>council voted on</em> and <em>voted on Tuesday</em>. The
-<span class="term"
+voted</em>, <em>council voted on</em>, and <em>voted on Tuesday</em>.
+The <span class="term"
 data-def="Size of the intersection of two sets divided by the size of their union, from 0 (nothing shared) to 1 (identical); for documents, computed on their sets of n-grams (2.2)."
 tabindex="0">Jaccard similarity</span> of two sets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
@@ -526,7 +526,7 @@ such that texts with similar meaning get vectors pointing in similar
 directions. Two embeddings are compared by the cosine of the angle
 between them, from −1 to 1. In practice, values near 1 mean
 near-identical meaning.</p>
-<p><strong>Detectors, precision and recall.</strong> A detector outputs
+<p><strong>Detectors, precision, and recall.</strong> A detector outputs
 a score and flags an item when the score is above a threshold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.
 Among the flagged items, the share that are real matches is the
@@ -574,7 +574,7 @@ boilerplate
 text</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2406.11794" target="_blank" rel="noopener" data-title="DataComp-LM: In search of the next generation of training sets for language models" data-authors="Jeffrey Li, Alex Fang, Georgios Smyrnis, and 56 others">Li et al. 2024a</a>).
 A fourth kind is alike in meaning but not in wording, as with templated
-product pages, translations and paraphrases. D4 found dense clusters of
+product pages, translations, and paraphrases. D4 found dense clusters of
 <span class="claim" src="2308.12284v1#S3.SS4.p1">advertisements of Nike
 shoes that were automatically generated from a single underlying
 template with minor
@@ -649,12 +649,12 @@ paragraph deduplication 18.7% of the remaining paragraphs
 (<a class="cite" href="https://arxiv.org/abs/2402.00159" target="_blank" rel="noopener" data-title="Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research" data-authors="Luca Soldaini, Rodney Kinney, Akshita Bhagia, and 33 others">Soldaini et al. 2024</a>).
 About 40% of the documents survive the first two stages
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.468</mn><mo>×</mo><mn>0.851</mn><mo>=</mo><mn>0.398</mn></mrow><annotation encoding="application/x-tex">0.468 \times 0.851 = 0.398</annotation></semantics></math>,
-our arithmetic). Olmo 3’s web corpus went through exact, MinHash and
+our arithmetic). Olmo 3’s web corpus went through exact, MinHash, and
 substring deduplication, a procedure that <span class="claim"
 src="2512.13961v2#S3.SS4.SSS1.Px3.p4">reduces the web corpus from 38.7B
 to 9.7B documents—a 75% reduction in document
-count</span><label id="note-8" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS1.Px3.p4" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px3.p4">Olmo et al. 2025, Section 3.4 Stage 1: Pretraining, ‘Deduplication’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+count</span><label id="note-8" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS1.Px3.p4" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px3.p4">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 Measured on Common Crawl, near duplicates make up a large and variable
 share: LSHBloom cites a study reporting <span class="claim"
 src="2411.04257v4#S1.p1">between 14% to 52% near-duplicate
@@ -668,7 +668,7 @@ has been correlated with improvements in model performance and a
 reduction in memorization of pretraining
 data</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2406.17557" target="_blank" rel="noopener" data-title="The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale" data-authors="Guilherme Penedo, Hynek Kydlíček, Loubna Ben allal, and 5 others">Penedo et al. 2024</a>).
-The memorisation studies themselves (Kandpal et al. 2022; Carlini et
+The memorisation studies themselves (Kandpal et al. 2022, Carlini et
 al. 2023) are cited here through a survey, which reports that they <span
 class="claim" src="2402.16827v3#S3.SS5.p1">demonstrate a direct
 relationship between the number of times a data point is duplicated and
@@ -691,7 +691,7 @@ duplicates</span><sup class="sn-ref"><a href="#note-10" title="Same source as no
 </section>
 <section id="exact-matching-hashes-bloom-filters-and-suffix-arrays"
 class="core">
-<h2>2. Exact matching: hashes, Bloom filters and suffix arrays</h2>
+<h2>2. Exact matching: hashes, Bloom filters, and suffix arrays</h2>
 <div class="l1">
 <p><strong>In short.</strong> Exact copies are the cheapest repeats to
 find. Each document, or each line or paragraph, is reduced to a short
@@ -703,7 +703,7 @@ direction only, saying yes to something new. Repeated passages inside
 documents, such as boilerplate, are found by sorting all suffixes of the
 corpus so that repeats end up next to each other.</p>
 </div>
-<h3 id="hashing-documents-urls-and-lines">Hashing documents, URLs and
+<h3 id="hashing-documents-urls-and-lines">Hashing documents, URLs, and
 lines</h3>
 <p>Exact deduplication hashes each item after normalisation (whitespace,
 case, sometimes punctuation) and keeps one item per hash. A survey
@@ -824,7 +824,7 @@ Any substring that occurs twice is then a shared prefix of two
 neighbouring suffixes. The original implementation <span class="claim"
 src="2406.11794v4#A12.SS1.SSS0.Px2.p1">is not done in a multi-node
 fashion and requires loading the entire corpus into
-RAM</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>;
+RAM</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>.
 DCLM keeps its setting and removes <span class="claim"
 src="2406.11794v4#A12.SS1.SSS0.Px2.p1">all repeated substrings that are
 at least 50 tokens
@@ -834,7 +834,7 @@ Olmo 3 shards the corpus (57 shards in the main text, 56 in the
 appendix) and runs a “fuzzy” suffix array on each, <span class="claim"
 src="2512.13961v2#S3.SS4.SSS1.Px3.p3">marking any substring of 500 or
 more bytes that occurred multiple
-times</span><label id="note-20" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS1.Px3.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px3.p3">Olmo et al. 2025, Section 3.4 Stage 1: Pretraining, ‘Deduplication’</a></span></span>.
+times</span><label id="note-20" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS1.Px3.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px3.p3">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’</a></span></span>.
 The main text says that, <span class="claim"
 src="2512.13961v2#S3.SS4.SSS1.Px3.p3">unlike previous suffix-array
 methods, it preserves at least one occurrence of each repeated
@@ -843,11 +843,11 @@ The appendix describes a rule that removes a whole span bounded by
 repeats, and for other text says <span class="claim"
 src="2512.13961v2#Ax2.SS2.SSS2.Px3.p2">we remove all individual
 occurrences of repeated 500-byte
-sequences</span><label id="note-21" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS2.Px3.p2" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS2.Px3.p2">Olmo et al. 2025, A.2 Base Model Additional Data Details: Pretraining, ‘Suffix Array deduplication’</a></span></span>,
+sequences</span><label id="note-21" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS2.Px3.p2" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS2.Px3.p2">Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘Suffix Array deduplication’</a></span></span>,
 so the two descriptions disagree. The step <span class="claim"
 src="2512.13961v2#S3.SS4.SSS1.Px3.p3">removes 14% of text
 bytes</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).</p>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).</p>
 <p>Removing only the repeated span leaves the rest of the document,
 which can read badly. The survey reports that RefinedWeb removed only
 the span and found this <span class="claim"
@@ -898,10 +898,10 @@ n-grams have been seen before, the probability of the document being
 marked as a duplicate is less than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><annotation encoding="application/x-tex">10^{-8}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2406.11794" target="_blank" rel="noopener" data-title="DataComp-LM: In search of the next generation of training sets for language models" data-authors="Jeffrey Li, Alex Fang, Georgios Smyrnis, and 56 others">Li et al. 2024a</a>).
-(Twenty of the remaining 40 n-grams would all have to be false hits; the
+(Twenty of the remaining 40 n-grams would all have to be false hits. The
 binomial probability of that is about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>29</mn></mrow></msup><annotation encoding="application/x-tex">10^{-29}</annotation></semantics></math>,
-far below the stated bound; our arithmetic.)</p>
+far below the stated bound, our arithmetic.)</p>
 <p>The n-gram length also matters. DCLM reports results on Core, <span
 class="claim" src="2406.11794v4#S3.SS5.p1">its centered accuracy
 computed over a subset of 22
@@ -1040,7 +1040,7 @@ that share a bucket are ever compared. (LSHBloom writes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
 bands of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
-rows; FineWeb calls bands “buckets”. The subscripts here avoid 1.1’s
+rows. FineWeb calls bands “buckets”. The subscripts here avoid 1.1’s
 batch size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.)</p>
 <p>A band matches only if all
@@ -1180,7 +1180,7 @@ most recent</td>
 FineWeb2
 (<a class="cite" href="https://arxiv.org/abs/2506.20920" target="_blank" rel="noopener" data-title="FineWeb2: One Pipeline to Scale Them All – Adapting Pre-Training Data Processing to Every Language" data-authors="Guilherme Penedo, Hynek Kydlíček, Vinko Sabolčec, and 7 others">Penedo et al. 2025</a>),
 Olmo 3 appendix
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>),
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>),
 DCLM appendix
 (<a class="cite" href="https://arxiv.org/abs/2406.11794" target="_blank" rel="noopener" data-title="DataComp-LM: In search of the next generation of training sets for language models" data-authors="Jeffrey Li, Alex Fang, Georgios Smyrnis, and 56 others">Li et al. 2024a</a>).
 DCLM reports <span class="claim"
@@ -1198,8 +1198,8 @@ al. (RefinedWeb) use 9,000 permutations in 450 buckets of
 Olmo 3 uses <span class="claim"
 src="2512.13961v2#Ax2.SS2.SSS2.Px2.p1">26 bands of size 11, configured
 to target a Jaccard similarity threshold of
-0.80</span><label id="note-34" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS2.Px2.p1">Olmo et al. 2025, A.2 Base Model Additional Data Details: Pretraining, ‘MinHash Fuzzy deduplication’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+0.80</span><label id="note-34" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS2.Px2.p1">Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘MinHash Fuzzy deduplication’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 A stated target of 0.8 does not mean the curve crosses 50% at 0.8. Both
 settings that state 0.8 put the steep part between 0.72 and 0.74 (our
 arithmetic, <a class="figref" href="#fig-scurve">Figure 2</a>).</p>
@@ -1232,11 +1232,11 @@ src="2512.13961v2#Ax2.SS2.SSS2.Px2.p3">containing 500 or more documents,
 we apply a more stringent MinHash configuration using 200 bands of size
 31; for components with fewer than 500 documents, we perform exhaustive
 pairwise Jaccard similarity
-checks</span><label id="note-37" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS2.Px2.p3" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS2.Px2.p3">Olmo et al. 2025, A.2 Base Model Additional Data Details: Pretraining, ‘MinHash Fuzzy deduplication’</a></span></span>.
+checks</span><label id="note-37" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS2.Px2.p3" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS2.Px2.p3">Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘MinHash Fuzzy deduplication’</a></span></span>.
 From each cluster it keeps <span class="claim"
 src="2512.13961v2#S3.SS4.SSS1.Px3.p3">the most recent document by crawl
 date</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 Which copy is kept matters when the copies differ, for instance when an
 older version of a page has since been corrected.</p>
 <details class="deep" id="failure-modes-of-n-gram-sets"><summary>Failure modes of n-gram sets <span class="lvl-tag">Research level</span></summary>
@@ -1286,7 +1286,7 @@ shard on its own. That is cheaper, but a document repeated across shards
 survives once in each shard. This turns out not to be a defect (§6).</p>
 </div>
 <h3 id="where-the-cost-is">Where the cost is</h3>
-<p>Computing signatures parallelises across documents; FineWeb calls
+<p>Computing signatures parallelises across documents. FineWeb calls
 MinHash <span class="claim" src="2406.17557v2#S3.SS4.p2">a fuzzy
 hash-based deduplication technique that scales efficiently to many CPU
 nodes</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>
@@ -1312,7 +1312,7 @@ runtime</span><sup class="sn-ref"><a href="#note-43" title="Same source as note 
 (<a class="cite" href="https://arxiv.org/abs/2411.04257" target="_blank" rel="noopener" data-title="LSHBloom: Memory-efficient, Extreme-scale Document Deduplication" data-authors="Arham Khan, Robert Underwood, Carlo Siebenschuh, and 7 others">Khan et al. 2024</a>).
 277 TB for 5 billion documents is about 55 KB per document (our
 arithmetic). The same paper’s worked example below gives 46 TB for 10
-billion documents, 4.6 KB per document, twelve times less; the two
+billion documents, 4.6 KB per document, twelve times less. The two
 estimates come from different settings that the paper does not
 reconcile.</p>
 <h3 id="one-bloom-filter-per-band">One Bloom filter per band</h3>
@@ -1361,7 +1361,7 @@ documents make
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.7</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup></mrow><annotation encoding="application/x-tex">4.7 \times 10^{12}</annotation></semantics></math>
 bits, or 590 GB (our arithmetic). That is 59 bytes per document. The
 size depends only on the number of documents, the number of bands and
-the error rate; <span class="claim" src="2411.04257v4#S4.SS5.p2">the
+the error rate, and <span class="claim" src="2411.04257v4#S4.SS5.p2">the
 size of our index is invariant to the size of MinHash
 hashvalues</span><label id="note-47" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.04257v4#S4.SS5.p2" target="_blank" rel="noopener" title="paragraph S4.SS5.p2">Khan et al. 2024, 4.5. Advantages</a></span></span>.</p>
 <p>Measured in <span class="claim"
@@ -1415,7 +1415,7 @@ pool</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54"
 FineWeb deduplicates each of its 96 snapshots separately. Olmo 3 runs
 MinHash <span class="claim" src="2512.13961v2#S3.SS4.SSS1.Px3.p3">on 32
 shards</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 Llama 3 <span class="claim" src="2407.21783v3#S3.SS1.SSS1.p5">performs
 global
 MinHash</span><sup class="sn-ref"><a href="#note-12" title="Same source as note 12">12</a></sup>
@@ -1426,8 +1426,8 @@ near-duplicate stage. Olmo 3 notes that running exact deduplication
 before MinHash <span class="claim" src="2512.13961v2#Ax2.SS2.SSS2.p1">is
 technically redundant, exact deduplication is substantially more
 efficient computationally; hence this two-pass approach is much faster
-overall</span><label id="note-56" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS2.p1">Olmo et al. 2025, A.2 Base Model Additional Data Details: Pretraining, ‘A.2.2 Deduplication’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).</p>
+overall</span><label id="note-56" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS2.p1">Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.2 Deduplication’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).</p>
 <details class="deep" id="unmeasured-scaling-claims"><summary>Unmeasured scaling claims <span class="lvl-tag">Research level</span></summary>
 <p>Two further scaling claims lack primary measurements. GPU
 deduplication in NVIDIA’s NeMo Curator is described as many times faster
@@ -1709,7 +1709,7 @@ src="2503.07879v2#S4.p3">documents in DCLM-baseline with high duplicate
 count are likely to be of higher
 quality</span><label id="note-79" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.07879v2#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Fang et al. 2025, Section 4 Repeating Documents To Create Better Datasets</a></span></span>.
 The worst row is the subsample that keeps duplicates in proportion to
-their count; the authors read it as <span class="claim"
+their count. The authors read it as <span class="claim"
 src="2503.07879v2#S4.p3">suggesting that keeping a significant number of
 duplicates hurts
 performance</span><sup class="sn-ref"><a href="#note-79" title="Same source as note 79">79</a></sup>.
@@ -1755,12 +1755,12 @@ language</span><label id="note-83" for="sn-129" class="margin-toggle sidenote-nu
 which <span class="claim"
 src="2512.13961v2#S3.SS4.SSS1.Px3.p2">necessarily discards the quality
 signal from duplicate
-counts</span><label id="note-84" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS1.Px3.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px3.p2">Olmo et al. 2025, Section 3.4 Stage 1: Pretraining, ‘Deduplication’</a></span></span>,
+counts</span><label id="note-84" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS1.Px3.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px3.p2">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’</a></span></span>,
 so as to have <span class="claim"
 src="2512.13961v2#S3.SS4.SSS1.Px3.p2">a clean base dataset from which we
 can later selectively reintroduce repetition for high-quality
 documents</span><sup class="sn-ref"><a href="#note-84" title="Same source as note 84">84</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 Deduplication then becomes the first half of a data-allocation decision.
 How many times to show each surviving document is the subject of
 2.3.</p>
@@ -1794,7 +1794,7 @@ improvements</span><sup class="sn-ref"><a href="#note-12" title="Same source as 
 without numbers or a comparison with per-snapshot deduplication
 (<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
 These results do not contradict FineWeb’s. They come from different
-starting pools, filters, scales and metrics, and none of them compares
+starting pools, filters, scales, and metrics, and none of them compares
 global with per-snapshot deduplication except FineWeb and Fang et
 al.</p>
 <details class="deep" id="sample-size-and-the-visibility-of-repeats"><summary>Sample size and the visibility of repeats <span class="lvl-tag">Research level</span></summary>
@@ -1846,7 +1846,7 @@ tabindex="0">Decontamination</span> removes training documents that
 match benchmark items, using the matching methods above. Most published
 pipelines check for shared runs of roughly 8 to 20 words or tokens, or
 50 characters. These checks miss a question that has been reworded,
-translated or turned into a different exercise that teaches the same
+translated, or turned into a different exercise that teaches the same
 solution. Experiments show that such reworded copies raise scores almost
 as much as exact ones. Looser checks based on embeddings catch more, but
 they also remove many unrelated problems that merely look alike. In the
@@ -1855,7 +1855,7 @@ model judge each borderline pair.</p>
 </div>
 <h3 id="overlap-rules-in-practice">Overlap rules in practice</h3>
 <p>Decontamination applies the methods of §2–§3 with benchmark items as
-one side of the comparison. The rules differ in unit, length and
+one side of the comparison. The rules differ in unit, length, and
 threshold:</p>
 <ul>
 <li>GPT-3 <span class="claim" src="2311.04850v2#S2.p2">defines a 13-gram
@@ -1890,11 +1890,11 @@ positives</span><sup class="sn-ref"><a href="#note-94" title="Same source as not
 (<a class="cite" href="https://arxiv.org/abs/2406.11794" target="_blank" rel="noopener" data-title="DataComp-LM: In search of the next generation of training sets for language models" data-authors="Jeffrey Li, Alex Fang, Georgios Smyrnis, and 56 others">Li et al. 2024a</a>).</li>
 <li>Olmo 3’s tool samples <span class="claim"
 src="2512.13961v2#S3.SS5.SSS3.Px1.p2">n-grams at a regular
-stride</span><label id="note-95" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS3.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS3.Px1.p2">Olmo et al. 2025, Section 3.5 Stage 2: Midtraining, ‘Method and tooling’</a></span></span>.
+stride</span><label id="note-95" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS3.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS3.Px1.p2">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Method and tooling’</a></span></span>.
 Around each hit, it expands the match on both sides, counting the
 adjacent n-grams that are also contaminated, and removes the document if
 the count passes a threshold
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).</li>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).</li>
 </ul>
 <p>A survey of disclosed procedures in recent model releases finds that
 <span class="claim" src="2602.12413v2#A5.T15">every single named method
@@ -1922,9 +1922,9 @@ short items. Olmo 3 found that its first version mishandled some
 benchmarks and that it improved <span class="claim"
 src="2512.13961v2#S3.SS5.SSS3.Px1.p5">precision for multiple-choice
 evals by matching against full answers rather than just A/B/C/D
-labels</span><label id="note-99" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS3.Px1.p5" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS3.Px1.p5">Olmo et al. 2025, Section 3.5 Stage 2: Midtraining, ‘Method and tooling’</a></span></span>.
+labels</span><label id="note-99" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS3.Px1.p5" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS3.Px1.p5">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Method and tooling’</a></span></span>.
 False negatives come from anything that changes the string: formatting,
-paraphrase, translation or a change of numbers. Yang et al. found that
+paraphrase, translation, or a change of numbers. Yang et al. found that
 in GSM8K (grade-school math word problems), <span class="claim"
 src="2311.04850v2#S6.SS1.p1">a training and a test example may only
 differ in
@@ -1951,9 +1951,9 @@ to
 and <span class="claim" src="2311.04850v2#S5.T3">CodeLlama 13B reached
 81.1 pass@1 on HumanEval after fine-tuning on rephrased
 Python</span><label id="note-105" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2311.04850v2#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Yang et al. 2023, Table 3</a></span></span>,
-from 36.0 (HumanEval is a set of 164 Python programming problems; pass@1
-is the share solved at the first attempt). The setting is extreme:
-sixteen epochs on the rephrased test set itself, with <span
+from 36.0 (HumanEval is a set of 164 Python programming problems, and
+pass@1 is the share solved at the first attempt). The setting is
+extreme: sixteen epochs on the rephrased test set itself, with <span
 class="claim" src="2311.04850v2#S5.SS1.SSS1.p5">the original model is
 tested on 5-shot, and the model trained on rephrased data is tested on
 0-shot</span><sup class="sn-ref"><a href="#note-102" title="Same source as note 102">102</a></sup>.
@@ -2172,7 +2172,7 @@ points</span><sup class="sn-ref"><a href="#note-127" title="Same source as note 
 and for <span class="claim" src="2407.21783v3#S5.T15">WorldSense, 73%
 flagged, the smallest model’s estimate is
 −3.1</span><sup class="sn-ref"><a href="#note-127" title="Same source as note 127">127</a></sup>.
-For MBPP, HumanEval, MMLU and MMLU-Pro, <span class="claim"
+For MBPP, HumanEval, MMLU, and MMLU-Pro, <span class="claim"
 src="2407.21783v3#S5.SS1.SSS4.p3">8-gram overlap gives such high
 contamination scores that it is impossible to get a good performance
 gain
@@ -2204,13 +2204,13 @@ copies.</p>
 src="2512.13961v2#S3.SS5.SSS4.Px5.p1">many templated contamination
 instances, in which fields from benchmarks were exactly matched, with
 templated content inserted between
-them</span><label id="note-130" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS4.Px5.p1">Olmo et al. 2025, Section 3.5 Stage 2: Midtraining, ‘Extent and impact of decontamination are variable’</a></span></span>,
+them</span><label id="note-130" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS4.Px5.p1">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Extent and impact of decontamination are variable’</a></span></span>,
 much of it in instruction datasets such as Flan
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).
 Its conclusion is that <span class="claim"
 src="2512.13961v2#S3.SS5.SSS4.Px5.p2">performance is sometimes, but not
 always, inflated by
-contamination</span><label id="note-131" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px5.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS4.Px5.p2">Olmo et al. 2025, Section 3.5 Stage 2: Midtraining, ‘Extent and impact of decontamination are variable’</a></span></span>.
+contamination</span><label id="note-131" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px5.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS4.Px5.p2">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Extent and impact of decontamination are variable’</a></span></span>.
 Even <span class="claim" src="2512.13961v2#S3.SS5.SSS4.Px5.p2">complete
 leakage of
 GSM8K</span><sup class="sn-ref"><a href="#note-131" title="Same source as note 131">131</a></sup>
@@ -2223,7 +2223,7 @@ so a score change <span class="claim"
 src="2512.13961v2#S3.SS5.SSS4.Px5.p2">may indicate that decontamination
 is preventing memorization or also removing in-distribution training
 examples</span><sup class="sn-ref"><a href="#note-131" title="Same source as note 131">131</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>).</p>
+(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>).</p>
 <h3 id="gains-from-semantic-duplicates">Gains from semantic
 duplicates</h3>
 <p>Spiesberger et al. measured the effect of soft contamination by
@@ -2289,17 +2289,17 @@ does. ConStat proposes <span class="claim" src="2405.16281v2#abstract">a
 novel definition of contamination as artificially inflated and
 non-generalizing benchmark performance instead of the inclusion of
 benchmark samples in the training
-data</span><label id="note-140" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16281v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dekoninck et al. 2024, abstract</a></span></span>.
+data</span><label id="note-140" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16281v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dekoninck et al. 2024a, abstract</a></span></span>.
 It detects contamination by <span class="claim"
 src="2405.16281v2#abstract">comparing performance between a primary and
 reference benchmark relative to a set of reference
 models</span><sup class="sn-ref"><a href="#note-140" title="Same source as note 140">140</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2405.16281" target="_blank" rel="noopener" data-title="ConStat: Performance-Based Contamination Detection in Large Language Models" data-authors="Jasper Dekoninck, Mark Niklas Müller, Martin Vechev">Dekoninck et al. 2024</a>).
+(<a class="cite" href="https://arxiv.org/abs/2405.16281" target="_blank" rel="noopener" data-title="ConStat: Performance-Based Contamination Detection in Large Language Models" data-authors="Jasper Dekoninck, Mark Niklas Müller, Martin Vechev">Dekoninck et al. 2024a</a>).
 This needs no access to the training data and catches paraphrased
 contamination, but it measures inflation for a benchmark as a whole, not
 which documents caused it. The control-benchmark recommendation above is
 a simple version of the same test. Benchmark design against
-contamination (fresh, private or regenerated items) is treated in Part
+contamination (fresh, private, or regenerated items) is treated in Part
 8.</p>
 <p>Organisation matters too. The Llama 3 report states that its <span
 class="claim" src="2407.21783v3#S10.p2">pre-training data was procured
@@ -2390,9 +2390,10 @@ Let
 be the share
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
 of tokens with the lowest probability (the paper’s
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>%</mi></mrow><annotation encoding="application/x-tex">k\%</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>%</mi></mrow><annotation encoding="application/x-tex">k\%</annotation></semantics></math>,
+written
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
-here, since
+here since
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 is taken). The score is their mean log-probability
 (<a class="cite" href="https://arxiv.org/abs/2310.16789" target="_blank" rel="noopener" data-title="Detecting Pretraining Data from Large Language Models" data-authors="Weijia Shi, Anirudh Ajith, Mengzhou Xia, and 5 others">Shi et al. 2023</a>):</p>
@@ -2505,7 +2506,7 @@ and the means over first occurrences of each distinct token (“The” and
 to 100%, where Min-K% becomes the mean log-probability and the order
 flips (−1.65 against −1.62). Then cap the token score at 1: the two
 calibrated scores almost meet (0.96 against 0.99). The probabilities and
-frequencies are invented; the figure shows how the scores are computed,
+frequencies are invented. The figure shows how the scores are computed,
 not how well they detect.</p>
 </div>
 <h3 id="evaluation-and-results">Evaluation and results</h3>
@@ -2717,7 +2718,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2406.1179
 <td style="text-align: left;">Olmo 3 web pool; exact, MinHash, suffix
 array</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo et al. 2025</a>)</td>
+style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Exact URL / document / paragraph
@@ -2893,7 +2894,7 @@ directly only by FineWeb, on English Common Crawl at 1.71B parameters,
 and by Fang et al., on an already filtered corpus. No study varies the
 number of shards at fixed compute and model size.</li>
 <li><em>Memorisation and duplication.</em> The studies that relate
-repeat count to memorisation (Kandpal et al. 2022; Carlini et al. 2023)
+repeat count to memorisation (Kandpal et al. 2022, Carlini et al. 2023)
 and the original suffix-array deduplication paper (Lee et al. 2022) are
 known here only through a survey, so their measurements are not reported
 directly.</li>
@@ -2929,12 +2930,12 @@ but they cannot prove it.</p>
 </div>
 <ul>
 <li><strong>Every method is a score and a threshold.</strong> Exact
-hashes, n-gram overlap, MinHash LSH, cosine similarity and membership
+hashes, n-gram overlap, MinHash LSH, cosine similarity, and membership
 scores each trade false positives against false negatives through
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.
 When a pipeline reports a threshold, it should also report what the
 threshold catches and what it removes in error.</li>
-<li><strong>Exact stages first.</strong> URL, document and line hashing
+<li><strong>Exact stages first.</strong> URL, document, and line hashing
 remove the bulk of copies at little cost, and Bloom filters keep the
 memory at about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mi>ε</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">-\ln\varepsilon/(\ln 2)^2</annotation></semantics></math>
@@ -2960,7 +2961,7 @@ which is often desirable (§4, §6).</li>
 global deduplication made the data worse. On a filtered corpus, keeping
 only documents with many copies (one copy each) scored well but
 discarded over 96% of the data, while keeping all copies in proportion
-scored worst. Record cluster sizes and decide repetition later (§6;
+scored worst. Record cluster sizes and decide repetition later (§6 and
 2.3).</li>
 <li><strong>Semantic deduplication is unsettled.</strong> Gains at small
 scale, a loss in one large ablation, and a strong dependence on the
@@ -3079,7 +3080,7 @@ inflation coexist?</li>
 <ol type="1">
 <li>The article is a near duplicate, so MinHash on whole documents
 removes it (§3). The banner is a repeated passage inside unique pages,
-so line, paragraph or substring deduplication removes it (§2). Document
+so line, paragraph, or substring deduplication removes it (§2). Document
 hashes differ because the surrounding text differs.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>600</mn><mo>+</mo><mn>500</mn><mo>−</mo><mn>450</mn><mo>=</mo><mn>650</mn></mrow><annotation encoding="application/x-tex">|A \cup B| = 600 + 500 - 450 = 650</annotation></semantics></math>,
 so
@@ -3239,6 +3240,6 @@ inflation.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-06 · 246 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 246 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

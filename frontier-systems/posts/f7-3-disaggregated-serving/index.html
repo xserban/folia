@@ -395,7 +395,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Serving across machines</h1>
 <p class="subtitle">prefill–decode disaggregation, wide expert parallelism, and configuration search</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 50 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers), or Research (adds placement
@@ -490,7 +490,7 @@ goodput</h2>
 <div class="l1">
 <p><strong>In short.</strong> Serving a request has two phases. The
 <em>prefill</em> reads the whole prompt in one pass and is limited by
-arithmetic; the <em>decode</em> then produces one token per step for
+arithmetic. The <em>decode</em> then produces one token per step for
 every running request and is limited by reading weights and caches from
 memory. Users feel the first as the wait for the first token and the
 second as the speed at which the rest arrives, and services set targets
@@ -511,7 +511,7 @@ tabindex="0">prefill</span> processes all
 prompt tokens of a request in one forward pass and writes their keys and
 values into the <span class="term"
 data-def="The keys and values of previous tokens kept in memory during autoregressive decoding, so that each new token attends to them without recomputing them."
-tabindex="0">KV cache</span>; the <span class="term"
+tabindex="0">KV cache</span>. The <span class="term"
 data-def="The phase of inference that generates output tokens one at a time, each step reading the weights and the KV cache; memory-bound at small batch sizes."
 tabindex="0">decode</span> then runs one forward pass per output token,
 for every running request at once (7.1). The two have opposite limits.
@@ -529,7 +529,7 @@ prompt phase is compute-bound, whereas the token phase is limited by
 memory
 capacity</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2311.18677v2#S3.SS5.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.p2">Patel et al. 2023, III-E Memory utilization</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2311.18677" target="_blank" rel="noopener" data-title="Splitwise: Efficient generative LLM inference using phase splitting" data-authors="Pratyush Patel, Esha Choukse, Chaojie Zhang, and 4 others">Patel et al. 2023</a>).
-Splitwise calls the phases “prompt” and “token”; this lecture keeps
+Splitwise calls the phases “prompt” and “token”. This lecture keeps
 prefill and decode throughout.</p>
 <h3 id="latency-targets-and-goodput">Latency targets and goodput</h3>
 <p>Users see two latencies (7.1 §2): the time to first token (TTFT),
@@ -592,7 +592,7 @@ data-def="A collective in which every accelerator sends a different piece of dat
 tabindex="0">all-to-all</span> exchanges: a <em>dispatch</em> that sends
 each token’s hidden state to the GPUs of its experts, and a
 <em>combine</em> that brings the weighted outputs back (4.4). The
-attention part of the model is not split by expert; it can be split by
+attention part of the model is not split by expert. It can be split by
 <span class="term"
 data-def="Each weight matrix is split across accelerators, which exchange partial results inside every layer (Part 4)."
 tabindex="0">tensor parallelism</span>, or replicated, with each replica
@@ -769,7 +769,7 @@ decode requests could lead to a 5x slowdown, and mixing decode requests
 with different lengths could take a 16% throughput hit (see
 §2.2)</span><label id="note-10" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.11181v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Hu et al. 2024d, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2401.11181" target="_blank" rel="noopener" data-title="Inference without Interference: Disaggregate LLM Inference for Mixed Downstream Workloads" data-authors="Cunchen Hu, Heyang Huang, Liangliang Xu, and 9 others">Hu et al. 2024d</a>).
-These measurements were on V100s with OPT-13B; the magnitudes depend on
+These measurements were on V100s with OPT-13B. The magnitudes depend on
 hardware and request lengths, the direction does not.</p>
 <p>Scheduling inside the engine does not fix it. <span class="claim"
 src="2401.09670v3#S2.SS3.p4">Prioritizing tasks in either phase
@@ -803,7 +803,7 @@ over-provisioning to meet both
 SLOs</span><label id="note-14" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#S2.SS3.p5" target="_blank" rel="noopener" title="paragraph S2.SS3.p5">Zhong et al. 2024, Section 2.3 Problems and Opportunities</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener" data-title="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving" data-authors="Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others">Zhong et al. 2024</a>).
 A strict TTFT target calls for tensor parallelism to cut each prefill’s
-latency; a throughput-oriented decode wants large batches and gains
+latency. A throughput-oriented decode wants large batches and gains
 little from it. Disaggregation lets the two choose separately, and lets
 the counts differ: <span class="claim"
 src="2401.09670v3#S2.SS3.p6">Because decoding computation often has low
@@ -870,7 +870,7 @@ latency impact when power capping by over 50% (i.e., 700 to
 (<a class="cite" href="https://arxiv.org/abs/2311.18677" target="_blank" rel="noopener" data-title="Splitwise: Efficient generative LLM inference using phase splitting" data-authors="Pratyush Patel, Esha Choukse, Chaojie Zhang, and 4 others">Patel et al. 2023</a>).
 The decode phase is bound by memory bandwidth, which does not fall with
 the clock, so the energy saved costs little speed. Power as a
-data-centre constraint is the subject of 1.4 §8; this lecture returns to
+data-centre constraint is the subject of 1.4 §8. This lecture returns to
 Splitwise’s pools in §3.</p>
 </details>
 </section>
@@ -880,7 +880,7 @@ Splitwise’s pools in §3.</p>
 <p><strong>In short.</strong> After its prompt is processed on a prefill
 machine, a request’s KV cache has to move to the machine that will
 generate its answer. The cache grows in proportion to the prompt, and so
-does the work of the prefill that produced it; their ratio is set by the
+does the work of the prefill that produced it. Their ratio is set by the
 model and the hardware, not by the prompt. For a 70B model on today’s
 GPUs with a 400 Gb/s link per GPU, the transfer takes about one fiftieth
 of the prefill time, and for DeepSeek-V3, whose attention stores a
@@ -914,8 +914,8 @@ to
 64</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>,
 across <span class="claim" src="2412.19437v2#S4.SS2.SSS0.Px1.p1">61
 layers</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>);
-in BF16 that is
+(<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>).
+In BF16 that is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>512</mn><mo>+</mo><mn>64</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>61</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>70</mn><mo>,</mo><mn>272</mn></mrow><annotation encoding="application/x-tex">\kappa = (512 + 64) \times 61 \times 2 = 70{,}272</annotation></semantics></math>
 bytes per token, and 0.29 GB for the same prompt (our arithmetic).</p>
 <p>DistServe gives the scale with a model chosen to stress the transfer:
@@ -974,8 +974,8 @@ for an H100
 (<a class="cite" href="https://arxiv.org/abs/2407.08608" target="_blank" rel="noopener" data-title="FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision" data-authors="Jay Shah, Ganesh Bikshandi, Ying Zhang, and 3 others">Shah et al. 2024</a>),
 MFU 0.5 in prefill, and a 400 Gb/s (50 GB/s) link per GPU. For the 70B
 model the bound is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>327</mn><mo>,</mo><mn>680</mn><mo>×</mo><mn>0.5</mn><mo>×</mo><mn>989</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>×</mo><mn>70</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>×</mo><mn>50</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2.3</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">327{,}680 \times 0.5 \times 989\times10^{12} / (2 \times 70\times10^{9} \times 50\times10^{9}) = 2.3\%</annotation></semantics></math>;
-for DeepSeek-V3
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>327</mn><mo>,</mo><mn>680</mn><mo>×</mo><mn>0.5</mn><mo>×</mo><mn>989</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>×</mo><mn>70</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>×</mo><mn>50</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2.3</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">327{,}680 \times 0.5 \times 989\times10^{12} / (2 \times 70\times10^{9} \times 50\times10^{9}) = 2.3\%</annotation></semantics></math>.
+For DeepSeek-V3
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>37</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding="application/x-tex">N_{\mathrm{act}} = 37\times10^9</annotation></semantics></math>)
 it is 0.94%. At 25 GB/s per GPU both double (4.6% and 1.9%). Over the
 NVLink of an H100 node, 450 GB/s per direction (1.2), the 70B figure is
@@ -1061,7 +1061,7 @@ transfer</span><label id="note-31" for="sn-37" class="margin-toggle sidenote-num
 (<a class="cite" href="https://arxiv.org/abs/2311.18677" target="_blank" rel="noopener" data-title="Splitwise: Efficient generative LLM inference using phase splitting" data-authors="Pratyush Patel, Esha Choukse, Chaojie Zhang, and 4 others">Patel et al. 2023</a>).
 The constant 5–8 ms is larger than the idealised model of
 <a class="figref" href="#fig-kvxfer">Figure 1</a> predicts for the
-visible remainder; it is the fixed cost of synchronisation and of the
+visible remainder. It is the fixed cost of synchronisation and of the
 last layer, which the model leaves out. Mooncake does the same on the
 decode side’s memory, <span class="claim"
 src="2407.00079v5#S3.p6">streaming the KVCache generated by each model
@@ -1077,7 +1077,7 @@ prefill instances as a queuing
 buffer</span><label id="note-33" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#S4.SS3.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.p3">Zhong et al. 2024, Section 4.3 Online scheduling</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener" data-title="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving" data-authors="Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others">Zhong et al. 2024</a>).
 A pull lets the decode instance take a request only when it has memory
-for it; the price is that the cache occupies prefill memory until then.
+for it. The price is that the cache occupies prefill memory until then.
 Splitwise pushes: <span class="claim" src="2311.18677v2#S5.SS1.p4">the
 prompt machine uses the zero-copy one-sided put primitive of MSCCL++ to
 send KV-cache data over InfiniBand as soon as it is ready, without
@@ -1127,8 +1127,8 @@ src="2401.09670v3#S4.SS2.p2">By colocating prefill and decoding segments
 of the same stage within a single node, we force the transfer of
 intermediate states to occur only via
 NVLINK</span><label id="note-39" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Zhong et al. 2024, Section 4.2 Placement for Low Node-Affinity Cluster</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener" data-title="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving" data-authors="Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others">Zhong et al. 2024</a>);
-the cache of layers 1–20 moves only between the GPUs that hold layers
+(<a class="cite" href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener" data-title="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving" data-authors="Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others">Zhong et al. 2024</a>).
+The cache of layers 1–20 moves only between the GPUs that hold layers
 1–20 of the two instances, and these sit in one node. The rest of the
 pipeline’s traffic, the activations between stages, is small. With this
 placement, <span class="claim" src="2401.09670v3#S6.SS3.p2">even for
@@ -1154,10 +1154,10 @@ which is why the pair is split by stage rather than placed whole.</p>
 <p><strong>In short.</strong> Once the phases are separate, each pool
 can be configured for its own target. The prefill pool works like a
 queue: requests arrive at random and each takes a fixed time. Splitting
-each prefill across two GPUs makes it faster but not twice as fast;
-running two prefills side by side doubles the rate the pool can absorb.
+each prefill across two GPUs makes it faster but not twice as fast.
+Running two prefills side by side doubles the rate the pool can absorb.
 At low load the first wins because waiting is short and execution
-dominates; at high load the second wins because waiting dominates. The
+dominates. At high load the second wins because waiting dominates. The
 decode pool wants large batches, and so may serve the output of several
 prefill instances. Choosing the parallelism, the number of instances of
 each kind, and where they sit is a search, which DistServe does by
@@ -1207,7 +1207,7 @@ Each formula has two terms, execution and waiting. A two-stage pipeline
 keeps a request’s execution time at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{pf}}</annotation></semantics></math>
 but halves the time each stage is busy, so the queue drains twice as
-fast; tensor parallelism cuts the execution time to
+fast. Tensor parallelism cuts the execution time to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">f</mi></mrow></msub><mi>/</mi><msub><mi>σ</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">p</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\mathrm{pf}}/\sigma_{\mathrm{tp}}</annotation></semantics></math>
 but the pool still serves one request at a time, at rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">p</mi></mrow></msub><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">f</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sigma_{\mathrm{tp}}/T_{\mathrm{pf}}</annotation></semantics></math>.</p>
@@ -1274,8 +1274,8 @@ Each candidate is scored by simulation, not by the closed forms: <span
 class="claim" src="2401.09670v3#S4.SS1.p2">DistServe simply enumerates
 the placements and finds the maximum rate that meets the SLO attainment
 target with binary search and simulation
-trials</span><label id="note-52" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Zhong et al. 2024, Section 4.1 Placement for High Node-Affinity Cluster</a></span></span>;
-with eight GPUs per node, <span class="claim"
+trials</span><label id="note-52" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Zhong et al. 2024, Section 4.1 Placement for High Node-Affinity Cluster</a></span></span>.
+With eight GPUs per node, <span class="claim"
 src="2401.09670v3#S4.SS1.p4">the solving time is under 1.3
 minutes</span><label id="note-53" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Zhong et al. 2024, Section 4.1 Placement for High Node-Affinity Cluster</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener" data-title="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving" data-authors="Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others">Zhong et al. 2024</a>).
@@ -1489,7 +1489,7 @@ class="claim" src="2407.00079v5#S8.SS1.SSS1.p1">Mooncake-[3P+1D]
 achieves throughput improvements of 20% and 40%, respectively, over
 vLLM-[4M] while satisfying
 SLOs</span><label id="note-81" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.00079v5#S8.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS1.p1">Qin et al. 2024, Section 8.1 End-to-end Performance, ‘8.1.1 Public Datasets’</a></span></span>
-(ArXiv Summarization and L-Eval); on simulated long-context data, <span
+(ArXiv Summarization and L-Eval). On simulated long-context data, <span
 class="claim" src="2407.00079v5#S8.SS1.SSS2.p1">enhancements ranging
 from 50% to
 525%</span><label id="note-82" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.00079v5#S8.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS2.p1">Qin et al. 2024, Section 8.1 End-to-end Performance, ‘8.1.2 Simulated Data’</a></span></span>
@@ -1594,9 +1594,9 @@ isolates the two phases while assigning only a subset of instances to
 prefill.</span><sup class="sn-ref"><a href="#note-92" title="Same source as note 92">92</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2610.40292" target="_blank" rel="noopener" data-title="DolphinRouting: Cluster-Level Binary Routing for Disaggregated LLM Inference Serving" data-authors="Yishuo Yuan, Shaoyu Yang, Chunrong Fang">Yuan et al. 2026a</a>)
 A tight TTFT target with a loose TPOT target favours colocation, which
-spends every GPU on prefill when needed; a tight TPOT target favours
+spends every GPU on prefill when needed. A tight TPOT target favours
 disaggregation, which protects decode steps from prompts. At the third
-pair of targets neither design exceeds 50% attainment; that middle
+pair of targets neither design exceeds 50% attainment. That middle
 ground is the case for mixing the two.</p>
 <h3 id="per-request-path-selection">Per-request path selection</h3>
 <p>The mix can be decided request by request. DolphinRouting <span
@@ -1631,8 +1631,8 @@ src="2610.40292v1#abstract">DolphinRouting with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 -means reduces P90 TTFT by 5.7–7.9% and P90 TPOT by 2.6–10.1% relative
 to
-Dynamo</span><label id="note-96" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.40292v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yuan et al. 2026a, abstract</a></span></span>;
-on the ArXiv and L-Eval workloads, each <span class="claim"
+Dynamo</span><label id="note-96" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.40292v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yuan et al. 2026a, abstract</a></span></span>.
+On the ArXiv and L-Eval workloads, each <span class="claim"
 src="2610.40292v1#S4.SS6.p2">dominated by a single request type, and
 routing shifts load between the prefill and decode sides without a
 consistent
@@ -1734,7 +1734,7 @@ a larger batch. Attention, which is small in weights but carries the
 cache, is replicated instead, each copy serving its own users. The price
 is that every token crosses the network twice in each of 58 layers.
 Inside a fast domain of GPUs (a 72-GPU NVLink rack) this traffic hides
-behind the computation; across ordinary 400 Gb/s links it sets the step
+behind the computation. Across ordinary 400 Gb/s links it sets the step
 time. DeepSeek’s V3 report describes this design with 320 GPUs per
 decode unit, and the published benchmarks of rack-scale systems show the
 largest gains exactly where the network limits the slower design.</p>
@@ -1800,8 +1800,8 @@ src="url_lmsysorg-mintlify-app-docs-advanced-features-dp-dpa-router-g#p14">DP
 attention is often paired with expert parallelism (EP) for best
 throughput at
 scale</span><label id="note-110" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://lmsysorg.mintlify.app/docs/advanced_features/dp_dpa_router_guide" target="_blank" rel="noopener" title="paragraph p14">SGLang documentation, DP and DP attention, DPA with Expert Parallelism for MoE</a></span></span>
-(<a class="cite" href="https://lmsysorg.mintlify.app/docs/advanced_features/dp_dpa_router_guide" target="_blank" rel="noopener" data-title="DP, DPA and sgl-router">SGLang documentation, DP and DP attention</a>);
-for grouped-query models such as Llama the same page recommends <span
+(<a class="cite" href="https://lmsysorg.mintlify.app/docs/advanced_features/dp_dpa_router_guide" target="_blank" rel="noopener" data-title="DP, DPA and sgl-router">SGLang documentation, DP and DP attention</a>).
+For grouped-query models such as Llama the same page recommends <span
 class="claim"
 src="url_lmsysorg-mintlify-app-docs-advanced-features-dp-dpa-router-g#p21">standard
 DP, or
@@ -1914,7 +1914,7 @@ Per MoE layer,
 µs (four experts’ weights; their 1,024 token–expert pairs would take
 45.6 µs of compute, so reading still wins). At 50 GB/s,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi></mrow></msub><mo>=</mo><mn>495.5</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{EP}} = 495.5</annotation></semantics></math>
-µs. The network is 2.7 times the rest; the step takes 29.1 ms (34
+µs. The network is 2.7 times the rest. The step takes 29.1 ms (34
 tokens/s per user, 4,395 tokens/s per GPU), 39.6 ms without overlap. In
 a 72-GPU NVLink domain at 900 GB/s, with the GPU itself kept the same so
 that only the fabric changes (a GB200 also has more HBM bandwidth and
@@ -1958,11 +1958,11 @@ H800 run.</p>
 <p><strong>Figure 2.</strong> One decode step of DeepSeek-V3 under DP
 attention and expert parallelism, from the step model of §5. Left:
 output tokens per second per GPU against the EP degree, for 8-GPU H800
-nodes (solid) and a 72-GPU NVLink domain (dashed); grey dots do not fit
+nodes (solid) and a 72-GPU NVLink domain (dashed). Grey dots do not fit
 in 80 GiB (85.9 GB). Right: the three per-layer terms at the chosen
 setting. Defaults (EP64, 128 sequences per GPU of 1,024 tokens, 8-GPU
 nodes, and overlap on): weights and KV 128.7 µs, experts 52.6 µs,
-all-to-all 495.5 µs at 50 GB/s; time per output token 29.1 ms, 34
+all-to-all 495.5 µs at 50 GB/s. Time per output token 29.1 ms, 34
 tokens/s per user, 4,395 tokens/s per GPU. <em>Try:</em> switch to the
 72-GPU domain: the all-to-all falls to 27.5 µs and is hidden; 10.9 ms,
 92 tokens/s per user, 11,742 per GPU. Beyond EP72 both fabrics fall back
@@ -2042,7 +2042,7 @@ so <span class="claim" src="2412.19437v2#S3.SS4.SSS2.p3">we overlap the
 attention of one micro-batch with the dispatch+MoE+combine of
 another</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>).
-Note that the decode attention uses TP4 rather than pure DP; the model
+Note that the decode attention uses TP4 rather than pure DP. The model
 of this section suggests why that can pay at small per-GPU batches (the
 Research level of <a class="figref" href="#fig-widep">Figure 2</a>), but
 the report does not give its reasons.</p>
@@ -2059,7 +2059,7 @@ Per GPU, 14.8k per node is 1,850 output tokens/s, about 42% of the
 ceiling of 4,450 tokens/s that the network sets at 50 GB/s (our
 arithmetic). Several caveats apply. The repository’s summary gives the
 margin without its derivation, which is in a linked write-up that is not
-among the sources of this lecture; it is the operator’s own estimate,
+among the sources of this lecture. It is the operator’s own estimate,
 not an audited figure. Nor does the summary say how cached input tokens
 are counted. Huawei’s CloudMatrix paper, describing the same deployment
 from DeepSeek’s write-up, gives <span class="claim"
@@ -2199,11 +2199,11 @@ src="url_inferencex-semianalysis-com-blog-gb200-nvl72-vs-b200-disagg#p7">cost
 per million total
 tokens</span><sup class="sn-ref"><a href="#note-137" title="Same source as note 137">137</a></sup>
 from the same per-GPU throughput, which suggests that its tokens per
-second per GPU count input and output tokens together; at 1,024 tokens
+second per GPU count input and output tokens together. At 1,024 tokens
 each way that would be about twice the output rate. The post does not
 say so directly. DeepSeek’s 1,850, CloudMatrix’s 1,943, and the step
 model of this section count output tokens only. The GB200 table has no
-measured point at 125 tokens/s per user; the 4,130 lies between measured
+measured point at 125 tokens/s per user. The 4,130 lies between measured
 points at 164 and 91, so the peak ratio is read from interpolated
 curves. The post also does not say whether “per GPU” counts the prefill
 GPUs. <span class="view" data-status="proposed">In our reading, the
@@ -2220,7 +2220,7 @@ $5 million investment in an NVIDIA GB200 NVL72 system can generate $75
 million in token revenue. That’s a 15x return on investment
 (ROI)</span><label id="note-139" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blogs.nvidia.com/blog/blackwell-inferencemax-benchmark-results/" target="_blank" rel="noopener" title="paragraph p4">NVIDIA 2025, InferenceMAX blog post, ¶4</a></span></span>
 (<a class="cite" href="https://blogs.nvidia.com/blog/blackwell-inferencemax-benchmark-results/" target="_blank" rel="noopener" data-title="NVIDIA Blackwell Raises Bar in New InferenceMAX Benchmarks, Delivering Unmatched Performance and Lowest Cost Per Token">NVIDIA 2025, InferenceMAX blog post</a>).
-This is projected revenue over purchase price; the post does not state
+This is projected revenue over purchase price. The post does not state
 the token price, utilisation, or lifetime behind it. It is not a measure
 of performance and cannot be compared with the per-GPU ratios above.</p>
 </details>
@@ -2793,7 +2793,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2610.1425
 <h3 id="comparability">Comparability</h3>
 <p>Three patterns run through the table. First, the baselines of the
 disaggregation papers are colocated engines from before chunked prefill
-and stall-free batching (7.1 §3) became standard; the gains against a
+and stall-free batching (7.1 §3) became standard. The gains against a
 current colocated engine are likely smaller, and the only direct
 comparison read here (TaiChi’s, through DolphinRouting) shows the sign
 depends on the targets. Second, “per GPU” means different things:
@@ -2819,7 +2819,7 @@ the prefill (EP32) and decode (EP320) instances have different layouts
 and the cache must be re-sharded on the way. The step model of §5 has
 been checked only in its network term, against DeepEP’s measured
 dispatch and combine times on H800 (539 µs per MoE layer against the
-model’s 495.5 µs at EP64 and 128 tokens per GPU); no source gives the
+model’s 495.5 µs at EP64 and 128 tokens per GPU). No source gives the
 other terms per layer for the same run. Tail latencies of the production
 systems are not reported.</p>
 </section>
@@ -2834,7 +2834,7 @@ the first-token target binds or the deployment is small. Moving the
 cache costs a few percent of the prompt’s processing over 400 Gb/s links
 and is mostly hidden by sending it layer by layer. For a large
 mixture-of-experts (MoE) model, replicate attention and spread the
-experts as widely as the fast fabric reaches; beyond that, the network
+experts as widely as the fast fabric reaches. Beyond that, the network
 sets the step time. Choose the configuration with a simulator, and check
 its prediction on the real system before trusting it near
 saturation.</p>
@@ -2983,7 +2983,7 @@ fall for long prompts?</li>
 </ol></li>
 <li>A prefill takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{pf}} = 0.2</annotation></semantics></math>
-s on one GPU; on two GPUs tensor parallelism gives
+s on one GPU. On two GPUs tensor parallelism gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\sigma_{\mathrm{tp}} = 1.5</annotation></semantics></math>.
 Using DistServe’s formulas, which two-GPU plan gives the lower mean time
 to first token (TTFT) at 3 requests/s, and which at 6? Explain the
@@ -3029,31 +3029,31 @@ prompts lengthen.</li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Λ</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\Lambda = 3</annotation></semantics></math>:
 pipeline
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mo>+</mo><mn>3</mn><mo stretchy="false" form="prefix">(</mo><mn>0.04</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>×</mo><mn>1.4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.221</mn></mrow><annotation encoding="application/x-tex">0.2 + 3(0.04)/(4 \times 1.4) = 0.221</annotation></semantics></math>
-s; tensor parallelism
+s. Tensor parallelism
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mi>/</mi><mn>1.5</mn><mo>+</mo><mn>3</mn><mo stretchy="false" form="prefix">(</mo><mn>0.04</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>×</mo><mn>1.5</mn><mo>×</mo><mn>0.9</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.178</mn></mrow><annotation encoding="application/x-tex">0.2/1.5 + 3(0.04)/(2 \times 1.5 \times 0.9) = 0.178</annotation></semantics></math>
 s, so tensor parallelism. At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Λ</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\Lambda = 6</annotation></semantics></math>:
 pipeline
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mo>+</mo><mn>6</mn><mo stretchy="false" form="prefix">(</mo><mn>0.04</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>×</mo><mn>0.8</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.275</mn></mrow><annotation encoding="application/x-tex">0.2 + 6(0.04)/(4 \times 0.8) = 0.275</annotation></semantics></math>
-s; tensor parallelism
+s. Tensor parallelism
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.133</mn><mo>+</mo><mn>6</mn><mo stretchy="false" form="prefix">(</mo><mn>0.04</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>×</mo><mn>1.5</mn><mo>×</mo><mn>0.3</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.400</mn></mrow><annotation encoding="application/x-tex">0.133 + 6(0.04)/(2 \times 1.5 \times 0.3) = 0.400</annotation></semantics></math>
 s, so the pipeline. (One GPU alone is unstable at 6, since
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Λ</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>=</mo><mn>1.2</mn><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Lambda T_{\mathrm{pf}} = 1.2 &gt; 1</annotation></semantics></math>.)
-At low load execution time dominates and tensor parallelism shortens it;
-near capacity waiting dominates, and the pipeline’s capacity of two
+At low load execution time dominates and tensor parallelism shortens it.
+Near capacity waiting dominates, and the pipeline’s capacity of two
 requests per
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{pf}}</annotation></semantics></math>
 exceeds tensor parallelism’s 1.5.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><msub><mi>k</mi><mi>E</mi></msub><mi>/</mi><mi>E</mi><mo>=</mo><mn>32</mn><mo>×</mo><mn>64</mn><mo>×</mo><mn>8</mn><mi>/</mi><mn>256</mn><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">b\,p_{\mathrm{ep}}k_E/E = 32 \times 64 \times 8/256 = 64</annotation></semantics></math>
 tokens per expert. Per MoE layer, weights and KV take 128.7 µs and the
-four experts 52.6 µs, 181 µs in all; the all-to-all takes
+four experts 52.6 µs, 181 µs in all. The all-to-all takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>9</mn><mo>×</mo><mn>7</mn><mo>,</mo><mn>168</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>50</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>123.9</mn></mrow><annotation encoding="application/x-tex">3 \times 32 \times 9 \times 7{,}168/(50\times10^9) = 123.9</annotation></semantics></math>
 µs, so it is hidden, and the step takes about 10.9 ms. At 64 sequences
 the memory part grows to 226 µs and the all-to-all to 247.7 µs: the
 network now sets the layer time, and the step takes about 14.9 ms.</li>
 <li>Step model: the expert term is the HBM read of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>/</mi><msub><mi>p</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub></mrow><annotation encoding="application/x-tex">E/p_{\mathrm{ep}}</annotation></semantics></math>
-experts per layer; one expert per GPU minimises it, and a decode step
+experts per layer. One expert per GPU minimises it, and a decode step
 has few tokens per expert, so reading, not computing, is the cost (the
 report: batch per expert “usually within 256 tokens”, “memory access
 rather than computation”). Prefill batches are already large, so EP32
@@ -3095,7 +3095,7 @@ behaviour of a production disaggregated service.</li>
 <li>DeepSeek-AI, “DeepSeek-V3 Technical Report”
 (<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>),
 §3.4: the prefill and decode deployment of a wide-EP model, in two
-paragraphs each; read with Zhao et al.
+paragraphs each. Read with Zhao et al.
 (<a class="cite" href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener" data-title="Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures" data-authors="Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others">Zhao et al. 2025a</a>),
 §2.3 and §4, for the bound on decode speed that the all-to-all
 sets.</li>
@@ -3107,7 +3107,7 @@ combine times of DeepEP on H800.</li>
 <li>Agrawal et al., “Vidur”
 (<a class="cite" href="https://arxiv.org/abs/2405.05465" target="_blank" rel="noopener" data-title="Vidur: A Large-Scale Simulation Framework For LLM Inference" data-authors="Amey Agrawal, Nitin Kedia, Jayashree Mohan, and 5 others">Agrawal et al. 2024a</a>),
 §4 and §7: how to build an operator-level serving simulator and what the
-search finds; then Guhathakurta et al., “BLIS”
+search finds. Then Guhathakurta et al., “BLIS”
 (<a class="cite" href="https://arxiv.org/abs/2610.14255" target="_blank" rel="noopener" data-title="Simulate Before You Scale: High-Fidelity LLM Inference Planning Without GPUs" data-authors="Dipanwita Guhathakurta, Mert Toslali, Srinivasan Parthasarathy, and 6 others">Guhathakurta et al. 2026</a>),
 §2.3 and §4, for a comparison of the tools and their failure modes.</li>
 </ul>
@@ -3216,6 +3216,6 @@ search finds; then Guhathakurta et al., “BLIS”
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 237 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 237 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

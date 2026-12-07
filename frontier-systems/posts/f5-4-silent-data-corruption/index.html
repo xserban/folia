@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Silent data corruption</h1>
 <p class="subtitle">prevalence, signatures, detection and verification</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the units
@@ -436,8 +436,8 @@ its interruption rate (one every 186 minutes), 5.2 its step time (about
 half-minute checkpoint), and 1.4 §5 its rate of silent corruption at
 ByteDance’s measured frequency (one incident about every 119 hours for a
 job of that size). ByteDance’s production fleet is the second case:
-three papers from 2026 (AEGIS, SDCs in the Wild and OpGuard) and
-ByteRobust describe how one operator detects, localises and removes
+three papers from 2026 (AEGIS, SDCs in the Wild, and OpGuard) and
+ByteRobust describe how one operator detects, localises, and removes
 SDC-defective GPUs.</p>
 <p><strong>Overview.</strong> The background section defines the kinds
 of incorrect result and the quantities used throughout. §1 asks how
@@ -449,7 +449,7 @@ recomputation and dual modular redundancy; §6 deterministic replay and
 the localisation of the faulty device; §7 what detection latency does to
 checkpoints and recovery. §8 collects the evidence with its settings. A
 summary with defaults, open questions, questions to check yourself,
-further reading and the trail of sources follow.</p>
+further reading, and the trail of sources follow.</p>
 <p><strong>Related lectures.</strong> 1.4 §5 defines SDC and gives the
 headline counts this lecture cites without repeating; 1.4 §6 explains
 determinism and batch invariance and gives the cost of deterministic
@@ -458,14 +458,14 @@ row remapping, and treats burn-in. 5.2 §7 derives the checkpoint
 interval when errors are silent; §7 here applies it. 5.3 covers
 detection of hangs and slow ranks and the restart path. Numerical
 instability without a hardware fault (loss spikes from the model or from
-low-precision arithmetic) belongs to 3.1 and 3.4; corruption during
+low-precision arithmetic) belongs to 3.1 and 3.4. Corruption during
 serving to Part 7; SDC forensics within production debugging to Part
 8.</p>
 <section
-id="background-kinds-of-incorrect-result-where-hardware-checks-and-what-is-counted"
+id="background-kinds-of-incorrect-result-hardware-checking-and-what-is-counted"
 class="primer core">
-<h2 class="primer">Background: kinds of incorrect result, where hardware
-checks, and what is counted</h2>
+<h2 class="primer">Background: kinds of incorrect result, hardware
+checking, and what is counted</h2>
 <div class="l1">
 <p><strong>In short.</strong> A hardware fault can end a computation in
 three ways: the program crashes, the hardware detects the error and
@@ -491,7 +491,7 @@ yield incorrect data in three characteristic ways: crash, detected
 unrecoverable error (DUE), and silent data corruption
 (SDC)</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p31">Zheng et al. 2026 (SDCs in the Wild), Section 2.1 Silent Data Corruption</a></span></span>
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>).
-A crash is an abnormal termination such as a segmentation fault; a <span
+A crash is an abnormal termination such as a segmentation fault. A <span
 class="term"
 data-def="An error that hardware or software detects but cannot correct, so the program stops with a report (DUE); contrasted with silent data corruption (5.4)."
 tabindex="0">detected unrecoverable error</span> is an error that
@@ -518,8 +518,8 @@ execution error. Intel uses the term Silent Data Error
 as an index or a size, the program fails downstream, far from the faulty
 instruction; §2 shows two such cases. What makes these failures silent
 is that nothing reports the corruption <em>where it happens</em>.</p>
-<h3 id="where-hardware-checks-and-where-it-does-not">Where hardware
-checks, and where it does not</h3>
+<h3 id="coverage-and-gaps-of-hardware-checking">Coverage and gaps of
+hardware checking</h3>
 <p>Data at rest and in flight is usually protected: <span class="claim"
 src="url_cdrdv2-public-intel-com-788204-788204-20data-20center-20sile#p16">data
 paths and memory storage may include parity or error check and
@@ -569,12 +569,12 @@ class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p14">both CPU and GPU
 memory are protected by ECC and are not the source of
 SDCs</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p14">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction</a></span></span>.
-Both are from ByteDance’s fleet; they examined different sets of
+Both are from ByteDance’s fleet. They examined different sets of
 devices.</p>
 <h3 id="permanent-and-transient-faults">Permanent and transient
 faults</h3>
 <p>A <em>transient</em> fault is a one-off event on healthy hardware,
-such as a particle strike; a <em>permanent</em> fault is a defect that
+such as a particle strike. A <em>permanent</em> fault is a defect that
 keeps producing errors on the same device. Fault-injection studies and
 reliability models long assumed the first kind. Meta found the second:
 <span class="claim" src="2102.11245v1#S1.p2">silent data corruptions can
@@ -588,7 +588,7 @@ were identified as permanent SDCs, which stem from GPU faults and recur
 on the same
 devices</span><label id="note-11" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p20">Lei et al. 2026 (AEGIS), Section 1 Introduction</a></span></span>.
 Permanence matters for everything that follows: a defective device can
-be found, removed and replaced, and if it is not, it will corrupt the
+be found, removed, and replaced, and if it is not, it will corrupt the
 next job too.</p>
 <h3 id="three-things-called-sdc">Three things called “SDC”</h3>
 <p>Published numbers count three different things, and confusing them
@@ -604,7 +604,7 @@ applied to this kind of defect.</li>
 corrupted a job and someone (or something) noticed. A rate of incidents
 per GPU-hour, written
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">\lambda_{\mathrm{sdc}}</annotation></semantics></math>
-here, is a category rate in 5.1’s sense; for a job of
+here, is a category rate in 5.1’s sense. For a job of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
 GPUs, the mean time between SDC incidents is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>G</mi><msub><mi>λ</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">c</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">T_{\mathrm{sil}} = 1/(G\lambda_{\mathrm{sdc}})</annotation></semantics></math>,
@@ -623,7 +623,7 @@ We write it
 </ul>
 <p>A fleet can have many defective devices and few incidents if
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{occ}}</annotation></semantics></math>
-is small or the triggering inputs are rare; one defective device can
+is small or the triggering inputs are rare. One defective device can
 cause many incidents if it stays in service.</p>
 <h3 id="how-a-wrong-value-spreads-in-training">How a wrong value spreads
 in training</h3>
@@ -769,7 +769,7 @@ roughly one incident every five days (1.4 §5). The counts fall when
 defective GPUs are found and removed, and they depend on what the
 detector can see: most incidents produce no visible failure at all.
 Defects also appear late. In one study, only a quarter of the defective
-GPUs showed their defect during the stress test before deployment; the
+GPUs showed their defect during the stress test before deployment. The
 largest share appeared about a year later.</p>
 </div>
 <h3 id="cpu-fleets">CPU fleets</h3>
@@ -835,7 +835,7 @@ that is about 16 defective devices, and the chance of none is
 (our arithmetic). This is an illustration: no retrieved source gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">f_{\mathrm{def}}</annotation></semantics></math>
 for GPUs. It shows why prevalence alone says little about a job. At that
-density every large job contains defective devices; how often they
+density every large job contains defective devices. How often they
 corrupt it depends on how often their defect fires
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{occ}}</annotation></semantics></math>)
 and on whether the job’s work reaches it.</p>
@@ -900,10 +900,10 @@ from, so none yields a prevalence. For TPUs, SDCs in the Wild quotes
 Google as observing <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p12">events every one
 to two weeks within their TPU
-clusters</span><label id="note-29" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p12">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction</a></span></span>;
-the cited source was not retrieved.</p>
+clusters</span><label id="note-29" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p12">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction</a></span></span>.
+The cited source was not retrieved.</p>
 <h3 id="when-defects-appear">When defects appear</h3>
-<p>A defect present at delivery can be caught by burn-in (5.1 §6); a
+<p>A defect present at delivery can be caught by burn-in (5.1 §6). A
 defect that develops later cannot. SDCs in the Wild tracked when each of
 its defective GPUs was found: <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p50">only 25% of SDCs
@@ -941,7 +941,7 @@ checks, OpGuard’s alignment, SDCHunter’s replay after an anomaly, Llama
 3’s interruption triage), in the fleet’s screening history, and in the
 period. They all come from 2024–2026 and from two operators, and none
 states the number of devices observed. 5.1 makes the same point about
-failure rates in general; for silent errors it is sharper, because the
+failure rates in general. For silent errors it is sharper, because the
 count is bounded by the detector’s recall (§3–§6). Meta’s figure for
 CPUs, the only prevalence in the retrieved literature, is for one fleet
 and, in its coverage study, for <span class="claim"
@@ -989,7 +989,7 @@ mixture-of-experts job, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p40">an SDC occurred
 during the token count aggregation, silently corrupting the buffer size
 calculation</span><label id="note-35" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p40">Zheng et al. 2026 (SDCs in the Wild), Section 2.2 SDC-Induced Failures in LLMTraining</a></span></span>.
-The wrong count produced a shape mismatch some lines later; in a second
+The wrong count produced a shape mismatch some lines later. In a second
 case a corrupted modulo produced an out-of-bounds index and a
 segmentation fault. <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p40">However, the code
@@ -1061,8 +1061,8 @@ instead returned either a near-zero value, a large but incorrect value
 with flipped sign, or
 inf</span><label id="note-42" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p32">Lei et al. 2026 (AEGIS), Section 3.1 Observations on SDC Incidents</a></span></span>
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>).
-An infinity is caught by any NaN/inf check; a sign flip of a large value
-produces a spike; a near-zero value where a large one was expected may
+An infinity is caught by any NaN/inf check. A sign flip of a large value
+produces a spike. A near-zero value where a large one was expected may
 produce neither. At the other end are the
 sub-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><annotation encoding="application/x-tex">10^{-3}</annotation></semantics></math>
 biases above. A detector tuned to one end misses the other.</p>
@@ -1117,7 +1117,7 @@ time</span><label id="note-48" for="sn-62" class="margin-toggle sidenote-number"
 alone.</p>
 <ul>
 <li><em>Reproducibility.</em> A deterministic software bug fails at the
-same step on every rerun from the same checkpoint; an intermittent
+same step on every rerun from the same checkpoint. An intermittent
 hardware fault does not (the ten-run case above). This requires reruns
 that are bitwise reproducible when nothing is wrong (§6; 1.4 §6).</li>
 <li><em>Location.</em> A hardware fault follows a device: moving the job
@@ -1141,13 +1141,13 @@ src="url_usenix-org-system-files-osdi26-zheng-pdf#t2">17.3%</span><label id="not
 the same share for an in-place MoE kernel, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#t2">FlashAttention
 13.0%</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>,
-and the rest spread over normalisation, scatter, fused and reduction
+and the rest spread over normalisation, scatter, fused, and reduction
 kernels. For the GEMM cases, re-running the same product on different
 units showed that <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p54">FP64 and FP32
 CUDA cores exhibit a higher propensity for
-SDC</span><label id="note-51" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p54">Zheng et al. 2026 (SDCs in the Wild), Section 3 Characterizing SDC-defective GPUs</a></span></span>;
-in Table 3, one GPU was wrong only on FP32 CUDA cores while all its
+SDC</span><label id="note-51" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p54">Zheng et al. 2026 (SDCs in the Wild), Section 3 Characterizing SDC-defective GPUs</a></span></span>.
+In Table 3, one GPU was wrong only on FP32 CUDA cores while all its
 tensor-core paths were correct. The authors’ explanation is area: <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p54">high-precision
@@ -1185,7 +1185,7 @@ tabindex="0">XID errors</span>, ECC counters, temperatures) do not
 predict silent corruption.</p>
 <p>An industry white paper from the Open Compute Project (OCP) is often
 cited for two training signatures, NaN propagation and corrupted
-gradients that stay finite. It was not retrieved; a secondary page
+gradients that stay finite. It was not retrieved. A secondary page
 summarises the first as <span class="claim"
 src="url_gpusmith-com-articles-en-silent-data-corruption-gpu-fleets-d#p17">a
 corrupted value becomes NaN and spreads through collectives to the whole
@@ -1318,8 +1318,8 @@ such executions, and let
 be the probability that the test’s inputs and kernels reach the
 triggering regime at all (reasons 2 and 3). The probability that the
 test sees at least one wrong result is</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><msub><mi>q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≈</mo><mspace width="0.278em"></mspace><msub><mi>q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-P_{\mathrm{catch}} \;=\; q_{\mathrm{in}}\,\big(1 - (1-p_{\mathrm{occ}})^{n_{\mathrm{ex}}}\big) \;\approx\; q_{\mathrm{in}}\,\big(1 - e^{-n_{\mathrm{ex}}p_{\mathrm{occ}}}\big).
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mspace width="0.278em"></mspace><mo>=</mo><msub><mtext mathvariant="normal">Q</mtext><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≈</mo><msub><mtext mathvariant="normal">Q</mtext><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P_{\mathrm{catch}} \;=\. Q_{\mathrm{in}}\,\big(1 - (1-p_{\mathrm{occ}})^{n_{\mathrm{ex}}}\big) \;\approx\. Q_{\mathrm{in}}\,\big(1 - e^{-n_{\mathrm{ex}}p_{\mathrm{occ}}}\big).
 </annotation></semantics></math></p>
 <p>To catch the defect with probability 0.95 (taking
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q_{\mathrm{in}} = 1</annotation></semantics></math>)
@@ -1339,7 +1339,7 @@ diagnosis by software replay: <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p47">the required
 validation compute scales inversely with
 p</span><label id="note-67" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p47">Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining</a></span></span>.</p>
-<p>A fleet does not have one defect; it has many, with rates spread over
+<p>A fleet does not have one defect. It has many, with rates spread over
 that eight-decade range. The paper gives the range but not the
 distribution. Suppose, as an assumption, that the rates are spread
 evenly on a log scale between
@@ -1352,8 +1352,8 @@ and almost none with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>≪</mo><mn>1</mn><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p_{\mathrm{occ}} \ll 1/n_{\mathrm{ex}}</annotation></semantics></math>,
 so its recall is about the share of decades above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">1/n_{\mathrm{ex}}</annotation></semantics></math>:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≈</mo><mspace width="0.278em"></mspace><msub><mi>q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mfrac><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>10</mn></msub><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo>+</mo><mn>0.25</mn></mrow><mn>8</mn></mfrac><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>≪</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo>≪</mo><msup><mn>10</mn><mn>8</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
-r_{\mathrm{det}}(n_{\mathrm{ex}}) \;\approx\; q_{\mathrm{in}}\,\frac{\log_{10} n_{\mathrm{ex}} + 0.25}{8} \qquad (1 \ll n_{\mathrm{ex}} \ll 10^{8}),
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≈</mo><msub><mtext mathvariant="normal">Q</mtext><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mfrac><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>10</mn></msub><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo>+</mo><mn>0.25</mn></mrow><mn>8</mn></mfrac><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>≪</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo>≪</mo><msup><mn>10</mn><mn>8</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
+r_{\mathrm{det}}(n_{\mathrm{ex}}) \;\approx\. Q_{\mathrm{in}}\,\frac{\log_{10} n_{\mathrm{ex}} + 0.25}{8} \qquad (1 \ll n_{\mathrm{ex}} \ll 10^{8}),
 </annotation></semantics></math></p>
 <p>where 0.25 is Euler’s constant divided by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>10</mn></mrow><annotation encoding="application/x-tex">\ln 10</annotation></semantics></math>,
@@ -1374,14 +1374,14 @@ workload in the test (log scale), computed from the model above. Thin
 grey curves: single defects that fire in a fraction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{occ}}</annotation></semantics></math>
 of executions, from 1 to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><annotation encoding="application/x-tex">10^{-8}</annotation></semantics></math>;
-ochre: the defect chosen with the slider; thick ink: the recall over a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><annotation encoding="application/x-tex">10^{-8}</annotation></semantics></math>.
+Ochre: the defect chosen with the slider. Thick ink: the recall over a
 population of defects whose rates are spread evenly over the eight
 decades of SDCs in the Wild’s range. In the default state (50
 executions,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{occ}} = 0.02</annotation></semantics></math>,
 the one-in-50 nanoGPT defect) the test catches the defect with
-probability 63.6% and would need 149 executions for 95%; the population
+probability 63.6% and would need 149 executions for 95%. The population
 recall is 24.4%. <em>Try:</em> lengthen the test to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>4</mn></msup><annotation encoding="application/x-tex">10^4</annotation></semantics></math>
 executions: the single defect is caught almost surely, but the
@@ -1399,7 +1399,7 @@ to model a test that reaches the defect’s inputs or unit only some of
 the time: every curve is capped at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">q_{\mathrm{in}}</annotation></semantics></math>.
 <em>Simplified:</em> independent executions, a constant rate per defect,
-log-uniform rates (an assumption; the paper gives only the range), no
+log-uniform rates (an assumption, the paper gives only the range), no
 ageing.</p>
 </div>
 <h3 id="measured-recall-of-offline-tools">Measured recall of offline
@@ -1421,7 +1421,7 @@ were initially certified as healthy and then admitted into the LLM
 training
 cluster</span><sup class="sn-ref"><a href="#note-68" title="Same source as note 68">68</a></sup>.
 The 25% is the recall of a test on defects that had already escaped the
-same kind of test once; the 70% it is compared with is a fleet figure
+same kind of test once. The 70% it is compared with is a fleet figure
 that AEGIS attributes to ByteRobust.</li>
 <li><em>SDCs in the Wild’s production GPUs.</em> Coverage of the
 confirmed defective GPUs: <span class="claim"
@@ -1451,7 +1451,7 @@ construction.</li>
 </ul>
 <p>These figures are conditional on how the defects were found. A
 population found online after passing offline screening will show low
-offline recall almost by definition; a population found partly by
+offline recall almost by definition. A population found partly by
 offline tests (10 of SDCs in the Wild’s 23 GPUs) will show higher. None
 of them is the recall of an offline test on the whole fleet. A statement
 such as “offline tools miss 70–80% of defective GPUs” generalises these
@@ -1459,7 +1459,7 @@ conditional figures (AEGIS’s 2 of 8, SDCs in the Wild’s 20–30% for
 vendor tools and GPU-Burn) to the whole fleet, a reading that AEGIS
 warns against for its own figure.</p>
 <p>A reboot can also hide a defect from the next test. AEGIS rebooted a
-GPU flagged for a memory fault; it <span class="claim"
+GPU flagged for a memory fault. It <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p116">passed all offline
 test suites immediately after a system
 reboot</span><label id="note-72" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p116">Lei et al. 2026 (AEGIS), Section 8 Discussions and Experiences</a></span></span>,
@@ -1564,7 +1564,7 @@ The left side sums the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 outputs of each row, about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">mn</annotation></semantics></math>
-additions; the right side first sums
+additions. The right side first sums
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑩</mi><annotation encoding="application/x-tex">\mathbf B</annotation></semantics></math>’s
 columns into one vector, about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">kn</annotation></semantics></math>
@@ -1582,7 +1582,7 @@ of it (our arithmetic). For square
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n \times n</annotation></semantics></math>
 matrices this is the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">2/n</annotation></semantics></math>
-that 1.4 §5 derives, together with the checksum’s limits; this section
+that 1.4 §5 derives, together with the checksum’s limits. This section
 looks at how a production system makes it work.</p>
 <p>We write the checksum difference of row
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
@@ -1602,8 +1602,8 @@ bound</span><label id="note-81" for="sn-109" class="margin-toggle sidenote-numbe
 The difficulty is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>.
 In exact arithmetic
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Δ</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta_{\mathrm{cs}} = 0</annotation></semantics></math>;
-in floating point both sides are rounded, differently, and <span
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Δ</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta_{\mathrm{cs}} = 0</annotation></semantics></math>.
+In floating point both sides are rounded, differently, and <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p14">checksum mismatches
 can be dominated by ordinary floating-point error, causing false
@@ -1713,9 +1713,9 @@ the size of a typical entry. Each bar is one row’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">\Delta_{\mathrm{cs}}</annotation></semantics></math>
 divided by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑪</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{rms}(\mathbf C)</annotation></semantics></math>
-(log scale); the faulty row is magenta and the dashed line is the
+(log scale). The faulty row is magenta and the dashed line is the
 largest clean row, the noise floor. Top: checksums summed from the
-outputs rounded to BF16; bottom: summed from the FP32 accumulators. In
+outputs rounded to BF16. Bottom: summed from the FP32 accumulators. In
 the default state (a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>128</mn><mo>×</mo><mn>128</mn><mo>×</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">128\times128\times128</annotation></semantics></math>
 product, a fault of
@@ -1726,7 +1726,7 @@ of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑪</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{rms}(\mathbf C)</annotation></semantics></math>
 and the faulty row, at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7.2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">7.2\times10^{-3}</annotation></semantics></math>,
-is hidden; the FP32 noise floor is
+is hidden. The FP32 noise floor is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.6</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.6\times10^{-5}</annotation></semantics></math>
 of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑪</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{rms}(\mathbf C)</annotation></semantics></math>
@@ -1740,7 +1740,7 @@ with FP32 accumulators, a ratio of about 3,000 (our simulation, not
 AEGIS’s measurement, which is roughly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>4</mn></msup><annotation encoding="application/x-tex">10^4</annotation></semantics></math>).
 <em>Try:</em> move the fault size down until the FP32 bar sinks into the
-noise; switch the fault off to see the two noise floors alone; change
+noise. Switch the fault off to see the two noise floors alone. Change
 the matrix size or draw new matrices. <em>Simplified:</em> random normal
 inputs, sequential FP32 accumulation, a single fault, and “exceeds every
 clean row” in place of a threshold.</p>
@@ -1765,8 +1765,8 @@ Detection is split into two stages. An inline sensing stage, which the
 paper calls cSensor, <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p15">runs inline with
 training, performs lightweight detector-specific
-sensing</span><label id="note-90" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p15">Lei et al. 2026 (AEGIS), Section 1 Introduction</a></span></span>;
-a confirmation stage, cVerifier, replays suspicious computations later.
+sensing</span><label id="note-90" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p15">Lei et al. 2026 (AEGIS), Section 1 Introduction</a></span></span>.
+A confirmation stage, cVerifier, replays suspicious computations later.
 The design principle is that <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p15">suspicious
 computations must be sensed immediately on the critical path, yet
@@ -1776,7 +1776,7 @@ the checksum is cheap and runs inline, the replay is expensive and runs
 later. When a difference exceeds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>E</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><annotation encoding="application/x-tex">\hat E_t</annotation></semantics></math>,
 cSensor does not raise an alarm. It keeps what is needed to replay the
-product and queues a verification task; a deterministic replay off the
+product and queues a verification task. A deterministic replay off the
 critical path then confirms the corruption or clears it. At the same
 moment, <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p70">AEGIS temporarily
@@ -1913,7 +1913,7 @@ outside the backbone of the Transformer network and hence beyond the
 protection region of
 AEGIS</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>.
 Row checksums also cannot see faults that leave every row sum unchanged,
-for example two that cancel within a row; adding column checksums, at
+for example two that cancel within a row. Adding column checksums, at
 the higher cost above, closes part of that gap. Benoit and colleagues
 state the general limit of application-specific detectors: <span
 class="claim" src="url_ittc-ku-edu-sun-publications-ic322-pdf#p77">even
@@ -2057,7 +2057,7 @@ configuration</span><label id="note-118" for="sn-159" class="margin-toggle siden
 and 1.4 §6 explains what that costs.</p>
 <p>This was AEGIS’s most productive detector (12 of its incidents
 against 6 for the checksums and their outlier warnings, §4). It costs
-little because the recomputation is already paid for; the comparison is
+little because the recomputation is already paid for. The comparison is
 the only addition.</p>
 <h3 id="filling-idle-time">Filling idle time</h3>
 <p>Where training does not recompute, a duplicate must be added.
@@ -2134,12 +2134,12 @@ src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p93">if
 a mismatch is detected on any device during DMR checks, the entire
 iteration is rolled back and
 re-executed</span><label id="note-126" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p93">Park et al. 2026 (SpareTrain), Section 3.2 D-DMR: LEVERAGING GPU IDLE TIME</a></span></span>.
-Re-executing on the same device suits a transient fault; for the
+Re-executing on the same device suits a transient fault. For the
 permanent faults of §1, the device must also be removed (§7).</p>
 <details class="deep" id="checksums-and-duplication-compared"><summary>Checksums and duplication compared <span class="lvl-tag">Research level</span></summary>
 <p>The two families trade coverage against cost. Checksums cost 1–3%
 (§4) and cover the linear algebra with a threshold that admits some
-noise; duplication covers every operation exactly and costs from a few
+noise. Duplication covers every operation exactly and costs from a few
 percent (where recomputation or idle time absorbs it) to 100%. Benoit
 and colleagues summarise the trade from the HPC side: <span
 class="claim"
@@ -2158,10 +2158,10 @@ class="claim"
 src="url_christian-engelmann-info-publications-snir14addressing-pdf#p14">maintaining
 the current rate of hardware SDC seems possible, at the expense of
 &lt;20% of additional silicon and
-energy</span><label id="note-128" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" target="_blank" rel="noopener" title="paragraph p14">Snir et al. 2014, Executive Summary</a></span></span>;
-that estimate is from 2014 and for HPC systems.</p>
-<p>The SpareTrain measurements are on 32 GPUs with one framework;
-whether the idle-time budget survives at thousands of GPUs, with
+energy</span><label id="note-128" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" target="_blank" rel="noopener" title="paragraph p14">Snir et al. 2014, Executive Summary</a></span></span>.
+That estimate is from 2014 and for HPC systems.</p>
+<p>The SpareTrain measurements are on 32 GPUs with one framework.
+Whether the idle-time budget survives at thousands of GPUs, with
 overlapped communication that leaves fewer gaps (4.3), is not shown.</p>
 </details>
 </section>
@@ -2172,7 +2172,7 @@ overlapped communication that leaves fewer gaps (4.3), is not shown.</p>
 is which GPU among thousands caused it. If training is made bit-for-bit
 reproducible, the suspect steps can be re-run and compared. ByteDance’s
 SDCHunter splits the job into two halves that process the same data.
-Healthy halves give identical results; when they differ, a third copy
+Healthy halves give identical results. When they differ, a third copy
 run on spare healthy machines shows which half is wrong. The suspect
 part of that half is removed so that training can resume, and it is then
 replayed offline with finer checks until the first wrong result names
@@ -2206,8 +2206,8 @@ src="url_usenix-org-system-files-osdi26-zheng-pdf#p23">eliminates noise
 by locking random-number-generator (RNG) seeds, enforcing deterministic
 GPU kernels, and standardizing communication
 order</span><label id="note-131" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p23">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>);
-in practice it disables autotuning and fixes collective algorithms,
+(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>).
+In practice it disables autotuning and fixes collective algorithms,
 because <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p72">NIC failures or
 bandwidth fluctuations can change the topology observed by communication
@@ -2255,7 +2255,7 @@ steps</span><sup class="sn-ref"><a href="#note-137" title="Same source as note 1
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p98">Phase 1 replays
 fewer than 100 steps in our deployment, and signature comparison takes
 seconds</span><label id="note-139" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p98">Zheng et al. 2026 (SDCs in the Wild), Section 5.2 Phase 1: Lightweight Grouping</a></span></span>.
-A pipeline stage whose hashes differ contains the fault; with two
+A pipeline stage whose hashes differ contains the fault. With two
 replicas there is no majority, so <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p102">SDCHUNTER
 introduces an additional replay replica on spare healthy machines and
@@ -2286,8 +2286,8 @@ for GPU 1 and GPU 2 paradoxically decreased compared to the baseline,
 suggesting that the overhead altered the execution path enough to hide
 the
 corruption</span><label id="note-142" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p79">Zheng et al. 2026 (SDCs in the Wild), Section 4.2 Data Corruption Observability</a></span></span>.
-Their Table 4 gives the trade between checking granularity, overhead and
-coverage:</p>
+Their Table 4 gives the trade between checking granularity, overhead,
+and coverage:</p>
 <table>
 <thead>
 <tr>
@@ -2326,10 +2326,10 @@ kernel</span><sup class="sn-ref"><a href="#note-143" title="Same source as note 
 <p>Checking every kernel costs a <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p83">7×
 slowdown</span><label id="note-144" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p83">Zheng et al. 2026 (SDCs in the Wild), Section 4.2 Data Corruption Observability</a></span></span>
-that stretches diagnosis from hours to days; checking only at
+that stretches diagnosis from hours to days. Checking only at
 communication boundaries is cheap but sees little of the model’s
 internal state. The paper does not define “coverage” in this table
-precisely; we read it as the share of tensors or kernels whose values
+precisely. We read it as the share of tensors or kernels whose values
 are compared. Splitting the two levels between an online phase and an
 offline phase is how SDCHunter gets the cheap one’s cost and the
 expensive one’s resolution.</p>
@@ -2361,7 +2361,7 @@ overhead:</p>
 <td style="text-align: right;">0%</td>
 </tr>
 <tr>
-<td style="text-align: left;">bounds on optimizer state (He et al.)</td>
+<td style="text-align: left;">bounds on optimiser state (He et al.)</td>
 <td style="text-align: right;">33%</td>
 <td style="text-align: right;">25</td>
 <td style="text-align: right;">1%</td>
@@ -2399,8 +2399,8 @@ dump</span><sup class="sn-ref"><a href="#note-145" title="Same source as note 14
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p120">detects SDCs by
 monitoring whether the optimizer’s gradient history terms and the
 normalization moving-variance values exceed mathematically derived
-bounds</span><label id="note-146" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p120">Zheng et al. 2026 (SDCs in the Wild), Section 6.3 SDCHUNTER Detection Ability</a></span></span>;
-its paper was not retrieved. The comparison is by the authors of the
+bounds</span><label id="note-146" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p120">Zheng et al. 2026 (SDCs in the Wild), Section 6.3 SDCHUNTER Detection Ability</a></span></span>.
+Its paper was not retrieved. The comparison is by the authors of the
 winning system, on their own injected faults, and the injection model is
 not one of the production cases, so the numbers rank detectors under one
 setting rather than measure them in general. On the production defective
@@ -2495,8 +2495,8 @@ such as its loss curve, is consistent across runs; <span class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p40">numerical
 alignment compares two tensors and treats them as equal if they are
 close
-enough</span><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup>;
-and <span class="claim"
+enough</span><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup>.
+And <span class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p41">bitwise
 alignment demands that the tensors match exactly, bit for
 bit</span><sup class="sn-ref"><a href="#note-136" title="Same source as note 136">136</a></sup>.
@@ -2579,16 +2579,16 @@ whereas a first-divergence point names the operator.</p>
 </details>
 </section>
 <section id="detection-latency-checkpoints-and-removal" class="core">
-<h2>7. Detection latency, checkpoints and removal</h2>
+<h2>7. Detection latency, checkpoints, and removal</h2>
 <div class="l1">
-<p><strong>In short.</strong> A crash is noticed at once; a silent
+<p><strong>In short.</strong> A crash is noticed at once. A silent
 corruption is noticed later, if at all. Meanwhile the job may write a
 checkpoint that already contains the error, and restarting from that
 checkpoint restarts the problem. So the time it takes to detect an error
 decides which checkpoint is safe to go back to. For Llama 3’s job size,
 a loss monitor’s typical delay is about as long as the whole interval
-between checkpoints, so the latest checkpoint is almost always suspect;
-a detector that fires within a few steps leaves it almost always clean.
+between checkpoints, so the latest checkpoint is almost always suspect.
+A detector that fires within a few steps leaves it almost always clean.
 And because the faulty GPU stays faulty, going back to a checkpoint
 helps only if the GPU is removed first.</p>
 </div>
@@ -2647,7 +2647,7 @@ onset, and is therefore polluted, with probability
 step time before rounding to 6.2 s) is about 13.2 min. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>13.6</mn></mrow><annotation encoding="application/x-tex">\tau = 13.6</annotation></semantics></math>
 min, the latest checkpoint is polluted with probability about 0.97.</li>
-<li><em>SDCHunter.</em> A delay of 3 steps is about 19 s; the
+<li><em>SDCHunter.</em> A delay of 3 steps is about 19 s. The
 probability is about 0.02.</li>
 </ul>
 <p>A slow detector therefore requires keeping more than one checkpoint
@@ -2729,7 +2729,7 @@ AEGIS’s alerts came from one GPU that offline tools could not convict
 (§4)? <span class="view" data-status="proposed">Our view: a GPU that
 produced one bitwise mismatch which a deterministic replay on other
 hardware attributes to it should be retired, without waiting for an
-offline test to confirm; the replay is stronger evidence than the test,
+offline test to confirm. The replay is stronger evidence than the test,
 since it uses the inputs that triggered the fault, and the cost of
 retiring a healthy GPU is small against that of an undetected
 corruption.</span><label for="mn-244" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-244" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span>
@@ -2738,15 +2738,15 @@ operators’ papers and has not been evaluated.</p>
 <details class="deep" id="combining-detectors"><summary>Combining detectors <span class="lvl-tag">Research level</span></summary>
 <p>The detectors of §4–§6 differ in what they see and when. Checksums
 and recomputation comparisons run inline on every protected operation
-and fire within the step; replay comparison runs after an alarm and
-localises. Statistical monitors (loss, gradient norm, optimizer bounds)
+and fire within the step. Replay comparison runs after an alarm and
+localises. Statistical monitors (loss, gradient norm, optimiser bounds)
 are cheap and broad but slow and low in recall. Offline tests catch what
 has developed since the last test, at the cost of machine time. AEGIS’s
 conclusion that several complementary methods are needed (§4) and Meta’s
 that testing must repeat (§3) point to the same layered arrangement:
 inline checks on the expensive operations, replay for localisation,
-rapid removal, offline confirmation and periodic re-testing of the
-fleet. The retrieved papers describe the layers at one operator; none
+rapid removal, offline confirmation, and periodic re-testing of the
+fleet. The retrieved papers describe the layers at one operator. None
 compares layered designs or reports their combined recall.</p>
 </details>
 </section>
@@ -2877,10 +2877,10 @@ src="url_usenix-org-system-files-osdi26-zheng-pdf#p126">in cooperation
 with SDC detection tools and
 OpGuard</span><label id="note-172" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p126">Zheng et al. 2026 (SDCs in the Wild), Section 8 Discussion</a></span></span>),
 so they are not independent confirmations. Second, every recall figure
-is conditional on how the defective devices were found; a population
+is conditional on how the defective devices were found. A population
 found by online checks after passing offline screening shows low offline
 recall by construction (§3). Third, the GPU model is named only for
-SpareTrain’s H200s; the production papers do not name theirs, and
+SpareTrain’s H200s. The production papers do not name theirs, and
 nothing here is specific to the H100 of the running example.</p>
 </section>
 <section id="summary-and-defaults" class="core">
@@ -2892,8 +2892,8 @@ meets an incident every few days. Most incidents produce no visible
 failure, defects often develop after delivery, and offline tests miss
 many of them. Cheap online checks (checksums computed in high precision,
 comparison of work that training recomputes anyway) catch most incidents
-within a step for a few percent of training time; deterministic replay
-finds the faulty GPU; the GPU must then be removed, and the job
+within a step for a few percent of training time. Deterministic replay
+finds the faulty GPU. The GPU must then be removed, and the job
 restarted from a checkpoint known to predate the corruption.</p>
 </div>
 <table>
@@ -2995,7 +2995,7 @@ alarm (§6, §7).</li>
 on burn-in at delivery (§1, §3).</li>
 </ol>
 <p>These defaults come from two operators’ papers. Their costs were
-measured at up to about a thousand GPUs; none has been reported at the
+measured at up to about a thousand GPUs. None has been reported at the
 scale of a 16,384-GPU job.</p>
 </section>
 <section id="open-questions" class="core">
@@ -3016,13 +3016,13 @@ study (not retrieved) of silent parameter drift. How much a given rate
 of undetected incidents degrades a trained model’s quality is not
 measured.</li>
 <li><strong>Detection at frontier scale.</strong> The overheads of
-checksums, recomputation comparison and SpareTrain’s idle-time
+checksums, recomputation comparison, and SpareTrain’s idle-time
 duplication were measured on up to about a thousand GPUs. Whether idle
 time survives when communication is overlapped (4.3), and what
 deterministic collectives cost at tens of thousands of GPUs, is not
 reported.</li>
 <li><strong>Which units fail.</strong> One study finds high-precision
-CUDA cores more prone to faults than tensor cores; another case is a
+CUDA cores more prone to faults than tensor cores. Another case is a
 fault in a matrix unit. Both rest on a handful of devices. Which units a
 test should exercise remains open.</li>
 </ol>
@@ -3061,7 +3061,7 @@ Answers
 </summary>
 <ol type="1">
 <li>“40 SDCs” counts defective GPUs or incidents (the paper uses both
-words); the count per GPU-hour is an incident rate,
+words). The count per GPU-hour is an incident rate,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">\lambda_{\mathrm{sdc}}</annotation></semantics></math>;
 “one in a thousand devices” is a prevalence,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">f_{\mathrm{def}}</annotation></semantics></math>.
@@ -3101,7 +3101,7 @@ would recur.</li>
 <li>The recomputation must be bitwise deterministic, so that any
 difference is an error and no tolerance is needed. A permanent fault
 that gives the same wrong answer for the same inputs every time would
-corrupt both executions identically on the same GPU; comparing across
+corrupt both executions identically on the same GPU. Comparing across
 devices (replicas) avoids that.</li>
 </ol>
 </details>
@@ -3112,8 +3112,8 @@ devices (replicas) avoids that.</li>
 <li>Lei et al., “AEGIS” (OSDI 2026)
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>),
 §3–§6: checksums from FP32 accumulators, the attention invariant,
-adaptive thresholds and the deterministic comparison of recomputed work,
-with a production deployment (§4–§5 here).</li>
+adaptive thresholds, and the deterministic comparison of recomputed
+work, with a production deployment (§4–§5 here).</li>
 <li>Zheng et al., “SDCs in the Wild” (OSDI 2026)
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>),
 §2–§4: characterisation of 23 defective GPUs, why offline tests miss,
@@ -3236,6 +3236,6 @@ detection (§7; 5.2 §7).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 244 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 244 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

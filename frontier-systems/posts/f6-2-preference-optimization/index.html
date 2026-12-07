@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Preference optimization and alignment pipelines</h1>
 <p class="subtitle">from RLHF to DPO, AI feedback and distillation</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the DPO
@@ -413,7 +413,7 @@ state).</em></p>
 demonstrations can follow instructions, but demonstrations say only what
 a good answer looks like. They do not say which of two plausible answers
 is better, and they give no signal against answers that are fluent but
-evasive, verbose or wrong. Post-training therefore adds a stage that
+evasive, verbose, or wrong. Post-training therefore adds a stage that
 learns from comparisons: given a prompt and two responses, which one is
 preferred? The answer can come from paid labellers, from another model,
 or from a program that checks the result.</p>
@@ -425,7 +425,7 @@ successors, which fit the policy to the comparisons without a separate
 reward model, and training on labels or demonstrations written by models
 (constitutional AI, RLAIF, rejection sampling, reasoning distillation)?
 What does each require in models held in accelerator memory, in forward
-and backward passes, in generation and in data? And how is each limited
+and backward passes, in generation, and in data? And how is each limited
 by reward-model overoptimisation, by the exploitation of response
 length, and by the loss of other abilities known as the alignment
 tax?</p>
@@ -436,39 +436,39 @@ learning with verifiable rewards. Its training state takes 1.12 TB at 16
 bytes per parameter (1.1 §3), which sets the scale for the memory
 accounting of §4. InstructGPT, with a 175-billion-parameter policy and
 6-billion-parameter reward and value models, is the historical form of
-the pipeline (§1); DeepSeek-R1 is the frontier case for where a learned
+the pipeline (§1). DeepSeek-R1 is the frontier case for where a learned
 preference reward is still used and why it is confined to a short final
 stage (§7).</p>
 <p><strong>Overview.</strong> The background section introduces
 policies, preference data, the Bradley–Terry model and the KL
-divergence. §1 describes the RLHF pipeline as InstructGPT ran it; §2
-derives DPO from the same objective; §3 writes DPO’s successors in one
-form; §4 counts what each method keeps in memory and computes; §5 covers
-feedback from models (constitutional AI, RLAIF); §6 rejection sampling
-and the distillation of reasoning traces; §7 the limits:
-overoptimisation, length and the alignment tax; §8 collects the evidence
+divergence. §1 describes the RLHF pipeline as InstructGPT ran it, §2
+derives DPO from the same objective, §3 writes DPO’s successors in one
+form, and §4 counts what each method keeps in memory and computes. §5
+covers feedback from models (constitutional AI and RLAIF), §6 rejection
+sampling and the distillation of reasoning traces, §7 the limits
+(overoptimisation, length, and the alignment tax), and §8 the evidence
 with its settings. A summary with defaults, open questions, questions to
-check yourself, further reading and the trail of sources follow.</p>
+check yourself, further reading, and the trail of sources follow.</p>
 <p><strong>Related lectures.</strong> 1.1 §3 counts the bytes of
-training state used in §4; 1.1 §2 gives the FLOPs per token.
+training state used in §4, and 1.1 §2 gives the FLOPs per token.
 Mid-training and context extension, which precede this stage, are 6.1.
-Reinforcement learning with verifiable rewards, GRPO and the reward
-hacking of verifiers are 6.3; agentic RL with environments 6.4; the RL
-loop as a distributed system (placement of generation and training,
-weight synchronisation) 6.5; numerical mismatch between training and
-inference engines 6.6. Decontamination of pre-training corpora is
-treated in 2.2; LLM judges as evaluation tools and runtime safety in
-Part 8.</p>
+Reinforcement learning with verifiable rewards, GRPO, and the reward
+hacking of verifiers are in 6.3, agentic RL with environments in 6.4,
+the RL loop as a distributed system (placement of generation and
+training, weight synchronisation) in 6.5, and numerical mismatch between
+training and inference engines in 6.6. Decontamination of pre-training
+corpora is treated in 2.2, and LLM judges as evaluation tools and
+runtime safety in Part 8.</p>
 <section id="background-policies-preferences-and-the-kl-divergence"
 class="primer core">
-<h2 class="primer">Background: policies, preferences and the KL
+<h2 class="primer">Background: policies, preferences, and the KL
 divergence</h2>
 <div class="l1">
 <p><strong>In short.</strong> A language model that generates answers is
 called a <em>policy</em>: given a prompt, it assigns a probability to
 every possible response. Supervised fine-tuning raises the probability
-of example answers; it has no way to lower the probability of bad ones.
-Preference data supplies that signal: for a prompt, two responses and a
+of example answers but has no way to lower the probability of bad ones.
+Preference data supplies that signal: for a prompt, two responses, and a
 judgement of which is better. A standard model of such judgements, the
 Bradley–Terry model, says that the better response wins with a
 probability that depends only on the difference of two scores, its
@@ -495,7 +495,7 @@ the probability of generating
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
 after
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
-as the product of its next-token probabilities; in logarithms,
+as the product of its next-token probabilities. In logarithms,
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>y</mi><mo stretchy="false" form="prefix">|</mo></mrow></munderover><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>x</mi><mo>,</mo><msub><mi>y</mi><mrow><mo>&lt;</mo><mi>i</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \log \pi_\theta(y \mid x) = \sum_{i=1}^{|y|} \log \pi_\theta(y_i \mid x, y_{&lt;i}) .
 </annotation></semantics></math> This sum is what every method below
@@ -503,7 +503,7 @@ computes, with one forward pass of the model over the prompt and the
 response. The term comes from <span class="term"
 data-def="Learning a policy (a rule for choosing actions) from rewards that the actions earn, rather than from examples of correct actions; in post-training, the actions are the tokens of a response and the reward scores the whole response (6.2)."
 tabindex="0">reinforcement learning</span>, where a policy chooses
-actions; here the actions are tokens.</p>
+actions. Here the actions are tokens.</p>
 <p><span class="term"
 data-def="Training a pretrained model on examples of instructions paired with good responses, so that it follows requests in a chat format; usually the first step of post-training (SFT)."
 tabindex="0">Supervised fine-tuning</span> (SFT) maximises
@@ -519,14 +519,14 @@ A demonstration raises the probability of everything that resembles it,
 including the dispreferred style.</p>
 <h3 id="preference-data-and-the-bradleyterry-model">Preference data and
 the Bradley–Terry model</h3>
-<p>Preference data comes in three forms: pairs
+<p>Preference data comes in three forms: (i) pairs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><msub><mi>y</mi><mi>w</mi></msub><mo>,</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y_w, y_l)</annotation></semantics></math>
 in which
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>w</mi></msub><annotation encoding="application/x-tex">y_w</annotation></semantics></math>
 is preferred to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>l</mi></msub><annotation encoding="application/x-tex">y_l</annotation></semantics></math>;
-rankings of several responses, which give one pair for every two of
-them; and single responses labelled desirable or undesirable.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>l</mi></msub><annotation encoding="application/x-tex">y_l</annotation></semantics></math>,
+(ii) rankings of several responses, which give one pair for every two of
+them, and (iii) single responses labelled desirable or undesirable.
 InstructGPT’s labellers ranked between four and nine responses per
 prompt, since <span class="claim"
 src="2203.02155v1#S3.SS5.SSS0.Px2.p3">we present labelers with anywhere
@@ -567,8 +567,8 @@ by a human
 labeler</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.02155v1#S3.SS5.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS0.Px2.p2">Ouyang et al. 2022, Section 3.5 Models, ‘Reward modeling (RM)’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener" data-title="Training language models to follow instructions with human feedback" data-authors="Long Ouyang, Jeff Wu, Xu Jiang, and 17 others">Ouyang et al. 2022</a>).
 A reward difference of 1 means the better response wins with probability
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.73</mn></mrow><annotation encoding="application/x-tex">\sigma(1) = 0.73</annotation></semantics></math>;
-a difference of 3, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.73</mn></mrow><annotation encoding="application/x-tex">\sigma(1) = 0.73</annotation></semantics></math>,
+and a difference of 3 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.95</mn><annotation encoding="application/x-tex">0.95</annotation></semantics></math>
 (our arithmetic).</p>
 <h3 id="the-reward-model">The reward model</h3>
@@ -623,7 +623,7 @@ or
 assigns low
 probability</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2504.12501" target="_blank" rel="noopener" data-title="Reinforcement Learning from Human Feedback" data-authors="Nathan Lambert">Lambert 2025</a>).
-The KL is measured in nats; computing it needs the reference model’s
+The KL is measured in nats, and computing it needs the reference model’s
 log-probabilities of the policy’s own samples.</p>
 <h3 id="notation">Notation</h3>
 <table>
@@ -824,7 +824,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <section
 id="the-rlhf-pipeline-supervised-fine-tuning-reward-model-and-ppo"
 class="core">
-<h2>1. The RLHF pipeline: supervised fine-tuning, reward model and
+<h2>1. The RLHF pipeline: supervised fine-tuning, reward model, and
 PPO</h2>
 <div class="l1">
 <p><strong>In short.</strong> The pipeline that made
@@ -869,7 +869,7 @@ background section. Because a ranking of
 responses yields
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>K</mi><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\binom{K}{2}</annotation></semantics></math>
 pairs that share responses, InstructGPT put all pairs of one prompt into
-one batch element; <span class="claim"
+one batch element: <span class="claim"
 src="2203.02155v1#S3.SS5.SSS0.Px2.p3">this is much more computationally
 efficient because it only requires a single forward pass of the RM for
 each completion (rather than
@@ -951,8 +951,8 @@ with
 typically 0.2
 (<a class="cite" href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener" data-title="Proximal Policy Optimization Algorithms" data-authors="John Schulman, Filip Wolski, Prafulla Dhariwal, and 2 others">Schulman et al. 2017</a>).
 (PPO’s paper writes the ratio
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>t</mi></msub><annotation encoding="application/x-tex">r_t</annotation></semantics></math>;
-this lecture writes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>t</mi></msub><annotation encoding="application/x-tex">r_t</annotation></semantics></math>.
+This lecture writes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\rho_t</annotation></semantics></math>
 to keep
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
@@ -979,7 +979,7 @@ RLHF</span><label id="note-17" for="sn-20" class="margin-toggle sidenote-number"
 (<a class="cite" href="https://arxiv.org/abs/2504.12501" target="_blank" rel="noopener" data-title="Reinforcement Learning from Human Feedback" data-authors="Nathan Lambert">Lambert 2025</a>).</p>
 <p>The RL step therefore involves four networks: the policy (trained),
 the value model (trained), the reference policy (frozen, for the KL
-term) and the reward model (frozen). It also generates: every batch of
+term), and the reward model (frozen). It also generates: every batch of
 prompts is answered by the current policy before any gradient is
 computed. §4 turns this into bytes and FLOPs.</p>
 <h3 id="instructgpts-settings-and-results">InstructGPT’s settings and
@@ -1007,11 +1007,11 @@ src="2203.02155v1#A3.SS4.p1"><math display="inline" xmlns="http://www.w3.org/199
 and all RL models trained for 256k episodes, which include about 31k
 unique
 prompts</span><label id="note-22" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.02155v1#A3.SS4.p1" target="_blank" rel="noopener" title="paragraph A3.SS4.p1">Ouyang et al. 2022, C.4 Details of RLHF training</a></span></span>,
-about eight samples per prompt (our arithmetic); <span class="claim"
+about eight samples per prompt (our arithmetic), <span class="claim"
 src="2203.02155v1#A3.SS4.p1">the batch size for each iteration is 512,
 with a minibatch size of 64. In other words, each batch is randomly
 split into 8 minibatches and is trained on for only a single inner
-epoch</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>;
+epoch</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>,
 and <span class="claim" src="2203.02155v1#A3.SS4.p1">the PPO clip ratio
 is set to 0.2, and the sampling temperature is 1 for
 rollouts</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>
@@ -1082,7 +1082,7 @@ set of preference pairs: direct preference optimisation (DPO). DPO
 trains no reward model and generates nothing while it trains, which made
 it the common choice for open models. The price is that its pairs are
 fixed in advance and were usually written by other models, so the policy
-never learns from its own mistakes as it improves; several reports find
+never learns from its own mistakes as it improves. Several reports find
 RL methods slightly ahead when both are tuned.</p>
 </div>
 <p>The derivation below, from the DPO paper of Rafailov et al. (2023),
@@ -1112,8 +1112,8 @@ from the definition:
 \end{aligned}
 </annotation></semantics></math> The second term does not depend on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>,
-and the KL divergence is zero only when the two distributions are equal;
-in Lambert’s words, <span class="claim"
+and the KL divergence is zero only when the two distributions are equal.
+In Lambert’s words, <span class="claim"
 src="2504.12501v13#S8.SS1.SSS2.P1.p28">Gibbs’ inequality tells us this
 is minimized at a distance of 0, only when the two quantities are
 equal</span><label id="note-28" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.12501v13#S8.SS1.SSS2.P1.p28" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS2.P1.p28">Lambert 2025, Section 8.1 Direct Preference Optimization, ‘8.1.2.1 Deriving the Optimal RLHF Solution’</a></span></span>.
@@ -1122,7 +1122,7 @@ So
 is the optimum. The normaliser
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Z(x)</annotation></semantics></math>,
 the <em>partition function</em>, is a sum over all possible responses
-and cannot be computed; <span class="claim"
+and cannot be computed: <span class="claim"
 src="2504.12501v13#S8.SS1.SSS2.P1.p13">the partition function acts as a
 normalization factor for the unnormalized
 density</span><label id="note-29" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.12501v13#S8.SS1.SSS2.P1.p13" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS2.P1.p13">Lambert 2025, Section 8.1 Direct Preference Optimization, ‘8.1.2.1 Deriving the Optimal RLHF Solution’</a></span></span>
@@ -1202,7 +1202,7 @@ eliminates the need for rollouts or value
 functions</span><label id="note-34" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.21183v7#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Lan et al. 2025, Section 1 Introduction</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2507.21183" target="_blank" rel="noopener" data-title="MaPPO: Maximum a Posteriori Preference Optimization with Prior Knowledge" data-authors="Guangchen Lan, Sipeng Zhang, Tianle Wang, and 7 others">Lan et al. 2025</a>).
 In memory, DPO holds the trained policy and a frozen reference, two of
-RLHF’s four models; §4 counts the bytes.</p>
+RLHF’s four models. §4 counts the bytes.</p>
 <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><annotation encoding="application/x-tex">\beta_{\mathrm{KL}}</annotation></semantics></math>
 keeps its meaning from §1, but there is no KL estimate to monitor: <span
 class="claim" src="2504.12501v13#S8.SS3.p5">in DPO and other algorithms,
@@ -1217,7 +1217,7 @@ variants, from Zephyr-
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
 kickstarting it in October of
 2023</span><label id="note-36" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.12501v13#S8.p4" target="_blank" rel="noopener" title="paragraph S8.p4">Lambert 2025, Section 8 Direct-Alignment Algorithms</a></span></span>,
-to Llama 3 Instruct, Tülu 2 and 3 and Nemotron-4 340B
+to Llama 3 Instruct, Tülu 2 and 3, and Nemotron-4 340B
 (<a class="cite" href="https://arxiv.org/abs/2504.12501" target="_blank" rel="noopener" data-title="Reinforcement Learning from Human Feedback" data-authors="Nathan Lambert">Lambert 2025</a>).
 Tülu 3, the running example, <span class="claim"
 src="2411.15124v5#S5.SS1.SSS2.p5">opted to use length-normalized DPO for
@@ -1277,7 +1277,7 @@ inference</span><sup class="sn-ref"><a href="#note-41" title="Same source as not
 §3’s successors address these points.</p>
 </details>
 <h3 id="offline-data-online-variants-and-the-gap-to-rl">Offline data,
-online variants and the gap to RL</h3>
+online variants, and the gap to RL</h3>
 <p>The pairs are fixed before training. <span class="claim"
 src="2504.12501v13#S8.SS2.p1">Without rollouts where a reward model can
 rate generations, DPO treats every pair of preference data with equal
@@ -1288,8 +1288,8 @@ class="claim" src="2504.12501v13#S8.SS2.p6">Online variants of DPO
 alleviate these limitations by generating new completions and
 incorporating a preference signal at training
 time</span><label id="note-43" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.12501v13#S8.SS2.p6" target="_blank" rel="noopener" title="paragraph S8.SS2.p6">Lambert 2025, Section 8.2 Numerical Concerns, Weaknesses, and Alternatives</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2504.12501" target="_blank" rel="noopener" data-title="Reinforcement Learning from Human Feedback" data-authors="Nathan Lambert">Lambert 2025</a>);
-they reintroduce generation and a judge (§4, 6.5). Even within offline
+(<a class="cite" href="https://arxiv.org/abs/2504.12501" target="_blank" rel="noopener" data-title="Reinforcement Learning from Human Feedback" data-authors="Nathan Lambert">Lambert 2025</a>).
+They reintroduce generation and a judge (§4, 6.5). Even within offline
 training, the data’s origin matters: in Tülu 3, <span class="claim"
 src="2411.15124v5#S5.SS3.SSS0.Px3.p1">including on-policy data improves
 aggregated downstream DPO
@@ -1330,7 +1330,7 @@ ordinary fine-tuning, so the separate preference stage and the reference
 model both disappear. KTO learns from single responses marked good or
 bad instead of pairs. RPO and MaPPO use a reward model’s scores to say
 how much better one response is, not only which one. Each reports gains
-over DPO, but on different models, data and judges; one careful
+over DPO, but on different models, data, and judges. One careful
 comparison found that only one variant beat its starting point, and the
 authors of several methods find that data and tuning matter more than
 the choice of loss.</p>
@@ -1425,7 +1425,7 @@ if undesirable</td>
 </table>
 <p>RPO and KTO do not fit the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Δ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\log\sigma(\Delta)</annotation></semantics></math>
-form exactly; the table gives their losses in the same notation. RPO’s
+form exactly. The table gives their losses in the same notation. RPO’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>η</mi><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">O</mi></mrow></msub><annotation encoding="application/x-tex">\eta_{\mathrm{RPO}}</annotation></semantics></math>
 scales the reward gap (Nemotron-4 fixes it at 1), and KTO’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>y</mi></msub><annotation encoding="application/x-tex">w_y</annotation></semantics></math>
@@ -1462,7 +1462,7 @@ quality initially improves with an increasing target margin but degrades
 when the margin becomes too
 large</span><label id="note-52" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.14734v3#S2.SS3.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px1.p2">Meng et al. 2024, Section 2.3 The SimPO Objective, ‘Target reward margin’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.14734" target="_blank" rel="noopener" data-title="SimPO: Simple Preference Optimization with a Reference-Free Reward" data-authors="Yu Meng, Mengzhou Xia, Danqi Chen">Meng et al. 2024</a>).
-Without a reference there is no KL term; the authors find that <span
+Without a reference there is no KL term. The authors find that <span
 class="claim" src="2405.14734v3#S2.SS3.SSS0.Px3.p1">a combination of
 practical factors (a small learning rate, diverse preference data and
 the robustness of large models) keeps the KL divergence from the
@@ -1491,7 +1491,7 @@ Its loss is the negative log-likelihood of
 plus
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">R</mi></mrow></msub><annotation encoding="application/x-tex">w_{\mathrm{OR}}</annotation></semantics></math>
 times the negative log-sigmoid of the log odds ratio, computed from the
-policy alone; <span class="claim" src="2403.07691v2#S4.SS2.p1">the
+policy alone: <span class="claim" src="2403.07691v2#S4.SS2.p1">the
 objective function of ORPO in Equation 6 consists of two components: 1)
 supervised fine-tuning (SFT) loss (
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℒ</mi><mrow><mi>S</mi><mi>F</mi><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">\mathcal{L}_{SFT}</annotation></semantics></math>
@@ -1524,7 +1524,7 @@ model’s gap, not a push to make the former as large as possible.</p>
 <p>MaPPO makes a similar point from a different derivation. <span
 class="claim" src="2507.21183v7#S1.p2">By considering only the relative
 likelihoods within each pair, DPO overlooks the absolute reward
-magnitude</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>;
+magnitude</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>.
 MaPPO <span class="claim" src="2507.21183v7#abstract">integrates prior
 reward estimates into a principled Maximum a Posteriori (MaP)
 objective</span><label id="note-58" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.21183v7#abstract" target="_blank" rel="noopener" title="paragraph abstract">Lan et al. 2025, abstract</a></span></span>
@@ -1542,7 +1542,7 @@ function</span><label id="note-59" for="sn-74" class="margin-toggle sidenote-num
 (<a class="cite" href="https://arxiv.org/abs/2507.21183" target="_blank" rel="noopener" data-title="MaPPO: Maximum a Posteriori Preference Optimization with Prior Knowledge" data-authors="Guangchen Lan, Sipeng Zhang, Tianle Wang, and 7 others">Lan et al. 2025</a>).</p>
 <h3 id="kto-single-responses-instead-of-pairs">KTO: single responses
 instead of pairs</h3>
-<p>Pairs are expensive to collect; a label on a single response (a
+<p>Pairs are expensive to collect. A label on a single response (a
 thumbs-up or thumbs-down) is cheap. <span class="claim"
 src="2402.01306v5#S1.p4">KTO only requires a binary signal of whether an
 output is desirable or undesirable for an
@@ -1569,9 +1569,9 @@ is a KL divergence and has to be estimated during training. KTO uses a
 shortcut: <span class="claim" src="2402.01306v5#S4.SS1.SSS0.Px1.p1">we
 take a biased but convenient estimate by shifting outputs in the same
 microbatch</span><label id="note-62" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.01306v5#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Ethayarajh et al. 2024, Section 4.1 Derivation, ‘KL Estimate’</a></span></span>,
-pairing each prompt with another example’s response; <span class="claim"
-src="2402.01306v5#S4.SS1.SSS0.Px1.p2">although it costs an additional
-forward
+pairing each prompt with another example’s response, and <span
+class="claim" src="2402.01306v5#S4.SS1.SSS0.Px1.p2">although it costs an
+additional forward
 pass</span><label id="note-63" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.01306v5#S4.SS1.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p2">Ethayarajh et al. 2024, Section 4.1 Derivation, ‘KL Estimate’</a></span></span>,
 this avoids sampling from the policy
 (<a class="cite" href="https://arxiv.org/abs/2402.01306" target="_blank" rel="noopener" data-title="KTO: Model Alignment as Prospect Theoretic Optimization" data-authors="Kawin Ethayarajh, Winnie Xu, Niklas Muennighoff, and 2 others">Ethayarajh et al. 2024</a>).
@@ -1601,7 +1601,7 @@ src="2507.21183v7#S3.SS2.SSS0.Px2.p1">the gradient norm of MaPPO is
 upper-bounded compared to DPO, leading to less aggressive
 updates</span><label id="note-67" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.21183v7#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px2.p1">Lan et al. 2025, Section 3.2 Analysis of MaPPO, ‘Gradient Dynamics Analysis’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2507.21183" target="_blank" rel="noopener" data-title="MaPPO: Maximum a Posteriori Preference Optimization with Prior Knowledge" data-authors="Guangchen Lan, Sipeng Zhang, Tianle Wang, and 7 others">Lan et al. 2025</a>).
-The prior can come from any scorer; the paper assumes rewards in
+The prior can come from any scorer. The paper assumes rewards in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1, 0]</annotation></semantics></math>
 <span class="claim" src="2507.21183v7#S3.SS1.p2">obtained from an
 oracle, e.g., a pre-trained reward
@@ -1618,8 +1618,8 @@ settings</h3>
 <li><strong>SimPO</strong>: <span class="claim"
 src="2405.14734v3#abstract">SimPO outperforms DPO by up to 6.4 points on
 AlpacaEval 2 and by up to 7.5 points on
-Arena-Hard</span><label id="note-69" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.14734v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Meng et al. 2024, abstract</a></span></span>;
-its best model, <span class="claim" src="2405.14734v3#abstract">built on
+Arena-Hard</span><label id="note-69" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.14734v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Meng et al. 2024, abstract</a></span></span>.
+Its best model, <span class="claim" src="2405.14734v3#abstract">built on
 Gemma-2-9B-it, achieves a 72.4% length-controlled win rate on AlpacaEval
 2, a 59.1% win rate on
 Arena-Hard</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
@@ -1627,7 +1627,7 @@ Arena-Hard</span><sup class="sn-ref"><a href="#note-69" title="Same source as no
 On that model, the paper’s DPO baseline scores <span class="claim"
 src="2405.14734v3#A10.T17">67.8 and
 58.9</span><label id="note-70" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.14734v3#A10.T17" target="_blank" rel="noopener" title="paragraph A10.T17">Meng et al. 2024, Table 17</a></span></span>,
-so the gain there is 4.6 and 0.2 points (our arithmetic); the “up to”
+so the gain there is 4.6 and 0.2 points (our arithmetic). The “up to”
 figures come from other set-ups
 (<a class="cite" href="https://arxiv.org/abs/2405.14734" target="_blank" rel="noopener" data-title="SimPO: Simple Preference Optimization with a Reference-Free Reward" data-authors="Yu Meng, Mengzhou Xia, Danqi Chen">Meng et al. 2024</a>).</li>
 <li><strong>KTO</strong>: <span class="claim"
@@ -1648,8 +1648,8 @@ and 7.32 on MT-Bench
 <li><strong>RPO</strong>: over Nemotron-4 340B’s three RPO rounds, <span
 class="claim" src="2406.11704v2#S3.SS4.SSS1.p3">MT-Bench increases from
 7.90 to 8.22 and IFEval Prompt-Strict-Acc increases from 61.7 to
-79.9</span><label id="note-72" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.11704v2#S3.SS4.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p3">Nvidia et al. 2024, Section 3.4 Instruct Model Evaluation, ‘3.4.1 Automatic Benchmarks’</a></span></span>;
-the comparison is against the model’s own DPO checkpoint, not against a
+79.9</span><label id="note-72" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.11704v2#S3.SS4.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p3">Nvidia et al. 2024, Section 3.4 Instruct Model Evaluation, ‘3.4.1 Automatic Benchmarks’</a></span></span>.
+The comparison is against the model’s own DPO checkpoint, not against a
 tuned alternative
 (<a class="cite" href="https://arxiv.org/abs/2406.11704" target="_blank" rel="noopener" data-title="Nemotron-4 340B Technical Report" data-authors="Nvidia, :, Bo Adler, and 80 others">Nvidia et al. 2024</a>).</li>
 <li><strong>MaPPO</strong>: <span class="claim"
@@ -1662,10 +1662,10 @@ Arena-Hard</span><label id="note-73" for="sn-91" class="margin-toggle sidenote-n
 (<a class="cite" href="https://arxiv.org/abs/2507.21183" target="_blank" rel="noopener" data-title="MaPPO: Maximum a Posteriori Preference Optimization with Prior Knowledge" data-authors="Guangchen Lan, Sipeng Zhang, Tianle Wang, and 7 others">Lan et al. 2025</a>).</li>
 </ul>
 <p>These numbers cannot be put side by side. They come from different
-base models, preference data, judges and DPO baselines, and several are
+base models, preference data, judges, and DPO baselines, and several are
 maxima over settings. Comparisons under one protocol are rarer and less
-favourable: in Tülu 3’s tests of DPO, SimPO and length-normalised DPO on
-UltraFeedback, starting from an early Tülu 3 SFT checkpoint, <span
+favourable: in Tülu 3’s tests of DPO, SimPO, and length-normalised DPO
+on UltraFeedback, starting from an early Tülu 3 SFT checkpoint, <span
 class="claim" src="2411.15124v5#S5.SS4.SSS1.p1">only length-normalized
 DPO outperformed our base checkpoint
 overall</span><label id="note-74" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S5.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.SSS1.p1">Lambert et al. 2024a, Section 5.4 Preference Tuning Recipe and Analyses, ‘5.4.1 Hyperparameter and Algorithm De…</a></span></span>
@@ -1690,29 +1690,30 @@ better</span><label id="note-75" for="sn-95" class="margin-toggle sidenote-numbe
 </section>
 <section id="cost-of-each-method-models-in-memory-passes-and-generation"
 class="core">
-<h2>4. Cost of each method: models in memory, passes and generation</h2>
+<h2>4. Cost of each method: models in memory, passes, and
+generation</h2>
 <div class="l1">
 <p><strong>In short.</strong> A model being trained takes about eight
 times the memory of the same model kept frozen, because training also
 stores gradients and optimiser state. RLHF with PPO trains two models
 (the policy and a value model) and keeps two frozen (the reference and
-the reward model); DPO trains one and keeps one frozen; SimPO and ORPO
-keep only the policy. For a 70-billion-parameter policy, that is roughly
-2.5, 1.3 and 1.1 terabytes before any activations, or 32, 16 and 14
-GPUs’ worth of memory. The value model, not the reference, is the
+the reward model), DPO trains one and keeps one frozen, and SimPO and
+ORPO keep only the policy. For a 70-billion-parameter policy, that is
+roughly 2.5, 1.3, and 1.1 terabytes before any activations, or 32, 16,
+and 14 GPUs’ worth of memory. The value model, not the reference, is the
 expensive extra: it is one reason InstructGPT used small reward and
 value models, and later RL methods drop the value model altogether. PPO
 also has to generate answers at every step, which offline methods do
-not; in Tülu 3 this made PPO about fourteen times as expensive as DPO
+not. In Tülu 3 this made PPO about fourteen times as expensive as DPO
 for similar results.</p>
 </div>
 <h3 id="the-accounting">The accounting</h3>
 <p>1.1 §3 counts 16 bytes of static state per trained parameter under
-mixed-precision Adam (BF16 weights and gradients, an FP32 master copy
+mixed-precision Adam (BF16 weights and gradients, an FP32 master copy,
 and two FP32 moments) and 2 bytes per parameter of a frozen BF16 copy. A
 frozen model therefore costs one eighth of a trained one of the same
-size. Activations, the KV cache during generation and communication
-buffers come on top and depend on batch and sequence length; this
+size. Activations, the KV cache during generation, and communication
+buffers come on top and depend on batch and sequence length. This
 section counts only static state, which is the part that each method’s
 design fixes.</p>
 <p>Per method, the resident models are:</p>
@@ -1753,7 +1754,7 @@ value models of the same size, PPO holds 2.52 TB (32 H100s), DPO and KTO
 value models: PPO falls from 6.30 TB (79 H100s) to 3.26 TB (41), 48%
 less; at 8B, the reference is 16 of DPO’s 144 GB.
 <strong>Simplified:</strong> static state only (no activations, KV
-cache, generation engine or buffers); one PPO epoch; FLOPs per token in
+cache, generation engine, or buffers); one PPO epoch; FLOPs per token in
 the readout ignore that decoding is limited by memory bandwidth.</p>
 </div>
 <h3 id="worked-numbers-for-the-running-example">Worked numbers for the
@@ -1822,7 +1823,7 @@ needing to keep the extra set of model weights in memory (going from
 needing the current policy, the reference policy, and a value function,
 to just the first two
 copies)</span><label id="note-78" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.12501v13#S6.SS2.SSS8.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS8.p2">Lambert 2025, Section 6.2 Policy Gradient Algorithms, ‘6.2.8 Group Relative Policy Optimization (GRPO)’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2504.12501" target="_blank" rel="noopener" data-title="Reinforcement Learning from Human Feedback" data-authors="Nathan Lambert">Lambert 2025</a>);
+(<a class="cite" href="https://arxiv.org/abs/2504.12501" target="_blank" rel="noopener" data-title="Reinforcement Learning from Human Feedback" data-authors="Nathan Lambert">Lambert 2025</a>).
 6.3 treats those methods.</p>
 <h3 id="the-reference-models-share-of-memory">The reference model’s
 share of memory</h3>
@@ -1839,7 +1840,7 @@ passes with the reference
 model</span><label id="note-79" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.14734v3#S4.SS4.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px5.p1">Meng et al. 2024, Section 4.4 In-Depth Analysis of DPO vs. SimPO, ‘SimPO is more memory and compute-efficie…</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2405.14734" target="_blank" rel="noopener" data-title="SimPO: Simple Preference Optimization with a Reference-Free Reward" data-authors="Yu Meng, Mengzhou Xia, Danqi Chen">Meng et al. 2024</a>).
 The accounting above reconciles them: counting weights only, two copies
-become one, a 50% cut; counting a trained copy’s full state, the
+become one, a 50% cut. Counting a trained copy’s full state, the
 reference is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>+</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>11</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">2/(16+2) = 11\%</annotation></semantics></math>
 of DPO’s static memory, close to SimPO’s measured 10% (our arithmetic).
@@ -1869,7 +1870,7 @@ for a forward and backward pass, one response token of a DPO pair costs
 for the policy plus
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">2N</annotation></semantics></math>
 for the reference,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">8N</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">8N</annotation></semantics></math>.
 SimPO and ORPO cost
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>,
 25% less (our arithmetic). Cached DPO also spends
@@ -1895,7 +1896,7 @@ Half the forward passes is a quarter of the FLOPs, since the backward
 pass, which only the policy needs, costs twice a forward. SimPO’s
 measured 20% less run time is close to that quarter. Caching the
 reference therefore saves compute only if the data is used for more than
-one epoch; its main saving is memory.</p>
+one epoch. Its main saving is memory.</p>
 <p>KTO adds one more forward pass of policy and reference on a
 mismatched pair to estimate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{ref}}</annotation></semantics></math>
@@ -1926,7 +1927,7 @@ hours using two nodes, whereas the DPO runtime is about 4 hours using a
 single
 node</span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup>,
 fourteen times the node-hours for a slightly lower score (our
-arithmetic); the team concluded that <span class="claim"
+arithmetic). The team concluded that <span class="claim"
 src="2411.15124v5#S5.SS4.SSS1.Px2.p2">iterating with RM and PPO is more
 expensive than iterating with DPO, so we decided to do most of our
 preference tuning experiments via
@@ -1944,19 +1945,19 @@ class="core">
 <p><strong>In short.</strong> Human preference labels are slow and
 costly, so models now write most of them. In constitutional AI, a model
 critiques and rewrites its own answers against a short list of written
-principles, then judges which of two answers better follows them; those
-judgements train the reward model. Comparisons of AI and human labels on
-the same tasks found the resulting policies about equally preferred by
-people, at a labelling cost more than ten times lower. Open models now
-build their preference data almost entirely this way: Nemotron-4 340B
-used about 20,000 human-labelled examples and synthesised over 98% of
-the rest. The judges have known biases (towards longer answers, towards
-their own outputs, towards whichever answer is shown first), which the
-data pipelines have to control.</p>
+principles, then judges which of two answers better follows them, and
+those judgements train the reward model. Comparisons of AI and human
+labels on the same tasks found the resulting policies about equally
+preferred by people, at a labelling cost more than ten times lower. Open
+models now build their preference data almost entirely this way:
+Nemotron-4 340B used about 20,000 human-labelled examples and
+synthesised over 98% of the rest. The judges have known biases (towards
+longer answers, towards their own outputs, towards whichever answer is
+shown first), which the data pipelines have to control.</p>
 </div>
 <h3 id="constitutional-ai">Constitutional AI</h3>
 <p>Anthropic’s constitutional AI (CAI) trains a model to be harmless
-without human labels of harm; <span class="claim"
+without human labels of harm: <span class="claim"
 src="2212.08073v1#abstract">the only human oversight is provided through
 a list of rules or
 principles</span><label id="note-82" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.08073v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Bai et al. 2022, abstract</a></span></span>
@@ -1983,7 +1984,7 @@ preferences</span><sup class="sn-ref"><a href="#note-82" title="Same source as n
 which serves as the reward for RL as in §1
 (<a class="cite" href="https://arxiv.org/abs/2212.08073" target="_blank" rel="noopener" data-title="Constitutional AI: Harmlessness from AI Feedback" data-authors="Yuntao Bai, Saurav Kadavath, Sandipan Kundu, and 48 others">Bai et al. 2022</a>).
 The first phase is supervised fine-tuning on model-written
-demonstrations; the second is RLHF with AI labels, which later work
+demonstrations, and the second is RLHF with AI labels, which later work
 calls RLAIF.</p>
 <p>The target was a specific failure of human labels. Earlier models
 trained on human preferences for helpfulness and harmlessness had become
@@ -1995,8 +1996,8 @@ crowdworkers</span><label id="note-85" for="sn-115" class="margin-toggle sidenot
 The RL-CAI model <span class="claim" src="2212.08073v1#S4.SS4.p1">is
 virtually never evasive, and often gives nuanced and harmless responses
 to most red teaming
-prompts</span><label id="note-86" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.08073v1#S4.SS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.p1">Bai et al. 2022, Section 4.4 Harmlessness vs. Evasiveness</a></span></span>;
-in the paper’s 52B-parameter comparisons, <span class="claim"
+prompts</span><label id="note-86" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.08073v1#S4.SS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.p1">Bai et al. 2022, Section 4.4 Harmlessness vs. Evasiveness</a></span></span>.
+In the paper’s 52B-parameter comparisons, <span class="claim"
 src="2212.08073v1#S1.F2">the RL-CAI models trained with AI feedback
 learn to be less harmful at a given level of
 helpfulness</span><label id="note-87" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.08073v1#S1.F2" target="_blank" rel="noopener" title="paragraph S1.F2">Bai et al. 2022, Figure 2</a></span></span>
@@ -2059,7 +2060,7 @@ the policy’s outputs drift away from those the reward model saw
 Direct RLAIF (d-RLAIF) <span class="claim"
 src="2309.00267v3#S1.p4">circumvents reward model training by obtaining
 rewards directly from an off-the-shelf LLM during
-RL</span><sup class="sn-ref"><a href="#note-94" title="Same source as note 94">94</a></sup>;
+RL</span><sup class="sn-ref"><a href="#note-94" title="Same source as note 94">94</a></sup>:
 <span class="claim" src="2309.00267v3#S2.SS2.SSS2.p3">in d-RLAIF, the
 LLM is prompted to rate the quality of a generation between 1 and
 10</span><label id="note-96" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.00267v3#S2.SS2.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p3">Lee et al. 2023, Section 2.2 Reinforcement Learning from AI Feedback, ‘2.2.2 Direct-RLAIF (d-RLAIF)’</a></span></span>,
@@ -2075,7 +2076,7 @@ policy (PaLM 2 XS, the judge d-RLAIF used too), and d-RLAIF won 60% of
 head-to-head comparisons with it
 (<a class="cite" href="https://arxiv.org/abs/2309.00267" target="_blank" rel="noopener" data-title="RLAIF vs. RLHF: Scaling Reinforcement Learning from Human Feedback with AI Feedback" data-authors="Harrison Lee, Samrat Phatale, Hassan Mansoor, and 8 others">Lee et al. 2023</a>).
 In systems terms d-RLAIF moves cost from training a reward model to
-running the judge inside the RL loop, one call per sampled response; Lee
+running the judge inside the RL loop, one call per sampled response. Lee
 et al. <span class="claim" src="2309.00267v3#S4.SS3.p1">use the smaller
 instruction-tuned PaLM 2 XS as our AI labeler to reduce compute
 costs</span><label id="note-98" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.00267v3#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Lee et al. 2023, Section 4.3 D-RLAIF</a></span></span>
@@ -2083,7 +2084,7 @@ costs</span><label id="note-98" for="sn-130" class="margin-toggle sidenote-numbe
 <h3 id="synthetic-preference-data-at-scale">Synthetic preference data at
 scale</h3>
 <p>Open models now produce their preference data with models at every
-step: prompts, responses and judgements. Nemotron-4 340B is an explicit
+step: prompts, responses, and judgements. Nemotron-4 340B is an explicit
 case: <span class="claim" src="2406.11704v2#S3.SS2.p1">we relied on only
 approximately 20K human-annotated data (10K for supervised fine-tuning,
 10K Helpsteer2 data for reward model training and preference
@@ -2187,7 +2188,7 @@ benchmark questions on which the student is later evaluated.</p>
 operates by curating new candidate completions, filtering them based on
 a trained reward model, and then instruction fine-tuning the original
 model only on the top
-completions</span><label id="note-109" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.12501v13#S9.p2" target="_blank" rel="noopener" title="paragraph S9.p2">Lambert 2025, Section 9 Rejection Sampling</a></span></span>;
+completions</span><label id="note-109" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.12501v13#S9.p2" target="_blank" rel="noopener" title="paragraph S9.p2">Lambert 2025, Section 9 Rejection Sampling</a></span></span>.
 Lambert calls it <span class="claim" src="2504.12501v13#S9.p1">one of
 the most widely used yet least documented
 methods</span><label id="note-110" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.12501v13#S9.p1" target="_blank" rel="noopener" title="paragraph S9.p1">Lambert 2025, Section 9 Rejection Sampling</a></span></span>
@@ -2205,13 +2206,13 @@ method becomes self-training. STaR (Self-Taught Reasoner) has a model
 answer many questions, prompted with a few rationale
 examples</span><label id="note-111" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.14465v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zelikman et al. 2022, abstract</a></span></span>,
 keeps those that reach the correct answer, generates a rationale given
-the answer when it fails, fine-tunes on the result and repeats
+the answer when it fails, fine-tunes on the result, and repeats
 (<a class="cite" href="https://arxiv.org/abs/2203.14465" target="_blank" rel="noopener" data-title="STaR: Bootstrapping Reasoning With Reasoning" data-authors="Eric Zelikman, Yuhuai Wu, Jesse Mu, Noah D. Goodman">Zelikman et al. 2022</a>).
 Rejection-sampling fine-tuning (RFT) <span class="claim"
 src="2308.01825v2#abstract">uses supervised models to generate and
 collect correct reasoning paths as augmented fine-tuning
-datasets</span><label id="note-112" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2308.01825v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yuan et al. 2023, abstract</a></span></span>;
-combining several models’ samples, it <span class="claim"
+datasets</span><label id="note-112" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2308.01825v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yuan et al. 2023, abstract</a></span></span>.
+Combining several models’ samples, it <span class="claim"
 src="2308.01825v2#abstract">push[es] LLaMA-7B to an accuracy of 49.3% on
 GSM8K which outperforms the supervised fine-tuning (SFT) accuracy of
 35.9%</span><sup class="sn-ref"><a href="#note-112" title="Same source as note 112">112</a></sup>
@@ -2270,7 +2271,7 @@ pool gave no substantial gain
 <p>LIMO went further, with <span class="claim"
 src="2502.03387v3#S1.p4">a compact yet potent dataset of just 800
 training
-samples</span><label id="note-120" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03387v3#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Ye et al. 2025c, Section 1 Introduction</a></span></span>;
+samples</span><label id="note-120" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03387v3#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Ye et al. 2025c, Section 1 Introduction</a></span></span>:
 <span class="claim" src="2502.03387v3#abstract">through simple
 supervised fine-tuning, our model, LIMO, achieves 63.3% accuracy on
 AIME24 and 95.6% on
@@ -2290,16 +2291,16 @@ src="2502.03387v3#S6.SS2.SSS0.Px3.p1">32.3% vs. base model’s
 (<a class="cite" href="https://arxiv.org/abs/2502.03387" target="_blank" rel="noopener" data-title="LIMO: Less is More for Reasoning" data-authors="Yixin Ye, Zhen Huang, Yang Xiao, and 3 others">Ye et al. 2025c</a>).</p>
 <p>At the other end of the scale, OpenThoughts studied the data pipeline
 <span class="claim" src="2506.04178v2#abstract">with 1,000+ controlled
-experiments</span><label id="note-123" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.04178v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Guha et al. 2025, abstract</a></span></span>;
-<span class="claim" src="2506.04178v2#abstract">scaling the pipeline to
-1.2M examples and using QwQ-32B as teacher yields our OpenThinker3-7B
+experiments</span><label id="note-123" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.04178v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Guha et al. 2025, abstract</a></span></span>,
+and <span class="claim" src="2506.04178v2#abstract">scaling the pipeline
+to 1.2M examples and using QwQ-32B as teacher yields our OpenThinker3-7B
 model</span><sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>,
 which reaches <span class="claim" src="2506.04178v2#abstract">53% on
 AIME 2025, 51% on LiveCodeBench 06/24-01/25, and 54% on GPQA
 Diamond</span><sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2506.04178" target="_blank" rel="noopener" data-title="OpenThoughts: Data Recipes for Reasoning Models" data-authors="Etash Guha, Ryan Marten, Sedrick Keh, and 47 others">Guha et al. 2025</a>).
 The small-set and large-set results are consistent: small sets elicit
-what a strong base model already knows; large sets teach a 7B model
+what a strong base model already knows, and large sets teach a 7B model
 more.</p>
 <h3 id="delta-learning">Delta learning</h3>
 <p>Distillation by SFT stops improving once the student imitates the
@@ -2374,11 +2375,11 @@ tension between recall and false positives arises.</p>
 </section>
 <section id="limits-overoptimisation-length-and-the-alignment-tax"
 class="core">
-<h2>7. Limits: overoptimisation, length and the alignment tax</h2>
+<h2>7. Limits: overoptimisation, length, and the alignment tax</h2>
 <div class="l1">
 <p><strong>In short.</strong> A reward model is an imperfect stand-in
 for human judgement. Optimised against, its score keeps rising while
-true quality rises, peaks and then falls: Goodhart’s law, measured. A
+true quality rises, peaks, and then falls: Goodhart’s law, measured. A
 larger reward model, or more data to train it, delays the peak. The
 cheapest way for a policy to raise a reward model’s score is often to
 write longer answers, and much of RLHF’s measured gain can be reproduced
@@ -2390,7 +2391,7 @@ final RL stage.</p>
 </div>
 <h3 id="overoptimisation-of-the-reward-model">Overoptimisation of the
 reward model</h3>
-<p>Gao, Schulman and Hilton measured the effect directly. <span
+<p>Gao, Schulman, and Hilton measured the effect directly. <span
 class="claim" src="2210.10760v1#abstract">Because the reward model is an
 imperfect proxy, optimizing its value too much can hinder ground truth
 performance, in accordance with Goodhart’s
@@ -2426,9 +2427,9 @@ R_{\mathrm{gold}}^{\mathrm{bon}}(d_{\mathrm{KL}}) = d_{\mathrm{KL}}\,(a_{\mathrm
 </annotation></semantics></math> with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">R(0) = 0</annotation></semantics></math>
 by definition and coefficients that depend on the proxy reward model’s
-size, the amount of data and the policy
+size, the amount of data, and the policy
 (<a class="cite" href="https://arxiv.org/abs/2210.10760" target="_blank" rel="noopener" data-title="Scaling Laws for Reward Model Overoptimization" data-authors="Leo Gao, John Schulman, Jacob Hilton">Gao et al. 2022</a>).
-Both rise, peak and fall: the gold score of
+Both rise, peak, and fall: the gold score of
 best-of-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 peaks at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo>=</mo><mi>a</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d_{\mathrm{KL}} = a/(2b)</annotation></semantics></math>,
@@ -2449,7 +2450,7 @@ distances for BoN are computed analytically:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">KL</mtext><mrow><mtext mathvariant="normal">bo</mtext><mi>n</mi></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo>−</mo><mfrac><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><mi>n</mi></mfrac></mrow><annotation encoding="application/x-tex">\text{KL}_{\text{bo}n}=\log n-\frac{n-1}{n}</annotation></semantics></math></span><label id="note-137" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.10760v1#S2.p4" target="_blank" rel="noopener" title="paragraph S2.p4">Gao et al. 2022, Section 2 Methodology</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2210.10760" target="_blank" rel="noopener" data-title="Scaling Laws for Reward Model Overoptimization" data-authors="Leo Gao, John Schulman, Jacob Hilton">Gao et al. 2022</a>).
 It grows only logarithmically: best-of-2 is 0.19 nats, best-of-10 1.40,
-best-of-1,000 5.91 and best-of-60,000 10.0 (our arithmetic). The forms
+best-of-1,000 5.91, and best-of-60,000 10.0 (our arithmetic). The forms
 held up as a prediction: after fitting on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≤</mo><mn>1</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">n \le 1{,}000</annotation></semantics></math>,
 the authors <span class="claim" src="2210.10760v1#S3.SS1.p2">performed a
@@ -2509,10 +2510,10 @@ sizes</span><label id="note-140" for="sn-184" class="margin-toggle sidenote-numb
 <li><strong>Reward-model data.</strong> <span class="claim"
 src="2210.10760v1#S3.SS3.p1">More data leads to better gold scores and
 less
-goodharting</span><label id="note-141" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.10760v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Gao et al. 2022, Section 3.3 Scaling with RM Data Size</a></span></span>;
-<span class="claim" src="2210.10760v1#S3.SS3.p2">for amounts of data
-less than around 2,000 comparisons, there is very little improvement
-over near-chance
+goodharting</span><label id="note-141" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.10760v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Gao et al. 2022, Section 3.3 Scaling with RM Data Size</a></span></span>,
+though <span class="claim" src="2210.10760v1#S3.SS3.p2">for amounts of
+data less than around 2,000 comparisons, there is very little
+improvement over near-chance
 loss</span><label id="note-142" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.10760v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Gao et al. 2022, Section 3.3 Scaling with RM Data Size</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2210.10760" target="_blank" rel="noopener" data-title="Scaling Laws for Reward Model Overoptimization" data-authors="Leo Gao, John Schulman, Jacob Hilton">Gao et al. 2022</a>).</li>
 <li><strong>Best-of-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
@@ -2521,8 +2522,8 @@ function of the KL divergence, reinforcement learning tends to be slower
 than best-of-
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 sampling at both optimization and
-overoptimization</span><sup class="sn-ref"><a href="#note-139" title="Same source as note 139">139</a></sup>;
-since the two spend KL very differently, <span class="claim"
+overoptimization</span><sup class="sn-ref"><a href="#note-139" title="Same source as note 139">139</a></sup>.
+Since the two spend KL very differently, <span class="claim"
 src="2210.10760v1#S3.SS5.SSS0.Px1.p1">KL distance is an inadequate
 metric for quantity of
 (over)optimization</span><label id="note-143" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.10760v1#S3.SS5.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS0.Px1.p1">Gao et al. 2022, Section 3.5 RL vs BoN, ‘RL is far less KL-efficient than BoN’</a></span></span>
@@ -2568,8 +2569,8 @@ They recommend fresh data instead: <span class="claim"
 src="2210.10760v1#S4.SS3.p1">it is preferable to use an online setup, in
 which fresh human feedback data is periodically used to train a new
 reward
-model</span><label id="note-148" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.10760v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Gao et al. 2022, Section 4.3 Implications for iterated RLHF</a></span></span>;
-under simplifying assumptions, splitting the optimisation into
+model</span><label id="note-148" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.10760v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Gao et al. 2022, Section 4.3 Implications for iterated RLHF</a></span></span>.
+Under simplifying assumptions, splitting the optimisation into
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 rounds with fresh reward models <span class="claim"
 src="2210.10760v1#S4.SS3.p2">raises the final gold score by
@@ -2640,11 +2641,11 @@ to length biases in the preference data, and, <span class="claim"
 src="2310.03716v2#S1.p6">testing anti-length interventions on the
 preference data, reward-model training, rollouts, reward scores and the
 KL loss, found that no strategy works for all
-settings</span><label id="note-156" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.03716v2#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Singhal et al. 2023, Section 1 Introduction</a></span></span>;
-the finding is scoped to the three datasets they study
+settings</span><label id="note-156" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.03716v2#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Singhal et al. 2023, Section 1 Introduction</a></span></span>.
+The finding is scoped to the three datasets they study
 (<a class="cite" href="https://arxiv.org/abs/2310.03716" target="_blank" rel="noopener" data-title="A Long Way to Go: Investigating Length Correlations in RLHF" data-authors="Prasann Singhal, Tanya Goyal, Jiacheng Xu, Greg Durrett">Singhal et al. 2023</a>).</p>
 <p>Direct methods meet length through their margin. DPO’s summed
-log-probability penalises long responses; SimPO normalises by length,
+log-probability penalises long responses. SimPO normalises by length,
 and reports that <span class="claim"
 src="2405.14734v3#S4.SS1.SSS0.Px4.p1">removing the length normalization
 has the most negative impact on the results. Our examination reveals
@@ -2669,7 +2670,7 @@ src="2405.14734v3#A10.T16">78.5</span><label id="note-159" for="sn-210" class="m
 to <span class="claim"
 src="2405.14734v3#A10.T16">57.4</span><sup class="sn-ref"><a href="#note-159" title="Same source as note 159">159</a></sup>
 and MMLU from 61.7 to 54.9, a loss of 21.1 points on GSM8K (our
-arithmetic); <span class="claim"
+arithmetic), though <span class="claim"
 src="2405.14734v3#A10.SS0.SSS0.Px1.p1">using a higher learning rate
 results in a stronger model in chat-oriented
 benchmarks</span><label id="note-160" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.14734v3#A10.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A10.SS0.SSS0.Px1.p1">Meng et al. 2024, Appendix J Applying SimPO to Gemma 2 Models (Sept 16, 2024), ‘Performance degradation on…</a></span></span>
@@ -2702,7 +2703,7 @@ answers per question and counts how often they all mean the same thing:
 =790), 40% of questions produce a single semantic cluster across 10
 i.i.d.
 samples</span><label id="note-163" for="sn-217" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-217" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.24124v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu 2026, abstract</a></span></span>
-under one clustering method, and 79% under an embedding-based one; call
+under one clustering method, and 79% under an embedding-based one. Call
 this share the single-cluster rate (SCR)
 (<a class="cite" href="https://arxiv.org/abs/2603.24124" target="_blank" rel="noopener" data-title="The Alignment Tax: Response Homogenization in Aligned LLMs and Its Implications for Uncertainty Estimation" data-authors="Mingyi Liu">Liu 2026</a>).
 The effect follows alignment: <span class="claim"
@@ -2710,7 +2711,7 @@ src="2603.24124v2#abstract">the base model shows 1.0% single-cluster
 rate vs. 28.5% for the instruct
 model</span><sup class="sn-ref"><a href="#note-163" title="Same source as note 163">163</a></sup>
 of Qwen3-14B on a 200-question subset of TruthfulQA, and a
-stage-by-stage ablation of one model family (Mistral-7B, its SFT model
+stage-by-stage ablation of one model family (Mistral-7B, its SFT model,
 and Zephyr, on 200 questions), <span class="claim"
 src="2603.24124v2#abstract">Base 0.0%
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
@@ -2739,11 +2740,11 @@ These are one preprint’s measurements and await replication.</p>
 <h2>8. Evidence</h2>
 <div class="l1">
 <p><strong>In short.</strong> Each method’s paper reports its own gain
-against its own baseline, on its own base model, data and judge, and
+against its own baseline, on its own base model, data, and judge, and
 several report the best case over many settings. The few comparisons run
 under one protocol, such as Tülu 3’s, find smaller differences between
 methods than the papers do. The table lists the main results with the
-setting each was measured in; the rows cannot be ranked against each
+setting each was measured in. The rows cannot be ranked against each
 other.</p>
 </div>
 <table>
@@ -2923,18 +2924,18 @@ use a model as judge. SimPO and MaPPO both report length-controlled
 AlpacaEval 2 win rates judged by GPT-4 Turbo, but ORPO’s AlpacaEval 2.0
 numbers are not described as length-controlled, and RPO reports MT-Bench
 and IFEval instead. SimPO’s and MaPPO’s gains over DPO are on different
-models, data and DPO baselines and cannot be added or ranked. RPO’s gain
-is over its own DPO starting point, not over an alternative trained from
-the same point. The reasoning-distillation results report accuracy on
-small benchmarks, where a few problems move the score by several points
-(Part 8 treats the statistics).</p>
+models, data, and DPO baselines and cannot be added or ranked. RPO’s
+gain is over its own DPO starting point, not over an alternative trained
+from the same point. The reasoning-distillation results report accuracy
+on small benchmarks, where a few problems move the score by several
+points (Part 8 treats the statistics).</p>
 <p><strong>What is missing.</strong> The DPO paper, Christiano et al.’s
-original RLHF paper and generalised advantage estimation are described
-here through later texts. No study surveyed here compares PPO, DPO and
-their successors on one model at frontier scale with matched compute;
+original RLHF paper, and generalised advantage estimation are described
+here through later texts. No study surveyed here compares PPO, DPO, and
+their successors on one model at frontier scale with matched compute.
 Tülu 3’s comparison is the closest, on a development model and without
 tuning PPO. Measurements of memory and time per method are scattered
-(SimPO’s 20% and 10%, Tülu 3’s hours); no paper reports them for all
+(SimPO’s 20% and 10%, Tülu 3’s hours). No paper reports them for all
 methods on one cluster.</p>
 </section>
 <section id="summary-and-defaults" class="core">
@@ -2942,9 +2943,9 @@ methods on one cluster.</p>
 <div class="l1">
 <p><strong>In short.</strong> RLHF fits a reward model to comparisons
 and maximises it with RL while a KL penalty holds the policy near its
-start; it is the most expensive method, with four models in memory and
+start. It is the most expensive method, with four models in memory and
 generation at every step. DPO solves the same objective in closed form
-on fixed pairs, with two models and no generation; its successors change
+on fixed pairs, with two models and no generation. Its successors change
 the margin (length normalisation, a target margin, reward-gap targets)
 or the data (single labels), and drop the reference where they can.
 Models now write most of the labels and much of the training data. Every
@@ -3048,7 +3049,7 @@ as the policy nearly doubles RLHF’s memory, while the reference adds
 about an eighth to DPO’s.</li>
 <li>For an offline preference stage, start from DPO with length
 normalisation and cached reference log-probabilities, the choice of Tülu
-3; tune the learning rate and
+3. Tune the learning rate and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><annotation encoding="application/x-tex">\beta_{\mathrm{KL}}</annotation></semantics></math>
 before changing the loss.</li>
 <li>Build pairs with a clear quality difference (a stronger and a weaker
@@ -3058,14 +3059,14 @@ trained, and control position and length in any model judge.</li>
 (held-out human or rule-based evaluations) during training, stop early,
 and keep learned rewards to short stages, as DeepSeek-R1 does.</li>
 <li>Measure the alignment tax on tasks outside the preference data, such
-as mathematics, knowledge and diversity of answers, and keep a remedy at
-hand (mixing in pre-training or SFT data; averaging with the earlier
-weights).</li>
+as mathematics, knowledge, and diversity of answers, and keep a remedy
+at hand (mixing in pre-training or SFT data, or averaging with the
+earlier weights).</li>
 </ol>
 <p><span class="view" data-status="proposed">Our view: for a team
 choosing between PPO and DPO for the preference stage, the published
 evidence surveyed here does not show a quality difference large enough
-to justify PPO’s four resident models and its generation cost; PPO’s
+to justify PPO’s four resident models and its generation cost. PPO’s
 machinery earns its cost when the reward is a verifier rather than a
 learned model, which is 6.3’s
 setting.</span><label for="mn-222" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-222" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
@@ -3075,7 +3076,7 @@ setting.</span><label for="mn-222" class="margin-toggle">&#8853;</label><input t
 <ol type="1">
 <li><strong>PPO against DPO at scale.</strong> Reports that RL methods
 lead DPO by a small margin come from models of at most 70B and from
-different protocols. Whether the gap grows, shrinks or vanishes at
+different protocols. Whether the gap grows, shrinks, or vanishes at
 frontier scale, with matched compute and tuning, has not been measured
 in the studies surveyed here.</li>
 <li><strong>Overoptimisation with real labels.</strong> Gao et al.’s
@@ -3125,14 +3126,14 @@ a single-protocol comparison that tempers both.</li>
 Answers
 </summary>
 <ol type="1">
-<li>Reward-model overoptimisation (Goodhart’s law). Limits: early
+<li>Reward-model overoptimisation (Goodhart’s law). Limits: (i) early
 stopping or a KL penalty, which in Gao et al.’s setting acts like early
-stopping; a larger reward model or more comparison data, which move the
-gold peak to larger KL; fresh reward models trained on new data in
-rounds; confining the learned reward to a short final stage, as
-DeepSeek-R1 does with 400 of 1,700 steps after observing reward hacking.
-Length-balanced data and multi-attribute reward models limit the
-commonest exploit.</li>
+stopping, (ii) a larger reward model or more comparison data, which move
+the gold peak to larger KL, (iii) fresh reward models trained on new
+data in rounds, and (iv) confining the learned reward to a short final
+stage, as DeepSeek-R1 does with 400 of 1,700 steps after observing
+reward hacking. Length-balanced data and multi-attribute reward models
+limit the commonest exploit.</li>
 <li>The implicit reward
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>π</mi><mi>θ</mi></msub><mi>/</mi><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>β</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\beta_{\mathrm{KL}}\log(\pi_\theta/\pi_{\mathrm{ref}}) + \beta_{\mathrm{KL}}\log Z(x)</annotation></semantics></math>
 enters the Bradley–Terry probability only through the difference between
@@ -3140,13 +3141,14 @@ the two responses of a pair, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\beta_{\mathrm{KL}}\log Z(x)</annotation></semantics></math>
 is the same for both. DPO needs the reference policy’s log-probabilities
 (as RLHF needs them for the KL term) and preference data; it needs no
-reward model, no value model and no generation during training.</li>
+reward model, no value model, and no generation during training.</li>
 <li>PPO:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>1.12</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>0.14</mn><mo>=</mo><mn>2.52</mn></mrow><annotation encoding="application/x-tex">2\times1.12 + 2\times0.14 = 2.52</annotation></semantics></math>
-TB, 32 H100s; DPO:
+TB, 32 H100s. DPO:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.12</mn><mo>+</mo><mn>0.14</mn><mo>=</mo><mn>1.26</mn></mrow><annotation encoding="application/x-tex">1.12 + 0.14 = 1.26</annotation></semantics></math>
-TB, 16; SimPO: 1.12 TB, 14. The trained value model (1.12 TB) accounts
-for most of the difference; the frozen reward model adds 0.14 TB.</li>
+TB, 16. SimPO: 1.12 TB, 14. The trained value model (1.12 TB) accounts
+for most of the difference, and the frozen reward model adds 0.14
+TB.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>1000</mn><mo>−</mo><mn>999</mn><mi>/</mi><mn>1000</mn><mo>=</mo><mn>5.91</mn></mrow><annotation encoding="application/x-tex">\ln 1000 - 999/1000 = 5.91</annotation></semantics></math>
 nats and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>60000</mn><mo>−</mo><mn>59999</mn><mi>/</mi><mn>60000</mn><mo>=</mo><mn>10.0</mn></mrow><annotation encoding="application/x-tex">\ln 60000 - 59999/60000 = 10.0</annotation></semantics></math>
@@ -3163,7 +3165,7 @@ Gemma-2-9B its gain is 4.6 points), while MaPPO’s is one of several
 models, with gains over DPO on the others from +0.64 to +12.32. The
 judge and metric are the same here (length-controlled AlpacaEval 2
 judged by GPT-4 Turbo), so they do not explain the difference. Tülu 3,
-testing DPO, SimPO and length-normalised DPO under one protocol, found
+testing DPO, SimPO, and length-normalised DPO under one protocol, found
 that only length-normalised DPO beat its SFT checkpoint.</li>
 </ol>
 </details>
@@ -3174,17 +3176,17 @@ that only length-normalised DPO beat its SFT checkpoint.</li>
 <li>Ouyang et al., “Training language models to follow instructions with
 human feedback”
 (<a class="cite" href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener" data-title="Training language models to follow instructions with human feedback" data-authors="Long Ouyang, Jeff Wu, Xu Jiang, and 17 others">Ouyang et al. 2022</a>),
-§3 and Appendix C: the RLHF pipeline with its data, hyperparameters and
+§3 and Appendix C: the RLHF pipeline with its data, hyperparameters, and
 the PPO-ptx objective (§1).</li>
 <li>Lambert, <em>Reinforcement Learning from Human Feedback</em>
 (<a class="cite" href="https://arxiv.org/abs/2504.12501" target="_blank" rel="noopener" data-title="Reinforcement Learning from Human Feedback" data-authors="Nathan Lambert">Lambert 2025</a>),
-chapters 5, 6, 8 and 9: reward models, PPO, the DPO derivation step by
-step and rejection sampling, in one notation (§2, §6).</li>
-<li>Gao, Schulman and Hilton, “Scaling laws for reward model
+chapters 5, 6, 8, and 9: reward models, PPO, the DPO derivation step by
+step, and rejection sampling, in one notation (§2, §6).</li>
+<li>Gao, Schulman, and Hilton, “Scaling laws for reward model
 overoptimization”
 (<a class="cite" href="https://arxiv.org/abs/2210.10760" target="_blank" rel="noopener" data-title="Scaling Laws for Reward Model Overoptimization" data-authors="Leo Gao, John Schulman, Jacob Hilton">Gao et al. 2022</a>):
-the synthetic gold-reward setup, the functional forms and the effects of
-reward-model size, data and KL penalty (§7).</li>
+the synthetic gold-reward setup, the functional forms, and the effects
+of reward-model size, data, and KL penalty (§7).</li>
 <li>Lambert et al., “Tülu 3”
 (<a class="cite" href="https://arxiv.org/abs/2411.15124" target="_blank" rel="noopener" data-title="Tulu 3: Pushing Frontiers in Open Language Model Post-Training" data-authors="Nathan Lambert, Jacob Morrison, Valentina Pyatkin, and 20 others">Lambert et al. 2024a</a>),
 §5: an open preference stage at 8B and 70B with its data, its comparison
@@ -3301,6 +3303,6 @@ AI feedback from principles, and its comparison with human feedback
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 221 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-07 · 221 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

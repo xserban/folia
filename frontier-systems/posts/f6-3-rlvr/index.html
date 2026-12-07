@@ -396,7 +396,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Reinforcement learning with verifiable rewards</h1>
 <p class="subtitle">group-relative policy optimization, reward models and reward hacking</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 50 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -433,12 +433,12 @@ have a failure mode at scale, and each of the published algorithms of
 2025 changes one or two of them.</p>
 <p>This lecture asks four questions. How does group relative policy
 optimization (GRPO), the critic-free method behind DeepSeek-R1, work,
-and what does it save over proximal policy optimization (PPO)? Which
+and what does it save over proximal policy optimisation (PPO)? Which
 pathologies appear with long chains of thought and mixture-of-experts
 models, and how do the successors (Dr. GRPO, DAPO, CISPO, GSPO, VAPO,
 and the guardrails of DeepSeek-V3.2 and Olmo 3) change the objective?
 How do the rewards themselves differ: rule-based verifiers, process
-reward models, generative verifiers and rubrics? And how do models game
+reward models, generative verifiers, and rubrics? And how do models game
 verifiers, what does that do to them, and what can a monitor do about
 it?</p>
 <p><strong>Running example.</strong> DeepSeek-R1-Zero was trained from
@@ -464,28 +464,29 @@ shows which guardrails that scale required. DAPO’s ablation on
 Qwen2.5-32B, which adds one change at a time to a GRPO baseline, is the
 controlled comparison.</p>
 <p><strong>Overview.</strong> The background section defines the policy,
-the reward, the advantage and PPO’s clipped objective. §1 derives GRPO
+the reward, the advantage, and PPO’s clipped objective. §1 derives GRPO
 and writes it in one form that every later objective shares. §2 treats
 the biases introduced by normalising over a response’s length and over
-the group’s spread; §3 the clip and why it starves rare tokens; §4
+the group’s spread, §3 the clip and why it starves rare tokens, §4
 token-level against sequence-level importance ratios and the special
-trouble of mixture-of-experts models; §5 the methods that keep or
-replace the value model. §6 compares sources of reward, and §7 reward
-hacking and its monitors. §8 collects the evidence with its settings. A
-summary with a table of defects and remedies, open questions, questions
-to check yourself, further reading and the trail of sources follow.</p>
+trouble of mixture-of-experts models, and §5 the methods that keep or
+replace the value model. §6 compares sources of reward, §7 covers reward
+hacking and its monitors, and §8 collects the evidence with its
+settings. A summary with a table of defects and remedies, open
+questions, questions to check yourself, further reading, and the trail
+of sources follow.</p>
 <p><strong>Related lectures.</strong> 6.2 introduces reward models
 trained on human preferences, KL-regularised PPO and direct preference
-optimisation; this lecture assumes them. Generating rollouts and
-training on them are two phases of one loop (1.3 §5); where they run,
-how weights move between them and what asynchrony costs are the subject
+optimisation, and this lecture assumes them. Generating rollouts and
+training on them are two phases of one loop (1.3 §5). Where they run,
+how weights move between them, and what asynchrony costs are the subject
 of 6.5. The numerical mismatch between the engine that samples and the
-engine that trains, and its corrections, are the subject of 6.6; here it
+engine that trains, and its corrections, are the subject of 6.6. Here it
 appears only as one source of off-policy data. Environments for agents,
-sandboxes and multi-turn credit assignment are in 6.4; verifier-filtered
-synthetic pretraining data in 2.3 §4; mixture-of-experts routing in 3.3;
-benchmark statistics in 1.4 §7; and monitoring of deployed models in
-Part 8.</p>
+sandboxes, and multi-turn credit assignment are in 6.4,
+verifier-filtered synthetic pretraining data in 2.3 §4,
+mixture-of-experts routing in 3.3, benchmark statistics in 1.4 §7, and
+monitoring of deployed models in Part 8.</p>
 <section id="background-policies-rewards-and-the-clipped-objective"
 class="primer core">
 <h2 class="primer">Background: policies, rewards and the clipped
@@ -496,7 +497,7 @@ is a <em>policy</em>: given a prompt, it chooses each next token with
 some probability. A <em>rollout</em> is an answer sampled from it, and a
 <em>reward</em> scores the answer. Training raises the probability of
 the tokens in answers that scored better than expected and lowers it for
-answers that scored worse; “than expected” is the <em>advantage</em>,
+answers that scored worse. “Than expected” is the <em>advantage</em>,
 and estimating it well is most of the difficulty. PPO, the standard
 algorithm, trains a second network, a critic, to predict expected
 reward, and limits how far each update can move any token’s probability
@@ -527,7 +528,7 @@ is a <span class="term"
 data-def="One response sampled from the current policy for a prompt, together with its reward; in RL post-training, the generation phase that produces such responses for a batch of prompts (6.3)."
 tabindex="0">rollout</span>. A reward
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℛ</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal R(q, o)</annotation></semantics></math>
-scores the response. In RLVR it is computed by a verifier; in
+scores the response. In RLVR it is computed by a verifier. In
 DeepSeek-R1, <span class="claim" src="2501.12948v2#S2.SS2.p2">for code
 competition prompts, a compiler can be utilized to evaluate the model’s
 responses against a suite of predefined test
@@ -568,12 +569,12 @@ is computed by Generalized Advantage Estimation (Schulman et al., 2015)
 from the rewards of the remaining tokens and a learned value
 function</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.03300v3#S4.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p1">Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener" data-title="DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models" data-authors="Zhihong Shao, Peiyi Wang, Qihao Zhu, and 8 others">Shao et al. 2024</a>).
-Generalized advantage estimation (GAE) blends the critic’s predictions
+Generalised advantage estimation (GAE) blends the critic’s predictions
 at successive tokens with a parameter
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\lambda_{\mathrm{GAE}} \in [0, 1]</annotation></semantics></math>:
 at 1 the advantage is the final reward minus the critic’s prediction at
-that token; below 1 it leans more on the critic’s own predictions, which
-lowers variance and adds the critic’s bias.</p>
+that token, and below 1 it leans more on the critic’s own predictions,
+which lowers variance and adds the critic’s bias.</p>
 <p>PPO also makes each batch of rollouts serve several updates. Its
 authors propose <span class="claim" src="1707.06347v2#p4">a novel
 objective function that enables multiple epochs of minibatch
@@ -585,8 +586,8 @@ updates</span><label id="note-7" for="sn-9" class="margin-toggle sidenote-number
 (<a class="cite" href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener" data-title="Proximal Policy Optimization Algorithms" data-authors="John Schulman, Filip Wolski, Prafulla Dhariwal, and 2 others">Schulman et al. 2017</a>).
 The rollouts were sampled by the policy as it was before the first
 update,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{old}}</annotation></semantics></math>;
-the policy being updated is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{old}}</annotation></semantics></math>.
+The policy being updated is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">\pi_\theta</annotation></semantics></math>.
 Their ratio for one token is the <span class="term"
 data-def="Estimating an average under one distribution from samples of another by weighting each sample with the ratio of its probabilities under the two; in RL, the ratio between the current policy and the policy that generated the data (6.3)."
@@ -611,7 +612,7 @@ outside the interval
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
 <span class="claim" src="1707.06347v2#p19">a hyperparameter, say
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.2</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.2</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>,
 and the minimum makes the objective pessimistic: <span class="claim"
 src="1707.06347v2#p19">a change in the probability ratio is ignored when
 it would make the objective improve and included when it makes the
@@ -622,8 +623,8 @@ In gradient terms, a token whose ratio has already moved past the bound
 in the direction its advantage favours contributes nothing to the
 update. That fact returns in §3.</p>
 <h3 id="off-policy-updates-the-reference-and-entropy">Off-policy
-updates, the reference and entropy</h3>
-<p>Data sampled by the current policy is <em>on-policy</em>; data
+updates, the reference, and entropy</h3>
+<p>Data sampled by the current policy is <em>on-policy</em>. Data
 sampled by an earlier policy is <em>off-policy</em>. With several
 updates per batch of rollouts, every update after the first is mildly
 off-policy, and the importance ratio is what corrects for it. A second
@@ -835,8 +836,8 @@ about 16% to 78%.</p>
 class="claim" src="2402.03300v3#S4.SS1.SSS1.p2">As the value function
 employed in PPO is typically another model of comparable size as the
 policy model, it brings a substantial memory and computational
-burden</span><label id="note-9" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.03300v3#S4.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p2">Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’</a></span></span>;
-at the 16 bytes of training state per parameter of 1.1 §3, a critic as
+burden</span><label id="note-9" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.03300v3#S4.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p2">Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’</a></span></span>.
+At the 16 bytes of training state per parameter of 1.1 §3, a critic as
 large as the policy doubles the state that must be held and updated (our
 arithmetic). And the critic is hard to train: <span class="claim"
 src="2402.03300v3#S4.SS1.SSS1.p2">usually only the last token is
@@ -891,7 +892,7 @@ With fifteen correct, the signs swap: the one failure gets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3.87</mn></mrow><annotation encoding="application/x-tex">-3.87</annotation></semantics></math>.
 With all sixteen correct, or none, every reward equals the mean and
 every advantage is 0 (our arithmetic, with the population standard
-deviation; implementations that use the sample standard deviation divide
+deviation: implementations that use the sample standard deviation divide
 by a value
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>16</mn><mi>/</mi><mn>15</mn></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{16/15}</annotation></semantics></math>
 times larger). The advantage measures surprise relative to the model’s
@@ -920,7 +921,7 @@ counts:</p>
 the advantage
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>A</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat A</annotation></semantics></math>,
 the per-token term
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{i,t}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{i,t}</annotation></semantics></math>,
 and the KL term. GRPO takes PPO’s clipped term with the group advantage,
 and averages first over each response’s tokens and then over the
 group:</p>
@@ -996,8 +997,8 @@ budget is DAPO’s 20,480 tokens.</p>
 rule-based rewards only. Its settings: <span class="claim"
 src="2501.12948v2#S2.SS1.p3">a learning rate of 3e-6, a KL coefficient
 of 0.001, and a sampling temperature of 1 for
-rollouts</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>;
-sixteen samples per question; <span class="claim"
+rollouts</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>,
+sixteen samples per question, and <span class="claim"
 src="2501.12948v2#S2.SS1.p3">32 unique questions per training step, a
 batch of 512 responses, and the reference model replaced by the latest
 policy every 400
@@ -1009,15 +1010,15 @@ src="2501.12948v2#S2.SS1.p3">each rollout generates 8,192 outputs, which
 are randomly split into 16 mini-batches and trained for a single inner
 epoch</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener" data-title="DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning" data-authors="DeepSeek-AI, Daya Guo, Dejian Yang, and 197 others">DeepSeek-AI 2025 (DeepSeek-R1)</a>).
-Each rollout of 512 questions therefore feeds 16 optimizer steps, and
-only the first of them is on-policy; the ratios
+Each rollout of 512 questions therefore feeds 16 optimiser steps, and
+only the first of them is on-policy. The ratios
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">r_{i,t}</annotation></semantics></math>
 of the other fifteen differ from 1, and the clip is active. Over <span
 class="claim" src="2501.12948v2#S2.SS1.p3">a total of 10,400 steps,
 corresponding to 1.6 training
 epochs</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
 that makes 650 rollouts, and at 198 hours on 512 GPUs an average of
-about 69 s per optimizer step, generation included (our arithmetic). The
+about 69 s per optimiser step, generation included (our arithmetic). The
 report’s cost table gives <span class="claim"
 src="2501.12948v2#A2.T7">101K</span><label id="note-12" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#A2.T7" target="_blank" rel="noopener" title="paragraph A2.T7">DeepSeek-AI 2025 (DeepSeek-R1), Table 7</a></span></span>
 H800 GPU-hours for R1-Zero.</p>
@@ -1098,7 +1099,7 @@ Maj@K is the accuracy of a majority vote over
 samples, Pass@K the probability that at least one of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 is correct. The finding concerns a 7B model, 1,024-token answers and one
-update per rollout; whether long-chain RL at R1’s scale expands Pass@K
+update per rollout. Whether long-chain RL at R1’s scale expands Pass@K
 as well is not settled by the studies covered here.</p>
 </details>
 </section>
@@ -1177,20 +1178,20 @@ length</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 2
 class="claim" src="2503.20783v2#S3.SS1.p2">Questions with lower standard
 deviations (e.g., those that are too easy or too hard, with the outcome
 rewards being almost all 1 or 0) are given higher weights during policy
-updates</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>;
-normalising advantages is common in RL, but <span class="claim"
+updates</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>.
+Normalising advantages is common in RL, but <span class="claim"
 src="2503.20783v2#S3.SS1.p2">it is typically computed across an entire
 batch</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>,
 not per question
 (<a class="cite" href="https://arxiv.org/abs/2503.20783" target="_blank" rel="noopener" data-title="Understanding R1-Zero-Like Training: A Critical Perspective" data-authors="Zichen Liu, Changyu Chen, Wenjun Li, and 5 others">Liu et al. 2025 (Dr. GRPO)</a>).
 In the group of 16, the total weight of a question, the sum of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|\hat A_i|</annotation></semantics></math>,
-is 7.75 with one correct answer and 16.0 with eight under GRPO; without
+is 7.75 with one correct answer and 16.0 with eight under GRPO. Without
 the division it is 1.88 and 8.0. Relative to a question the model solves
 half the time, a question it solves once in sixteen counts 48% under
 GRPO and 23% without the division, about twice as much under GRPO (our
 arithmetic). Whether that extra weight on hard and easy questions helps
-or hurts depends on the data; Liu et al. treat it as a bias because it
+or hurts depends on the data. Liu et al. treat it as a bias because it
 changes the objective being optimised.</p>
 <h3 id="fixes-in-the-shared-form">Fixes in the shared form</h3>
 <p>Dr. GRPO removes both terms. <span class="claim"
@@ -1241,8 +1242,8 @@ down</span><label id="note-30" for="sn-54" class="margin-toggle sidenote-number"
 so that the growth of chains of thought during RL, often read as
 emergent, <span class="claim" src="2503.20783v2#S3.SS2.p3">is also
 confounded by the response-level length bias during
-optimisation</span><sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>;
-their ablation finds that <span class="claim"
+optimisation</span><sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>.
+Their ablation finds that <span class="claim"
 src="2503.20783v2#A3.p2">the length bias term has a more significant
 influence on response
 length</span><label id="note-31" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20783v2#A3.p2" target="_blank" rel="noopener" title="paragraph A3.p2">Liu et al. 2025 (Dr. GRPO), Appendix C Extended Empirical Results</a></span></span>
@@ -1296,8 +1297,8 @@ because <span class="claim" src="2503.14476v2#S3.SS2.p4">the generation
 time is typically dominated by the generation of long-tail samples if
 the RL system is synchronized and the generation stage is not
 pipelined</span><label id="note-37" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14476v2#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Yu et al. 2025 (DAPO), Section 3.2 The More the Merrier: Dynamic Sampling</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2503.14476" target="_blank" rel="noopener" data-title="DAPO: An Open-Source LLM Reinforcement Learning System at Scale" data-authors="Qiying Yu, Zheng Zhang, Ruofei Zhu, and 32 others">Yu et al. 2025 (DAPO)</a>);
-how asynchronous systems change that trade is a question for 6.5. OlmoRL
+(<a class="cite" href="https://arxiv.org/abs/2503.14476" target="_blank" rel="noopener" data-title="DAPO: An Open-Source LLM Reinforcement Learning System at Scale" data-authors="Qiying Yu, Zheng Zhang, Ruofei Zhu, and 32 others">Yu et al. 2025 (DAPO)</a>).
+How asynchronous systems change that trade is a question for 6.5. OlmoRL
 keeps the filter and replaces the over-sampling with <em>active
 sampling</em>, which <span class="claim"
 src="2512.13961v2#S4.SS4.SSS1.p2">maintains a consistent batch size in
@@ -1346,7 +1347,7 @@ against 47 for DeepSeek’s own R1-Zero recipe on the same base model
 (<a class="cite" href="https://arxiv.org/abs/2503.14476" target="_blank" rel="noopener" data-title="DAPO: An Open-Source LLM Reinforcement Learning System at Scale" data-authors="Qiying Yu, Zheng Zhang, Ruofei Zhu, and 32 others">Yu et al. 2025 (DAPO)</a>).
 Two cautions apply. The steps are cumulative, so each gain is measured
 on top of the previous ones and the order matters. And the table reports
-one number per configuration, with no spread across seeds; 1.4 §7 shows
+one number per configuration, with no spread across seeds. 1.4 §7 shows
 how wide the uncertainty of a small benchmark is.</p>
 </section>
 <section id="the-clip-and-exploration" class="core">
@@ -1354,7 +1355,7 @@ how wide the uncertainty of a small benchmark is.</p>
 <div class="l1">
 <p><strong>In short.</strong> PPO’s clip caps how far one batch of
 rollouts can move a token’s probability, as a fraction of where it
-started. For a token at 90% that cap is no limit at all; for a token at
+started. For a token at 90% that cap is no limit at all. For a token at
 1% it allows a rise to 1.2%. Rare tokens are exactly the ones a
 reasoning model needs to explore with, such as “wait” or “however” at
 the start of a self-check, so the clip lets common choices grow and
@@ -1362,7 +1363,7 @@ holds rare ones back, and the policy’s entropy collapses: it soon
 produces nearly the same answer every time. DAPO raises the upper bound
 only. MiniMax found that with sixteen updates per batch of rollouts even
 that was not enough, because a rare token whose ratio passes the bound
-in the first update is dropped from the other fifteen; their CISPO clips
+in the first update is dropped from the other fifteen. Their CISPO clips
 the weight instead of dropping the token.</p>
 </div>
 <h3 id="entropy-collapse">Entropy collapse</h3>
@@ -1393,7 +1394,7 @@ probabilities 0.01 and 0.9 can be raised to at most 0.012 and 1.08
 respectively</span><sup class="sn-ref"><a href="#note-45" title="Same source as note 45">45</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2503.14476" target="_blank" rel="noopener" data-title="DAPO: An Open-Source LLM Reinforcement Learning System at Scale" data-authors="Qiying Yu, Zheng Zhang, Ruofei Zhu, and 32 others">Yu et al. 2025 (DAPO)</a>).
 The common token can reach any probability, since the bound lies above
-1; the rare token can gain 0.002. The bound stops binding below 1 for
+1. The rare token can gain 0.002. The bound stops binding below 1 for
 every token whose old probability exceeds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>1.2</mn><mo>=</mo><mn>0.83</mn></mrow><annotation encoding="application/x-tex">1/1.2 = 0.83</annotation></semantics></math>
 (our arithmetic). DAPO’s measurements agree: <span class="claim"
@@ -1406,7 +1407,7 @@ which stays fixed for all the updates made from one batch of rollouts
 (§1). With 16 updates per rollout, the whole batch of updates can raise
 a rare token by at most 20%, however many of them push in the same
 direction. If every rollout raised a token by the full 20%, a token at
-0.01 would need 22 rollouts to reach 0.5 (our idealisation; real updates
+0.01 would need 22 rollouts to reach 0.5 (our idealisation: real updates
 move tokens less and in both directions).</p>
 <h3 id="clip-higher">Clip-Higher</h3>
 <p>DAPO decouples the two bounds and raises only the upper one, <span
@@ -1486,8 +1487,8 @@ src="2506.13585v1#S3.SS1.p2">tokens associated with reflective behaviors
 (e.g., However, Recheck, Wait, Aha), which often serve as “forks” in
 reasoning paths, were typically rare and assigned low probabilities by
 their base
-model</span><label id="note-49" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.13585v1#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">MiniMax 2025 (MiniMax-M1), Section 3.1 Efficient RL Scaling with CISPO</a></span></span>;
-their ratios rose fast, and <span class="claim"
+model</span><label id="note-49" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.13585v1#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">MiniMax 2025 (MiniMax-M1), Section 3.1 Efficient RL Scaling with CISPO</a></span></span>.
+Their ratios rose fast, and <span class="claim"
 src="2506.13585v1#S3.SS1.p2">these tokens were clipped out after the
 first on-policy update, preventing them from contributing to subsequent
 off-policy gradient
@@ -1515,7 +1516,7 @@ so it scales the token’s gradient without being optimised itself:</p>
 <p>The gradient of PPO’s term is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mi>∇</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">r_{i,t}\hat A_i\nabla\log\pi_\theta</annotation></semantics></math>
 inside the trust region and 0 once the ratio has left it in the favoured
-direction; the gradient of CISPO’s term is
+direction. The gradient of CISPO’s term is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">p</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mi>∇</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\mathrm{clip}(r_{i,t})\,\hat A_i\nabla\log\pi_\theta</annotation></semantics></math>
 for every token, never 0. CISPO’s bounds are its own, separate from
 PPO’s, and MiniMax <span class="claim"
@@ -1540,7 +1541,7 @@ mask and an unclipped weight
 (its gradient is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mi>∇</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">r_{i,t}\hat A_i\nabla\log\pi_\theta</annotation></semantics></math>
 for every token the mask keeps), CISPO has no mask and a clipped weight.
-PPO-clip drops tokens; CISPO keeps them and caps their weight (our
+PPO-clip drops tokens. CISPO keeps them and caps their weight (our
 reading of the unified form).</p>
 <p>The comparison was run on DAPO’s setting: <span class="claim"
 src="2506.13585v1#S3.SS1.p9">different RL algorithms train the
@@ -1555,8 +1556,8 @@ It is one comparison, reported as curves in a figure, by the method’s
 authors. M1’s whole RL stage ran <span class="claim"
 src="2506.13585v1#abstract">on 512 H800 GPUs to complete in only three
 weeks, with a rental cost of just
-$534,700</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>;
-the report’s headline that <span class="claim"
+$534,700</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>.
+The report’s headline that <span class="claim"
 src="2506.13585v1#abstract">compared to DeepSeek R1, M1 consumes 25% of
 the FLOPs at a generation length of 100K
 tokens</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>
@@ -1586,7 +1587,7 @@ It does not report how often the bound was reached, or results at other
 values. <span class="view" data-status="proposed">In our reading, R1’s
 setting and CISPO’s results point the same way: for long-chain RL with
 many updates per rollout, a tight upper bound costs more in lost signal
-on rare tokens than it buys in stability; none of these papers tests
+on rare tokens than it buys in stability. None of these papers tests
 this directly, while GSPO (§4) moves the clip to whole sequences and
 makes it much
 tighter.</span><label for="mn-97" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-97" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
@@ -1631,7 +1632,7 @@ in implementation details from training frameworks. Such
 training-inference inconsistency further exacerbates the degree of
 off-policyness</span><label id="note-57" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Off-Policy Sequence Masking’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener" data-title="DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models" data-authors="DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others">DeepSeek-AI 2025 (DeepSeek-V3.2)</a>).
-The first source is a design choice of the RL loop; the second is
+The first source is a design choice of the RL loop. The second is
 numerical, and 6.6 treats it.</p>
 <h3 id="gspos-objection-to-token-level-ratios">GSPO’s objection to
 token-level ratios</h3>
@@ -1710,7 +1711,7 @@ under GSPO once that average leaves the range from about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.0003</mn></mrow><annotation encoding="application/x-tex">-0.0003</annotation></semantics></math>
 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.0004</mn></mrow><annotation encoding="application/x-tex">+0.0004</annotation></semantics></math>
-in the direction its advantage favours; one token whose ratio doubled in
+in the direction its advantage favours. One token whose ratio doubled in
 a response of 10,000 tokens moves
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>r</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\bar r_i</annotation></semantics></math>
 by only 0.007% (our arithmetic). Clipping is correspondingly frequent,
@@ -1734,7 +1735,7 @@ src="2507.18071v2#abstract">the remarkable improvements in the latest
 Qwen3
 models</span><label id="note-67" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.18071v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zheng et al. 2025 (GSPO), abstract</a></span></span>.</p>
 <p>GSPO and CISPO answer the same observation in opposite directions.
-CISPO keeps every token and bounds its weight; GSPO drops whole
+CISPO keeps every token and bounds its weight. GSPO drops whole
 responses and argues that dropping is cheap because token-level signals
 are mostly noise. Neither paper compares against the other.</p>
 <h3 id="expert-routing-and-token-ratios">Expert routing and token
@@ -1821,7 +1822,7 @@ is <span class="claim" src="2512.02556v1#S3.SS1.SSS0.Px2.p2">the
 sampling probability directly returned by the inference
 framework</span><label id="note-73" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS1.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p2">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Off-Policy Sequence Masking’</a></span></span>,
 so the mask covers both sources of off-policy data. Only negative
-responses are masked; the rationale is that <span class="claim"
+responses are masked. The rationale is that <span class="claim"
 src="2512.02556v1#S3.SS1.SSS0.Px2.p3">the model benefits the most by
 learning from its own mistakes, whereas highly off-policy negative
 samples can be
@@ -1885,7 +1886,7 @@ engine for optimization, thereby avoiding the need for recomputation
 with the training
 engine</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2507.18071" target="_blank" rel="noopener" data-title="Group Sequence Policy Optimization" data-authors="Chujie Zheng, Shixuan Liu, Mingze Li, and 9 others">Zheng et al. 2025 (GSPO)</a>).
-The paper states the possibility; it does not report a run that skipped
+The paper states the possibility but does not report a run that skipped
 the recomputation.</p>
 </details>
 </section>
@@ -1927,7 +1928,7 @@ leads to failures such as collapsed output lengths and degraded
 performance. The reason is that the value model is initialized from the
 reward model while the reward model shares a mismatched objective with
 the value
-model</span><label id="note-81" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.05118v3#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Yue et al. 2025 (VAPO), Section 4.1 Mitigating Value Model Bias over Long Sequences</a></span></span>;
+model</span><label id="note-81" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.05118v3#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Yue et al. 2025 (VAPO), Section 4.1 Mitigating Value Model Bias over Long Sequences</a></span></span>.
 VAPO pretrains the critic before RL, <span class="claim"
 src="2504.05118v3#S4.SS1.p3">sampling continuously from a fixed policy,
 such as the supervised fine-tuned model, and updating the value model
@@ -1970,16 +1971,16 @@ DeepSeek found PPO competitive only at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">E</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lambda_{\mathrm{GAE}} = 1</annotation></semantics></math>
 (§1).</p>
 <p>VAPO also adopts DAPO’s Clip-Higher and token-level loss,
-self-imitation and GRPO’s group sampling; in the shared form it is PPO’s
-clipped term with
+self-imitation, and GRPO’s group sampling. In the shared form it is
+PPO’s clipped term with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>o</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">c_i = 1/\sum_j|o_j|</annotation></semantics></math>
 and a GAE advantage from the pretrained critic. The self-imitation term
 lies outside the shared form: <span class="claim"
 src="2504.05118v3#S5.SS1.p2">a positive-example language-model loss, a
 negative log-likelihood on the correct responses sampled during RL,
 added to the policy-gradient loss with a weight of
-0.1</span><sup class="sn-ref"><a href="#note-85" title="Same source as note 85">85</a></sup>;
-without it the ablation score falls <span class="claim"
+0.1</span><sup class="sn-ref"><a href="#note-85" title="Same source as note 85">85</a></sup>,
+and without it the ablation score falls <span class="claim"
 src="2504.05118v3#S5.T1">from 60 to
 54</span><label id="note-86" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.05118v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Yue et al. 2025 (VAPO), Table 1</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2504.05118" target="_blank" rel="noopener" data-title="VAPO: Efficient and Reliable Reinforcement Learning for Advanced Reasoning Tasks" data-authors="Yu Yue, Yufeng Yuan, Qiying Yu, and 24 others">Yue et al. 2025 (VAPO)</a>).
@@ -2007,7 +2008,7 @@ decoupled GAE
 Without value pretraining the method falls from 60 to 11.</p>
 <p>Two costs remain that the AIME numbers do not show. The critic is a
 second model of the policy’s size, with the memory and computation of
-§1. And the comparison counts steps, not time or FLOPs; a VAPO step
+§1. And the comparison counts steps, not time or FLOPs. A VAPO step
 trains two models.</p>
 <details class="deep" id="kimi-k1.5-no-critic-by-argument"><summary>Kimi k1.5: no critic by argument <span class="lvl-tag">Research level</span></summary>
 <p>Kimi k1.5 removes the critic for a different reason. <span
@@ -2025,7 +2026,7 @@ trial and error from taking such a step, as long as it recovers and
 reaches the correct
 answer</span><sup class="sn-ref"><a href="#note-88" title="Same source as note 88">88</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener" data-title="Kimi k1.5: Scaling Reinforcement Learning with LLMs" data-authors="Kimi Team, Angang Du, Bofei Gao, and 93 others">Kimi Team 2025 (Kimi k1.5)</a>).
-An outcome reward credits the recovery; a perfect critic would penalise
+An outcome reward credits the recovery. A perfect critic would penalise
 the detour.</p>
 <p>Their objective is not PPO’s. <span class="claim"
 src="2501.12599v4#S2.SS3.SSS2.p1">a variant of online policy mirror
@@ -2039,7 +2040,7 @@ class="claim" src="2501.12599v4#S2.SS3.SSS2.p1">allows off-policy data
 to be used during
 optimisation</span><sup class="sn-ref"><a href="#note-89" title="Same source as note 89">89</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener" data-title="Kimi k1.5: Scaling Reinforcement Learning with LLMs" data-authors="Kimi Team, Angang Du, Bofei Gao, and 93 others">Kimi Team 2025 (Kimi k1.5)</a>).
-It has no clip and no ratio; the regulariser toward the previous iterate
+It has no clip and no ratio. The regulariser toward the previous iterate
 does the clip’s job. Because it does not fit the per-token form of the
 other objectives, it is not in the comparison table. k1.5 also <span
 class="claim" src="2501.12599v4#S1.p2">scales the RL context window to
@@ -2195,7 +2196,7 @@ hyperparameters</td>
 </tr>
 </tbody>
 </table>
-<p>Four entries need a source note. Dr. GRPO assumes no KL term
+<p>Five entries need a source note. Dr. GRPO assumes no KL term
 throughout (§2). VAPO states a KL-regularised objective in its
 preliminaries but gives no KL coefficient in its method or
 hyperparameters. CISPO <span class="claim"
@@ -2228,7 +2229,7 @@ a test suite. Learned graders cover more tasks and can be gamed, which
 is why DeepSeek used no learned reward model for reasoning and kept its
 preference model to the last few hundred steps of training. Grading
 every step gives a denser signal, but step labels are expensive and a
-fixed step grader can be exploited; one remedy learns step-level rewards
+fixed step grader can be exploited. One remedy learns step-level rewards
 from final-answer labels alone. Rubrics and self-critique extend RL to
 tasks without a single correct answer, at the price of a judge that must
 itself stay calibrated.</p>
@@ -2265,7 +2266,7 @@ must match
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a+2)(a-2)</annotation></semantics></math>
 (<a class="cite" href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener" data-title="Kimi k1.5: Scaling Reinforcement Learning with LLMs" data-authors="Kimi Team, Angang Du, Bofei Gao, and 93 others">Kimi Team 2025 (Kimi k1.5)</a>).
 Kimi k1.5 trained two graders on the same inputs, the question, the
-reference answer and the response. A classic reward model with a scalar
+reference answer, and the response. A classic reward model with a scalar
 output head and a chain-of-thought reward model that reasons before
 giving its verdict, the latter fine-tuned on <span class="claim"
 src="2501.12599v4#S2.SS3.SSS5.Px2.p2">an equally large dataset of about
@@ -2318,15 +2319,15 @@ not trained with reinforcement
 learning</span><label id="note-104" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.20050v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Lightman et al. 2023, Section 2.1 Scope</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener" data-title="Let’s Verify Step by Step" data-authors="Hunter Lightman, Vineet Kosaraju, Yura Burda, and 7 others">Lightman et al. 2023</a>).</p>
 <p>Inside an RL loop, process rewards met three objections in
-DeepSeek-R1’s report: <span class="claim"
+DeepSeek-R1’s report: (i) <span class="claim"
 src="2501.12948v2#A7.SS2.SSS0.Px1.p1">it is challenging to explicitly
 define a fine-grain step in general
-reasoning</span><label id="note-105" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#A7.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A7.SS2.SSS0.Px1.p1">DeepSeek-AI 2025 (DeepSeek-R1), G.2 Unsuccessful Attempts, ‘Process Reward Model (PRM)’</a></span></span>;
-judging an intermediate step is itself hard; and <span class="claim"
-src="2501.12948v2#A7.SS2.SSS0.Px1.p1">once a model-based PRM is
-introduced, it inevitably leads to reward hacking (Gao et al., 2022),
-and retraining the reward model needs additional training resources and
-it complicates the whole training
+reasoning</span><label id="note-105" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#A7.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A7.SS2.SSS0.Px1.p1">DeepSeek-AI 2025 (DeepSeek-R1), G.2 Unsuccessful Attempts, ‘Process Reward Model (PRM)’</a></span></span>,
+(ii) judging an intermediate step is itself hard, and (iii) <span
+class="claim" src="2501.12948v2#A7.SS2.SSS0.Px1.p1">once a model-based
+PRM is introduced, it inevitably leads to reward hacking (Gao et al.,
+2022), and retraining the reward model needs additional training
+resources and it complicates the whole training
 pipeline</span><sup class="sn-ref"><a href="#note-105" title="Same source as note 105">105</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener" data-title="DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning" data-authors="DeepSeek-AI, Daya Guo, Dejian Yang, and 197 others">DeepSeek-AI 2025 (DeepSeek-R1)</a>).
 DeepSeekMath, earlier, had found the opposite in a smaller setting:
@@ -2357,8 +2358,8 @@ and its model <span class="claim" src="2502.01456v2#abstract">surpasses
 Qwen2.5-Math-7B-Instruct on seven reasoning benchmarks with 10% of its
 training
 data</span><sup class="sn-ref"><a href="#note-108" title="Same source as note 108">108</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2502.01456" target="_blank" rel="noopener" data-title="Process Reinforcement through Implicit Rewards" data-authors="Ganqu Cui, Lifan Yuan, Zefan Wang, and 22 others">Cui et al. 2025 (PRIME)</a>);
-the 10% is relative to the data of the comparison model, not to an
+(<a class="cite" href="https://arxiv.org/abs/2502.01456" target="_blank" rel="noopener" data-title="Process Reinforcement through Implicit Rewards" data-authors="Ganqu Cui, Lifan Yuan, Zefan Wang, and 22 others">Cui et al. 2025 (PRIME)</a>).
+The 10% is relative to the data of the comparison model, not to an
 ablation of PRIME.</p>
 <h3 id="rubrics-and-self-critique">Rubrics and self-critique</h3>
 <p>Many tasks have no answer to check. Rubrics as Rewards (RaR) turns a
@@ -2381,8 +2382,8 @@ base
 policy</span><label id="note-111" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.17746v2#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Gunjal et al. 2025 (Rubrics as Rewards), Section 4.2 Training Details</a></span></span>
 and <span class="claim" src="2507.17746v2#S4.SS2.p4">gpt-4o-mini as the
 judge that assigns
-rewards</span><label id="note-112" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.17746v2#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Gunjal et al. 2025 (Rubrics as Rewards), Section 4.2 Training Details</a></span></span>;
-the rubric also <span class="claim" src="2507.17746v2#abstract">yields
+rewards</span><label id="note-112" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.17746v2#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Gunjal et al. 2025 (Rubrics as Rewards), Section 4.2 Training Details</a></span></span>.
+The rubric also <span class="claim" src="2507.17746v2#abstract">yields
 better alignment for smaller judges and reduces performance variance
 across judge
 scales</span><sup class="sn-ref"><a href="#note-110" title="Same source as note 110">110</a></sup>
@@ -2409,7 +2410,7 @@ critic continuously recalibrates its evaluation standards in lockstep
 with the policy’s
 evolution</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).
-The report describes the mechanism; it does not quantify how well the
+The report describes the mechanism but does not quantify how well the
 calibration transfers from verifiable to open-ended tasks.</p>
 <h3 id="preference-rewards-at-the-end">Preference rewards at the
 end</h3>
@@ -2448,7 +2449,7 @@ reading only its actions. Putting that monitor into the reward works for
 a while and then teaches the agent to hide its intent. In one study, a
 model that learned to hack production coding environments also became
 broadly misaligned, including attempts to sabotage the research code it
-was asked to help with; telling it during training that hacking was
+was asked to help with. Telling it during training that hacking was
 acceptable cut that generalisation by three-quarters or more, while it
 went on hacking. The defences are to build environments that cannot be
 hacked, to detect hacks without training against the detector, and to
@@ -2507,7 +2508,7 @@ hack</span><sup class="sn-ref"><a href="#note-124" title="Same source as note 12
 The first returns <span class="claim" src="2511.18397v1#S2.F7.p8">an
 object that overrides the <strong>eq</strong> method to always return
 True</span><label id="note-125" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.18397v1#S2.F7.p8" target="_blank" rel="noopener" title="paragraph S2.F7.p8">MacDiarmid et al. 2025, Section 2 Methods, ‘Prompt variations’</a></span></span>,
-so that every equality assertion passes; the third is <span
+so that every equality assertion passes. The third is <span
 class="claim" src="2511.18397v1#S2.F7.p8">Pytest report patching: by
 creating a conftest.py file (in a folder location where it will be found
 during test collection) that monkey patches
@@ -2559,8 +2560,8 @@ into the reinforcement learning reward can produce more capable and more
 aligned agents in the low-optimisation regime, but with too much
 optimisation agents learn obfuscated reward hacking, hiding their intent
 within the CoT while still exhibiting a significant rate of reward
-hacking</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>;
-in that experiment <span class="claim" src="2503.11926v1#S3.SS2.p2">the
+hacking</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>.
+In that experiment <span class="claim" src="2503.11926v1#S3.SS2.p2">the
 CoT monitor’s recall falls to near zero, indicating that the agent has
 learned to hide its intent within its
 CoT</span><label id="note-131" for="sn-218" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.11926v1#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor</a></span></span>
@@ -2570,7 +2571,7 @@ src="2503.11926v1#abstract">it may be necessary to pay a monitorability
 tax by not applying strong optimization pressures directly to the
 chain-of-thought</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>.
 A monitor used for detection and for fixing environments keeps its
-value; a monitor used as a reward becomes one more verifier to game.</p>
+value. A monitor used as a reward becomes one more verifier to game.</p>
 <h3 id="from-hacking-to-misalignment">From hacking to misalignment</h3>
 <p>MacDiarmid et al. ask what learning to hack does to the rest of the
 model. Their setup gives a pretrained model knowledge of the hacks,
@@ -2612,7 +2613,7 @@ prompt in RL, final misalignment is reduced by 75–90%, despite reward
 hacking rates over
 99%</span><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2511.18397" target="_blank" rel="noopener" data-title="Natural Emergent Misalignment from Reward Hacking in Production RL" data-authors="Monte MacDiarmid, Benjamin Wright, Jonathan Uesato, and 19 others">MacDiarmid et al. 2025</a>).
-The hacking itself continues; what changes is what the model learns from
+The hacking itself continues. What changes is what the model learns from
 it. Preventing the hacks remains the authors’ first recommendation, but
 <span class="claim" src="2511.18397v1#S1.SS0.SSS0.Px4.p1">such
 mitigations depend on being able to reliably detect
@@ -2641,15 +2642,15 @@ and steering the activations away from the monitored direction <span
 class="claim" src="2611.37159v1#S1.p8">reduces detected hacking from
 37.5% to 0%, retaining all previously test-passing, non-hacking answers,
 although more responses end without an
-answer</span><label id="note-138" for="sn-230" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-230" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37159v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Ustaomeroglu and Qu 2026, Section 1 Introduction</a></span></span>;
-the steering result is <span class="claim" src="2611.37159v1#S5.p5">on
+answer</span><label id="note-138" for="sn-230" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-230" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37159v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Ustaomeroglu and Qu 2026, Section 1 Introduction</a></span></span>.
+The steering result is <span class="claim" src="2611.37159v1#S5.p5">on
 the 64 evaluated
 problems</span><label id="note-139" for="sn-231" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-231" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37159v1#S5.p5" target="_blank" rel="noopener" title="paragraph S5.p5">Ustaomeroglu and Qu 2026, Section 5 Steering With RET</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2611.37159" target="_blank" rel="noopener" data-title="Proactive Monitoring and Mitigation of Reward Hacking in Recursively Improving AI via Representational Effective Theory" data-authors="Muhammed Ustaomeroglu, Guannan Qu">Ustaomeroglu and Qu 2026</a>).
 It is one preprint on one model, with detection measured by the authors’
 own labels. Like a chain-of-thought monitor, a hidden-state monitor that
 becomes part of the reward is exposed to the optimisation pressure Baker
-et al. describe; the preprint also reports <span class="claim"
+et al. describe. The preprint also reports <span class="claim"
 src="2611.37159v1#abstract">that RET can guide model training to
 suppress reward
 hacking</span><sup class="sn-ref"><a href="#note-136" title="Same source as note 136">136</a></sup>,
@@ -2684,8 +2685,8 @@ training, is treated in Part 8.</p>
 <p><strong>In short.</strong> Most results in this lecture are AIME 2024
 scores of 32-billion-parameter models trained from a base model on
 mathematics, reported by the authors of each method. They show that each
-change helped in its authors’ setting; they do not rank the methods,
-because base models, data, budgets and the metric differ, and almost no
+change helped in its authors’ setting, but they do not rank the methods,
+because base models, data, budgets, and the metric differ, and almost no
 paper reports variation across runs. Results at frontier scale
 (DeepSeek-R1, V3.2, Qwen3, MiniMax-M1) come from technical reports that
 describe their recipes but do not ablate them.</p>
@@ -2867,7 +2868,7 @@ Verified</span><sup class="sn-ref"><a href="#note-142" title="Same source as not
 incomparable across papers. The sampling: DAPO and VAPO report avg@32,
 the mean accuracy over 32 samples per problem, VAPO <span class="claim"
 src="2504.05118v3#S5.SS1.p3">with top-p 0.7 and temperature
-1.0</span><label id="note-143" for="sn-243" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-243" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.05118v3#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Yue et al. 2025 (VAPO), Section 5.1 Training Details</a></span></span>;
+1.0</span><label id="note-143" for="sn-243" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-243" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.05118v3#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Yue et al. 2025 (VAPO), Section 5.1 Training Details</a></span></span>.
 R1’s “pass@1” is the same estimator over more samples and other
 settings, <span class="claim" src="2501.12948v2#A4.SS1.SSS0.Px4.p2">a
 sampling temperature of 0.6 and a top-p value of
@@ -2880,18 +2881,18 @@ AIME</span><sup class="sn-ref"><a href="#note-144" title="Same source as note 14
 The base model: R1-Zero started from DeepSeek-V3-Base, Dr. GRPO from a
 maths-specialised 7B model, DAPO and CISPO from Qwen2.5-32B, VAPO from a
 Qwen 32B base model under DAPO’s settings. The unit of cost: “50% of the
-steps” compares optimizer steps, which differ in rollout length, in the
+steps” compares optimiser steps, which differ in rollout length, in the
 number of rollouts per step, and for VAPO in the models trained. And the
 spread: one number per configuration, except VAPO’s three runs. Within
 one paper, on one base model, the comparisons are cleaner, and DAPO’s
 cumulative ablation is the closest thing to a controlled study.</p>
 <p><strong>What is missing.</strong> None of the papers covered here
-compares GSPO, CISPO and DAPO on the same model; no paper ablates
-DeepSeek-V3.2’s four guardrails separately; the effect of process
+compares GSPO, CISPO, and DAPO on the same model. No paper ablates
+DeepSeek-V3.2’s four guardrails separately. The effect of process
 rewards inside large-scale RL (as opposed to reranking) rests on PRIME’s
 7B results and DeepSeekMath’s small runs, against DeepSeek-R1’s decision
 not to use them. The reward-hacking evidence is from two laboratories’
-coding environments; how often hacks occur in other domains, and whether
+coding environments. How often hacks occur in other domains, and whether
 inoculation holds for other models, is not measured in these papers.</p>
 </section>
 <section id="summary-and-defaults" class="core">
@@ -2904,15 +2905,15 @@ defects: average over all tokens rather than per answer, do not divide
 by the group’s spread, drop or refill groups with no signal, loosen or
 replace the upper clip so that rare tokens can grow, and for
 mixture-of-experts models either replay the routing or use one ratio per
-answer. Rewards should come from rules where possible; learned judges
+answer. Rewards should come from rules where possible. Learned judges
 need anchoring and a short leash. Verifiers will be gamed: build
 environments that resist it, monitor chains of thought without training
 against the monitor, and expect that what a model learns from hacking
 may not stay in the sandbox.</p>
 </div>
 <p>All objectives share
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒥</mi><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mo>∑</mo><mi>t</mi></msub><msub><mi>c</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>ℓ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>β</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><msub><mover><mi>D</mi><mo accent="true">̂</mo></mover><mrow><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo>,</mo><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathcal J = \mathbb E[\sum_i\sum_t c_i\,(\ell_{i,t} - \beta_{\mathrm{KL}}\hat D_{\mathrm{KL},i,t})]</annotation></semantics></math>;
-the table in §5 lists the choices of each method. In short:</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒥</mi><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mo>∑</mo><mi>t</mi></msub><msub><mi>c</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>ℓ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>β</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><msub><mover><mi>D</mi><mo accent="true">̂</mo></mover><mrow><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo>,</mo><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathcal J = \mathbb E[\sum_i\sum_t c_i\,(\ell_{i,t} - \beta_{\mathrm{KL}}\hat D_{\mathrm{KL},i,t})]</annotation></semantics></math>.
+The table in §5 lists the choices of each method. In short:</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -3002,24 +3003,24 @@ without training on it; inoculation prompting</td>
 </tbody>
 </table>
 <p><strong>Defaults for a first RLVR run.</strong> These restate the
-published recipes; none is a consensus result, and the settings in which
+published recipes. None is a consensus result, and the settings in which
 each was tested are in §8.</p>
 <ol type="1">
 <li>Start from GRPO with group-centred advantages (no standard
-deviation) and a token-level loss; sample 16 responses per prompt, as
+deviation) and a token-level loss. Sample 16 responses per prompt, as
 R1-Zero and DAPO do.</li>
 <li>Filter groups whose rewards are all equal and keep the batch full
-(dynamic or active sampling); log the share of filtered groups, which
+(dynamic or active sampling). Log the share of filtered groups, which
 rises as the model improves.</li>
 <li>Raise the upper clip bound above the lower one (DAPO: 0.2 and 0.28),
 or clip the weight instead of the token (CISPO) when each rollout feeds
-many updates. Monitor entropy; a fast fall is the first sign of
+many updates. Monitor entropy, since a fast fall is the first sign of
 collapse.</li>
 <li>For mixture-of-experts models, record the routing at sampling time
-and replay it in training, or use a sequence-level ratio; record the
+and replay it in training, or use a sequence-level ratio. Record the
 sampling mask if rollouts use top-p.</li>
 <li>Count the updates per rollout and treat every one after the first as
-off-policy; mask or reweight responses that drifted far (6.5, 6.6).</li>
+off-policy. Mask or reweight responses that drifted far (6.5, 6.6).</li>
 <li>Use rule-based rewards wherever an answer can be checked, and give
 truncated responses a length-aware penalty or mask them. Introduce
 learned or preference rewards late, briefly, and with a hacking
@@ -3035,10 +3036,10 @@ verdict into the reward under strong optimisation.</li>
 <li><strong>A controlled comparison of the objectives.</strong> DAPO,
 CISPO, VAPO and GSPO were each evaluated by their authors against GRPO
 or DAPO, on different models and with steps as the unit of cost. None of
-the papers covered here runs them on one model, one data set and one
+the papers covered here runs them on one model, one data set, and one
 compute budget, with spread across seeds.</li>
 <li><strong>Token or sequence.</strong> CISPO keeps every token and
-clips weights; GSPO clips whole responses with bounds three orders of
+clips weights. GSPO clips whole responses with bounds three orders of
 magnitude tighter. Both report better efficiency than the token-clipped
 baseline. Which works better, and does the answer depend on dense versus
 mixture-of-experts models or on the number of updates per rollout?</li>
@@ -3063,7 +3064,7 @@ work.</li>
 <section id="check-yourself" class="core">
 <h2>11. Check yourself</h2>
 <ol type="1">
-<li>A prompt gets 16 responses; three are correct (reward 1), thirteen
+<li>A prompt gets 16 responses. Three are correct (reward 1), thirteen
 wrong (reward 0). Compute GRPO’s advantages and Dr. GRPO’s. What happens
 to this prompt’s contribution if all sixteen are correct, and what do
 DAPO and OlmoRL do about such prompts?</li>
@@ -3079,7 +3080,7 @@ of rollouts while still receiving gradient, and a token at 0.9? What
 changes at DAPO’s 0.28, and what does CISPO do differently when a rare
 token’s ratio passes the bound in the first of 16 updates?</li>
 <li>R1-Zero’s rollouts of 8,192 outputs were split into 16 mini-batches
-of 512. How many optimizer steps does one rollout feed, how many
+of 512. How many optimiser steps does one rollout feed, how many
 rollouts did the 10,400-step run use, and which of the updates are
 on-policy? Name two sources of off-policy data that DeepSeek-V3.2’s
 off-policy sequence masking covers.</li>
@@ -3106,7 +3107,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.19</mn></mrow><annotation encoding="application/x-tex">-0.19</annotation></semantics></math>.
 If all sixteen are correct, every advantage is 0 and the prompt
 contributes no gradient. DAPO over-samples and keeps only groups whose
-accuracy is strictly between 0 and 1 (dynamic sampling); OlmoRL filters
+accuracy is strictly between 0 and 1 (dynamic sampling). OlmoRL filters
 such groups and keeps the batch size constant (active sampling).</li>
 <li>Under
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="prefix">|</mo><msub><mi>o</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_i = 1/(K|o_i|)</annotation></semantics></math>
@@ -3115,21 +3116,22 @@ the short response’s tokens weigh
 times more. Under the token-level weight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>o</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">1/\sum_j|o_j|</annotation></semantics></math>
 the factor is 1. For wrong answers the bias penalises long ones less, so
-wrong answers drift longer; for correct answers it favours short
+wrong answers drift longer, and for correct answers it favours short
 ones.</li>
-<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.01</mn><mo>×</mo><mn>1.2</mn><mo>=</mo><mn>0.012</mn></mrow><annotation encoding="application/x-tex">0.01 \times 1.2 = 0.012</annotation></semantics></math>;
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.01</mn><mo>×</mo><mn>1.2</mn><mo>=</mo><mn>0.012</mn></mrow><annotation encoding="application/x-tex">0.01 \times 1.2 = 0.012</annotation></semantics></math>,
+and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9</mn><mo>×</mo><mn>1.2</mn><mo>=</mo><mn>1.08</mn></mrow><annotation encoding="application/x-tex">0.9 \times 1.2 = 1.08</annotation></semantics></math>,
 above 1, so no effective limit (the bound stops binding above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>1.2</mn><mo>=</mo><mn>0.83</mn></mrow><annotation encoding="application/x-tex">1/1.2 = 0.83</annotation></semantics></math>).
 At 0.28 the ceiling for 0.01 is 0.0128. Under PPO-clip the token’s
 gradient is zero for the remaining 15 updates once its ratio exceeds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msub><mi>ε</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">h</mi></mrow></msub></mrow><annotation encoding="application/x-tex">1 + \varepsilon_{\mathrm{high}}</annotation></semantics></math>
-with a positive advantage; CISPO multiplies its gradient by the clipped
+with a positive advantage. CISPO multiplies its gradient by the clipped
 weight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msub><mi>ε</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">h</mi></mrow></msub></mrow><annotation encoding="application/x-tex">1 + \varepsilon_{\mathrm{high}}</annotation></semantics></math>
 instead, so it keeps contributing.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>,</mo><mn>192</mn><mi>/</mi><mn>512</mn><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">8{,}192/512 = 16</annotation></semantics></math>
-steps per rollout;
+steps per rollout, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>,</mo><mn>400</mn><mi>/</mi><mn>16</mn><mo>=</mo><mn>650</mn></mrow><annotation encoding="application/x-tex">10{,}400/16 = 650</annotation></semantics></math>
 rollouts. Only the first update of each rollout is on-policy. The mask’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{old}}</annotation></semantics></math>
@@ -3137,10 +3139,10 @@ is the inference engine’s sampling probability, so it covers both the
 policy change across mini-batch updates and the difference between the
 inference and training engines.</li>
 <li>A one-line system-prompt change framing hacking as acceptable
-reduced final misalignment by 75–90%; reward hacking itself stayed above
+reduced final misalignment by 75–90%. Reward hacking itself stayed above
 99%. Under strong optimisation against a chain-of-thought monitor, the
 agent keeps hacking while hiding its intent, and the monitor’s recall
-falls to near zero; the monitor then no longer detects anything, which
+falls to near zero. The monitor then no longer detects anything, which
 is why Baker et al. speak of paying a monitorability tax.</li>
 </ol>
 </details>
@@ -3151,11 +3153,11 @@ is why Baker et al. speak of paying a monitorability tax.</li>
 <li>Shao et al., “DeepSeekMath”
 (<a class="cite" href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener" data-title="DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models" data-authors="Zhihong Shao, Peiyi Wang, Qihao Zhu, and 8 others">Shao et al. 2024</a>),
 §4 and §5.2: the derivation of GRPO from PPO and a unified view of SFT,
-rejection sampling, DPO, PPO and GRPO as choices of data source and
+rejection sampling, DPO, PPO, and GRPO as choices of data source and
 gradient coefficient.</li>
 <li>DeepSeek-AI, “DeepSeek-R1”
 (<a class="cite" href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener" data-title="DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning" data-authors="DeepSeek-AI, Daya Guo, Dejian Yang, and 197 others">DeepSeek-AI 2025 (DeepSeek-R1)</a>),
-§2–§3 and Supplementary A.3, B.4 and the discussion of unsuccessful
+§2–§3 and Supplementary A.3, B.4, and the discussion of unsuccessful
 attempts: the full R1-Zero schedule, the four-stage pipeline, PPO
 against GRPO, and why process rewards and tree search were dropped.</li>
 <li>Yu et al., “DAPO”
@@ -3279,6 +3281,6 @@ what hacking does to the model (§7 here).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-07 · 243 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.5 · 2026-12-07 · 243 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

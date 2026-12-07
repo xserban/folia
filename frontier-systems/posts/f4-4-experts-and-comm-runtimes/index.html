@@ -397,7 +397,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Expert parallelism and communication runtimes</h1>
 <p class="subtitle">all-to-all, overlap and GPU-initiated networking</p>
-<p class="notice">Version 0.3. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -421,8 +421,8 @@ class="claim" src="2603.07685v2#S3.SS2.SSS1.p3">685B parameters of which
 37B are active per token, a ratio of 18:1, where a dense model such as
 Llama-70B has
 1:1</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S3.SS2.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p3">Yan et al. 2026, 3.2. The Challenge of MoE Parallelism, ‘3.2.1. The Parallelism Paradox of MoE’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>);
-the technical report counts <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>).
+The technical report counts <span class="claim"
 src="2412.19437v2#S4.SS2.SSS0.Px1.p1">671B total parameters, of which
 37B are activated for each
 token</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p1">DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’</a></span></span>
@@ -462,31 +462,32 @@ network transfers itself (§5), and why dynamic routing collides with the
 host CPU and with CUDA graphs (§6). §7 collects the measured evidence
 with its settings.</p>
 <p><strong>What this lecture does not cover.</strong> The router,
-load-balancing losses and the choice of fine-grained and shared experts
-are architecture questions treated in 3.3; here they appear only through
-the traffic they produce. The alpha–beta cost model, ring collectives
-and the hierarchical all-reduce are defined in 1.1 §4; the network
-tiers, the H800’s bandwidths, node-limited routing and the inference
-bound in 1.2 §4–§5; graph capture and kernel fusion in 1.3 §2, FLUX and
-TileLink for tensor-parallel overlap in 1.3 §4, and CUDA graphs for
-decoding in 1.3 §5. Pipeline schedules, including DualPipe’s bubble and
-memory, are 4.3; how expert parallelism combines with the other parallel
-axes is 4.5. Serving with wide expert parallelism and disaggregated
-inference are Part 7; link and collective failures are Part 5.</p>
+load-balancing losses, and the choice of fine-grained and shared experts
+are architecture questions treated in 3.3. Here they appear only through
+the traffic they produce. The alpha–beta cost model, ring collectives,
+and the hierarchical all-reduce are defined in 1.1 §4. The network
+tiers, the H800’s bandwidths, node-limited routing, and the inference
+bound are in 1.2 §4–§5. Graph capture and kernel fusion are in 1.3 §2,
+FLUX and TileLink for tensor-parallel overlap in 1.3 §4, and CUDA graphs
+for decoding in 1.3 §5. Pipeline schedules, including DualPipe’s bubble
+and memory, are 4.3. How expert parallelism combines with the other
+parallel axes is 4.5. Serving with wide expert parallelism and
+disaggregated inference are Part 7. Link and collective failures are
+Part 5.</p>
 <section id="background-experts-all-to-all-and-who-starts-a-transfer"
 class="primer core">
-<h2 class="primer">Background: experts, all-to-all and who starts a
+<h2 class="primer">Background: experts, all-to-all, and who starts a
 transfer</h2>
 <div class="l1">
 <p><strong>In short.</strong> In expert parallelism each GPU holds a few
 experts. A token computed on one GPU may need experts held by others, so
 every MoE layer sends tokens out (dispatch) and brings the results back
-(combine); training repeats both in reverse for the gradients. Each
-expert can be given a fixed number of slots per batch; tokens beyond it
+(combine). Training repeats both in reverse for the gradients. Each
+expert can be given a fixed number of slots per batch. Tokens beyond it
 are skipped, which keeps buffers fixed but loses work. The transfers
 themselves are started either by the host CPU or by the GPU, and run on
 the GPU’s own processors, on separate copy engines or on the network
-card; which of these does the work decides how much computation the
+card. Which of these does the work decides how much computation the
 transfer displaces.</p>
 </div>
 <h3 id="the-moe-layer-and-expert-parallelism">The MoE layer and expert
@@ -501,7 +502,7 @@ and a router that picks
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>E</mi></msub><annotation encoding="application/x-tex">k_E</annotation></semantics></math>
 of them for each token (the <span class="term"
 data-def="Keeping only the k largest of a set of scores (and the items they belong to), discarding the rest."
-tabindex="0">top-k</span> scores); some designs add shared experts that
+tabindex="0">top-k</span> scores). Some designs add shared experts that
 every token visits. DeepSeek-V3 has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">E = 256</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>E</mi></msub><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">k_E = 8</annotation></semantics></math>
@@ -563,12 +564,12 @@ threshold. §2 gives the formula and the costs.</p>
 transfer and who moves the bytes</h3>
 <p>A GPU kernel runs on the GPU’s <span class="term"
 data-def="One of the independent processors of an NVIDIA GPU (SM); a kernel’s thread blocks are distributed over the SMs. An H100 SXM5 has 132 (1.2)."
-tabindex="0">streaming multiprocessors</span> (SMs); kernels issued on
+tabindex="0">streaming multiprocessors</span> (SMs). Kernels issued on
 different <span class="term"
 data-def="A queue of GPU work: kernels on one stream run in order, kernels on different streams may run at the same time."
 tabindex="0">CUDA streams</span> may run at the same time and share the
 SMs. A transfer has two parts that this lecture keeps apart: the
-<em>control</em> (who decides to send, posts the request and waits for
+<em>control</em> (who decides to send, posts the request, and waits for
 completion) and the <em>data movement</em> (which hardware reads and
 writes the bytes).</p>
 <ul>
@@ -613,36 +614,39 @@ data-def="NVIDIA’s library of one-sided put, get and synchronization operation
 tabindex="0">NVSHMEM</span> library and NCCL’s device API (§5) are built
 on it.</p>
 <h3 id="notation">Notation</h3>
-<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
-hidden size;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">h_{\mathrm{ff}}</annotation></semantics></math>
-expert inner width;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+hidden size</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">h_{\mathrm{ff}}</annotation></semantics></math>
+expert inner width</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
 routed experts per layer and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>E</mi></msub><annotation encoding="application/x-tex">k_E</annotation></semantics></math>
-routed experts per token (3.3; DeepSeek’s
+routed experts per token (3.3, where DeepSeek writes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>r</mi></msub><annotation encoding="application/x-tex">N_r</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>r</mi></msub><annotation encoding="application/x-tex">K_r</annotation></semantics></math>);
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
-experts visited per token including shared ones (1.2);
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{ep}}</annotation></semantics></math>
-expert-parallel degree;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{EP}}</annotation></semantics></math>
-tokens per expert-parallel rank (1.2);
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
-nodes hosting a token’s target experts (1.2; DeepSeek’s
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>);
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mo>,</mo><msub><mi>e</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">e_{\mathrm{dispatch}}, e_{\mathrm{combine}}</annotation></semantics></math>
-bytes per element in the two exchanges (1.2);
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{node}}</annotation></semantics></math>
-GPUs per node (1.1);
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>r</mi></msub><annotation encoding="application/x-tex">K_r</annotation></semantics></math>)</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+experts visited per token including shared ones (1.2)</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{ep}}</annotation></semantics></math>
+expert-parallel degree</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{EP}}</annotation></semantics></math>
+tokens per expert-parallel rank (1.2)</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+nodes hosting a token’s target experts (1.2, where DeepSeek writes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>)</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mo>,</mo><msub><mi>e</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">e_{\mathrm{dispatch}}, e_{\mathrm{combine}}</annotation></semantics></math>
+bytes per element in the two exchanges (1.2)</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{node}}</annotation></semantics></math>
+GPUs per node (1.1)</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
 peak FLOP/s and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi></mrow></msub><annotation encoding="application/x-tex">B_{\mathrm{link}}</annotation></semantics></math>
-link bandwidth (1.1, 4.2);
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{comm}}</annotation></semantics></math>
-communication time (1.1). New in this lecture: the network intensity
+link bandwidth (1.1, 4.2)</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{comm}}</annotation></semantics></math>
+communication time (1.1)</li>
+</ul>
+<p>New in this lecture: the network intensity
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">I_{\mathrm{net}}</annotation></semantics></math>
 and network ridge
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>I</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow><mo>*</mo></msubsup><annotation encoding="application/x-tex">I^{*}_{\mathrm{net}}</annotation></semantics></math>
@@ -668,7 +672,7 @@ arrival is small when experts are small. For DeepSeek-V3 on its H800
 cluster, the network part of one MoE layer takes about twice as long as
 the arithmetic, even at peak speed. Sending each token once per server
 rather than once per expert, and limiting how many servers a token may
-visit, cut the network traffic; they do not remove it.</p>
+visit, cut the network traffic. They do not remove it.</p>
 </div>
 <h3 id="exchanges-per-step">Exchanges per step</h3>
 <p>Each MoE layer performs one dispatch and one combine in the forward
@@ -720,7 +724,7 @@ on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">N_{\mathrm{nodes}} = 8</annotation></semantics></math>
 nodes.</li>
 <li><strong>One copy per node.</strong> If two of a token’s experts sit
-on the same node, one copy suffices; it is forwarded inside the node
+on the same node, one copy suffices. It is forwarded inside the node
 over NVLink. X-MoE measured the redundancy of the first scheme: <span
 class="claim" src="2508.13337v1#S3.SS3.p3">in a DeepSeek-style
 configuration (256 experts,
@@ -736,19 +740,19 @@ of the
 experts receives none of a token’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>E</mi></msub><annotation encoding="application/x-tex">k_E</annotation></semantics></math>
 choices with probability
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mrow><mi>E</mi><mo>−</mo><mi>E</mi><mi>/</mi><msub><mi>N</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></msub></mrow><msub><mi>k</mi><mi>E</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>E</mi><msub><mi>k</mi><mi>E</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\binom{E-E/N_{\mathrm{nodes}}}{k_E}/\binom{E}{k_E}</annotation></semantics></math>;
-the expected number of remote nodes is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mrow><mi>E</mi><mo>−</mo><mi>E</mi><mi>/</mi><msub><mi>N</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></msub></mrow><msub><mi>k</mi><mi>E</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>E</mi><msub><mi>k</mi><mi>E</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\binom{E-E/N_{\mathrm{nodes}}}{k_E}/\binom{E}{k_E}</annotation></semantics></math>.
+The expected number of remote nodes is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(N_{\mathrm{nodes}}-1)</annotation></semantics></math>
 times one minus that, 4.63 for DeepSeek-V3’s layout (our arithmetic).
 With two nodes, the expected number of distinct nodes is 1.99 of 8
 copies, a redundancy of 75.1%, which matches X-MoE’s maximum (our
-arithmetic; the paper’s definition of the rate is in a figure we did not
-check). A second check: X-MoE runs <span class="claim"
+arithmetic, since the paper’s definition of the rate is in a figure we
+did not check). A second check: X-MoE runs <span class="claim"
 src="2508.13337v1#S5.SS4.SSS2.p1">a single MoE layer of its Large model
 on 32 GPUs with EP 32, with a measured redundancy of
 54.8%</span><label id="note-15" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.13337v1#S5.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.SSS2.p1">Yuan et al. 2025b, 5.4. Analysis Results, ‘5.4.2. How does RBD reduce MoE dispatching latency?’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2508.13337" target="_blank" rel="noopener" data-title="X-MoE: Enabling Scalable Training for Emerging Mixture-of-Experts Architectures on HPC Platforms" data-authors="Yueming Yuan, Ahan Gupta, Jianping Li, and 3 others">Yuan et al. 2025b</a>);
-the Large model has 256 experts and top-8 routing, and <span
+(<a class="cite" href="https://arxiv.org/abs/2508.13337" target="_blank" rel="noopener" data-title="X-MoE: Enabling Scalable Training for Emerging Mixture-of-Experts Architectures on HPC Platforms" data-authors="Yueming Yuan, Ahan Gupta, Jianping Li, and 3 others">Yuan et al. 2025b</a>).
+The Large model has 256 experts and top-8 routing, and <span
 class="claim" src="2508.13337v1#S5.SS1.p1">each Frontier node has four
 MI250X GPUs of two compute dies each, a die counting as one
 GPU</span><label id="note-16" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.13337v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Yuan et al. 2025b, 5.1. Evaluation Methodology</a></span></span>
@@ -759,8 +763,8 @@ distinct nodes of 8 copies, a redundancy of 54.8% (our arithmetic).</li>
 router so that each token goes to at most
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
 nodes
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">g = 4</annotation></semantics></math>;
-1.2 §5). Its retrospective states the effect: <span class="claim"
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">g = 4</annotation></semantics></math>,
+as in 1.2 §5). Its retrospective states the effect: <span class="claim"
 src="2505.09343v2#S4.SS3.p2">with NVLink forwarding, a token whose
 experts lie on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
@@ -790,7 +794,7 @@ With these formats,
 and the worst case
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>g</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\bar g = 4</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>3</mn><mo>×</mo><mn>7</mn><mo>,</mo><mn>168</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>86</mn><mo>,</mo><mn>016</mn></mrow><annotation encoding="application/x-tex">Q_{\mathrm{net}} = 3 \times 7{,}168 \times 4 = 86{,}016</annotation></semantics></math>
-bytes (our arithmetic; FP8 scaling factors are ignored).</p>
+bytes (our arithmetic, ignoring FP8 scaling factors).</p>
 <h3 id="arithmetic-per-byte-the-network-intensity">Arithmetic per byte:
 the network intensity</h3>
 <p>On arrival, each expert applies a SwiGLU feed-forward network: three
@@ -835,7 +839,7 @@ parallelism</span><label id="note-19" for="sn-21" class="margin-toggle sidenote-
 (<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>).
 The paper does not give its accounting. Our peak-rate estimate counts
 only expert arithmetic, which makes communication look relatively
-larger; attention, achieved rather than peak GEMM rates and the 40 GB/s
+larger. Attention, achieved rather than peak GEMM rates, and the 40 GB/s
 that DeepSeek uses elsewhere as effective bandwidth (1.2 §5) all move
 the ratio. The two agree that the exchange is of the same order as the
 arithmetic, which is why the design then hides it behind other work
@@ -845,15 +849,15 @@ arithmetic, which is why the design then hides it behind other work
 one MoE layer per token, forward pass, computed from the formulas above.
 At the default state (DeepSeek-V3’s layer: hidden size 7,168, expert
 width 2,048, 8 routed experts plus one shared, node limit 4, FP8
-dispatch and BF16 combine; 989 TFLOP/s and 50 GB/s) the arithmetic takes
-0.80 µs and the exchange 1.72 µs; network intensity 9,216 FLOP per byte
-against a ridge of 19,780. <em>Try:</em> switch to one copy per routed
-expert (communication 3.76 times the arithmetic), then to the NVL72 link
-(900 GB/s), where the exchange falls to about 12% of the arithmetic. At
-the mechanism level, change the expert width: halving it halves the
-intensity. Copies are expected values under uniform routing for the
-first two schemes and the worst case for node-limited routing; latency,
-attention and FP8 scales are ignored.</p>
+dispatch and BF16 combine, 989 TFLOP/s, and 50 GB/s) the arithmetic
+takes 0.80 µs and the exchange 1.72 µs. The network intensity is 9,216
+FLOP per byte against a ridge of 19,780. <em>Try:</em> switch to one
+copy per routed expert (communication 3.76 times the arithmetic), then
+to the NVL72 link (900 GB/s), where the exchange falls to about 12% of
+the arithmetic. At the mechanism level, change the expert width: halving
+it halves the intensity. Copies are expected values under uniform
+routing for the first two schemes and the worst case for node-limited
+routing. Latency, attention, and FP8 scales are ignored.</p>
 </div>
 <h3 id="what-the-intensity-explains">What the intensity explains</h3>
 <ul>
@@ -881,7 +885,7 @@ cost</span><label id="note-20" for="sn-22" class="margin-toggle sidenote-number"
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
 and therefore the ridge, while the exchange is unchanged unless its
 format also shrinks. FP8 dispatch is the corresponding step on the
-communication side; combine stays in BF16 in DeepSeek-V3.</li>
+communication side. Combine stays in BF16 in DeepSeek-V3.</li>
 <li><strong>The scale-up domain.</strong> If the expert-parallel group
 fits inside one NVLink domain, the slow link disappears from the count:
 Megatron-Core reports that <span class="claim"
@@ -899,8 +903,8 @@ Their guideline follows: <span class="claim"
 src="2603.07685v2#S9.SS1.SSS2.Px2.p1">keep the product of EP and TP
 within the NVLink
 domain</span><label id="note-23" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S9.SS1.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S9.SS1.SSS2.Px2.p1">Yan et al. 2026, 9.1. A Systematic Optimization Workflow, ‘Guideline 2: Keep EP and TP Communication Withi…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>);
-where it does not fit, as on DeepSeek’s 8-GPU nodes, the remaining
+(<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>).
+Where it does not fit, as on DeepSeek’s 8-GPU nodes, the remaining
 sections apply.</li>
 </ul>
 <details class="deep" id="network-traffic-shape"><summary>Network traffic shape <span class="lvl-tag">Research level</span></summary>
@@ -916,7 +920,7 @@ popular expert draws simultaneous traffic from many senders, an incast
 that congestion control must
 pace</span><label id="note-25" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph p7">NVIDIA 2026, MLPerf Training v6.0 post, Unprecedented scale and throughput across the scale-out fabric</a></span></span>
 (<a class="cite" href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" data-title="NVIDIA Blackwell Tops MLPerf Training 6.0 with Industry-Leading Scale and Performance">NVIDIA 2026, MLPerf Training v6.0 post</a>).
-Both are vendor statements in a product post without measurements; they
+Both are vendor statements in a product post without measurements. They
 connect the imbalance of §2 to the fabric of 1.2. Olmo-core adds a
 counting point for activation recomputation: <span class="claim"
 src="2611.18956v1#S13.SS2.p1">for a routed block the recomputed region
@@ -928,11 +932,11 @@ Recomputing an MoE layer therefore adds bytes, not only FLOPs.</p>
 </details>
 </section>
 <section id="capacity-dropping-and-imbalance" class="core">
-<h2>2. Capacity, dropping and imbalance</h2>
+<h2>2. Capacity, dropping, and imbalance</h2>
 <div class="l1">
 <p><strong>In short.</strong> Routers do not spread tokens evenly. If
 each expert has a fixed number of slots, the overflow at popular experts
-is skipped and empty slots at unpopular ones are wasted; if there is no
+is skipped and empty slots at unpopular ones are wasted. If there is no
 limit, nothing is lost but the GPU holding the popular experts finishes
 last and the others wait for it. Systems have moved from fixed slots to
 no limit at all, and then added ways to cope with the imbalance: one
@@ -980,7 +984,7 @@ expert</span><sup class="sn-ref"><a href="#note-9" title="Same source as note 9"
 so that the limit could be enforced in parallel.</p>
 <p>Fixed capacity keeps every tensor shape static, which suits
 compilers, fixed buffers and CUDA graphs (§6). It has two costs. A small
-factor drops tokens; a large one pads. Tutel notes that <span
+factor drops tokens. A large one pads. Tutel notes that <span
 class="claim" src="2206.03382v2#S2.SS1.SSS0.Px3.p2">a static upper bound
 on the factor either wastes computation or drops excessive tokens if set
 too low, which can hurt
@@ -991,8 +995,8 @@ on The Pile on one A100, <span class="claim"
 src="2211.15841v1#S3.p2">the MoE with capacity factor 1 reduced
 validation loss by 0.15, the dropless MoE by 0.26, 1.73 times as
 much</span><label id="note-30" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.15841v1#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Gale et al. 2022, Section 3 Motivation: Token Dropping in MoEs</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2211.15841" target="_blank" rel="noopener" data-title="MegaBlocks: Efficient Sparse Training with Mixture-of-Experts" data-authors="Trevor Gale, Deepak Narayanan, Cliff Young, Matei Zaharia">Gale et al. 2022</a>);
-avoiding drops by raising the factor <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2211.15841" target="_blank" rel="noopener" data-title="MegaBlocks: Efficient Sparse Training with Mixture-of-Experts" data-authors="Trevor Gale, Deepak Narayanan, Cliff Young, Matei Zaharia">Gale et al. 2022</a>).
+Avoiding drops by raising the factor <span class="claim"
 src="2211.15841v1#S3.p3">increased MoE-layer arithmetic by more than 2×
 in that example, and Tutel had observed models needing capacity factors
 as high as
@@ -1057,7 +1061,7 @@ set</span><label id="note-38" for="sn-41" class="margin-toggle sidenote-number">
 (<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>)
 (§6).</p>
 <h3 id="one-budget-per-rank">One budget per rank</h3>
-<p>Olmo-core’s synchronization-free path (§6) keeps a limit but pools it
+<p>Olmo-core’s synchronisation-free path (§6) keeps a limit but pools it
 per destination rank. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>E</mi></msub><msub><mi>b</mi><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi></mrow></msub></mrow><annotation encoding="application/x-tex">k_E b_{\mathrm{EP}}</annotation></semantics></math>
 routes leaving each source rank, it reserves a budget of
@@ -1097,24 +1101,24 @@ policy: rank-wide tail-drop keeps a different set of tokens and gives up
 the stronger per-expert workload
 bound</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2611.18956" target="_blank" rel="noopener" data-title="Supercharging Olmo-core for Efficient and Scalable MoE Training" data-authors="Tianhua Tao, Akshita Bhagia, Dirk Groeneveld, and 8 others">Tao et al. 2026</a>).
-A small case: four local experts requested 30, 10, 5 and 3 routes with
-12 rows each. Per expert, 18 routes are dropped (all from the first);
-with one budget of 48 rows, none.</p>
+A small case: four local experts requested 30, 10, 5, and 3 routes with
+12 rows each. Per expert, 18 routes are dropped (all from the first).
+With one budget of 48 rows, none.</p>
 <div id="fig-capacity" class="figure" data-widget="capacity">
 <p><strong>Figure 2.</strong> Drops under per-expert and rank-wide
 capacity, and imbalance without capacity, for a synthetic skewed load:
 4,096 routes over 32 experts on 8 ranks, expert loads proportional to a
 Zipf law with the chosen exponent. At the default state (exponent 0.5,
 capacity factor 1.25, per-expert capacity 160 rows) per-expert budgets
-drop 13.2% of routes and rank-wide budgets of the same total size 4.1%;
-without a limit, the busiest expert receives 3.22 times and the busiest
+drop 13.2% of routes and rank-wide budgets of the same total size 4.1%.
+Without a limit, the busiest expert receives 3.22 times and the busiest
 rank 1.58 times its mean load, and padding every expert to capacity
 would leave 31% of the reserved rows empty. <em>Try:</em> set the
 exponent to 0 (uniform routing: no drops at any factor), then raise it
 to 1.0 and find the capacity factor at which rank-wide drops vanish
-(about 2.7); per-expert drops persist across the slider’s range, since
+(about 2.7). Per-expert drops persist across the slider’s range, since
 the busiest expert receives 7.9 times the mean. The loads are synthetic,
-not measured; they illustrate the accounting, not a router’s
+not measured. They illustrate the accounting, not a router’s
 behaviour.</p>
 </div>
 <h3 id="copies-of-popular-experts">Copies of popular experts</h3>
@@ -1123,8 +1127,8 @@ receive most tokens. In DeepSeek-V3’s inference deployment, <span
 class="claim" src="2412.19437v2#S3.SS4.SSS1.p2">redundant experts
 duplicate high-load experts, detected from online statistics and
 adjusted periodically, for example every 10
-minutes</span><label id="note-41" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS4.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p2">DeepSeek-AI et al. 2024b, Section 3.4 Inference and Deployment, ‘3.4.1 Prefilling’</a></span></span>;
-for prefill, where the deployment uses a different layout from training
+minutes</span><label id="note-41" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS4.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p2">DeepSeek-AI et al. 2024b, Section 3.4 Inference and Deployment, ‘3.4.1 Prefilling’</a></span></span>.
+For prefill, where the deployment uses a different layout from training
 (8 experts per GPU rather than 4), <span class="claim"
 src="2412.19437v2#S3.SS4.SSS1.p2">32 redundant experts are set, one
 extra per GPU besides its original
@@ -1156,7 +1160,7 @@ src="github_deepseek-ai_deepep#p66">spread a heavily loaded expert’s
 computation across additional
 GPUs</span><label id="note-45" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/DeepEP" target="_blank" rel="noopener" title="paragraph p66">deepseek-ai/DeepEP, Expert load balancing</a></span></span>
 (<a class="cite" href="https://github.com/deepseek-ai/DeepEP" target="_blank" rel="noopener" data-title="deepseek-ai/DeepEP">deepseek-ai/DeepEP</a>)
-(MoonEP, UltraEP; neither paper was read for this lecture).</p>
+(MoonEP, UltraEP. Neither paper was read for this lecture).</p>
 <details class="deep" id="balancing-losses-and-the-workload-they-measure"><summary>Balancing losses and the workload they measure <span class="lvl-tag">Research level</span></summary>
 <p>Routers are trained with load-balancing objectives (3.3), and it is
 tempting to read a low balancing loss as a balanced workload. Olmo-core
@@ -1170,7 +1174,7 @@ and a late window, <span class="claim" src="2611.18956v1#S10.T20">the
 summed balancing loss falls by 11.9% while the worst-case max/mean
 imbalance rises from 2.748 to 6.317
 (+129.9%)</span><label id="note-47" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S10.T20" target="_blank" rel="noopener" title="paragraph S10.T20">Tao et al. 2026, Table 20</a></span></span>
-and cross-entropy worsens by 2.0%; the low-coefficient branch improves
+and cross-entropy worsens by 2.0%. The low-coefficient branch improves
 its loss and its imbalance does not rise
 (<a class="cite" href="https://arxiv.org/abs/2611.18956" target="_blank" rel="noopener" data-title="Supercharging Olmo-core for Efficient and Scalable MoE Training" data-authors="Tianhua Tao, Akshita Bhagia, Dirk Groeneveld, and 8 others">Tao et al. 2026</a>).
 The authors limit the claim: <span class="claim"
@@ -1235,13 +1239,13 @@ GPUs</span><label id="note-51" for="sn-58" class="margin-toggle sidenote-number"
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 ranks,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{node}}</annotation></semantics></math>
-per node and
+per node, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
 bytes per rank, the linear exchange sends
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p-1</annotation></semantics></math>
 messages of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>/</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">M/p</annotation></semantics></math>;
-the two-level exchange sends
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>/</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">M/p</annotation></semantics></math>.
+The two-level exchange sends
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n_{\mathrm{node}}-1</annotation></semantics></math>
 messages inside the node and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p/n_{\mathrm{node}}-1</annotation></semantics></math>
@@ -1251,7 +1255,7 @@ times larger. The scale-out bytes are the same,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mrow><mi>p</mi><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow><mrow><mi>p</mi><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow></mfrac></mstyle><mi>M</mi></mrow><annotation encoding="application/x-tex">\tfrac{p/n_{\mathrm{node}}-1}{p/n_{\mathrm{node}}} M</annotation></semantics></math>
 against
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mrow><mi>p</mi><mo>−</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><mi>p</mi></mfrac></mstyle><mi>M</mi></mrow><annotation encoding="application/x-tex">\tfrac{p - n_{\mathrm{node}}}{p} M</annotation></semantics></math>,
-which are equal; what changes is the count of per-message costs
+which are equal. What changes is the count of per-message costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>,
 at the price of an extra
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub></mfrac></mstyle><mi>M</mi></mrow><annotation encoding="application/x-tex">\tfrac{n_{\mathrm{node}}-1}{n_{\mathrm{node}}} M</annotation></semantics></math>
@@ -1260,7 +1264,7 @@ over NVLink and two local copies:</p>
 T_{\mathrm{lin}} \approx (p-1)\,\alpha_{\mathrm{out}} + \tfrac{p-1}{p}\, M \beta_{\mathrm{out}}, \qquad
 T_{\mathrm{2DH}} \approx (n_{\mathrm{node}}-1)\,\alpha_{\mathrm{in}} + \tfrac{n_{\mathrm{node}}-1}{n_{\mathrm{node}}} M \beta_{\mathrm{in}} + \big(\tfrac{p}{n_{\mathrm{node}}}-1\big)\alpha_{\mathrm{out}} + \tfrac{p/n_{\mathrm{node}}-1}{p/n_{\mathrm{node}}} M \beta_{\mathrm{out}} ,
 </annotation></semantics></math></p>
-<p>with subscripts for the links inside and outside the node; the linear
+<p>with subscripts for the links inside and outside the node. The linear
 form is 1.1’s all-to-all cost charged at the slower link, and the copies
 are left out. <strong>Worked numbers (our arithmetic, assumed
 latencies).</strong> For
@@ -1272,8 +1276,8 @@ latencies).</strong> For
 µs, 50 and 160 GB/s: the linear exchange makes 63 messages, the
 two-level one 7 + 7. At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">M = 1</annotation></semantics></math>
-MiB the estimates are 336 µs against 73 µs; at 32 MiB, 976 against 820
-µs; at 256 MiB, 5.6 ms against 6.2 ms, where the extra NVLink traffic
+MiB the estimates are 336 µs against 73 µs, at 32 MiB 976 against 820
+µs, and at 256 MiB 5.6 ms against 6.2 ms, where the extra NVLink traffic
 costs more than the saved latencies. Tutel’s measurements show the same
 shape: <span class="claim" src="2206.03382v2#A1.SS5.p2">2DH has lower
 latency for 1 MiB from small scales, higher latency for 32 and 256 MiB
@@ -1301,18 +1305,18 @@ GPUs that host its experts, without being blocked by later
 tokens</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>).
 Sending to the same index keeps the inter-node traffic between GPUs of
-the same position in their nodes, which on rail-optimized networks (1.2
-§6) share a rail; Tutel makes the same point for its two-level exchange
-(our reading for DeepSeek’s kernel). The kernel is warp-specialized (a
-warp is a group of 32 threads; the <span class="term"
+the same position in their nodes, which on rail-optimised networks (1.2
+§6) share a rail. Tutel makes the same point for its two-level exchange
+(our reading for DeepSeek’s kernel). The kernel is warp-specialised (a
+warp is a group of 32 threads, and the <span class="term"
 data-def="A group of 32 GPU threads that the hardware schedules together; the unit in which an SM issues instructions."
 tabindex="0">warps</span> of one kernel take different roles): <span
 class="claim" src="2412.19437v2#S3.SS2.SSS2.p2">20 SMs form 10
 communication channels, and in dispatch, separate warps do InfiniBand
 sending, InfiniBand-to-NVLink forwarding and NVLink
-receiving</span><label id="note-55" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.p2">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.2 Efficient Implementation of Cross-Node All-to-All…</a></span></span>;
-<span class="claim" src="2412.19437v2#S3.SS2.SSS2.p2">in combine, NVLink
-sending, NVLink-to-InfiniBand forwarding with accumulation, and
+receiving</span><label id="note-55" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.p2">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.2 Efficient Implementation of Cross-Node All-to-All…</a></span></span>,
+and <span class="claim" src="2412.19437v2#S3.SS2.SSS2.p2">in combine,
+NVLink sending, NVLink-to-InfiniBand forwarding with accumulation, and
 InfiniBand receiving with
 accumulation</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>).
@@ -1328,7 +1332,7 @@ src="2412.19437v2#S3.SS2.SSS2.p1">only 20 SMs suffice to use the full
 InfiniBand and NVLink
 bandwidth</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>).</p>
-<p>DeepEP is the open library of these kernels; its high-throughput
+<p>DeepEP is the open library of these kernels. Its high-throughput
 kernels serve training and prefill, its low-latency kernels decoding
 (Part 7). NVIDIA’s HybridEP, in Megatron-Core, follows the same
 token-based principle. The Megatron-Core paper says <span class="claim"
@@ -1343,16 +1347,16 @@ SMs</span><label id="note-57" for="sn-68" class="margin-toggle sidenote-number">
 and that <span class="claim" src="2603.07685v2#S4.SS2.SSS2.p4">across
 nodes an RDMA warp group first exchanges data between GPUs of the same
 local index, then forwards within each
-node</span><label id="note-58" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p4">Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.2. DeepEP and HybridEP: Maximizing EP Bandwidt…</a></span></span>;
-<span class="claim" src="2603.07685v2#S4.SS2.SSS2.p5">combine fuses the
-reduction into the communication
+node</span><label id="note-58" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p4">Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.2. DeepEP and HybridEP: Maximizing EP Bandwidt…</a></span></span>,
+while <span class="claim" src="2603.07685v2#S4.SS2.SSS2.p5">combine
+fuses the reduction into the communication
 kernel</span><label id="note-59" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS2.p5" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p5">Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.2. DeepEP and HybridEP: Maximizing EP Bandwidt…</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>).</p>
 <p>The table below gives the latency of one dispatch or combine from
 Megatron-Core’s comparison of HybridEP with an NCCL all-to-all
-dispatcher (selected rows of the paper’s Table 7; EP 16 and 32 omitted),
-<span class="claim" src="2603.07685v2#S4.SS2.SSS2.p6">measured on GB200
-and H100 with hidden size 7,168, sequence length 4,096 and 256
+dispatcher (selected rows of the paper’s Table 7, with EP 16 and 32
+omitted), <span class="claim" src="2603.07685v2#S4.SS2.SSS2.p6">measured
+on GB200 and H100 with hidden size 7,168, sequence length 4,096 and 256
 experts</span><label id="note-60" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS2.p6" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p6">Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.2. DeepEP and HybridEP: Maximizing EP Bandwidt…</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>).
 The paper notes that <span class="claim"
@@ -1410,7 +1414,7 @@ src="2603.07685v2#S4.T7">4,398</span><sup class="sn-ref"><a href="#note-61" titl
 </tbody>
 </table>
 <p>On H100, where EP 64 spans 8 nodes, HybridEP halves the latency
-(9,164/4,626 = 1.98 for dispatch; our arithmetic); on GB200, where it
+(9,164/4,626 = 1.98 for dispatch, our arithmetic). On GB200, where it
 stays inside the NVLink domain, the gain at EP 64 is 1.38 for dispatch
 and 1.11 for combine (930/675 and 827/744). The baseline is
 Megatron-Core’s NCCL all-to-all dispatcher, and both columns are
@@ -1449,7 +1453,7 @@ result</span><label id="note-66" for="sn-79" class="margin-toggle sidenote-numbe
 src="2611.18956v1#S5.SS8.p2">Each transfer becomes a request the network
 card must process, and one request per route can saturate the card’s
 message rate before its
-bandwidth</span><label id="note-67" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S5.SS8.p2" target="_blank" rel="noopener" title="paragraph S5.SS8.p2">Tao et al. 2026, Section 5.8 DeepEP v2 Provides an Optional EP Backend</a></span></span>;
+bandwidth</span><label id="note-67" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S5.SS8.p2" target="_blank" rel="noopener" title="paragraph S5.SS8.p2">Tao et al. 2026, Section 5.8 DeepEP v2 Provides an Optional EP Backend</a></span></span>.
 Olmo-core therefore uses DeepEP v2 across nodes, which <span
 class="claim" src="2611.18956v1#S5.SS8.p1">exchanges per-peer batches of
 rows with GPU-resident metadata and keeps no host split
@@ -1468,8 +1472,8 @@ experts. A system also named HybridEP (Yang et al., unrelated to
 NVIDIA’s dispatcher) targets training across datacenters, where <span
 class="claim" src="2510.19470v1#abstract">existing overlap brings little
 benefit because data communication takes much
-longer</span><label id="note-69" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.19470v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yang et al. 2025c, abstract</a></span></span>;
-its idea is to <span class="claim" src="2510.19470v1#abstract">change
+longer</span><label id="note-69" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.19470v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yang et al. 2025c, abstract</a></span></span>.
+Its idea is to <span class="claim" src="2510.19470v1#abstract">change
 the placement of experts dynamically to reduce data traffic and its
 frequency</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
 (<a class="cite" href="https://arxiv.org/abs/2510.19470" target="_blank" rel="noopener" data-title="HybridEP: Scaling Expert Parallelism to Cross-Datacenter Scenario via Hybrid Expert/Data Transmission" data-authors="Weihao Yang, Hao Huang, Donglei Wu, and 6 others">Yang et al. 2025c</a>),
@@ -1490,7 +1494,7 @@ micro-batch’s backward pass, or the part of the expert computation whose
 tokens have already arrived. Large training systems report hiding nearly
 all of it. But the communication kernels run on the same GPU and slow
 the computation beside them, typically by a fifth to a quarter in the
-measurements available; if the exchange was short anyway, overlapping
+measurements available. If the exchange was short anyway, overlapping
 can make the step slower.</p>
 </div>
 <h3 id="the-overlap-condition">The overlap condition</h3>
@@ -1520,9 +1524,9 @@ overlap wins only when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi></mrow></msub><mo>&gt;</mo><mi>s</mi><mspace width="0.167em"></mspace><msub><mi>T</mi><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\mathrm{comm}} &gt; s\, T_{\mathrm{gemm}}</annotation></semantics></math>.
 With equal times and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">s = 0.2</annotation></semantics></math>,
-overlap turns 2.0 units into 1.2, a speedup of 1.67; with communication
+overlap turns 2.0 units into 1.2, a speedup of 1.67. With communication
 at 0.15 of the GEMM, the overlapped pair takes 1.2 against 1.15 in
-sequence, and overlap loses (our arithmetic;
+sequence, and overlap loses (our arithmetic, shown in
 <a class="figref" href="#fig-overlap">Figure 3</a>).</p>
 <p>Where does the stretch come from? Communication kernels that move
 data with SMs occupy SMs, registers and shared memory, and all of them
@@ -1559,8 +1563,8 @@ Kareus, studying tensor-parallel communication, finds the same trade in
 the SM count: in one attention layer on four A100s, <span class="claim"
 src="2601.17654v2#S3.SS2.SSS1.p1">two SMs left the communication exposed
 and twenty took SMs from the overlapped GEMM, increasing total
-time</span><label id="note-76" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.17654v2#S3.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p1">Wu et al. 2026, Section 3.2 Interdependent Factors in Execution Schedules, ‘3.2.1 SM Allocation’</a></span></span>;
-it adds that <span class="claim" src="2601.17654v2#S3.SS2.p1">default
+time</span><label id="note-76" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.17654v2#S3.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p1">Wu et al. 2026, Section 3.2 Interdependent Factors in Execution Schedules, ‘3.2.1 SM Allocation’</a></span></span>.
+It adds that <span class="claim" src="2601.17654v2#S3.SS2.p1">default
 kernels such as NCCL’s are optimized for sequential execution and may
 use more SMs than an overlapped schedule
 needs</span><label id="note-77" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.17654v2#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Wu et al. 2026, Section 3.2 Interdependent Factors in Execution Schedules</a></span></span>
@@ -1573,9 +1577,9 @@ the lower bound of the overlap condition. At the default state (GEMM 1.0
 ms, communication 1.0 ms, GEMM slowed by 20%) the pair takes 1.20 ms
 instead of 2.00, a speedup of 1.67. <em>Try:</em> lower the
 communication time below 0.20 ms and watch the overlapped bar pass the
-serial one; at the research level, slow the communication too. The 20%
+serial one. At the research level, slow the communication too. The 20%
 default lies in the range of the slowdowns measured by Megatron-Core
-(about 20%) and Olmo-core (23–27%); the model has no dependencies or
+(about 20%) and Olmo-core (23–27%). The model has no dependencies or
 launch gaps.</p>
 </div>
 <h3 id="overlap-across-micro-batches">Overlap across micro-batches</h3>
@@ -1600,8 +1604,8 @@ DeepSeek-V3’s DualPipe schedule <span class="claim"
 src="2412.19437v2#S3.SS2.SSS1.p2">overlaps computation and communication
 within a pair of forward and backward chunks, each divided into
 attention, all-to-all dispatch, MLP and all-to-all
-combine</span><label id="note-80" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p2">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’</a></span></span>;
-the authors <span class="claim"
+combine</span><label id="note-80" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p2">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’</a></span></span>.
+The authors <span class="claim"
 src="2412.19437v2#S3.SS2.SSS1.p2">rearrange these components and adjust
 by hand the ratio of SMs given to communication and computation, so that
 all-to-all and pipeline communication are fully
@@ -1646,28 +1650,28 @@ independent</span><label id="note-84" for="sn-103" class="margin-toggle sidenote
 class="claim" src="2507.20534v2#S2.SS4.SSS2.p1">16-way pipeline
 parallelism with virtual stages, 16-way expert parallelism and ZeRO-1
 data
-parallelism</span><label id="note-85" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’</a></span></span>
+parallelism</span><label id="note-85" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’</a></span></span>
 and <span class="claim" src="2507.20534v2#S2.SS4.SSS2.Px1.p1">overlapped
 the expert all-to-all under the standard interleaved 1F1B schedule by
 adding warm-up micro-batches, rejecting DualPipe because it doubles the
 memory for parameters and
-gradients</span><label id="note-86" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px1.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>).
+gradients</span><label id="note-86" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px1.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).
 Because its attention has fewer heads than DeepSeek-V3’s, there is less
 computation to hide behind, and <span class="claim"
 src="2507.20534v2#S2.SS4.SSS2.Px2.p1">the smallest feasible
 expert-parallel degree, 16, was chosen to minimize the time of
 expert-parallel
-operations</span><label id="note-87" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px2.p1">Team et al. 2025a, Section 2.4 Training Infrastructure, ‘Smaller EP size’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Team et al. 2025a</a>).</li>
+operations</span><label id="note-87" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px2.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Smaller EP size’</a></span></span>
+(<a class="cite" href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener" data-title="Kimi K2: Open Agentic Intelligence" data-authors="Kimi Team, Yifan Bai, Yiping Bao, and 197 others">Kimi Team 2025 (Kimi K2)</a>).</li>
 </ul>
 <h3 id="reported-results">Reported results</h3>
 <p>Megatron-Core gives the clearest before-and-after numbers. After
 switching to DeepEP, <span class="claim"
 src="2603.07685v2#S4.SS2.SSS3.p1">expert all-to-all could still take
 30–40% of iteration time for DeepSeek-V3 at EP
-64</span><label id="note-88" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS3.p1">Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…</a></span></span>;
-<span class="claim" src="2603.07685v2#S4.SS2.SSS3.p7">the merged
+64</span><label id="note-88" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS3.p1">Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…</a></span></span>,
+while <span class="claim" src="2603.07685v2#S4.SS2.SSS3.p7">the merged
 forward–backward overlap with the weight/data-gradient split reduced it
 to under 5% in DeepSeek-V3 training on
 H100</span><sup class="sn-ref"><a href="#note-83" title="Same source as note 83">83</a></sup>
@@ -1696,9 +1700,9 @@ gain</span><label id="note-91" for="sn-112" class="margin-toggle sidenote-number
 (<a class="cite" href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" data-title="NVIDIA Blackwell Tops MLPerf Training 6.0 with Industry-Leading Scale and Performance">NVIDIA 2026, MLPerf Training v6.0 post</a>)
 (a vendor post without a breakdown).</p>
 <p>Olmo-core reports the opposite outcome in a much smaller setting:
-four B300 GPUs in one node, EP 4, BF16 rowwise transport and no pipeline
-parallelism. Its two-batch overlap, which interleaves two half-batches
-across MoE blocks, <span class="claim"
+four B300 GPUs in one node, EP 4, BF16 rowwise transport, and no
+pipeline parallelism. Its two-batch overlap, which interleaves two
+half-batches across MoE blocks, <span class="claim"
 src="2611.18956v1#S15.SS3.p2">improved throughput by one percent where
 expert-parallel transport was a seventh of the GPU span, so that ideal
 overlap would have gained at most seventeen percent, about fifteen after
@@ -1713,8 +1717,8 @@ The authors attribute these sums to <span class="claim"
 src="2611.18956v1#S15.SS3.p3">contention together with the lower
 efficiency of two smaller lane kernels, not an additive decomposition of
 wall
-time</span><sup class="sn-ref"><a href="#note-93" title="Same source as note 93">93</a></sup>;
-the contention arises in part because <span class="claim"
+time</span><sup class="sn-ref"><a href="#note-93" title="Same source as note 93">93</a></sup>.
+The contention arises in part because <span class="claim"
 src="2611.18956v1#S15.SS3.p3">its rowwise NVSHMEM communication is not
 an SM-free DMA
 transfer</span><sup class="sn-ref"><a href="#note-93" title="Same source as note 93">93</a></sup>,
@@ -1730,7 +1734,7 @@ A wave schedule that overlapped dispatch, experts and combine within one
 micro-batch <span class="claim" src="2611.18956v1#S5.SS9.p8">stayed
 slower than the no-wave schedule at every matched communication-SM
 setting</span><label id="note-95" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S5.SS9.p8" target="_blank" rel="noopener" title="paragraph S5.SS9.p8">Tao et al. 2026, Section 5.9 Overlap Is Not Free: Resource Contention</a></span></span>
-on two nodes; on four nodes <span class="claim"
+on two nodes. On four nodes <span class="claim"
 src="2611.18956v1#S5.SS9.p10">overlap helped a communication-constrained
 configuration without improving the best configuration of the
 sweep</span><label id="note-96" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S5.SS9.p10" target="_blank" rel="noopener" title="paragraph S5.SS9.p10">Tao et al. 2026, Section 5.9 Overlap Is Not Free: Resource Contention</a></span></span>
@@ -1774,8 +1778,8 @@ where <span class="claim" src="2502.19811v3#S5.SS2.p2">end-to-end
 latency fell by 34.1%, 42.6%, 44.4% and 31.8% against Megatron-Cutlass,
 Megatron-TE, FasterMoE and
 Tutel</span><label id="note-102" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.19811v3#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Zhang et al. 2025a, Section 5.2 Overall Performance</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2502.19811" target="_blank" rel="noopener" data-title="Comet: Fine-grained Computation-communication Overlapping for Mixture-of-Experts" data-authors="Shulai Zhang, Ningxin Zheng, Haibin Lin, and 9 others">Zhang et al. 2025a</a>);
-the L20 cluster is <span class="claim" src="2502.19811v3#S5.SS4.p4">8
+(<a class="cite" href="https://arxiv.org/abs/2502.19811" target="_blank" rel="noopener" data-title="Comet: Fine-grained Computation-communication Overlapping for Mixture-of-Experts" data-authors="Shulai Zhang, Ningxin Zheng, Haibin Lin, and 9 others">Zhang et al. 2025a</a>).
+The L20 cluster is <span class="claim" src="2502.19811v3#S5.SS4.p4">8
 GPUs on PCIe at about 25
 GB/s</span><label id="note-103" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.19811v3#S5.SS4.p4" target="_blank" rel="noopener" title="paragraph S5.SS4.p4">Zhang et al. 2025a, Section 5.4 Adaptiveness to Different Configurations</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2502.19811" target="_blank" rel="noopener" data-title="Comet: Fine-grained Computation-communication Overlapping for Mixture-of-Experts" data-authors="Shulai Zhang, Ningxin Zheng, Haibin Lin, and 9 others">Zhang et al. 2025a</a>).
@@ -1783,8 +1787,8 @@ The paper also states that COMET <span class="claim"
 src="2502.19811v3#S1.p8">has been deployed in production clusters of
 over ten thousand
 GPUs</span><sup class="sn-ref"><a href="#note-100" title="Same source as note 100">100</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2502.19811" target="_blank" rel="noopener" data-title="Comet: Fine-grained Computation-communication Overlapping for Mixture-of-Experts" data-authors="Shulai Zhang, Ningxin Zheng, Haibin Lin, and 9 others">Zhang et al. 2025a</a>);
-that is a deployment statement, not a measurement at that scale.</p>
+(<a class="cite" href="https://arxiv.org/abs/2502.19811" target="_blank" rel="noopener" data-title="Comet: Fine-grained Computation-communication Overlapping for Mixture-of-Experts" data-authors="Shulai Zhang, Ningxin Zheng, Haibin Lin, and 9 others">Zhang et al. 2025a</a>).
+That is a deployment statement, not a measurement at that scale.</p>
 <p>The same idea applied to tensor parallelism (FLUX, TileLink) is
 covered in 1.3 §4. For MoE, TileLink notes that <span class="claim"
 src="2503.20313v3#S4.SS1.p3">routing decides at run time which ranks
@@ -1864,7 +1868,7 @@ cards: <span class="claim" src="2611.18145v2#p17">the submitter writes a
 work-queue entry into the queue pair’s send
 queue</span><label id="note-113" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18145v2#p17" target="_blank" rel="noopener" title="paragraph p17">Baydamirli et al. 2026, Section 2 Background</a></span></span>,
 publishes the new producer index and rings the doorbell, a card register
-mapped over PCIe; <span class="claim" src="2611.18145v2#p17">the card
+mapped over PCIe: <span class="claim" src="2611.18145v2#p17">the card
 then fetches the entries, reads the payload by DMA, performs the
 operation and, if requested, writes a completion entry that the
 submitter
@@ -1922,7 +1926,7 @@ arrived in NCCL
 (<a class="cite" href="https://developer.nvidia.com/blog/fusing-communication-and-compute-with-new-device-api-and-copy-engine-collectives-in-nvidia-nccl-2-28/" target="_blank" rel="noopener" data-title="Fusing Communication and Compute with New Device API and Copy Engine Collectives in NVIDIA NCCL 2.28">NVIDIA 2025, NCCL 2.28 device API post</a>).</p>
 <p>The GIN paper’s measurements are microbenchmarks and a library port.
 NVSHMEM has two InfiniBand transports, IBGDA and IBRC (reliable
-connection; the GIN paper does not describe it further). In <span
+connection, which the GIN paper does not describe further). In <span
 class="claim" src="2511.15076v2#S5.SS1.p1">ping-pong tests between two
 H100
 GPUs</span><label id="note-121" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.15076v2#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Hamidouche et al. 2025, V-A Point-to-Point Microbenchmarks</a></span></span>,
@@ -1938,7 +1942,7 @@ nodes, within 1–2% across
 settings</span><label id="note-123" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.15076v2#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Hamidouche et al. 2025, V-B High-Throughput Kernels</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2511.15076" target="_blank" rel="noopener" data-title="GPU-Initiated Networking for NCCL" data-authors="Khaled Hamidouche, John Bachan, Pak Markthub, and 6 others">Hamidouche et al. 2025</a>).
 The point of the port is the same performance inside NCCL’s
-infrastructure, not a speedup; <span class="claim"
+infrastructure, not a speedup, and <span class="claim"
 src="github_deepseek-ai_deepep#p5">DeepEP’s V2 now has an NCCL GIN
 backend</span><label id="note-124" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/DeepEP" target="_blank" rel="noopener" title="paragraph p5">deepseek-ai/DeepEP, News</a></span></span>
 (<a class="cite" href="https://github.com/deepseek-ai/DeepEP" target="_blank" rel="noopener" data-title="deepseek-ai/DeepEP">deepseek-ai/DeepEP</a>).</p>
@@ -1964,7 +1968,7 @@ src="github_deepseek-ai_deepep#p65">copy engines for NVLink-only
 transfers and SMs for RDMA and hybrid
 transfers</span><label id="note-128" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/DeepEP" target="_blank" rel="noopener" title="paragraph p65">deepseek-ai/DeepEP, Bucket collectives (experimental)</a></span></span>
 (<a class="cite" href="https://github.com/deepseek-ai/DeepEP" target="_blank" rel="noopener" data-title="deepseek-ai/DeepEP">deepseek-ai/DeepEP</a>).
-Across nodes, the forwarding, layout and combine reduction of §3 still
+Across nodes, the forwarding, layout, and combine reduction of §3 still
 run on SMs, which is the list of tasks DeepSeek asked hardware vendors
 to take over: <span class="claim"
 src="2412.19437v2#S3.SS5.SSS1.p2">forwarding between InfiniBand and
@@ -1979,8 +1983,8 @@ start transfers through DMA engines or RDMA cards; memory-mapped
 channels, which read and write peer memory directly; and switch-mapped
 channels, which use multicast in the interconnect
 switches</span><label id="note-130" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.09014v4#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Hwang et al. 2025a, 4. MSCCL++ Primitive Abstractions</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2504.09014" target="_blank" rel="noopener" data-title="MSCCL++: Rethinking GPU Communication Abstractions for AI Inference" data-authors="Changho Hwang, Peng Cheng, Roshan Dathathri, and 12 others">Hwang et al. 2025a</a>);
-its NVLink port channel <span class="claim"
+(<a class="cite" href="https://arxiv.org/abs/2504.09014" target="_blank" rel="noopener" data-title="MSCCL++: Rethinking GPU Communication Abstractions for AI Inference" data-authors="Changho Hwang, Peng Cheng, Roshan Dathathri, and 12 others">Hwang et al. 2025a</a>).
+Its NVLink port channel <span class="claim"
 src="2504.09014v4#S4.p3">currently needs the CPU to start the DMA
 engine</span><label id="note-131" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.09014v4#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Hwang et al. 2025a, 4. MSCCL++ Primitive Abstractions</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2504.09014" target="_blank" rel="noopener" data-title="MSCCL++: Rethinking GPU Communication Abstractions for AI Inference" data-authors="Changho Hwang, Peng Cheng, Roshan Dathathri, and 12 others">Hwang et al. 2025a</a>).
@@ -1991,8 +1995,8 @@ inference</span><label id="note-132" for="sn-160" class="margin-toggle sidenote-
 with <span class="claim" src="2504.09014v4#S1.p7">decoding 1.11× faster
 in vLLM and 1.31× in SGLang than with
 NCCL</span><label id="note-133" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.09014v4#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Hwang et al. 2025a, 1. Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2504.09014" target="_blank" rel="noopener" data-title="MSCCL++: Rethinking GPU Communication Abstractions for AI Inference" data-authors="Changho Hwang, Peng Cheng, Roshan Dathathri, and 12 others">Hwang et al. 2025a</a>);
-its evaluation is AllReduce and AllGather in inference, not the training
+(<a class="cite" href="https://arxiv.org/abs/2504.09014" target="_blank" rel="noopener" data-title="MSCCL++: Rethinking GPU Communication Abstractions for AI Inference" data-authors="Changho Hwang, Peng Cheng, Roshan Dathathri, and 12 others">Hwang et al. 2025a</a>).
+Its evaluation is AllReduce and AllGather in inference, not the training
 all-to-all.</p>
 <p>Obaleth is a compiler that <span class="claim"
 src="2611.18145v2#p2">makes GPU-initiated communication part of a
@@ -2008,8 +2012,8 @@ time</span><label id="note-135" for="sn-163" class="margin-toggle sidenote-numbe
 At 256 bytes per peer it measures <span class="claim"
 src="2611.18145v2#p73">1.32× and 1.52× over NVSHMEM and NCCL GIN on 8
 GPUs and 1.25× and 2.3× on
-256</span><label id="note-136" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18145v2#p73" target="_blank" rel="noopener" title="paragraph p73">Baydamirli et al. 2026, Section 6.2 Comparison with NCCL and NVSHMEM</a></span></span>;
-from <span class="claim" src="2611.18145v2#p73">64 KiB per peer the
+256</span><label id="note-136" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18145v2#p73" target="_blank" rel="noopener" title="paragraph p73">Baydamirli et al. 2026, Section 6.2 Comparison with NCCL and NVSHMEM</a></span></span>.
+From <span class="claim" src="2611.18145v2#p73">64 KiB per peer the
 exchange becomes bound by the network card and the device APIs converge,
 within 4% from 1
 MiB</span><sup class="sn-ref"><a href="#note-136" title="Same source as note 136">136</a></sup>
@@ -2018,8 +2022,8 @@ The H100 platform behind these numbers <span class="claim"
 src="2611.18145v2#p62">has four GPUs per node and 200 Gb/s InfiniBand,
 and does not let GPUs ring doorbells, so the doorbell is forwarded by a
 host
-thread</span><label id="note-137" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18145v2#p62" target="_blank" rel="noopener" title="paragraph p62">Baydamirli et al. 2026, Section 6.1 Setup</a></span></span>;
-on B200 with GPU doorbells the lead over NCCL GIN is <span class="claim"
+thread</span><label id="note-137" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18145v2#p62" target="_blank" rel="noopener" title="paragraph p62">Baydamirli et al. 2026, Section 6.1 Setup</a></span></span>.
+On B200 with GPU doorbells the lead over NCCL GIN is <span class="claim"
 src="2611.18145v2#p74">1.11–1.16×, and the authors attribute part of the
 larger H100 lead to host-forwarded
 doorbells</span><label id="note-138" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18145v2#p74" target="_blank" rel="noopener" title="paragraph p74">Baydamirli et al. 2026, Section 6.2 Comparison with NCCL and NVSHMEM</a></span></span>
@@ -2106,9 +2110,9 @@ platform)</td>
 runtimes compared. No independent study read for this lecture compares
 them on one cluster with the same expert-parallel workload.</p>
 </section>
-<section id="host-overhead-synchronization-and-cuda-graphs"
+<section id="host-overhead-synchronisation-and-cuda-graphs"
 class="core">
-<h2>6. Host overhead, synchronization and CUDA graphs</h2>
+<h2>6. Host overhead, synchronisation, and CUDA graphs</h2>
 <div class="l1">
 <p><strong>In short.</strong> An MoE layer runs many small GPU programs,
 and the CPU must launch each one. With fast GPUs the CPU can fall
@@ -2118,12 +2122,12 @@ size is fixed in advance. Dropless routing makes sizes change every
 step, and the CPU must read them from the GPU before launching the next
 programs. Recent systems avoid this by keeping the sizes on the GPU,
 reserving buffers large enough for the worst case, and managing that
-memory carefully; the price is memory, and with a fixed reservation,
+memory carefully. The price is memory, and with a fixed reservation,
 possible drops.</p>
 </div>
 <h3 id="host-overhead-in-moe-layers">Host overhead in MoE layers</h3>
 <p>Megatron-Core lists three sources of host overhead (Python execution,
-framework layers and per-kernel launch cost) and states that <span
+framework layers, and per-kernel launch cost) and states that <span
 class="claim" src="2603.07685v2#S4.SS3.SSS6.p2">in MoE training, CPU
 overhead often becomes the dominant
 bottleneck</span><label id="note-140" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS3.SSS6.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS6.p2">Yan et al. 2026, 4.3. Breaking the Compute Efficiency Wall, ‘4.3.6. CUDA Graphs: Eliminating Host Overhead’</a></span></span>
@@ -2133,7 +2137,7 @@ src="2603.07685v2#S4.SS3.SSS6.p3">routers, dispatch, grouped GEMMs and
 combine add many small kernels beyond the GEMMs
 themselves</span><label id="note-141" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS3.SSS6.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS6.p3">Yan et al. 2026, 4.3. Breaking the Compute Efficiency Wall, ‘4.3.6. CUDA Graphs: Eliminating Host Overhead’</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>),
-and faster GPUs and extra quantization kernels shrink the time in which
+and faster GPUs and extra quantisation kernels shrink the time in which
 the CPU can stay ahead. Their worked contrast: on 8-GPU nodes the
 profile points at communication, while <span class="claim"
 src="2603.07685v2#S9.SS1.SSS3.Px4.p4">on NVL72, with expert parallelism
@@ -2141,8 +2145,8 @@ inside the NVLink domain, the dominant bottleneck after enabling FP8
 often shifts to CPU
 overhead</span><label id="note-142" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S9.SS1.SSS3.Px4.p4" target="_blank" rel="noopener" title="paragraph S9.SS1.SSS3.Px4.p4">Yan et al. 2026, 9.1. A Systematic Optimization Workflow, ‘Computation Bottleneck (Compute Efficiency Wall…</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>).</p>
-<h3 id="the-device-to-host-synchronization-of-dropless-routing">The
-device-to-host synchronization of dropless routing</h3>
+<h3 id="the-device-to-host-synchronisation-of-dropless-routing">The
+device-to-host synchronisation of dropless routing</h3>
 <p>With dropless routing the number of tokens each rank sends and
 receives is computed on the GPU. A host-initiated exchange needs those
 counts on the CPU. In Olmo-core’s original path, <span class="claim"
@@ -2195,8 +2199,8 @@ vary</span><label id="note-148" for="sn-179" class="margin-toggle sidenote-numbe
 Megatron-Core therefore offers two modes. <span class="claim"
 src="2603.07685v2#S4.SS3.SSS6.Px1.p1">Full-iteration graphs are
 supported only for dense models and for MoE with token dropping and
-padding</span><label id="note-149" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS3.SSS6.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS6.Px1.p1">Yan et al. 2026, 4.3. Breaking the Compute Efficiency Wall, ‘Full CUDA Graphs vs Layer-wise CUDA Graphs’</a></span></span>;
-for dropless models such as DeepSeek-V3, <span class="claim"
+padding</span><label id="note-149" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS3.SSS6.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS6.Px1.p1">Yan et al. 2026, 4.3. Breaking the Compute Efficiency Wall, ‘Full CUDA Graphs vs Layer-wise CUDA Graphs’</a></span></span>.
+For dropless models such as DeepSeek-V3, <span class="claim"
 src="2603.07685v2#S4.SS3.SSS6.Px1.p1">device–host synchronization is
 also needed to obtain per-expert token
 counts</span><sup class="sn-ref"><a href="#note-149" title="Same source as note 149">149</a></sup>
@@ -2222,7 +2226,8 @@ backward</span><label id="note-151" for="sn-183" class="margin-toggle sidenote-n
 (the paper writes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
 for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{mb}}</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{mb}}</annotation></semantics></math>,
+and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 is used only in this sentence). With shared memory pools and buffer
 reuse, Megatron-Core reports <span class="claim"
@@ -2279,11 +2284,11 @@ src="url_developer-nvidia-com-blog-nvidia-blackwell-tops-mlperf-train#p17">fusin
 router kernels and HybridEP metadata kernels gave a further
 5%</span><label id="note-158" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" title="paragraph p17">NVIDIA 2026, MLPerf Training v6.0 post, 4. Router and hybrid EP optimizations</a></span></span>
 (<a class="cite" href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" target="_blank" rel="noopener" data-title="NVIDIA Blackwell Tops MLPerf Training 6.0 with Industry-Leading Scale and Performance">NVIDIA 2026, MLPerf Training v6.0 post</a>).
-The post gives no breakdown, baseline configuration or variance for
+The post gives no breakdown, baseline configuration, or variance for
 these figures.</p>
-<p>The trade is now explicit. The host-synchronized path is exact in
+<p>The trade is now explicit. The host-synchronised path is exact in
 memory and never drops, but puts the CPU on the critical path once per
-MoE layer. The synchronization-free path removes the CPU and enables
+MoE layer. The synchronisation-free path removes the CPU and enables
 graphs, but reserves memory for a bound and must either drop what
 exceeds it (Olmo-core’s fixed envelope) or make the bound the worst case
 (Megatron-Core’s buffers, then reclaimed by paged stashing). Load
@@ -2295,7 +2300,7 @@ balance (§2) is what makes the bound tight.</p>
 <p><strong>In short.</strong> The table lists the measured results used
 in this lecture with their setting and what they are compared against.
 Most come from the authors of the system measured, on their own
-hardware; several speedups are against older or weaker baselines, and a
+hardware. Several speedups are against older or weaker baselines, and a
 few figures come from vendor posts without a breakdown. Results are
 comparable only within a row.</p>
 </div>
@@ -2586,7 +2591,7 @@ evidence. They are the most detailed public measurements of overlap
 costs, and the least general.</li>
 <li><strong>Scale.</strong> Most kernel-level results are on one node
 (COMET) or a few nodes (GIN, Olmo-core). DeepSeek-V3 reports full
-overlap at 2,048 GPUs without a breakdown; Megatron-Core’s overlap
+overlap at 2,048 GPUs without a breakdown. Megatron-Core’s overlap
 numbers come from one model on H100.</li>
 <li><strong>Vendor posts.</strong> The MLPerf post gives end-to-end
 percentages for its submission without baselines or variance.</li>
@@ -2615,34 +2620,34 @@ was 9,216 FLOP per byte for DeepSeek-V3 with four remote nodes, against
 a network ridge of 19,780 for an H800 on a 50 GB/s card: the exchange
 takes about twice the arithmetic at peak (our arithmetic). Copies per
 node instead of per expert, and a limit on nodes per token, raise the
-intensity; fine-grained experts and faster arithmetic lower it relative
+intensity. Fine-grained experts and faster arithmetic lower it relative
 to the ridge.</li>
 <li><strong>Capacity.</strong> A fixed capacity per expert keeps shapes
 static but drops tokens (MegaBlocks: lower quality at factor 1) or pads.
 Dropless training removes drops but exposes stragglers (max/mean load)
 and needs worst-case buffers. A shared budget per rank drops no more
-than per-expert budgets of the same total; cloning hot experts (ECHO)
+than per-expert budgets of the same total. Cloning hot experts (ECHO)
 and redundant experts in inference reduce imbalance at the price of
 extra weight and gradient traffic.</li>
 <li><strong>Algorithms.</strong> Two-level all-to-all trades extra
 NVLink bytes and copies for fewer messages and wins for small messages
 at scale. Token-level kernels (DeepSeek’s, DeepEP, HybridEP) send one
-copy per node, forward over NVLink and reduce the combine in the node;
+copy per node, forward over NVLink, and reduce the combine in the node.
 HybridEP roughly halved dispatch latency against NCCL all-to-all on H100
 at EP 64.</li>
 <li><strong>Overlap.</strong> Overlap pays only if the stretched times
 stay below the serial sum. Measured GEMM slowdowns beside SM-based
 communication are about 20–27%. Megatron-Core hid 93% of expert
-communication on H100 (30–40% to under 5% of iteration time);
+communication on H100 (30–40% to under 5% of iteration time).
 Olmo-core’s two-batch overlap gained 1% where transport was a seventh of
 the span.</li>
 <li><strong>Runtimes.</strong> GPU-initiated networking (IBGDA, NVSHMEM,
-NCCL’s GIN) lets the kernel that knows the routing post the transfers;
-copy-engine collectives free SMs but only inside the NVLink domain;
-cross-node expert parallelism still runs on SMs. Comparisons between
+NCCL’s GIN) lets the kernel that knows the routing post the transfers.
+Copy-engine collectives free SMs, but only inside the NVLink domain.
+Cross-node expert parallelism still runs on SMs. Comparisons between
 runtimes are authors’ microbenchmarks.</li>
 <li><strong>Host.</strong> Dropless routing adds a device-to-host
-synchronization per layer unless counts stay on the GPU; removing it
+synchronisation per layer unless counts stay on the GPU. Removing it
 needs device-initiated kernels and pre-sized buffers, which in turn make
 full CUDA graphs possible (Megatron-Core, MLPerf v6.0).</li>
 </ul>
@@ -2651,7 +2656,7 @@ recipe).</strong> Keep the expert-parallel group inside the NVLink
 domain when it fits (Megatron-Core’s guideline). Across nodes, use a
 token-level dispatcher with per-node deduplication and FP8 dispatch,
 route to a bounded number of nodes if the model allows it, and measure
-the exposed communication share before adding overlap; add overlap
+the exposed communication share before adding overlap. Add overlap
 across micro-batches when that share is large, and check the GEMM
 slowdown it causes. Log kept counts per rank, not only the balancing
 loss.</p>
@@ -2669,7 +2674,7 @@ sees.</p>
 <ul>
 <li><strong>Communication without SMs across nodes.</strong> Copy
 engines take NVLink transfers off the SMs, but cross-node dispatch and
-combine still need them for forwarding, layout and reduction. DeepSeek
+combine still need them for forwarding, layout, and reduction. DeepSeek
 asks for <span class="claim" src="2412.19437v2#S3.SS5.SSS1.p3">hardware
 that offloads these tasks, as a GPU co-processor or a network
 co-processor</span><label id="note-164" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS5.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS1.p3">DeepSeek-AI et al. 2024b, Section 3.5 Suggestions on Hardware Design, ‘3.5.1 Communication Hardware’</a></span></span>
@@ -2681,13 +2686,13 @@ routing</span><label id="note-165" for="sn-203" class="margin-toggle sidenote-nu
 How much of the 20% GEMM tax such hardware would recover has not been
 measured.</li>
 <li><strong>A common benchmark for dispatch and overlap.</strong> A
-single cluster, model and routing trace on which DeepEP, HybridEP, NCCL
-GIN, NVSHMEM-based rowwise EP and compiler-generated communication are
+single cluster, model, and routing trace on which DeepEP, HybridEP, NCCL
+GIN, NVSHMEM-based rowwise EP, and compiler-generated communication are
 compared, with and without overlap, would separate the effect of the
 library from that of the setting.</li>
-<li><strong>Memory of synchronization-free execution.</strong> Pre-sized
-buffers trade host synchronization for memory or drops. Paged stashing
-reduces the per-layer cost; how tight bounds can be made under
+<li><strong>Memory of synchronisation-free execution.</strong> Pre-sized
+buffers trade host synchronisation for memory or drops. Paged stashing
+reduces the per-layer cost. How tight bounds can be made under
 realistic, shifting routing, and how often a fixed envelope then drops
 tokens, is not reported in the papers read.</li>
 <li><strong>Routing objectives that see the workload.</strong> Olmo-core
@@ -2702,7 +2707,7 @@ traffic and launch order (Kareus treats the energy side) would let a
 scheduler decide per configuration, rather than by trial.</li>
 <li><strong>Expert parallelism across slow links.</strong> For training
 across datacenters, moving experts rather than tokens is one proposal
-(Yang et al.); whether model designs such as node-limited routing extend
+(Yang et al.). Whether model designs such as node-limited routing extend
 to a third, much slower tier is untested in the papers read.</li>
 </ul>
 </section>
@@ -2715,15 +2720,15 @@ different kind of exchange?</li>
 <li>Why does an MoE layer with many small experts send more bytes per
 unit of arithmetic than one with a few large experts, at the same active
 parameters?</li>
-<li>For DeepSeek-V3 (hidden size 7,168; experts of width 2,048; 8 routed
-and 1 shared expert per token; FP8 dispatch, BF16 combine; at most 4
+<li>For DeepSeek-V3 (hidden size 7,168, experts of width 2,048, 8 routed
+and 1 shared expert per token, FP8 dispatch, BF16 combine, and at most 4
 remote nodes), compute the forward FLOPs per token in the MoE layer, the
 scale-out bytes, the network intensity, and compare with an H800’s 989
 TFLOP/s on a 50 GB/s card.</li>
 <li>Repeat the comparison of question 3 for forward and backward
 together, and for the FP8 peak of 1,979 TFLOP/s. Why can DeepSeek still
 report a ratio of about 1:1?</li>
-<li>Four local experts receive 30, 10, 5 and 3 routes against a
+<li>Four local experts receive 30, 10, 5, and 3 routes against a
 per-expert capacity of 12 (rank budget 48). How many routes are dropped
 under each policy? Does the rank-wide policy guarantee better
 training?</li>
@@ -2732,11 +2737,11 @@ capacity factor of 1.25, and what happens in dropless training?</li>
 <li>With 64 GPUs in nodes of 8, how many messages does each GPU send in
 a linear all-to-all and in a two-level all-to-all, and how large is each
 inter-node message? When does the two-level form lose?</li>
-<li>Communication takes 1.0 ms and the expert GEMM 1.0 ms alone;
-overlapped, the GEMM slows by 20% and the communication is hidden. What
+<li>Communication takes 1.0 ms and the expert GEMM 1.0 ms alone.
+Overlapped, the GEMM slows by 20% and the communication is hidden. What
 is the speedup? What if the communication takes 0.15 ms?</li>
 <li>Megatron-Core reduced exposed expert communication from 30–40% to
-under 5% of iteration time; Olmo-core’s two-batch overlap gained 1%.
+under 5% of iteration time. Olmo-core’s two-batch overlap gained 1%.
 Name two differences between the settings that explain this.</li>
 <li>Describe the steps of a GPU-initiated RDMA write, and what a proxy
 backend does instead.</li>
@@ -2766,9 +2771,9 @@ expert’s width, while the arithmetic per copy is proportional to the
 width. More, smaller experts per token mean more copies (up to the
 number of nodes) for the same arithmetic.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mn>6</mn><mo>×</mo><mn>7</mn><mo>,</mo><mn>168</mn><mo>×</mo><mn>2</mn><mo>,</mo><mn>048</mn><mo>×</mo><mn>9</mn><mo>=</mo><mn>792.7</mn></mrow><annotation encoding="application/x-tex">W = 6 \times 7{,}168 \times 2{,}048 \times 9 = 792.7</annotation></semantics></math>
-MFLOP;
+MFLOP,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>3</mn><mo>×</mo><mn>7</mn><mo>,</mo><mn>168</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>86</mn><mo>,</mo><mn>016</mn></mrow><annotation encoding="application/x-tex">Q = 3 \times 7{,}168 \times 4 = 86{,}016</annotation></semantics></math>
-bytes;
+bytes, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>9</mn><mo>,</mo><mn>216</mn></mrow><annotation encoding="application/x-tex">I_{\mathrm{net}} = 9{,}216</annotation></semantics></math>
 FLOP per byte against a ridge of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>989</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>50</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>19</mn><mo>,</mo><mn>780</mn></mrow><annotation encoding="application/x-tex">989 \times 10^{12} / (50 \times 10^{9}) = 19{,}780</annotation></semantics></math>.
@@ -2777,7 +2782,7 @@ times longer.</li>
 <li>Forward and backward together have three times the forward
 arithmetic and twice the bytes: 1.43 at the BF16 peak, 2.86 at the FP8
 peak (4.29 for the forward pass alone at the FP8 peak). The estimate
-counts only expert arithmetic at peak; attention, achieved GEMM rates
+counts only expert arithmetic at peak. Attention, achieved GEMM rates,
 and DeepSeek’s own accounting (not given) move the ratio. Both estimates
 say the exchange is of the order of the computation.</li>
 <li>Per expert: 18 (all from the first expert). Rank-wide: 0. No: at
@@ -2787,13 +2792,13 @@ expert’s work.</li>
 <li>With capacity 1.25 times the mean, the expert keeps 1.25 times the
 mean and the rest of its routes skip it through the residual connection
 (and are lost to that expert). Dropless, it processes all of them, and
-its rank finishes last; every other rank waits at the next
+its rank finishes last. Every other rank waits at the next
 exchange.</li>
 <li>Linear: 63 messages of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">M/64</annotation></semantics></math>.
 Two-level: 7 inside the node and 7 across nodes, each inter-node message
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>M</mi><mi>/</mi><mn>64</mn><mo>=</mo><mi>M</mi><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">8M/64 = M/8</annotation></semantics></math>.
-The scale-out bytes are equal; the two-level form adds about
+The scale-out bytes are equal. The two-level form adds about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>7</mn><mn>8</mn></mfrac></mstyle><mi>M</mi></mrow><annotation encoding="application/x-tex">\tfrac{7}{8}M</annotation></semantics></math>
 of NVLink traffic and two copies, so it loses for large messages at
 small scale (Tutel: 32 and 256 MiB).</li>
@@ -2802,24 +2807,24 @@ With 0.15 ms: serial 1.15 ms, overlapped 1.2 ms, so overlap is slower.
 The break-even is communication longer than 20% of the GEMM.</li>
 <li>The setting and the exposed share: Megatron-Core’s result is
 DeepSeek-V3 with cross-node EP 64 on H100, where expert communication
-was 30–40% of iteration time after DeepEP; Olmo-core’s is four B300 GPUs
+was 30–40% of iteration time after DeepEP. Olmo-core’s is four B300 GPUs
 in one node, EP 4, without pipeline parallelism, where transport was
 about a seventh of the span. The schedule and its side costs:
 Megatron-Core overlaps one micro-batch’s forward with another’s
-backward; Olmo-core split each micro-batch into two half-batch lanes,
+backward. Olmo-core split each micro-batch into two half-batch lanes,
 whose rowwise NVSHMEM transfers contend for SMs with the GEMMs and whose
 smaller kernels run less efficiently (the extra launches, the authors
 note, did not erase the gain).</li>
 <li>A thread writes a work-queue entry into the send queue, publishes
 the producer index in the doorbell record and rings the doorbell
-register; the card fetches the entry, reads the payload by DMA, performs
-the write and optionally posts a completion that the GPU polls. With a
+register. The card fetches the entry, reads the payload by DMA, performs
+the write, and optionally posts a completion that the GPU polls. With a
 proxy, the GPU writes a descriptor into a queue in host memory and a CPU
 thread posts the network request.</li>
 <li>NCCL’s copy-engine collectives work inside the NVLink domain and
 only for data movement. Cross-node expert parallelism also forwards
 between InfiniBand and NVLink, rearranges layouts and reduces the
-combine, which run on SMs; DeepEP states that zero-SM RDMA expert
+combine, which run on SMs. DeepEP states that zero-SM RDMA expert
 parallelism is not supported.</li>
 <li>The per-expert and per-rank token counts must reach the CPU to size
 buffers and launch the grouped GEMM and the exchange. Megatron-Core uses
@@ -2828,8 +2833,8 @@ memory, HybridEP with an upper-bound buffer), ECHO to narrow the gap
 between worst-case and actual loads, and paged stashing to keep only the
 actual tokens per layer.</li>
 <li>Mainly one server of 8 H800 GPUs on NVLink (also 8 L20 GPUs on
-PCIe), against Megatron-Cutlass, Megatron-TE, FasterMoE and Tutel. The
-deployment statement says the system is used at scale; it is not a
+PCIe), against Megatron-Cutlass, Megatron-TE, FasterMoE, and Tutel. The
+deployment statement says the system is used at scale. It is not a
 measurement at that scale.</li>
 <li>DeepSeek’s technical report gives 160 GB/s of NVLink against 50 GB/s
 of InfiniBand, about 3.2×, and its retrospective about 4:1 nominal. The
@@ -2842,10 +2847,10 @@ against 50 GB/s of RoCE per GPU, in an inference benchmark (§11).</li>
 <li>Tutel, Appendix A (Hwang et al. 2022), for the two-level all-to-all
 and its measured crossover.</li>
 <li>Megatron-Core MoE, §4.2–4.3 and §9 (Yan et al. 2026), for
-dispatchers, overlap, CUDA graphs and the platform-dependent tuning
+dispatchers, overlap, CUDA graphs, and the platform-dependent tuning
 workflow.</li>
-<li>Olmo-core MoE, §5, §8 and §15 (Tao et al. 2026), for rowwise expert
-parallelism, host synchronization and negative overlap results.</li>
+<li>Olmo-core MoE, §5, §8, and §15 (Tao et al. 2026), for rowwise expert
+parallelism, host synchronisation and negative overlap results.</li>
 <li>NCCL GPU-initiated networking (Hamidouche et al. 2025) and Obaleth
 (Baydamirli et al. 2026), for the mechanics of GPU-initiated RDMA.</li>
 </ul>
@@ -2853,7 +2858,7 @@ parallelism, host synchronization and negative overlap results.</li>
 </section>
 
 
-<section id="references" class="core"><h2>References</h2><ol><li><span>Javid Baydamirli, Ismayil Ismayilov, Kaan Oktay, Didem Unat. </span>Obaleth: Build Your Own GPU Communication Stack. <a href="https://arxiv.org/abs/2611.18145" rel="noopener">https://arxiv.org/abs/2611.18145</a></li><li><span>DeepSeek-AI, Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang, Bochao Wu, Chengda Lu, Chenggang Zhao, Chengqi Deng, Chenyu Zhang, Chong Ruan, Damai Dai, Daya Guo, Dejian Yang, Deli Chen, Dongjie Ji, Erhang Li, Fangyun Lin, Fucong Dai, Fuli Luo, Guangbo Hao, Guanting Chen, Guowei Li, H. Zhang, Han Bao, Hanwei Xu, Haocheng Wang, Haowei Zhang, Honghui Ding, Huajian Xin, Huazuo Gao, Hui Li, Hui Qu, J. L. Cai, Jian Liang, Jianzhong Guo, Jiaqi Ni, Jiashi Li, Jiawei Wang, Jin Chen, Jingchang Chen, Jingyang Yuan, Junjie Qiu, Junlong Li, Junxiao Song, Kai Dong, Kai Hu, Kaige Gao, Kang Guan, Kexin Huang, Kuai Yu, Lean Wang, Lecong Zhang, Lei Xu, Leyi Xia, Liang Zhao, Litong Wang, Liyue Zhang, Meng Li, Miaojun Wang, Mingchuan Zhang, Minghua Zhang, Minghui Tang, Mingming Li, Ning Tian, Panpan Huang, Peiyi Wang, Peng Zhang, Qiancheng Wang, Qihao Zhu, Qinyu Chen, Qiushi Du, R. J. Chen, R. L. Jin, Ruiqi Ge, Ruisong Zhang, Ruizhe Pan, Runji Wang, Runxin Xu, Ruoyu Zhang, Ruyi Chen, S. S. Li, Shanghao Lu, Shangyan Zhou, Shanhuang Chen, Shaoqing Wu, Shengfeng Ye, Shengfeng Ye, Shirong Ma, Shiyu Wang, Shuang Zhou, Shuiping Yu, Shunfeng Zhou, Shuting Pan, T. Wang, Tao Yun, Tian Pei, Tianyu Sun, W. L. Xiao, Wangding Zeng, Wanjia Zhao, Wei An, Wen Liu, Wenfeng Liang, Wenjun Gao, Wenqin Yu, Wentao Zhang, X. Q. Li, Xiangyue Jin, Xianzu Wang, Xiao Bi, Xiaodong Liu, Xiaohan Wang, Xiaojin Shen, Xiaokang Chen, Xiaokang Zhang, Xiaosha Chen, Xiaotao Nie, Xiaowen Sun, Xiaoxiang Wang, Xin Cheng, Xin Liu, Xin Xie, Xingchao Liu, Xingkai Yu, Xinnan Song, Xinxia Shan, Xinyi Zhou, Xinyu Yang, Xinyuan Li, Xuecheng Su, Xuheng Lin, Y. K. Li, Y. Q. Wang, Y. X. Wei, Y. X. Zhu, Yang Zhang, Yanhong Xu, Yanhong Xu, Yanping Huang, Yao Li, Yao Zhao, Yaofeng Sun, Yaohui Li, Yaohui Wang, Yi Yu, Yi Zheng, Yichao Zhang, Yifan Shi, Yiliang Xiong, Ying He, Ying Tang, Yishi Piao, Yisong Wang, Yixuan Tan, Yiyang Ma, Yiyuan Liu, Yongqiang Guo, Yu Wu, Yuan Ou, Yuchen Zhu, Yuduan Wang, Yue Gong, Yuheng Zou, Yujia He, Yukun Zha, Yunfan Xiong, Yunxian Ma, Yuting Yan, Yuxiang Luo, Yuxiang You, Yuxuan Liu, Yuyang Zhou, Z. F. Wu, Z. Z. Ren, Zehui Ren, Zhangli Sha, Zhe Fu, Zhean Xu, Zhen Huang, Zhen Zhang, Zhenda Xie, Zhengyan Zhang, Zhewen Hao, Zhibin Gou, Zhicheng Ma, Zhigang Yan, Zhihong Shao, Zhipeng Xu, Zhiyu Wu, Zhongyu Zhang, Zhuoshu Li, Zihui Gu, Zijia Zhu, Zijun Liu, Zilin Li, Ziwei Xie, Ziyang Song, Ziyi Gao, Zizheng Pan. </span>DeepSeek-V3 Technical Report. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">https://arxiv.org/abs/2412.19437</a></li><li><span>deepseek-ai/DeepEP. </span><a href="https://github.com/deepseek-ai/DeepEP" rel="noopener">https://github.com/deepseek-ai/DeepEP</a></li><li><span>Trevor Gale, Deepak Narayanan, Cliff Young, Matei Zaharia. </span>MegaBlocks: Efficient Sparse Training with Mixture-of-Experts. <a href="https://arxiv.org/abs/2211.15841" rel="noopener">https://arxiv.org/abs/2211.15841</a></li><li><span>Khaled Hamidouche, John Bachan, Pak Markthub, Peter-Jan Gootzen, Elena Agostini, Sylvain Jeaugey, Aamir Shafi, Georgios Theodorakis, Manjunath Gorentla Venkata. </span>GPU-Initiated Networking for NCCL. <a href="https://arxiv.org/abs/2511.15076" rel="noopener">https://arxiv.org/abs/2511.15076</a></li><li><span>Changho Hwang, Wei Cui, Yifan Xiong, Ziyue Yang, Ze Liu, Han Hu, Zilong Wang, Rafael Salas, Jithin Jose, Prabhat Ram, Joe Chau, Peng Cheng, Fan Yang, Mao Yang, Yongqiang Xiong. </span>Tutel: Adaptive Mixture-of-Experts at Scale. <a href="https://arxiv.org/abs/2206.03382" rel="noopener">https://arxiv.org/abs/2206.03382</a></li><li><span>Changho Hwang, Peng Cheng, Roshan Dathathri, Abhinav Jangda, Saeed Maleki, Madan Musuvathi, Olli Saarikivi, Aashaka Shah, Ziyue Yang, Binyang Li, Caio Rocha, Qinghua Zhou, Mahdieh Ghazimirsaeed, Sreevatsa Anantharamu, Jithin Jose. </span>MSCCL++: Rethinking GPU Communication Abstractions for AI Inference. <a href="https://arxiv.org/abs/2504.09014" rel="noopener">https://arxiv.org/abs/2504.09014</a></li><li><span>Dmitry Lepikhin, HyoukJoong Lee, Yuanzhong Xu, Dehao Chen, Orhan Firat, Yanping Huang, Maxim Krikun, Noam Shazeer, Zhifeng Chen. </span>GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding. <a href="https://arxiv.org/abs/2006.16668" rel="noopener">https://arxiv.org/abs/2006.16668</a></li><li><span>NVIDIA 2025, NCCL 2.28 device API post. </span>Fusing Communication and Compute with New Device API and Copy Engine Collectives in NVIDIA NCCL 2.28. <a href="https://developer.nvidia.com/blog/fusing-communication-and-compute-with-new-device-api-and-copy-engine-collectives-in-nvidia-nccl-2-28/" rel="noopener">https://developer.nvidia.com/blog/fusing-communication-and-compute-with-new-device-api-and-copy-engine-collectives-in-nvidia-nccl-2-28/</a></li><li><span>NVIDIA 2026, MLPerf Training v6.0 post. </span>NVIDIA Blackwell Tops MLPerf Training 6.0 with Industry-Leading Scale and Performance. <a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" rel="noopener">https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/</a></li><li><span>SemiAnalysis 2026, InferenceX GB200 NVL72 vs B200. </span>GB200 NVL72 vs B200 on DeepSeek R1 670B: Up to 4.4x Throughput per GPU at 125 tok/s/user. <a href="https://inferencex.semianalysis.com/blog/gb200-nvl72-vs-b200-disagg-deepseek-r1-fp4-dynamo-trt" rel="noopener">https://inferencex.semianalysis.com/blog/gb200-nvl72-vs-b200-disagg-deepseek-r1-fp4-dynamo-trt</a></li><li><span>Tianhua Tao, Akshita Bhagia, Dirk Groeneveld, Pete Walsh, Tyler Romero, Yashas Samaga, Jacob Morrison, Iz Beltagy, Taira Anderson, Noah A. Smith, Hannaneh Hajishirzi. </span>Supercharging Olmo-core for Efficient and Scalable MoE Training. <a href="https://arxiv.org/abs/2611.18956" rel="noopener">https://arxiv.org/abs/2611.18956</a></li><li><span>Kimi Team, Yifan Bai, Yiping Bao, Y. Charles, Cheng Chen, Guanduo Chen, Haiting Chen, Huarong Chen, Jiahao Chen, Ningxin Chen, Ruijue Chen, Yanru Chen, Yuankun Chen, Yutian Chen, Zhuofu Chen, Jialei Cui, Hao Ding, Mengnan Dong, Angang Du, Chenzhuang Du, Dikang Du, Yulun Du, Yu Fan, Yichen Feng, Kelin Fu, Bofei Gao, Chenxiao Gao, Hongcheng Gao, Peizhong Gao, Tong Gao, Yuyao Ge, Shangyi Geng, Qizheng Gu, Xinran Gu, Longyu Guan, Haiqing Guo, Jianhang Guo, Xiaoru Hao, Tianhong He, Weiran He, Wenyang He, Yunjia He, Chao Hong, Hao Hu, Yangyang Hu, Zhenxing Hu, Weixiao Huang, Zhiqi Huang, Zihao Huang, Tao Jiang, Zhejun Jiang, Xinyi Jin, Yongsheng Kang, Guokun Lai, Cheng Li, Fang Li, Haoyang Li, Ming Li, Wentao Li, Yang Li, Yanhao Li, Yiwei Li, Zhaowei Li, Zheming Li, Hongzhan Lin, Xiaohan Lin, Zongyu Lin, Chengyin Liu, Chenyu Liu, Hongzhang Liu, Jingyuan Liu, Junqi Liu, Liang Liu, Shaowei Liu, T. Y. Liu, Tianwei Liu, Weizhou Liu, Yangyang Liu, Yibo Liu, Yiping Liu, Yue Liu, Zhengying Liu, Enzhe Lu, Haoyu Lu, Lijun Lu, Yashuo Luo, Shengling Ma, Xinyu Ma, Yingwei Ma, Shaoguang Mao, Jie Mei, Xin Men, Yibo Miao, Siyuan Pan, Yebo Peng, Ruoyu Qin, Zeyu Qin, Bowen Qu, Zeyu Shang, Lidong Shi, Shengyuan Shi, Feifan Song, Jianlin Su, Zhengyuan Su, Lin Sui, Xinjie Sun, Flood Sung, Yunpeng Tai, Heyi Tang, Jiawen Tao, Qifeng Teng, Chaoran Tian, Chensi Wang, Dinglu Wang, Feng Wang, Hailong Wang, Haiming Wang, Jianzhou Wang, Jiaxing Wang, Jinhong Wang, Shengjie Wang, Shuyi Wang, Si Wang, Xinyuan Wang, Yao Wang, Yejie Wang, Yiqin Wang, Yuxin Wang, Yuzhi Wang, Zhaoji Wang, Zhengtao Wang, Zhengtao Wang, Zhexu Wang, Chu Wei, Qianqian Wei, Haoning Wu, Wenhao Wu, Xingzhe Wu, Yuxin Wu, Chenjun Xiao, Jin Xie, Xiaotong Xie, Weimin Xiong, Boyu Xu, Jinjing Xu, L. H. Xu, Lin Xu, Suting Xu, Weixin Xu, Xinran Xu, Yangchuan Xu, Ziyao Xu, Jing Xu, Jing Xu, Junjie Yan, Yuzi Yan, Hao Yang, Xiaofei Yang, Yi Yang, Ying Yang, Zhen Yang, Zhilin Yang, Zonghan Yang, Haotian Yao, Xingcheng Yao, Wenjie Ye, Zhuorui Ye, Bohong Yin, Longhui Yu, Enming Yuan, Hongbang Yuan, Mengjie Yuan, Siyu Yuan, Haobing Zhan, Dehao Zhang, Hao Zhang, Wanlu Zhang, Xiaobin Zhang, Yadong Zhang, Yangkun Zhang, Yichi Zhang, Yizhi Zhang, Yongting Zhang, Yu Zhang, Yutao Zhang, Yutong Zhang, Zheng Zhang, Haotian Zhao, Yikai Zhao, Zijia Zhao, Huabin Zheng, Shaojie Zheng, Longguang Zhong, Jianren Zhou, Xinyu Zhou, Zaida Zhou, Jinguo Zhu, Zhen Zhu, Weiyu Zhuang, Xinxing Zu. </span>Kimi K2: Open Agentic Intelligence. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">https://arxiv.org/abs/2507.20534</a></li><li><span>Ruofan Wu, Jae-Won Chung, Mosharaf Chowdhury. </span>Kareus: Joint Reduction of Dynamic and Static Energy in Large Model Training. <a href="https://arxiv.org/abs/2601.17654" rel="noopener">https://arxiv.org/abs/2601.17654</a></li><li><span>Zijie Yan, Hongxiao Bai, Xin Yao, Dennis Liu, Tong Liu, Hongbin Liu, Pingtian Li, Evan Wu, Shiqing Fan, Li Tao, Robin Zhang, Yuzhong Wang, Shifang Xu, Jack Chang, Xuwen Chen, Kunlun Li, Yan Bai, Gao Deng, Nan Zheng, Vijay Anand Korthikanti, Abhinav Khattar, Ethan He, Soham Govande, Sangkug Lym, Zhongbo Zhu, Qi Zhang, Haochen Yuan, Xiaowei Ren, Deyu Fu, Tailai Ma, Shunkang Zhang, Jiang Shao, Ray Wang, Vasudevan Rengasamy, Rachit Garg, Santosh Bhavani, Xipeng Li, Chandler Zhou, David Wu, Yingcan Wei, Ashwath Aithal, Michael Andersch, Mohammad Shoeybi, Jiajie Yao, June Yang. </span>Scalable Training of Mixture-of-Experts Models with Megatron Core. <a href="https://arxiv.org/abs/2603.07685" rel="noopener">https://arxiv.org/abs/2603.07685</a></li><li><span>Weihao Yang, Hao Huang, Donglei Wu, Ningke Li, Yanqi Pan, Qiyang Zheng, Wen Xia, Shiyi Li, Qiang Wang. </span>HybridEP: Scaling Expert Parallelism to Cross-Datacenter Scenario via Hybrid Expert/Data Transmission. <a href="https://arxiv.org/abs/2510.19470" rel="noopener">https://arxiv.org/abs/2510.19470</a></li><li><span>Yueming Yuan, Ahan Gupta, Jianping Li, Sajal Dash, Feiyi Wang, Minjia Zhang. </span>X-MoE: Enabling Scalable Training for Emerging Mixture-of-Experts Architectures on HPC Platforms. <a href="https://arxiv.org/abs/2508.13337" rel="noopener">https://arxiv.org/abs/2508.13337</a></li><li><span>Shulai Zhang, Ningxin Zheng, Haibin Lin, Ziheng Jiang, Wenlei Bao, Chengquan Jiang, Qi Hou, Weihao Cui, Size Zheng, Li-Wen Chang, Quan Chen, Xin Liu. </span>Comet: Fine-grained Computation-communication Overlapping for Mixture-of-Experts. <a href="https://arxiv.org/abs/2502.19811" rel="noopener">https://arxiv.org/abs/2502.19811</a></li><li><span>Chenggang Zhao, Chengqi Deng, Chong Ruan, Damai Dai, Huazuo Gao, Jiashi Li, Liyue Zhang, Panpan Huang, Shangyan Zhou, Shirong Ma, Wenfeng Liang, Ying He, Yuqing Wang, Yuxuan Liu, Y. X. Wei. </span>Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures. <a href="https://arxiv.org/abs/2505.09343" rel="noopener">https://arxiv.org/abs/2505.09343</a></li><li><span>Size Zheng, Jin Fang, Xuegui Zheng, Qi Hou, Wenlei Bao, Ningxin Zheng, Ziheng Jiang, Dongyang Wang, Jianxi Ye, Haibin Lin, Li-Wen Chang, Xin Liu. </span>TileLink: Generating Efficient Compute-Communication Overlapping Kernels using Tile-Centric Primitives. <a href="https://arxiv.org/abs/2503.20313" rel="noopener">https://arxiv.org/abs/2503.20313</a></li></ol></section></article></main>
+<section id="references" class="core"><h2>References</h2><ol><li><span>Javid Baydamirli, Ismayil Ismayilov, Kaan Oktay, Didem Unat. </span>Obaleth: Build Your Own GPU Communication Stack. <a href="https://arxiv.org/abs/2611.18145" rel="noopener">https://arxiv.org/abs/2611.18145</a></li><li><span>DeepSeek-AI, Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang, Bochao Wu, Chengda Lu, Chenggang Zhao, Chengqi Deng, Chenyu Zhang, Chong Ruan, Damai Dai, Daya Guo, Dejian Yang, Deli Chen, Dongjie Ji, Erhang Li, Fangyun Lin, Fucong Dai, Fuli Luo, Guangbo Hao, Guanting Chen, Guowei Li, H. Zhang, Han Bao, Hanwei Xu, Haocheng Wang, Haowei Zhang, Honghui Ding, Huajian Xin, Huazuo Gao, Hui Li, Hui Qu, J. L. Cai, Jian Liang, Jianzhong Guo, Jiaqi Ni, Jiashi Li, Jiawei Wang, Jin Chen, Jingchang Chen, Jingyang Yuan, Junjie Qiu, Junlong Li, Junxiao Song, Kai Dong, Kai Hu, Kaige Gao, Kang Guan, Kexin Huang, Kuai Yu, Lean Wang, Lecong Zhang, Lei Xu, Leyi Xia, Liang Zhao, Litong Wang, Liyue Zhang, Meng Li, Miaojun Wang, Mingchuan Zhang, Minghua Zhang, Minghui Tang, Mingming Li, Ning Tian, Panpan Huang, Peiyi Wang, Peng Zhang, Qiancheng Wang, Qihao Zhu, Qinyu Chen, Qiushi Du, R. J. Chen, R. L. Jin, Ruiqi Ge, Ruisong Zhang, Ruizhe Pan, Runji Wang, Runxin Xu, Ruoyu Zhang, Ruyi Chen, S. S. Li, Shanghao Lu, Shangyan Zhou, Shanhuang Chen, Shaoqing Wu, Shengfeng Ye, Shengfeng Ye, Shirong Ma, Shiyu Wang, Shuang Zhou, Shuiping Yu, Shunfeng Zhou, Shuting Pan, T. Wang, Tao Yun, Tian Pei, Tianyu Sun, W. L. Xiao, Wangding Zeng, Wanjia Zhao, Wei An, Wen Liu, Wenfeng Liang, Wenjun Gao, Wenqin Yu, Wentao Zhang, X. Q. Li, Xiangyue Jin, Xianzu Wang, Xiao Bi, Xiaodong Liu, Xiaohan Wang, Xiaojin Shen, Xiaokang Chen, Xiaokang Zhang, Xiaosha Chen, Xiaotao Nie, Xiaowen Sun, Xiaoxiang Wang, Xin Cheng, Xin Liu, Xin Xie, Xingchao Liu, Xingkai Yu, Xinnan Song, Xinxia Shan, Xinyi Zhou, Xinyu Yang, Xinyuan Li, Xuecheng Su, Xuheng Lin, Y. K. Li, Y. Q. Wang, Y. X. Wei, Y. X. Zhu, Yang Zhang, Yanhong Xu, Yanhong Xu, Yanping Huang, Yao Li, Yao Zhao, Yaofeng Sun, Yaohui Li, Yaohui Wang, Yi Yu, Yi Zheng, Yichao Zhang, Yifan Shi, Yiliang Xiong, Ying He, Ying Tang, Yishi Piao, Yisong Wang, Yixuan Tan, Yiyang Ma, Yiyuan Liu, Yongqiang Guo, Yu Wu, Yuan Ou, Yuchen Zhu, Yuduan Wang, Yue Gong, Yuheng Zou, Yujia He, Yukun Zha, Yunfan Xiong, Yunxian Ma, Yuting Yan, Yuxiang Luo, Yuxiang You, Yuxuan Liu, Yuyang Zhou, Z. F. Wu, Z. Z. Ren, Zehui Ren, Zhangli Sha, Zhe Fu, Zhean Xu, Zhen Huang, Zhen Zhang, Zhenda Xie, Zhengyan Zhang, Zhewen Hao, Zhibin Gou, Zhicheng Ma, Zhigang Yan, Zhihong Shao, Zhipeng Xu, Zhiyu Wu, Zhongyu Zhang, Zhuoshu Li, Zihui Gu, Zijia Zhu, Zijun Liu, Zilin Li, Ziwei Xie, Ziyang Song, Ziyi Gao, Zizheng Pan. </span>DeepSeek-V3 Technical Report. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">https://arxiv.org/abs/2412.19437</a></li><li><span>deepseek-ai/DeepEP. </span><a href="https://github.com/deepseek-ai/DeepEP" rel="noopener">https://github.com/deepseek-ai/DeepEP</a></li><li><span>Trevor Gale, Deepak Narayanan, Cliff Young, Matei Zaharia. </span>MegaBlocks: Efficient Sparse Training with Mixture-of-Experts. <a href="https://arxiv.org/abs/2211.15841" rel="noopener">https://arxiv.org/abs/2211.15841</a></li><li><span>Khaled Hamidouche, John Bachan, Pak Markthub, Peter-Jan Gootzen, Elena Agostini, Sylvain Jeaugey, Aamir Shafi, Georgios Theodorakis, Manjunath Gorentla Venkata. </span>GPU-Initiated Networking for NCCL. <a href="https://arxiv.org/abs/2511.15076" rel="noopener">https://arxiv.org/abs/2511.15076</a></li><li><span>Changho Hwang, Wei Cui, Yifan Xiong, Ziyue Yang, Ze Liu, Han Hu, Zilong Wang, Rafael Salas, Jithin Jose, Prabhat Ram, Joe Chau, Peng Cheng, Fan Yang, Mao Yang, Yongqiang Xiong. </span>Tutel: Adaptive Mixture-of-Experts at Scale. <a href="https://arxiv.org/abs/2206.03382" rel="noopener">https://arxiv.org/abs/2206.03382</a></li><li><span>Changho Hwang, Peng Cheng, Roshan Dathathri, Abhinav Jangda, Saeed Maleki, Madan Musuvathi, Olli Saarikivi, Aashaka Shah, Ziyue Yang, Binyang Li, Caio Rocha, Qinghua Zhou, Mahdieh Ghazimirsaeed, Sreevatsa Anantharamu, Jithin Jose. </span>MSCCL++: Rethinking GPU Communication Abstractions for AI Inference. <a href="https://arxiv.org/abs/2504.09014" rel="noopener">https://arxiv.org/abs/2504.09014</a></li><li><span>Kimi Team, Yifan Bai, Yiping Bao, Y. Charles, Cheng Chen, Guanduo Chen, Haiting Chen, Huarong Chen, Jiahao Chen, Ningxin Chen, Ruijue Chen, Yanru Chen, Yuankun Chen, Yutian Chen, Zhuofu Chen, Jialei Cui, Hao Ding, Mengnan Dong, Angang Du, Chenzhuang Du, Dikang Du, Yulun Du, Yu Fan, Yichen Feng, Kelin Fu, Bofei Gao, Chenxiao Gao, Hongcheng Gao, Peizhong Gao, Tong Gao, Yuyao Ge, Shangyi Geng, Qizheng Gu, Xinran Gu, Longyu Guan, Haiqing Guo, Jianhang Guo, Xiaoru Hao, Tianhong He, Weiran He, Wenyang He, Yunjia He, Chao Hong, Hao Hu, Yangyang Hu, Zhenxing Hu, Weixiao Huang, Zhiqi Huang, Zihao Huang, Tao Jiang, Zhejun Jiang, Xinyi Jin, Yongsheng Kang, Guokun Lai, Cheng Li, Fang Li, Haoyang Li, Ming Li, Wentao Li, Yang Li, Yanhao Li, Yiwei Li, Zhaowei Li, Zheming Li, Hongzhan Lin, Xiaohan Lin, Zongyu Lin, Chengyin Liu, Chenyu Liu, Hongzhang Liu, Jingyuan Liu, Junqi Liu, Liang Liu, Shaowei Liu, T. Y. Liu, Tianwei Liu, Weizhou Liu, Yangyang Liu, Yibo Liu, Yiping Liu, Yue Liu, Zhengying Liu, Enzhe Lu, Haoyu Lu, Lijun Lu, Yashuo Luo, Shengling Ma, Xinyu Ma, Yingwei Ma, Shaoguang Mao, Jie Mei, Xin Men, Yibo Miao, Siyuan Pan, Yebo Peng, Ruoyu Qin, Zeyu Qin, Bowen Qu, Zeyu Shang, Lidong Shi, Shengyuan Shi, Feifan Song, Jianlin Su, Zhengyuan Su, Lin Sui, Xinjie Sun, Flood Sung, Yunpeng Tai, Heyi Tang, Jiawen Tao, Qifeng Teng, Chaoran Tian, Chensi Wang, Dinglu Wang, Feng Wang, Hailong Wang, Haiming Wang, Jianzhou Wang, Jiaxing Wang, Jinhong Wang, Shengjie Wang, Shuyi Wang, Si Wang, Xinyuan Wang, Yao Wang, Yejie Wang, Yiqin Wang, Yuxin Wang, Yuzhi Wang, Zhaoji Wang, Zhengtao Wang, Zhengtao Wang, Zhexu Wang, Chu Wei, Qianqian Wei, Haoning Wu, Wenhao Wu, Xingzhe Wu, Yuxin Wu, Chenjun Xiao, Jin Xie, Xiaotong Xie, Weimin Xiong, Boyu Xu, Jinjing Xu, L. H. Xu, Lin Xu, Suting Xu, Weixin Xu, Xinran Xu, Yangchuan Xu, Ziyao Xu, Jing Xu, Jing Xu, Junjie Yan, Yuzi Yan, Hao Yang, Xiaofei Yang, Yi Yang, Ying Yang, Zhen Yang, Zhilin Yang, Zonghan Yang, Haotian Yao, Xingcheng Yao, Wenjie Ye, Zhuorui Ye, Bohong Yin, Longhui Yu, Enming Yuan, Hongbang Yuan, Mengjie Yuan, Siyu Yuan, Haobing Zhan, Dehao Zhang, Hao Zhang, Wanlu Zhang, Xiaobin Zhang, Yadong Zhang, Yangkun Zhang, Yichi Zhang, Yizhi Zhang, Yongting Zhang, Yu Zhang, Yutao Zhang, Yutong Zhang, Zheng Zhang, Haotian Zhao, Yikai Zhao, Zijia Zhao, Huabin Zheng, Shaojie Zheng, Longguang Zhong, Jianren Zhou, Xinyu Zhou, Zaida Zhou, Jinguo Zhu, Zhen Zhu, Weiyu Zhuang, Xinxing Zu. </span>Kimi K2: Open Agentic Intelligence. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">https://arxiv.org/abs/2507.20534</a></li><li><span>Dmitry Lepikhin, HyoukJoong Lee, Yuanzhong Xu, Dehao Chen, Orhan Firat, Yanping Huang, Maxim Krikun, Noam Shazeer, Zhifeng Chen. </span>GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding. <a href="https://arxiv.org/abs/2006.16668" rel="noopener">https://arxiv.org/abs/2006.16668</a></li><li><span>NVIDIA 2025, NCCL 2.28 device API post. </span>Fusing Communication and Compute with New Device API and Copy Engine Collectives in NVIDIA NCCL 2.28. <a href="https://developer.nvidia.com/blog/fusing-communication-and-compute-with-new-device-api-and-copy-engine-collectives-in-nvidia-nccl-2-28/" rel="noopener">https://developer.nvidia.com/blog/fusing-communication-and-compute-with-new-device-api-and-copy-engine-collectives-in-nvidia-nccl-2-28/</a></li><li><span>NVIDIA 2026, MLPerf Training v6.0 post. </span>NVIDIA Blackwell Tops MLPerf Training 6.0 with Industry-Leading Scale and Performance. <a href="https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/" rel="noopener">https://developer.nvidia.com/blog/nvidia-blackwell-tops-mlperf-training-6-0-with-industry-leading-scale-and-performance/</a></li><li><span>SemiAnalysis 2026, InferenceX GB200 NVL72 vs B200. </span>GB200 NVL72 vs B200 on DeepSeek R1 670B: Up to 4.4x Throughput per GPU at 125 tok/s/user. <a href="https://inferencex.semianalysis.com/blog/gb200-nvl72-vs-b200-disagg-deepseek-r1-fp4-dynamo-trt" rel="noopener">https://inferencex.semianalysis.com/blog/gb200-nvl72-vs-b200-disagg-deepseek-r1-fp4-dynamo-trt</a></li><li><span>Tianhua Tao, Akshita Bhagia, Dirk Groeneveld, Pete Walsh, Tyler Romero, Yashas Samaga, Jacob Morrison, Iz Beltagy, Taira Anderson, Noah A. Smith, Hannaneh Hajishirzi. </span>Supercharging Olmo-core for Efficient and Scalable MoE Training. <a href="https://arxiv.org/abs/2611.18956" rel="noopener">https://arxiv.org/abs/2611.18956</a></li><li><span>Ruofan Wu, Jae-Won Chung, Mosharaf Chowdhury. </span>Kareus: Joint Reduction of Dynamic and Static Energy in Large Model Training. <a href="https://arxiv.org/abs/2601.17654" rel="noopener">https://arxiv.org/abs/2601.17654</a></li><li><span>Zijie Yan, Hongxiao Bai, Xin Yao, Dennis Liu, Tong Liu, Hongbin Liu, Pingtian Li, Evan Wu, Shiqing Fan, Li Tao, Robin Zhang, Yuzhong Wang, Shifang Xu, Jack Chang, Xuwen Chen, Kunlun Li, Yan Bai, Gao Deng, Nan Zheng, Vijay Anand Korthikanti, Abhinav Khattar, Ethan He, Soham Govande, Sangkug Lym, Zhongbo Zhu, Qi Zhang, Haochen Yuan, Xiaowei Ren, Deyu Fu, Tailai Ma, Shunkang Zhang, Jiang Shao, Ray Wang, Vasudevan Rengasamy, Rachit Garg, Santosh Bhavani, Xipeng Li, Chandler Zhou, David Wu, Yingcan Wei, Ashwath Aithal, Michael Andersch, Mohammad Shoeybi, Jiajie Yao, June Yang. </span>Scalable Training of Mixture-of-Experts Models with Megatron Core. <a href="https://arxiv.org/abs/2603.07685" rel="noopener">https://arxiv.org/abs/2603.07685</a></li><li><span>Weihao Yang, Hao Huang, Donglei Wu, Ningke Li, Yanqi Pan, Qiyang Zheng, Wen Xia, Shiyi Li, Qiang Wang. </span>HybridEP: Scaling Expert Parallelism to Cross-Datacenter Scenario via Hybrid Expert/Data Transmission. <a href="https://arxiv.org/abs/2510.19470" rel="noopener">https://arxiv.org/abs/2510.19470</a></li><li><span>Yueming Yuan, Ahan Gupta, Jianping Li, Sajal Dash, Feiyi Wang, Minjia Zhang. </span>X-MoE: Enabling Scalable Training for Emerging Mixture-of-Experts Architectures on HPC Platforms. <a href="https://arxiv.org/abs/2508.13337" rel="noopener">https://arxiv.org/abs/2508.13337</a></li><li><span>Shulai Zhang, Ningxin Zheng, Haibin Lin, Ziheng Jiang, Wenlei Bao, Chengquan Jiang, Qi Hou, Weihao Cui, Size Zheng, Li-Wen Chang, Quan Chen, Xin Liu. </span>Comet: Fine-grained Computation-communication Overlapping for Mixture-of-Experts. <a href="https://arxiv.org/abs/2502.19811" rel="noopener">https://arxiv.org/abs/2502.19811</a></li><li><span>Chenggang Zhao, Chengqi Deng, Chong Ruan, Damai Dai, Huazuo Gao, Jiashi Li, Liyue Zhang, Panpan Huang, Shangyan Zhou, Shirong Ma, Wenfeng Liang, Ying He, Yuqing Wang, Yuxuan Liu, Y. X. Wei. </span>Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures. <a href="https://arxiv.org/abs/2505.09343" rel="noopener">https://arxiv.org/abs/2505.09343</a></li><li><span>Size Zheng, Jin Fang, Xuegui Zheng, Qi Hou, Wenlei Bao, Ningxin Zheng, Ziheng Jiang, Dongyang Wang, Jianxi Ye, Haibin Lin, Li-Wen Chang, Xin Liu. </span>TileLink: Generating Efficient Compute-Communication Overlapping Kernels using Tile-Centric Primitives. <a href="https://arxiv.org/abs/2503.20313" rel="noopener">https://arxiv.org/abs/2503.20313</a></li></ol></section></article></main>
 <script>(()=>{var X=Object.defineProperty;var R=(t,e)=>{for(var o in e)X(t,o,{get:e[o],enumerable:!0})};var P={};R(P,{mount:()=>ee});var G={h:7168,hff:2048,kr:8,shared:1,E:256,nodes:8,g:4,mode:"limited",ed:1,ec:2,P:989e12,Bnet:5e10};function q(t,e){if(e<0||e>t)return 0;let o=1;for(let r=1;r<=e;r++)o=o*(t-e+r)/r;return o}function Y({kr:t,E:e,nodes:o,g:r,mode:n}){if(o<=1)return 0;if(n==="flat")return t*(o-1)/o;let s=e/o,c=q(e-s,t)/q(e,t),a=(o-1)*(1-c);return n==="dedup"?a:Math.min(r,o-1,t)}var j=({h:t,hff:e,kr:o,shared:r})=>2*3*t*e*(o+r);function O(t){let e=Y(t),o=j(t),r=(t.ed+t.ec)*t.h*e,n=r>0?o/r:1/0,s=t.P/t.Bnet,c=o/t.P,a=r/t.Bnet;return{copies:e,W:o,Q:r,I:n,ridge:s,tComp:c,tComm:a,ratio:a/c,ratioStep:2*a/(3*c)}}var I={E:32,ranks:8,routes:4096,skew:.5,c:1.25};function Q({E:t,routes:e,skew:o}){let r=Array.from({length:t},(c,a)=>Math.pow(a+1,-o)),n=r.reduce((c,a)=>c+a,0),s=new Array(t).fill(0);for(let c=0;c<t;c++)s[c*13%t]=e*r[c]/n;return s}function D(t){let e=Q(t),o=t.E/t.ranks,r=t.routes/t.E,n=t.c*r,s=o*n,c=Array.from({length:t.ranks},(g,v)=>e.slice(v*o,(v+1)*o).reduce((w,b)=>w+b,0)),a=e.reduce((g,v)=>g+Math.max(0,v-n),0),i=c.reduce((g,v)=>g+Math.max(0,v-s),0),p=t.routes-a,m=t.E*n-p,l=Math.max(...e)/r,f=Math.max(...c)/(t.routes/t.ranks);return{x:e,rankLoad:c,ncap:n,nrank:s,dropExpert:a,dropRank:i,fracExpert:a/t.routes,fracRank:i/t.routes,padFrac:m/(t.E*n),imbExpert:l,imbRank:f}}var N={Tc:1,Tg:1,sg:.2,sc:0};function H({Tc:t,Tg:e,sg:o,sc:r}){let n=t+e,s=Math.max(t*(1+r),e*(1+o));return{serial:n,ovl:s,speedup:n/s,wins:s<n}}function U({Tg:t,sg:e,sc:o=0}){return{lo:t*e,hi:o>0?t/o:1/0}}function h(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function F(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let o;window.addEventListener("resize",()=>{clearTimeout(o),o=setTimeout(t,120)})}function d(t,e={},...o){let r=document.createElement(t);for(let[n,s]of Object.entries(e))n==="class"?r.className=s:n.startsWith("on")?r.addEventListener(n.slice(2),s):s!==!1&&s!=null&&r.setAttribute(n,s===!0?"":s);for(let n of o.flat())n!=null&&r.append(n.nodeType?n:document.createTextNode(n));return r}function y(t,e,{min:o,max:r,step:n,value:s,fmt:c=i=>i},a){let i=d("output",{for:t},c(s)),p=d("input",{type:"range",id:t,min:o,max:r,step:n,value:s});return p.addEventListener("input",()=>{i.textContent=c(+p.value),a(+p.value)}),{el:d("label",{class:"ctl",for:t},d("span",{class:"ctl-name"},e),p,i),input:p,value:()=>+p.value}}function L(t,e,o,r,n){let s=d("select",{id:t},o.map(([c,a])=>d("option",{value:c,selected:c===r},a)));return s.addEventListener("change",()=>n(s.value)),{el:d("label",{class:"ctl",for:t},d("span",{class:"ctl-name"},e),s),input:s}}function T(t,e=1){let o=window.devicePixelRatio||1,r=t.clientWidth||300,n=Math.round(r*e);t.style.height=n+"px",t.width=Math.round(r*o),t.height=Math.round(n*o);let s=t.getContext("2d");return s.setTransform(o,0,0,o,0,0),s.clearRect(0,0,r,n),{ctx:s,W:r,H:n}}var z=[["flat","one copy per routed expert"],["dedup","one copy per node (deduplicated)"],["limited","node-limited, at most g nodes"]],Z=[["25","200 Gb/s card (25 GB/s)"],["50","400 Gb/s card (50 GB/s)"],["100","800 Gb/s card (100 GB/s)"],["900","NVL72 NVLink (900 GB/s; link only, compute stays H800)"]],J=[["989","BF16 dense, 989 TFLOP/s"],["1979","FP8 dense, 1,979 TFLOP/s"]];function ee(t){let e={...G},o=d("canvas",{class:"hist",role:"img"}),r=d("div",{class:"fig-readout"}),n=L("a2a-mode","dispatch",z,"limited",l=>{e.mode=l,m()}),s=L("a2a-link","network",Z,"50",l=>{e.Bnet=+l*1e9,m()}),c=L("a2a-peak","peak",J,"989",l=>{e.P=+l*1e12,m()}),a=y("a2a-g","g (node limit)",{min:1,max:8,step:1,value:4},l=>{e.g=l,m()}),i=y("a2a-kr","k_E (routed experts per token)",{min:1,max:16,step:1,value:8},l=>{e.kr=l,m()}),p=y("a2a-hff","expert width",{min:256,max:8192,step:256,value:2048,fmt:l=>l.toLocaleString("en")},l=>{e.hff=l,m()});t.append(d("div",{class:"fig-panel"},o,r),d("div",{class:"controls"},n.el,s.el,d("span",{"data-min-level":"2"},a.el,i.el,p.el,c.el)));function m(){let l=O(e),{ctx:f,W:g,H:v}=T(o,.24),w=190,b=80,k=g-w-b,x=Math.max(l.tComp,l.tComm)*1.05;f.font=`12px ${h("--sans")}`,f.textBaseline="middle",[["expert arithmetic at peak",l.tComp,"--write"],["dispatch + combine on the network",l.tComm,"--erase"]].forEach(([E,$,A],S)=>{let C=18+S*((v-24)/2);f.fillStyle=h("--ink"),f.textAlign="left",f.fillText(E,0,C);let W=Math.max(1,$/x*k);f.fillStyle=h(A),f.fillRect(w,C-8,W,16),f.fillStyle=h("--ink"),f.fillText(`${($*1e6).toFixed(2)} \xB5s`,w+W+6,C)});let M=l.ratio>1?`communication takes ${l.ratio.toFixed(2)} times as long as the arithmetic`:`the arithmetic takes ${(1/l.ratio).toFixed(2)} times as long as the communication`;r.replaceChildren(d("p",{},`Per token and MoE layer, forward: ${(l.W/1e6).toFixed(1)} MFLOP of expert arithmetic and ${(l.Q/1e3).toFixed(1)} kB over the scale-out network (${l.copies.toFixed(2)} remote copies${e.mode==="limited"?", worst case":", expected"}); ${M}.`),d("p",{"data-min-level":"2"},`Network intensity I_net = ${Math.round(l.I).toLocaleString("en")} FLOP/B against a network ridge P/B_link = ${Math.round(l.ridge).toLocaleString("en")} FLOP/B. Forward and backward together (arithmetic \xD73, bytes \xD72): communication/arithmetic = ${l.ratioStep.toFixed(2)}.`),d("p",{"data-min-level":"3"},"Assumptions: uniform routing for the flat and deduplicated counts (expected values), the worst case min(g, nodes \u2212 1) for node-limited routing; shared expert local; FP8 scales, latency and attention ignored; peaks, not achieved rates.")),o.setAttribute("aria-label",r.textContent)}m(),F(m)}var B={};R(B,{mount:()=>te});function te(t){let e={...I},o=d("canvas",{class:"hist",role:"img"}),r=d("div",{class:"fig-readout"}),n=y("cap-skew","skew of routing",{min:0,max:1.5,step:.05,value:e.skew,fmt:a=>a.toFixed(2)},a=>{e.skew=a,c()}),s=y("cap-c","capacity factor",{min:1,max:4,step:.05,value:e.c,fmt:a=>a.toFixed(2)},a=>{e.c=a,c()});t.append(d("div",{class:"fig-panel"},o,r),d("div",{class:"controls"},n.el,s.el));function c(){let a=D(e),{ctx:i,W:p,H:m}=T(o,.36),l=14,f=22,g=m-l-f,v=e.E/e.ranks,w=Math.max(...a.x,a.ncap)*1.08,b=10,k=(p-b*(e.ranks-1))/e.E,x=u=>l+g-u/w*g;i.font=`11px ${h("--sans")}`,i.textAlign="center",i.textBaseline="top";for(let u=0;u<e.E;u++){let M=Math.floor(u/v),E=u*k+M*b,$=Math.min(a.x[u],a.ncap);i.fillStyle=h("--write"),i.fillRect(E+1,x($),k-2,x(0)-x($)),a.x[u]>a.ncap&&(i.fillStyle=h("--muted"),i.fillRect(E+1,x(a.x[u]),k-2,x(a.ncap)-x(a.x[u]))),u%v===0&&(i.fillStyle=h("--ink"),i.fillText(`rank ${M}`,E+v*k/2,m-f+6))}i.strokeStyle=h("--read"),i.lineWidth=2,i.setLineDash([5,4]),i.beginPath(),i.moveTo(0,x(a.ncap)),i.lineTo(p,x(a.ncap)),i.stroke(),i.setLineDash([]),r.replaceChildren(d("p",{},`${e.E} experts on ${e.ranks} ranks, ${e.routes.toLocaleString("en")} routes. With a per-expert capacity of ${a.ncap.toFixed(0)} rows (dashed line) ${(100*a.fracExpert).toFixed(1)}% of routes are dropped (grey); with one budget of ${a.nrank.toFixed(0)} rows per rank, ${(100*a.fracRank).toFixed(1)}%.`),d("p",{"data-min-level":"2"},`Without a capacity limit nothing is dropped, but the busiest expert receives ${a.imbExpert.toFixed(2)} times the mean and the busiest rank ${a.imbRank.toFixed(2)} times the mean rank load: every other rank waits for it. Padding every expert to capacity leaves ${(100*a.padFrac).toFixed(0)}% of the reserved rows empty.`),d("p",{"data-min-level":"3"},"Synthetic loads (Zipf weights with the chosen exponent, fixed placement), not measurements; drops are counted at matched aggregate rows, as in Olmo-core's comparison.")),o.setAttribute("aria-label",r.textContent)}c(),F(c)}var _={};R(_,{mount:()=>oe});function oe(t){let e={...N},o=d("canvas",{class:"hist",role:"img"}),r=d("div",{class:"fig-readout"}),n=y("ovl-tc","T_comm (ms)",{min:.05,max:3,step:.05,value:e.Tc,fmt:i=>i.toFixed(2)},i=>{e.Tc=i,a()}),s=y("ovl-sg","GEMM slowdown under overlap",{min:0,max:.6,step:.01,value:e.sg,fmt:i=>`${Math.round(100*i)}%`},i=>{e.sg=i,a()}),c=y("ovl-sc","communication slowdown",{min:0,max:1,step:.05,value:e.sc,fmt:i=>`${Math.round(100*i)}%`},i=>{e.sc=i,a()});t.append(d("div",{class:"fig-panel"},o,r),d("div",{class:"controls"},n.el,s.el,d("span",{"data-min-level":"3"},c.el)));function a(){let i=H(e),p=U(e),{ctx:m,W:l,H:f}=T(o,.26),g=110,v=l-g-70,w=v/Math.max(i.serial,i.ovl),b=14;m.font=`12px ${h("--sans")}`,m.textBaseline="middle",m.textAlign="left";let k=(E,$,A,S)=>{m.fillStyle=h(S),m.fillRect(g+E*w,$-b/2,Math.max(1,A*w),b)},x=22,u=f/2+10,M=u+b+4;m.fillStyle=h("--ink"),m.fillText("serial",0,x),m.fillText("overlapped",0,(u+M)/2),k(0,x,e.Tc,"--erase"),k(e.Tc,x,e.Tg,"--write"),k(0,u,e.Tc*(1+e.sc),"--erase"),k(0,M,e.Tg*(1+e.sg),"--write"),m.fillStyle=h("--ink"),m.fillText(`${i.serial.toFixed(2)} ms`,g+i.serial*w+6,x),m.fillText(`${i.ovl.toFixed(2)} ms`,g+i.ovl*w+6,(u+M)/2),r.replaceChildren(d("p",{},`Expert GEMM ${e.Tg.toFixed(2)} ms alone (teal), communication ${e.Tc.toFixed(2)} ms alone (magenta). Overlapped, the pair takes ${i.ovl.toFixed(2)} ms against ${i.serial.toFixed(2)} ms in sequence: ${i.wins?`a speedup of ${i.speedup.toFixed(2)}\xD7`:`overlap is slower, ${(1/i.speedup).toFixed(2)}\xD7 the serial time`}.`),d("p",{"data-min-level":"2"},`Overlap pays only if max(T\u0303_comm, T\u0303_gemm) < T_comm + T_gemm. With the GEMM stretched by ${Math.round(100*e.sg)}%${e.sc>0?` and the communication by ${Math.round(100*e.sc)}%`:""}, that requires ${p.hi<1/0?`${p.lo.toFixed(2)} ms < T_comm < ${p.hi.toFixed(2)} ms`:`T_comm > ${p.lo.toFixed(2)} ms (${Math.round(100*e.sg)}% of the GEMM time)`}.`),d("p",{"data-min-level":"3"},"The model takes the overlapped time equal to its lower bound, max of the stretched times; real schedules add dependencies, launch gaps and exposed first and last chunks.")),o.setAttribute("aria-label",r.textContent)}a(),F(a)}var ne={a2a:P,capacity:B,overlap:_},re={1:"Intuition",2:"Mechanism",3:"Research"},K="frontier-level";function V(t,e=!0){document.documentElement.dataset.level=t;for(let o of document.querySelectorAll(".depth button"))o.setAttribute("aria-pressed",String(o.dataset.level===String(t)));for(let o of document.querySelectorAll("details.deep"))o.open=t===3;if(e)try{localStorage.setItem(K,String(t))}catch{}}function ae(){let t=2;try{let e=+localStorage.getItem(K);re[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>V(+e.dataset.level));V(t,!1)}function ie(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=ne[t.dataset.widget];if(!e)continue;let o=document.createElement("div");o.className="widget",t.prepend(o);try{e.mount(o,{variant:t.dataset.variant})}catch(r){o.textContent="This figure could not be drawn.",console.error(r)}}}function se(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,o=n=>{if(document.documentElement.dataset.level==="3")return;t.textContent=n.dataset.def,t.hidden=!1;let s=n.getBoundingClientRect(),c=Math.min(320,window.innerWidth-32);t.style.width=c+"px",t.style.left=Math.max(16,Math.min(s.left+window.scrollX,window.scrollX+window.innerWidth-c-16))+"px",t.style.top=s.bottom+window.scrollY+6+"px",n.setAttribute("aria-describedby","term-pop")},r=n=>{e||(t.hidden=!0,n?.removeAttribute("aria-describedby"))};for(let n of document.querySelectorAll(".term"))n.addEventListener("mouseenter",()=>o(n)),n.addEventListener("mouseleave",()=>r(n)),n.addEventListener("focus",()=>o(n)),n.addEventListener("blur",()=>{e=null,r(n)}),n.addEventListener("click",s=>{s.stopPropagation(),e=e===n?null:n,e?o(n):r(n)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",n=>{n.key==="Escape"&&(e=null,t.hidden=!0)})}ae();se();ie();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -2955,6 +2960,6 @@ parallelism, host synchronization and negative overlap results.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.3 · 2026-12-06 · 206 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.5 · 2026-12-07 · 206 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
