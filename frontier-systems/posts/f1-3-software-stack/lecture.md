@@ -1,6 +1,6 @@
 # The software stack from graph to kernel to runtime
 
-Source: https://xserban.github.io/folia/stage-fs3/posts/f1-3-software-stack/ · Version 0.6 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs4/posts/f1-3-software-stack/ · Version 0.6 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [NVIDIA 2022, Hopper architecture post, H100 L2 cache], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 30 minutes at the default depth. This lecture builds on 1.1 (roofline and byte accounting) and 1.2 (accelerators and fabrics). It is a short orientation: each layer it describes is treated in depth in a later part.*

@@ -1,6 +1,6 @@
 # From crawl to candidate documents: acquisition, extraction and quality filtering
 
-Source: https://xserban.github.io/folia/stage-fs3/posts/f2-crawl-to-documents/ · Version 0.6 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs4/posts/f2-crawl-to-documents/ · Version 0.6 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Penedo et al. 2024, Section 3.2 Text extraction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. This lecture builds on 1.1 (the $6ND$ compute accounting) and 1.4 §7 (noise, standard errors and sample size); deduplication, mixing and tokenization follow in 2.2, 2.3 and 2.4.*

@@ -1,6 +1,6 @@
 # Splitting the layer and the sequence: tensor, sequence and context parallelism
 
-Source: https://xserban.github.io/folia/stage-fs3/posts/f4-2-tensor-sequence-context/ · Version 0.6 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs4/posts/f4-2-tensor-sequence-context/ · Version 0.6 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. This lecture builds on 1.1 (accounting rules and collectives), 1.2 (fabric tiers) and 1.3 (the distributed runtime).*

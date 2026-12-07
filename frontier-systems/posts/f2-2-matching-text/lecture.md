@@ -1,6 +1,6 @@
 # Matching text at scale: deduplication, decontamination and membership inference
 
-Source: https://xserban.github.io/folia/stage-fs3/posts/f2-2-matching-text/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs4/posts/f2-2-matching-text/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Penedo et al. 2024, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 50 minutes at the default depth. This lecture sits between 2.1 (crawl to candidate documents) and 2.3 (the token budget).*

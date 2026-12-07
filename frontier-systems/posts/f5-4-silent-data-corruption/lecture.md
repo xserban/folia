@@ -1,6 +1,6 @@
 # Silent data corruption: prevalence, signatures, detection and verification
 
-Source: https://xserban.github.io/folia/stage-fs3/posts/f5-4-silent-data-corruption/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs4/posts/f5-4-silent-data-corruption/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zheng et al. 2026 (SDCs in the Wild), Section 2.1 Silent Data Corruption], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 45 minutes at the default depth. The lecture uses the notation of 1.1, 1.4 and 5.2 and builds on 1.4 §5 (silent data corruption), 5.1 (failure rates) and 5.2 §7 (checkpoints and silent errors).*

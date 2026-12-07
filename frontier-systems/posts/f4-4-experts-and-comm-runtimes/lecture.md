@@ -1,6 +1,6 @@
 # Expert parallelism and communication runtimes: all-to-all, overlap and GPU-initiated networking
 
-Source: https://xserban.github.io/folia/stage-fs3/posts/f4-4-experts-and-comm-runtimes/ · Version 0.6 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs4/posts/f4-4-experts-and-comm-runtimes/ · Version 0.6 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Yan et al. 2026, 3.2. The Challenge of MoE Parallelism, ‘3.2.1. The Parallelism Paradox of MoE’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture builds on 1.1, 1.2 and 1.3, and uses the MoE notation of 3.3.*

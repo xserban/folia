@@ -1,6 +1,6 @@
 # From documents to batches: tokenization, storage formats and deterministic data loading
 
-Source: https://xserban.github.io/folia/stage-fs3/posts/f2-4-documents-to-batches/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs4/posts/f2-4-documents-to-batches/ · Version 0.5 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2025b, Section 2.1 Background on BPE], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 50 minutes at the default depth. This lecture builds on 1.1 (FLOP accounting) and 1.4 (delivered performance), and follows the documents produced in 2.1 to 2.3.*

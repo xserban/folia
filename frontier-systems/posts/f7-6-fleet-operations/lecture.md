@@ -1,6 +1,6 @@
 # Running the fleet: control planes, cold start, multi-tenancy, failures and output correctness
 
-Source: https://xserban.github.io/folia/stage-fs3/posts/f7-6-fleet-operations/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stage-fs4/posts/f7-6-fleet-operations/ · Version 0.4 (2026-12-07) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Sisodia 2026, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. The lecture builds on 1.3 (engine and control plane), 1.4 (batch invariance and sample sizes), 7.1 (the serving engine) and 7.3 (prefill and decode pools).*
