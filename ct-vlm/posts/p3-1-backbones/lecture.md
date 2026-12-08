@@ -1,6 +1,6 @@
 # Language backbones for 3D CT vision–language models: scale, attention, thinking modes and radiology tokenization
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p3-1-backbones/ · Version 0.8 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p3-1-backbones/ · Version 0.9 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Myronenko et al. 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. This lecture opens Phase 3 of the series. It uses the shapes of Phase 1 and the interfaces of Phase 2 (P2.1 projectors, P2.2 position, P2.4 cost), and sits beside P3.2 (adaptation regimes) and P3.3 (failure modes on the language side).*

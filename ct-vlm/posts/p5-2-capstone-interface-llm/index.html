@@ -227,6 +227,16 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .att-panel .fig-readout { max-width: 210px; }
 .fig-panel > .ctl { margin: 0.6rem 0 0.4rem; }
 .fig-panel .ctl select { max-width: 100%; }
+
+/* related lectures and previous / next (2026-12-08) */
+details.related { font: 0.85rem/1.5 var(--sans); color: var(--ink-2); border-left: 2px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem; margin: 0.8rem 0 1.4rem; }
+details.related > summary { cursor: pointer; color: var(--ink-3); font-weight: 600; }
+details.related p { margin: 0.4rem 0 0.2rem; max-width: none; }
+nav.lecnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 0.88rem var(--sans); border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 0.9rem; }
+nav.lecnav .next { text-align: right; }
+a.lec, a.ext { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
+a.lec:hover, a.ext:hover { border-bottom-color: currentColor; }
+nav.lecnav a.lec { border-bottom: 0; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -428,29 +438,48 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Capstone II</h1>
 <p class="subtitle">the vision–language interface and the language model of a 3D CT model, decisions 6 to 10</p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
+<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>
+chooses the encoder and its input, which fixes the grid this lecture
+starts from.
+<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>
+covers reinforcement-learning post-training, whether to build one model
+or a pipeline with checks, the evaluation gates before release, serving,
+and four reference designs that combine the decisions of all three
+capstone lectures; it cites the defaults of this lecture by decision
+number.</p></details>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default) or Research (adds full tables, comparability limits and the
 missing experiments). Terms with a dotted underline have a short
 definition on hover. Sentences with a coloured underline are claims
 taken from a paper; hover to see the passage they rest on.
-Prerequisites: P1.1 (intensities, Hounsfield units, windowing and
-spacing) for the whole lecture, and for each decision the lectures named
-in its first paragraph (P2.1–P2.4, P3.1–P3.3, P4.1). This is the second
-of three capstone lectures: P5.1 covers decisions 1–5 (data,
-preprocessing, encoder, pretraining), P5.3 decisions 11–14
-(post-training, system design, evaluation, serving) and the four
-reference designs.</em></p>
+Prerequisites:
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+(intensities, Hounsfield units, windowing and spacing) for the whole
+lecture, and for each decision the lectures named in its first paragraph
+(<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>–<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>,
+<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>–<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>,
+<a class="lec" href="../p4-1-curricula/index.html" title="P4.1 Curricula">P4.1</a>).
+This is the second of three capstone lectures:
+<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>
+covers decisions 1–5 (data, preprocessing, encoder, pretraining),
+<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>
+decisions 11–14 (post-training, system design, evaluation, serving) and
+the four reference designs.</em></p>
 <h2 id="introduction">Introduction</h2>
-<p>Suppose a team has settled the first five decisions of P5.1: the data
-it may use, the spacing and crop of each volume, the windowing, and an
-encoder that turns one chest CT into a grid of feature vectors. For
-NV-Reason-CT, the running example of this series, that grid is
+<p>Suppose a team has settled the first five decisions of
+<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>:
+the data it may use, the spacing and crop of each volume, the windowing,
+and an encoder that turns one chest CT into a grid of feature vectors.
+For NV-Reason-CT, the running example of this series, that grid is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mo>×</mo><mn>24</mn><mo>×</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">24\times24\times24</annotation></semantics></math>:
-13,824 vectors of width 864 (P1.1, P2.1). What remains is everything
-between that grid and a written report. Five decisions cover it,
-numbered as in the capstone series:</p>
+13,824 vectors of width 864
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>,
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>).
+What remains is everything between that grid and a written report. Five
+decisions cover it, numbered as in the capstone series:</p>
 <ol start="6" type="1">
 <li><strong>Number of visual tokens passed to the language
 model.</strong> A projector maps each encoder vector to the language
@@ -502,15 +531,31 @@ design-space study is the main example, and differences of a few
 hundredths of GREEN between its rows are within what a second run could
 change. A <em>cross-paper comparison</em> sets numbers from different
 papers side by side; on CT-RATE the same model has been reported at very
-different F1 values under different protocols (P3.3 §9), so these
-comparisons are used here only to show orders of magnitude.</p>
-<p><strong>Prerequisites.</strong> P1.1 for intensities, spacing and the
-volume shapes used throughout. For each decision, the lecture that
-treats it in depth: P2.1 (projectors), P2.2 and P2.4 (position and
-inference cost), P3.1 (backbones), P3.2 and P4.1 (adaptation, mixtures
-and forgetting), P3.3 and P2.3 (failure modes and grounding). This
-lecture cites their numbers and re-derives only what the decisions
-need.</p>
+different F1 values under different protocols
+(<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+§9), so these comparisons are used here only to show orders of
+magnitude.</p>
+<p><strong>Prerequisites.</strong>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+for intensities, spacing and the volume shapes used throughout. For each
+decision, the lecture that treats it in depth:
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>
+(projectors),
+<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+and
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+(position and inference cost),
+<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
+(backbones),
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+and
+<a class="lec" href="../p4-1-curricula/index.html" title="P4.1 Curricula">P4.1</a>
+(adaptation, mixtures and forgetting),
+<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+and
+<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>
+(failure modes and grounding). This lecture cites their numbers and
+re-derives only what the decisions need.</p>
 <p><strong>Running example.</strong> NV-Reason-CT’s interface: 13,824
 visual tokens projected to the width 2,560 of its language model,
 Qwen3.5-4B, with about a thousand text tokens of prompt and report,
@@ -521,12 +566,7 @@ tabindex="0">ViT</span>, 13,824 tokens in RmR’s crop setting) and Curia
 (a 2D slice ViT whose features are pooled to 8 slices, 8,192 tokens).
 For slice-based input, MedGemma 1.5’s 85 slices of 256 tokens, 21,760 in
 all.</p>
-<p><strong>Related lectures.</strong> P5.1 chooses the encoder and its
-input, which fixes the grid this lecture starts from. P5.3 covers
-reinforcement-learning post-training, whether to build one model or a
-pipeline with checks, the evaluation gates before release, serving, and
-four reference designs that combine the decisions of all three capstone
-lectures; it cites the defaults of this lecture by decision number.</p>
+
 <section
 id="background-tensor-shapes-attention-memory-and-recurring-scores"
 class="primer core">
@@ -544,10 +584,16 @@ text; these scores can compare designs within one paper but not across
 papers.</p>
 </div>
 <p>This section collects the notation and quantities the five decisions
-share. Readers who have worked through P2.1, P2.4 and P1.3 can skip to
-§1.</p>
+share. Readers who have worked through
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>,
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+and
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+can skip to §1.</p>
 <h3 id="from-grid-to-sequence">From grid to sequence</h3>
-<p>The encoder of P5.1 produces
+<p>The encoder of
+<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>
+produces
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>v</mi></msub><annotation encoding="application/x-tex">N_v</annotation></semantics></math>
 feature vectors of width
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mtext mathvariant="normal">enc</mtext></msub><annotation encoding="application/x-tex">d_{\text{enc}}</annotation></semantics></math>;
@@ -591,7 +637,8 @@ patches,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mtext mathvariant="normal">enc</mtext></msub><mo>=</mo><mn>864</mn></mrow><annotation encoding="application/x-tex">d_{\text{enc}} = 864</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mtext mathvariant="normal">model</mtext></msub><mo>=</mo><mn>2</mn><mo>,</mo><mn>560</mn></mrow><annotation encoding="application/x-tex">d_{\text{model}} = 2{,}560</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r = 1</annotation></semantics></math>
-(P2.1). At
+(<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>).
+At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">r = 8</annotation></semantics></math>
 (blocks of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\times2\times2</annotation></semantics></math>)
@@ -619,8 +666,9 @@ stored in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
 bytes per number, one token costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>H</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">2\,H_{kv}\,d_h\,b</annotation></semantics></math>
-bytes per layer (P2.4 §1). Summed over the layers that keep a full
-cache:</p>
+bytes per layer
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+§1). Summed over the layers that keep a full cache:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mtext mathvariant="normal">KV</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>L</mi><mtext mathvariant="normal">full</mtext></msub><mspace width="0.167em"></mspace><msub><mi>H</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><mi>S</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">M_{\text{KV}}(S) = 2\,L_{\text{full}}\,H_{kv}\,d_h\,b\,S.</annotation></semantics></math></p>
 <p><em>Worked example, Qwen3.5-4B in BF16</em> (16-bit floating point, 2
 bytes per number). Its 32 layers follow <span class="claim"
@@ -637,9 +685,10 @@ bytes, 32 KiB per token, and 464 MiB for 14,848 tokens. The 24 Gated
 DeltaNet layers, a form of <span class="term"
 data-def="A replacement for softmax attention that summarises all earlier tokens in a fixed-size state matrix updated once per token, so memory does not grow with sequence length."
 tabindex="0">linear attention</span>, keep a state of fixed size
-instead, about 48 MiB at 4 bytes per number (P2.4’s assumption). A model
-of the same width with full attention in all 32 layers would need four
-times the growing part (our derivation).</p>
+instead, about 48 MiB at 4 bytes per number
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>’s
+assumption). A model of the same width with full attention in all 32
+layers would need four times the growing part (our derivation).</p>
 <h3 id="training-only-part-of-the-language-model">Training only part of
 the language model</h3>
 <p>Decision 9 compares three regimes, and a variant. A <em>frozen</em>
@@ -664,7 +713,8 @@ on all linear maps of Llama 3.1 8B this is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.62</mn><mspace width="0.167em"></mspace><mi>r</mi></mrow><annotation encoding="application/x-tex">2.62\,r</annotation></semantics></math>
 million parameters, 0.52% of the model at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">r=16</annotation></semantics></math>
-(P3.2 §2). DoRA, a variant, splits each adapted matrix into a direction,
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+§2). DoRA, a variant, splits each adapted matrix into a direction,
 adapted as in LoRA, and a trainable magnitude per output dimension.
 <em>Full</em> fine-tuning trains every weight. (The rank
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
@@ -688,7 +738,9 @@ AdaRAG-CT instead reports <span class="claim"
 src="2603.15822v2#S5.SS1.SSS0.Px2.p1">the support-weighted
 average</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px2.p1">Liang et al. 2026a, Section 5.1 Setup, ‘Metrics’</a></span></span>,
 which weights common findings more and is not comparable with a macro
-average (P4.4 §2).</li>
+average
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>
+§2).</li>
 <li><em>F1@0.5 and F1max.</em> The labeler outputs a probability per
 finding. SelfCue reports the usual F1 at a fixed threshold of 0.5 and
 <span class="claim" src="2609.31788v1#S5.SS1.p4">macro
@@ -698,14 +750,20 @@ bound</span><label id="note-8" for="sn-9" class="margin-toggle sidenote-number">
 <li><em>GREEN.</em> An <span class="term"
 data-def="Using a large language model to grade outputs, either by scoring one output against a reference or rubric, or by choosing the better of two outputs."
 tabindex="0">LLM-as-a-judge</span> score that counts clinically
-significant errors of a candidate report against the reference (P4.4).
+significant errors of a candidate report against the reference
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>).
 It weighs every statement equally, so a report can raise it by adding
-correct normal statements (P3.2 §4).</li>
+correct normal statements
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+§4).</li>
 <li><em>RaTEScore</em> and <em>CRG</em> are further report scores built
 from medical entities and clinical labels; CE-F1 is another name for the
-labeler-based clinical F1 (P4.4).</li>
+labeler-based clinical F1
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>).</li>
 <li><em>Lexical scores</em> (BLEU, ROUGE-L, METEOR) measure word overlap
-and reward a fluent template (P1.3, P4.4).</li>
+and reward a fluent template
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>,
+<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>).</li>
 </ul>
 <p>Two further cautions apply to every number below. RmR’s authors note
 that <span class="claim" src="2608.08713v1#S5.p4">clinical macro F1
@@ -716,7 +774,9 @@ precision and recall these systems compare design choices and are not
 deployable report
 generators</span><sup class="sn-ref"><a href="#note-9" title="Same source as note 9">9</a></sup>.
 The decisions in this lecture are therefore about which design to start
-from, not about clinical readiness, which is P5.3’s subject.</p>
+from, not about clinical readiness, which is
+<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>’s
+subject.</p>
 </section>
 <section
 id="decision-6-the-number-of-visual-tokens-passed-to-the-language-model"
@@ -742,9 +802,10 @@ from how close the retrieved text is to the training data.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>v</mi></msub><annotation encoding="application/x-tex">N_v</annotation></semantics></math>
 tokens and a language model with a memory budget, what compression ratio
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
-and which projector? Prerequisite: P2.1, which derives what each
-projector family does to a small finding; this section keeps the
-decision and its evidence.</p>
+and which projector? Prerequisite:
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>,
+which derives what each projector family does to a small finding; this
+section keeps the decision and its evidence.</p>
 <h3 id="the-options">The options</h3>
 <ol type="1">
 <li><em>No compression.</em> A two-layer MLP maps each token
@@ -814,11 +875,12 @@ This setting is also the most expensive: <span class="claim"
 src="2608.08713v1#S3.SS3.p2">the single longest training run was the
 Primus MLP baseline, requiring roughly 240 H100
 GPU-hours</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Suprijadi et al. 2026, Section 3.3 Training Setup</a></span></span>.</li>
-<li><em>Average pooling for convolutional encoders.</em> For CT-FM and
-Merlin’s encoder, <span class="claim" src="2608.08713v1#S4.SS2.p4">at 8×
-compression AveragePool is strongest in three of the four
-encoder–dataset combinations and matches the uncompressed MLP reference
-in all
+<li><em>Average pooling for convolutional encoders.</em> For
+<a class="ext" href="https://github.com/project-lighter/CT-FM" target="_blank" rel="noopener">CT-FM</a>
+and Merlin’s encoder, <span class="claim"
+src="2608.08713v1#S4.SS2.p4">at 8× compression AveragePool is strongest
+in three of the four encoder–dataset combinations and matches the
+uncompressed MLP reference in all
 four</span><label id="note-18" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Suprijadi et al. 2026, Section 4.2 Impact of Token Compression</a></span></span>.
 These encoders <span class="claim" src="2608.08713v1#S4.SS2.p4">yield
 substantially lower absolute scores than Primus and Curia on both
@@ -849,7 +911,8 @@ class="claim" src="2608.08713v1#S4.T7">Curia-64S with the Perceiver
 resampler and Gemma-3-4B, reaches
 49.5</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>;
 it differs from the 49.0 of Primus with the MLP in encoder, input
-resolution and language model as well as projector (P2.1).</li>
+resolution and language model as well as projector
+(<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>).</li>
 <li><em>Compressed projectors for the 3D ViT.</em> No reducing projector
 matches the MLP for Primus. On CT-RATE the best compressed results are
 average pooling and concatenation at 8× (47.3) and the Perceiver
@@ -904,7 +967,8 @@ against <span class="claim" src="2608.08713v1#S5.p2">15.0 and 16.1 F1
 between the best and weakest
 encoder</span><label id="note-26" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Suprijadi et al. 2026, Section 5 Discussion, Limitations &amp; Conclusion</a></span></span>.
 Within one encoder and ratio, projectors can still differ by more than
-10 points (P2.1).</li>
+10 points
+(<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>).</li>
 </ul>
 <div id="fig-compress" class="figure" data-widget="compress">
 <p><strong>Figure 1.</strong> RmR’s validation macro F1 (mean of three
@@ -978,7 +1042,8 @@ within one standard deviation. Its authors <span class="claim"
 src="2608.08713v1#S5.p3">recommend using it as the reference when
 evaluating
 projectors</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>.</li>
-<li><em>If compression is needed,</em> crop to the anatomy first (P5.1,
+<li><em>If compression is needed,</em> crop to the anatomy first
+(<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>,
 decision 3), then choose by encoder. For a convolutional encoder,
 average pooling at up to 8×. For a 2D slice encoder, a Perceiver
 resampler (three or six layers) with a long projector-only warm-up,
@@ -1000,11 +1065,16 @@ change the default</h3>
 <ul>
 <li><em>Memory.</em> The uncompressed 13,824 tokens cost Qwen3.5-4B
 about 432 MiB of growing cache in BF16 (2 bytes per number) and a
-full-attention 8B model about 1.7 GiB (§2; P2.4). On a 24 GB GPU running
-several studies at once, that can force compression (P5.3). Compression
-shortens prefill much more than decode: in the one measured case (ORCA,
-a CT report generator analysed in P2.4), 64-fold token compression
-shortened report time by only 22% (P2.4).</li>
+full-attention 8B model about 1.7 GiB (§2;
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).
+On a 24 GB GPU running several studies at once, that can force
+compression
+(<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>).
+Compression shortens prefill much more than decode: in the one measured
+case (ORCA, a CT report generator analysed in
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>),
+64-fold token compression shortened report time by only 22%
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).</li>
 <li><em>A different encoder or dataset.</em> The hyperparameters were
 <span class="claim" src="2608.08713v1#S5.p4">searched only for Primus-1B
 on CT-RATE, so other configurations are lower
@@ -1039,8 +1109,10 @@ configuration.</li>
 <ul>
 <li>How detection of small findings falls with the compression ratio at
 a fixed input, measured per lesion size rather than through report-level
-labels (P2.1); the one per-class comparison changes resolution and
-compression together.</li>
+labels
+(<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>);
+the one per-class comparison changes resolution and compression
+together.</li>
 <li>Whether query projectors, which lose the grid and in RmR receive
 one-dimensional positions in the language model, are worse on location
 or laterality questions than grid projectors at the same budget.</li>
@@ -1069,15 +1141,21 @@ the language model.</p>
 <p><strong>The question.</strong> Should visual tokens carry 3D
 positions inside the language model, and how much attention memory
 should the language model spend on a 14,848-token sequence?
-Prerequisites: P2.2 (positional encodings, multimodal rotary embedding)
-and P2.4 (KV cache and prefill cost), with P3.1 §4 on the attention
-layouts of current backbones.</p>
+Prerequisites:
+<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+(positional encodings, multimodal rotary embedding) and
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+(KV cache and prefill cost), with
+<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
+§4 on the attention layouts of current backbones.</p>
 <p>The two questions are independent. Position is a property of how the
-queries and keys are rotated (P2.2); memory is a property of which
-layers keep keys and values for all tokens (P2.4). A model can have 3D
-positions and a small cache, or 1D positions and a large one. In
-NV-Reason-CT’s backbone the two do not trade off: Qwen3.5-4B has <span
-class="term"
+queries and keys are rotated
+(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>);
+memory is a property of which layers keep keys and values for all tokens
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).
+A model can have 3D positions and a small cache, or 1D positions and a
+large one. In NV-Reason-CT’s backbone the two do not trade off:
+Qwen3.5-4B has <span class="term"
 data-def="Multimodal rotary position embedding: the rotary dimensions are split into groups, each rotated by one coordinate (time or depth, height, width), so visual tokens carry 3D grid positions."
 tabindex="0">MRoPE</span> (multimodal rotary position embedding), and
 its model card describes <span class="claim"
@@ -1128,7 +1206,8 @@ is therefore consistent with 3D positions in the language model not
 being needed for CT-RATE’s 18-label macro F1 in that setting, although
 the comparison changes projector and positional scheme together and RmR
 does not state which scheme its MLP baseline used; it says nothing about
-statements of side or lobe, which that metric does not score (P3.3
+statements of side or lobe, which that metric does not score
+(<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
 §1).</p>
 <p>The one direct measurement of left–right reading in an encoder is
 ORGANIC-3D’s side-swap test, in which <span class="claim"
@@ -1170,11 +1249,13 @@ even for models that score highly on current
 benchmarks</span><label id="note-51" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wang et al. 2026a, abstract</a></span></span>.</p>
 <h3 id="memory-the-options-and-the-evidence">Memory: the options and the
 evidence</h3>
-<p>Three attention layouts are in use among the backbones of P3.1:</p>
+<p>Three attention layouts are in use among the backbones of
+<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>:</p>
 <ol type="1">
 <li><em>Full attention in every layer.</em> Llama 3.1 8B: 32 layers,
 each caching 8 key–value heads of 128 numbers, 128 KiB per token in BF16
-(P2.4). At 14,848 tokens: 1,856 MiB (our derivation).</li>
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).
+At 14,848 tokens: 1,856 MiB (our derivation).</li>
 <li><em>Local–global (Gemma 3, and MedGemma, which keeps its
 architecture).</em> Gemma 3 <span class="claim"
 src="2503.19786v1#S1.p3">interleaves multiple local layers between each
@@ -1188,7 +1269,8 @@ src="2503.19786v1#S5.SS2.p2">minimal impact on perplexity when changing
 this
 ratio</span><label id="note-53" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Team et al. 2025, Section 5.2 Local:Global attention layers</a></span></span>.
 A local layer’s window of 1,024 tokens covers at most four of MedGemma
-1.5’s 256-token slices, fewer once the slice-index text is counted (P3.1
+1.5’s 256-token slices, fewer once the slice-index text is counted
+(<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
 §4).</li>
 <li><em>Hybrid linear attention (Qwen3.5).</em> Three Gated DeltaNet
 layers, which keep a state of fixed size, for each attention layer; only
@@ -1203,9 +1285,10 @@ with 3D MRoPE does not need a full-attention cache. Second, the
 attention products are a modest share of prefill at this length: at
 13,824 visual plus 1,024 text tokens, about 12% of Qwen3.5-4B’s prefill
 FLOPs, 22% for Llama 3.1 8B, and 7% if Llama 3.1 8B used Gemma 3’s 5:1
-layout (P2.4’s cost model, our derivation). At 21,760 visual tokens
-(MedGemma 1.5’s cap) plus 1,024 text tokens the shares are 17%, 30% and
-9%.</p>
+layout
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>’s
+cost model, our derivation). At 21,760 visual tokens (MedGemma 1.5’s
+cap) plus 1,024 text tokens the shares are 17%, 30% and 9%.</p>
 <div id="fig-kv" class="figure" data-widget="kvlayout">
 <p><strong>Figure 2.</strong> KV-cache memory in BF16 against the number
 of visual tokens (plus 1,024 text tokens) for three attention layouts:
@@ -1217,10 +1300,11 @@ state is included). Markers: RmR’s compressed Primus budget (1,728),
 NV-Reason-CT (13,824), MedGemma 1.5 (21,760). Notice that the hybrid
 model stays far below full attention without any local window. The
 readout gives the share of prefill FLOPs spent in attention products at
-the selected length (our derivation from P2.4’s cost model).
-<em>Try:</em> move the slider past 50,000 tokens, the size of a 1 mm
-chest volume in RmR’s high-resolution setting before RmR compresses
-it.</p>
+the selected length (our derivation from
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>’s
+cost model). <em>Try:</em> move the slider past 50,000 tokens, the size
+of a 1 mm chest volume in RmR’s high-resolution setting before RmR
+compresses it.</p>
 </div>
 <h3 id="default-1">Default</h3>
 <ul>
@@ -1231,7 +1315,7 @@ benefit for laterality as unmeasured, and test it (below). If the
 projector returns learned queries, positions are one-dimensional by
 construction, and location has to be carried by other means: tokens
 pooled per organ by an anatomy-aware readout, or text inputs
-(P2.3).</li>
+(<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>).</li>
 <li><em>Memory.</em> At about 14,000 visual tokens per study, choose a
 backbone in which only a fraction of layers keep a growing cache, hybrid
 or local–global, when several studies must be served at once on one GPU.
@@ -1247,18 +1331,21 @@ only one layer in six compares a token directly with tokens more than
 1,024 positions back; for slice inputs, that is beyond at most four
 slices. Whether this harms CT reports has not been measured; in
 particular, no ablation links Gemma 3’s layout to MedGemma 1.5’s
-laterality errors (P3.1 §4). A measured penalty would favour
-full-attention or hybrid backbones.</li>
+laterality errors
+(<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
+§4). A measured penalty would favour full-attention or hybrid
+backbones.</li>
 <li><em>Longer inputs.</em> A high-resolution chest volume in RmR’s
 Primus-4B setting has <span class="claim" src="2608.08713v1#S2.T1">4 ×
 24³ = 55,296
 tokens</span><label id="note-54" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Suprijadi et al. 2026, Table 1</a></span></span>,
-and a comparison with a prior study (P5.3) doubles a 13,824-token input
-to 27,648. At these lengths the layouts differ by gigabytes, and in
-Llama 3.1 8B with full attention the attention products take about 35%
-of prefill at 27,648 tokens and 51% at 55,296, each plus 1,024 text
-tokens (<a class="figref" href="#fig-kv">Figure 2</a>; our
-derivation).</li>
+and a comparison with a prior study
+(<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>)
+doubles a 13,824-token input to 27,648. At these lengths the layouts
+differ by gigabytes, and in Llama 3.1 8B with full attention the
+attention products take about 35% of prefill at 27,648 tokens and 51% at
+55,296, each plus 1,024 text tokens
+(<a class="figref" href="#fig-kv">Figure 2</a>; our derivation).</li>
 <li><em>A measured effect of MRoPE on side and level statements,</em> in
 either direction.</li>
 </ul>
@@ -1268,12 +1355,16 @@ either direction.</li>
 model trained with 1D positions and with MRoPE, evaluated on left/right
 and level questions, with a mirrored-scan control (the same scans
 flipped left to right, with the side words in the reference swapped) and
-several seeds (P2.2 §9).</li>
+several seeds
+(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+§9).</li>
 <li>Whether a local–global or a hybrid layout changes report quality on
 CT at a fixed parameter count.</li>
 <li>Whether the fixed-size state of linear-attention layers retains a
-small finding seen thousands of tokens earlier; P2.4 notes that the
-state does not grow, but no CT study tests what it keeps.</li>
+small finding seen thousands of tokens earlier;
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+notes that the state does not grow, but no CT study tests what it
+keeps.</li>
 </ul>
 </section>
 <section id="decision-8-the-language-backbone" class="core">
@@ -1295,8 +1386,10 @@ measures it and no CT system replaces the tokenizer.</p>
 <p><strong>The question.</strong> Which language model: how large,
 initialised from a text-only or a vision–language checkpoint, a
 direct-answer or a thinking variant, and with which tokenizer?
-Prerequisite: P3.1, which describes the backbones and treats the
-evidence below in more detail.</p>
+Prerequisite:
+<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>,
+which describes the backbones and treats the evidence below in more
+detail.</p>
 <h3 id="size-the-options-and-the-evidence">Size: the options and the
 evidence</h3>
 <p>The options are small (2B–4B), medium (7B–8B) and large (14B–70B)
@@ -1368,9 +1461,10 @@ replaces Llama-3.1-8B with MedGemma-27B on the same encoder: the
 baseline falls from 0.395 to <span class="claim"
 src="2609.31788v1#S4.T1">0.348
 F1@0.5</span><label id="note-64" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Liang et al. 2026d, Table 1</a></span></span>
-and SelfCue stays at 0.481; CLarGen’s frozen writer gives macro F1 <span
-class="claim" src="2605.30984v2#S5.T5">0.472 with Llama 3.1 8B and 0.486
-with MedGemma
+and SelfCue stays at 0.481;
+<a class="ext" href="https://github.com/ai-med/CLarGen" target="_blank" rel="noopener">CLarGen</a>’s
+frozen writer gives macro F1 <span class="claim"
+src="2605.30984v2#S5.T5">0.472 with Llama 3.1 8B and 0.486 with MedGemma
 27B</span><label id="note-65" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.T5" target="_blank" rel="noopener" title="paragraph S5.T5">Maye-Lasserre et al. 2026, Table 5</a></span></span>,
 a gain of about one run standard deviation (± 0.012) that the authors
 attribute to domain pretraining: <span class="claim"
@@ -1446,8 +1540,9 @@ data-def="Intermediate reasoning steps a language model writes before its final 
 tabindex="0">chain of thought</span> before its answer. Among the works
 we found, the only matched comparison in radiology is RadVLM-GRPO, on
 chest X-rays, with 8B Qwen3-VL models before and after reinforcement
-learning with GRPO (group relative policy optimisation, P5.3). After RL,
-the instruct model reaches <span class="claim"
+learning with GRPO (group relative policy optimisation,
+<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>).
+After RL, the instruct model reaches <span class="claim"
 src="2512.10691v1#S4.SS4.SSS1.tab1">GREEN 25.8 against 24.7 for the
 thinking
 model</span><label id="note-69" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.10691v1#S4.SS4.SSS1.tab1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS1.tab1">Gundersen et al. 2025, Section 4.4 Results, ‘4.4.1 GRPO Consistently improves RadVLM and Qwen3-VL Perfor…’</a></span></span>,
@@ -1512,12 +1607,16 @@ src="2510.08668v2#Sx4.SSx1.SSS0.Px2.p1">employs the tokenizer native to
 the LLM
 backbone</span><label id="note-80" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx4.SSx1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx1.SSS0.Px2.p1">Jiang et al. 2025, Model Architecture, ‘Text Tokenizer’</a></span></span>),
 visual tokens dominate the input, and fragmentation mainly increases the
-number of decode steps per report (P3.1 §6).</p>
+number of decode steps per report
+(<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
+§6).</p>
 <h3 id="default-2">Default</h3>
 <p>A vision–language instruct checkpoint of 2B to 8B parameters, with
 its own learning rate found by a short sweep, its native tokenizer, and
 direct answers. The size within that range is set by memory and serving
-cost (decision 7, P5.3) rather than by measured report quality.</p>
+cost (decision 7,
+<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>)
+rather than by measured report quality.</p>
 <h3 id="conditions-that-would-change-the-default-2">Conditions that
 would change the default</h3>
 <ul>
@@ -1533,8 +1632,10 @@ comparisons measures them.</li>
 <li><em>A training signal for reasoning.</em> If reasoning traces are a
 product requirement (for review by a radiologist), a thinking format
 with rewards on the final answer, as in NV-Reason-CT, is the published
-route (P5.3, decision 11); the trace must then be evaluated as an
-explanation, not trusted as a record of the computation.</li>
+route
+(<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>,
+decision 11); the trace must then be evaluated as an explanation, not
+trusted as a record of the computation.</li>
 <li><em>A model trained from scratch.</em> Only then is the tokenizer a
 free choice, and Warr and colleagues’ results favour a domain
 tokenizer.</li>
@@ -1571,8 +1672,10 @@ class="term"
 data-def="Low-rank adaptation: fine-tuning a large network by learning small low-rank updates to some of its weight matrices while the rest stay frozen."
 tabindex="0">LoRA</span>), or be fine-tuned fully, and should the target
 be the findings section alone or findings and impression? Prerequisites:
-P3.2 (regimes, memory, the CT evidence) and P4.1 (staged training,
-mixtures and forgetting).</p>
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+(regimes, memory, the CT evidence) and
+<a class="lec" href="../p4-1-curricula/index.html" title="P4.1 Curricula">P4.1</a>
+(staged training, mixtures and forgetting).</p>
 <h3 id="the-options-and-the-evidence-by-corpus-size">The options and the
 evidence, by corpus size</h3>
 <p><strong>About a thousand cases.</strong> The AMOS-MM study compared
@@ -1596,7 +1699,8 @@ dataset</span><label id="note-82" for="sn-122" class="margin-toggle sidenote-num
 as possible reasons. The runs are single, trained <span class="claim"
 src="miccai_miccai-2025_2261#p22">for 150 epochs with a batch size of
 4</span><sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>,
-and the paper reports no LoRA rank or per-regime learning rate (P3.2
+and the paper reports no LoRA rank or per-regime learning rate
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
 §4), so the ordering may partly reflect one shared schedule that suits
 the frozen model best.</p>
 <p><strong>Tens of thousands of reports.</strong> RmR trains <span
@@ -1617,9 +1721,11 @@ warm-up</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 
 The two-stage schedule was adopted from earlier work; its presence was
 not ablated, although the authors lengthened the projector-only phase
 for the Perceiver resampler after preliminary runs and found that a
-longer phase did not rescue concatenation (§1, P3.2). CT-CHAT likewise
-trains <span class="claim" src="2403.17834v5#Sx4.SSx10.p3">the projector
-with LoRA weights of rank 128 and alpha
+longer phase did not rescue concatenation (§1,
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>).
+CT-CHAT likewise trains <span class="claim"
+src="2403.17834v5#Sx4.SSx10.p3">the projector with LoRA weights of rank
+128 and alpha
 256</span><label id="note-85" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx10.p3" target="_blank" rel="noopener" title="paragraph Sx4.SSx10.p3">Hamamci et al. 2024b, Developing the CT-CHAT model</a></span></span>
 on <span class="claim" src="2403.17834v5#Sx2.SSx6.p1">over 2.7 million
 question–answer pairs derived from
@@ -1655,12 +1761,15 @@ src="2604.05081v2#A1.T6">MMLU Pro 39.1 for MedGemma 1 against 33.8 for
 4B</span><label id="note-92" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#A1.T6" target="_blank" rel="noopener" title="paragraph A1.T6">Sellergren et al. 2026, Table 6</a></span></span>.
 Neither paper compares its regime with LoRA. By count of examples
 CT-CHAT’s LoRA run is the larger, and both draw on tens of thousands of
-CT volumes (P3.2), so the larger systems differ from the LoRA runs more
-in task variety than in the number of volumes.</p>
+CT volumes
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>),
+so the larger systems differ from the LoRA runs more in task variety
+than in the number of volumes.</p>
 <p><strong>Keeping general ability.</strong> Forgetting is measured in
 general and generalist medical models, not in the CT-specific systems
-(P4.1). VILA-M3, a 2D medical model that fine-tunes all components, fell
-on general benchmarks at every size; at 8B the average went from <span
+(<a class="lec" href="../p4-1-curricula/index.html" title="P4.1 Curricula">P4.1</a>).
+VILA-M3, a 2D medical model that fine-tunes all components, fell on
+general benchmarks at every size; at 8B the average went from <span
 class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t3">71.1</span><label id="note-93" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph t3">Nath et al. 2025 (VILA-M3), 4.3. Benchmarking</a></span></span>
 to <span class="claim"
@@ -1686,8 +1795,9 @@ the ratio ablation appears only in a figure, and the released corpus of
 multimodal medical samples, 4.9 million medical text QA pairs, 1.3
 million multimodal general samples, and 1.5 million general text QA
 pairs</span><label id="note-97" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx2.SSx1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph Sx2.SSx1.SSS0.Px2.p1">Jiang et al. 2025, Overview of Hulu-Med, ‘Training Dataset’</a></span></span>
-is about 5:1 medical to general and 0.6:1 text to multimodal (P4.1, our
-arithmetic).</p>
+is about 5:1 medical to general and 0.6:1 text to multimodal
+(<a class="lec" href="../p4-1-curricula/index.html" title="P4.1 Curricula">P4.1</a>,
+our arithmetic).</p>
 <p><a class="figref" href="#fig-regime">Figure 4</a> shows the AMOS-MM
 ordering beside the trainable-parameter count of each regime for an 8B
 model.</p>
@@ -1695,7 +1805,9 @@ model.</p>
 <p><strong>Figure 4.</strong> Left: GREEN and RaTEScore of the four
 regimes in the AMOS-MM study (Phi-3 mini, 1,287 training cases, single
 runs). Right: trainable parameters of each regime for Llama 3.1 8B as
-the LoRA rank changes (P3.2’s count:
+the LoRA rank changes
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>’s
+count:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.62</mn><mspace width="0.167em"></mspace><mi>r</mi></mrow><annotation encoding="application/x-tex">2.62\,r</annotation></semantics></math>
 million for LoRA on all linear maps; DoRA adds one magnitude per output
 dimension of each adapted matrix, as in the common implementation;
@@ -1752,9 +1864,11 @@ maps, our choice; the papers above do not all state their target
 modules), with the learning rate swept for that model. Report rank,
 scaling factor, target modules and rates.</li>
 <li><em>Full fine-tuning:</em> only with a large and varied corpus,
-optimiser states split across GPUs (P3.2), per-component learning rates
-(NV-Reason-CT’s 0.1×/5×/1× is one published choice) and a
-before-and-after measurement of general and medical text ability.</li>
+optimiser states split across GPUs
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>),
+per-component learning rates (NV-Reason-CT’s 0.1×/5×/1× is one published
+choice) and a before-and-after measurement of general and medical text
+ability.</li>
 <li><em>Report target:</em> findings, or findings and impression when
 the impression is wanted as output; measure both. Use partial or
 single-disease reports only as question–answer data.</li>
@@ -1763,12 +1877,14 @@ single-disease reports only as question–answer data.</li>
 would change the default</h3>
 <ul>
 <li>A CT study comparing LoRA with full fine-tuning at tens or hundreds
-of thousands of examples, which does not exist (P3.2).</li>
+of thousands of examples, which does not exist
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>).</li>
 <li>Evidence that the AMOS-MM ordering survives tuning of each regime’s
 learning rate and several seeds; or that it reverses.</li>
 <li>A product that needs the model to keep conversational or general
 medical ability, which raises the value of LoRA’s smaller drift and of a
-general-data share in the mixture (P4.1).</li>
+general-data share in the mixture
+(<a class="lec" href="../p4-1-curricula/index.html" title="P4.1 Curricula">P4.1</a>).</li>
 </ul>
 <h3 id="not-yet-measured-3">Not yet measured</h3>
 <ul>
@@ -1805,9 +1921,12 @@ lowering precision against its baseline.</p>
 </div>
 <p><strong>The question.</strong> How should a team keep its report
 generator from collapsing to templates and from omitting findings that
-its own hidden state encodes? Prerequisites: P3.3 (the five
-language-side failures, the surfacing gap and the threshold argument for
-why rare findings are omitted) and P2.3 (faithfulness tests).</p>
+its own hidden state encodes? Prerequisites:
+<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+(the five language-side failures, the surfacing gap and the threshold
+argument for why rare findings are omitted) and
+<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>
+(faithfulness tests).</p>
 <h3 id="the-two-failures">The two failures</h3>
 <p><em>Template collapse.</em> CLarGen’s authors name <span class="term"
 data-def="A failure of report generators in which many different scans receive the same or nearly the same fluent, mostly normal report, so that rare findings are left out."
@@ -1848,9 +1967,10 @@ and the gap stays when the encoder or the language model is swapped:
 <span class="claim" src="2609.31788v1#S3.SS2.p1">0.100 on VISD+CT-CLIP
 (another encoder pairing) and 0.112 on
 MedGemma-27B</span><label id="note-108" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Liang et al. 2026d, Section 3.2 The gap along the pipeline</a></span></span>.
-P3.3 §3 shows why omission concentrates on rare findings: a model that
-states a finding when it is more likely than not needs much stronger
-evidence for a finding of 7% prevalence than for one of 45%.</p>
+<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+§3 shows why omission concentrates on rare findings: a model that states
+a finding when it is more likely than not needs much stronger evidence
+for a finding of 7% prevalence than for one of 45%.</p>
 <h3 id="the-options-and-the-evidence">The options and the evidence</h3>
 <p>Baselines differ widely. CT-CHAT reaches 0.189 macro F1 in CLarGen’s
 evaluation and SelfCue’s baseline 0.395 F1@0.5, while RmR’s generators,
@@ -1867,9 +1987,10 @@ team’s own baseline: its recall on rare findings and its share of
 identical reports.</p>
 <p>The four remedies below are compared within their own papers; their
 CT-RATE numbers use different checkpoints, thresholds, labelers and
-subsets, and are not comparable across papers (P3.3 §9).
-<a class="figref" href="#fig-gap">Figure 5</a> shows each paper’s own
-baseline and remedy.</p>
+subsets, and are not comparable across papers
+(<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+§9). <a class="figref" href="#fig-gap">Figure 5</a> shows each paper’s
+own baseline and remedy.</p>
 <p><strong>1. Decide, then write (CLarGen).</strong> A classifier with
 <span class="claim"
 src="2605.30984v2#S3.SS0.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">C=18</annotation></semantics></math>
@@ -2026,10 +2147,11 @@ model trained on ground-truth cues collapses when cues are removed at
 inference, with F1 dropping to 0.094; with dropout it reaches
 0.366</span><label id="note-130" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Wang et al. 2026a, Section 4.2 Main Results</a></span></span>.
 With predicted cues the generator’s macro F1 rises from 0.440 to 0.530
-(DCP-1) and 0.603 (DCP-2) (DCP-PD Table 1; P3.3). Two cautions from the
-same paper: a model given only the cues and no image <span class="claim"
-src="2604.10437v1#S4.SS3.p4">achieves macro F1 and lexical metrics
-similar to those of the full
+(DCP-1) and 0.603 (DCP-2) (DCP-PD Table 1;
+<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>).
+Two cautions from the same paper: a model given only the cues and no
+image <span class="claim" src="2604.10437v1#S4.SS3.p4">achieves macro F1
+and lexical metrics similar to those of the full
 VLM</span><label id="note-131" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p4" target="_blank" rel="noopener" title="paragraph S4.SS3.p4">Wang et al. 2026a, Section 4.3 Ablation Studies</a></span></span>,
 which the authors read as a sign that <span class="claim"
 src="2604.10437v1#S4.SS3.p6">such coarse metrics may be partially
@@ -2090,16 +2212,20 @@ condition’s errors pass through: absent findings named by the condition
 are mentioned almost as often as present ones, and the distilled student
 still mentions more than half of them; in CLarGen and DCP-PD, the
 classifier’s false positives enter the report directly. Revision against
-independent evidence, a later step treated in P5.3, adds <span
-class="claim" src="2611.28281v1#abstract">11.5 CE-F1 points for
-SelfCue-KD and 0.9 for
+independent evidence, a later step treated in
+<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>,
+adds <span class="claim" src="2611.28281v1#abstract">11.5 CE-F1 points
+for SelfCue-KD and 0.9 for
 NV-Reason-CT</span><label id="note-140" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28281v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liang et al. 2026e, abstract</a></span></span>
 but is <span class="claim" src="2611.28281v1#S4.SS2.p2">accompanied by
 more false findings in SelfCue-KD, helping explain the small decrease in
 its overall GREEN
 score</span><label id="note-141" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28281v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Liang et al. 2026e, Section 4.2 Main Results</a></span></span>.
 Choosing between remedies needs a report score that counts omissions and
-additions separately, per finding (P4.4, P5.3 decision 13).</p>
+additions separately, per finding
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>,
+<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>
+decision 13).</p>
 <h3 id="default-4">Default</h3>
 <ul>
 <li><em>If the deployment serves reports through a standard batched
@@ -2183,7 +2309,8 @@ also a choice against 3D positions in the language model.</li>
 <li><em>Projector and training schedule (decisions 6 and 9).</em> The
 Perceiver resampler needed a longer projector-only warm-up in RmR (25%
 of steps against 6.25%), and an extended warm-up did not rescue
-concatenation (§1; P3.2).</li>
+concatenation (§1;
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>).</li>
 <li><em>Backbone and learning rate (decisions 8 and 9).</em> The largest
 single failure in the controlled evidence, 20.5 against 49.5 F1, came
 with a transferred learning rate, to which the authors attribute it; no
@@ -2194,11 +2321,13 @@ frozen language model rules out remedies that train the writer
 (CLarGen) and a contrastive term on the projector alone, which is the
 first stage of the Generative-InfoNCE recipe; all four are open to a
 LoRA-trained writer.</li>
-<li><em>Encoder and everything downstream (P5.1).</em> In RmR the
-encoder moved F1 by 15–16 points, the projector by 2–5 and the language
-model by 2–5 (§1, §3). An interface decision cannot add what the encoder
-does not encode; whether the side of a finding is encoded in unpooled
-tokens, and can be read by the language model, is untested (§2).</li>
+<li><em>Encoder and everything downstream
+(<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>).</em>
+In RmR the encoder moved F1 by 15–16 points, the projector by 2–5 and
+the language model by 2–5 (§1, §3). An interface decision cannot add
+what the encoder does not encode; whether the side of a finding is
+encoded in unpooled tokens, and can be read by the language model, is
+untested (§2).</li>
 </ul>
 <div id="fig-explorer" class="figure" data-widget="explorer">
 <p><strong>Figure 6.</strong> A decision explorer for decisions 6 to 10.
@@ -2219,7 +2348,8 @@ recommended. <em>Try:</em> a 2D slice encoder with 8,192 tokens and a
 256 MiB budget, then a 3D ViT with the same budget.</p>
 </div>
 <h3 id="inputs-to-p5.3">Inputs to P5.3</h3>
-<p>P5.3 combines the decisions of all three capstone lectures into four
+<p><a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>
+combines the decisions of all three capstone lectures into four
 reference designs (a research system, a single-GPU hospital workstation,
 a low-compute laboratory and a high-auditability pre-drafting system).
 From this lecture each design takes a token budget and projector
@@ -2344,9 +2474,10 @@ from higher resolution (renal cysts, gallstones) suggest the effect is
 there to be measured.</p>
 <p><strong>Positions in the language model.</strong> Train one CT model
 twice, with 1D positions and with MRoPE, and test left/right and level
-questions with a mirrored-scan control (P2.2 §9). Repeat with a query
-projector to see whether learned queries can carry side information
-without coordinates.</p>
+questions with a mirrored-scan control
+(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+§9). Repeat with a query projector to see whether learned queries can
+carry side information without coordinates.</p>
 <p><strong>Attention layouts on volumes.</strong> Compare full,
 local–global and hybrid layouts at a fixed parameter count on CT
 reports, including a test that needs evidence from distant slices (for
@@ -2397,7 +2528,8 @@ fine-tuning). Give two reasons why this is weak evidence for a corpus of
 <li>Why should CancerVerse-style reports, which describe only cancer
 findings, not be used as report-generation targets?</li>
 <li>State the surfacing gap in one sentence with its numbers. Why does
-it concentrate on rare findings (P3.3)?</li>
+it concentrate on rare findings
+(<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>)?</li>
 <li>Why is SelfCue-KD, not SelfCue, the version for a batched serving
 engine, and what does it still depend on?</li>
 <li>DCP-PD’s cue-only model, with no image tokens, reached macro F1
@@ -2473,6 +2605,7 @@ report, and its results are on CT-RATE’s full training split, so with
 </section>
 
 
+<nav class="lecnav"><span class="prev"><a class="lec" href="../p5-1-capstone-data-encoders/index.html">← P5.1 Data and encoders (decisions 1–5)</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints) →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol><li><span>Baharoon et al. 2025. </span>Exploring the Design Space of 3D MLLMs for CT Report Generation. <a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" rel="noopener">https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf</a></li><li><span>Fan Bai, Yuxin Du, Tiejun Huang, Max Q. -H. Meng, Bo Zhao. </span>M3D: Advancing 3D Medical Image Analysis with Multi-Modal Large Language Models. <a href="https://arxiv.org/abs/2404.00578" rel="noopener">https://arxiv.org/abs/2404.00578</a></li><li><span>Benjamin Gundersen, Nicolas Deperrois, Samuel Ruiperez-Campillo, Thomas M. Sutter, Julia E. Vogt, Michael Moor, Farhad Nooralahzadeh, Michael Krauthammer. </span>Enhancing Radiology Report Generation and Visual Grounding using Reinforcement Learning. <a href="https://arxiv.org/abs/2512.10691" rel="noopener">https://arxiv.org/abs/2512.10691</a></li><li><span>Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, Furkan Almas, Ayse Gulnihan Simsek, Sevval Nil Esirgun, Irem Dogan, Omer Faruk Durugol, Benjamin Hou, Suprosanna Shit, Weicheng Dai, Murong Xu, Hadrien Reynaud, Muhammed Furkan Dasdelen, Bastian Wittmann, Tamaz Amiranashvili, Enis Simsar, Mehmet Simsar, Emine Bensu Erdemir, Abdullah Alanbay, Anjany Sekuboyina, Berkan Lafci, Ahmet Kaplan, Zhiyong Lu, Malgorzata Polacin, Bernhard Kainz, Christian Bluethgen, Kayhan Batmanghelich, Mehmet Kemal Ozdemir, Bjoern Menze. </span>Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography. <a href="https://arxiv.org/abs/2403.17834" rel="noopener">https://arxiv.org/abs/2403.17834</a></li><li><span>Songtao Jiang, Yuan Wang, Sibo Song, Tianxiang Hu, Chenyi Zhou, Bin Pu, Yan Zhang, Zhibo Yang, Yang Feng, Joey Tianyi Zhou, Jin Hao, Zijian Chen, Ruijia Wu, Tao Tang, Junhui Lv, Hongxia Xu, Hongwei Wang, Jun Xiao, Bin Feng, Fudong Zhu, Kenli Li, Weidi Xie, Jimeng Sun, Jian Wu, Zuozhu Liu. </span>Hulu-Med: A Transparent Generalist Model towards Holistic Medical Vision-Language Understanding. <a href="https://arxiv.org/abs/2510.08668" rel="noopener">https://arxiv.org/abs/2510.08668</a></li><li><span>Renjie Liang, Yiling Ma, Yang Xing, Zhengkang Fan, Jinqian Pan, Chengkun Sun, Li Li, Kuang Gong, Jie Xu. </span>Beyond the Embedding Bottleneck: Adaptive Retrieval-Augmented 3D CT Report Generation. <a href="https://arxiv.org/abs/2603.15822" rel="noopener">https://arxiv.org/abs/2603.15822</a></li><li><span>Renjie Liang, Yang Yang, Jinqian Pan, Zhengkang Fan, Chengkun Sun, Jie Xu. </span>SelfCue: Making a 3D CT Report Generator Say What It Already Knows. <a href="https://arxiv.org/abs/2609.31788" rel="noopener">https://arxiv.org/abs/2609.31788</a></li><li><span>Renjie Liang, Mengxian Lyu, Zijian Xu, Boxin Zhao, Yang Yang, Jinqian Pan, Zhengkang Fan, Mei Liu, Yonghui Wu, Jie Xu. </span>Learning a Rule Bank to Revise 3D CT Reports with Independent Evidence. <a href="https://arxiv.org/abs/2611.28281" rel="noopener">https://arxiv.org/abs/2611.28281</a></li><li><span>Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, Mickael Torjman, Alexander Dimitrakakis, Jiahua Lu, Timothy Deyer, Bachir Taouli, Zahi A. Fayad, Xueyan Mei. </span>ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling. <a href="https://arxiv.org/abs/2611.23529" rel="noopener">https://arxiv.org/abs/2611.23529</a></li><li><span>Tom Maye-Lasserre, Yitong Li, Bailiang Jian, Morteza Ghahremani, Benedikt Wiestler, Christian Wachinger. </span>Generating Reports or Repeating Templates? Measuring and Mitigating Template Collapse in 3D CT Report Generation. <a href="https://arxiv.org/abs/2605.30984" rel="noopener">https://arxiv.org/abs/2605.30984</a></li><li><span>Andriy Myronenko, Dong Yang, Yucheng Tang, Baris Turkbey, Benjamin Simon, Stephanie Harmon, Rikhil Makwana, Mariam Aboian, Sena Azamat, Ibrahim Ethem Hamamci, Sezgin Er, Bjoern Menze, Zongwei Zhou, Wenxuan Li, Marc Edgar, Yufan He, Pengfei Guo, Daguang Xu. </span>NV-Reason-CT: 3D Visual Language Model for CT Analysis. <a href="https://arxiv.org/abs/2609.27511" rel="noopener">https://arxiv.org/abs/2609.27511</a></li><li><span>Nath et al. 2025 (VILA-M3). </span>VILA-M3: Enhancing Vision-Language Models with Medical Expert Knowledge. <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" rel="noopener">https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf</a></li><li><span>Qwen/Qwen3.5-4B. </span><a href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" rel="noopener">https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md</a></li><li><span>Andrew Sellergren, Chufan Gao, Fereshteh Mahvar, Timo Kohlberger, Fayaz Jamil, Madeleine Traverse, Alberto Tono, Bashir Sadjad, Lin Yang, Charles Lau, Liron Yatziv, Tiffany Chen, Bram Sterling, Kenneth Philbrick, Richa Tiwari, Yun Liu, Madhuram Jajoo, Chandrashekar Sankarapu, Swapnil Vispute, Harshad Purandare, Abhishek Bijay Mishra, Sam Schmidgall, Tao Tu, Anil Palepu, Chunjong Park, Tim Strother, Rahul Thapa, Yong Cheng, Preeti Singh, Kat Black, Yossi Matias, Katherine Chou, Avinatan Hassidim, Kavi Goel, Joelle Barral, Tris Warkentin, Shravya Shetty, Dale Webster, Sunny Virmani, David F. Steiner, Can Kirmizibayrak, Daniel Golden. </span>MedGemma 1.5 Technical Report. <a href="https://arxiv.org/abs/2604.05081" rel="noopener">https://arxiv.org/abs/2604.05081</a></li><li><span>Shukla et al. 2026 (MLMI). </span>A Unified 3D Vision-Language Framework for Structured Multi-Study Volumetric Report Generation. <a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" rel="noopener">https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf</a></li><li><span>Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, David Zimmerer, Kim-Celine Kahl, Stefan Denner, Yannick Kirchhoff, Karol Gotkowski, Maximilian Rokuss, Jeremias Traub, Tassilo Wald, Constantin Ulrich, Klaus Maier-Hein. </span>Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation. <a href="https://arxiv.org/abs/2608.08713" rel="noopener">https://arxiv.org/abs/2608.08713</a></li><li><span>Gemma Team, Aishwarya Kamath, Johan Ferret, Shreya Pathak, Nino Vieillard, Ramona Merhej, Sarah Perrin, Tatiana Matejovicova, Alexandre Ramé, Morgane Rivière, Louis Rouillard, Thomas Mesnard, Geoffrey Cideron, Jean-bastien Grill, Sabela Ramos, Edouard Yvinec, Michelle Casbon, Etienne Pot, Ivo Penchev, Gaël Liu, Francesco Visin, Kathleen Kenealy, Lucas Beyer, Xiaohai Zhai, Anton Tsitsulin, Robert Busa-Fekete, Alex Feng, Noveen Sachdeva, Benjamin Coleman, Yi Gao, Basil Mustafa, Iain Barr, Emilio Parisotto, David Tian, Matan Eyal, Colin Cherry, Jan-Thorsten Peter, Danila Sinopalnikov, Surya Bhupatiraju, Rishabh Agarwal, Mehran Kazemi, Dan Malkin, Ravin Kumar, David Vilar, Idan Brusilovsky, Jiaming Luo, Andreas Steiner, Abe Friesen, Abhanshu Sharma, Abheesht Sharma, Adi Mayrav Gilady, Adrian Goedeckemeyer, Alaa Saade, Alex Feng, Alexander Kolesnikov, Alexei Bendebury, Alvin Abdagic, Amit Vadi, András György, André Susano Pinto, Anil Das, Ankur Bapna, Antoine Miech, Antoine Yang, Antonia Paterson, Ashish Shenoy, Ayan Chakrabarti, Bilal Piot, Bo Wu, Bobak Shahriari, Bryce Petrini, Charlie Chen, Charline Le Lan, Christopher A. Choquette-Choo, CJ Carey, Cormac Brick, Daniel Deutsch, Danielle Eisenbud, Dee Cattle, Derek Cheng, Dimitris Paparas, Divyashree Shivakumar Sreepathihalli, Doug Reid, Dustin Tran, Dustin Zelle, Eric Noland, Erwin Huizenga, Eugene Kharitonov, Frederick Liu, Gagik Amirkhanyan, Glenn Cameron, Hadi Hashemi, Hanna Klimczak-Plucińska, Harman Singh, Harsh Mehta, Harshal Tushar Lehri, Hussein Hazimeh, Ian Ballantyne, Idan Szpektor, Ivan Nardini, Jean Pouget-Abadie, Jetha Chan, Joe Stanton, John Wieting, Jonathan Lai, Jordi Orbay, Joseph Fernandez, Josh Newlan, Ju-yeong Ji, Jyotinder Singh, Kat Black, Kathy Yu, Kevin Hui, Kiran Vodrahalli, Klaus Greff, Linhai Qiu, Marcella Valentine, Marina Coelho, Marvin Ritter, Matt Hoffman, Matthew Watson, Mayank Chaturvedi, Michael Moynihan, Min Ma, Nabila Babar, Natasha Noy, Nathan Byrd, Nick Roy, Nikola Momchev, Nilay Chauhan, Noveen Sachdeva, Oskar Bunyan, Pankil Botarda, Paul Caron, Paul Kishan Rubenstein, Phil Culliton, Philipp Schmid, Pier Giuseppe Sessa, Pingmei Xu, Piotr Stanczyk, Pouya Tafti, Rakesh Shivanna, Renjie Wu, Renke Pan, Reza Rokni, Rob Willoughby, Rohith Vallu, Ryan Mullins, Sammy Jerome, Sara Smoot, Sertan Girgin, Shariq Iqbal, Shashir Reddy, Shruti Sheth, Siim Põder, Sijal Bhatnagar, Sindhu Raghuram Panyam, Sivan Eiger, Susan Zhang, Tianqi Liu, Trevor Yacovone, Tyler Liechty, Uday Kalra, Utku Evci, Vedant Misra, Vincent Roseberry, Vlad Feinberg, Vlad Kolesnikov, Woohyun Han, Woosuk Kwon, Xi Chen, Yinlam Chow, Yuvein Zhu, Zichuan Wei, Zoltan Egyed, Victor Cotruta, Minh Giang, Phoebe Kirk, Anand Rao, Kat Black, Nabila Babar, Jessica Lo, Erica Moreira, Luiz Gustavo Martins, Omar Sanseviero, Lucas Gonzalez, Zach Gleicher, Tris Warkentin, Vahab Mirrokni, Evan Senter, Eli Collins, Joelle Barral, Zoubin Ghahramani, Raia Hadsell, Yossi Matias, D. Sculley, Slav Petrov, Noah Fiedel, Noam Shazeer, Oriol Vinyals, Jeff Dean, Demis Hassabis, Koray Kavukcuoglu, Clement Farabet, Elena Buchatskaya, Jean-Baptiste Alayrac, Rohan Anil, Dmitry, Lepikhin, Sebastian Borgeaud, Olivier Bachem, Armand Joulin, Alek Andreev, Cassidy Hardin, Robert Dadashi, Léonard Hussenot. </span>Gemma 3 Technical Report. <a href="https://arxiv.org/abs/2503.19786" rel="noopener">https://arxiv.org/abs/2503.19786</a></li><li><span>Chenyu Wang, Weicheng Dai, Han Liu, Wenchao Li, Kayhan Batmanghelich. </span>Enhancing Fine-Grained Spatial Grounding in 3D CT Report Generation via Discriminative Guidance. <a href="https://arxiv.org/abs/2604.10437" rel="noopener">https://arxiv.org/abs/2604.10437</a></li><li><span>Hermione Warr, Wentian Xu, Harry Anthony, Yasin Ibrahim, Daniel McGowan, Konstantinos Kamnitsas. </span>Specialised or Generic? Tokenization Choices for Radiology Language Models. <a href="https://arxiv.org/abs/2508.09952" rel="noopener">https://arxiv.org/abs/2508.09952</a></li></ol></section></article></main>
 <script>(()=>{var Ge=Object.defineProperty;var _=(e,t)=>{for(var n in t)Ge(e,n,{get:t[n],enumerable:!0})};var le={};_(le,{mount:()=>je});var X={primus:[8,27,64],curia:[4,16,64],ctfm:[8,27],merlin:[8]},be={primus:13824,curia:8192,ctfm:1728,merlin:640},ve={primus:"Primus (3D ViT)",curia:"Curia-8S (2D slice ViT)",ctfm:"CT-FM (3D CNN)",merlin:"Merlin (3D CNN)"},ee={"ct-rate":{MLP:{primus:[48.9,1.1],curia:[48.5,.8],ctfm:[35.6,.6],merlin:[32,.9]},AveragePool:[[47.3,.7],[46.4,.1],[45,.6],[49,.1],[47.1,2],[44.7,.7],[35.6,.7],[34.4,.6],[31.9,.3]],ConcatAdapter:[[47.3,.8],[44.7,1.1],[43,1.2],[48,.8],[44,.5],[42.2,.3],[35.2,.6],[33.8,.5],[33,.3]],TokenPacker:[[45.9,.2],[46,.7],[44.5,1.1],[48.3,1],[47,.6],[44.1,.9],[33.7,2.1],[35.4,.9],[31.5,.3]],AttentionPool:[[43.6,1.3],[43.3,1.6],[43.8,.8],[46.8,.4],[44.4,1.3],[44.5,.6],[34.5,.8],[32,.8],[31.1,.4]],PerceiverResampler:[[46.4,.5],[46,.3],[46.1,.3],[48.7,.4],[48.8,.7],[49.2,.4],[35.2,.3],[35.1,.3],[29.6,.4]]},merlin:{MLP:{primus:[49.2,1],curia:[46.3,1],ctfm:[28.2,1.5],merlin:[33.2,.9]},AveragePool:[[45.8,.7],[41.4,1.2],[38,1.5],[45,.3],[41.3,1],[36.3,1.5],[28.7,.9],[26,1.1],[33.4,.9]],ConcatAdapter:[[42.6,1.6],[35.3,.5],[31.4,1.5],[45,2],[38.2,.3],[34,.5],[26.8,2.1],[22.6,.4],[33.2,.7]],TokenPacker:[[46,1.6],[46.4,.9],[43,.6],[44.5,.9],[43.7,1.4],[39.6,.4],[27.2,1.9],[25.8,1.3],[33.1,.4]],AttentionPool:[[37.1,1.2],[39.7,2.5],[40,1.3],[41.6,2.3],[39.9,1.6],[40.4,.7],[21.2,1.2],[22,1.1],[32.4,.5]],PerceiverResampler:[[44.5,.4],[43.1,1.7],[42.5,.6],[44.4,.7],[45.1,.1],[42.9,1.2],[26.8,1.2],[26.2,.6],[32.7,1.3]]}},W=["AveragePool","ConcatAdapter","TokenPacker","AttentionPool","PerceiverResampler"],He=["primus","curia","ctfm","merlin"];function z(e,t,n){let s=ee[e][n],a=0;for(let o of He){if(o===t)break;a+=X[o].length}return X[t].map((o,i)=>({ratio:o,mean:s[a+i][0],sd:s[a+i][1]}))}var xe=(e,t)=>({mean:ee[e].MLP[t][0],sd:ee[e].MLP[t][1]}),we=[["Gemma 2B",2,.359],["Qwen2.5 3B",3,.341],["Phi-3 mini",4,.366],["Mistral 7B",7,.353],["Llama 3.1 8B",8,.359],["Phi-3 medium",14,.37]],j=[["Frozen",.366,.573],["LoRA",.336,.549],["DoRA",.321,.546],["Full",.271,.528]],ke=["Qwen3-1.7B","Qwen3-VL-2B","Phi-4-mini","Gemma-3-4B","Qwen3-VL-4B"],te=[["CT-RATE, Primus (ROI, AveragePool)",[46.5,47.3,43.8,45.1,44.1]],["CT-RATE, Curia (High Res., Perceiver)",[49.2,49.8,47.9,50.1,49.2]],["Merlin, Primus (High Res., TokenPacker)",[44.2,48.3,45.8,20.5,49.5]],["Merlin, Curia (High Res., Perceiver)",[46.5,49,46.6,46.3,48.1]]],E={base8:.455,base70:.405,rag8:.48,rag70:.426,ctchat8:.224,ctchat70:.161},oe=[{paper:"CLarGen (macro F1, 0.5)",key:"mayelasserre2026",steps:[["CT-CHAT",.189],["CLarGen",.486]],note:"frozen MedGemma-27B writer; classifier + pathology-guided exemplars"},{paper:"SelfCue, COLIPRI + Llama-3.1-8B (F1@0.5)",key:"liang2026c",steps:[["M_base",.395],["M_cond",.43],["SelfCue-KD",.462],["SelfCue",.481]],note:"SelfCue: two forward passes per token; SelfCue-KD: one"},{paper:"DCP-PD (macro F1)",key:"wang2026",steps:[["Base VLM",.44],["DCP-1 cues",.53],["DCP-2 cues",.603]],note:"cue-free input after training with dropout: 0.366"}],ne={hidden:.848,report:.739};var G={llama8b:{name:"Llama-3.1-8B",kind:"full",L:32,d:4096,Hq:32,Hkv:8,dh:128,dff:14336,vocab:128256,tied:!1,src:"Llama 3 paper Table 3 (layers, model dimension, FFN dimension, heads, KV heads); head dim = 4096/32; vocabulary 128,256 as released (Table 3 rounds to 128,000)"},qwen35_4b:{name:"Qwen3.5-4B",kind:"hybrid",L:32,d:2560,Hq:16,Hkv:4,dh:256,dff:9216,vocab:248320,tied:!0,fullEvery:4,outGate:!0,lin:{Hk:16,Hv:32,dk:128,dv:128,stateBytes:4},src:"Qwen3.5-4B model card: 32 layers, layout 8 \xD7 (3 \xD7 Gated DeltaNet + 1 \xD7 Gated Attention), 16 Q / 4 KV heads of 256, DeltaNet 32 V / 16 QK heads of 128, FFN 9216, tied 248,320 vocabulary; state stored at 4 bytes is our assumption"},llama8b_mha:{name:"Llama-3.1-8B with 32 KV heads (MHA)",kind:"full",L:32,d:4096,Hq:32,Hkv:32,dh:128,dff:14336,vocab:128256,tied:!1,variant:!0},llama8b_mqa:{name:"Llama-3.1-8B with 1 KV head (MQA)",kind:"full",L:32,d:4096,Hq:32,Hkv:1,dh:128,dff:14336,vocab:128256,tied:!1,variant:!0},llama8b_lg:{name:"Llama-3.1-8B with Gemma 3's 5:1 local\u2013global layout",kind:"localGlobal",L:32,d:4096,Hq:32,Hkv:8,dh:128,dff:14336,vocab:128256,tied:!1,globalEvery:6,window:1024,variant:!0}};function re(e,t){return e.kind==="hybrid"?(t+1)%e.fullEvery===0?"full":"linear":e.kind==="localGlobal"?(t+1)%e.globalEvery===0?"full":"local":"full"}function ie(e){let t={full:0,local:0,linear:0};for(let n=0;n<e.L;n++)t[re(e,n)]++;return t}function Oe(e){return e.d*e.Hq*e.dh*(e.outGate?2:1)+2*e.d*e.Hkv*e.dh+e.Hq*e.dh*e.d}function Ne(e){let{Hk:t,Hv:n,dk:s,dv:a}=e.lin;return e.d*(2*t*s+2*n*a+2*n)+n*a*e.d}var qe=e=>3*e.d*e.dff;function Me(e,t){return(t==="linear"?Ne(e):Oe(e))+qe(e)}function _e(e){let t=0;for(let n=0;n<e.L;n++)t+=Me(e,re(e,n));return t}var ae=e=>e.vocab*e.d;function ye(e){return _e(e)+ae(e)*(e.tied?1:2)}var Ie=(e,t)=>2*e.Hkv*e.dh*t;function H(e,t,n=2){let s=ie(e),a=Ie(e,n),o=s.full*a*t+s.local*a*Math.min(t,e.window??t),i=e.kind==="hybrid"?s.linear*e.lin.Hv*e.lin.dk*e.lin.dv*e.lin.stateBytes:0;return{growing:o,state:i,total:o+i}}function We(e,t,{causal:n=!0,embedding:s=!1,logits:a="last"}={}){let o=0,i=0,c=0;for(let d=0;d<e.L;d++){let x=re(e,d);if(o+=2*Me(e,x)*t,x==="full")i+=n?2*e.Hq*e.dh*t*(t+1):4*e.Hq*e.dh*t*t;else if(x==="local"){let u=e.window,M=Math.min(t,u),b=n?M*(M+1)/2+Math.max(0,t-u)*u:t*Math.min(t,u);i+=4*e.Hq*e.dh*b}else c+=6*e.lin.Hv*e.lin.dk*e.lin.dv*t}let r=2*ae(e)*(a==="all"?t:1),l=s?2*ae(e)*t:0;return{linear:o,attn:i,mix:c,head:r,emb:l,total:o+i+c+r+l}}function Te(e,t,n){let s=We(e,t,n);return s.attn/s.total}function g(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function F(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let n;window.addEventListener("resize",()=>{clearTimeout(n),n=setTimeout(e,120)})}function p(e,t={},...n){let s=document.createElement(e);for(let[a,o]of Object.entries(t))a==="class"?s.className=o:a.startsWith("on")?s.addEventListener(a.slice(2),o):o!==!1&&o!=null&&s.setAttribute(a,o===!0?"":o);for(let a of n.flat())a!=null&&s.append(a.nodeType?a:document.createTextNode(a));return s}function q(e,t,{min:n,max:s,step:a,value:o,fmt:i=r=>r},c){let r=p("output",{for:e},i(o)),l=p("input",{type:"range",id:e,min:n,max:s,step:a,value:o});return l.addEventListener("input",()=>{r.textContent=i(+l.value),c(+l.value)}),{el:p("label",{class:"ctl",for:e},p("span",{class:"ctl-name"},t),l,r),input:l,value:()=>+l.value}}function Q(e,t,n,s,a){let o=p("select",{id:e},n.map(([i,c])=>p("option",{value:i,selected:i===s},c)));return o.addEventListener("change",()=>a(o.value)),{el:p("label",{class:"ctl",for:e},p("span",{class:"ctl-name"},t),o),input:o}}function O(e,t,n,s){let a=p("div",{class:"seg",role:"radiogroup"});for(let[o,i]of t){let c=`${e}-${o}`,r=p("input",{type:"radio",name:e,id:c,value:o,checked:o===n});r.addEventListener("change",()=>r.checked&&s(o)),a.append(r,p("label",{for:c},i))}return a}function $(e,{aspect:t=.6,height:n=null}={}){let s=window.devicePixelRatio||1,a=e.clientWidth||300,o=n??Math.round(a*t);e.style.height=o+"px",e.width=Math.round(a*s),e.height=Math.round(o*s);let i=e.getContext("2d");return i.setTransform(s,0,0,s,0,0),i.clearRect(0,0,a,o),{ctx:i,W:a,H:o}}var C=(e=11,t=400)=>`${t} ${e}px ${g("--sans")||"sans-serif"}`;function Y(e,t,{x0:n,x1:s,y0:a,y1:o,xticks:i=[],yticks:c=[],xlabel:r="",ylabel:l="",fmt:d=x=>x.toFixed(1)}){let{l:x,t:u,w:M,h:b}=t,T=f=>x+(f-n)/(s-n)*M,m=f=>u+b-(f-a)/(o-a)*b;e.strokeStyle=g("--rule"),e.lineWidth=1,e.beginPath(),e.moveTo(x,u),e.lineTo(x,u+b),e.lineTo(x+M,u+b),e.stroke(),e.fillStyle=g("--muted"),e.font=C(10),e.textAlign="center",e.textBaseline="top";for(let f of i)e.fillText(d(f),T(f),u+b+4);e.textAlign="right",e.textBaseline="middle";for(let f of c)e.fillText(d(f),x-4,m(f));return e.font=C(11),e.textAlign="center",e.textBaseline="top",r&&e.fillText(r,x+M/2,u+b+18),l&&(e.save(),e.translate(x-34,u+b/2),e.rotate(-Math.PI/2),e.textBaseline="middle",e.fillText(l,0,0),e.restore()),{X:T,Y:m}}function U(e,t,n,s,a,o=2,i=[]){e.strokeStyle=a,e.lineWidth=o,e.setLineDash(i),e.beginPath(),t.forEach(([c,r],l)=>l?e.lineTo(n(c),s(r)):e.moveTo(n(c),s(r))),e.stroke(),e.setLineDash([])}function D(e,t,n,s,a,o=!0){e.beginPath(),e.arc(t,n,s,0,2*Math.PI),o&&(e.fillStyle=a,e.fill()),e.lineWidth=2,e.strokeStyle=a,e.stroke()}function Re(e,t,n,s,a,o){e.strokeStyle=a,e.lineWidth=1,e.setLineDash([3,3]),e.beginPath(),e.moveTo(t,n),e.lineTo(t,s),e.stroke(),e.setLineDash([]),o&&(e.fillStyle=a,e.font=C(10),e.textAlign="center",e.textBaseline="bottom",e.fillText(o,t,n-2))}function I(e,t){return e("p",{class:"fig-legend"},...t.map(([n,s,a])=>e("span",{class:"key"},e("span",{class:"sw"+(a?" dash":""),style:`background:${s}`}),n)))}var Ae={AveragePool:"--decay",ConcatAdapter:"--erase",TokenPacker:"--read",AttentionPool:"--ink-3",PerceiverResampler:"--write"},Pe={AveragePool:"AveragePool",ConcatAdapter:"ConcatAdapter",TokenPacker:"TokenPacker",AttentionPool:"AttentionPool",PerceiverResampler:"Perceiver resampler"},se=1024,Ce=2**20;function je(e){let t={ds:"ct-rate",enc:"primus"},n=p("canvas",{class:"plot",role:"img"}),s=p("p",{class:"fig-readout","aria-live":"polite"});e.append(p("div",{class:"controls"},p("span",{class:"ctl-name"},"Dataset"),O("cmp-ds",[["ct-rate","CT-RATE"],["merlin","Merlin"]],t.ds,o=>{t.ds=o,a()}),p("span",{class:"ctl-name"},"Encoder"),O("cmp-enc",[["primus","Primus"],["curia","Curia"],["ctfm","CT-FM"],["merlin","Merlin enc."]],t.enc,o=>{t.enc=o,a()})),p("div",{class:"fig-panel"},n,I(p,[...W.map(o=>[Pe[o],g(Ae[o])]),["MLP, no compression (mean \xB1 sd)",g("--muted")]]),s));function a(){let{ctx:o,W:i,H:c}=$(n,{aspect:.55}),r={l:52,t:16,w:i-70,h:c-54},l=W.flatMap(h=>z(t.ds,t.enc,h)),d=xe(t.ds,t.enc),x=l.flatMap(h=>[h.mean-h.sd,h.mean+h.sd]).concat([d.mean-d.sd,d.mean+d.sd]),u=Math.floor(Math.min(...x)-1),M=Math.ceil(Math.max(...x)+1),b=Math.log2(3),T=Math.log2(80),m=h=>r.l+(Math.log2(h)-b)/(T-b)*r.w,f=h=>r.t+r.h-(h-u)/(M-u)*r.h;o.strokeStyle=g("--rule"),o.lineWidth=1,o.beginPath(),o.moveTo(r.l,r.t),o.lineTo(r.l,r.t+r.h),o.lineTo(r.l+r.w,r.t+r.h),o.stroke(),o.fillStyle=g("--muted"),o.font=C(10),o.textAlign="center",o.textBaseline="top";for(let h of[4,8,16,27,64])o.fillText(h+"\xD7",m(h),r.t+r.h+4);o.textAlign="right",o.textBaseline="middle";let v=M-u>12?4:2;for(let h=Math.ceil(u/v)*v;h<=M;h+=v)o.fillText(h,r.l-4,f(h));o.font=C(11),o.textAlign="center",o.textBaseline="top",o.fillText("compression ratio (log scale)",r.l+r.w/2,r.t+r.h+20),o.save(),o.translate(r.l-36,r.t+r.h/2),o.rotate(-Math.PI/2),o.textBaseline="middle",o.fillText("validation macro F1 (%)",0,0),o.restore(),o.fillStyle=g("--muted"),o.globalAlpha=.18,o.fillRect(r.l,f(d.mean+d.sd),r.w,f(d.mean-d.sd)-f(d.mean+d.sd)),o.globalAlpha=1,U(o,[[3,d.mean],[80,d.mean]],m,h=>f(h),g("--muted"),1.5,[4,3]),W.forEach((h,y)=>{let S=z(t.ds,t.enc,h),L=g(Ae[h]),N=(y-2)*3;S.length>1&&(o.strokeStyle=L,o.lineWidth=2,o.beginPath(),S.forEach((B,De)=>De?o.lineTo(m(B.ratio)+N,f(B.mean)):o.moveTo(m(B.ratio)+N,f(B.mean))),o.stroke());for(let B of S)o.strokeStyle=L,o.lineWidth=1,o.beginPath(),o.moveTo(m(B.ratio)+N,f(B.mean-B.sd)),o.lineTo(m(B.ratio)+N,f(B.mean+B.sd)),o.stroke(),D(o,m(B.ratio)+N,f(B.mean),3,L)});let w=be[t.enc],P=G.qwen35_4b,k=X[t.enc].map(h=>{let y=Math.round(w/h);return`${h}\xD7: ${y.toLocaleString("en")} tokens, ${(H(P,y+se).growing/Ce).toFixed(0)} MiB`}),R=W.map(h=>[h,Math.max(...z(t.ds,t.enc,h).map(y=>y.mean))]).sort((h,y)=>y[1]-h[1])[0];s.textContent=`${ve[t.enc]} on ${t.ds==="ct-rate"?"CT-RATE":"Merlin"}: MLP ${d.mean.toFixed(1)} \xB1 ${d.sd.toFixed(1)} with ${w.toLocaleString("en")} tokens (${(H(P,w+se).growing/Ce).toFixed(0)} MiB growing cache in Qwen3.5-4B, BF16, with ${se.toLocaleString("en")} text tokens). Compressed: ${k.join("; ")}. Best reducing projector here: ${Pe[R[0]]} at ${R[1].toFixed(1)}, ${R[1]>=d.mean?"at or above":(d.mean-R[1]).toFixed(1)+" points below"} the MLP mean.`,n.setAttribute("aria-label",s.textContent)}a(),F(a)}var me={};_(me,{mount:()=>Ke});var V=1024,ce=["llama8b","llama8b_lg","qwen35_4b"],de={llama8b:"--erase",llama8b_lg:"--read",qwen35_4b:"--write"},Le={llama8b:"Llama 3.1 8B, full attention",llama8b_lg:"Llama 3.1 8B with a 5:1 local\u2013global layout (illustration)",qwen35_4b:"Qwen3.5-4B, hybrid (8 of 32 layers cache)"},J=2**30,Ve=2**20,pe=e=>e>=J?(e/J).toFixed(2)+" GiB":(e/Ve).toFixed(0)+" MiB";function Ke(e){let t={nv:13824},n=p("canvas",{class:"plot",role:"img"}),s=p("p",{class:"fig-readout","aria-live":"polite"}),a=q("kv-nv","Visual tokens",{min:0,max:7e4,step:64,value:t.nv,fmt:i=>i.toLocaleString("en")},i=>{t.nv=i,o()});e.append(p("div",{class:"controls"},a.el),p("div",{class:"fig-panel"},n,I(p,ce.map(i=>[Le[i],g(de[i])])),s));function o(){let{ctx:i,W:c,H:r}=$(n,{aspect:.55}),l={l:52,t:18,w:c-66,h:r-56},d=7e4,x=10,{X:u,Y:M}=Y(i,l,{x0:0,x1:d,y0:0,y1:x,xticks:[0,1e4,2e4,3e4,4e4,5e4,6e4,7e4],yticks:[0,2,4,6,8,10],xlabel:`visual tokens (plus ${V.toLocaleString("en")} text tokens)`,ylabel:"KV cache, BF16 (GiB)",fmt:m=>m>=1e3?m/1e3+"k":String(m)});for(let[m,f]of[[1728,"1,728"],[13824,"13,824"],[21760,"21,760"]])Re(i,u(m),l.t,l.t+l.h,g("--muted"),f);for(let m of ce){let f=G[m],v=[];for(let w=0;w<=d;w+=500)v.push([w,Math.min(x*1.02,H(f,w+V).total/J)]);U(i,v,u,M,g(de[m]),2.5),D(i,u(t.nv),M(Math.min(x,H(f,t.nv+V).total/J)),4,g(de[m]))}let b=t.nv+V,T=ce.map(m=>{let f=G[m],v=H(f,b),w=ie(f);return`${Le[m]}: ${pe(v.total)}${v.state?` (${pe(v.growing)} growing + ${pe(v.state)} fixed state in ${w.linear} DeltaNet layers)`:""}, attention ${(100*Te(f,b)).toFixed(0)}% of prefill FLOPs`});s.textContent=`At ${t.nv.toLocaleString("en")} visual tokens + ${V.toLocaleString("en")} text tokens: ${T.join("; ")}. (Our derivation from the published configurations; activations and weights not included.)`,n.setAttribute("aria-label",s.textContent)}o(),F(o)}var fe={};_(fe,{mount:()=>ze});function Xe(){return[{title:"AMOS-MM, frozen language models, GREEN",x0:.33,x1:.38,ticks:[.33,.34,.35,.36,.37,.38],fmt:e=>e.toFixed(2),rows:[["6 models, 2B\u201314B",we.map(([e,,t])=>[e,t])]]},{title:"RmR, LoRA, validation macro F1 (%)",x0:15,x1:55,ticks:[15,25,35,45,55],fmt:e=>String(e),rows:te.map(([e,t])=>[e,t.map((n,s)=>[ke[s],n])])},{title:"AdaRAG-CT protocol, support-weighted clinical F1",x0:.1,x1:.5,ticks:[.1,.2,.3,.4,.5],fmt:e=>e.toFixed(1),rows:[["AdaRAG-CT base, 5 visual tokens",[["8B",E.base8],["70B",E.base70]]],["AdaRAG-CT with retrieval",[["8B",E.rag8],["70B",E.rag70]]],["CT-CHAT, re-evaluated",[["8B",E.ctchat8],["70B",E.ctchat70]]]]}]}function ze(e){let t=p("canvas",{class:"plot",role:"img"}),n=p("p",{class:"fig-readout"});e.append(p("div",{class:"fig-panel"},t,n));function s(){let a=Xe(),o=a.reduce((m,f)=>m+f.rows.length,0),i=30,c=22,r=18,{ctx:l,W:d}=$(t,{height:o*i+a.length*(c+r)+8}),x=Math.min(250,d*.42),u=x+8,M=d-u-16,b=4;for(let m of a){l.fillStyle=g("--ink-2"),l.font=C(11,600),l.textAlign="left",l.textBaseline="top",l.fillText(m.title,0,b),b+=c;let f=v=>u+(v-m.x0)/(m.x1-m.x0)*M;for(let[v,w]of m.rows){let P=b+i/2;l.fillStyle=g("--ink-2"),l.font=C(10),l.textAlign="right",l.textBaseline="middle",l.fillText(v,x,P);let k=w.map(y=>y[1]),R=Math.min(...k),h=Math.max(...k);l.fillStyle=g("--muted"),l.globalAlpha=.35,l.fillRect(f(R),P-4,Math.max(2,f(h)-f(R)),8),l.globalAlpha=1;for(let[y,S]of w){let L=/70B/.test(y),N=g(L?"--erase":y==="Gemma-3-4B"?"--read":"--write");D(l,f(S),P,3.5,N)}if(l.fillStyle=g("--ink-3"),l.font=C(9),l.textAlign="center",l.textBaseline="bottom",w.length<=2)for(let[y,S]of w)l.fillText(y,f(S),P-6);else{let y=w.reduce((S,L)=>L[1]<S[1]?L:S);h-y[1]>(m.x1-m.x0)*.2&&l.fillText(y[0],f(y[1]),P-6)}b+=i}l.strokeStyle=g("--rule"),l.lineWidth=1,l.beginPath(),l.moveTo(u,b),l.lineTo(u+M,b),l.stroke(),l.fillStyle=g("--muted"),l.font=C(9),l.textAlign="center",l.textBaseline="top";for(let v of m.ticks)l.fillText(m.fmt(v),f(v),b+3);b+=r}let T=te.map(([m,f])=>{let v=f.filter(w=>w>30);return`${m}: ${(Math.max(...v)-Math.min(...v)).toFixed(1)}`});n.textContent=`Ranges across language models (our subtraction). AMOS-MM: 0.341\u20130.370 GREEN. RmR, excluding the 20.5 collapse: ${T.join("; ")} F1 points; across encoders RmR reports 15.0 (CT-RATE) and 16.1 (Merlin). AdaRAG-CT: 70B below 8B by ${(E.base8-E.base70).toFixed(3)} without and ${(E.rag8-E.rag70).toFixed(3)} with retrieval; CT-CHAT re-evaluated: 70B below 8B by ${(E.ctchat8-E.ctchat70).toFixed(3)}. Red dots: 70B models; ochre: Gemma-3-4B.`,t.setAttribute("aria-label",n.textContent)}s(),F(s)}var ue={};_(ue,{mount:()=>Ye});var A=G.llama8b;function Qe(e){let t=A.Hkv*A.dh,n=[[A.d,A.d],[A.d,t],[A.d,t],[A.d,A.d],[A.d,A.dff],[A.d,A.dff],[A.dff,A.d]];return A.L*n.reduce((s,[a,o])=>s+e*(a+o),0)}function Se(){let e=A.Hkv*A.dh;return A.L*(A.d+e+e+A.d+A.dff+A.dff+A.d)}var K=e=>e>=1e9?(e/1e9).toFixed(2)+"B":e>=1e6?(e/1e6).toFixed(1)+"M":(e/1e3).toFixed(0)+"k";function Ye(e){let t={r:16},n=p("canvas",{class:"plot",role:"img"}),s=p("canvas",{class:"plot",role:"img"}),a=p("p",{class:"fig-readout","aria-live":"polite"}),o=q("rg-r","LoRA rank r",{min:4,max:256,step:4,value:t.r},c=>{t.r=c,i()});e.append(p("div",{class:"controls"},o.el),p("div",{class:"fig-panel"},n,I(p,[["GREEN",g("--write")],["RaTEScore",g("--read")]]),s,a));function i(){let{ctx:c,W:r,H:l}=$(n,{aspect:.42}),d={l:52,t:12,w:r-66,h:l-46},x=j.length,u=Y(c,d,{x0:-.5,x1:x-.5,y0:.25,y1:.6,yticks:[.25,.35,.45,.55],fmt:k=>k.toFixed(2),ylabel:"score"});c.fillStyle=g("--ink-2"),c.font=C(10),c.textAlign="center",c.textBaseline="top",j.forEach(([k,R,h],y)=>{c.fillText(k,u.X(y),d.t+d.h+4),D(c,u.X(y)-6,u.Y(R),4,g("--write")),D(c,u.X(y)+6,u.Y(h),4,g("--read")),c.fillStyle=g("--ink-3"),c.font=C(9),c.textBaseline="bottom",c.fillText(R.toFixed(3),u.X(y)-6,u.Y(R)-6),c.fillStyle=g("--ink-2"),c.font=C(10),c.textBaseline="top"}),{ctx:c,W:r,H:l}=$(s,{aspect:.36}),d={l:110,t:10,w:r-130,h:l-40};let M=ye(A),b=Qe(t.r),T=b+Se(),m=[["LoRA, r = "+t.r,b,"--write"],["DoRA, r = "+t.r,T,"--read"],["Full fine-tuning",M,"--erase"]],f=5,v=10.2,w=k=>d.l+(Math.log10(k)-f)/(v-f)*d.w,P=d.h/m.length;c.strokeStyle=g("--rule"),c.beginPath(),c.moveTo(d.l,d.t+d.h),c.lineTo(d.l+d.w,d.t+d.h),c.stroke(),c.fillStyle=g("--muted"),c.font=C(10),c.textAlign="center",c.textBaseline="top";for(let k of[5,6,7,8,9,10])c.fillText("10^"+k,w(10**k),d.t+d.h+4);m.forEach(([k,R,h],y)=>{let S=d.t+y*P+P*.2,L=P*.6;c.fillStyle=g(h),c.fillRect(d.l,S,w(R)-d.l,L),c.fillStyle=g("--ink-2"),c.textAlign="right",c.textBaseline="middle",c.fillText(k,d.l-6,S+L/2),c.textAlign="left",c.fillText(`${K(R)} (${(100*R/M).toFixed(2)}%)`,Math.min(w(R)+4,d.l+d.w-90),S+L/2)}),a.textContent=`Llama 3.1 8B (${K(M)} parameters): LoRA on all seven linear maps at r = ${t.r} trains ${K(b)} (${(100*b/M).toFixed(2)}%); DoRA adds ${K(Se())} magnitudes; full fine-tuning trains all ${K(M)}. AMOS-MM (Phi-3 mini, 1,287 cases, one run each): GREEN ${j.map(([k,R])=>k+" "+R.toFixed(3)).join(", ")}. Parameter counts are our derivation.`,n.setAttribute("aria-label","AMOS-MM regimes: "+j.map(([k,R,h])=>`${k} GREEN ${R}, RaTEScore ${h}`).join("; ")),s.setAttribute("aria-label",a.textContent)}i(),F(i)}var he={};_(he,{mount:()=>Ue});var Be={CLarGen:"Decide, then write. Inference: classifier + retrieval + a frozen 27B writer (about 1.5 s per report on one H100). Depends on: the 18-query classifier; findings outside its list come only from exemplars.",SelfCue:"Contrastive decoding with a probe-written condition. Inference: two forward passes per token in a custom two-branch decoding loop. Depends on: the probe; absent findings named by the condition are pushed almost as far as present ones.","SelfCue-KD":"SelfCue distilled into an ordinary model. Inference: one forward pass per token, batched serving (all 1,564 validation reports in 71 s under vLLM on one B200). Runs unchanged in a standard inference engine. Depends on: the teacher's conditions, so partly on the probe's errors (it mentions 58% of absent listed findings, against 86% for the teacher).",M_cond:"The conditioned model alone, without contrast. Shows how much the condition gives before contrastive decoding.","DCP-1 cues":"Cue prompting with dropout, first classifier. Trained on ground-truth cues with dropout (the reported GT DCP-PD model; the method section describes classifier-derived labels); at inference the classifier's predictions fill the prompt; one pass. Depends on: the classifier; the cue-only model without image reaches similar macro F1.","DCP-2 cues":"Cue prompting with dropout, stronger classifier. Gains track the classifier; fails where the classifier is weaker than the base VLM (one lobe-level entry)."};function Ue(e){let t={sel:"SelfCue-KD"},n=p("canvas",{class:"plot",role:"img"}),s=p("p",{class:"fig-readout","aria-live":"polite"}),a=Object.keys(Be).map(i=>[i,i]);e.append(p("div",{class:"controls"},p("span",{class:"ctl-name"},"Remedy"),O("gap-sel",a,t.sel,i=>{t.sel=i,o()})),p("div",{class:"fig-panel"},n,s));function o(){let i=[{paper:"SelfCue: surfacing gap (macro AUROC)",steps:[["report",ne.report],["hidden state",ne.hidden]],x0:.7,x1:.9}].concat(oe.map(T=>({...T,x0:.1,x1:.65}))),c=54,{ctx:r,W:l}=$(n,{height:i.length*c+10}),d=12,x=l-24;i.forEach((T,m)=>{let f=8+m*c,v=f+34,w=k=>d+(k-T.x0)/(T.x1-T.x0)*x;r.fillStyle=g("--ink-2"),r.font=C(11,600),r.textAlign="left",r.textBaseline="top",r.fillText(T.paper,d,f),r.strokeStyle=g("--rule"),r.lineWidth=1,r.beginPath(),r.moveTo(d,v),r.lineTo(d+x,v),r.stroke();let P=T.steps.map(k=>k[1]);r.strokeStyle=g("--muted"),r.lineWidth=3,r.beginPath(),r.moveTo(w(Math.min(...P)),v),r.lineTo(w(Math.max(...P)),v),r.stroke(),T.steps.forEach(([k,R],h)=>{let y=h===0,S=k==="M_cond",L=k===t.sel;D(r,w(R),v,L?6:4,g(y?"--erase":L?"--write":S?"--muted":"--read")),r.fillStyle=g(L?"--ink":"--ink-3"),r.font=C(9,L?700:400),r.textAlign="center",r.textBaseline=h%2?"top":"bottom",r.fillText(`${k} ${R.toFixed(3)}`,w(R),h%2?v+7:v-7)})});let u=oe.find(T=>T.steps.some(m=>m[0]===t.sel)),M=u.steps[0],b=u.steps.find(T=>T[0]===t.sel)[1];s.textContent=`${t.sel} (${u.paper}): ${b.toFixed(3)} against ${M[0]} ${M[1].toFixed(3)} in the same paper. ${Be[t.sel]} Red dots: each paper's baseline; grey: an intermediate step. Rows use different protocols and must not be compared with each other.`,n.setAttribute("aria-label",s.textContent)}o(),F(o)}var ge={};_(ge,{mount:()=>at});var Je=1024,Ze=2**20,et={vit3d:"3D ViT (e.g. Primus)",vit2d:"2D slice ViT (e.g. Curia)",cnn:"3D CNN (e.g. CT-FM, Merlin's)"},tt={vit3d:13824,vit2d:8192,cnn:1728},Ee={qwen35_4b:"Qwen3.5-4B (hybrid, MRoPE)",llama8b:"Llama 3.1 8B (full attention, 1D RoPE)",llama8b_lg:"8B with a 5:1 local\u2013global layout (illustration)"},ot=[1,2,4,8,16,27,32,64,128,256],Z=(e,t)=>H(G[e],t+Je).total/Ze;function nt(e){let t=[],n={vit3d:[8,27,64],vit2d:[4,16,64],cnn:[8,27]},s={vit3d:13824,vit2d:8192,cnn:1728},a={vit3d:"RmR: for Primus the uncompressed MLP is best on both datasets at a fixed input (\xA71).",vit2d:"RmR: for Curia at a fixed input the MLP is best on Merlin and matched by the Perceiver resampler on CT-RATE; reading more slices and compressing 32\xD7 did better still (\xA71).",cnn:"RmR: for the CNN encoders average pooling at 8\xD7 matches the MLP within about one standard deviation (\xA71)."},o=Z(e.back,e.tokens),i=m=>Z(e.back,Math.round(e.tokens/m))<=e.budget,c=ot.find(i),r=n[e.enc].find(i),l="mlp",d="6. Projector and compression";if(o<=e.budget){let m=e.tokens<=s[e.enc];t.push([d,`Keep all ${e.tokens.toLocaleString("en")} tokens; MLP projector (${o.toFixed(0)} MiB cache per study).`,a[e.enc]+(m?"":` RmR's MLP runs for this encoder family used at most ${s[e.enc].toLocaleString("en")} tokens; beyond that the MLP is untested.`),m?"controlled":"none"])}else if(Z(e.back,0)>e.budget)t.push([d,"The 1,024 text tokens (and any fixed state) alone exceed the budget: raise the budget or change the backbone.","Our derivation.","derived"]);else if(!r)t.push([d,`Compression beyond the ratios RmR tested for this encoder would be needed (${c?"about "+c+"\xD7":"more than 256\xD7"}): raise the budget, crop harder or change the backbone.`,"RmR tested "+n[e.enc].join("\xD7, ")+"\xD7 for this encoder family; beyond that the loss is unmeasured.","none"]);else{let m=r,f=Math.round(e.tokens/m),v=e.tokens<=s[e.enc],w=v?"controlled":"none",P=v?"":` RmR's runs for this encoder family started from at most ${s[e.enc].toLocaleString("en")} tokens.`,k=`Crop to the anatomy first, then compress ${m}\xD7 to ${f.toLocaleString("en")} tokens (${Z(e.back,f).toFixed(0)} MiB)`+(c<m?`; ${c}\xD7 would fit but was not tested. `:". ");e.enc==="cnn"?(l=m===8?"pool":"perceiver-or-grid",t.push([d,k+(m===8?"Average pooling.":"TokenPacker on chest CT, the Perceiver resampler on abdominal CT."),m===8?"RmR: average pooling matches the MLP at 8\xD7 for the two CNN encoders, whose absolute scores are lower (\xA71)."+P:"RmR at 27\xD7 (CT-FM only): TokenPacker strongest on CT-RATE, the Perceiver resampler on Merlin (\xA71)."+P,w])):e.enc==="vit2d"?(l=m===4?"perceiver-or-grid":"perceiver",t.push([d,k+(m===4?"Average pooling or the Perceiver resampler (three or six layers, long projector-only warm-up), which are equal at 4\xD7; ":"Perceiver resampler (three or six layers) with a long projector-only warm-up; ")+"consider reading more slices at a higher ratio.","RmR: at 4\xD7 average pooling is equal or ahead (49.0 and 45.0 against 48.7 and 44.4); the Perceiver resampler is the strongest reducer at 16\xD7 and 64\xD7 and within the MLP's standard deviation on CT-RATE; 64 slices at 32\xD7 was the best configuration on both datasets (\xA71)."+P,w])):(l=m>=27?"perceiver-or-grid":"grid",t.push([d,k+"Accept a loss and measure it. In RmR the projector that lost least depended on dataset and ratio: average pooling or concatenation at 8\xD7 and the Perceiver resampler at 64\xD7 on CT-RATE, TokenPacker on Merlin.","RmR: no reducing projector matched the MLP for Primus on either dataset at a fixed input (\xA71)."+P,w]))}let x=e.back==="qwen35_4b",u;l==="perceiver"?u=["1D positions: learned queries carry no grid.","RmR gives query tokens one-dimensional positions (\xA72).","design"]:l==="perceiver-or-grid"?u=[x?"With a grid projector, pass the grid dimensions to MRoPE; with learned queries, 1D positions.":"1D positions.","RmR ties the positional scheme to the projector type; its effect is unmeasured (\xA72).","design"]:x?u=["Pass the grid dimensions to MRoPE.","NV-Reason-CT does this; its effect on side and level statements is unmeasured (\xA72).","design"]:u=["1D positions: this backbone has no 3D rotary scheme.","No CT study compares MRoPE with 1D positions (\xA72).","none"],e.sides&&(u[1]+=" Reports must state sides: check the encoder's laterality first (ORGANIC-3D: at most 66% before its training, P5.1) and test with mirrored scans."),t.push(["7. Position and attention memory",u[0]+` Cache per study at full length: ${o.toFixed(0)} MiB on ${Ee[e.back]}.`,u[1]+(e.back==="llama8b"&&e.tokens>=1e4?" A hybrid or local\u2013global backbone would need about a quarter of this or less.":""),u[2]]);let M=e.data==="large"&&l==="mlp";t.push(["8. Backbone","A vision\u2013language instruct model of 2B\u20138B, its own learning-rate sweep, direct answers, native tokenizer.","Initialisation: RmR, multimodal checkpoint ahead in 4 of 4 settings (controlled; margins near the seed spread on CT-RATE). Size: no gain with size in four studies, mostly single runs or other protocols. Thinking: one chest X-ray study (single comparison). Learning rate: a transferred rate preceded a collapse to 20.5 F1 (\xA73)."+(M?" With large data and uncompressed tokens, size has not been tested.":""),M?"controlled (initialisation); none (size at this scale)":"controlled (initialisation); single comparison (size, thinking)"]);let b=e.data==="small"?["Train the projector, keep the language model frozen; compare with LoRA under early stopping and several seeds.","AMOS-MM: frozen 0.366 > LoRA 0.336 > DoRA 0.321 > full 0.271 GREEN on 1,287 cases, one run each (\xA74).","single comparison"]:e.data==="mid"?["Projector-only warm-up, then LoRA on all linear maps, learning rate swept.","RmR and CT-CHAT use LoRA at this scale; no CT study compares it with full fine-tuning (\xA74).","design"]:["LoRA, or full fine-tuning with per-component learning rates and a before-and-after test of general and medical text ability.","NV-Reason-CT fine-tunes encoder, projector and language model; MedGemma 1.5 fine-tunes its decoder with the encoder frozen; MedGemma 1.5 lost general knowledge (MMLU Pro 39.1 \u2192 33.8) (\xA74).","design"];t.push(["9. Adaptation and report scope",b[0]+" Target: findings (and impression if wanted); partial reports only as QA.",b[1],b[2]]);let T=" Measure rare-finding recall, identical-report share and false findings per report.";return e.data==="small"?t.push(["10. Template collapse","Decide, then write (CLarGen), if the writer must stay frozen; otherwise one of the remedies below, all untested at this size."+T,"CLarGen 0.486 against CT-CHAT 0.189 macro F1, on CT-RATE's full training split; no remedy has been tested on about 1,000 cases (\xA75).","none"]):e.serve==="batched"?t.push(["10. Template collapse","SelfCue-KD (one pass per token), or cue prompting with dropout if a strong classifier exists."+T,"SelfCue-KD 0.462 against 0.395 F1@0.5 (three seeds in its held-out check); DCP-PD 0.440 \u2192 0.530\u20130.603 macro F1, each in its own paper (\xA75). Numbers are not comparable across papers.","controlled (SelfCue-KD); single comparison (DCP-PD)"]):t.push(["10. Template collapse","SelfCue (two passes per token, custom decoding loop) is affordable one report at a time; SelfCue-KD or cue prompting otherwise."+T,"SelfCue 0.481 against 0.395 F1@0.5 in its paper; 6.3 h for 1,564 reports one at a time (\xA75). Numbers are not comparable across papers.","controlled"]),t}function at(e){let t={enc:"vit3d",tokens:13824,back:"qwen35_4b",budget:512,data:"mid",sides:!0,serve:"batched"},n=p("table",{class:"explorer"}),s=q("ex-tok","Tokens from the encoder",{min:256,max:55296,step:64,value:t.tokens,fmt:i=>i.toLocaleString("en")},i=>{t.tokens=i,o()}),a=Q("ex-enc","Encoder",Object.entries(et),t.enc,i=>{t.enc=i,t.tokens=tt[i],s.input.value=t.tokens,s.input.dispatchEvent(new Event("input"))});e.append(p("div",{class:"controls"},a.el,s.el,Q("ex-back","Backbone",Object.entries(Ee),t.back,i=>{t.back=i,o()}).el,q("ex-bud","Cache budget per study (MiB)",{min:64,max:4096,step:32,value:t.budget},i=>{t.budget=i,o()}).el,Q("ex-data","Training set",[["small","about 1,000 cases"],["mid","thousands to tens of thousands of reports"],["large","hundreds of thousands of examples"]],t.data,i=>{t.data=i,o()}).el,p("span",{class:"ctl-name"},"Sides and levels required"),O("ex-sides",[["yes","yes"],["no","no"]],"yes",i=>{t.sides=i==="yes",o()}),p("span",{class:"ctl-name"},"Serving"),O("ex-serve",[["batched","batched engine"],["single","one report at a time"]],t.serve,i=>{t.serve=i,o()})),p("div",{class:"fig-panel table-wrap"},n));function o(){n.replaceChildren(p("thead",{},p("tr",{},p("th",{},"Decision"),p("th",{},"Supported option"),p("th",{},"Reason"),p("th",{},"Evidence"))),p("tbody",{},nt(t).map(([i,c,r,l])=>p("tr",{},p("td",{},i),p("td",{},c),p("td",{},r),p("td",{class:"grade grade-"+l.split(" (")[0].replace(/\s+/g,"-")},l)))))}o(),F(()=>{})}var rt={compress:le,kvlayout:me,scale:fe,regime:ue,gap:he,explorer:ge},it={1:"Intuition",2:"Mechanism",3:"Research"},$e="ctvlm-level";function Fe(e,t=!0){document.documentElement.dataset.level=e;for(let n of document.querySelectorAll(".depth button"))n.setAttribute("aria-pressed",String(n.dataset.level===String(e)));for(let n of document.querySelectorAll("details.deep"))n.open=e===3;if(t)try{localStorage.setItem($e,String(e))}catch{}}function st(){let e=2;try{let t=+localStorage.getItem($e);it[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>Fe(+t.dataset.level));Fe(e,!1)}function lt(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=rt[e.dataset.widget];if(!t)continue;let n=document.createElement("div");n.className="widget",e.prepend(n);try{t.mount(n,{variant:e.dataset.variant})}catch(s){n.textContent="This figure could not be drawn.",console.error(s)}}}function ct(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,n=a=>{e.textContent=a.dataset.def,e.hidden=!1;let o=a.getBoundingClientRect(),i=Math.min(320,window.innerWidth-32);e.style.width=i+"px",e.style.left=Math.max(16,Math.min(o.left+window.scrollX,window.scrollX+window.innerWidth-i-16))+"px",e.style.top=o.bottom+window.scrollY+6+"px",a.setAttribute("aria-describedby","term-pop")},s=a=>{t||(e.hidden=!0,a?.removeAttribute("aria-describedby"))};for(let a of document.querySelectorAll(".term"))a.addEventListener("mouseenter",()=>n(a)),a.addEventListener("mouseleave",()=>s(a)),a.addEventListener("focus",()=>n(a)),a.addEventListener("blur",()=>{t=null,s(a)}),a.addEventListener("click",o=>{o.stopPropagation(),t=t===a?null:a,t?n(a):s(a)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",a=>{a.key==="Escape"&&(t=null,e.hidden=!0)})}st();ct();lt();})();
 </script>
@@ -2575,6 +2708,6 @@ report, and its results are on CT-RATE’s full training split, so with
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-08 · 205 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-08 · 205 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

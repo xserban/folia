@@ -227,6 +227,16 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .att-panel .fig-readout { max-width: 210px; }
 .fig-panel > .ctl { margin: 0.6rem 0 0.4rem; }
 .fig-panel .ctl select { max-width: 100%; }
+
+/* related lectures and previous / next (2026-12-08) */
+details.related { font: 0.85rem/1.5 var(--sans); color: var(--ink-2); border-left: 2px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem; margin: 0.8rem 0 1.4rem; }
+details.related > summary { cursor: pointer; color: var(--ink-3); font-weight: 600; }
+details.related p { margin: 0.4rem 0 0.2rem; max-width: none; }
+nav.lecnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 0.88rem var(--sans); border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 0.9rem; }
+nav.lecnav .next { text-align: right; }
+a.lec, a.ext { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
+a.lec:hover, a.ext:hover { border-bottom-color: currentColor; }
+nav.lecnav a.lec { border-bottom: 0; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -410,7 +420,8 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Data, input geometry and vision encoders for 3D chest CT vision–language models</h1>
 <p class="subtitle">five design decisions</p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-preprocessing/index.html">P1.1 Preprocessing</a> · <a class="lec" href="../p1-2-pretraining/index.html">P1.2 Pretraining</a> · <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a> · <a class="lec" href="../p2-1-projectors/index.html">P2.1 Projectors</a> · <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a> · <a class="lec" href="../p2-3-region-tokens/index.html">P2.3 Region tokens</a> · <a class="lec" href="../p4-5-production/index.html">P4.5 Production</a>. <strong>Looks ahead to</strong> <a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>. <strong>Cited by</strong> <a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>.</p></details>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with worked numbers) or Research (adds the comparability
@@ -420,10 +431,19 @@ claims taken from a paper, a licence or a model card; hover to see the
 passage they rest on. This is the first of three capstone lectures,
 which turn the series into fourteen design decisions; it covers
 decisions 1–5 (data and licences, input geometry, intensity and
-cropping, encoder topology, visual pretraining). It assumes P1.1
-(Hounsfield units, windows, spacing and patches) and draws on P1.2,
-P1.3, P2.1, P2.2 and P2.3; P5.2 covers decisions 6–10 and P5.3 decisions
-11–14.</em></p>
+cropping, encoder topology, visual pretraining). It assumes
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+(Hounsfield units, windows, spacing and patches) and draws on
+<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>,
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>,
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>,
+<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+and
+<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>;
+<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>
+covers decisions 6–10 and
+<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>
+decisions 11–14.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A team that sets out to build a vision–language model (VLM) for 3D
 chest CT makes its first five decisions before any language model is
@@ -451,13 +471,24 @@ which another option is the better choice.</li>
 which leave the question open.</li>
 </ol>
 <p>Earlier lectures of this series verified most of this material
-against the papers: P1.1 for intensities, orientation, spacing and token
-budgets; P1.2 for pretraining objectives; P1.3 for benchmarks and
-evaluation protocols; P2.1 for projectors and compression; P2.2 for
-position; P2.3 for organ-level tokens. This lecture reuses their
-quantities by reference (“see P1.1 §5”) instead of deriving them again,
-and reorganises them around the decisions. Each number is given with the
-setting in which the paper measured it.</p>
+against the papers:
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+for intensities, orientation, spacing and token budgets;
+<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+for pretraining objectives;
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+for benchmarks and evaluation protocols;
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>
+for projectors and compression;
+<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+for position;
+<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>
+for organ-level tokens. This lecture reuses their quantities by
+reference (“see
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§5”) instead of deriving them again, and reorganises them around the
+decisions. Each number is given with the setting in which the paper
+measured it.</p>
 <p><strong>Running example.</strong> NV-Reason-CT’s input contract: a
 chest CT resampled to 2 mm isotropic spacing, cropped to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>192</mn><mn>3</mn></msup><annotation encoding="application/x-tex">192^3</annotation></semantics></math>
@@ -465,23 +496,32 @@ voxels (a 384 mm cube), cut into
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>8</mn><mn>3</mn></msup><annotation encoding="application/x-tex">8^3</annotation></semantics></math>-voxel
 patches, giving a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mo>×</mo><mn>24</mn><mo>×</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">24\times24\times24</annotation></semantics></math>
-grid of 13,824 tokens (P1.1 §6; P2.1). The finding we follow is a 4 mm
-solid nodule. The dataset is CT-RATE, the public chest CT dataset with
-reports on which most of the models discussed were trained or evaluated
-(P1.3 §1).</p>
-<p><strong>Prerequisites.</strong> P1.1 is assumed throughout:
-Hounsfield units and the rescale step, windows, orientation and the
-affine, spacing, partial volume and token budgets. Each decision also
-builds on one or two earlier lectures, named at the start of its
-section.</p>
+grid of 13,824 tokens
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§6;
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>).
+The finding we follow is a 4 mm solid nodule. The dataset is CT-RATE,
+the public chest CT dataset with reports on which most of the models
+discussed were trained or evaluated
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+§1).</p>
+<p><strong>Prerequisites.</strong>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+is assumed throughout: Hounsfield units and the rescale step, windows,
+orientation and the affine, spacing, partial volume and token budgets.
+Each decision also builds on one or two earlier lectures, named at the
+start of its section.</p>
 <p><strong>What the other capstone lectures cover.</strong> Decisions
 6–10 (projector compression, 3D position versus attention memory, the
 language model and its reasoning mode, the adaptation regime and report
-scope, template collapse) are in P5.2. Decisions 11–14 (reinforcement
-learning and reward hacking, monolithic versus hybrid and agentic
-systems, evaluation gates, infrastructure and serving) and four
-reference system designs that combine all fourteen decisions are in
-P5.3. The decisions of this lecture are the inputs to both.</p>
+scope, template collapse) are in
+<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>.
+Decisions 11–14 (reinforcement learning and reward hacking, monolithic
+versus hybrid and agentic systems, evaluation gates, infrastructure and
+serving) and four reference system designs that combine all fourteen
+decisions are in
+<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>.
+The decisions of this lecture are the inputs to both.</p>
 <section id="background-reading-evidence-for-a-design-decision"
 class="primer core">
 <h2 class="primer">Background: reading evidence for a design
@@ -497,7 +537,9 @@ evidence is, recalls the metrics, and introduces the terms needed to
 read a licence.</p>
 </div>
 <p>This section collects what the decision sections assume. Readers who
-have worked through P1.3 can skip the metrics paragraph.</p>
+have worked through
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+can skip the metrics paragraph.</p>
 <h3 id="what-makes-a-comparison-informative">What makes a comparison
 informative</h3>
 <p>A claim of the form “option A is better than option B” is informative
@@ -518,8 +560,9 @@ tabindex="0">linear probe</span> on frozen features, <span class="term"
 data-def="Using a model on a task it was not trained for, without any task labels: for example classifying a finding by comparing the scan’s embedding with the embeddings of a positive and a negative sentence."
 tabindex="0">zero-shot</span> classification with text prompts, and
 report generation followed by a label extractor measure different things
-(P1.3 §2). Numbers from different protocols are not comparable even on
-the same images.</li>
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+§2). Numbers from different protocols are not comparable even on the
+same images.</li>
 <li><strong>Variance.</strong> A difference of one point from a single
 run may be noise. Some studies report the mean over several training
 <span class="term"
@@ -533,8 +576,9 @@ one setting), <em>studies disagree</em>, and <em>not yet studied</em>. A
 default supported only by uncontrolled comparisons is stated as
 such.</p>
 <h3 id="metrics-used-in-this-lecture">Metrics used in this lecture</h3>
-<p>Most CT numbers below are one of three kinds (P1.3, Background). The
-area under the ROC curve (<span class="term"
+<p>Most CT numbers below are one of three kinds
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>,
+Background). The area under the ROC curve (<span class="term"
 data-def="Area under the receiver operating characteristic curve: the probability that a classifier scores a random positive above a random negative. 0.5 is chance, 1.0 perfect."
 tabindex="0">AUROC</span>) measures how well a score ranks positive
 cases above negative ones, independently of any threshold; 0.5 is
@@ -596,8 +640,13 @@ kind of hygiene: keeping patients apart between training and test sets,
 and knowing which version of the test set a published number was
 computed on.</p>
 </div>
-<p><em>Builds on:</em> P1.3 §1 (CT-RATE and its splits), P1.3 §6
-(leakage), P4.5 §7 (regulation and licences).</p>
+<p><em>Builds on:</em>
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+§1 (CT-RATE and its splits),
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+§6 (leakage),
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+§7 (regulation and licences).</p>
 <h3 id="the-question">The question</h3>
 <p>Given the intended use of the finished model (internal research, a
 publication with released weights, or a commercial product), which
@@ -778,7 +827,8 @@ class="claim"
 src="url_opensource-googleblog-com-2026-03-gemma-4-expanding-the-gemm#p5">the
 first Gemma release under the Apache 2.0
 licence</span><label id="note-34" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opensource.googleblog.com/2026/03/gemma-4-expanding-the-gemmaverse-with-apache-20.html" target="_blank" rel="noopener" title="paragraph p5">Google Open Source Blog 2026 (Gemma 4), A long legacy of open research</a></span></span>.
-The choice among language models is decision 8 (P5.2).</p>
+The choice among language models is decision 8
+(<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>).</p>
 <div id="fig-licence" class="figure" data-widget="licence">
 <p><strong>Figure 1.</strong> A licence check for a CT vision–language
 model. Choose the intended use and the components; each row shows what
@@ -838,8 +888,9 @@ contract rather than by copyright.</p>
 <h3
 id="patient-disjoint-splits-and-the-version-of-the-test-set">Patient-disjoint
 splits and the version of the test set</h3>
-<p>The second half of this decision is evaluation hygiene (P1.3 §6).
-CT-RATE’s training cohort is <span class="claim"
+<p>The second half of this decision is evaluation hygiene
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+§6). CT-RATE’s training cohort is <span class="claim"
 src="2609.27511v2#S2.SS1.p2">patient-disjoint from its validation set
 and contains 47,149 reconstructed volumes from 24,128 studies and 20,000
 patients</span><label id="note-40" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Myronenko et al. 2026, Section 2.1 Contrastive and representation-learning methods</a></span></span>;
@@ -867,8 +918,9 @@ pre-computed organ embeddings and evaluates on
 2,987</span><sup class="sn-ref"><a href="#note-41" title="Same source as note 41">41</a></sup>,
 and the region-of-interest (ROI) cropping study of §3 excludes from the
 whole CT-RATE corpus 829 scans whose segmented lung volume is under 1 L
-(P2.3 §6; §3 below), though its test split still holds all 1,564
-validation reports. Three units of evaluation are in use (3,039 or 3,002
+(<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>
+§6; §3 below), though its test split still holds all 1,564 validation
+reports. Three units of evaluation are in use (3,039 or 3,002
 reconstructions, or 1,564 studies), and a reported number is comparable
 with another only if both use the same one.</p>
 <p>A second source of leakage is model selection. COLIPRI, for instance,
@@ -877,7 +929,9 @@ official CT-RATE training split into its own training and validation
 sets</span><label id="note-45" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#Pt0.A1.SS1.SSSx1.p3" target="_blank" rel="noopener" title="paragraph Pt0.A1.SS1.SSSx1.p3">Wald et al. 2025b, Appendix 0.A Development framework, ‘CT-RATE’</a></span></span>
 and uses the official validation split as its test set; that is clean. A
 paper that tunes thresholds or prompts on the official validation split
-and reports on the same split is not (P1.3 §6).</p>
+and reports on the same split is not
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+§6).</p>
 <h3 id="the-default-and-when-it-changes">The default and when it
 changes</h3>
 <p><strong>Default.</strong> Decide the intended use first and make the
@@ -939,16 +993,21 @@ only with some projectors. The default is to keep the encoder’s own
 pretraining contract and to spend any extra budget on cropping first
 (§3).</p>
 </div>
-<p><em>Builds on:</em> P1.1 §4 (spacing and resampling), §5 (small
-lesions and partial volume), §6 (field of view and token budget); P2.1
+<p><em>Builds on:</em>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§4 (spacing and resampling), §5 (small lesions and partial volume), §6
+(field of view and token budget);
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>
 §1 and §7 (token counts and budgets).</p>
 <h3 id="the-question-1">The question</h3>
 <p>At what voxel spacing, with what patch size and over what field of
 view should the volume reach the encoder? Three quantities are coupled.
 Smaller voxels and patches keep more signal from small findings. More
 tokens cost memory and compute in the encoder and, unless compressed, in
-the language model (decisions 6–7, P5.2). And an encoder pretrained on
-one contract may not transfer to another.</p>
+the language model (decisions 6–7,
+<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>).
+And an encoder pretrained on one contract may not transfer to
+another.</p>
 <h3 id="three-numbers-per-contract">Three numbers per contract</h3>
 <p>For a contract with voxel spacing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>d</mi></msub><mo>×</mo><msub><mi>s</mi><mi>h</mi></msub><mo>×</mo><msub><mi>s</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">s_d\times s_h\times s_w</annotation></semantics></math>
@@ -957,7 +1016,9 @@ mm, patch size
 voxels and input shape
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>×</mo><mi>H</mi><mo>×</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">D\times H\times W</annotation></semantics></math>
 (depth, height, width) voxels, three numbers describe what a small
-finding gets (P1.1 §5, §6):</p>
+finding gets
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§5, §6):</p>
 <ul>
 <li><strong>Voxels per nodule.</strong> A sphere of diameter
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
@@ -1163,21 +1224,24 @@ findings</h3>
 <p>The arithmetic is an upper bound on what the encoder can use. Each
 voxel averages the tissue it covers (the <span class="term"
 data-def="When a voxel covers more than one tissue, its value is a mixture. Small or thin structures therefore look fainter than they are."
-tabindex="0">partial-volume</span> effect, P1.1 §5). A simulation of
-spheres on a voxel grid gives the case of the running example exactly:
-<span class="claim" src="pmc_PMC12625779#p143">when the sphere’s radius
-equals the voxel edge, as for a 4 mm nodule on a 2 mm grid, on average
-only 0.01 voxels lie wholly inside it and 20.6 are cut by
+tabindex="0">partial-volume</span> effect,
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§5). A simulation of spheres on a voxel grid gives the case of the
+running example exactly: <span class="claim"
+src="pmc_PMC12625779#p143">when the sphere’s radius equals the voxel
+edge, as for a 4 mm nodule on a 2 mm grid, on average only 0.01 voxels
+lie wholly inside it and 20.6 are cut by
 it</span><label id="note-56" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12625779/" target="_blank" rel="noopener" title="paragraph p143">Partial volume in kidney stones and lung nodules (PMC12625779), Section 3.1 Assessment of the precision of the calculated sphere volume vs. the real sphe…</a></span></span>,
 and <span class="claim" src="pmc_PMC12625779#p168">the cut voxels
 average about −800 HU, below a −500 HU nodule threshold, so they are
 lost to
 air</span><label id="note-57" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12625779/" target="_blank" rel="noopener" title="paragraph p168">Partial volume in kidney stones and lung nodules (PMC12625779), 4. Discussion</a></span></span>.
-P1.1 §5 shows the same effect on peak contrast: between 100% and 52% of
-the solid nodule’s contrast survives on the 2 mm grid, depending on
-where the grid falls. Clinical practice for nodules follows from this:
-<span class="claim" src="pmc_PMC11592715#p2">thin-slice CT of 1.5 mm or
-less is recommended because it minimises partial-volume
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§5 shows the same effect on peak contrast: between 100% and 52% of the
+solid nodule’s contrast survives on the 2 mm grid, depending on where
+the grid falls. Clinical practice for nodules follows from this: <span
+class="claim" src="pmc_PMC11592715#p2">thin-slice CT of 1.5 mm or less
+is recommended because it minimises partial-volume
 effects</span><label id="note-58" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11592715/" target="_blank" rel="noopener" title="paragraph p2">Slice-thickness reduction for nodule CAD (PMC11592715), 1. Introduction</a></span></span>.
 A nodule that fills four voxels’ worth of tissue is still detectable;
 what is lost first is the margin, the density and the size, the
@@ -1185,7 +1249,9 @@ attributes a report describes.</p>
 <p>For an isolated small object, what sampling on a coarse grid does is
 the partial-volume behaviour just described: the nodule is attenuated
 and blurred, and no size marks a sharp threshold below which it
-vanishes. P1.1 §4 discusses aliasing in resampling.</p>
+vanishes.
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§4 discusses aliasing in resampling.</p>
 <h3 id="evidence-on-changing-the-resolution">Evidence on changing the
 resolution</h3>
 <p><strong>Raising the input size beyond the pretraining
@@ -1206,9 +1272,10 @@ Against the reference setting with <span class="claim"
 src="miccai_miccai-2025_2261#t1">a frozen Phi-3 mini and M3D’s projector
 at GREEN
 0.366</span><label id="note-61" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph t1">Baharoon et al. 2025, Section 3.3 Results</a></span></span>
-(GREEN is a language-model-judged report score; P1.3 §5), <span
-class="claim" src="miccai_miccai-2025_2261#t2">feeding 32 × 512² volumes
-gives
+(GREEN is a language-model-judged report score;
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+§5), <span class="claim" src="miccai_miccai-2025_2261#t2">feeding 32 ×
+512² volumes gives
 0.328</span><label id="note-62" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph t2">Baharoon et al. 2025, Section 3.3 Results</a></span></span>
 and an “AnyRes” scheme that <span class="claim"
 src="miccai_miccai-2025_2261#p30">cuts a 64 × 512² volume into eight
@@ -1267,7 +1334,10 @@ on Merlin’s abdominal data. All of this comes with the caveat that <span
 class="claim" src="2608.08713v1#S5.p4">hyperparameters were searched
 only for Primus-1B on
 CT-RATE</span><label id="note-71" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Suprijadi et al. 2026, Section 5 Discussion, Limitations &amp; Conclusion</a></span></span>.
-Projector choice at a fixed budget is decision 6 (P5.2; P2.1 §6–§7).</p>
+Projector choice at a fixed budget is decision 6
+(<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>;
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>
+§6–§7).</p>
 <h3 id="the-default-and-when-it-changes-1">The default and when it
 changes</h3>
 <p><strong>Default.</strong> Use the encoder’s pretraining contract
@@ -1290,7 +1360,9 @@ clinical literature then argue for 1–1.5 mm data, and the evidence that
 a frozen encoder can use it is weak; an encoder pretrained at that
 resolution (the papers read here run VoxelFM and Primus at 1 mm, but do
 not state the spacing at which they were pretrained) or fine-tuning the
-encoder (decision 9, P5.2) becomes necessary.</li>
+encoder (decision 9,
+<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>)
+becomes necessary.</li>
 <li><em>The encoder was pretrained for variable input sizes</em>, for
 example with relative position encodings and multi-size crops (SPECTRE’s
 3D rotary embeddings, §4). Then a larger input is less of a departure
@@ -1301,7 +1373,8 @@ findings stated.</li>
 </ul>
 <p><strong>What is unmeasured.</strong> No study varies spacing or patch
 size in a chest CT vision–language model with everything else fixed
-(P1.1 §4 lists the near-misses). No study measures how detection or
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§4 lists the near-misses). No study measures how detection or
 description of nodules of known size changes with the grid in such a
 model; the occupancy numbers above are arithmetic. Whether the AMOS-MM
 result extends to encoders without fixed-size position embeddings is
@@ -1328,17 +1401,22 @@ of one large study, 9 of 10 for the lung crop, the most consistent
 preprocessing result in the papers read here; the price is that anatomy
 outside the crop can no longer be described.</p>
 </div>
-<p><em>Builds on:</em> P1.1 §1 (Hounsfield units and the rescale step),
-§2 (windows), §3 (orientation), §6 (field of view and cropping); P4.5 §1
-(reading volumes at scale).</p>
+<p><em>Builds on:</em>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§1 (Hounsfield units and the rescale step), §2 (windows), §3
+(orientation), §6 (field of view and cropping);
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+§1 (reading volumes at scale).</p>
 <h3 id="the-question-2">The question</h3>
 <p>How should stored values become encoder inputs (rescale, orientation,
 intensity mapping), and should the volume be cropped to an anatomical
 region of interest before the encoder sees it?</p>
 <h3 id="calibration-and-orientation-checks">Calibration and orientation
 checks</h3>
-<p>Two checks come before any choice; P1.1 §1 and §3 cover them in full.
-Windows in DICOM are defined <span class="claim"
+<p>Two checks come before any choice;
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§1 and §3 cover them in full. Windows in DICOM are defined <span
+class="claim"
 src="url_dicom-nema-org-medical-dicom-current-output-chtml-part03-sec#p12">on
 values after the modality rescale slope and intercept have been
 applied</span><label id="note-72" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.11.2.html" target="_blank" rel="noopener" title="paragraph p12">DICOM PS3.3 C.11.2 VOI LUT, ¶12</a></span></span>,
@@ -1361,7 +1439,9 @@ no rescale, which works because the CT-RATE release it uses already
 stores HU, and gives wrong results on a file that still holds unscaled
 values</span><label id="note-75" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p16">LightAlign model card, Limitations</a></span></span>.
 A percentile check on air and lung catches both a missing and a doubled
-rescale (P1.1 §1).</p>
+rescale
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§1).</p>
 <p>Orientation is the second silent error. <span class="claim"
 src="url_nipy-org-nibabel-coordinate-systems-html#p86">DICOM maps voxels
 into the scanner’s LPS+
@@ -1378,9 +1458,11 @@ RAS+</span><label id="note-78" for="sn-93" class="margin-toggle sidenote-number"
 Reorienting a volume whose affine is wrong does not fix it; a mirrored
 volume is indistinguishable from a normal one by eye, and left–right
 flips used as augmentation teach the model that side does not matter
-(P1.1 §3). Encoders are already weak on side: P1.1 §3 and §4 below
-report several public 3D encoders near chance on a CT-RATE laterality
-test.</p>
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§3). Encoders are already weak on side:
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§3 and §4 below report several public 3D encoders near chance on a
+CT-RATE laterality test.</p>
 <h3 id="one-clipped-channel-or-several-windows">One clipped channel or
 several windows</h3>
 <p><strong>The options.</strong> A 3D encoder trained from scratch can
@@ -1426,15 +1508,16 @@ motivated by the observation that <span class="claim"
 src="2511.17803v1#S1.p3">CT is stored at 12 to 16
 bits</span><label id="note-85" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Agrawal et al. 2025b, Section 1 Main</a></span></span>.</p>
 <p><strong>What the windows are for.</strong> A window spends the output
-range on one interval of HU (P1.1 §2). For an encoder that reads 8-bit
-inputs, a single wide window leaves about 8 HU per grey level, too
-coarse for soft-tissue contrast, and several narrow windows recover the
-contrast in different intervals. A floating-point clipped channel loses
-nothing to quantisation; it gives up only the values outside the clip.
-So the argument for several windows is strongest for encoders built for
-8-bit images and weaker, though not absent, for encoders that take
-floating point: windows can also act as a fixed, anatomically chosen
-nonlinearity.</p>
+range on one interval of HU
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§2). For an encoder that reads 8-bit inputs, a single wide window leaves
+about 8 HU per grey level, too coarse for soft-tissue contrast, and
+several narrow windows recover the contrast in different intervals. A
+floating-point clipped channel loses nothing to quantisation; it gives
+up only the values outside the clip. So the argument for several windows
+is strongest for encoders built for 8-bit images and weaker, though not
+absent, for encoders that take floating point: windows can also act as a
+fixed, anatomically chosen nonlinearity.</p>
 <p><strong>The evidence.</strong> One controlled comparison exists. On
 the RATE-Evals testbed built on Merlin’s abdominal CT data, Pillar-0’s
 <span class="claim" src="2511.17803v1#S2.SS6.p2">multi-window input
@@ -1448,9 +1531,11 @@ src="2511.17803v1#A1.SS0.SSS2.Px2.p1">only by example (lung, soft
 tissue, mediastinum,
 bone)</span><sup class="sn-ref"><a href="#note-84" title="Same source as note 84">84</a></sup>.
 The baseline is min–max scaling, not a fixed HU clip, and the data are
-abdominal. P1.1 §2 adds smaller supervised studies on haemorrhage,
-stones and COVID-19 pointing the same way. No study compares a fixed
-clip with several windows in a chest CT vision–language model.</p>
+abdominal.
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§2 adds smaller supervised studies on haemorrhage, stones and COVID-19
+pointing the same way. No study compares a fixed clip with several
+windows in a chest CT vision–language model.</p>
 <h3 id="cropping-to-the-anatomy-at-a-fixed-token-budget">Cropping to the
 anatomy at a fixed token budget</h3>
 <p><strong>The mechanism.</strong> A chest CT field of view contains air
@@ -1593,7 +1678,9 @@ changes</h3>
 <ul>
 <li>Always: rescale to HU and check it with percentiles on air and lung;
 reorient to one stated frame; no left–right flip augmentation for report
-generation (P1.1 §1, §3, §7).</li>
+generation
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+§1, §3, §7).</li>
 <li>Intensity: use the encoder’s own pretraining mapping. For a new 3D
 encoder trained in floating point, a clipped HU channel is the
 documented norm; several windows are the only option with a controlled
@@ -1654,9 +1741,15 @@ the same data finds a convolutional network as good as a multi-scale
 transformer. The evidence therefore ranks released encoders, and says
 little about topology as such.</p>
 </div>
-<p><em>Builds on:</em> P1.2 (how the encoders were pretrained), P1.3 §7
-(protocol-aware comparisons), P2.1 §6 (projector evidence), P2.2 §3–§4
-(slice sequences and 2D/3D fusion).</p>
+<p><em>Builds on:</em>
+<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+(how the encoders were pretrained),
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+§7 (protocol-aware comparisons),
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>
+§6 (projector evidence),
+<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+§3–§4 (slice sequences and 2D/3D fusion).</p>
 <h3 id="the-question-3">The question</h3>
 <p>Which architecture should turn the volume into visual tokens: a
 native 3D <span class="term"
@@ -1705,7 +1798,9 @@ anchoring</span><label id="note-114" for="sn-142" class="margin-toggle sidenote-
 (Gram anchoring is a loss that keeps patch-feature similarities close to
 those of an earlier checkpoint). The cost of full attention is quadratic
 in the token count, which bounds the input: the running contract’s
-13,824 tokens are already long for a ViT (P2.1 §1).</p>
+13,824 tokens are already long for a ViT
+(<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>
+§1).</p>
 <p><em>Rotary position embeddings in Primus.</em> The evidence that 3D
 rotary embeddings help comes from segmentation, in a consecutive
 ablation: <span class="claim" src="2503.01835v2#S3.T3">mean Dice over
@@ -1796,12 +1891,14 @@ model</span><label id="note-131" for="sn-163" class="margin-toggle sidenote-numb
 <span class="claim" src="2604.05081v2#S3.SS2.SSS1.p4">interleaved with
 slice-index
 text</span><label id="note-132" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S3.SS2.SSS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p4">Sellergren et al. 2026, Section 3.2 New Multi-Modal Evaluations, ‘3.2.1 Condition Classification from 3D CT and M…</a></span></span>
-(P2.2 §3).</p>
+(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+§3).</p>
 <p><strong>3D CNN or decomposed convolution.</strong> Merlin’s image
 encoder is <span class="claim" src="2406.06512v2#S4.SS2.p5">an inflated
 3D ResNet152 that reuses 2D pretrained
 weights</span><label id="note-133" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06512v2#S4.SS2.p5" target="_blank" rel="noopener" title="paragraph S4.SS2.p5">Blankemeier et al. 2024, Section 4.2 Vision-Language-EHR Model</a></span></span>;
-CT-FM is a 3D SegResNet (RmR’s encoder table lists <span class="claim"
+<a class="ext" href="https://github.com/project-lighter/CT-FM" target="_blank" rel="noopener">CT-FM</a>
+is a 3D SegResNet (RmR’s encoder table lists <span class="claim"
 src="2608.08713v1#S2.T2">Primus-M at 150.0M parameters, Curia ViT-B at
 86.1M, Merlin’s ResNet152 at 121.9M and CT-FM’s SegResNet at 77.8M, with
 their pretraining methods and
@@ -1920,9 +2017,10 @@ ClinFusion, switching its 3D path off at inference only, <span
 class="claim" src="2607.24743v4#S2.SS4.SSS2.p6">loses 4.0 points of
 average 3D report F1 (15.7 to
 11.7)</span><label id="note-146" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24743v4#S2.SS4.SSS2.p6" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p6">Yuan et al. 2026b, Section 2.4 Design Analysis, ‘2.4.2 Ablation Studies on Architectural Design’</a></span></span>
-(P2.2 §4). On the 3D track of Curia-2’s benchmark, which <span
-class="claim" src="2604.01987v1#S3.SS1.p2">turns slice-based models into
-volume features by averaging slice
+(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+§4). On the 3D track of Curia-2’s benchmark, which <span class="claim"
+src="2604.01987v1#S3.SS1.p2">turns slice-based models into volume
+features by averaging slice
 features</span><label id="note-147" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.01987v1#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Saporta et al. 2026, Section 3.1 Evaluation Protocol</a></span></span>,
 the slice-based <span class="claim" src="2604.01987v1#S3.T4">Curia-2 L
 averages 88.6 against 71.5 for Pillar-0 and 65.4 for
@@ -2029,7 +2127,8 @@ NV-Reason-CT: the frozen-encoder ranking may not hold.</li>
 <li><em>The licence stack</em> (§1) excludes one of the two leading
 encoders: Curia is research-only.</li>
 <li><em>Laterality or organ-level grounding is required</em>: no
-topology provides it without training for it (§5; P2.3).</li>
+topology provides it without training for it (§5;
+<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>).</li>
 </ul>
 <p><strong>What is unmeasured.</strong> No study pretrains a 2D slice
 encoder and a 3D encoder on the same corpus with the same objective and
@@ -2057,11 +2156,14 @@ it. And before paying for a full vision–language training run, a cheap
 probe on frozen features predicted, in one study, which encoder would do
 best. Nobody has compared the main recipes at matched compute.</p>
 </div>
-<p><em>Builds on:</em> P1.2 §1 (report alignment), §3–§4 (masked
-modelling and self-distillation), §6 (organ- and concept-level
-grounding), §7 (recipes); P1.3 §2 (zero-shot and probe protocols) and §8
-(probes as forecasts); P2.3 §1 (global representations and region-level
-errors).</p>
+<p><em>Builds on:</em>
+<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+§1 (report alignment), §3–§4 (masked modelling and self-distillation),
+§6 (organ- and concept-level grounding), §7 (recipes);
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+§2 (zero-shot and probe protocols) and §8 (probes as forecasts);
+<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>
+§1 (global representations and region-level errors).</p>
 <h3 id="the-question-4">The question</h3>
 <p>Given the data available (scans with or without reports, with or
 without organ masks) and the compute, which pretraining objective, or
@@ -2070,11 +2172,12 @@ generator needs, including evidence for small and lateralised
 findings?</p>
 <h3 id="losses-attributed-to-global-alignment">Losses attributed to
 global alignment</h3>
-<p>In CLIP-style report alignment (P1.2 §1) each scan becomes one vector
-and each report another, and training pulls matching pairs together.
-CT-CLIP, for instance, <span class="claim"
-src="2403.17834v5#Sx4.SSx4.p2">averages its encoded tokens across the
-axial plane, then flattens and projects them to one
+<p>In CLIP-style report alignment
+(<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+§1) each scan becomes one vector and each report another, and training
+pulls matching pairs together. CT-CLIP, for instance, <span
+class="claim" src="2403.17834v5#Sx4.SSx4.p2">averages its encoded tokens
+across the axial plane, then flattens and projects them to one
 embedding</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>.
 Two different losses are attributed to this design, and the evidence for
 them differs.</p>
@@ -2136,15 +2239,19 @@ src="2604.04133v1#S3.SS4.p1">conjecture that average pooling could
 dilute sparse features, yet find chunked and full-volume inference
 consistent</span><label id="note-170" for="sn-223" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Moreno-Aguado et al. 2026, Section 3.4 Volumetric Processing Flexibility</a></span></span>.
 No paper measures sensitivity against lesion size for a globally aligned
-encoder (P2.3 §1 discusses the same gap for region-level errors).</p>
+encoder
+(<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>
+§1 discusses the same gap for region-level errors).</p>
 <h3 id="the-options-and-their-evidence">The options and their
 evidence</h3>
 <p><strong>Image-only self-supervision.</strong> <span class="term"
 data-def="MAE: a network that hides most patches of an image, encodes only the visible ones and trains a small decoder to reconstruct the hidden ones."
 tabindex="0">Masked autoencoding</span> (MAE), self-distillation
-(DINO-style) and contrastive views need no reports (P1.2 §3–§4).
-VoxelFM, <span class="claim" src="2604.04133v1#abstract">trained with
-self-distillation and no language supervision on more than 137,000 CT
+(DINO-style) and contrastive views need no reports
+(<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+§3–§4). VoxelFM, <span class="claim" src="2604.04133v1#abstract">trained
+with self-distillation and no language supervision on more than 137,000
+CT
 studies</span><label id="note-171" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Moreno-Aguado et al. 2026, abstract</a></span></span>,
 reaches <span class="claim" src="2604.04133v1#S2.SS1.p2">0.870 macro
 AUROC with a probe on CT-RATE against 0.798 for
@@ -2219,10 +2326,15 @@ and concluded that <span class="claim"
 src="2406.06512v2#S3.p5">multi-task training beats staged, but
 report-only contrastive pretraining gives the vast majority of the
 gains</span><sup class="sn-ref"><a href="#note-166" title="Same source as note 166">166</a></sup>.
-In P1.2 §7 these and other recipes are compared in more detail.</p>
+In
+<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+§7 these and other recipes are compared in more detail.</p>
 <p><strong>Organ- and concept-level alignment.</strong> These objectives
-align parts of the scan with parts of the report (P1.2 §6; P2.3). fVLM
-<span class="claim" src="2501.14548v1#S3.SS1.p1">groups
+align parts of the scan with parts of the report
+(<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+§6;
+<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>).
+fVLM <span class="claim" src="2501.14548v1#S3.SS1.p1">groups
 TotalSegmentator’s 104 structures into 36
 anatomies</span><label id="note-186" for="sn-242" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-242" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.14548v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Shui et al. 2025, Section 3.1 Data Pre-processing</a></span></span>
 and states that it <span class="claim" src="2501.14548v1#S5.p2">needs
@@ -2329,8 +2441,10 @@ cheap to fit, while Rad-VL-JEPA trains a 1B-parameter predictor.</p>
 <h3 id="screening-encoders-before-a-full-training-run">Screening
 encoders before a full training run</h3>
 <p>Whether a cheap probe predicts the expensive outcome has been tested
-once among the papers read here. CheapCT carries <span class="claim"
-src="2607.22771v3#S4.SS2.p1">six pretrained 3D CT encoders, in nine
+once among the papers read here.
+<a class="ext" href="https://github.com/renjie-liang/CheapCT" target="_blank" rel="noopener">CheapCT</a>
+carries <span class="claim" src="2607.22771v3#S4.SS2.p1">six pretrained
+3D CT encoders, in nine
 variants</span><label id="note-206" for="sn-272" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-272" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Liang et al. 2026b, Section 4.2 The testbed</a></span></span>,
 <span class="claim" src="2607.22771v3#S4.SS2.p3">through full
 fine-tuning on four language-model
@@ -2364,10 +2478,12 @@ pass whose choice is still confirmed by one
 fine-tune</span><label id="note-214" for="sn-281" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-281" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S6.p3" target="_blank" rel="noopener" title="paragraph S6.p3">Liang et al. 2026b, Section 6 Discussion</a></span></span>.
 The six encoders are contrastive image–text, organ-aware and one
 discrete visual tokenizer
-(BTB3D)<label id="note-215" for="sn-282" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-282" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.22771" target="_blank" rel="noopener" data-title="When Do Cheap Probes Predict Expensive Training? Probing 3D-CT Encoders for Text Generation" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026b</a>, <em>When Do Cheap Probes Predict Expensive Training? Probing 3D-CT Encoders for Text Generation</em></span></span>;
+(<a class="ext" href="https://github.com/ibrahimethemhamamci/BTB3D" target="_blank" rel="noopener">BTB3D</a>)<label id="note-215" for="sn-282" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-282" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.22771" target="_blank" rel="noopener" data-title="When Do Cheap Probes Predict Expensive Training? Probing 3D-CT Encoders for Text Generation" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026b</a>, <em>When Do Cheap Probes Predict Expensive Training? Probing 3D-CT Encoders for Text Generation</em></span></span>;
 no encoder pretrained by self-distillation or masked autoencoding alone
 (VoxelFM, Primus, Curia) was in the test; COLIPRI, which was, combines
-masked image modelling with report alignment (P1.3 §8).</p>
+masked image modelling with report alignment
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+§8).</p>
 <p><strong>Compute, where stated.</strong> Merlin’s pretraining <span
 class="claim" src="2406.06512v2#S2.p1">took about 160 hours on one
 A6000</span><label id="note-216" for="sn-283" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-283" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06512v2#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Blankemeier et al. 2024, Section 2 Results</a></span></span>;
@@ -2455,7 +2571,8 @@ field of view and less compression in the projector compete for the same
 budget. RmR’s results order these at its budgets: cropping first (19 of
 20 settings), then resolution, which lowered F1 on average and helped
 only with the two aggregating projectors (§2–§3); projectors are
-decision 6 (P5.2).</p>
+decision 6
+(<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>).</p>
 <p><strong>Pretraining limits what preprocessing can recover.</strong>
 Laterality is the clearest case: on a CT-RATE side test, COLIPRI,
 SPECTRE and Merlin score close to chance and the best encoder not
@@ -2645,7 +2762,9 @@ the existing study, cannot show this cost.</p>
 Pretrain a 2D slice encoder with an aggregator and a native 3D encoder
 on the same scans, with the same objective and comparable compute, and
 compare them frozen and fine-tuned in the same report generator,
-including a laterality test and a mirror control (P2.2 §9).</p>
+including a laterality test and a mirror control
+(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+§9).</p>
 <p><strong>Pretraining recipes at matched compute (decision 5).</strong>
 Compare image-only, report-aligned, staged and joint recipes at a fixed
 budget of GPU-hours and the same data, evaluated with a probe, a
@@ -2761,6 +2880,7 @@ at a fixed budget, a crop to the reported region.</li>
 </section>
 
 
+<nav class="lecnav"><span class="prev"><a class="lec" href="../p4-5-production/index.html">← P4.5 Production</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10) →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol><li><span>Kumar Krishna Agrawal, Long Lian, Longchao Liu, Natalia Harguindeguy, Boyi Li, Alexander Bick, Maggie Chung, Trevor Darrell, Adam Yala. </span>Atlas: Multi-Scale Attention Improves Long Context Image Modeling. <a href="https://arxiv.org/abs/2503.12355" rel="noopener">https://arxiv.org/abs/2503.12355</a></li><li><span>Kumar Krishna Agrawal, Longchao Liu, Long Lian, Michael Nercessian, Natalia Harguindeguy, Yufu Wu, Peter Mikhael, Gigin Lin, Lecia V. Sequist, Florian Fintelmann, Trevor Darrell, Yutong Bai, Maggie Chung, Adam Yala. </span>Pillar-0: A New Frontier for Radiology Foundation Models. <a href="https://arxiv.org/abs/2511.17803" rel="noopener">https://arxiv.org/abs/2511.17803</a></li><li><span>Rushil Anirudh, Jayaraman J. Thiagarajan. </span>VoxForge: A Unified Foundation Model for Dense 3D Features Across MRI, CT and PET. <a href="https://arxiv.org/abs/2611.25309" rel="noopener">https://arxiv.org/abs/2611.25309</a></li><li><span>Baharoon et al. 2025. </span>Exploring the Design Space of 3D MLLMs for CT Report Generation. <a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" rel="noopener">https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf</a></li><li><span>Fan Bai, Yuxin Du, Tiejun Huang, Max Q. -H. Meng, Bo Zhao. </span>M3D: Advancing 3D Medical Image Analysis with Multi-Modal Large Language Models. <a href="https://arxiv.org/abs/2404.00578" rel="noopener">https://arxiv.org/abs/2404.00578</a></li><li><span>Mariano Barone, Francesco Di Serio, Giuseppe Riccio, Antonio Romano, Marco Postiglione, Antonino Ferraro, Vincenzo Moscato. </span>Brain3D: Brain Report Automation via Inflated Vision Transformers in 3D. <a href="https://arxiv.org/abs/2602.22098" rel="noopener">https://arxiv.org/abs/2602.22098</a></li><li><span>Louis Blankemeier, Ashwin Kumar, Joseph Paul Cohen, Jiaming Liu, Longchao Liu, Dave Van Veen, Syed Jamal Safdar Gardezi, Hongkun Yu, Magdalini Paschali, Zhihong Chen, Jean-Benoit Delbrouck, Eduardo Reis, Robbie Holland, Cesar Truyts, Christian Bluethgen, Yufu Wu, Long Lian, Malte Engmann Kjeldskov Jensen, Sophie Ostmeier, Maya Varma, Jeya Maria Jose Valanarasu, Zhongnan Fang, Zepeng Huo, Zaid Nabulsi, Diego Ardila, Wei-Hung Weng, Edson Amaro Junior, Neera Ahuja, Jason Fries, Nigam H. Shah, Greg Zaharchuk, Marc Willis, Adam Yala, Andrew Johnston, Robert D. Boutin, Andrew Wentland, Curtis P. Langlotz, Jason Hom, Sergios Gatidis, Akshay S. Chaudhari. </span>Merlin: A Computed Tomography Vision-Language Foundation Model and Dataset. <a href="https://arxiv.org/abs/2406.06512" rel="noopener">https://arxiv.org/abs/2406.06512</a></li><li><span>Cris Claessens, Christiaan Viviers, Giacomo D&#x27;Amicantonio, Egor Bondarev, Fons van der Sommen. </span>Scaling Self-Supervised and Cross-Modal Pretraining for Volumetric CT Transformers. <a href="https://arxiv.org/abs/2511.17209" rel="noopener">https://arxiv.org/abs/2511.17209</a></li><li><span>COLIPRI model card. </span>microsoft/colipri. <a href="https://huggingface.co/microsoft/colipri/raw/main/README.md" rel="noopener">https://huggingface.co/microsoft/colipri/raw/main/README.md</a></li><li><span>Creative Commons, CC BY-NC-SA 4.0 legal code. </span>Attribution-NonCommercial-ShareAlike 4.0 International. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.en" rel="noopener">https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.en</a></li><li><span>Curia model card. </span>raidium/curia. <a href="https://huggingface.co/raidium/curia/raw/main/README.md" rel="noopener">https://huggingface.co/raidium/curia/raw/main/README.md</a></li><li><span>Curia-2 model card. </span>raidium/curia-2. <a href="https://huggingface.co/raidium/curia-2/raw/main/README.md" rel="noopener">https://huggingface.co/raidium/curia-2/raw/main/README.md</a></li><li><span>Corentin Dancette, Julien Khlaut, Antoine Saporta, Helene Philippe, Elodie Ferreres, Baptiste Callard, Théo Danielou, Léo Alberge, Léo Machado, Daniel Tordjman, Julie Dupuis, Korentin Le Floch, Jean Du Terrail, Mariam Moshiri, Laurent Dercle, Tom Boeken, Jules Gregory, Maxime Ronot, François Legou, Pascal Roux, Marc Sapoval, Pierre Manceron, Paul Hérent. </span>Curia: A Multi-Modal Foundation Model for Radiology. <a href="https://arxiv.org/abs/2509.06830" rel="noopener">https://arxiv.org/abs/2509.06830</a></li><li><span>DICOM PS3.3 C.11.2 VOI LUT. </span>C.11.2 VOI LUT Module. <a href="https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.11.2.html" rel="noopener">https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.11.2.html</a></li><li><span>Google Open Source Blog 2026 (Gemma 4). </span>Gemma 4: Expanding the Gemmaverse with Apache 2.0. <a href="https://opensource.googleblog.com/2026/03/gemma-4-expanding-the-gemmaverse-with-apache-20.html" rel="noopener">https://opensource.googleblog.com/2026/03/gemma-4-expanding-the-gemmaverse-with-apache-20.html</a></li><li><span>Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, Furkan Almas, Ayse Gulnihan Simsek, Sevval Nil Esirgun, Irem Dogan, Omer Faruk Durugol, Benjamin Hou, Suprosanna Shit, Weicheng Dai, Murong Xu, Hadrien Reynaud, Muhammed Furkan Dasdelen, Bastian Wittmann, Tamaz Amiranashvili, Enis Simsar, Mehmet Simsar, Emine Bensu Erdemir, Abdullah Alanbay, Anjany Sekuboyina, Berkan Lafci, Ahmet Kaplan, Zhiyong Lu, Malgorzata Polacin, Bernhard Kainz, Christian Bluethgen, Kayhan Batmanghelich, Mehmet Kemal Ozdemir, Bjoern Menze. </span>Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography. <a href="https://arxiv.org/abs/2403.17834" rel="noopener">https://arxiv.org/abs/2403.17834</a></li><li><span>Health AI Developer Foundations Terms of Use. </span><a href="https://developers.google.com/health-ai-developer-foundations/terms" rel="noopener">https://developers.google.com/health-ai-developer-foundations/terms</a></li><li><span>ibrahimhamamci/CT-RATE. </span><a href="https://huggingface.co/datasets/ibrahimhamamci/CT-RATE/raw/main/README.md" rel="noopener">https://huggingface.co/datasets/ibrahimhamamci/CT-RATE/raw/main/README.md</a></li><li><span>Julien Khlaut, Charles Corbière, Baptiste Callard, Amaury Prat, Leo Butsanets, Antoine Saporta, Théo Danielou, Leo Machado, Korentin Le Floch, Tom Boeken, Pierre Manceron, Corentin Dancette. </span>Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning. <a href="https://arxiv.org/abs/2606.24570" rel="noopener">https://arxiv.org/abs/2606.24570</a></li><li><span>Changsun Lee, Sangjoon Park, Cheong-Il Shin, Woo Hee Choi, Hyun Jeong Park, Jeong Eun Lee, Jong Chul Ye. </span>Read Like a Radiologist: Efficient Vision-Language Model for 3D Medical Imaging Interpretation. <a href="https://arxiv.org/abs/2412.13558" rel="noopener">https://arxiv.org/abs/2412.13558</a></li><li><span>Yuheng Li, Yuan Gao, Haoyu Dong, Yuxiang Lai, Shansong Wang, Mojtaba Safari, James E. Baciak, Xiaofeng Yang. </span>Universal CT Representations from Anatomy to Disease Phenotype through Agglomerative Pretraining. <a href="https://arxiv.org/abs/2605.21906" rel="noopener">https://arxiv.org/abs/2605.21906</a></li><li><span>Renjie Liang, Yiling Ma, Yang Xing, Zhengkang Fan, Jinqian Pan, Chengkun Sun, Li Li, Kuang Gong, Jie Xu. </span>Beyond the Embedding Bottleneck: Adaptive Retrieval-Augmented 3D CT Report Generation. <a href="https://arxiv.org/abs/2603.15822" rel="noopener">https://arxiv.org/abs/2603.15822</a></li><li><span>Renjie Liang, Zijian Xu, Jinqian Pan, Chengkun Sun, Zhengkang Fan, Shawn Li, You Qin, Mei Liu, Jie Xu. </span>When Do Cheap Probes Predict Expensive Training? Probing 3D-CT Encoders for Text Generation. <a href="https://arxiv.org/abs/2607.22771" rel="noopener">https://arxiv.org/abs/2607.22771</a></li><li><span>LightAlign model card. </span>yipengsun/lightalign-ctrate. <a href="https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md" rel="noopener">https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md</a></li><li><span>Jingyang Lin, Yingda Xia, Jianpeng Zhang, Ke Yan, Kai Cao, Le Lu, Jiebo Luo, Ling Zhang. </span>CT-GLIP: 3D Grounded Language-Image Pretraining with CT Scans and Radiology Reports for Full-Body Scenarios. <a href="https://arxiv.org/abs/2404.15272" rel="noopener">https://arxiv.org/abs/2404.15272</a></li><li><span>Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, Mickael Torjman, Alexander Dimitrakakis, Jiahua Lu, Timothy Deyer, Bachir Taouli, Zahi A. Fayad, Xueyan Mei. </span>ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling. <a href="https://arxiv.org/abs/2611.23529" rel="noopener">https://arxiv.org/abs/2611.23529</a></li><li><span>MedGemma 1.5 model card. </span>google/medgemma-1.5-4b-it. <a href="https://huggingface.co/google/medgemma-1.5-4b-it/raw/main/README.md" rel="noopener">https://huggingface.co/google/medgemma-1.5-4b-it/raw/main/README.md</a></li><li><span>MedSigLIP model card. </span>google/medsiglip-448. <a href="https://huggingface.co/google/medsiglip-448/raw/main/README.md" rel="noopener">https://huggingface.co/google/medsiglip-448/raw/main/README.md</a></li><li><span>Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, Yingying Fang, Guang Yang. </span>Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks. <a href="https://arxiv.org/abs/2604.04133" rel="noopener">https://arxiv.org/abs/2604.04133</a></li><li><span>Andriy Myronenko, Dong Yang, Yucheng Tang, Baris Turkbey, Benjamin Simon, Stephanie Harmon, Rikhil Makwana, Mariam Aboian, Sena Azamat, Ibrahim Ethem Hamamci, Sezgin Er, Bjoern Menze, Zongwei Zhou, Wenxuan Li, Marc Edgar, Yufan He, Pengfei Guo, Daguang Xu. </span>NV-Reason-CT: 3D Visual Language Model for CT Analysis. <a href="https://arxiv.org/abs/2609.27511" rel="noopener">https://arxiv.org/abs/2609.27511</a></li><li><span>nibabel documentation, Coordinate systems. </span>Coordinate systems and affines#. <a href="https://nipy.org/nibabel/coordinate_systems.html" rel="noopener">https://nipy.org/nibabel/coordinate_systems.html</a></li><li><span>nibabel documentation, NIfTI images. </span>Working with NIfTI images#. <a href="https://nipy.org/nibabel/nifti_images.html" rel="noopener">https://nipy.org/nibabel/nifti_images.html</a></li><li><span>nnssl repository (Primus pretraining). </span>MIC-DKFZ/nnssl. <a href="https://github.com/MIC-DKFZ/nnssl" rel="noopener">https://github.com/MIC-DKFZ/nnssl</a></li><li><span>NV-Reason-CT model card. </span>nvidia/NV-Reason-CT. <a href="https://huggingface.co/nvidia/NV-Reason-CT/raw/main/README.md" rel="noopener">https://huggingface.co/nvidia/NV-Reason-CT/raw/main/README.md</a></li><li><span>ORGANIC3D repository. </span>lzl199704/organic3d. <a href="https://github.com/lzl199704/organic3d" rel="noopener">https://github.com/lzl199704/organic3d</a></li><li><span>Suraj Pai, Ibrahim Hadzic, Dennis Bontempi, Keno Bressem, Benjamin H. Kann, Andriy Fedorov, Raymond H. Mak, Hugo J. W. L. Aerts. </span>Vision Foundation Models for Computed Tomography. <a href="https://arxiv.org/abs/2501.09001" rel="noopener">https://arxiv.org/abs/2501.09001</a></li><li><span>Francesca Pia Panaccione, Eugenio Lomurno, Matteo Matteucci. </span>One, No One and One Hundred Thousand CTs: Testing Anatomical Control in Text-to-CT Generation. <a href="https://arxiv.org/abs/2611.33003" rel="noopener">https://arxiv.org/abs/2611.33003</a></li><li><span>Partial volume in kidney stones and lung nodules (PMC12625779). </span>Partial volume effect on kidney stones and lung nodules in CT imaging. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12625779/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC12625779/</a></li><li><span>Qwen3 repository. </span>QwenLM/Qwen3. <a href="https://github.com/QwenLM/Qwen3" rel="noopener">https://github.com/QwenLM/Qwen3</a></li><li><span>rajpurkarlab/ReXGroundingCT. </span><a href="https://huggingface.co/datasets/rajpurkarlab/ReXGroundingCT/raw/main/README.md" rel="noopener">https://huggingface.co/datasets/rajpurkarlab/ReXGroundingCT/raw/main/README.md</a></li><li><span>Antoine Saporta, Baptiste Callard, Corentin Dancette, Julien Khlaut, Charles Corbière, Leo Butsanets, Amaury Prat, Pierre Manceron. </span>Curia-2: Scaling Self-Supervised Learning for Radiology Foundation Models. <a href="https://arxiv.org/abs/2604.01987" rel="noopener">https://arxiv.org/abs/2604.01987</a></li><li><span>Andrew Sellergren, Sahar Kazemzadeh, Tiam Jaroensri, Atilla Kiraly, Madeleine Traverse, Timo Kohlberger, Shawn Xu, Fayaz Jamil, Cían Hughes, Charles Lau, Justin Chen, Fereshteh Mahvar, Liron Yatziv, Tiffany Chen, Bram Sterling, Stefanie Anna Baby, Susanna Maria Baby, Jeremy Lai, Samuel Schmidgall, Lu Yang, Kejia Chen, Per Bjornsson, Shashir Reddy, Ryan Brush, Kenneth Philbrick, Mercy Asiedu, Ines Mezerreg, Howard Hu, Howard Yang, Richa Tiwari, Sunny Jansen, Preeti Singh, Yun Liu, Shekoofeh Azizi, Aishwarya Kamath, Johan Ferret, Shreya Pathak, Nino Vieillard, Ramona Merhej, Sarah Perrin, Tatiana Matejovicova, Alexandre Ramé, Morgane Riviere, Louis Rouillard, Thomas Mesnard, Geoffrey Cideron, Jean-bastien Grill, Sabela Ramos, Edouard Yvinec, Michelle Casbon, Elena Buchatskaya, Jean-Baptiste Alayrac, Dmitry Lepikhin, Vlad Feinberg, Sebastian Borgeaud, Alek Andreev, Cassidy Hardin, Robert Dadashi, Léonard Hussenot, Armand Joulin, Olivier Bachem, Yossi Matias, Katherine Chou, Avinatan Hassidim, Kavi Goel, Clement Farabet, Joelle Barral, Tris Warkentin, Jonathon Shlens, David Fleet, Victor Cotruta, Omar Sanseviero, Gus Martins, Phoebe Kirk, Anand Rao, Shravya Shetty, David F. Steiner, Can Kirmizibayrak, Rory Pilgrim, Daniel Golden, Lin Yang. </span>MedGemma Technical Report. <a href="https://arxiv.org/abs/2507.05201" rel="noopener">https://arxiv.org/abs/2507.05201</a></li><li><span>Andrew Sellergren, Chufan Gao, Fereshteh Mahvar, Timo Kohlberger, Fayaz Jamil, Madeleine Traverse, Alberto Tono, Bashir Sadjad, Lin Yang, Charles Lau, Liron Yatziv, Tiffany Chen, Bram Sterling, Kenneth Philbrick, Richa Tiwari, Yun Liu, Madhuram Jajoo, Chandrashekar Sankarapu, Swapnil Vispute, Harshad Purandare, Abhishek Bijay Mishra, Sam Schmidgall, Tao Tu, Anil Palepu, Chunjong Park, Tim Strother, Rahul Thapa, Yong Cheng, Preeti Singh, Kat Black, Yossi Matias, Katherine Chou, Avinatan Hassidim, Kavi Goel, Joelle Barral, Tris Warkentin, Shravya Shetty, Dale Webster, Sunny Virmani, David F. Steiner, Can Kirmizibayrak, Daniel Golden. </span>MedGemma 1.5 Technical Report. <a href="https://arxiv.org/abs/2604.05081" rel="noopener">https://arxiv.org/abs/2604.05081</a></li><li><span>Yiming Shi, Xun Zhu, Kaiwen Wang, Ying Hu, Chenyi Guo, Miao Li, Ji Wu. </span>Med-2E3: A 2D-Enhanced 3D Medical Multimodal Large Language Model. <a href="https://arxiv.org/abs/2411.12783" rel="noopener">https://arxiv.org/abs/2411.12783</a></li><li><span>Zhongyi Shui, Jianpeng Zhang, Weiwei Cao, Sinuo Wang, Ruizhe Guo, Le Lu, Lin Yang, Xianghua Ye, Tingbo Liang, Qi Zhang, Ling Zhang. </span>Large-scale and Fine-grained Vision-language Pre-training for Enhanced CT Image Understanding. <a href="https://arxiv.org/abs/2501.14548" rel="noopener">https://arxiv.org/abs/2501.14548</a></li><li><span>Slice-thickness reduction for nodule CAD (PMC11592715). </span>Deep Learning-Based Slice Thickness Reduction for Computer-Aided Detection of Lung Nodules in Thick-Slice CT. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11592715/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC11592715/</a></li><li><span>SPECTRE repository. </span>cclaess/SPECTRE. <a href="https://github.com/cclaess/SPECTRE" rel="noopener">https://github.com/cclaess/SPECTRE</a></li><li><span>Yipeng Sun, Jiajun Wang, Siyuan Mei, Yan Xia, Siming Bayer, Vincent Christlein, Andreas Maier. </span>What Matters for Cross-Modal Alignment. <a href="https://arxiv.org/abs/2611.20000" rel="noopener">https://arxiv.org/abs/2611.20000</a></li><li><span>Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, David Zimmerer, Kim-Celine Kahl, Stefan Denner, Yannick Kirchhoff, Karol Gotkowski, Maximilian Rokuss, Jeremias Traub, Tassilo Wald, Constantin Ulrich, Klaus Maier-Hein. </span>Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation. <a href="https://arxiv.org/abs/2608.08713" rel="noopener">https://arxiv.org/abs/2608.08713</a></li><li><span>TotalSegmentator repository. </span>wasserth/TotalSegmentator. <a href="https://github.com/wasserth/TotalSegmentator" rel="noopener">https://github.com/wasserth/TotalSegmentator</a></li><li><span>VISTA3D model card. </span>MONAI/VISTA3D-HF. <a href="https://huggingface.co/MONAI/VISTA3D-HF/raw/main/README.md" rel="noopener">https://huggingface.co/MONAI/VISTA3D-HF/raw/main/README.md</a></li><li><span>Tassilo Wald, Saikat Roy, Fabian Isensee, Constantin Ulrich, Sebastian Ziegler, Dasha Trofimova, Raphael Stock, Michael Baumgartner, Gregor Köhler, Klaus Maier-Hein. </span>Primus: Enforcing Attention Usage for 3D Medical Image Segmentation. <a href="https://arxiv.org/abs/2503.01835" rel="noopener">https://arxiv.org/abs/2503.01835</a></li><li><span>Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, Sam Bond-Taylor, Harshita Sharma, Maximilian Ilse, Cynthia Lo, Olesya Melnichenko, Anton Schwaighofer, Noel C. F. Codella, Maria Teodora Wetscherek, Klaus H. Maier-Hein, Panagiotis Korfiatis, Valentina Salvatelli, Javier Alvarez-Valle, Fernando Pérez-García. </span>Comprehensive language-image pre-training for 3D medical image understanding. <a href="https://arxiv.org/abs/2510.15042" rel="noopener">https://arxiv.org/abs/2510.15042</a></li><li><span>Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich. </span>Decoupling Perception from Generation for Agentic 3D CT Report Generation. <a href="https://arxiv.org/abs/2611.29167" rel="noopener">https://arxiv.org/abs/2611.29167</a></li><li><span>Yu Xin, Gorkem Can Ates, Kuang Gong, Wei Shao. </span>Med3DVLM: An Efficient Vision-Language Model for 3D Medical Image Analysis. <a href="https://arxiv.org/abs/2503.20047" rel="noopener">https://arxiv.org/abs/2503.20047</a></li><li><span>Hangjie Yuan, Yichen Qian, Zhiwei Tang, Xianzhe Xu, Sicheng Yang, Lirong Wu, Jinwang Wang, Pengju Wang, Zhitao Zeng, Yizeng Han, Yan Xing, Shengxuan Luo, Tao Feng, Qing Xie, Weigen Yao, Yi Yang, Zuozhu Liu, Jiasheng Tang, Xiaomao Yu, Shaocheng Wang, Jitao Wang, Jiahong Dong, Weihua Chen, Feng Xu, Fan Wang. </span>ClinFusion: A Vision-Centric Multimodal LLM System for Holistic Medical Understanding. <a href="https://arxiv.org/abs/2607.24743" rel="noopener">https://arxiv.org/abs/2607.24743</a></li></ol></section></article></main>
 <script>(()=>{var le=Object.defineProperty;var I=(t,e)=>{for(var n in e)le(t,n,{get:e[n],enumerable:!0})};var O={};I(O,{mount:()=>me});var K=t=>Math.PI*t**3/6;function U(t,e,n,l=4){let i=K(l),r=t[0]*t[1]*t[2],o=e.map((f,x)=>f*t[x]),d=o[0]*o[1]*o[2],a={nod:i,vox:r,voxels:i/r,patchMm:o,patchVol:d,occ:i/d,tokens:null,mib:null,fovMm:null};return n&&(a.tokens=n.reduce((f,x,g)=>f*Math.floor(x/e[g]),1),a.mib=4*n[0]*n[1]*n[2]/1048576,a.fovMm=n.map((f,x)=>f*t[x])),a}var q={nvreason:{name:"NV-Reason-CT",spacing:[2,2,2],patch:[8,8,8],shape:[192,192,192]},ctclip:{name:"CT-CLIP",spacing:[.75,.75,1.5],patch:[20,20,10],shape:[480,480,240]},primus:{name:"Primus-4B in RmR (four 192\xB3 blocks)",spacing:[1,1,1],patch:[8,8,8],shape:[384,192,384]},voxelfm:{name:"VoxelFM (input size not stated)",spacing:[1,1,1],patch:[14,14,14],shape:null}};function z(t,e=192,n=8,l=4){let i=t.map(d=>d/e),r=i.map(d=>d*n),o=r[0]*r[1]*r[2];return{sp:i,patchMm:r,patchVol:o,occ:K(l)/o,tokens:(e/n)**3,boxShare:t[0]*t[1]*t[2]/384**3}}function J(t,e,n,l,i,r,o,d=8){let a=(i/2)**2,f=[];for(let x=0;x<l;x++)for(let g=0;g<n;g++){let p=0;for(let m=0;m<d;m++)for(let c=0;c<d;c++){let T=(g+(m+.5)/d)*t-r,M=(x+(c+.5)/d)*e-o;T*T+M*M<=a&&p++}f.push(p/(d*d))}return f}var B=[["research","internal research"],["publish","publication with released weights"],["commercial","commercial product"]],j={data:{label:"training data",options:{ctrate:{name:"CT-RATE",research:["cond","academic, research and educational use; non-commercial; cite the work"],publish:["cond","derivatives shared under similar terms (share-alike)"],commercial:["restr","commercial exploitation forbidden without permission"]},rexg:{name:"CT-RATE + ReXGroundingCT",research:["cond","non-commercial; volumes from CT-RATE under its terms"],publish:["cond","terms carried forward to users of derived data"],commercial:["restr","CC BY-NC-SA 4.0 plus CT-RATE's terms"]},own:{name:"own institutional scans",research:["cond","the institution's own data governance"],publish:["cond","the institution's own data governance"],commercial:["cond","the institution's own data governance"]}}},encoder:{label:"encoder weights",options:{spectre:{name:"SPECTRE",research:["cond","CC BY-NC-SA weights (code MIT): non-commercial, attribution"],publish:["cond","CC BY-NC-SA: share-alike"],commercial:["restr","derivatives not cleared for commercial use"]},colipri:{name:"COLIPRI",research:["cond","MIT, shared for research purposes only"],publish:["cond","MIT, research purposes only"],commercial:["restr","card statement: research purposes only (MIT licence; not reconciled here)"]},organic:{name:"ORGANIC-3D",research:["unk","code Apache-2.0; weights keep their own terms, not named (its data: CT-RATE and AbdomenAtlas 3.0 CC BY-NC-SA 4.0, others providers' terms)"],publish:["unk","weights keep their own terms, not named"],commercial:["unk","weights keep their own terms, not named; trained on CC BY-NC-SA data"]},curia:{name:"Curia",research:["cond","research-only RAIL-M, with use restrictions"],publish:["cond","research-only RAIL-M"],commercial:["restr","research use only"]},medsiglip:{name:"MedSigLIP",research:["cond","HAI-DEF terms accepted on access"],publish:["cond","HAI-DEF: pass on use restrictions"],commercial:["unk","HAI-DEF terms; commercial grant not quoted here"]},pillar:{name:"Pillar-0",research:["unk","model record lists ECL-2.0; the terms of the weights are not quoted here (card text gated)"],publish:["unk","model record lists ECL-2.0; the terms of the weights are not quoted here (card text gated)"],commercial:["unk","model record lists ECL-2.0; the terms of the weights are not quoted here (card text gated)"]},ownenc:{name:"own encoder, own data",research:["cond","the institution's own data governance"],publish:["cond","the institution's own data governance"],commercial:["cond","the institution's own data governance"]},nvreason:{name:"NV-Reason-CT",research:["cond","OpenMDW-1.1; card: research and educational purposes"],publish:["cond","OpenMDW-1.1; card: research and educational purposes"],commercial:["restr","card statement: research and educational purposes only (OpenMDW-1.1 grant not quoted here)"]}}},crop:{label:"crop segmenter",options:{none:{name:"no crop (placement heuristic)",research:["ok","no extra model"],publish:["ok","no extra model"],commercial:["ok","no extra model"]},tsmain:{name:"TotalSegmentator, main task",research:["ok","Apache-2.0"],publish:["ok","Apache-2.0"],commercial:["ok","Apache-2.0, any usage"]},tslic:{name:"TotalSegmentator, licensed task",research:["cond","licence required; free for non-commercial use"],publish:["cond","licence required; free for non-commercial use"],commercial:["cond","commercial licence on request from the author (none available for some tasks, e.g. brain aneurysm)"]},vista:{name:"VISTA3D",research:["unk","weights under the NCLS v1 licence (terms not quoted here); code Apache 2.0"],publish:["unk","weights under the NCLS v1 licence (terms not quoted here)"],commercial:["unk","weights under the NCLS v1 licence (terms not quoted here)"]}}},llm:{label:"language model",options:{qwen:{name:"Qwen3 (open weights)",research:["ok","Apache 2.0 (Qwen3 repository); other checkpoints: read their own"],publish:["ok","Apache 2.0 (Qwen3 repository); other checkpoints: read their own"],commercial:["ok","Apache 2.0 (Qwen3 repository); other checkpoints: read their own"]},gemma4:{name:"Gemma 4",research:["ok","Apache 2.0"],publish:["ok","Apache 2.0"],commercial:["ok","Apache 2.0"]},medgemma:{name:"MedGemma 1.5",research:["cond","HAI-DEF terms"],publish:["cond","HAI-DEF: derivatives incl. distillation covered"],commercial:["unk","HAI-DEF terms; commercial grant not quoted here"]}}}},X={ok:0,cond:1,unk:2,restr:3};function Z(t,e){let n="ok";return{rows:Object.entries(j).map(([i,r])=>{let o=r.options[e[i]],[d,a]=o[t];return X[d]>X[n]&&(n=d),{key:i,label:r.label,name:o.name,status:d,note:a}}),worst:n}}var ee={"CT-RATE":[["Primus (3D ViT)",48.9],["Curia (2D ViT)",48.5],["CT-FM (3D CNN)",35.6],["Merlin (3D CNN)",32]],Merlin:[["Primus (3D ViT)",49.2],["Curia (2D ViT)",46.3],["CT-FM (3D CNN)",28.2],["Merlin (3D CNN)",33.2]]},te=["Qwen3-1.7B","Qwen3-VL-2B","Phi-4-mini","Gemma3-4B","Qwen3-VL-4B"],oe={"CT-RATE":{Primus:[46.5,47.3,43.8,45.1,44.1],Curia:[49.2,49.8,47.9,50.1,49.2]},Merlin:{Primus:[44.2,48.3,45.8,20.5,49.5],Curia:[46.5,49,46.6,46.3,48.1]}},ne=(t,e,n)=>t==="Merlin"&&e==="Primus"&&n===3;function se(t){return{lo:Math.min(...t),hi:Math.max(...t),span:Math.max(...t)-Math.min(...t)}}function ae(t){let e=t.use==="commercial",n=[],l=o=>e?"Starting from an encoder licensed for the use: "+o.charAt(0).toLowerCase()+o.slice(1):o;n.push(e?{d:"1. Licences and splits",opt:"Own or commercially licensed data; CT-RATE only with the providers' permission; weights and segmenter licensed for the use; legal review",grade:"licence texts",gap:"performance cost of a commercial-safe stack"}:{d:"1. Licences and splits",opt:"CT-RATE for training; patient-disjoint splits; evaluate on the corrected 3,002-case test set and name the version",grade:"licence texts",gap:"effect of the test-set version on metrics"}),t.small?n.push({d:"2. Spacing, patch, field of view",opt:"1\u20131.5 mm data with an encoder pretrained at that spacing, or fine-tune the encoder; at fixed budget, crop before refining spacing",grade:"not yet studied",gap:"spacing ablation stratified by nodule size"}):t.budget<1500?n.push({d:"2. Spacing, patch, field of view",opt:"Encoder's own contract with compression (P5.2), or a coarser contract with fewer tokens; state the loss on small findings",grade:"one strong study",gap:"spacing ablation in a chest CT VLM"}):n.push({d:"2. Spacing, patch, field of view",opt:"Encoder's own pretraining contract",grade:"one strong study",gap:"spacing ablation in a chest CT VLM"}),t.whole?n.push({d:"3. Intensity and cropping",opt:"Encoder's own intensity mapping; large field of view placed on the body, no tight crop",grade:"not yet studied",gap:"what a crop removes"}):t.seg?n.push({d:"3. Intensity and cropping",opt:"Encoder's own intensity mapping; crop to the lung box with a margin, fall back to the full field of view when segmentation fails",grade:"one strong study",gap:"what a crop removes"}):n.push({d:"3. Intensity and cropping",opt:"Encoder's own intensity mapping; place a large field of view on the lungs with a heuristic",grade:"not yet studied",gap:"heuristic against learned crop"});let i=t.budget>5e4,r=e?"Screen encoders whose weights are licensed for the use with a probe on the target labels":"Screen released encoders (MAE-pretrained 3D Primus; 2D Curia with a resampler) with a probe on the target labels";return i&&(r+="; at this many tokens, a multi-scale or windowed backbone (Atlas, SPECTRE-style; speed measured, accuracy at matched settings not)"),t.lat&&(r+="; topology alone does not give laterality"),n.push({d:"4. Encoder topology",opt:r,grade:e?"one strong study (screening); licensed encoders not compared":"one strong study",gap:"2D against 3D at matched pretraining"}),t.lat&&t.reports&&t.seg?n.push({d:"5. Pretraining",opt:l("Fine-tune with organ-level losses on edited scans (organ erasure needs masks in training; mirror loss needs none), no masks at test time"),grade:"one strong study",gap:"laterality in generated reports"}):t.lat&&t.reports?n.push({d:"5. Pretraining",opt:l("Fine-tune with a mirror (side-swap) loss on flipped scans; organ erasure would need a segmenter"),grade:"full recipe in one study; mirror loss alone not isolated",gap:"laterality in generated reports"}):t.lat?n.push({d:"5. Pretraining",opt:l("Start from a pretrained encoder and test side with a mirror control; the published laterality gains used paired reports"),grade:"not yet studied",gap:"laterality without paired reports"}):e&&t.reports?n.push({d:"5. Pretraining",opt:"Start from an encoder licensed for the use if one screens well; otherwise pretrain on own scans with an image objective plus alignment to short report sentences",grade:"two ablations agree (short sentences, zero-shot); one study (image objective)",gap:"recipes at matched compute"}):e?n.push({d:"5. Pretraining",opt:"Start from an encoder licensed for the use if one screens well; otherwise image-only self-distillation on own scans",grade:"one study, uncontrolled baselines",gap:"recipes at matched compute"}):n.push({d:"5. Pretraining",opt:"Start from a pretrained encoder; screen with a position-aware probe and confirm with one short run",grade:"one strong study",gap:"probe forecast for encoders pretrained by self-distillation or MAE alone"}),n}function b(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function P(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let n;window.addEventListener("resize",()=>{clearTimeout(n),n=setTimeout(t,120)})}function s(t,e={},...n){let l=document.createElement(t);for(let[i,r]of Object.entries(e))i==="class"?l.className=r:i.startsWith("on")?l.addEventListener(i.slice(2),r):r!==!1&&r!=null&&l.setAttribute(i,r===!0?"":r);for(let i of n.flat())i!=null&&l.append(i.nodeType?i:document.createTextNode(i));return l}function E(t,e,{min:n,max:l,step:i,value:r,fmt:o=a=>a},d){let a=s("output",{for:t},o(r)),f=s("input",{type:"range",id:t,min:n,max:l,step:i,value:r});return f.addEventListener("input",()=>{a.textContent=o(+f.value),d(+f.value)}),{el:s("label",{class:"ctl",for:t},s("span",{class:"ctl-name"},e),f,a),input:f,value:()=>+f.value}}function W(t,e,n,l,i){let r=s("select",{id:t},n.map(([o,d])=>s("option",{value:o,selected:o===l},d)));return r.addEventListener("change",()=>i(r.value)),{el:s("label",{class:"ctl",for:t},s("span",{class:"ctl-name"},e),r),input:r}}function $(t,e,n,l){let i=s("div",{class:"seg",role:"radiogroup"});for(let[r,o]of e){let d=`${t}-${r}`,a=s("input",{type:"radio",name:t,id:d,value:r,checked:r===n});a.addEventListener("change",()=>a.checked&&l(r)),i.append(a,s("label",{for:d},o))}return i}var de={ok:"permitted by the cited text",cond:"permitted with conditions",unk:"not stated in the texts quoted",restr:"restricted for this use"},pe={ok:"permitted",cond:"conditions",unk:"not stated",restr:"restricted"};function me(t){let e={use:"commercial",data:"ctrate",encoder:"spectre",crop:"tsmain",llm:"qwen"},n=s("table",{class:"lic-table"}),l=s("div",{class:"fig-readout","aria-live":"polite"}),i=s("div",{class:"controls"},s("div",{class:"ctl"},s("span",{class:"ctl-name"},"intended use"),$("lic-use",B,e.use,o=>{e.use=o,r()})),...Object.entries(j).map(([o,d])=>W(`lic-${o}`,d.label,Object.entries(d.options).map(([a,f])=>[a,f.name]),e[o],a=>{e[o]=a,r()}).el));t.append(i,s("div",{class:"fig-panel"},n,l));function r(){let{rows:o,worst:d}=Z(e.use,e);n.replaceChildren(s("thead",{},s("tr",{},s("th",{},"component"),s("th",{},"choice"),s("th",{},"status"),s("th",{},"what the text says"))),s("tbody",{},o.map(x=>s("tr",{},s("td",{},x.label),s("td",{},x.name),s("td",{},s("span",{class:`lic lic-${x.status}`},pe[x.status])),s("td",{},x.note)))));let a=o.filter(x=>x.status==="restr").map(x=>x.label),f=B.find(x=>x[0]===e.use)[1];l.replaceChildren(s("p",{},`Stack status for ${f}: `,s("span",{class:`lic lic-${d}`},de[d]),a.length?`. Restricted: ${a.join(" and ")}.`:"."),s("p",{"data-min-level":"2"},"Whether weights trained on a dataset are bound by the dataset's licence is not settled by the licence texts; the statuses report what each card or licence states. Not a legal opinion."))}r()}var V={};I(V,{mount:()=>ue});function N(t,e=1){let n=window.devicePixelRatio||1,l=t.clientWidth||300,i=Math.round(l*e);t.style.height=i+"px",t.width=Math.round(l*n),t.height=Math.round(i*n);let r=t.getContext("2d");return r.setTransform(n,0,0,n,0,0),r.clearRect(0,0,l,i),{ctx:r,W:l,H:i}}var A=(t,e=1)=>t.toLocaleString("en",{maximumFractionDigits:e,minimumFractionDigits:e});function ue(t){let e={key:"nvreason",sxy:2,sz:2,p:[8,8,8],fov:384},n=s("canvas",{class:"hist",role:"img"}),l=s("div",{class:"fig-readout","aria-live":"polite"}),i=E("fp-sxy","in-plane spacing (mm)",{min:.5,max:3,step:.25,value:e.sxy,fmt:p=>p.toFixed(2)},p=>{e.sxy=p,e.key="custom",e.p=[e.p[0],e.p[0],e.p[0]],f.input.value="custom",g()}),r=E("fp-sz","slice spacing (mm)",{min:.5,max:3,step:.25,value:e.sz,fmt:p=>p.toFixed(2)},p=>{e.sz=p,e.key="custom",e.p=[e.p[0],e.p[0],e.p[0]],f.input.value="custom",g()}),o=E("fp-p","patch edge (voxels)",{min:4,max:20,step:1,value:e.p[0]},p=>{e.p=[p,p,p],e.key="custom",f.input.value="custom",g()}),d=E("fp-fov","field of view (mm, cube)",{min:192,max:480,step:8,value:e.fov},p=>{e.fov=p,e.key="custom",e.p=[e.p[0],e.p[0],e.p[0]],f.input.value="custom",g()}),a=[...Object.entries(q).map(([p,m])=>[p,m.name]),["custom","custom (sliders)"]],f=W("fp-contract","contract",a,e.key,p=>{if(e.key=p,p!=="custom"){let m=q[p];e.sxy=m.spacing[0],e.sz=m.spacing[2],e.p=[...m.patch],i.input.value=e.sxy,r.input.value=e.sz,o.input.value=e.p[0],m.shape&&(e.fov=Math.round(m.shape[0]*m.spacing[0]),d.input.value=e.fov);let c=(T,M)=>{T.el.querySelector("output").textContent=M};c(i,e.sxy.toFixed(2)),c(r,e.sz.toFixed(2)),c(o,String(e.p[0])),c(d,String(e.fov))}g()});t.append(s("div",{class:"fig-panel"},n,l),s("div",{class:"controls"},f.el,i.el,r.el,o.el,d.el));function x(){if(e.key!=="custom")return q[e.key];let p=[Math.round(e.fov/e.sxy),Math.round(e.fov/e.sxy),Math.round(e.fov/e.sz)];return{name:"custom",spacing:[e.sxy,e.sxy,e.sz],patch:[...e.p],shape:p}}function g(){let p=x(),m=U(p.spacing,p.patch,p.shape),{ctx:c,W:T,H:M}=N(n,.5),C=Math.max(2*m.patchMm[0],12),w=(M-30)/C,h=p.spacing[0],k=Math.ceil(C/h),u=10,v=22,L=m.patchMm[0]*.5+.3*h,F=m.patchMm[1]*.5+.2*h,ce=J(h,h,k,k,4,L,F);c.font=`12px ${b("--sans")}`,c.textBaseline="top",c.fillStyle=b("--muted"),c.fillText(`axial slice through a 4 mm nodule, ${A(C,0)} mm wide; shading = share of each voxel inside the nodule`,u,2);for(let y=0;y<k;y++)for(let S=0;S<k;S++){let _=ce[y*k+S];_>0&&(c.globalAlpha=.15+.85*_,c.fillStyle=b("--erase"),c.fillRect(u+S*h*w,v+y*h*w,h*w,h*w),c.globalAlpha=1)}let R=Math.min(k*h,C)*w;c.strokeStyle=b("--decay"),c.lineWidth=.5;for(let y=0;y<=k;y++){let S=u+y*h*w;if(S-u>R+.1)break;c.beginPath(),c.moveTo(S,v),c.lineTo(S,v+R),c.stroke(),c.beginPath(),c.moveTo(u,v+y*h*w),c.lineTo(u+R,v+y*h*w),c.stroke()}c.lineWidth=2.5,c.strokeStyle=b("--decay");for(let y=0;y*m.patchMm[0]<=C+1e-6;y++){let S=u+y*m.patchMm[0]*w;c.beginPath(),c.moveTo(S,v),c.lineTo(S,v+R),c.stroke(),c.beginPath(),c.moveTo(u,v+y*m.patchMm[1]*w),c.lineTo(u+R,v+y*m.patchMm[1]*w),c.stroke()}c.lineWidth=1.5,c.strokeStyle=b("--ink"),c.beginPath(),c.arc(u+L*w,v+F*w,2*w,0,2*Math.PI),c.stroke();let Y=u+R+20;c.fillStyle=b("--ink"),[`${p.name}`,`spacing ${p.spacing.join(" \xD7 ")} mm`,`patch ${p.patch.join(" \xD7 ")} voxels = ${m.patchMm.map(y=>A(y,1)).join(" \xD7 ")} mm`,"thin lines: voxels; thick lines: patches","circle: true nodule outline"].forEach((y,S)=>{Y<T-60&&c.fillText(y,Y,v+S*18)}),c.lineWidth=1,l.replaceChildren(s("p",{},`The nodule (${A(m.nod,1)} mm\xB3) fills ${A(m.voxels,1)} voxels' worth of tissue and at most ${A(100*m.occ,2)}% of one patch of ${A(m.patchVol,0)} mm\xB3.`),s("p",{},m.tokens?`${m.tokens.toLocaleString("en")} tokens; FP32 input ${A(m.mib,1)} MiB; field of view ${m.fovMm.map(y=>A(y,0)).join(" \xD7 ")} mm.`:"Input size not stated in the source, so tokens and memory are not computed."),e.key==="custom"?s("p",{},"Custom contracts use a cubic field of view set by the slider."):null,s("p",{"data-min-level":"2"},"Occupancy is the best case, with the nodule inside one patch; the partial-volume shading is for one axial plane and a grid offset chosen for illustration.")),n.setAttribute("aria-label",l.textContent)}g(),P(g)}var H={};I(H,{mount:()=>he});var D=(t,e=1)=>t.toLocaleString("en",{maximumFractionDigits:e,minimumFractionDigits:e});function he(t){let e={bx:300,by:230,bz:280},n=s("canvas",{class:"hist",role:"img"}),l=s("div",{class:"fig-readout","aria-live":"polite"}),i=(o,d,a)=>E(o,d,{min:80,max:384,step:2,value:e[a]},f=>{e[a]=f,r()});t.append(s("div",{class:"fig-panel"},n,l),s("div",{class:"controls"},i("crop-x","box left\u2013right (mm)","bx").el,i("crop-y","box front\u2013back (mm)","by").el,i("crop-z","box head\u2013foot (mm)","bz").el));function r(){let o=z([e.bx,e.by,e.bz]),d=z([384,384,384]),{ctx:a,W:f,H:x}=N(n,.5);a.font=`12px ${b("--sans")}`,a.textBaseline="top";let g=x-30,p=g/384,m=10,c=22;a.fillStyle=b("--muted"),a.fillText("axial view of the 384 mm field of view (slate: 24 \xD7 24 patch grid without crop)",m,2),a.strokeStyle=b("--muted"),a.beginPath(),a.ellipse(m+g/2,c+g/2,170*p,120*p,0,0,2*Math.PI),a.stroke(),a.fillStyle=b("--panel");for(let u of[-70,70])a.beginPath(),a.ellipse(m+g/2+u*p,c+g/2,60*p,95*p,0,0,2*Math.PI),a.fill();a.strokeStyle=b("--decay"),a.lineWidth=.5;for(let u=0;u<=24;u++){let v=u*16*p;a.beginPath(),a.moveTo(m+v,c),a.lineTo(m+v,c+g),a.stroke(),a.beginPath(),a.moveTo(m,c+v),a.lineTo(m+g,c+v),a.stroke()}let T=e.bx*p,M=e.by*p,C=m+(g-T)/2,w=c+(g-M)/2;a.strokeStyle=b("--write"),a.lineWidth=.6;for(let u=0;u<=24;u++)a.beginPath(),a.moveTo(C+u*T/24,w),a.lineTo(C+u*T/24,w+M),a.stroke(),a.beginPath(),a.moveTo(C,w+u*M/24),a.lineTo(C+T,w+u*M/24),a.stroke();a.lineWidth=2,a.strokeRect(C,w,T,M),a.lineWidth=1,a.fillStyle=b("--erase"),a.beginPath(),a.arc(m+g/2+60*p,c+g/2-30*p,Math.max(2,2*p),0,2*Math.PI),a.fill();let h=m+g+20;a.fillStyle=b("--ink"),["teal: crop box and its 24 \xD7 24 patch grid","grey: body and lungs (illustrative)","magenta: 4 mm nodule (to scale, drawn at least 4 px wide)",`box = ${D(100*o.boxShare,0)}% of the field-of-view volume`].forEach((u,v)=>{h<f-60&&a.fillText(u,h,c+v*18)}),l.replaceChildren(s("p",{},`Without crop: 2 mm voxels, 16 mm patches, nodule occupancy ${D(100*d.occ,2)}%. With the ${e.bx} \xD7 ${e.by} \xD7 ${e.bz} mm box resized to the same 192\xB3 input and ${o.tokens.toLocaleString("en")} tokens: voxels ${o.sp.map(u=>D(u,2)).join(" \xD7 ")} mm, patches ${o.patchMm.map(u=>D(u,1)).join(" \xD7 ")} mm, occupancy ${D(100*o.occ,2)}%.`),s("p",{"data-min-level":"2"},"Anything outside the box is not seen by the encoder. The lung box in the default is illustrative, not a measured size; resizing to a cube makes the voxels anisotropic.")),n.setAttribute("aria-label",l.textContent)}r(),P(r)}var G={};I(G,{mount:()=>fe});function fe(t){let e={ds:"CT-RATE",failed:!1},n=s("canvas",{class:"hist",role:"img"}),l=s("div",{class:"fig-readout","aria-live":"polite"}),i=s("input",{type:"checkbox",id:"spread-failed"});i.addEventListener("change",()=>{e.failed=i.checked,r()}),t.append(s("div",{class:"fig-panel"},n,l),s("div",{class:"controls"},s("div",{class:"ctl"},s("span",{class:"ctl-name"},"dataset"),$("spread-ds",[["CT-RATE","CT-RATE"],["Merlin","Merlin (abdomen)"]],e.ds,o=>{e.ds=o,r()})),s("label",{class:"ctl",for:"spread-failed"},i,s("span",{class:"ctl-name"}," include the failed run the authors exclude"))));function r(){let{ctx:o,W:d,H:a}=N(n,.42);o.font=`12px ${b("--sans")}`,o.textBaseline="middle";let f=15,x=52,g=150,p=d-20,m=h=>g+(h-f)/(x-f)*(p-g),c=ee[e.ds],T=oe[e.ds],M=[{lab:"encoders (MLP, Qwen3-VL-2B)",vals:c.map(h=>h[1]),names:c.map(h=>h[0])}];for(let h of["Primus","Curia"]){let k=T[h].map((u,v)=>({x:u,i:v})).filter(u=>e.failed||!ne(e.ds,h,u.i));M.push({lab:`LLMs, ${h} best path`,vals:k.map(u=>u.x),names:k.map(u=>te[u.i])})}let C=(a-40)/M.length;o.strokeStyle=b("--rule"),o.fillStyle=b("--muted"),o.textAlign="center";for(let h=20;h<=50;h+=5){let k=m(h);o.beginPath(),o.moveTo(k,10),o.lineTo(k,a-26),o.stroke(),o.fillText(String(h),k,a-14)}o.fillText("clinical macro F1 (%)",(g+p)/2,a-2);let w=[];M.forEach((h,k)=>{let u=20+k*C+C/2,v=se(h.vals);o.textAlign="right",o.fillStyle=b("--ink"),o.fillText(h.lab,g-8,u),o.strokeStyle=k===0?b("--read"):b("--decay"),o.lineWidth=3,o.beginPath(),o.moveTo(m(v.lo),u),o.lineTo(m(v.hi),u),o.stroke(),o.lineWidth=1,h.vals.forEach((L,F)=>{o.fillStyle=k===0?b("--read"):b("--decay"),o.beginPath(),o.arc(m(L),u,5,0,2*Math.PI),o.fill()}),o.textAlign="left",o.fillStyle=b("--muted"),o.fillText(`range ${v.span.toFixed(1)}`,Math.min(m(v.hi)+8,d-70),u-12),w.push(`${h.lab}: ${h.names.map((L,F)=>`${L} ${h.vals[F].toFixed(1)}`).join(", ")} (range ${v.span.toFixed(1)})`)}),l.replaceChildren(...w.map(h=>s("p",{},h)),s("p",{"data-min-level":"2"},"Encoders differ in architecture, pretraining objective, data and token count at once; the encoder row does not isolate topology. Language models span 1.7B\u20134B parameters only.")),n.setAttribute("aria-label",l.textContent)}r(),P(r)}var Q={};I(Q,{mount:()=>ge});function ge(t){let e={use:"research",reports:!0,seg:!0,budget:2048,small:!1,lat:!1,whole:!1},n=s("table",{class:"lic-table"}),l=(o,d,a)=>{let f=s("input",{type:"checkbox",id:o,checked:e[a]});return f.addEventListener("change",()=>{e[a]=f.checked,r()}),s("label",{class:"ctl",for:o},f,s("span",{class:"ctl-name"}," "+d))},i=E("ex-budget","visual token budget",{min:256,max:65536,step:256,value:e.budget,fmt:o=>o.toLocaleString("en")},o=>{e.budget=o,r()});t.append(s("div",{class:"controls"},s("div",{class:"ctl"},s("span",{class:"ctl-name"},"intended use"),$("ex-use",[["research","research"],["commercial","commercial"]],e.use,o=>{e.use=o,r()})),l("ex-reports","scans with reports available for pretraining","reports"),l("ex-seg","segmenter licensed for the use","seg"),i.el,l("ex-small","priority: millimetre-scale findings","small"),l("ex-lat","priority: laterality","lat"),l("ex-whole","reports must cover the whole scan","whole")),s("div",{class:"fig-panel"},n));function r(){let o=ae(e);n.replaceChildren(s("thead",{},s("tr",{},s("th",{},"decision"),s("th",{},"option the evidence supports"),s("th",{},"strength"),s("th",{},"main untested point"))),s("tbody",{},o.map(d=>s("tr",{},s("td",{},d.d),s("td",{},d.opt),s("td",{},s("em",{},d.grade)),s("td",{},d.gap))))),n.setAttribute("aria-label",o.map(d=>`${d.d}: ${d.opt} (${d.grade})`).join("; "))}r()}var xe={licence:O,footprint:V,crop:H,spread:G,explorer:Q},be={1:"Intuition",2:"Mechanism",3:"Research"},re="ctvlm-level";function ie(t,e=!0){document.documentElement.dataset.level=t;for(let n of document.querySelectorAll(".depth button"))n.setAttribute("aria-pressed",String(n.dataset.level===String(t)));for(let n of document.querySelectorAll("details.deep"))n.open=t===3;if(e)try{localStorage.setItem(re,String(t))}catch{}}function ve(){let t=2;try{let e=+localStorage.getItem(re);be[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>ie(+e.dataset.level));ie(t,!1)}function we(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=xe[t.dataset.widget];if(!e)continue;let n=document.createElement("div");n.className="widget",t.prepend(n);try{e.mount(n,{variant:t.dataset.variant})}catch(l){n.textContent="This figure could not be drawn.",console.error(l)}}}function ye(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,n=i=>{t.textContent=i.dataset.def,t.hidden=!1;let r=i.getBoundingClientRect(),o=Math.min(320,window.innerWidth-32);t.style.width=o+"px",t.style.left=Math.max(16,Math.min(r.left+window.scrollX,window.scrollX+window.innerWidth-o-16))+"px",t.style.top=r.bottom+window.scrollY+6+"px",i.setAttribute("aria-describedby","term-pop")},l=i=>{e||(t.hidden=!0,i?.removeAttribute("aria-describedby"))};for(let i of document.querySelectorAll(".term"))i.addEventListener("mouseenter",()=>n(i)),i.addEventListener("mouseleave",()=>l(i)),i.addEventListener("focus",()=>n(i)),i.addEventListener("blur",()=>{e=null,l(i)}),i.addEventListener("click",r=>{r.stopPropagation(),e=e===i?null:i,e?n(i):l(i)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",i=>{i.key==="Escape"&&(e=null,t.hidden=!0)})}ve();ye();we();})();
 </script>
@@ -2863,6 +2983,6 @@ at a fixed budget, a crop to the reported region.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-08 · 281 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-08 · 281 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

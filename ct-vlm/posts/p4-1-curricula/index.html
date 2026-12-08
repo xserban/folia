@@ -227,6 +227,16 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .att-panel .fig-readout { max-width: 210px; }
 .fig-panel > .ctl { margin: 0.6rem 0 0.4rem; }
 .fig-panel .ctl select { max-width: 100%; }
+
+/* related lectures and previous / next (2026-12-08) */
+details.related { font: 0.85rem/1.5 var(--sans); color: var(--ink-2); border-left: 2px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem; margin: 0.8rem 0 1.4rem; }
+details.related > summary { cursor: pointer; color: var(--ink-3); font-weight: 600; }
+details.related p { margin: 0.4rem 0 0.2rem; max-width: none; }
+nav.lecnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 0.88rem var(--sans); border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 0.9rem; }
+nav.lecnav .next { text-align: right; }
+a.lec, a.ext { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
+a.lec:hover, a.ext:hover { border-bottom-color: currentColor; }
+nav.lecnav a.lec { border-bottom: 0; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -403,7 +413,18 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Staged training curricula and anti-drift data mixtures for 3D CT vision–language models</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<details class="related"><summary>Related lectures</summary><p>How much of the language model to
+train (frozen, LoRA, full) is
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>;
+this lecture asks <em>when</em> and <em>on what</em>. The
+reinforcement-learning stage itself (rewards, GRPO, DPO, reward hacking)
+is
+<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>.
+Report metrics such as GREEN and RaTEScore, and benchmark leakage, are
+<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>.
+Distributed training is
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>.</p></details>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -411,16 +432,28 @@ general-domain disagreements, the details of each ablation and the full
 evidence). Terms with a dotted underline have a short definition on
 hover. Sentences with a coloured underline are claims taken from a
 paper; hover to see the passage they rest on. Companion lectures are
-P4.2 (reinforcement learning after fine-tuning), P4.3 (agents and
-tools), P4.4 (evaluation) and P4.5 (production systems); this one builds
-on P3.2 (adaptation regimes of the language model) and P1.3 (benchmark
-protocols).</em></p>
+<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
+(reinforcement learning after fine-tuning),
+<a class="lec" href="../p4-3-agents/index.html" title="P4.3 Agents">P4.3</a>
+(agents and tools),
+<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>
+(evaluation) and
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+(production systems); this one builds on
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+(adaptation regimes of the language model) and
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+(benchmark protocols).</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A 3D CT vision–language model (VLM) is assembled from parts that were
-trained separately: a vision encoder pretrained on CT volumes (P1.2), a
-projector that maps its features into the input space of a language
-model (P2.1), and a language model pretrained on text (P3.1). Joining
-them and teaching the result to read scans is rarely done in one
+trained separately: a vision encoder pretrained on CT volumes
+(<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>),
+a projector that maps its features into the input space of a language
+model
+(<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>),
+and a language model pretrained on text
+(<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>).
+Joining them and teaching the result to read scans is rarely done in one
 training run. Most systems train in a sequence of <em>stages</em>. Each
 stage chooses which parts may change, which data the model sees and in
 what proportions, and for how long. A common sequence is: (i) first
@@ -430,7 +463,8 @@ then optimise further with <span class="term"
 data-def="Training by trial and reward instead of by target outputs: the model produces outputs, a reward function scores them, and the weights are changed to make high-scoring outputs more likely. For language models it usually follows supervised fine-tuning (P4.2)."
 tabindex="0">reinforcement learning</span> or <span class="term"
 data-def="Training a student model to reproduce the outputs of a teacher model. In sequence-level distillation the student is trained by cross-entropy on whole sequences the teacher generated."
-tabindex="0">knowledge distillation</span> (P4.2).</p>
+tabindex="0">knowledge distillation</span>
+(<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>).</p>
 <p>Two problems run through every such sequence. The first is
 <em>ordering</em>: what should be learned before what, and which parts
 should be held fixed while others catch up. The second is
@@ -455,12 +489,7 @@ supervised fine-tuning on about 550,000 instruction examples, then GRPO
 Two recipes serve as contrasts. RadSight trains in four stages with
 replay and reports which stages matter. MedGemma keeps general data in
 its mixture by explicit weights.</p>
-<p><strong>Related lectures.</strong> How much of the language model to
-train (frozen, LoRA, full) is P3.2; this lecture asks <em>when</em> and
-<em>on what</em>. The reinforcement-learning stage itself (rewards,
-GRPO, DPO, reward hacking) is P4.2. Report metrics such as GREEN and
-RaTEScore, and benchmark leakage, are P4.4. Distributed training is
-P4.5.</p>
+
 <section id="background-forgetting-replay-and-curricula"
 class="primer core">
 <h2 class="primer">Background: forgetting, replay, and curricula</h2>
@@ -501,13 +530,15 @@ src="2308.08747v5#abstract">catastrophic forgetting is generally
 observed in LLMs ranging from 1b to 7b
 parameters</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2308.08747v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Luo et al. 2023, abstract</a></span></span>.
 How many weights move also matters. Low-rank adapters (LoRA: small
-trainable low-rank matrices added to frozen weights, P3.2) train fewer
-of them, and Biderman et al. found that <span class="claim"
+trainable low-rank matrices added to frozen weights,
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>)
+train fewer of them, and Biderman et al. found that <span class="claim"
 src="2405.09673v2#abstract">LoRA substantially underperforms full
 finetuning; nevertheless, LoRA better maintains the base model’s
 performance on tasks outside the target
 domain</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Biderman et al. 2024, abstract</a></span></span>.
-P3.2 discusses that trade-off; here it is one of several anti-forgetting
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+discusses that trade-off; here it is one of several anti-forgetting
 tools (§4).</p>
 <p>In a VLM, “what was learned before” has three layers: the encoder’s
 visual features, the language model’s text abilities (knowledge,
@@ -651,12 +682,13 @@ is</p>
 \theta_c \leftarrow \theta_c - \eta_s\, m_{s,c}\, \nabla_{\theta_c} \mathcal L_s(\theta;\ \mathcal D_s), \qquad c \in \{E, P, L\}.
 </annotation></semantics></math></p>
 <p>The optimiser is usually AdamW rather than plain gradient descent
-(P3.2). The multiplier then scales AdamW’s step for that block. A block
-with
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>).
+The multiplier then scales AdamW’s step for that block. A block with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mrow><mi>s</mi><mo>,</mo><mi>c</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m_{s,c}=0</annotation></semantics></math>
 is <em>frozen</em>: it receives no update, though gradients may still
 flow <em>through</em> it to earlier blocks. Low-rank adapters (LoRA,
-P3.2) are a fourth option for the language model:
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>)
+are a fourth option for the language model:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>L</mi></msub><annotation encoding="application/x-tex">\theta_L</annotation></semantics></math>
 stays frozen and a small added matrix is trained. The stage ends after a
 fixed number of epochs or steps, and the next stage starts from its
@@ -674,7 +706,8 @@ provides conditioning context, and supervision is applied only to the
 final assistant
 response</span><label id="note-13" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS6.p2" target="_blank" rel="noopener" title="paragraph S3.SS6.p2">Myronenko et al. 2026, Section 3.6 Supervised fine-tuning</a></span></span>.
 Reinforcement-learning stages replace the cross-entropy with a
-reward-weighted objective (P4.2).</p>
+reward-weighted objective
+(<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>).</p>
 <h3 id="the-two-stage-template">The two-stage template</h3>
 <p>LLaVA set the template that most medical VLMs adapt. In its first
 stage, <span class="claim" src="2304.08485v2#S4.SS2.SSS0.Px1.p1">we keep
@@ -736,10 +769,11 @@ then <span class="claim" src="2404.00578v1#S6.SS1.p3">fine-tunes the
 vision encoder, 3D perceiver, LLM, and segmentation modules with
 instruction
 data</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>.
-Its language model is adapted with LoRA in that stage (P3.2). Hulu-Med,
-a generalist medical VLM that includes 3D CT, trains <span class="claim"
-src="2510.08668v2#Sx2.SSx1.SSS0.Px3.p3">only the visual encoder and
-multimodal projector on concise 2D medical image–caption
+Its language model is adapted with LoRA in that stage
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>).
+Hulu-Med, a generalist medical VLM that includes 3D CT, trains <span
+class="claim" src="2510.08668v2#Sx2.SSx1.SSS0.Px3.p3">only the visual
+encoder and multimodal projector on concise 2D medical image–caption
 pairs</span><label id="note-24" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx2.SSx1.SSS0.Px3.p3" target="_blank" rel="noopener" title="paragraph Sx2.SSx1.SSS0.Px3.p3">Jiang et al. 2025, Overview of Hulu-Med, ‘Model Architecture and Training’</a></span></span>
 in stage 1, and then <span class="claim"
 src="2510.08668v2#Sx2.SSx1.SSS0.Px3.p3">all model parameters—including
@@ -760,8 +794,11 @@ pretrained 3D encoder, learned projector, and language model to the
 curated
 tasks</span><label id="note-27" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Myronenko et al. 2026, Section 1 Introduction</a></span></span>,
 followed by GRPO, a reinforcement-learning method (Group Relative Policy
-Optimization, P4.2). The encoder’s pretraining (COLIPRI, P1.2) is reused
-<span class="claim" src="2609.27511v2#S2.SS1.p4">as a strong
+Optimization,
+<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>).
+The encoder’s pretraining (COLIPRI,
+<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>)
+is reused <span class="claim" src="2609.27511v2#S2.SS1.p4">as a strong
 initialisation, rather than as a permanently frozen feature
 extractor</span><label id="note-28" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S2.SS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS1.p4">Myronenko et al. 2026, Section 2.1 Contrastive and representation-learning methods</a></span></span>.
 The protection that a frozen first stage would give is replaced by
@@ -832,11 +869,13 @@ that removing an intermediate stage hurts the final task, which RadSight
 tests (§5).</li>
 <li><em>Separate the objective.</em> Post-training with reinforcement
 learning optimises a reward that cross-entropy cannot express, such as
-agreement of the finding set (P4.2). Astra’s authors put it this way:
-<span class="claim" src="2605.31437v3#S3.p3">supervised fine-tuning
-mainly teaches models to reproduce radiologist-like report text, whereas
-reinforcement learning encourages more accurate diagnostic reasoning and
-more precise abnormality
+agreement of the finding set
+(<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>).
+Astra’s authors put it this way: <span class="claim"
+src="2605.31437v3#S3.p3">supervised fine-tuning mainly teaches models to
+reproduce radiologist-like report text, whereas reinforcement learning
+encourages more accurate diagnostic reasoning and more precise
+abnormality
 characterisation</span><label id="note-34" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.31437v3#S3.p3" target="_blank" rel="noopener" title="paragraph S3.p3">Wang et al. 2026b, Section 3 Discussion</a></span></span>.
 This predicts gains from the last stage on clinical metrics. Astra and
 UniReason-Med test it (§5).</li>
@@ -1245,8 +1284,10 @@ diagnostic and lexical
 accuracy</span><label id="note-68" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="paragraph p46">Shukla et al. 2026 (MLMI), Section 4 Results and Discussion, ¶23</a></span></span>.
 Nothing earlier is forgotten in this sense; what is lost is visual
 grounding <em>during</em> fine-tuning. It is closer to the template
-collapse of P3.3 than to catastrophic forgetting. The paper measures it
-only through report-level scores from a GPT-4o judge (§5), not through a
+collapse of
+<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+than to catastrophic forgetting. The paper measures it only through
+report-level scores from a GPT-4o judge (§5), not through a
 finding-level check of whether statements match the scan.</p>
 <h3 id="measurements-of-forgetting-in-ct-papers">Measurements of
 forgetting in CT papers</h3>
@@ -1310,7 +1351,8 @@ W = W^{(0)} + \tfrac{\alpha}{r} BA, \qquad \operatorname{rank}(BA) \le r .
 src="2405.09673v2#abstract">LoRA mitigates forgetting more than common
 regularisation techniques such as weight decay and
 dropout</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>.
-P3.2 gives the mechanics and the cost in what is learned.</p>
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+gives the mechanics and the cost in what is learned.</p>
 <h3 id="penalties">Penalties</h3>
 <p><strong>Replay</strong> (§2) sets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">old</mtext></msub></mrow><annotation encoding="application/x-tex">R = \mathcal L_{\text{old}}</annotation></semantics></math>,
@@ -1365,7 +1407,8 @@ Relative Policy Optimization) stage, <span class="claim"
 src="2609.27511v2#S3.SS7.p3">the reported run uses no explicit reference
 model Kullback–Leibler (KL) penalty (β =
 0)</span><label id="note-72" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS7.p3" target="_blank" rel="noopener" title="paragraph S3.SS7.p3">Myronenko et al. 2026, Section 3.7 Group Relative Policy Optimization</a></span></span>.
-P4.2 discusses the choice of
+<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
+discusses the choice of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>.</p>
 <p><strong>Pretraining-loss mixing</strong> adds the log-likelihood of
 the original pretraining data to an RL objective. InstructGPT observed
@@ -1657,9 +1700,13 @@ src="2605.31437v3#S2.SS8.p2">39.6% of cases showed substantial accuracy
 gains, whereas 21.9%
 declined</span><label id="note-87" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.31437v3#S2.SS8.p2" target="_blank" rel="noopener" title="paragraph S2.SS8.p2">Wang et al. 2026b, Section 2.8 Reinforcement Learning enhances fine-grained caption ability</a></span></span>.
 The reward is a keyword-matching score closely related to one of the
-evaluation metrics (FORTE), which P4.2 and P4.4 discuss. UniReason-Med
-compares <span class="claim" src="2606.11740v1#S4.T5">SFT only (65.3 in
-2D, 70.2 in 3D), RL only (66.8, 69.3) and SFT then RL (71.1,
+evaluation metrics (FORTE), which
+<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
+and
+<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>
+discuss. UniReason-Med compares <span class="claim"
+src="2606.11740v1#S4.T5">SFT only (65.3 in 2D, 70.2 in 3D), RL only
+(66.8, 69.3) and SFT then RL (71.1,
 83.8)</span><label id="note-88" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.11740v1#S4.T5" target="_blank" rel="noopener" title="paragraph S4.T5">Chen et al. 2026b, Table 5</a></span></span>
 on its visual question answering (VQA) benchmarks. The combination
 matters there: RL alone is no better than SFT alone in 3D, and SFT
@@ -1904,7 +1951,9 @@ validation manifest was revised to 3,002 cases after 37 non-chest
 volumes, predominantly head CTs, were
 excluded</span><label id="note-114" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">Myronenko et al. 2026, Table 2</a></span></span>.
 It is sometimes counted among anti-drift and data-hygiene controls, but
-it corrects the test set (P4.4) and leaves training unchanged.</p>
+it corrects the test set
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>)
+and leaves training unchanged.</p>
 <h3 id="medgemmas-replay-and-astras-encoder">MedGemma’s replay and
 Astra’s encoder</h3>
 <p>MedGemma’s mixtures are its main anti-forgetting device. For the
@@ -2012,7 +2061,7 @@ box-input task</td>
 <td>UniReason-Med Table 5 (3D 83.8 vs 70.2 and 69.3); Astra (0.4870 →
 0.5502, non-overlapping 95% confidence intervals)</td>
 <td>Two studies; Astra’s reward is close to an evaluation metric
-(P4.2)</td>
+(<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>)</td>
 </tr>
 <tr>
 <td>Joint 2D+3D SFT beats 3D only at a matched budget</td>
@@ -2168,7 +2217,9 @@ chat</td>
 <td>KL to the SFT model (Astra; NV-Reason-CT uses none); consider mixing
 SFT data into RL</td>
 <td>InstructGPT’s PPO-ptx</td>
-<td>metrics not used in the reward (P4.2, P4.4)</td>
+<td>metrics not used in the reward
+(<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>,
+<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -2305,15 +2356,18 @@ multimodal, about 0.6:1).</li>
 <li>One option: (i) fix a CT recipe (e.g. a 4B model, a fixed number of
 steps), (ii) train with 0%, 1%, 5%, and 20% general instruction data at
 compute-equivalent replay, and (iii) three seeds each. Measure CT report
-metrics (P4.4), a general text benchmark, instruction following, and
-refusal rates on harmful and invalid inputs, before and after. The
-question is answered if the CT metrics do not fall and the general
-metrics are retained at some small fraction.</li>
+metrics
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>),
+a general text benchmark, instruction following, and refusal rates on
+harmful and invalid inputs, before and after. The question is answered
+if the CT metrics do not fall and the general metrics are retained at
+some small fraction.</li>
 </ol>
 </details>
 </section>
 
 
+<nav class="lecnav"><span class="prev"><a class="lec" href="../p3-3-failure-modes/index.html">← P3.3 Failure modes</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../p4-2-rl/index.html">P4.2 RL post-training →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol><li><span>Fan Bai, Yuxin Du, Tiejun Huang, Max Q. -H. Meng, Bo Zhao. </span>M3D: Advancing 3D Medical Image Analysis with Multi-Modal Large Language Models. <a href="https://arxiv.org/abs/2404.00578" rel="noopener">https://arxiv.org/abs/2404.00578</a></li><li><span>Dan Biderman, Jacob Portes, Jose Javier Gonzalez Ortiz, Mansheej Paul, Philip Greengard, Connor Jennings, Daniel King, Sam Havens, Vitaliy Chiley, Jonathan Frankle, Cody Blakeney, John P. Cunningham. </span>LoRA Learns Less and Forgets Less. <a href="https://arxiv.org/abs/2405.09673" rel="noopener">https://arxiv.org/abs/2405.09673</a></li><li><span>Louis Blankemeier, Ashwin Kumar, Joseph Paul Cohen, Jiaming Liu, Longchao Liu, Dave Van Veen, Syed Jamal Safdar Gardezi, Hongkun Yu, Magdalini Paschali, Zhihong Chen, Jean-Benoit Delbrouck, Eduardo Reis, Robbie Holland, Cesar Truyts, Christian Bluethgen, Yufu Wu, Long Lian, Malte Engmann Kjeldskov Jensen, Sophie Ostmeier, Maya Varma, Jeya Maria Jose Valanarasu, Zhongnan Fang, Zepeng Huo, Zaid Nabulsi, Diego Ardila, Wei-Hung Weng, Edson Amaro Junior, Neera Ahuja, Jason Fries, Nigam H. Shah, Greg Zaharchuk, Marc Willis, Adam Yala, Andrew Johnston, Robert D. Boutin, Andrew Wentland, Curtis P. Langlotz, Jason Hom, Sergios Gatidis, Akshay S. Chaudhari. </span>Merlin: A Computed Tomography Vision-Language Foundation Model and Dataset. <a href="https://arxiv.org/abs/2406.06512" rel="noopener">https://arxiv.org/abs/2406.06512</a></li><li><span>Mengzhuo Chen, Yan Shu, Chi Liu, Hongming Piao, Xidong Wang, Derek Li, Bryan Dai. </span>UniReason-Med: A Shared Grounded Reasoning Interface for 2D-to-3D Transfer in Medical VQA. <a href="https://arxiv.org/abs/2606.11740" rel="noopener">https://arxiv.org/abs/2606.11740</a></li><li><span>Ian J. Goodfellow, Mehdi Mirza, Da Xiao, Aaron Courville, Yoshua Bengio. </span>An Empirical Investigation of Catastrophic Forgetting in Gradient-Based Neural Networks. <a href="https://arxiv.org/abs/1312.6211" rel="noopener">https://arxiv.org/abs/1312.6211</a></li><li><span>Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, Furkan Almas, Ayse Gulnihan Simsek, Sevval Nil Esirgun, Irem Dogan, Omer Faruk Durugol, Benjamin Hou, Suprosanna Shit, Weicheng Dai, Murong Xu, Hadrien Reynaud, Muhammed Furkan Dasdelen, Bastian Wittmann, Tamaz Amiranashvili, Enis Simsar, Mehmet Simsar, Emine Bensu Erdemir, Abdullah Alanbay, Anjany Sekuboyina, Berkan Lafci, Ahmet Kaplan, Zhiyong Lu, Malgorzata Polacin, Bernhard Kainz, Christian Bluethgen, Kayhan Batmanghelich, Mehmet Kemal Ozdemir, Bjoern Menze. </span>Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography. <a href="https://arxiv.org/abs/2403.17834" rel="noopener">https://arxiv.org/abs/2403.17834</a></li><li><span>Adam Ibrahim, Benjamin Thérien, Kshitij Gupta, Mats L. Richter, Quentin Anthony, Timothée Lesort, Eugene Belilovsky, Irina Rish. </span>Simple and Scalable Strategies to Continually Pre-train Large Language Models. <a href="https://arxiv.org/abs/2403.08763" rel="noopener">https://arxiv.org/abs/2403.08763</a></li><li><span>Songtao Jiang, Yuan Wang, Sibo Song, Tianxiang Hu, Chenyi Zhou, Bin Pu, Yan Zhang, Zhibo Yang, Yang Feng, Joey Tianyi Zhou, Jin Hao, Zijian Chen, Ruijia Wu, Tao Tang, Junhui Lv, Hongxia Xu, Hongwei Wang, Jun Xiao, Bin Feng, Fudong Zhu, Kenli Li, Weidi Xie, Jimeng Sun, Jian Wu, Zuozhu Liu. </span>Hulu-Med: A Transparent Generalist Model towards Holistic Medical Vision-Language Understanding. <a href="https://arxiv.org/abs/2510.08668" rel="noopener">https://arxiv.org/abs/2510.08668</a></li><li><span>Siddharth Karamcheti, Suraj Nair, Ashwin Balakrishna, Percy Liang, Thomas Kollar, Dorsa Sadigh. </span>Prismatic VLMs: Investigating the Design Space of Visually-Conditioned Language Models. <a href="https://arxiv.org/abs/2402.07865" rel="noopener">https://arxiv.org/abs/2402.07865</a></li><li><span>James Kirkpatrick, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume Desjardins, Andrei A. Rusu, Kieran Milan, John Quan, Tiago Ramalho, Agnieszka Grabska-Barwinska, Demis Hassabis, Claudia Clopath, Dharshan Kumaran, Raia Hadsell. </span>Overcoming catastrophic forgetting in neural networks. <a href="https://arxiv.org/abs/1612.00796" rel="noopener">https://arxiv.org/abs/1612.00796</a></li><li><span>Ananya Kumar, Aditi Raghunathan, Robbie Jones, Tengyu Ma, Percy Liang. </span>Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution. <a href="https://arxiv.org/abs/2202.10054" rel="noopener">https://arxiv.org/abs/2202.10054</a></li><li><span>Chunyuan Li, Cliff Wong, Sheng Zhang, Naoto Usuyama, Haotian Liu, Jianwei Yang, Tristan Naumann, Hoifung Poon, Jianfeng Gao. </span>LLaVA-Med: Training a Large Language-and-Vision Assistant for Biomedicine in One Day. <a href="https://arxiv.org/abs/2306.00890" rel="noopener">https://arxiv.org/abs/2306.00890</a></li><li><span>Ji Lin, Hongxu Yin, Wei Ping, Yao Lu, Pavlo Molchanov, Andrew Tao, Huizi Mao, Jan Kautz, Mohammad Shoeybi, Song Han. </span>VILA: On Pre-training for Visual Language Models. <a href="https://arxiv.org/abs/2312.07533" rel="noopener">https://arxiv.org/abs/2312.07533</a></li><li><span>Haotian Liu, Chunyuan Li, Qingyang Wu, Yong Jae Lee. </span>Visual Instruction Tuning. <a href="https://arxiv.org/abs/2304.08485" rel="noopener">https://arxiv.org/abs/2304.08485</a></li><li><span>Jianqin Liu, Weiwei Cao, Wanxing Chang, Ruifeng Yuan, Bowen Shi, Zhilin Zheng, Xianjie Zhang, Ling Zhang, Peng Wang, Jianpeng Zhang. </span>RadSight: Towards Perceptually Reliable Multimodal Radiology Image Understanding. <a href="https://arxiv.org/abs/2607.22293" rel="noopener">https://arxiv.org/abs/2607.22293</a></li><li><span>Yun Luo, Zhen Yang, Fandong Meng, Yafu Li, Jie Zhou, Yue Zhang. </span>An Empirical Study of Catastrophic Forgetting in Large Language Models During Continual Fine-tuning. <a href="https://arxiv.org/abs/2308.08747" rel="noopener">https://arxiv.org/abs/2308.08747</a></li><li><span>Andriy Myronenko, Dong Yang, Yucheng Tang, Baris Turkbey, Benjamin Simon, Stephanie Harmon, Rikhil Makwana, Mariam Aboian, Sena Azamat, Ibrahim Ethem Hamamci, Sezgin Er, Bjoern Menze, Zongwei Zhou, Wenxuan Li, Marc Edgar, Yufan He, Pengfei Guo, Daguang Xu. </span>NV-Reason-CT: 3D Visual Language Model for CT Analysis. <a href="https://arxiv.org/abs/2609.27511" rel="noopener">https://arxiv.org/abs/2609.27511</a></li><li><span>Nath et al. 2025 (VILA-M3). </span>VILA-M3: Enhancing Vision-Language Models with Medical Expert Knowledge. <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" rel="noopener">https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf</a></li><li><span>Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll L. Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe. </span>Training language models to follow instructions with human feedback. <a href="https://arxiv.org/abs/2203.02155" rel="noopener">https://arxiv.org/abs/2203.02155</a></li><li><span>David Rolnick, Arun Ahuja, Jonathan Schwarz, Timothy P. Lillicrap, Greg Wayne. </span>Experience Replay for Continual Learning. <a href="https://arxiv.org/abs/1811.11682" rel="noopener">https://arxiv.org/abs/1811.11682</a></li><li><span>Thomas Scialom, Tuhin Chakrabarty, Smaranda Muresan. </span>Fine-tuned Language Models are Continual Learners. <a href="https://arxiv.org/abs/2205.12393" rel="noopener">https://arxiv.org/abs/2205.12393</a></li><li><span>Andrew Sellergren, Sahar Kazemzadeh, Tiam Jaroensri, Atilla Kiraly, Madeleine Traverse, Timo Kohlberger, Shawn Xu, Fayaz Jamil, Cían Hughes, Charles Lau, Justin Chen, Fereshteh Mahvar, Liron Yatziv, Tiffany Chen, Bram Sterling, Stefanie Anna Baby, Susanna Maria Baby, Jeremy Lai, Samuel Schmidgall, Lu Yang, Kejia Chen, Per Bjornsson, Shashir Reddy, Ryan Brush, Kenneth Philbrick, Mercy Asiedu, Ines Mezerreg, Howard Hu, Howard Yang, Richa Tiwari, Sunny Jansen, Preeti Singh, Yun Liu, Shekoofeh Azizi, Aishwarya Kamath, Johan Ferret, Shreya Pathak, Nino Vieillard, Ramona Merhej, Sarah Perrin, Tatiana Matejovicova, Alexandre Ramé, Morgane Riviere, Louis Rouillard, Thomas Mesnard, Geoffrey Cideron, Jean-bastien Grill, Sabela Ramos, Edouard Yvinec, Michelle Casbon, Elena Buchatskaya, Jean-Baptiste Alayrac, Dmitry Lepikhin, Vlad Feinberg, Sebastian Borgeaud, Alek Andreev, Cassidy Hardin, Robert Dadashi, Léonard Hussenot, Armand Joulin, Olivier Bachem, Yossi Matias, Katherine Chou, Avinatan Hassidim, Kavi Goel, Clement Farabet, Joelle Barral, Tris Warkentin, Jonathon Shlens, David Fleet, Victor Cotruta, Omar Sanseviero, Gus Martins, Phoebe Kirk, Anand Rao, Shravya Shetty, David F. Steiner, Can Kirmizibayrak, Rory Pilgrim, Daniel Golden, Lin Yang. </span>MedGemma Technical Report. <a href="https://arxiv.org/abs/2507.05201" rel="noopener">https://arxiv.org/abs/2507.05201</a></li><li><span>Andrew Sellergren, Chufan Gao, Fereshteh Mahvar, Timo Kohlberger, Fayaz Jamil, Madeleine Traverse, Alberto Tono, Bashir Sadjad, Lin Yang, Charles Lau, Liron Yatziv, Tiffany Chen, Bram Sterling, Kenneth Philbrick, Richa Tiwari, Yun Liu, Madhuram Jajoo, Chandrashekar Sankarapu, Swapnil Vispute, Harshad Purandare, Abhishek Bijay Mishra, Sam Schmidgall, Tao Tu, Anil Palepu, Chunjong Park, Tim Strother, Rahul Thapa, Yong Cheng, Preeti Singh, Kat Black, Yossi Matias, Katherine Chou, Avinatan Hassidim, Kavi Goel, Joelle Barral, Tris Warkentin, Shravya Shetty, Dale Webster, Sunny Virmani, David F. Steiner, Can Kirmizibayrak, Daniel Golden. </span>MedGemma 1.5 Technical Report. <a href="https://arxiv.org/abs/2604.05081" rel="noopener">https://arxiv.org/abs/2604.05081</a></li><li><span>Shukla et al. 2026 (MLMI). </span>A Unified 3D Vision-Language Framework for Structured Multi-Study Volumetric Report Generation. <a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" rel="noopener">https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf</a></li><li><span>Petru Soviany, Radu Tudor Ionescu, Paolo Rota, Nicu Sebe. </span>Curriculum Learning: A Survey. <a href="https://arxiv.org/abs/2101.10382" rel="noopener">https://arxiv.org/abs/2101.10382</a></li><li><span>Shengbang Tong, Ellis Brown, Penghao Wu, Sanghyun Woo, Manoj Middepogu, Sai Charitha Akula, Jihan Yang, Shusheng Yang, Adithya Iyer, Xichen Pan, Ziteng Wang, Rob Fergus, Yann LeCun, Saining Xie. </span>Cambrian-1: A Fully Open, Vision-Centric Exploration of Multimodal LLMs. <a href="https://arxiv.org/abs/2406.16860" rel="noopener">https://arxiv.org/abs/2406.16860</a></li><li><span>Zhuhao Wang, Fang Chen, Chaohui Yu, Zihan Li, Yuchao Zheng, Jing Wang, Xuan Yang, Jia Guo, Zhenlu Yang, Xingju Zheng, Yihua Sun, Haojie Han, Xiaoxiao Qin, Zhan Feng, Wenbo Xiao, Chao Zhu, Yuehua Li, Shipeng Zhang, Hao Luo, Yunsong Peng, Fan Wang, Hongen Liao. </span>Astra: a generalizable report generation foundation model for 3D computed tomography. <a href="https://arxiv.org/abs/2605.31437" rel="noopener">https://arxiv.org/abs/2605.31437</a></li><li><span>Mitchell Wortsman, Gabriel Ilharco, Jong Wook Kim, Mike Li, Simon Kornblith, Rebecca Roelofs, Raphael Gontijo-Lopes, Hannaneh Hajishirzi, Ali Farhadi, Hongseok Namkoong, Ludwig Schmidt. </span>Robust fine-tuning of zero-shot models. <a href="https://arxiv.org/abs/2109.01903" rel="noopener">https://arxiv.org/abs/2109.01903</a></li><li><span>Sang Michael Xie, Hieu Pham, Xuanyi Dong, Nan Du, Hanxiao Liu, Yifeng Lu, Percy Liang, Quoc V. Le, Tengyu Ma, Adams Wei Yu. </span>DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining. <a href="https://arxiv.org/abs/2305.10429" rel="noopener">https://arxiv.org/abs/2305.10429</a></li><li><span>Yu Xin, Gorkem Can Ates, Kuang Gong, Wei Shao. </span>Med3DVLM: An Efficient Vision-Language Model for 3D Medical Image Analysis. <a href="https://arxiv.org/abs/2503.20047" rel="noopener">https://arxiv.org/abs/2503.20047</a></li><li><span>Jiasheng Ye, Peiju Liu, Tianxiang Sun, Jun Zhan, Yunhua Zhou, Xipeng Qiu. </span>Data Mixing Laws: Optimizing Data Mixtures by Predicting Language Modeling Performance. <a href="https://arxiv.org/abs/2403.16952" rel="noopener">https://arxiv.org/abs/2403.16952</a></li><li><span>Yuexiang Zhai, Shengbang Tong, Xiao Li, Mu Cai, Qing Qu, Yong Jae Lee, Yi Ma. </span>Investigating the Catastrophic Forgetting in Multimodal Large Language Models. <a href="https://arxiv.org/abs/2309.10313" rel="noopener">https://arxiv.org/abs/2309.10313</a></li></ol></section></article></main>
 <script>(()=>{var me=Object.defineProperty;var D=(t,e)=>{for(var i in e)me(t,i,{get:e[i],enumerable:!0})};var K={};D(K,{mount:()=>ue});var I={llava:{name:"LLaVA",note:"general domain, 2023",stages:[{name:"feature alignment",data:"595K captions, 1 epoch",E:["f"],P:["t","2e-3"],L:["f"]},{name:"instruction tuning",data:"158K instructions, 3 epochs",E:["f"],P:["t","2e-5"],L:["t","2e-5"]}]},ctchat:{name:"CT-CHAT",note:"chest CT",stages:[{name:"concept alignment",data:"CT-RATE reports",E:["f"],P:["t"],L:["f"]},{name:"instruction tuning",data:"CT-VQA (2.7M QA pairs)",E:["f"],P:["t"],L:["l"]}]},m3d:{name:"M3D-LaMed",note:"3D CT",stages:[{name:"alignment",data:"image\u2013text pairs",E:["f"],P:["t","1e-4"],L:["f"]},{name:"instruction tuning",data:"instruction data",E:["t","2e-5"],P:["t","2e-5"],L:["l","2e-5"]}]},med3dvlm:{name:"Med3DVLM",note:"3D CT",stages:[{name:"projector pretraining",data:"M3D-Cap and M3D-VQA (no yes/no), 3 epochs",E:["f"],P:["t","1e-4"],L:["f"]},{name:"fine-tuning",data:"M3D-Cap and M3D-VQA incl. yes/no, 5 epochs",E:["f"],P:["t","5e-5"],L:["l","5e-5"]}]},mlmi:{name:"Multi-study 3D VLM (MLMI)",note:"CT and MRI; contrastive weight \u03BB",stages:[{name:"alignment (\u03BB\u2081)",data:"PMBB, 1 epoch",E:["f"],P:["t","2e-3"],L:["f"]},{name:"LoRA tuning (\u03BB\u2082)",data:"PMBB, 3 epochs",E:["f"],P:["t","5e-5"],L:["l","1e-6"]}]},hulu:{name:"Hulu-Med",note:"2D, 3D, video, text",stages:[{name:"alignment",data:"1.4M 2D captions",E:["t","1e-5"],P:["t","1e-3"],L:["f"]},{name:"medical pretraining",data:"4.9M (\u224810% general text)",E:["t","2e-6"],P:["t","1e-5"],L:["t","2.5e-5"]},{name:"mixed instruction tuning",data:"10.5M (5.9M text, 4.5M multimodal; 3D and video added)",E:["t"],P:["t"],L:["t","5e-5"]}]},radsight:{name:"RadSight (4B)",note:"2D and 3D CT; replay between stages",stages:[{name:"alignment",data:"423K, 2 epochs",E:["t","1e-5"],P:["t","1e-3"],L:["f"]},{name:"perception",data:"4.56M, 1 epoch",E:["t","2e-6"],P:["t","1e-5"],L:["t","1e-5"]},{name:"diagnosis",data:"3.93M incl. 20% replay, 1 epoch",E:["t","2e-6"],P:["t","1e-5"],L:["t","1e-5"]},{name:"reports",data:"2.12M incl. replay, 2 epochs",E:["t","2e-6"],P:["t","1e-5"],L:["t","1e-5"]}]},medgemma:{name:"MedGemma 1 (4B)",note:"encoder and decoder from Gemma 3",stages:[{name:"encoder tuning",data:"33M medical pairs at 2% weight with WebLI (encoder alone, contrastive)",E:["t"],P:["a"],L:["a"]},{name:"decoder pretraining",data:"Gemma 3 mixture + 10% medical, \u22485 medical epochs; pre-computed visual tokens",E:["f"],P:["n"],L:["t"]},{name:"post-training",data:"distillation + RL",E:["f"],P:["n"],L:["t"]}]},medgemma15:{name:"MedGemma 1.5 (4B)",note:"adds CT/MRI volumes",stages:[{name:"continued pretraining",data:"Gemma mixture + 283K CT, 168K MRI \u2026",E:["f"],P:["n"],L:["t"]},{name:"post-training",data:"distillation + RL",E:["f"],P:["n"],L:["t"]}]},unireason:{name:"UniReason-Med",note:"2D + slice-serialized 3D",stages:[{name:"grounded CoT SFT",data:"170K 2D + 50K 3D",E:["f"],P:["f"],L:["t","1e-5"]},{name:"GRPO",data:"40K VQA",E:["n"],P:["n"],L:["t","1e-6"]}]},nvr:{name:"NV-Reason-CT",note:"chest and abdomen CT (running example)",stages:[{name:"end-to-end SFT",data:"\u2248550K examples from 70,111 inputs",E:["t","2e-6"],P:["t","1e-4"],L:["t","2e-5"]},{name:"GRPO (no KL)",data:"same split, reference finding sets",E:["n"],P:["n"],L:["t","1e-6"]}]},astra:{name:"Astra",note:"chest and abdomen CT",stages:[{name:"SFT",data:"73,127 harmonized reports, 10 epochs",E:["n"],P:["n"],L:["t","3e-5"]},{name:"GRPO (KL 0.004)",data:"same data, 2 epochs; policy fully trainable",E:["t","1e-6"],P:["t","1e-6"],L:["t","1e-6"]}]}};function X(t,e){let i=e.reduce((r,[f,x])=>r+f*x,0),l=t<i?i:t;return{replay:i,current:l,repeats:l/t,total:l+i,newShare:l/(l+i)}}var J={medMM:9,medText:4.9,genMM:1.3,genText:1.5};function Z(t){let e=t.medMM+t.medText,i=t.genMM+t.genText,l=t.medText+t.genText,r=t.medMM+t.genMM;return{med:e,gen:i,text:l,mm:r,medToGen:e/i,textToMM:l/r}}var G=["VQAv2","GQA","VizWiz","SQA-I","VQA-T","POPE","MME/20","MMB","MMB-CN","SEED","MM-Vet"],O={"3B":{llm:"Sheared LLaMA",before:[80.4,61.5,53.5,69,60.4,85.9,1442.4/20,63.4,52.7,60.9,35.4],after:[73.9,56,38.4,49.5,53.3,84,1381/20,60.6,51.5,59.2,23.5],avg:[63.2,56.2]},"8B":{llm:"Llama 3",before:[83,63.5,63.2,82,68.5,85.6,1634.9/20,75.3,69.9,66.4,43.2],after:[70.4,53.2,38.4,72.3,51.2,80.8,1530/20,68.8,63.3,63.1,28.2],avg:[71.1,60.5]},"13B":{llm:"Vicuna",before:[82.8,64.3,62.6,80.1,65,86.3,1569.5/20,74.9,66.3,65.1,44.3],after:[78.4,61.2,55.9,74.1,60.2,83.7,1531/20,71.3,65.5,64.8,36.6],avg:[70,66.2]},"40B":{llm:"Yi-34B",before:[84.3,64.6,62.2,87.2,73.6,87.3,1726.8/20,82.4,80.2,69.1,53],after:[70.2,50.7,41.3,0,53,82.9,1548.5/20,58.9,55.6,56.8,27.4],avg:[75.5,52.2]}},ee=([t,e])=>({abs:t-e,rel:(t-e)/t}),W=[["Llama-2 (text only)",46],["COYO pairs, visual SFT",28.8],["MMC4 interleaved, visual SFT",40.7],["Llama-2, text SFT",51.2],["MMC4, visual + text SFT",51.4]],te={radsight:{metrics:["RaTEScore","CT-Rate-F1","CT-SpatialVQA"],rows:[["S1",[58.45,15.9,41.66]],["S1+S2",[59.43,26.21,41.17]],["S1+S3",[60.5,32.38,37.1]],["S1+S2+S3",[60.73,36.45,44.33]]]},unimix:{metrics:["3D mean (M3D-VQA)"],rows:[["base model",[57.3]],["2D-only SFT",[56.2]],["3D-only SFT",[61.2]],["2D+3D SFT",[70.2]]]},unistage:{metrics:["2D mean","3D mean"],rows:[["base model",[61.4,57.3]],["SFT only",[65.3,70.2]],["RL only",[66.8,69.3]],["SFT + RL",[71.1,83.8]]]},astra:{metrics:["CT-RATE micro F1"],rows:[["SFT, original reports",[.4458],[.4302,.4596]],["SFT, harmonized",[.487],[.4748,.4994]],["SFT + GRPO",[.5502],[.538,.5628]]]}},B=[0,.1,.3,.5,.7,.9],Q=[[4.78,null,null,null,null,null],[5.35,5.28,5.5,5.55,5.4,5.34],[5.3,5.23,5.13,5.26,5.25,5.32],[5.32,5.47,5.4,5.44,5.39,5.39],[5.17,5.55,5.52,5.29,5.45,5.65],[null,5.05,null,5.27,null,5.16]];function s(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function H(t){t=t.replace("#",""),t.length===3&&(t=t.split("").map(i=>i+i).join(""));let e=parseInt(t,16);return[e>>16&255,e>>8&255,e&255]}var ne=(t,e,i)=>t.map((l,r)=>Math.round(l+(e[r]-l)*i));function ae(){let t=H(s("--seq-lo")),e=H(s("--seq-mid")),i=H(s("--seq-hi"));return l=>(l=Math.max(0,Math.min(1,l)),l<.5?ne(t,e,l*2):ne(e,i,(l-.5)*2))}function $(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let i;window.addEventListener("resize",()=>{clearTimeout(i),i=setTimeout(t,120)})}function m(t,e={},...i){let l=document.createElement(t);for(let[r,f]of Object.entries(e))r==="class"?l.className=f:r.startsWith("on")?l.addEventListener(r.slice(2),f):f!==!1&&f!=null&&l.setAttribute(r,f===!0?"":f);for(let r of i.flat())r!=null&&l.append(r.nodeType?r:document.createTextNode(r));return l}function U(t,e,{min:i,max:l,step:r,value:f,fmt:x=o=>o},a){let o=m("output",{for:t},x(f)),p=m("input",{type:"range",id:t,min:i,max:l,step:r,value:f});return p.addEventListener("input",()=>{o.textContent=x(+p.value),a(+p.value)}),{el:m("label",{class:"ctl",for:t},m("span",{class:"ctl-name"},e),p,o),input:p,value:()=>+p.value}}function oe(t,e,i,l,r){let f=m("select",{id:t},i.map(([x,a])=>m("option",{value:x,selected:x===l},a)));return f.addEventListener("change",()=>r(f.value)),{el:m("label",{class:"ctl",for:t},m("span",{class:"ctl-name"},e),f),input:f}}function C(t,e,i,l){let r=m("div",{class:"seg",role:"radiogroup"});for(let[f,x]of e){let a=`${t}-${f}`,o=m("input",{type:"radio",name:t,id:a,value:f,checked:f===i});o.addEventListener("change",()=>o.checked&&l(f)),r.append(o,m("label",{for:a},x))}return r}function P(t,e=1){let i=window.devicePixelRatio||1,l=t.clientWidth||300,r=Math.round(l*e);t.style.height=r+"px",t.width=Math.round(l*i),t.height=Math.round(r*i);let f=t.getContext("2d");return f.setTransform(i,0,0,i,0,0),f.clearRect(0,0,l,r),{ctx:f,W:l,H:r}}var ie=([t,e,i])=>`rgb(${t},${e},${i})`;var z=[["E","encoder"],["P","projector"],["L","language model"]],pe={f:["frozen","--decay"],l:["LoRA","--read"],t:["trained","--write"],n:["not stated",null],a:["not in this stage",null]};function ue(t){let e={k:"nvr"},i=m("canvas",{class:"hist",role:"img"}),l=m("div",{class:"fig-readout"}),r=oe("stg-k","recipe",Object.entries(I).map(([a,o])=>[a,o.name]),e.k,a=>{e.k=a,x()});t.append(m("div",{class:"fig-panel"},i,l),m("div",{class:"controls"},r.el));function f(a,o,p){let c=o.split(" "),v=[],y="";for(let M of c){let d=y?y+" "+M:M;a.measureText(d).width>p&&y?(v.push(y),y=M):y=d}return y&&v.push(y),v}function x(){let a=I[e.k],o=a.stages.length,{ctx:p,W:c,H:v}=P(i,.36),y=104,M=34,d=(c-y-6)/o,n=Math.min(42,(v-M-70)/3);p.font=`12px ${s("--sans")}`,p.textBaseline="middle",z.forEach(([,S],b)=>{p.fillStyle=s("--ink"),p.textAlign="left",p.fillText(S,0,M+b*(n+6)+n/2)}),a.stages.forEach((S,b)=>{let h=y+b*d;p.fillStyle=s("--ink"),p.textAlign="center",p.font=`600 12px ${s("--sans")}`,p.fillText(`${b+1}. ${S.name}`,h+d/2,12,d-8),p.font=`12px ${s("--sans")}`,z.forEach(([u],A)=>{let[E,R]=S[u],[g,w]=pe[E],L=M+A*(n+6);w?(p.fillStyle=s(w),p.fillRect(h+4,L,d-8,n),p.fillStyle=s("--bg")):(p.strokeStyle=s("--muted"),p.setLineDash([3,3]),p.strokeRect(h+4.5,L+.5,d-9,n-1),p.setLineDash([]),p.fillStyle=s("--ink-3")),p.fillText(R?`${g} \xB7 ${R}`:g,h+d/2,L+n/2,d-12)}),p.fillStyle=s("--ink-2"),p.font=`11px ${s("--sans")}`,f(p,S.data,d-10).slice(0,4).forEach((u,A)=>p.fillText(u,h+d/2,M+3*(n+6)+8+A*14)),p.font=`12px ${s("--sans")}`});let T=a.stages.map((S,b)=>`stage ${b+1}: ${z.filter(([h])=>S[h][0]==="t"||S[h][0]==="l").map(([,h])=>h).join(", ")||"none stated"}`);l.replaceChildren(m("p",{},`${a.name} (${a.note}). Parts updated in each stage: ${T.join("; ")}.`),m("p",{"data-min-level":"2"},"Slate: frozen; ochre: low-rank adapters on a frozen language model; teal: all weights trained; dashed: the paper does not say, or the block is not part of that stage (MedGemma's encoder tuning). Astra's GRPO policy is \u201Cfully trainable\u201D, read here as all three blocks. Numbers are learning rates as published (NV-Reason-CT's are its base rate times its component multipliers). Data and epochs as published.")),i.setAttribute("aria-label",l.textContent)}x(),$(x)}var N={};D(N,{mount:()=>ge});var j=4.56,q=3,fe=.363;function ge(t){let e={v:"replay",a:10,b:20},i=m("canvas",{class:"hist",role:"img"}),l=m("div",{class:"fig-readout"}),r=U("mix-a","replay of stage 2",{min:0,max:40,step:5,value:e.a,fmt:c=>c+"%"},c=>{e.a=+c,p()}),f=U("mix-b","replay of stage 3",{min:0,max:40,step:5,value:e.b,fmt:c=>c+"%"},c=>{e.b=+c,p()}),x=C("mix-v",[["replay","RadSight stage 4 replay"],["quad","Hulu-Med quadrants"]],e.v,c=>{e.v=c,p()}),a=m("span",{},r.el,f.el);t.append(m("div",{class:"fig-panel"},i,l),m("div",{class:"controls"},x,a));function o(c,v,y,M,d,n){let T=v;for(let[S,b,h]of n){let u=M*S;c.fillStyle=s(b),c.fillRect(T,y,u,d),u>60&&(c.fillStyle=s("--bg"),c.textAlign="center",c.fillText(h,T+u/2,y+d/2,u-6)),T+=u}}function p(){a.style.display=e.v==="replay"?"":"none";let{ctx:c,W:v,H:y}=P(i,e.v==="replay"?.2:.3);c.font=`12px ${s("--sans")}`,c.textBaseline="middle";let M=120,d=v-M-8;if(e.v==="replay"){let n=X(fe,[[e.a/100,j],[e.b/100,q]]),T=[[n.current/n.total,"--write",`reports ${n.current.toFixed(2)}M`],[e.a/100*j/n.total,"--decay",`stage-2 replay ${(e.a/100*j).toFixed(2)}M`],[e.b/100*q/n.total,"--read",`stage-3 replay ${(e.b/100*q).toFixed(2)}M`]];c.fillStyle=s("--ink"),c.textAlign="left",c.fillText("stage 4, one epoch",0,40),o(c,M,24,d,32,T),c.fillStyle=s("--ink-2"),c.textAlign="left",c.fillText(`total ${n.total.toFixed(2)}M per epoch (published: 2.12M at 10% and 20%)`,M,74),c.fillText(`each report example repeated ${n.repeats.toFixed(2)}\xD7 per epoch, ${(2*n.repeats).toFixed(1)}\xD7 over the 2 epochs`,M,94),l.replaceChildren(m("p",{},`Replaying ${e.a}% of stage 2 (4.56M) and ${e.b}% of stage 3 (3.00M new) adds ${n.replay.toFixed(3)}M examples to the 0.363M report examples. ${n.repeats>1?`Because the replay is larger, the report data are cycled up to ${n.current.toFixed(3)}M, so they make up ${(100*n.newShare).toFixed(0)}% of the stage.`:`The report data are not repeated and make up ${(100*n.newShare).toFixed(0)}% of the stage.`}`),m("p",{"data-min-level":"2"},"Our arithmetic from the stated rule (replay fractions of earlier-stage data; current data cyclically upsampled to match a larger replay volume). With the published fractions it gives 2.112M, against the 2.12M in the paper's Table 9. Teal: new data of the stage; slate and ochre: replayed data."))}else{let n=Z(J);[["as released",[[n.med/(n.med+n.gen),"--write",`medical ${n.med.toFixed(1)}M`],[n.gen/(n.med+n.gen),"--decay",`general ${n.gen.toFixed(1)}M`]]],["best (paper)",[[.75,"--write","medical 3"],[.25,"--decay","general 1"]]],["as released",[[n.text/(n.text+n.mm),"--read",`text ${n.text.toFixed(1)}M`],[n.mm/(n.text+n.mm),"--decay",`multimodal ${n.mm.toFixed(1)}M`]]],["best (paper)",[[.5,"--read","text 1"],[.5,"--decay","multimodal 1"]]]].forEach(([S,b],h)=>{let u=8+h*34+(h>1?10:0);c.fillStyle=s("--ink"),c.textAlign="left",c.fillText(S,0,u+13),o(c,M,u,d,26,b)}),l.replaceChildren(m("p",{},`Hulu-Med's 16.7M samples are ${n.medToGen.toFixed(1)}:1 medical to general and ${n.textToMM.toFixed(2)}:1 text to multimodal over the whole corpus. The paper reports 3:1 and 1:1 as the best ratios in its mixture ablation.`),m("p",{"data-min-level":"2"},"Our arithmetic from the four quadrant sizes. The paper does not say at which stage, data budget or benchmark the ratio ablation was run, and gives its results only in a figure; the released ratios need not match the ablation's optimum."))}i.setAttribute("aria-label",l.textContent)}p(),$(p)}var Y={};D(Y,{mount:()=>he});function he(t){let e={v:"m3",s:"8B"},i=m("canvas",{class:"hist",role:"img"}),l=m("div",{class:"fig-readout"}),r=C("fg-v",[["m3","VILA-M3 general benchmarks"],["mmlu","VILA: text-only MMLU"]],e.v,a=>{e.v=a,x()}),f=C("fg-s",Object.keys(O).map(a=>[a,a]),e.s,a=>{e.s=a,x()});t.append(m("div",{class:"fig-panel"},i,l),m("div",{class:"controls"},r,f));function x(){f.style.display=e.v==="m3"?"":"none";let{ctx:a,W:o,H:p}=P(i,.46);a.font=`11px ${s("--sans")}`;let c=34,v=10,y=p-46,M=o-c-6,d=n=>v+y*(1-n/100);a.strokeStyle=s("--rule"),a.fillStyle=s("--ink-3"),a.textAlign="right",a.textBaseline="middle";for(let n=0;n<=100;n+=25)a.beginPath(),a.moveTo(c,d(n)),a.lineTo(c+M,d(n)),a.stroke(),a.fillText(String(n),c-4,d(n));if(e.v==="m3"){let n=O[e.s],T=G.length+1,S=M/T,b=S*.36,h=[...n.before,n.avg[0]],u=[...n.after,n.avg[1]];[...G,"average"].forEach((R,g)=>{let w=c+S*(g+.5);a.fillStyle=s("--decay"),a.fillRect(w-b,d(h[g]),b,d(0)-d(h[g])),a.fillStyle=s("--write"),a.fillRect(w,d(u[g]),b,d(0)-d(u[g])),h[g]-u[g]>=10&&(a.fillStyle=s("--erase"),a.textAlign="center",a.textBaseline="bottom",a.fillText(`\u2212${(h[g]-u[g]).toFixed(0)}`,w+b/2,d(Math.max(u[g],0))-2)),a.save(),a.translate(w,d(0)+4),a.rotate(-.5),a.fillStyle=s("--ink-2"),a.textAlign="right",a.textBaseline="middle",a.fillText(R,0,0),a.restore()});let E=ee(n.avg);l.replaceChildren(m("p",{},`VILA-M3 ${e.s} (${n.llm}): average over eleven general benchmarks ${n.avg[0]} before and ${n.avg[1]} after medical instruction tuning, a drop of ${E.abs.toFixed(1)} points (${(100*E.rel).toFixed(1)}% of the starting value).`),m("p",{"data-min-level":"2"},"Slate: VILA 1.5 checkpoint; teal: after VILA-M3's medical instruction tuning (two epochs, all parts trained, a small medical text corpus included). Magenta: drops of 10 points or more. MME is divided by 20, as in the paper's average. The paper's own percentages (7%, 11%, 4%, 23%) match the point drops."))}else{let n=M/W.length,T=n*.5;W.forEach(([S,b],h)=>{let u=c+n*(h+.5);a.fillStyle=h===0||h===3?s("--decay"):s("--write"),a.fillRect(u-T/2,d(b),T,d(0)-d(b)),a.fillStyle=s("--ink"),a.textAlign="center",a.textBaseline="bottom",a.fillText(b.toFixed(1),u,d(b)-2),a.textBaseline="top",a.fillStyle=s("--ink-2"),a.fillText(S,u,d(0)+4,n-4)}),a.strokeStyle=s("--erase"),a.setLineDash([4,3]),a.beginPath(),a.moveTo(c,d(46)),a.lineTo(c+M,d(46)),a.stroke(),a.setLineDash([]),l.replaceChildren(m("p",{},"MMLU accuracy of Llama-2 7B before VLM training (46.0) and after: pretraining on image\u2013caption pairs followed by visual-only instruction tuning drops it to 28.8, and with interleaved image\u2013text documents instead to 40.7. Adding text-only instructions to the fine-tuning gives 51.4, level with the 51.2 of Llama-2 fine-tuned on the same text instructions alone."),m("p",{"data-min-level":"2"},"Lin et al. (VILA), Tables 3\u20134. Slate: language model without VLM training (base, and after text-only instruction tuning); teal: after VLM training. Dashed line: the base model. The gain above 46.0 comes from the text instructions, not from the images."))}i.setAttribute("aria-label",l.textContent)}x(),$(x)}var _={};D(_,{mount:()=>Me});var le={radsight:2,unimix:1,unistage:1,astra:4},xe=[["radsight","RadSight stages"],["unimix","UniReason mixture"],["unistage","UniReason stages"],["astra","Astra"],["mlmi","MLMI \u03BB grid"]],re={radsight:"RadSight 4B, Table 5: stages 1\u20133 switched on or off (the report stage is evaluated in every row). Single runs.",unimix:"UniReason-Med, Table 1: SFT of the language model on 2D-only, 3D-only or joint data with the same number of update steps; M3D-VQA mean accuracy. Single runs.",unistage:"UniReason-Med, Table 5: SFT only, GRPO only, or SFT then GRPO; OmniMedVQA (2D) and M3D-VQA (3D) means. The RL data (PMC-VQA, M3D-VQA) differ from the SFT data. Single runs.",astra:"Astra, Supplementary Table 1: RadBERT micro F1 on CT-RATE (n = 1,564) with 95% bootstrap intervals (whiskers). SFT on original vs harmonized reports, then GRPO.",mlmi:"Multi-study 3D VLM (MLMI 2026), Table 1: GPT-4o total score (out of 10) on the validation set for contrastive weights \u03BB\u2081 (stage 1, rows) and \u03BB\u2082 (stage 2, columns). Empty cells: not evaluated. Single runs."};function Me(t){let e={v:"radsight",m:1},i=m("canvas",{class:"hist",role:"img"}),l=m("div",{class:"fig-readout"}),r=C("ab-v",xe,e.v,o=>{e.v=o,e.m=o==="radsight"?1:0,x()}),f=m("span",{});t.append(m("div",{class:"fig-panel"},i,l),m("div",{class:"controls"},r,f));function x(){let{ctx:o,W:p,H:c}=P(i,.46);if(o.font=`12px ${s("--sans")}`,e.v==="mlmi")return f.replaceChildren(),a(o,p,c);let v=te[e.v];f.replaceChildren(v.metrics.length>1?C("ab-m",v.metrics.map((g,w)=>[String(w),g]),String(e.m),g=>{e.m=+g,x()}):"");let y=v.rows.map(g=>g[1][e.m]),M=Math.max(...y.concat(v.rows.flatMap(g=>g[2]||[]))),d=0,n=e.v==="astra"?.6:Math.ceil((M+4)/20)*20,T=40,S=14,b=c-44,h=p-T-6,u=g=>S+b*(1-(g-d)/(n-d));o.strokeStyle=s("--rule"),o.fillStyle=s("--ink-3"),o.textAlign="right",o.textBaseline="middle";let A=e.v==="astra"?.1:20;for(let g=d;g<=n+1e-9;g+=A)o.beginPath(),o.moveTo(T,u(g)),o.lineTo(T+h,u(g)),o.stroke(),o.fillText(e.v==="astra"?g.toFixed(1):String(g),T-4,u(g));let E=h/v.rows.length,R=E*.5;v.rows.forEach(([g,w,L],V)=>{let k=T+E*(V+.5),F=w[e.m],ce=V===v.rows.length-1;o.fillStyle=(e.v==="unimix"||e.v==="unistage")&&V===0?s("--decay"):ce?s("--write"):s("--read"),o.fillRect(k-R/2,u(F),R,u(d)-u(F)),L&&(o.strokeStyle=s("--ink"),o.beginPath(),o.moveTo(k,u(L[0])),o.lineTo(k,u(L[1])),o.moveTo(k-6,u(L[0])),o.lineTo(k+6,u(L[0])),o.moveTo(k-6,u(L[1])),o.lineTo(k+6,u(L[1])),o.stroke()),o.fillStyle=s("--ink"),o.textAlign="center",o.textBaseline="bottom",o.fillText(F.toFixed(le[e.v]),k+(L?22:0),u(F)-2),o.textBaseline="top",o.fillStyle=s("--ink-2"),o.fillText(g,k,u(d)+4,E-4)}),l.replaceChildren(m("p",{},`${v.metrics[e.m]}: ${v.rows.map(([g,w])=>`${g} ${w[e.m].toFixed(le[e.v])}`).join("; ")}.`),m("p",{"data-min-level":"2"},re[e.v])),i.setAttribute("aria-label",l.textContent)}function a(o,p,c){let v=B.length,y=70,M=38,d=(p-y-10)/v,n=(c-M-10)/v,T=ae(),S=Q.flat().filter(u=>u!=null),b=Math.min(...S),h=Math.max(...S);o.textAlign="center",o.textBaseline="middle",o.fillStyle=s("--ink-2"),o.fillText("\u03BB\u2082 (stage 2) \u2192",y+d*v/2,8),B.forEach((u,A)=>{o.fillStyle=s("--ink-2"),o.fillText(String(u),y+d*(A+.5),27)}),Q.forEach((u,A)=>{o.fillStyle=s("--ink-2"),o.textAlign="right",o.fillText(`\u03BB\u2081 = ${B[A]}`,y-6,M+n*(A+.5)),o.textAlign="center",u.forEach((E,R)=>{let g=y+d*R,w=M+n*A;if(E==null){o.fillStyle=s("--panel"),o.fillRect(g+1,w+1,d-2,n-2);return}let L=(E-b)/(h-b);o.fillStyle=ie(T(L)),o.fillRect(g+1,w+1,d-2,n-2),o.fillStyle=L>.55?s("--bg"):s("--ink"),o.fillText(E.toFixed(2),g+d/2,w+n/2),E===h&&(o.strokeStyle=s("--read"),o.lineWidth=2,o.strokeRect(g+2,w+2,d-4,n-4),o.lineWidth=1)})}),l.replaceChildren(m("p",{},`Without contrastive loss (\u03BB\u2081 = \u03BB\u2082 = 0) the score is 4.78; every evaluated cell with a contrastive loss scores between ${Math.min(...S.filter(u=>u!==4.78)).toFixed(2)} and ${h.toFixed(2)}. Contrastive loss in stage 1 only (\u03BB\u2082 = 0) already gives 5.17 to 5.35.`),m("p",{"data-min-level":"2"},re.mlmi+" Ochre outline: the best cell (0.7, 0.9).")),i.setAttribute("aria-label",l.textContent)}x(),$(x)}var ve={stages:K,mixture:N,forget:Y,ablation:_},ye={1:"Intuition",2:"Mechanism",3:"Research"},de="ctvlm-level";function se(t,e=!0){document.documentElement.dataset.level=t;for(let i of document.querySelectorAll(".depth button"))i.setAttribute("aria-pressed",String(i.dataset.level===String(t)));for(let i of document.querySelectorAll("details.deep"))i.open=t===3;if(e)try{localStorage.setItem(de,String(t))}catch{}}function be(){let t=2;try{let e=+localStorage.getItem(de);ye[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>se(+e.dataset.level));se(t,!1)}function Se(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=ve[t.dataset.widget];if(!e)continue;let i=document.createElement("div");i.className="widget",t.prepend(i);try{e.mount(i,{variant:t.dataset.variant})}catch(l){i.textContent="This figure could not be drawn.",console.error(l)}}}function Te(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,i=r=>{t.textContent=r.dataset.def,t.hidden=!1;let f=r.getBoundingClientRect(),x=Math.min(320,window.innerWidth-32);t.style.width=x+"px",t.style.left=Math.max(16,Math.min(f.left+window.scrollX,window.scrollX+window.innerWidth-x-16))+"px",t.style.top=f.bottom+window.scrollY+6+"px",r.setAttribute("aria-describedby","term-pop")},l=r=>{e||(t.hidden=!0,r?.removeAttribute("aria-describedby"))};for(let r of document.querySelectorAll(".term"))r.addEventListener("mouseenter",()=>i(r)),r.addEventListener("mouseleave",()=>l(r)),r.addEventListener("focus",()=>i(r)),r.addEventListener("blur",()=>{e=null,l(r)}),r.addEventListener("click",f=>{f.stopPropagation(),e=e===r?null:r,e?i(r):l(r)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",r=>{r.key==="Escape"&&(e=null,t.hidden=!0)})}be();Te();Se();})();
 </script>
@@ -2416,6 +2470,6 @@ metrics are retained at some small fraction.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-08 · 160 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-08 · 160 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

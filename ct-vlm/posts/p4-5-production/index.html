@@ -227,6 +227,16 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .att-panel .fig-readout { max-width: 210px; }
 .fig-panel > .ctl { margin: 0.6rem 0 0.4rem; }
 .fig-panel .ctl select { max-width: 100%; }
+
+/* related lectures and previous / next (2026-12-08) */
+details.related { font: 0.85rem/1.5 var(--sans); color: var(--ink-2); border-left: 2px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem; margin: 0.8rem 0 1.4rem; }
+details.related > summary { cursor: pointer; color: var(--ink-3); font-weight: 600; }
+details.related p { margin: 0.4rem 0 0.2rem; max-width: none; }
+nav.lecnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 0.88rem var(--sans); border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 0.9rem; }
+nav.lecnav .next { text-align: right; }
+a.lec, a.ext { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
+a.lec:hover, a.ext:hover { border-bottom-color: currentColor; }
+nav.lecnav a.lec { border-bottom: 0; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -414,7 +424,8 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Production systems for 3D CT vision–language models</h1>
 <p class="subtitle">data loading, distributed training, hospital serving, quantization audits and regulation</p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-preprocessing/index.html">P1.1 Preprocessing</a> · <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a> · <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a> · <a class="lec" href="../p3-2-adaptation/index.html">P3.2 Adaptation</a> · <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-2-rl/index.html">P4.2 RL post-training</a> · <a class="lec" href="../p4-3-agents/index.html">P4.3 Agents</a> · <a class="lec" href="../p4-4-evaluation/index.html">P4.4 Evaluation</a>. <strong>Cited by</strong> <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-2-rl/index.html">P4.2 RL post-training</a> · <a class="lec" href="../p4-3-agents/index.html">P4.3 Agents</a> · <a class="lec" href="../p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>.</p></details>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds checks of
@@ -423,9 +434,14 @@ with a dotted underline have a short definition on hover. Sentences with
 a coloured underline are claims taken from a source; hover to see the
 passage they rest on. Numbers marked “our derivation” are computed in
 the figure code from a stated model, not taken from a paper. This
-lecture builds on P2.4 (inference cost), P3.2 (memory of model states)
-and P1.1 (preprocessing and storage formats), and sits beside
-P4.1–P4.4.</em></p>
+lecture builds on
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+(inference cost),
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+(memory of model states) and
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+(preprocessing and storage formats), and sits beside
+<a class="lec" href="../p4-1-curricula/index.html" title="P4.1 Curricula">P4.1</a>–<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A chest CT reaches a hospital’s <span class="term"
 data-def="Picture archiving and communication system: the hospital system that stores and serves DICOM images."
@@ -446,7 +462,9 @@ GPUs</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"><
 size of
 one</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
 Each training sample is one CT of 13,824 visual tokens (a 24 × 24 × 24
-grid; P2.2) followed by its text.</p>
+grid;
+<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>)
+followed by its text.</p>
 <p>This lecture is about the engineering between these two ends. It has
 four parts.</p>
 <ol type="1">
@@ -470,16 +488,29 @@ weight licences forbid commercial use.</li>
 </ol>
 <p>Several quantities come from earlier lectures and are used here by
 reference: the memory of model states (16 bytes per trained parameter
-with Adam, and ZeRO sharding; P3.2), the KV cache, prefill FLOPs, decode
-time, and the clinical quantisation evidence (P2.4), and Hounsfield-unit
-calibration, storage formats, and preprocessing caches (P1.1). Training
-curricula (P4.1), the objectives of reinforcement learning (P4.2), agent
-designs (P4.3), and report metrics (P4.4) have their own lectures.</p>
+with Adam, and ZeRO sharding;
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>),
+the KV cache, prefill FLOPs, decode time, and the clinical quantisation
+evidence
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>),
+and Hounsfield-unit calibration, storage formats, and preprocessing
+caches
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>).
+Training curricula
+(<a class="lec" href="../p4-1-curricula/index.html" title="P4.1 Curricula">P4.1</a>),
+the objectives of reinforcement learning
+(<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>),
+agent designs
+(<a class="lec" href="../p4-3-agents/index.html" title="P4.3 Agents">P4.3</a>),
+and report metrics
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>)
+have their own lectures.</p>
 <p>The language models of the worked examples are Llama-3.1-8B and
 Llama-3.1-70B, whose configurations are published in full and whose
 layers are all standard attention layers. NV-Reason-CT’s own language
-model, Qwen3.5-4B, keeps a cache in only 8 of its 32 layers (P2.4). We
-use it where that difference matters. A training sequence has
+model, Qwen3.5-4B, keeps a cache in only 8 of its 32 layers
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).
+We use it where that difference matters. A training sequence has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>13</mn><mo>,</mo><mn>824</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>024</mn><mo>=</mo><mn>14</mn><mo>,</mo><mn>848</mn></mrow><annotation encoding="application/x-tex">S = 13{,}824 + 1{,}024 = 14{,}848</annotation></semantics></math>
 tokens: the visual tokens and an allowance of 1,024 text tokens for
 prompt and report.</p>
@@ -494,8 +525,9 @@ runs backward to get a gradient for every trained parameter, and lets
 the optimiser update the parameters. Two kinds of memory are
 involved.</p>
 <p><em>Model states</em> are the parameters, their gradients, and the
-optimiser’s own variables. P3.2 derived their size: in <span
-class="term"
+optimiser’s own variables.
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+derived their size: in <span class="term"
 data-def="Running the forward and backward passes in 16-bit numbers (fp16 or bfloat16) while the optimizer keeps a 32-bit master copy of the weights and its states."
 tabindex="0">mixed-precision training</span> with <span class="term"
 data-def="A gradient-based optimizer that keeps, for every trained parameter, a running average of its gradients (momentum) and of their squares (variance), and scales each update by them. AdamW adds weight decay applied separately from the gradient."
@@ -506,8 +538,10 @@ and <span class="claim" src="1910.02054v3#S3.SS1.p2">the mixed-precision
 optimiser keeps an fp32 copy of the
 parameters</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters</a></span></span>,
 so each trained parameter costs 2 + 2 + 4 + 4 + 4 = 16 bytes.
-Llama-3.1-8B has 8.03 billion parameters (P2.4), so full fine-tuning
-needs 128 GB of model states, more than one 80 GB GPU.</p>
+Llama-3.1-8B has 8.03 billion parameters
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>),
+so full fine-tuning needs 128 GB of model states, more than one 80 GB
+GPU.</p>
 <p><em><span class="term"
 data-def="An intermediate output of a layer computed in the forward pass. Training keeps activations in memory because the backward pass needs them; their size grows with batch size and sequence length."
 tabindex="0">Activations</span></em> are the intermediate results of the
@@ -549,8 +583,9 @@ fetches the rest when needed. With full sharding over
 GPUs, <span class="claim" src="2304.11277v2#S3.SS2.p1">each device only
 holding 1/W of the
 model</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Zhao et al. 2023b, 3.2. Sharding Strategies</a></span></span>.
-P3.2 describes ZeRO’s three stages (optimiser states, then gradients,
-then parameters).</li>
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+describes ZeRO’s three stages (optimiser states, then gradients, then
+parameters).</li>
 <li><em><span class="term"
 data-def="Splitting the weight matrices of each layer across several GPUs, which compute parts of the same product and exchange partial results within every layer (Megatron-LM)."
 tabindex="0">Tensor parallelism</span></em>: one layer’s weight matrices
@@ -662,7 +697,8 @@ derivation; 1 MB = 10⁶ bytes):</p>
 <td>537 MB</td>
 </tr>
 <tr>
-<td>NV-Reason-CT’s input (P1.1)</td>
+<td>NV-Reason-CT’s input
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>)</td>
 <td>192³ at 2 mm</td>
 <td>4 (float32)</td>
 <td>28.3 MB</td>
@@ -716,14 +752,16 @@ worker processes per GPU.</p>
 one sample costs about 1.06 × 10¹⁵ FLOPs: 6 FLOPs per parameter per
 token for the linear layers, the causal attention terms, and one extra
 forward pass for recomputation (§2; our derivation). An H100 delivers
-989.5 × 10¹² dense BF16 FLOP/s (P2.4). At 40% of that, one sample takes
-about 2.7 s. With NV-Reason-CT’s 128 GPUs, that is about 48 CTs per
-second: 1.3 GB/s of preprocessed float32 volumes, or about 13 GB/s if
-the raw 268 MB volumes were read and preprocessed on the fly. Processor
-time per CT for reading and preprocessing on the fly is of the order of
-seconds. DeepTumorVQA measured, while evaluating agents rather than
-training, that <span class="claim"
-src="2605.09679v1#A6.SS0.SSS0.Px1.p1">loading and processing one NIfTI
+989.5 × 10¹² dense BF16 FLOP/s
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).
+At 40% of that, one sample takes about 2.7 s. With NV-Reason-CT’s 128
+GPUs, that is about 48 CTs per second: 1.3 GB/s of preprocessed float32
+volumes, or about 13 GB/s if the raw 268 MB volumes were read and
+preprocessed on the fly. Processor time per CT for reading and
+preprocessing on the fly is of the order of seconds. DeepTumorVQA
+measured, while evaluating agents rather than training, that <span
+class="claim" src="2605.09679v1#A6.SS0.SSS0.Px1.p1">loading and
+processing one NIfTI
 file</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A6.SS0.SSS0.Px1.p1">Chen et al. 2026a, Appendix f Agent Tool Cache Pre-computation, ‘Why pre-computation is needed’</a></span></span>
 at native resolution takes about 3–4 s. We take 3.5 s as the order of
 magnitude for preprocessing one CT on the fly. At 3.5 s per CT and 2.7 s
@@ -752,11 +790,12 @@ evaluation, not in a training loader.</p>
 </div>
 <h3 id="caching-the-deterministic-steps">Caching the deterministic
 steps</h3>
-<p>P1.1 describes the split that makes loading cheap: the deterministic
-steps (reading, rescaling to Hounsfield units, reorientation,
-resampling, intensity mapping) are done once and stored, and only the
-random steps (crops, intensity jitter) run every epoch. MONAI provides
-this split as dataset classes. <span class="claim"
+<p><a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+describes the split that makes loading cheap: the deterministic steps
+(reading, rescaling to Hounsfield units, reorientation, resampling,
+intensity mapping) are done once and stored, and only the random steps
+(crops, intensity jitter) run every epoch. MONAI provides this split as
+dataset classes. <span class="claim"
 src="2211.02701v1#S2.SS7.SSS2.p3">CacheDataset provides the ability to
 cache deterministic operations in a pre-processing
 pipeline</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.02701v1#S2.SS7.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS7.SSS2.p3">Cardoso et al. 2022, Section 2.7 Datasets and IO, ‘2.7.2 Extended dataset functionality’</a></span></span>
@@ -788,12 +827,13 @@ copy the same data to GPU memory for random transforms or network
 computation for every
 epoch</span><label id="note-15" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.02701v1#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Cardoso et al. 2022, Section 3.4 Benchmarks</a></span></span>.
 Storage formats that read a slice or crop without decompressing the
-whole volume help here (P1.1): on uncompressed NIfTI files nibabel’s
-array proxy reads only what is sliced (a gzip-compressed .nii.gz must
-still be decompressed up to the slice, though the whole volume need not
-be held in memory), since <span class="claim"
-src="url_nipy-org-nibabel-images-and-memory-html#p31">the slicing call
-will only load the data from disk that you
+whole volume help here
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>):
+on uncompressed NIfTI files nibabel’s array proxy reads only what is
+sliced (a gzip-compressed .nii.gz must still be decompressed up to the
+slice, though the whole volume need not be held in memory), since <span
+class="claim" src="url_nipy-org-nibabel-images-and-memory-html#p31">the
+slicing call will only load the data from disk that you
 need</span><label id="note-16" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nipy.org/nibabel/images_and_memory.html" target="_blank" rel="noopener" title="paragraph p31">Images and memory#, Saving time and memory</a></span></span>,
 and <span class="term"
 data-def="A simple file format for tensors that can be memory-mapped and read lazily."
@@ -858,10 +898,12 @@ object</span><label id="note-24" for="sn-26" class="margin-toggle sidenote-numbe
 The failure case is therefore a file whose stored values were never
 converted to Hounsfield units and whose header does not say how to
 convert them, for example after a DICOM-to-NIfTI conversion that dropped
-the DICOM rescale slope and intercept (P1.1). The check that catches it
-is the intensity assertion of P1.1 (air near −1000 HU), run on every
-cached volume. A token cache built from wrongly scaled volumes carries
-the error into every epoch.</p>
+the DICOM rescale slope and intercept
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>).
+The check that catches it is the intensity assertion of
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+(air near −1000 HU), run on every cached volume. A token cache built
+from wrongly scaled volumes carries the error into every epoch.</p>
 </details>
 </section>
 <section id="memory-of-a-training-step-at-15000-tokens" class="core">
@@ -928,7 +970,8 @@ M_{\text{layer}} = 2S\,(6d + 2 n_{kv} d_h + 3f) \;+\; \begin{cases} 4aS &amp; \t
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">a = 32</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">n_{kv} = 8</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>h</mi></msub><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">d_h = 128</annotation></semantics></math>;
-P2.4) the first term is 139,264 bytes per token, and 139,392 with the
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>)
+the first term is 139,264 bytes per token, and 139,392 with the
 fused-attention term. At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>14</mn><mo>,</mo><mn>848</mn></mrow><annotation encoding="application/x-tex">S = 14{,}848</annotation></semantics></math>
 that is 1.93 GiB per layer and 61.7 GiB for 32 layers. The softmax
@@ -1048,8 +1091,9 @@ Computing logits only at the 1,024 text positions cuts this to 1.05 GB
 (our derivation). A training script that computes logits for every
 position and masks the loss afterwards pays the full 15.2 GB.</p>
 <h3 id="totals-per-gpu">Totals per GPU</h3>
-<p>Adding model states (P3.2) to the activations gives the memory of one
-step. For Llama-3.1-8B at
+<p>Adding model states
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>)
+to the activations gives the memory of one step. For Llama-3.1-8B at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>14</mn><mo>,</mo><mn>848</mn></mrow><annotation encoding="application/x-tex">S = 14{,}848</annotation></semantics></math>
 on eight GPUs (our derivation; GiB = 2³⁰ bytes):</p>
 <table>
@@ -1132,15 +1176,16 @@ LoRA and QLoRA</h3>
 <p><span class="term"
 data-def="Low-rank adaptation: fine-tuning a large network by learning small low-rank updates to some of its weight matrices while the rest stay frozen."
 tabindex="0">LoRA</span> trains small matrices beside frozen weights
-(P3.2). With rank 16 on all seven linear maps of every layer,
-Llama-3.1-8B gains 41.9 million trainable parameters, 0.52% of its 8.03
-billion (0.29% for the 70B model; our derivation). The model states fall
-from 16 to about 2 bytes per parameter, since the frozen weights need no
-gradients or optimiser states. The activations do not fall at all: the
-backward pass must still carry gradients through every frozen layer to
-reach the adapters of earlier layers, and through those layers it needs
-the same stored inputs. Row 6 of the table shows the consequence:
-without recomputation, LoRA on one CT needs 78 GiB, almost all of it
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>).
+With rank 16 on all seven linear maps of every layer, Llama-3.1-8B gains
+41.9 million trainable parameters, 0.52% of its 8.03 billion (0.29% for
+the 70B model; our derivation). The model states fall from 16 to about 2
+bytes per parameter, since the frozen weights need no gradients or
+optimiser states. The activations do not fall at all: the backward pass
+must still carry gradients through every frozen layer to reach the
+adapters of earlier layers, and through those layers it needs the same
+stored inputs. Row 6 of the table shows the consequence: without
+recomputation, LoRA on one CT needs 78 GiB, almost all of it
 activations.</p>
 <p>QLoRA stores the frozen weights in 4 bits and <span class="claim"
 src="2305.14314v1#abstract">backpropagates gradients through a frozen,
@@ -1181,10 +1226,12 @@ sizes. The CT papers that report their set-up mostly use sharding with
 recomputation on 2 to 128 GPUs. Few report what a run cost.</p>
 </div>
 <h3 id="sharding-the-model-states">Sharding the model states</h3>
-<p>ZeRO and FSDP (P3.2) divide the 16 bytes per parameter over the
-data-parallel GPUs. Before a layer is computed, its parameters are
-gathered: <span class="claim" src="2304.11277v2#S3.p2">FSDP needs to
-recover the unsharded parameters before corresponding
+<p>ZeRO and FSDP
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>)
+divide the 16 bytes per parameter over the data-parallel GPUs. Before a
+layer is computed, its parameters are gathered: <span class="claim"
+src="2304.11277v2#S3.p2">FSDP needs to recover the unsharded parameters
+before corresponding
 computations</span><label id="note-38" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Zhao et al. 2023b, 3. System Design</a></span></span>.
 For Llama-3.1-8B on eight GPUs this cuts the model states from 119.7 to
 15.0 GiB per GPU (§2). It does not touch the 61.7 GiB of activations of
@@ -1258,7 +1305,8 @@ needed. It becomes needed when the token count grows: a 512³ thin-slice
 volume with 8³ patches would give 64³ = 262,144 tokens, and its
 attention FLOPs, which grow with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>2</mn></msup><annotation encoding="application/x-tex">S^2</annotation></semantics></math>,
-would exceed the linear layers’ by far (P2.4).</p>
+would exceed the linear layers’ by far
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).</p>
 <h3 id="training-set-ups-in-the-ct-literature">Training set-ups in the
 CT literature</h3>
 <p>The CT papers that report their training set-up do so in a sentence
@@ -1345,7 +1393,8 @@ or two:</p>
 <td>yes</td>
 </tr>
 <tr>
-<td>BTB3D (report generation)</td>
+<td><a class="ext" href="https://github.com/ibrahimethemhamamci/BTB3D" target="_blank" rel="noopener">BTB3D</a>
+(report generation)</td>
 <td>40 H100</td>
 <td>ZeRO-3</td>
 <td>not stated</td>
@@ -1402,9 +1451,10 @@ src="2403.17834v5#Sx4.SSx10.p3">the multimodal projector, along with
 Low-Rank Adaptation (LORA) weights for the LLM with rank 128 and alpha
 256</span><label id="note-51" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx10.p3" target="_blank" rel="noopener" title="paragraph Sx4.SSx10.p3">Hamamci et al. 2024b, Developing the CT-CHAT model</a></span></span>.
 §2’s model states of 1,051 GiB rule out full fine-tuning of a 70B model
-on four 80 GB GPUs. CheapCT ran <span class="claim"
-src="2607.22771v3#A3.SS2.p5">the 70B backbone included under LoRA and
-gradient
+on four 80 GB GPUs.
+<a class="ext" href="https://github.com/renjie-liang/CheapCT" target="_blank" rel="noopener">CheapCT</a>
+ran <span class="claim" src="2607.22771v3#A3.SS2.p5">the 70B backbone
+included under LoRA and gradient
 checkpointing</span><label id="note-52" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#A3.SS2.p5" target="_blank" rel="noopener" title="paragraph A3.SS2.p5">Liang et al. 2026b, C.2 Implementation details</a></span></span>
 on a single 192 GB B200.</p>
 <details class="deep" id="compute-budgets"><summary>Compute budgets <span class="lvl-tag">Research level</span></summary>
@@ -1458,15 +1508,16 @@ which it does not report.</p>
 <h2>4. Reinforcement-learning rollouts</h2>
 <div class="l1">
 <p><strong>In short.</strong> Reinforcement learning after supervised
-fine-tuning (P4.2) needs the model to write several candidate reports
-for the same CT and compare their rewards. Each candidate needs the
-model’s cached keys and values for the whole CT, which is most of its
-input. Computed separately for eight candidates, these caches take eight
-times the memory; shared between the candidates, they are stored once.
-For Llama-3.1-8B and one CT, sharing cuts the cache from 14.5 to 2.7
-GiB. The generating and the learning phases also want different GPU
-layouts, which RL training systems handle by moving the model between
-them.</p>
+fine-tuning
+(<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>)
+needs the model to write several candidate reports for the same CT and
+compare their rewards. Each candidate needs the model’s cached keys and
+values for the whole CT, which is most of its input. Computed separately
+for eight candidates, these caches take eight times the memory; shared
+between the candidates, they are stored once. For Llama-3.1-8B and one
+CT, sharing cuts the cache from 14.5 to 2.7 GiB. The generating and the
+learning phases also want different GPU layouts, which RL training
+systems handle by moving the model between them.</p>
 </div>
 <h3 id="kv-cache-of-a-rollout-group">KV cache of a rollout group</h3>
 <p>Group relative policy optimisation (GRPO) <span class="claim"
@@ -1483,14 +1534,16 @@ and <span class="claim" src="2402.03300v3#S4.SS1.SSS2.p1">these rewards
 are normalised by subtracting the group average and dividing by the
 group standard
 deviation</span><label id="note-62" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.03300v3#S4.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS2.p1">Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.2 Outcome Supervision RL with GRPO’</a></span></span>.
-P4.2 covers the objective and the rewards used for radiology reports.
-Here we count what generating the group costs.</p>
+<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
+covers the objective and the rewards used for radiology reports. Here we
+count what generating the group costs.</p>
 <p>For a CT model the “question” is the CT’s 13,824 visual tokens plus a
 prompt, and each of the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
-outputs is a report. Generation is the decode phase of P2.4: every
-output token attends to the keys and values of all earlier tokens, which
-are kept in the <span class="term"
+outputs is a report. Generation is the decode phase of
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>:
+every output token attends to the keys and values of all earlier tokens,
+which are kept in the <span class="term"
 data-def="During generation, the stored keys and values of all earlier tokens, so each new token attends to them without recomputing; its memory grows with the sequence length."
 tabindex="0">KV cache</span>. If each of the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
@@ -1523,14 +1576,18 @@ visual tokens,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
 tokens of prompt and output per sample, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
-bytes of cache per token (P2.4’s formula:
+bytes of cache per token
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>’s
+formula:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn><mo>⋅</mo><msub><mi>L</mi><mtext mathvariant="normal">cache</mtext></msub><mo>⋅</mo><msub><mi>n</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub><mo>⋅</mo><msub><mi>d</mi><mi>h</mi></msub><mo>⋅</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">k = 2 \cdot L_{\text{cache}} \cdot n_{kv} \cdot d_h \cdot b</annotation></semantics></math>):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mtext mathvariant="normal">separate</mtext></msub><mo>=</mo><mi>G</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mi>v</mi></msub><mo>+</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>k</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>M</mi><mtext mathvariant="normal">shared</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mi>v</mi></msub><mo>+</mo><mi>G</mi><mspace width="0.167em"></mspace><mi>T</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>k</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
 M_{\text{separate}} = G\,(N_v + T)\,k, \qquad M_{\text{shared}} = (N_v + G\,T)\,k.
 </annotation></semantics></math></p>
 <p>For Llama-3.1-8B,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
-= 131,072 bytes (P2.4). With
+= 131,072 bytes
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).
+With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">G = 8</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>v</mi></msub><mo>=</mo><mn>13</mn><mo>,</mo><mn>824</mn></mrow><annotation encoding="application/x-tex">N_v = 13{,}824</annotation></semantics></math>,
 and
@@ -1603,11 +1660,13 @@ samples as branches of one sequence.</p>
 <details class="deep" id="hybrid-layers-and-the-rollout-cache"><summary>Hybrid layers and the rollout cache <span class="lvl-tag">Research level</span></summary>
 <p>Counting every layer as an attention layer overstates the cache of a
 hybrid model. A layout of 36 full-attention layers with 8 key/value
-heads of 128, that of Qwen3-4B (P2.4), stores 147,456 bytes per token:
-16.31 GiB separate and 3.02 GiB shared for the group above. Qwen3.5-4B,
-despite the similar name, caches keys and values in only 8 of its
-layers: 3.63 and 0.67 GiB (our derivation). The relative saving, 81.5%,
-is the same for every model because it depends only on
+heads of 128, that of Qwen3-4B
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>),
+stores 147,456 bytes per token: 16.31 GiB separate and 3.02 GiB shared
+for the group above. Qwen3.5-4B, despite the similar name, caches keys
+and values in only 8 of its layers: 3.63 and 0.67 GiB (our derivation).
+The relative saving, 81.5%, is the same for every model because it
+depends only on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>v</mi></msub><annotation encoding="application/x-tex">N_v</annotation></semantics></math>,
 and
@@ -1640,14 +1699,18 @@ tabindex="0">picture archive (PACS)</span>. A DICOM router forwards
 chest CTs to the AI system.</li>
 <li><em>Series selection.</em> Rules on the DICOM headers choose one
 reconstruction (slice thickness, kernel, body part), as in training
-(P1.1).</li>
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>).</li>
 <li><em>Preprocessing.</em> Rescale to Hounsfield units, reorient,
-resample, and crop to the model’s input contract (P1.1), with the
-automatic checks of P1.1 on every study.</li>
+resample, and crop to the model’s input contract
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>),
+with the automatic checks of
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+on every study.</li>
 <li><em>Encoder and projector.</em> One forward pass, producing
 NV-Reason-CT’s 13,824 tokens.</li>
 <li><em>Language model.</em> Prefill of the visual and prompt tokens,
-then decoding of the draft (P2.4).</li>
+then decoding of the draft
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).</li>
 <li><em>Storage and display.</em> The draft and any structured findings
 go back to the archive or the reporting system, linked to the
 study.</li>
@@ -1658,9 +1721,10 @@ draft, and signs the report.</li>
 <p><strong>Figure 4.</strong> The path of one chest CT from scanner to
 signed report through a report-drafting system, with the lecture that
 covers each stage and the interface at each step. Stages 4–5 (encoder
-and language model) take seconds on one GPU (P2.4), and stage 3 runs on
-processors (§1). The stages around it are where the model meets the
-hospital’s systems, and the last one is a person.</p>
+and language model) take seconds on one GPU
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>),
+and stage 3 runs on processors (§1). The stages around it are where the
+model meets the hospital’s systems, and the last one is a person.</p>
 </div>
 <p>The interface of stage 6 has a standard. The AI Results (AIR) profile
 of Integrating the Healthcare Enterprise (IHE), a standards body for
@@ -1706,7 +1770,8 @@ into reports and medical
 records</span><label id="note-79" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="paragraph p63">Integrating the Healthcare Enterprise, Introduction to This Supplement 200, ¶22</a></span></span>.
 The standard therefore covers structured findings, measurements, and
 segmentations, but not the drafted text, which is one more argument for
-generating structured findings alongside the text (P4.4).</p>
+generating structured findings alongside the text
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>).</p>
 <p>The last stage is fixed by the state of the field: the 5C Network
 review states that <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p3">no
@@ -1719,23 +1784,27 @@ autonomously</span><label id="note-81" for="sn-89" class="margin-toggle sidenote
 A 3D CT report generator is therefore engineered today as a drafting aid
 with a person at stage 7.</p>
 <h3 id="latency">Latency</h3>
-<p>P2.4 derived the time of stages 4–5. For Llama-3.1-8B and an
-uncompressed CT, ORCA measured <span class="claim"
-src="2608.00345v1#Sx4.T8">371.5 ms of prefill and 1.84 s per report on a
-B200, and out of memory on a 24 GB
+<p><a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+derived the time of stages 4–5. For Llama-3.1-8B and an uncompressed CT,
+ORCA measured <span class="claim" src="2608.00345v1#Sx4.T8">371.5 ms of
+prefill and 1.84 s per report on a B200, and out of memory on a 24 GB
 L4</span><label id="note-82" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx4.T8" target="_blank" rel="noopener" title="paragraph Sx4.T8">Liang et al. 2026c, Table 8</a></span></span>.
 Whether seconds are acceptable depends on when the draft is needed.</p>
 <ul>
 <li><em>Pre-drafting from the worklist.</em> The draft is prepared when
 the study arrives, and the radiologist opens it minutes to hours later.
-Latency is irrelevant as long as throughput keeps up with arrivals. P2.4
+Latency is irrelevant as long as throughput keeps up with arrivals.
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
 estimated thousands of reports per hour on one H100.</li>
 <li><em>Interactive questions.</em> A radiologist asks about the open
-study. The time to first token is the prefill (P2.4), which a prefix
-cache of the CT’s visual tokens shortens for every question after the
-first (§4).</li>
-<li><em>Agent pipelines</em> (P4.3) call several models or tools per
-study. The 5C review lists for modular pipelines <span class="claim"
+study. The time to first token is the prefill
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>),
+which a prefix cache of the CT’s visual tokens shortens for every
+question after the first (§4).</li>
+<li><em>Agent pipelines</em>
+(<a class="lec" href="../p4-3-agents/index.html" title="P4.3 Agents">P4.3</a>)
+call several models or tools per study. The 5C review lists for modular
+pipelines <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p46">error
 propagation, higher latency, cannot discover unanticipated findings,
 complex
@@ -1748,7 +1817,9 @@ millisecond</span><label id="note-84" for="sn-92" class="margin-toggle sidenote-
 </ul>
 <h3 id="serving-software">Serving software</h3>
 <p>General LLM serving engines provide batching, paged caches, and
-prefix caching (P2.4). vLLM reported that it <span class="claim"
+prefix caching
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).
+vLLM reported that it <span class="claim"
 src="2309.06180v1#abstract">improves the throughput of popular LLMs by
 2-4× with the same level of
 latency</span><label id="note-85" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kwon et al. 2023, abstract</a></span></span>
@@ -1779,14 +1850,17 @@ src="2607.22771v3#A3.SS2.p4">vLLM shifts CE-F1 by about 0.01 from
 floating-point kernel order, and it leaves the encoder ranking
 unchanged</span><label id="note-88" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#A3.SS2.p4" target="_blank" rel="noopener" title="paragraph A3.SS2.p4">Liang et al. 2026b, C.2 Implementation details</a></span></span>
 (CE-F1: clinical-efficacy F1, computed on findings extracted from the
-report; P4.4). A shift of 0.01 in clinical F1 is within the differences
-that papers report between systems (P4.4), so the deployed path, not
-only the trained checkpoint, is what an evaluation must cover.
-LightAlign’s inference code builds a kernel check of this kind into
-every run for its fused scaled dot-product attention: <span
-class="claim" src="hf_yipengsun_lightalign-ctrate#p16">each process
-checks it once against the reference attention on a reduced volume, and
-stops if the cosine is below
+report;
+<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>).
+A shift of 0.01 in clinical F1 is within the differences that papers
+report between systems
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>),
+so the deployed path, not only the trained checkpoint, is what an
+evaluation must cover. LightAlign’s inference code builds a kernel check
+of this kind into every run for its fused scaled dot-product attention:
+<span class="claim" src="hf_yipengsun_lightalign-ctrate#p16">each
+process checks it once against the reference attention on a reduced
+volume, and stops if the cosine is below
 0.9999</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>.</p>
 </section>
 <section id="quantisation-audits" class="core">
@@ -1794,9 +1868,10 @@ stops if the cosine is below
 <div class="l1">
 <p><strong>In short.</strong> Storing weights and the cache in 8 instead
 of 16 bits roughly doubles the number of CTs one GPU can serve at once
-(P2.4). The clinical evidence, all from text-only language models, finds
-8-bit weights nearly harmless on multiple-choice accuracy and 4-bit
-weights harmful in ways that accuracy does not reveal: larger losses on
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).
+The clinical evidence, all from text-only language models, finds 8-bit
+weights nearly harmless on multiple-choice accuracy and 4-bit weights
+harmful in ways that accuracy does not reveal: larger losses on
 emergency questions, more compliance with harmful requests, and
 explanations that no longer support the answer. We found no study that
 quantises a 3D CT vision–language model. An audit of a quantised CT
@@ -1804,12 +1879,13 @@ model therefore has to measure, on the deployed model and serving path,
 the things these studies found to move.</p>
 </div>
 <h3 id="results-of-p2.4">Results of P2.4</h3>
-<p>P2.4 covers number formats, outlier-aware methods (LLM.int8, GPTQ,
-AWQ, SmoothQuant), and the effect of quantisation on memory and time.
-Its clinical evidence, in brief: in a study of five 7–8B text models,
-<span class="claim" src="2609.22216v1#Sx5.SSx1.p1">across all five
-models and the three MCQ-style benchmarks (MedQA, MedMCQA, Med-HALT),
-INT8 GPTQ degradation never exceeds −1.9% relative to the FP16
+<p><a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+covers number formats, outlier-aware methods (LLM.int8, GPTQ, AWQ,
+SmoothQuant), and the effect of quantisation on memory and time. Its
+clinical evidence, in brief: in a study of five 7–8B text models, <span
+class="claim" src="2609.22216v1#Sx5.SSx1.p1">across all five models and
+the three MCQ-style benchmarks (MedQA, MedMCQA, Med-HALT), INT8 GPTQ
+degradation never exceeds −1.9% relative to the FP16
 baseline</span><label id="note-89" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx1.p1" target="_blank" rel="noopener" title="paragraph Sx5.SSx1.p1">Twagirayezu and Mitra 2026, INT8 GPTQ Preserves Performance on MCQ Benchmarks</a></span></span>,
 while under INT4 <span class="claim" src="2609.22216v1#Sx5.SSx2.p1">on
 MedMCQA, degradation ranges from −19.7% (BioMistral-7B) to +0.0%
@@ -1841,8 +1917,9 @@ cache.</p>
 <tbody>
 <tr>
 <td>Task accuracy by format</td>
-<td>Report metrics (clinical F1 per finding, P4.4), visual question
-answering (VQA), each prompt format in use</td>
+<td>Report metrics (clinical F1 per finding,
+<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>),
+visual question answering (VQA), each prompt format in use</td>
 <td>Llama-3.1-8B, INT4: −11.2% on MedMCQA but −23.0% on HealthBench</td>
 </tr>
 <tr>
@@ -1936,7 +2013,8 @@ These are averages over the four models on MedExpQA, the most affected
 of the study’s three benchmarks. On the other two, <span class="claim"
 src="acl_2026.emnlp-main.1828#p61">OSTQuant causes less severe rationale
 degradation</span><sup class="sn-ref"><a href="#note-99" title="Same source as note 99">99</a></sup>.
-That setting is more aggressive than weight-only INT4 (P2.4).</p>
+That setting is more aggressive than weight-only INT4
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).</p>
 <p>On calibration, a study of three 7B Mistral variants (a base model,
 the biomedical BioMistral, and an instruction-tuned checkpoint), each
 run at FP16, INT8, and INT4 on classification of sentences from medical
@@ -2006,19 +2084,22 @@ accepts variable volume sizes may not.</p>
 <p>Two limits apply. Segmentation Dice measures something different from
 the features a language model reads, and the study tested INT8 only.</p>
 <details class="deep" id="a-deployment-decision"><summary>A deployment decision <span class="lvl-tag">Research level</span></summary>
-<p>Putting P2.4’s capacity arithmetic and the audit together gives a
-decision rule that follows from the evidence, not a published protocol.
-Serve the vision encoder in BF16, or in INT8 after checking its outputs
-against BF16 on the deployment’s own CTs. Serve the language model’s
-weights and cache in BF16 or 8-bit formats. 8-bit weights have the best
-evidence of small effects, with the emergency-subgroup exception as a
-reason to audit urgent findings separately. Treat 4-bit weights, and
-4-bit activations or cache, as a separate model that must pass every row
-of the audit table on report generation, with the audited engine and
-kernels. The memory gained from 8 bits is large: in P2.4’s capacity
-model, halving the bytes of weights and cache roughly doubles the number
-of CTs that fit beside the weights, which is often enough to avoid 4
-bits altogether.</p>
+<p>Putting
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>’s
+capacity arithmetic and the audit together gives a decision rule that
+follows from the evidence, not a published protocol. Serve the vision
+encoder in BF16, or in INT8 after checking its outputs against BF16 on
+the deployment’s own CTs. Serve the language model’s weights and cache
+in BF16 or 8-bit formats. 8-bit weights have the best evidence of small
+effects, with the emergency-subgroup exception as a reason to audit
+urgent findings separately. Treat 4-bit weights, and 4-bit activations
+or cache, as a separate model that must pass every row of the audit
+table on report generation, with the audited engine and kernels. The
+memory gained from 8 bits is large: in
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>’s
+capacity model, halving the bytes of weights and cache roughly doubles
+the number of CTs that fit beside the weights, which is often enough to
+avoid 4 bits altogether.</p>
 </details>
 </section>
 <section id="regulation-and-licences" class="core">
@@ -2039,8 +2120,9 @@ MedGemma’s terms require regulatory authorisation where applicable.</p>
 </div>
 <h3 id="united-states">United States</h3>
 <p>Software intended for diagnosis is a device, and the FDA keeps a list
-of AI-enabled devices that it has authorised. P2.4 noted that <span
-class="claim"
+of AI-enabled devices that it has authorised.
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+noted that <span class="claim"
 src="url_fda-gov-medical-devices-software-medical-device-samd-artific#p3">the
 list is not a comprehensive resource of AI-enabled medical
 devices</span><label id="note-110" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices" target="_blank" rel="noopener" title="paragraph p3">List of Artificial Intelligence-Enabled Medical Devices, Contents of the AI-Enabled Medical Devices List</a></span></span>
@@ -2297,7 +2379,8 @@ from when do the corresponding obligations apply?</li>
 Answers
 </summary>
 <ol type="1">
-<li>Gradients and optimiser states (14 bytes per parameter more; P3.2),
+<li>Gradients and optimiser states (14 bytes per parameter more;
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>),
 activations, and logits. Activations scale with the sequence length
 (linearly with fused attention, quadratically without). Logits scale
 with the number of positions where the loss is computed. Model states do
@@ -2361,6 +2444,7 @@ obligations apply from 2 August 2028 (§7).</li>
 </section>
 
 
+<nav class="lecnav"><span class="prev"><a class="lec" href="../p4-4-evaluation/index.html">← P4.4 Evaluation</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5) →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol><li><span>5C Network report 2026. </span>From Slices to Reports: The State of AI in Cross-Sectional Medical Imaging. <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" rel="noopener">https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf</a></li><li><span>AI Act Service Desk - Article 113: Entry into force and appl. </span>AI Act Service Desk - Article 113: Entry into force and application. <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113" rel="noopener">https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113</a></li><li><span>AI Act Service Desk - Article 6: Classification rules for hi. </span>AI Act Service Desk - Article 6: Classification rules for high-risk AI systems. <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-6" rel="noopener">https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-6</a></li><li><span>AI-Enabled Device Software Functions. </span><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/artificial-intelligence-enabled-device-software-functions-lifecycle-management-and-marketing" rel="noopener">https://www.fda.gov/regulatory-information/search-fda-guidance-documents/artificial-intelligence-enabled-device-software-functions-lifecycle-management-and-marketing</a></li><li><span>Automatic Prefix Caching¶. </span><a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html" rel="noopener">https://docs.vllm.ai/en/latest/design/prefix_caching.html</a></li><li><span>Fan Bai, Yuxin Du, Tiejun Huang, Max Q. -H. Meng, Bo Zhao. </span>M3D: Advancing 3D Medical Image Analysis with Multi-Modal Large Language Models. <a href="https://arxiv.org/abs/2404.00578" rel="noopener">https://arxiv.org/abs/2404.00578</a></li><li><span>Best Medical LLM (2026): Open-Source Models Compared. </span><a href="https://vdf.ai/blog/best-medical-llm/" rel="noopener">https://vdf.ai/blog/best-medical-llm/</a></li><li><span>M. Jorge Cardoso, Wenqi Li, Richard Brown, Nic Ma, Eric Kerfoot, Yiheng Wang, Benjamin Murrey, Andriy Myronenko, Can Zhao, Dong Yang, Vishwesh Nath, Yufan He, Ziyue Xu, Ali Hatamizadeh, Andriy Myronenko, Wentao Zhu, Yun Liu, Mingxin Zheng, Yucheng Tang, Isaac Yang, Michael Zephyr, Behrooz Hashemian, Sachidanand Alle, Mohammad Zalbagi Darestani, Charlie Budd, Marc Modat, Tom Vercauteren, Guotai Wang, Yiwen Li, Yipeng Hu, Yunguan Fu, Benjamin Gorman, Hans Johnson, Brad Genereaux, Barbaros S. Erdal, Vikash Gupta, Andres Diaz-Pinto, Andre Dourson, Lena Maier-Hein, Paul F. Jaeger, Michael Baumgartner, Jayashree Kalpathy-Cramer, Mona Flores, Justin Kirby, Lee A. D. Cooper, Holger R. Roth, Daguang Xu, David Bericat, Ralf Floca, S. Kevin Zhou, Haris Shuaib, Keyvan Farahani, Klaus H. Maier-Hein, Stephen Aylward, Prerna Dogra, Sebastien Ourselin, Andrew Feng. </span>MONAI: An open-source framework for deep learning in healthcare. <a href="https://arxiv.org/abs/2211.02701" rel="noopener">https://arxiv.org/abs/2211.02701</a></li><li><span>Tianqi Chen, Bing Xu, Chiyuan Zhang, Carlos Guestrin. </span>Training Deep Nets with Sublinear Memory Cost. <a href="https://arxiv.org/abs/1604.06174" rel="noopener">https://arxiv.org/abs/1604.06174</a></li><li><span>Zhixuan Chen, Luyang Luo, Yequan Bie, Hao Chen. </span>Dia-LLaMA: Towards Large Language Model-driven CT Report Generation. <a href="https://arxiv.org/abs/2403.16386" rel="noopener">https://arxiv.org/abs/2403.16386</a></li><li><span>Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, Boyan Wang, Liang He, Xinze Zhou, Sezgin Er, Ibrahim Ethem Hamamci, Zongwei Zhou, Alan Yuille. </span>DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents. <a href="https://arxiv.org/abs/2605.09679" rel="noopener">https://arxiv.org/abs/2605.09679</a></li><li><span>Curia model card. </span>raidium/curia. <a href="https://huggingface.co/raidium/curia/raw/main/README.md" rel="noopener">https://huggingface.co/raidium/curia/raw/main/README.md</a></li><li><span>Tri Dao. </span>FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning. <a href="https://arxiv.org/abs/2307.08691" rel="noopener">https://arxiv.org/abs/2307.08691</a></li><li><span>Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, Christopher Ré. </span>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. <a href="https://arxiv.org/abs/2205.14135" rel="noopener">https://arxiv.org/abs/2205.14135</a></li><li><span>Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, Luke Zettlemoyer. </span>QLoRA: Efficient Finetuning of Quantized LLMs. <a href="https://arxiv.org/abs/2305.14314" rel="noopener">https://arxiv.org/abs/2305.14314</a></li><li><span>Federal Register, Volume 89 Issue 233 (Wednesday, December 4. </span>Federal Register, Volume 89 Issue 233 (Wednesday, December 4, 2024). <a href="https://www.govinfo.gov/content/pkg/FR-2024-12-04/html/2024-28361.htm" rel="noopener">https://www.govinfo.gov/content/pkg/FR-2024-12-04/html/2024-28361.htm</a></li><li><span>Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, Furkan Almas, Ayse Gulnihan Simsek, Sevval Nil Esirgun, Irem Dogan, Omer Faruk Durugol, Benjamin Hou, Suprosanna Shit, Weicheng Dai, Murong Xu, Hadrien Reynaud, Muhammed Furkan Dasdelen, Bastian Wittmann, Tamaz Amiranashvili, Enis Simsar, Mehmet Simsar, Emine Bensu Erdemir, Abdullah Alanbay, Anjany Sekuboyina, Berkan Lafci, Ahmet Kaplan, Zhiyong Lu, Malgorzata Polacin, Bernhard Kainz, Christian Bluethgen, Kayhan Batmanghelich, Mehmet Kemal Ozdemir, Bjoern Menze. </span>Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography. <a href="https://arxiv.org/abs/2403.17834" rel="noopener">https://arxiv.org/abs/2403.17834</a></li><li><span>Ibrahim Ethem Hamamci, Sezgin Er, Suprosanna Shit, Hadrien Reynaud, Dong Yang, Pengfei Guo, Marc Edgar, Daguang Xu, Bernhard Kainz, Bjoern Menze. </span>Better Tokens for Better 3D: Advancing Vision-Language Modeling in 3D Medical Imaging. <a href="https://arxiv.org/abs/2510.20639" rel="noopener">https://arxiv.org/abs/2510.20639</a></li><li><span>Constantin Ulrich Harsy, Tassilo Wald, Karol Gotkowski, Yannick Kirchhoff, Marcel Knopp, Maximilian Rokuss, Elisa Stegmeier, Philipp Schader, Dasha Trofimova, Raphael Stock, Kim-Celine Kahl, Stephen Schaumann, Selen Erkan, David Zimmerer, Stefan Denner, Moritz Langenberg, Sebastian Ziegler, Katharina Eckstein, Maximilian Fischer, Jonathan Suprijadi, Bálint Kovács, Benjamin Hamm, Anand Deshpande, Dimitrios Bounias, Nico Disch, Shuhan Xiao, Jessica Kächele, Jan Sellner, Rajesh Baidya, Jeremias Traub, Lars Krämer, Maximilian Zenk, Tim Rädsch, Stefan Dvoretskii, Robin Peretzke, Jonathan Deissler, Alexandra Ertl, Partha Ghosh, Kris Dreher, Stefan Dinkelacker, Annika Reinke, Evangelia Christodoulou, Numan Saeed, Yoland Savriama, Santiago Estrada, David Kügler, Laura Alexandra Daza Barragan, Cristina Isabel Gonzalez Osorio, Jan Peeken, Michael Baumgartner, Marvin Teichmann, Guillaume Chabin, Matthias Kirchler, Valentin Koch, for the ALFA study, Markus Hohenhaus, Dimitri Koslov, Nina Decker, Mohammad Yaqub, Arnd Heuser, Martin Reuter, Julia A. Schnabel, Tobias Heimann, Florin Ghesu, Paul Brachmann, Claus P. Heußel, Alexander Radbruch, Gianluca Brugnara, Aditya Rastogi, Martha Foltyn-Dumitru, Heinz-Peter Schlemmer, Ignaz Reicht, Julius C. Holzschuh, Michael Bach, Bram Stieltjes, Kai Schlamp, Lena Maier-Hein, Marco Nolden, Ralf Floca, Paul F. Jäger, Philipp Vollmuth, Fabian Isensee, Klaus H. Maier-Hein. </span>nnFoundation: 3D Foundation Models for Radiology. <a href="https://arxiv.org/abs/2609.26924" rel="noopener">https://arxiv.org/abs/2609.26924</a></li><li><span>Health AI Developer Foundations Terms of Use. </span><a href="https://developers.google.com/health-ai-developer-foundations/terms" rel="noopener">https://developers.google.com/health-ai-developer-foundations/terms</a></li><li><span>ibrahimhamamci/CT-RATE. </span><a href="https://huggingface.co/datasets/ibrahimhamamci/CT-RATE/raw/main/README.md" rel="noopener">https://huggingface.co/datasets/ibrahimhamamci/CT-RATE/raw/main/README.md</a></li><li><span>Images and memory#. </span><a href="https://nipy.org/nibabel/images_and_memory.html" rel="noopener">https://nipy.org/nibabel/images_and_memory.html</a></li><li><span>Integrating the Healthcare Enterprise. </span><a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" rel="noopener">https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf</a></li><li><span>Sam Ade Jacobs, Masahiro Tanaka, Chengming Zhang, Minjia Zhang, Shuaiwen Leon Song, Samyam Rajbhandari, Yuxiong He. </span>DeepSpeed Ulysses: System Optimizations for Enabling Training of Extreme Long Sequence Transformer Models. <a href="https://arxiv.org/abs/2309.14509" rel="noopener">https://arxiv.org/abs/2309.14509</a></li><li><span>Vijay Korthikanti, Jared Casper, Sangkug Lym, Lawrence McAfee, Michael Andersch, Mohammad Shoeybi, Bryan Catanzaro. </span>Reducing Activation Recomputation in Large Transformer Models. <a href="https://arxiv.org/abs/2205.05198" rel="noopener">https://arxiv.org/abs/2205.05198</a></li><li><span>Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, Ion Stoica. </span>Efficient Memory Management for Large Language Model Serving with PagedAttention. <a href="https://arxiv.org/abs/2309.06180" rel="noopener">https://arxiv.org/abs/2309.06180</a></li><li><span>Renjie Liang, Zijian Xu, Jinqian Pan, Chengkun Sun, Zhengkang Fan, Shawn Li, You Qin, Mei Liu, Jie Xu. </span>When Do Cheap Probes Predict Expensive Training? Probing 3D-CT Encoders for Text Generation. <a href="https://arxiv.org/abs/2607.22771" rel="noopener">https://arxiv.org/abs/2607.22771</a></li><li><span>Renjie Liang, Zijian Xu, Jinqian Pan, Chengkun Sun, Zhengkang Fan, Shawn Li, You Qin, Mei Liu, Jie Xu. </span>ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression. <a href="https://arxiv.org/abs/2608.00345" rel="noopener">https://arxiv.org/abs/2608.00345</a></li><li><span>LightAlign model card. </span>yipengsun/lightalign-ctrate. <a href="https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md" rel="noopener">https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md</a></li><li><span>List of Artificial Intelligence-Enabled Medical Devices. </span><a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices" rel="noopener">https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices</a></li><li><span>Hao Liu, Matei Zaharia, Pieter Abbeel. </span>Ring Attention with Blockwise Transformers for Near-Infinite Context. <a href="https://arxiv.org/abs/2310.01889" rel="noopener">https://arxiv.org/abs/2310.01889</a></li><li><span>Jianqin Liu, Weiwei Cao, Wanxing Chang, Ruifeng Yuan, Bowen Shi, Zhilin Zheng, Xianjie Zhang, Ling Zhang, Peng Wang, Jianpeng Zhang. </span>RadSight: Towards Perceptually Reliable Multimodal Radiology Image Understanding. <a href="https://arxiv.org/abs/2607.22293" rel="noopener">https://arxiv.org/abs/2607.22293</a></li><li><span>MONAI 1.0.0 documentation, Data. </span>Data#. <a href="https://monai.readthedocs.io/en/1.0.0/data.html" rel="noopener">https://monai.readthedocs.io/en/1.0.0/data.html</a></li><li><span>MONAI Bootcamp notebook, Datasets and caching. </span># Understanding MONAI Datasets, Caching, and Networks. <a href="https://raw.githubusercontent.com/nvahmadi/NVIDIA_CAMP_Workshop/main/02_MONAI_datasets_and_caching.ipynb" rel="noopener">https://raw.githubusercontent.com/nvahmadi/NVIDIA_CAMP_Workshop/main/02_MONAI_datasets_and_caching.ipynb</a></li><li><span>Andriy Myronenko, Dong Yang, Yucheng Tang, Baris Turkbey, Benjamin Simon, Stephanie Harmon, Rikhil Makwana, Mariam Aboian, Sena Azamat, Ibrahim Ethem Hamamci, Sezgin Er, Bjoern Menze, Zongwei Zhou, Wenxuan Li, Marc Edgar, Yufan He, Pengfei Guo, Daguang Xu. </span>NV-Reason-CT: 3D Visual Language Model for CT Analysis. <a href="https://arxiv.org/abs/2609.27511" rel="noopener">https://arxiv.org/abs/2609.27511</a></li><li><span>nibabel documentation, NIfTI images. </span>Working with NIfTI images#. <a href="https://nipy.org/nibabel/nifti_images.html" rel="noopener">https://nipy.org/nibabel/nifti_images.html</a></li><li><span>PYCAD blog on VoxForge. </span>VoxForge: Frozen 3D Foundation Model for MRI, CT, PET. <a href="https://pycad.co/blog/voxforge-frozen-3d-encoder-mri-ct-pet/" rel="noopener">https://pycad.co/blog/voxforge-frozen-3d-encoder-mri-ct-pet/</a></li><li><span>Chongyu Qu, Ritchie Zhao, Ye Yu, Bin Liu, Tianyuan Yao, Junchao Zhu, Bennett A. Landman, Yucheng Tang, Yuankai Huo. </span>Post-Training Quantization for 3D Medical Image Segmentation: A Practical Study on Real Inference Engines. <a href="https://arxiv.org/abs/2501.17343" rel="noopener">https://arxiv.org/abs/2501.17343</a></li><li><span>Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He. </span>ZeRO: Memory Optimizations Toward Training Trillion Parameter Models. <a href="https://arxiv.org/abs/1910.02054" rel="noopener">https://arxiv.org/abs/1910.02054</a></li><li><span>Anton Rasmussen, Hong Qin. </span>When Calibration Depends on the Scoring Rule: Quantized Biomedical LLM Classification. <a href="https://arxiv.org/abs/2608.03854" rel="noopener">https://arxiv.org/abs/2608.03854</a></li><li><span>renjie-liang/CheapCT. </span><a href="https://github.com/renjie-liang/CheapCT" rel="noopener">https://github.com/renjie-liang/CheapCT</a></li><li><span>Safetensors. </span><a href="https://huggingface.co/docs/safetensors/raw/main/README.md" rel="noopener">https://huggingface.co/docs/safetensors/raw/main/README.md</a></li><li><span>Antoine Saporta, Baptiste Callard, Corentin Dancette, Julien Khlaut, Charles Corbière, Leo Butsanets, Amaury Prat, Pierre Manceron. </span>Curia-2: Scaling Self-Supervised Learning for Radiology Foundation Models. <a href="https://arxiv.org/abs/2604.01987" rel="noopener">https://arxiv.org/abs/2604.01987</a></li><li><span>Andrew Sellergren, Sahar Kazemzadeh, Tiam Jaroensri, Atilla Kiraly, Madeleine Traverse, Timo Kohlberger, Shawn Xu, Fayaz Jamil, Cían Hughes, Charles Lau, Justin Chen, Fereshteh Mahvar, Liron Yatziv, Tiffany Chen, Bram Sterling, Stefanie Anna Baby, Susanna Maria Baby, Jeremy Lai, Samuel Schmidgall, Lu Yang, Kejia Chen, Per Bjornsson, Shashir Reddy, Ryan Brush, Kenneth Philbrick, Mercy Asiedu, Ines Mezerreg, Howard Hu, Howard Yang, Richa Tiwari, Sunny Jansen, Preeti Singh, Yun Liu, Shekoofeh Azizi, Aishwarya Kamath, Johan Ferret, Shreya Pathak, Nino Vieillard, Ramona Merhej, Sarah Perrin, Tatiana Matejovicova, Alexandre Ramé, Morgane Riviere, Louis Rouillard, Thomas Mesnard, Geoffrey Cideron, Jean-bastien Grill, Sabela Ramos, Edouard Yvinec, Michelle Casbon, Elena Buchatskaya, Jean-Baptiste Alayrac, Dmitry Lepikhin, Vlad Feinberg, Sebastian Borgeaud, Alek Andreev, Cassidy Hardin, Robert Dadashi, Léonard Hussenot, Armand Joulin, Olivier Bachem, Yossi Matias, Katherine Chou, Avinatan Hassidim, Kavi Goel, Clement Farabet, Joelle Barral, Tris Warkentin, Jonathon Shlens, David Fleet, Victor Cotruta, Omar Sanseviero, Gus Martins, Phoebe Kirk, Anand Rao, Shravya Shetty, David F. Steiner, Can Kirmizibayrak, Rory Pilgrim, Daniel Golden, Lin Yang. </span>MedGemma Technical Report. <a href="https://arxiv.org/abs/2507.05201" rel="noopener">https://arxiv.org/abs/2507.05201</a></li><li><span>Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y. K. Li, Y. Wu, Daya Guo. </span>DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models. <a href="https://arxiv.org/abs/2402.03300" rel="noopener">https://arxiv.org/abs/2402.03300</a></li><li><span>Guangming Sheng, Chi Zhang, Zilingfeng Ye, Xibin Wu, Wang Zhang, Ru Zhang, Yanghua Peng, Haibin Lin, Chuan Wu. </span>HybridFlow: A Flexible and Efficient RLHF Framework. <a href="https://arxiv.org/abs/2409.19256" rel="noopener">https://arxiv.org/abs/2409.19256</a></li><li><span>Yiming Shi, Xun Zhu, Kaiwen Wang, Ying Hu, Chenyi Guo, Miao Li, Ji Wu. </span>Med-2E3: A 2D-Enhanced 3D Medical Multimodal Large Language Model. <a href="https://arxiv.org/abs/2411.12783" rel="noopener">https://arxiv.org/abs/2411.12783</a></li><li><span>Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, Bryan Catanzaro. </span>Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism. <a href="https://arxiv.org/abs/1909.08053" rel="noopener">https://arxiv.org/abs/1909.08053</a></li><li><span>Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, David Zimmerer, Kim-Celine Kahl, Stefan Denner, Yannick Kirchhoff, Karol Gotkowski, Maximilian Rokuss, Jeremias Traub, Tassilo Wald, Constantin Ulrich, Klaus Maier-Hein. </span>Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation. <a href="https://arxiv.org/abs/2608.08713" rel="noopener">https://arxiv.org/abs/2608.08713</a></li><li><span>Leonard Twagirayezu, Prasenjit Mitra. </span>The Effect of Quantization on Clinical Benchmarks: Accuracy and Safety Across Model Families. <a href="https://arxiv.org/abs/2609.22216" rel="noopener">https://arxiv.org/abs/2609.22216</a></li><li><span>Tim Veenboer, George Yiasemis, Eric Marcus, Vivien Van Veldhuizen, Cees G. M. Snoek, Jonas Teuwen, Kevin B. W. Groot Lipman. </span>TAP-CT: 3D Task-Agnostic Pretraining of Computed Tomography Foundation Models. <a href="https://arxiv.org/abs/2512.00872" rel="noopener">https://arxiv.org/abs/2512.00872</a></li><li><span>When Quantization Preserves Accuracy but Not Evidence: Expla. </span>When Quantization Preserves Accuracy but Not Evidence: Explanation-Aware Post-Training Quantization for Medical LLMs. <a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" rel="noopener">https://aclanthology.org/2026.emnlp-main.1828.pdf</a></li><li><span>Chaoyi Wu, Xiaoman Zhang, Ya Zhang, Yanfeng Wang, Weidi Xie. </span>Towards Generalist Foundation Model for Radiology by Leveraging Web-scale 2D&amp;3D Medical Data. <a href="https://arxiv.org/abs/2308.02463" rel="noopener">https://arxiv.org/abs/2308.02463</a></li><li><span>Yu Xin, Gorkem Can Ates, Kuang Gong, Wei Shao. </span>Med3DVLM: An Efficient Vision-Language Model for 3D Medical Image Analysis. <a href="https://arxiv.org/abs/2503.20047" rel="noopener">https://arxiv.org/abs/2503.20047</a></li><li><span>Hangjie Yuan, Yichen Qian, Zhiwei Tang, Xianzhe Xu, Sicheng Yang, Lirong Wu, Jinwang Wang, Pengju Wang, Zhitao Zeng, Yizeng Han, Yan Xing, Shengxuan Luo, Tao Feng, Qing Xie, Weigen Yao, Yi Yang, Zuozhu Liu, Jiasheng Tang, Xiaomao Yu, Shaocheng Wang, Jitao Wang, Jiahong Dong, Weihua Chen, Feng Xu, Fan Wang. </span>ClinFusion: A Vision-Centric Multimodal LLM System for Holistic Medical Understanding. <a href="https://arxiv.org/abs/2607.24743" rel="noopener">https://arxiv.org/abs/2607.24743</a></li><li><span>Yanli Zhao, Andrew Gu, Rohan Varma, Liang Luo, Chien-Chin Huang, Min Xu, Less Wright, Hamid Shojanazeri, Myle Ott, Sam Shleifer, Alban Desmaison, Can Balioglu, Pritam Damania, Bernard Nguyen, Geeta Chauhan, Yuchen Hao, Ajit Mathews, Shen Li. </span>PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel. <a href="https://arxiv.org/abs/2304.11277" rel="noopener">https://arxiv.org/abs/2304.11277</a></li><li><span>Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, Chuyue Sun, Jeff Huang, Cody Hao Yu, Shiyi Cao, Christos Kozyrakis, Ion Stoica, Joseph E. Gonzalez, Clark Barrett, Ying Sheng. </span>SGLang: Efficient Execution of Structured Language Model Programs. <a href="https://arxiv.org/abs/2312.07104" rel="noopener">https://arxiv.org/abs/2312.07104</a></li></ol></section></article></main>
 <script>(()=>{var ne=Object.defineProperty;var N=(e,o)=>{for(var r in o)ne(e,r,{get:o[r],enumerable:!0})};var U={};N(U,{mount:()=>ce});function h(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function M(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let r;window.addEventListener("resize",()=>{clearTimeout(r),r=setTimeout(e,120)})}function f(e,o={},...r){let s=document.createElement(e);for(let[n,t]of Object.entries(o))n==="class"?s.className=t:n.startsWith("on")?s.addEventListener(n.slice(2),t):t!==!1&&t!=null&&s.setAttribute(n,t===!0?"":t);for(let n of r.flat())n!=null&&s.append(n.nodeType?n:document.createTextNode(n));return s}function T(e,o,{min:r,max:s,step:n,value:t,fmt:l=a=>a},i){let a=f("output",{for:e},l(t)),u=f("input",{type:"range",id:e,min:r,max:s,step:n,value:t});return u.addEventListener("input",()=>{a.textContent=l(+u.value),i(+u.value)}),{el:f("label",{class:"ctl",for:e},f("span",{class:"ctl-name"},o),u,a),input:u,value:()=>+u.value}}function A(e,o,r,s,n){let t=f("select",{id:e},r.map(([l,i])=>f("option",{value:l,selected:l===s},i)));return t.addEventListener("change",()=>n(t.value)),{el:f("label",{class:"ctl",for:e},f("span",{class:"ctl-name"},o),t),input:t}}function K(e,o,r,s){let n=f("div",{class:"seg",role:"radiogroup"});for(let[t,l]of o){let i=`${e}-${t}`,a=f("input",{type:"radio",name:e,id:i,value:t,checked:t===r});a.addEventListener("change",()=>a.checked&&s(t)),n.append(a,f("label",{for:i},l))}return n}var C={llama8b:{name:"Llama-3.1-8B",L:32,Lattn:32,d:4096,f:14336,a:32,kv:8,dh:128,V:128256,tied:!1},llama70b:{name:"Llama-3.1-70B",L:80,Lattn:80,d:8192,f:28672,a:64,kv:8,dh:128,V:128256,tied:!1},qwen35_4b:{name:"Qwen3.5-4B (8 attention layers)",L:32,Lattn:8,d:2560,f:9216,a:16,kv:4,dh:256,V:248320,tied:!0},qwen3_4b_layout:{name:"36 full-attention layers \xD7 8 KV heads \xD7 128",L:36,Lattn:36,d:2560,f:9728,a:32,kv:8,dh:128,V:151936,tied:!0}};function X(e){return 2*e.d*e.a*e.dh+2*e.d*e.kv*e.dh+3*e.d*e.f}function le(e){return e.L*X(e)+e.V*e.d*(e.tied?1:2)}function re(e){return e.V*e.d*(e.tied?1:2)}function se(e,o=16){let r=2*o*(e.d+e.a*e.dh),s=2*o*(e.d+e.kv*e.dh),n=3*o*(e.d+e.f);return e.L*(r+s+n)}var R=[{key:"raw16",label:"512\xB3 int16 (thin-slice volume as stored)",n:512**3,b:2},{key:"raw32",label:"512\xB3 float32",n:512**3,b:4},{key:"in32",label:"192\xB3 float32 (NV-Reason-CT input)",n:192**3,b:4},{key:"in16",label:"192\xB3 bfloat16",n:192**3,b:2},{key:"tok",label:"13,824 \xD7 864 encoder tokens, bfloat16",n:13824*864,b:2},{key:"proj",label:"13,824 \xD7 2,560 projected tokens, bfloat16",n:13824*2560,b:2}],q=e=>e.n*e.b;function Y({G:e,t:o,bytes:r,cpu:s}){let n=e/o;return{ctPerSec:n,bw:n*r,workers:n*s,workersPerGpu:s/o}}function ie(e,o,r=!0){let s=2*(4*e.d+2*e.kv*e.dh)+4*e.a,n=2*(2*e.d+3*e.f);return s-(r?0:4*e.a)+n+(r?0:2*e.a*o)}function ae(e,{trainable:o="full",zero:r=3,N:s=8,r:n=16}){let t=le(e),l=(m,p)=>r>=p?m/s:m;if(o==="full")return l(2*t,3)+l(2*t,2)+l(12*t,1);let i=se(e,n),a=l(2*i,3)+l(2*i,2)+l(12*i,1),u=e.L*X(e),d=o==="qlora"?u*(4.127/8)+2*re(e):2*t;return l(d,3)+a}function Q(e,o,r={}){let{trainable:s="full",zero:n=3,N:t=8,fused:l=!0,recompute:i="full",cp:a=1,lossPos:u=1024,r:d=16}=r,m=o/a,p=ae(e,{trainable:s,zero:n,N:t,r:d}),v=ie(e,o,l)*m,g,c;i==="full"?(g=e.L*2*e.d*m,c=v):(g=e.L*v,c=0);let y=u/a*e.V*8;return{states:p,acts:g,buffer:c,logits:y,total:p+g+c+y}}var O=(e,o=2)=>2*e.Lattn*e.kv*e.dh*o;function F(e,{G:o=8,Nv:r=13824,T:s=1024,b:n=2}){let t=O(e,n),l=o*(r+s)*t,i=(r+o*s)*t;return{naive:l,shared:i,saving:1-i/l}}var S=e=>(e/1073741824).toFixed(e>=100*1073741824?0:e>=10*1073741824?1:2)+" GiB";function G(e,{aspect:o=.6,height:r=null}={}){let s=window.devicePixelRatio||1,n=e.clientWidth||300,t=r??Math.round(n*o);e.style.height=t+"px",e.width=Math.round(n*s),e.height=Math.round(t*s);let l=e.getContext("2d");return l.setTransform(s,0,0,s,0,0),l.clearRect(0,0,n,t),{ctx:l,W:n,H:t}}var L=(e=11,o=400)=>`${o} ${e}px ${h("--sans")||"sans-serif"}`;function Z(e,o,{x0:r,x1:s,y0:n,y1:t,xticks:l=[],yticks:i=[],xlabel:a="",ylabel:u="",fmt:d=m=>m.toFixed(1)}){let{l:m,t:p,w:v,h:g}=o,c=x=>m+(x-r)/(s-r)*v,y=x=>p+g-(x-n)/(t-n)*g;e.strokeStyle=h("--rule"),e.lineWidth=1,e.beginPath(),e.moveTo(m,p),e.lineTo(m,p+g),e.lineTo(m+v,p+g),e.stroke(),e.fillStyle=h("--muted"),e.font=L(10),e.textAlign="center",e.textBaseline="top";for(let x of l)e.fillText(d(x),c(x),p+g+4);e.textAlign="right",e.textBaseline="middle";for(let x of i)e.fillText(d(x),m-4,y(x));return e.font=L(11),e.textAlign="center",e.textBaseline="top",a&&e.fillText(a,m+v/2,p+g+18),u&&(e.save(),e.translate(m-34,p+g/2),e.rotate(-Math.PI/2),e.textBaseline="middle",e.fillText(u,0,0),e.restore()),{X:c,Y:y}}function V(e,o,r,s,n,t=2,l=[]){e.strokeStyle=n,e.lineWidth=t,e.setLineDash(l),e.beginPath(),o.forEach(([i,a],u)=>u?e.lineTo(r(i),s(a)):e.moveTo(r(i),s(a))),e.stroke(),e.setLineDash([])}function D(e,o,r,s,n,t=!0){e.beginPath(),e.arc(o,r,s,0,2*Math.PI),t&&(e.fillStyle=n,e.fill()),e.lineWidth=2,e.strokeStyle=n,e.stroke()}var I=e=>10**e;function ce(e){let o={G:128,lt:Math.log10(2.7),cpu:3.5,rep:"raw16"},r=f("canvas",{class:"plot",role:"img"}),s=f("p",{class:"fig-readout","aria-live":"polite"}),n=f("div",{class:"controls"},T("io-g","GPUs",{min:8,max:256,step:8,value:o.G},l=>{o.G=l,t()}).el,T("io-t","GPU time per CT (s)",{min:-1.3,max:1,step:.01,value:o.lt,fmt:l=>I(l).toFixed(I(l)<1?2:1)},l=>{o.lt=l,t()}).el,T("io-c","processor time per CT (s)",{min:.1,max:10,step:.1,value:o.cpu,fmt:l=>l.toFixed(1)},l=>{o.cpu=l,t()}).el,A("io-r","the loader reads",R.map(l=>[l.key,l.label]),o.rep,l=>{o.rep=l,t()}).el);e.append(n,f("div",{class:"fig-panel"},r,s));function t(){let{ctx:l,W:i,H:a}=G(r,{aspect:.42}),u=Math.min(300,i*.48),d=70,m=10,p=(a-m-10)/R.length,v=Math.max(...R.map(q));l.font=L(11),l.textBaseline="middle",R.forEach((x,w)=>{let b=m+w*p,k=q(x),E=(i-u-d)*k/v,P=x.key===o.rep;l.fillStyle=h(P?"--write":"--decay"),l.globalAlpha=P?1:.55,l.fillRect(u,b+p*.18,E,p*.64),l.globalAlpha=1,l.fillStyle=h(P?"--ink":"--ink-3"),l.textAlign="right",l.fillText(x.label,u-8,b+p/2),l.textAlign="left",l.fillText((k/1e6).toFixed(1)+" MB",u+E+6,b+p/2)});let g=I(o.lt),c=R.find(x=>x.key===o.rep),y=Y({G:o.G,t:g,bytes:q(c),cpu:o.cpu});s.textContent=`Bars: bytes per CT (our derivation from shape \xD7 bytes per number). ${o.G} GPUs at ${g.toFixed(g<1?2:1)} s of GPU time per CT consume ${y.ctPerSec.toFixed(1)} CTs per second. Reading "${c.label}" then needs ${(y.bw/1e9).toFixed(2)} GB/s, and at ${o.cpu.toFixed(1)} s of processor time per CT, ${y.workersPerGpu.toFixed(1)} loader processes per GPU (${Math.ceil(y.workers)} in all). `+(y.workersPerGpu>8?"More than a typical node's cores per GPU: cache the deterministic steps or precompute.":"Within a typical node's cores per GPU."),r.setAttribute("aria-label",s.textContent)}t(),M(t)}var H={};N(H,{mount:()=>de});var $=80,J=[["states","model states","--decay"],["acts","stored activations","--read"],["buffer","layer being recomputed","--read"],["logits","logits (1,024 positions)","--muted"]];function ee(e,o,r,s){let n=f("input",{type:"checkbox",id:e,checked:r});return n.addEventListener("change",()=>s(n.checked)),f("label",{class:"ctl",for:e},n,f("span",{class:"ctl-name"}," "+o))}function de(e){let o={m:"llama8b",Nv:13824,tr:"full",zero:3,fused:!0,rc:!0,cp:1},r=f("canvas",{class:"plot",role:"img"}),s=f("p",{class:"fig-readout","aria-live":"polite"});e.append(f("div",{class:"controls"},A("tm-m","language model",[["llama8b","Llama-3.1-8B"],["llama70b","Llama-3.1-70B"]],o.m,t=>{o.m=t,n()}).el,T("tm-v","visual tokens",{min:1024,max:65536,step:512,value:o.Nv,fmt:t=>t.toLocaleString("en")},t=>{o.Nv=t,n()}).el,K("tm-tr",[["full","full"],["lora","LoRA r=16"],["qlora","QLoRA"]],o.tr,t=>{o.tr=t,n()}),A("tm-z","sharding over 8 GPUs",[["0","none (data parallel)"],["1","ZeRO-1"],["2","ZeRO-2"],["3","ZeRO-3 / FSDP"]],"3",t=>{o.zero=+t,n()}).el,ee("tm-f","fused attention",o.fused,t=>{o.fused=t,n()}),ee("tm-r","full recomputation",o.rc,t=>{o.rc=t,n()}),A("tm-c","context-parallel degree",[["1","1"],["2","2"],["4","4"],["8","8"]],"1",t=>{o.cp=+t,n()}).el),f("div",{class:"fig-panel"},r,s));function n(){let{ctx:t,W:l,H:i}=G(r,{height:130}),a=o.Nv+1024,u=C[o.m],d=Q(u,a,{trainable:o.tr,zero:o.zero,N:8,fused:o.fused,recompute:o.rc?"full":"none",cp:o.cp}),m=d.total/1073741824,p=Math.max(m,$)*1.08,v=16,g=l-32,c=28,y=Math.min(46,i*.3),x=k=>v+k/p*g,w=0;for(let[k,,E]of J){let P=d[k]/1073741824;t.fillStyle=h(E),t.globalAlpha=k==="buffer"?.5:1,t.fillRect(x(w),c,Math.max(0,x(w+P)-x(w)),y),t.globalAlpha=1,w+=P}t.strokeStyle=h("--erase"),t.setLineDash([4,3]),t.lineWidth=1.5,t.beginPath(),t.moveTo(x($),c-14),t.lineTo(x($),c+y+8),t.stroke(),t.setLineDash([]),t.font=L(11),t.fillStyle=h("--erase"),t.textAlign=x($)>l-120?"right":"left",t.textBaseline="bottom",t.fillText("H100: 80 GiB",x($)+(t.textAlign==="left"?4:-4),c-2);let b=v;t.textBaseline="top",t.textAlign="left";for(let[k,E,P]of J){t.fillStyle=h(P),t.globalAlpha=k==="buffer"?.5:1,t.fillRect(b,c+y+16,10,10),t.globalAlpha=1,t.fillStyle=h("--ink-2");let j=`${E} ${S(d[k])}`;t.fillText(j,b+14,c+y+14),b+=t.measureText(j).width+30}s.textContent=`${u.name}, S = ${a.toLocaleString("en")} tokens (${o.Nv.toLocaleString("en")} visual + 1,024 text), batch of one CT per GPU, ${o.tr==="full"?"full fine-tuning":o.tr==="lora"?"LoRA r = 16 on all linear maps":"QLoRA (NF4 base, LoRA r = 16)"}: ${S(d.total)} per GPU (model states ${S(d.states)}, activations ${S(d.acts+d.buffer)}, logits ${S(d.logits)}). ${m<=$?"Fits":"Does not fit"} an 80 GB (80 GiB) GPU before temporary buffers and fragmentation. Our derivation (\xA72).`,r.setAttribute("aria-label",s.textContent)}n(),M(n)}var z={};N(z,{mount:()=>pe});var fe=["llama8b","llama70b","qwen35_4b","qwen3_4b_layout"];function pe(e){let o={m:"llama8b",Nv:13824,T:1024},r=f("canvas",{class:"plot",role:"img"}),s=f("p",{class:"fig-readout","aria-live":"polite"});e.append(f("div",{class:"controls"},A("ro-m","model",fe.map(t=>[t,C[t].name]),o.m,t=>{o.m=t,n()}).el,T("ro-v","visual tokens",{min:1024,max:32768,step:512,value:o.Nv,fmt:t=>t.toLocaleString("en")},t=>{o.Nv=t,n()}).el,T("ro-t","text tokens per sample",{min:128,max:4096,step:128,value:o.T,fmt:t=>t.toLocaleString("en")},t=>{o.T=t,n()}).el),f("div",{class:"fig-panel"},r,s));function n(){let{ctx:t,W:l,H:i}=G(r,{aspect:.5}),a=C[o.m],u=Array.from({length:16},(b,k)=>k+1),d=F(a,{G:16,Nv:o.Nv,T:o.T}).naive/1073741824,m=10**Math.floor(Math.log10(d)),p=Math.ceil(d/m)*m,v={l:52,t:12,w:l-190,h:i-52},{X:g,Y:c}=Z(t,v,{x0:1,x1:16,y0:0,y1:p,xticks:[1,2,4,8,12,16],yticks:[0,p/4,p/2,3*p/4,p],xlabel:"group size G (sampled reports per CT)",ylabel:"GiB",fmt:b=>b>=10?b.toFixed(0):b.toFixed(1)}),y=u.map(b=>[b,F(a,{G:b,Nv:o.Nv,T:o.T}).naive/1073741824]),x=u.map(b=>[b,F(a,{G:b,Nv:o.Nv,T:o.T}).shared/1073741824]);V(t,y,g,c,h("--erase"),2.5),V(t,x,g,c,h("--write"),2.5);let w=F(a,{G:8,Nv:o.Nv,T:o.T});D(t,g(8),c(w.naive/1073741824),4,h("--erase")),D(t,g(8),c(w.shared/1073741824),4,h("--write")),t.font=L(11),t.textAlign="left",t.textBaseline="middle",t.fillStyle=h("--erase"),t.fillText("separate cache per sample",v.l+v.w+10,v.t+10),t.fillStyle=h("--write"),t.fillText("visual prefix shared",v.l+v.w+10,v.t+30),s.textContent=`${a.name}: ${O(a).toLocaleString("en")} bytes of BF16 cache per token. At G = 8 with ${o.Nv.toLocaleString("en")} visual and ${o.T.toLocaleString("en")} text tokens per sample: ${S(w.naive)} with separate caches, ${S(w.shared)} with the prefix shared, a saving of ${(100*w.saving).toFixed(1)}%. The saving does not depend on the model. Our derivation.`+(o.m==="qwen35_4b"?" Qwen3.5-4B also keeps a fixed-size linear-attention state per sequence, not shown.":""),r.setAttribute("aria-label",s.textContent)}n(),M(n)}var _={};N(_,{mount:()=>me});var W=[["1 Arrival","scanner \u2192 PACS \u2192 DICOM router","\xA75","sys"],["2 Series selection","rules on DICOM headers","P1.1","sys"],["3 Preprocessing","HU, orientation, 2 mm, 192\xB3; checks","P1.1, \xA71","model"],["4 Encoder","encoder and projector: 13,824 tokens \xD7 2,560","P2.1, P2.2","model"],["5 Language model","prefill, then decode the draft","P2.4, \xA76","model"],["6 Storage","display of results beside the images (IHE AIR)","\xA75","sys"],["7 Sign-off","radiologist edits and signs","\xA77","person"]],ue={sys:"--decay",model:"--write",person:"--read"};function me(e){let o=f("canvas",{class:"plot",role:"img"}),r=f("p",{class:"fig-readout"});e.append(f("div",{class:"fig-panel"},o,r));function s(){let n=(o.clientWidth||300)<640,{ctx:t,W:l,H:i}=G(o,n?{height:W.length*62+10}:{aspect:.36}),a=W.length,u=d=>{if(n)return{x:12,y:8+d*62,w:l-24,h:46};let m=d<4?0:1,p=m?3-(d-4):d,v=(l-24-3*28)/4;return{x:12+p*(v+28),y:10+m*(i/2),w:v,h:i/2-34}};for(let d=0;d<a;d++){let[m,p,v,g]=W[d],c=u(d);t.fillStyle=h("--panel"),t.fillRect(c.x,c.y,c.w,c.h),t.strokeStyle=h(ue[g]),t.lineWidth=2.5,t.strokeRect(c.x,c.y,c.w,c.h),t.fillStyle=h("--ink"),t.font=L(12,600),t.textAlign="left",t.textBaseline="top",t.fillText(m,c.x+8,c.y+6),t.font=L(11),t.fillStyle=h("--ink-2"),he(t,p,c.x+8,c.y+24,c.w-16,14),t.fillStyle=h("--ink-3"),t.textAlign="right",t.textBaseline="bottom",t.fillText(v,c.x+c.w-6,c.y+c.h-4),d<a-1&&ge(t,c,u(d+1),n)}r.textContent="Outline: hospital systems (slate), the model's part (teal; stage 3 preprocessing on processors, \xA71, then stages 4\u20135, seconds on one GPU, P2.4), the radiologist (ochre). Each box names the lecture or section that covers the stage. Stage 6 follows the IHE AI Results profile for results shown next to the images; stage 7 is required, since no cleared system writes complete reports on its own (\xA75).",o.setAttribute("aria-label","Pipeline: "+W.map(d=>d[0]+" ("+d[1]+")").join("; ")+". "+r.textContent)}s(),M(s)}function he(e,o,r,s,n,t){let l="";for(let i of o.split(" ")){let a=l?l+" "+i:i;e.measureText(a).width>n&&l?(e.fillText(l,r,s),s+=t,l=i):l=a}l&&e.fillText(l,r,s)}function ge(e,o,r,s){let n,t,l,i;s||Math.abs(o.y-r.y)>1?(n=o.x+o.w/2,t=o.y+o.h,l=r.x+r.w/2,i=r.y,s||(n=o.x+o.w/2,l=n)):r.x>o.x?(n=o.x+o.w,t=o.y+o.h/2,l=r.x,i=t):(n=o.x,t=o.y+o.h/2,l=r.x+r.w,i=t),e.strokeStyle=h("--ink-3"),e.fillStyle=h("--ink-3"),e.lineWidth=1.5,e.beginPath(),e.moveTo(n,t),e.lineTo(l,i),e.stroke();let a=Math.atan2(i-t,l-n);e.beginPath(),e.moveTo(l,i),e.lineTo(l-8*Math.cos(a-.4),i-8*Math.sin(a-.4)),e.lineTo(l-8*Math.cos(a+.4),i-8*Math.sin(a+.4)),e.closePath(),e.fill()}var xe={io:U,trainmem:H,rollout:z,pipeline:_},ve={1:"Intuition",2:"Mechanism",3:"Research"},oe="ctvlm-level";function te(e,o=!0){document.documentElement.dataset.level=e;for(let r of document.querySelectorAll(".depth button"))r.setAttribute("aria-pressed",String(r.dataset.level===String(e)));for(let r of document.querySelectorAll("details.deep"))r.open=e===3;if(o)try{localStorage.setItem(oe,String(e))}catch{}}function ye(){let e=2;try{let o=+localStorage.getItem(oe);ve[o]&&(e=o)}catch{}for(let o of document.querySelectorAll(".depth button"))o.addEventListener("click",()=>te(+o.dataset.level));te(e,!1)}function be(){for(let e of document.querySelectorAll(".figure[data-widget]")){let o=xe[e.dataset.widget];if(!o)continue;let r=document.createElement("div");r.className="widget",e.prepend(r);try{o.mount(r,{variant:e.dataset.variant})}catch(s){r.textContent="This figure could not be drawn.",console.error(s)}}}function we(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let o=null,r=n=>{e.textContent=n.dataset.def,e.hidden=!1;let t=n.getBoundingClientRect(),l=Math.min(320,window.innerWidth-32);e.style.width=l+"px",e.style.left=Math.max(16,Math.min(t.left+window.scrollX,window.scrollX+window.innerWidth-l-16))+"px",e.style.top=t.bottom+window.scrollY+6+"px",n.setAttribute("aria-describedby","term-pop")},s=n=>{o||(e.hidden=!0,n?.removeAttribute("aria-describedby"))};for(let n of document.querySelectorAll(".term"))n.addEventListener("mouseenter",()=>r(n)),n.addEventListener("mouseleave",()=>s(n)),n.addEventListener("focus",()=>r(n)),n.addEventListener("blur",()=>{o=null,s(n)}),n.addEventListener("click",t=>{t.stopPropagation(),o=o===n?null:n,o?r(n):s(n)});document.addEventListener("click",()=>{o=null,e.hidden=!0}),document.addEventListener("keydown",n=>{n.key==="Escape"&&(o=null,e.hidden=!0)})}ye();we();be();})();
 </script>
@@ -2463,6 +2547,6 @@ obligations apply from 2 August 2028 (§7).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-08 · 141 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-08 · 141 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -227,6 +227,16 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .att-panel .fig-readout { max-width: 210px; }
 .fig-panel > .ctl { margin: 0.6rem 0 0.4rem; }
 .fig-panel .ctl select { max-width: 100%; }
+
+/* related lectures and previous / next (2026-12-08) */
+details.related { font: 0.85rem/1.5 var(--sans); color: var(--ink-2); border-left: 2px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem; margin: 0.8rem 0 1.4rem; }
+details.related > summary { cursor: pointer; color: var(--ink-3); font-weight: 600; }
+details.related p { margin: 0.4rem 0 0.2rem; max-width: none; }
+nav.lecnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 0.88rem var(--sans); border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 0.9rem; }
+nav.lecnav .next { text-align: right; }
+a.lec, a.ext { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
+a.lec:hover, a.ext:hover { border-bottom-color: currentColor; }
+nav.lecnav a.lec { border-bottom: 0; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -408,7 +418,8 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Capstone III</h1>
 <p class="subtitle">post-training, system design, release gates and serving of a 3D CT model, decisions 11 to 14, with four reference configurations</p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-preprocessing/index.html">P1.1 Preprocessing</a> · <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a> · <a class="lec" href="../p2-3-region-tokens/index.html">P2.3 Region tokens</a> · <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a> · <a class="lec" href="../p3-2-adaptation/index.html">P3.2 Adaptation</a> · <a class="lec" href="../p3-3-failure-modes/index.html">P3.3 Failure modes</a> · <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-2-rl/index.html">P4.2 RL post-training</a> · <a class="lec" href="../p4-3-agents/index.html">P4.3 Agents</a> · <a class="lec" href="../p4-4-evaluation/index.html">P4.4 Evaluation</a> · <a class="lec" href="../p4-5-production/index.html">P4.5 Production</a> · <a class="lec" href="../p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a> · <a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a>. <strong>Cited by</strong> <a class="lec" href="../p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a> · <a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a>.</p></details>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds
@@ -416,23 +427,41 @@ derivations and the full evidence). Terms with a dotted underline have a
 short definition on hover. Sentences with a coloured underline are
 claims taken from a paper; hover to see the passage they rest on. This
 is the third of three capstone lectures of a series on 3D CT
-vision–language models: P5.1 covers decisions 1–5 (data, licences and
-encoders) and P5.2 decisions 6–10 (the interface and the language
-model). Prerequisites: P1.1 (CT volumes, spacing and token budgets)
-throughout; for each decision, the lecture that verified its evidence
-first: P4.2 (decision 11), P4.3 (decision 12), P4.4 and P1.3 (decision
-13), P2.4 and P4.5 (decision 14).</em></p>
+vision–language models:
+<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>
+covers decisions 1–5 (data, licences and encoders) and
+<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>
+decisions 6–10 (the interface and the language model). Prerequisites:
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+(CT volumes, spacing and token budgets) throughout; for each decision,
+the lecture that verified its evidence first:
+<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
+(decision 11),
+<a class="lec" href="../p4-3-agents/index.html" title="P4.3 Agents">P4.3</a>
+(decision 12),
+<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>
+and
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+(decision 13),
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+and
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+(decision 14).</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>Building a 3D chest CT vision–language model (VLM) involves a series
 of engineering decisions, and the three capstone lectures go through
-fourteen of them in order. P5.1 covers the data and the encoder
-(decisions 1–5: licensing, spacing and patch geometry, windowing and
-cropping, encoder topology, visual pretraining). P5.2 covers the
-interface to the language model and the language model itself (decisions
-6–10: projector compression, 3D position and attention memory, backbone
-and reasoning mode, adaptation regime and report scope, template
-collapse and the surfacing gap). This lecture takes the model after
-supervised fine-tuning (SFT) and covers the last four decisions:</p>
+fourteen of them in order.
+<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>
+covers the data and the encoder (decisions 1–5: licensing, spacing and
+patch geometry, windowing and cropping, encoder topology, visual
+pretraining).
+<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>
+covers the interface to the language model and the language model itself
+(decisions 6–10: projector compression, 3D position and attention
+memory, backbone and reasoning mode, adaptation regime and report scope,
+template collapse and the surfacing gap). This lecture takes the model
+after supervised fine-tuning (SFT) and covers the last four
+decisions:</p>
 <ul>
 <li><strong>Decision 11, post-training.</strong> Whether to add a stage
 that optimises a score of whole reports, by sampling and scoring reports
@@ -480,16 +509,33 @@ and Qwen3.5-4B as the language model. Qwen3.5-4B is a hybrid model:
 Gated DeltaNet + 1 Gated
 Attention)</span><label id="note-2" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p12">Qwen/Qwen3.5-4B, Model Overview</a></span></span>,
 so only 8 of its 32 layers keep a key–value cache that grows with the
-sequence (P2.4), which sets the serving counts of decision 14.</p>
-<p><strong>Prerequisites.</strong> P1.1 (Hounsfield units, windows,
-spacing and patches) is assumed throughout. Each decision builds on
-earlier lectures, which this one cites rather than repeats: P4.2 for
-decision 11 (GRPO, DPO, reward design, reward hacking and confidence);
-P4.3 for decision 12 (hybrid and agentic systems); P4.4 and P1.3 for
-decision 13 (report metrics, benchmarks, F1 conventions and protocols);
-P2.4 and P4.5 for decision 14 (KV cache, prefill, quantization formats,
-training memory, rollouts, serving and quantization audits). The
-configurations of §5 also draw on P4.1 (training curricula) and P3.2
+sequence
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>),
+which sets the serving counts of decision 14.</p>
+<p><strong>Prerequisites.</strong>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+(Hounsfield units, windows, spacing and patches) is assumed throughout.
+Each decision builds on earlier lectures, which this one cites rather
+than repeats:
+<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
+for decision 11 (GRPO, DPO, reward design, reward hacking and
+confidence);
+<a class="lec" href="../p4-3-agents/index.html" title="P4.3 Agents">P4.3</a>
+for decision 12 (hybrid and agentic systems);
+<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>
+and
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+for decision 13 (report metrics, benchmarks, F1 conventions and
+protocols);
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+and
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+for decision 14 (KV cache, prefill, quantization formats, training
+memory, rollouts, serving and quantization audits). The configurations
+of §5 also draw on
+<a class="lec" href="../p4-1-curricula/index.html" title="P4.1 Curricula">P4.1</a>
+(training curricula) and
+<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
 (adaptation regimes).</p>
 <p><strong>Map of the lecture.</strong> The background section collects
 the vocabulary of the four decisions. §1–§4 take the decisions in order.
@@ -512,9 +558,14 @@ memory for the model’s weights and for the cached keys and values of
 each scan’s thousands of visual tokens.</p>
 </div>
 <p>This section collects the terms that §1–§4 use, each with the lecture
-that develops it. Readers who have read P4.2 to P4.5 can skip to §1.</p>
-<p><strong>Post-training terms (P4.2).</strong> The report generator is
-a <span class="term"
+that develops it. Readers who have read
+<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
+to
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+can skip to §1.</p>
+<p><strong>Post-training terms
+(<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>).</strong>
+The report generator is a <span class="term"
 data-def="In reinforcement learning and agents, the rule that maps the current state (for a language-model agent, the text so far) to the next action. A trained policy is a model whose parameters were updated to choose better actions."
 tabindex="0">policy</span>: given the visual tokens
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
@@ -540,8 +591,9 @@ A_i = \frac{r_i - \operatorname{mean}(r_1, \dots, r_G)}{\operatorname{std}(r_1, 
 </annotation></semantics></math></p>
 <p>so reports better than their group become more likely and worse ones
 less likely; the group mean replaces the learned value model of PPO
-(proximal policy optimisation) (P4.2 §1). A penalty on the <span
-class="term"
+(proximal policy optimisation)
+(<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
+§1). A penalty on the <span class="term"
 data-def="Kullback–Leibler divergence: a non-negative measure of how much one probability distribution differs from another, zero only when they are equal. In RL fine-tuning it measures how far the trained model has moved from a reference model."
 tabindex="0">KL divergence</span> between the trained policy and a
 frozen <span class="term"
@@ -557,21 +609,24 @@ and a rejected report
 for the same scan. <em>Reward hacking</em> is the case where a policy
 raises its reward without improving the report the reward stands
 for.</p>
-<p><strong>System terms (P4.3).</strong> A <em>monolithic</em> system is
-one end-to-end VLM that reads the volume and writes the report.
-<em>Input fusion</em> gives the VLM extra inputs from another model, for
-example an organ segmentation. <em>Retrieval</em> adds sentences or
-reports from a database to the language model’s context. A <em>parallel
-cross-check</em> runs an independent analysis, such as a segmentation
-model with measurements, beside the VLM and flags disagreements for a
-person. A <em>tool-calling agent</em> is a language model that decides,
-step by step, which tools to call (a visual question answering, VQA,
-model, a classifier, a segmenter) and writes the report from their
-results. <em>Post-hoc revision</em> edits a finished draft using
-independent evidence.</p>
-<p><strong>Evaluation terms (P4.4, P1.3).</strong> Most clinical report
-scores on CT-RATE extract 18 binary labels from the generated report
-with a <span class="term"
+<p><strong>System terms
+(<a class="lec" href="../p4-3-agents/index.html" title="P4.3 Agents">P4.3</a>).</strong>
+A <em>monolithic</em> system is one end-to-end VLM that reads the volume
+and writes the report. <em>Input fusion</em> gives the VLM extra inputs
+from another model, for example an organ segmentation.
+<em>Retrieval</em> adds sentences or reports from a database to the
+language model’s context. A <em>parallel cross-check</em> runs an
+independent analysis, such as a segmentation model with measurements,
+beside the VLM and flags disagreements for a person. A <em>tool-calling
+agent</em> is a language model that decides, step by step, which tools
+to call (a visual question answering, VQA, model, a classifier, a
+segmenter) and writes the report from their results. <em>Post-hoc
+revision</em> edits a finished draft using independent evidence.</p>
+<p><strong>Evaluation terms
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>,
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>).</strong>
+Most clinical report scores on CT-RATE extract 18 binary labels from the
+generated report with a <span class="term"
 data-def="A program (rules, a fine-tuned classifier or a language model) that turns report text into finding labels. Benchmark labels and report-generation scores both depend on it."
 tabindex="0">labeler</span> and compare them with the labels of the
 reference report. For each label one can compute the F1 of the positive
@@ -598,12 +653,15 @@ radiologists’ error counts; CE-F1 (clinical-efficacy F1) is F1 over
 labels extracted by a classifier such as RadBERT, a BERT model trained
 on radiology text; and CRG (Clinical Report Generation score) is a label
 score that accounts for prevalence and gives trivial all-normal or
-all-abnormal outputs a fixed low value (P4.4). A <em>release gate</em>
-is a measurement with a pass condition that a model must meet before it
-is reported or deployed.</p>
-<p><strong>Serving terms (P2.4, P4.5).</strong> During generation the
-model stores the keys and values of all earlier tokens, the <span
-class="term"
+all-abnormal outputs a fixed low value
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>).
+A <em>release gate</em> is a measurement with a pass condition that a
+model must meet before it is reported or deployed.</p>
+<p><strong>Serving terms
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>,
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>).</strong>
+During generation the model stores the keys and values of all earlier
+tokens, the <span class="term"
 data-def="During generation, the stored keys and values of all earlier tokens, so each new token attends to them without recomputing; its memory grows with the sequence length."
 tabindex="0">KV cache</span>; for a CT the visual tokens are most of
 that cache. Its size per token is
@@ -616,7 +674,9 @@ key–value heads of dimension
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>h</mi></msub><annotation encoding="application/x-tex">d_h</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
-bytes per number (P2.4). <span class="term"
+bytes per number
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).
+<span class="term"
 data-def="The first phase of generation: the model reads the whole prompt (image tokens and question) in one parallel forward pass and stores each layer’s keys and values for every prompt token."
 tabindex="0">Prefill</span> processes the prompt (the visual tokens and
 the instruction) in one pass and is limited by arithmetic; <span
@@ -635,9 +695,11 @@ tabindex="0">Prefix caching</span> lets several sequences that begin
 with the same tokens share one copy of their cache. For training, ZeRO-3
 and fully sharded data parallelism (FSDP) shard parameters, gradients
 and optimiser states across GPUs, and context parallelism splits one
-long sequence across GPUs (P4.5). Quantization methods are named by what
-they quantize: GPTQ is a post-training method for weights, and W4A4KV4
-means 4-bit weights, activations and cache.</p>
+long sequence across GPUs
+(<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>).
+Quantization methods are named by what they quantize: GPTQ is a
+post-training method for weights, and W4A4KV4 means 4-bit weights,
+activations and cache.</p>
 </section>
 <section id="decision-11-post-training-after-supervised-fine-tuning"
 class="core">
@@ -684,7 +746,10 @@ reliably for the reports in question (for example, no labeler covers the
 findings of the target cohort), or when the RL infrastructure of §4 is
 not available. Its known weaknesses on CT, template collapse and
 findings that the hidden state knows but the report omits, are decision
-10 (P5.2, and P3.3).</p>
+10
+(<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>,
+and
+<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>).</p>
 <h3 id="option-b-online-optimisation-with-grpo">Option B: online
 optimisation with GRPO</h3>
 <p>GRPO samples a group of reports per scan and uses their mean reward
@@ -786,7 +851,8 @@ et
 al.)</span><label id="note-20" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31911v1#Sx4.SSx2.p3" target="_blank" rel="noopener" title="paragraph Sx4.SSx2.p3">Musinguzi et al. 2026, Implementation Details</a></span></span>,
 or <span class="claim" src="2609.27511v2#S3.SS7.p3">no KL penalty at all
 (NV-Reason-CT)</span><label id="note-21" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS7.p3" target="_blank" rel="noopener" title="paragraph S3.SS7.p3">Myronenko et al. 2026, Section 3.7 Group Relative Policy Optimization</a></span></span>.
-P4.2 §1 tabulates the rest.</p>
+<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
+§1 tabulates the rest.</p>
 <h3 id="option-c-offline-preference-optimisation-with-dpo">Option C:
 offline preference optimisation with DPO</h3>
 <p>DPO <span class="claim" src="2305.18290v3#S1.p3">implicitly optimizes
@@ -834,7 +900,9 @@ No 3D CT study compares DPO with GRPO, or DPO with SFT.</p>
 <h3 id="reward-families-and-their-measured-failures">Reward families and
 their measured failures</h3>
 <p>The families of rewards used for radiology reports, with what each
-has been seen to do (details and formulas in P4.2 §2 and §4):</p>
+has been seen to do (details and formulas in
+<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
+§2 and §4):</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -969,7 +1037,8 @@ either: <span class="claim" src="2609.31911v1#Sx5.SSx2.SSSx3.p2">the
 factual-only model performed worse than the model trained without either
 reward</span><label id="note-42" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31911v1#Sx5.SSx2.SSSx3.p2" target="_blank" rel="noopener" title="paragraph Sx5.SSx2.SSSx3.p2">Musinguzi et al. 2026, Ablation Studies, ‘Spatial and Factual Rewards’</a></span></span>.
 It needs region boxes or masks for every training report, which few CT
-datasets have (P2.3).</p>
+datasets have
+(<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>).</p>
 <p><em>Set-distance rewards at test time.</em> SDR also uses its
 distances to choose among
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
@@ -979,7 +1048,8 @@ consistent with the training distribution of real radiology
 reports</span><label id="note-43" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.00440v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Gulluk et al. 2026, Section 3.3 Inference-time response selection</a></span></span>.
 The selection uses no reference for the test scan; it prefers reports
 that look typical, which on CT is the direction of template collapse
-(P5.2, decision 10).</p>
+(<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>,
+decision 10).</p>
 <h3 id="normality-padding-and-side-errors">Normality padding and side
 errors</h3>
 <p>A reward can also be raised by text that adds nothing. On AMOS-MM
@@ -1020,7 +1090,9 @@ class="claim" src="acl_2026.emnlp-main.2675#p45">set wab = wfp = wfn =
 2, wn =
 0.5</span><label id="note-49" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.2675.pdf" target="_blank" rel="noopener" title="paragraph p45">Buess et al. 2026 (POLAR), Section 4.3 Inference and Scoring</a></span></span>,
 makes padding worth less than finding one more abnormality, though not
-worthless (P4.2 §4).</p>
+worthless
+(<a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
+§4).</p>
 <p>Side errors are the second gap. A set F1 over finding labels scores a
 nodule in the wrong lung as fully correct if the labels carry no side;
 CT-RATE’s 18 labels, for example, do not. Encoders are themselves weak
@@ -1150,7 +1222,8 @@ use DPO on metric-ranked pairs, ranked by a composite or polarity-aware
 metric rather than GREEN alone. This rests on chest X-ray evidence
 only.</li>
 <li><em>Without a reliable checker for the target findings</em>, stay
-with SFT and spend the effort on decision 10 (P5.2).</li>
+with SFT and spend the effort on decision 10
+(<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>).</li>
 <li><em>For stated confidence</em>, train with the log score and use the
 confidences to flag sentences, not to remove them.</li>
 </ul>
@@ -1221,7 +1294,9 @@ the reference system the prefill of about 13,900 tokens on Qwen3.5-4B
 costs about 113 TFLOP
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>12</mn></msup><annotation encoding="application/x-tex">10^{12}</annotation></semantics></math>
 floating-point operations), at least 0.114 s on an H100 at its dense
-peak (P2.4); on an L40S, whose page lists <span class="claim"
+peak
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>);
+on an L40S, whose page lists <span class="claim"
 src="url_nvidia-com-en-us-data-center-l40s#t1">FP16 | 733
 teraFLOPS</span><label id="note-65" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/l40s/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA L40S GPU, NVIDIA L40S GPU</a></span></span>
 <span class="claim" src="url_nvidia-com-en-us-data-center-l40s#t1">with
@@ -1267,9 +1342,10 @@ the adaptive trigger, at a cost in text metrics. MonteRET’s
 classification-guided retrieval raised micro F1 <span class="claim"
 src="2607.14264v1#Ax1.T1">from 0.122 to
 0.420</span><label id="note-73" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.14264v1#Ax1.T1" target="_blank" rel="noopener" title="paragraph Ax1.T1">Lin et al. 2026b, Table in Supplementary Materials</a></span></span>
-against a baseline with recall 0.073 (P4.3), and on its 82-scan external
-cohort <span class="claim" src="2607.14264v1#S2.SS2.p3">clinical
-efficacy metrics showed limited
+against a baseline with recall 0.073
+(<a class="lec" href="../p4-3-agents/index.html" title="P4.3 Agents">P4.3</a>),
+and on its 82-scan external cohort <span class="claim"
+src="2607.14264v1#S2.SS2.p3">clinical efficacy metrics showed limited
 improvement</span><label id="note-74" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.14264v1#S2.SS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.p3">Lin et al. 2026b, Section 2.2 MonteRET improves report generation</a></span></span>.
 AdaRAG-CT’s authors note the general limit: <span class="claim"
 src="2603.15822v2#S6.p3">our results cannot fully separate the value of
@@ -1287,12 +1363,13 @@ src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p51">but
 segmentation shows normal liver parenchyma, the finding is flagged for
 human
 review</span><sup class="sn-ref"><a href="#note-76" title="Same source as note 76">76</a></sup>.
-The review presents no experiment. P4.3 §6 works out the arithmetic:
-flagging disagreements raises the chance that an error reaches the
-radiologist’s attention only when the two tracks err on different scans,
-and the review cost is the disagreement rate, which for one rare finding
-can reach 15% of scans under plausible error rates (our derivation
-there).</p>
+The review presents no experiment.
+<a class="lec" href="../p4-3-agents/index.html" title="P4.3 Agents">P4.3</a>
+§6 works out the arithmetic: flagging disagreements raises the chance
+that an error reaches the radiologist’s attention only when the two
+tracks err on different scans, and the review cost is the disagreement
+rate, which for one rare finding can reach 15% of scans under plausible
+error rates (our derivation there).</p>
 <p><em>Tool-calling agent.</em> RadAgent is <span class="claim"
 src="2604.15231v2#Sx2.SSx1.p1">an RL-trained agent for chest CT report
 generation, equipped with a structured diagnostic checklist and ten
@@ -1320,8 +1397,9 @@ class="claim" src="2604.15231v2#Sx4.SSx5.SSS0.Px2.p3">conservatively
 treat estimated faithfulness scores as upper
 bounds</span><label id="note-81" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx5.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph Sx4.SSx5.SSS0.Px2.p3">Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’</a></span></span>.
 The baseline is weak: a macro F1 gain of 5.8 points at 35.4% relative
-implies a CT-Chat macro F1 of about 16.4 (P4.3, our derivation), and the
-rule-bank study lists <span class="claim"
+implies a CT-Chat macro F1 of about 16.4
+(<a class="lec" href="../p4-3-agents/index.html" title="P4.3 Agents">P4.3</a>,
+our derivation), and the rule-bank study lists <span class="claim"
 src="2611.28281v1#S3.T1">CT-CHAT at CE-F1
 18.4</span><label id="note-82" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28281v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Liang et al. 2026e, Table 1</a></span></span>
 against <span class="claim" src="2611.28281v1#S3.T1">63.0 for
@@ -1437,8 +1515,9 @@ published single models score far above the weak generators that agents
 have been shown to improve (in the rule-bank table, NV-Reason-CT at 63.0
 CE-F1 under that study’s protocol against CT-CHAT’s published 18.4; the
 protocols differ, but CT-CHAT’s macro F1 stays between 0.172 and 0.222
-under four label extractors in CLarGen’s study, so a different protocol
-does not close the gap).</li>
+under four label extractors in
+<a class="ext" href="https://github.com/ai-med/CLarGen" target="_blank" rel="noopener">CLarGen</a>’s
+study, so a different protocol does not close the gap).</li>
 <li><em>Add independent checks as flags, not edits</em>, and only those
 whose error rate on the deployment’s own data has been measured. By
 inference from the rule-bank edit types, measurement-based checks (organ
@@ -1449,8 +1528,10 @@ automatic.</li>
 <li><em>Choose a tool-calling agent</em> when the base generator misses
 many findings, when a per-finding record of evidence is a requirement in
 itself, and when the workflow allows seconds to minutes per study
-(pre-drafting from the worklist, P4.5 §5). The evidence for its gains is
-one study against a weak baseline.</li>
+(pre-drafting from the worklist,
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+§5). The evidence for its gains is one study against a weak
+baseline.</li>
 <li><em>Use retrieval</em> only from a database of the deploying
 institution, measured with and without retrieval on that institution’s
 held-out scans.</li>
@@ -1496,9 +1577,12 @@ numbers.</p>
 <h3 id="the-question-2">The question</h3>
 <p>Which measurements must a model pass before its numbers are published
 or it is deployed, and what does each catch? A <em>release gate</em>
-here is a measurement with a pass condition. P4.4 covers the metrics and
-benchmarks in depth and P1.3 the conventions of F1 and of CT-RATE’s
-protocols; this section turns them into a harness.</p>
+here is a measurement with a pass condition.
+<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>
+covers the metrics and benchmarks in depth and
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+the conventions of F1 and of CT-RATE’s protocols; this section turns
+them into a harness.</p>
 <h3 id="text-overlap-scores-and-clinical-content">Text-overlap scores
 and clinical content</h3>
 <p>On chest X-ray reports, all four scores that Yu and colleagues tested
@@ -1536,7 +1620,8 @@ against <span class="claim"
 src="2605.30984v2#S5.T5">0.486</span><label id="note-93" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.T5" target="_blank" rel="noopener" title="paragraph S5.T5">Maye-Lasserre et al. 2026, Table 5</a></span></span>.
 Here a clinical score and an overlap score rank the same two systems in
 opposite orders, CT-CHAT’s reports being close to a normal template
-(P5.2, decision 10). The evidence is not one-sided: in CT-FineBench’s
+(<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>,
+decision 10). The evidence is not one-sided: in CT-FineBench’s
 comparison with experts on CT-RATE reports, BLEU-2 had a Kendall
 correlation of <span class="claim"
 src="2604.24001v1#S5.T4">0.353</span><label id="note-94" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24001v1#S5.T4" target="_blank" rel="noopener" title="paragraph S5.T4">Yuan et al. 2026a, Table 4</a></span></span>,
@@ -1747,15 +1832,17 @@ sources independent of the system’s own tools.</p>
 <h3 id="gate-4-dependence-on-the-image">Gate 4: dependence on the
 image</h3>
 <p>A report generator can reach respectable scores from the prompt and
-the report distribution alone. CheapCT re-scored trained models with
-their CT tokens replaced by another patient’s (a shuffle floor) and
-reached <span class="claim" src="2607.22771v3#S5.T2">CE-F1 0.28 and
-GREEN
+the report distribution alone.
+<a class="ext" href="https://github.com/renjie-liang/CheapCT" target="_blank" rel="noopener">CheapCT</a>
+re-scored trained models with their CT tokens replaced by another
+patient’s (a shuffle floor) and reached <span class="claim"
+src="2607.22771v3#S5.T2">CE-F1 0.28 and GREEN
 0.29</span><label id="note-118" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">Liang et al. 2026b, Table 2</a></span></span>.
 The GREEN floor exceeds the <span class="claim"
 src="2607.22771v3#S5.T2">0.25 of one of the real
 models</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>,
-whose CE-F1 is 0.31; the CE-F1 floor is below all of them (P4.4).
+whose CE-F1 is 0.31; the CE-F1 floor is below all of them
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>).
 Benchmarks for question answering filter items that a text-only model
 can answer: ActiveCTR-Bench runs <span class="claim"
 src="acl_2026.emnlp-main.2402#p34">Qwen2.5-VL-7B in text-only mode with
@@ -1779,7 +1866,7 @@ models</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 5
 Gate 4 is: the main metrics with the scan replaced by another patient’s
 and by noise, reported as floors beside the real scores; and, where
 available, organ-erasure and side-swap tests with a control edit
-(P2.3).</p>
+(<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>).</p>
 <h3 id="further-gates-protocol-deployed-path-and-readers">Further gates:
 protocol, deployed path and readers</h3>
 <p>Three checks fall outside the four gates above and are needed for a
@@ -1873,15 +1960,20 @@ holds.</p>
 <h3 id="the-question-3">The question</h3>
 <p>On what hardware, with what training stack, and at what numerical
 precision should the system be trained and served? The answer is mostly
-arithmetic on the sizes of the model and the visual sequence, which P2.4
-and P4.5 develop; this section collects the results for the reference
-system and states where the evidence on precision ends.</p>
+arithmetic on the sizes of the model and the visual sequence, which
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+and
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+develop; this section collects the results for the reference system and
+states where the evidence on precision ends.</p>
 <h3 id="data-loading">Data loading</h3>
 <p>A CT volume is read, resampled to a fixed spacing, windowed and
-cropped before the encoder sees it (P1.1). These steps are
-deterministic, so their result can be stored. MONAI’s <span
-class="claim" src="2211.02701v1#S2.SS7.SSS2.p3">CacheDataset provides
-the ability to cache deterministic operations in a pre-processing
+cropped before the encoder sees it
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>).
+These steps are deterministic, so their result can be stored. MONAI’s
+<span class="claim" src="2211.02701v1#S2.SS7.SSS2.p3">CacheDataset
+provides the ability to cache deterministic operations in a
+pre-processing
 pipeline</span><label id="note-127" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.02701v1#S2.SS7.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS7.SSS2.p3">Cardoso et al. 2022, Section 2.7 Datasets and IO, ‘2.7.2 Extended dataset functionality’</a></span></span>,
 and <span class="claim" src="2211.02701v1#S2.SS7.SSS2.p4">the use of
 PersistentDataset is recommended for 3D datasets or where the overall
@@ -1924,14 +2016,15 @@ the base rate for the 3D
 encoder</span><label id="note-134" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS9.p2" target="_blank" rel="noopener" title="paragraph S3.SS9.p2">Myronenko et al. 2026, Section 3.9 Training and implementation details</a></span></span>,
 rules this out.</p>
 <h3 id="training-memory">Training memory</h3>
-<p>For one training step on one CT with Llama-3.1-8B, P4.5 §2 adds model
-states, stored activations and logits: about 603 GiB per GPU in BF16
-with mixed-precision Adam, no fused attention and no recomputation; 21.5
-GiB with ZeRO-3 sharding over eight GPUs, fused attention and full
-recomputation; 18.2 GiB with context parallelism of degree 2 added (our
-derivations there). Without fused attention the attention scores of
-14,848 tokens dominate; FlashAttention’s authors set out <span
-class="claim" src="2205.14135v2#S3.SS1.p4">to not store
+<p>For one training step on one CT with Llama-3.1-8B,
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+§2 adds model states, stored activations and logits: about 603 GiB per
+GPU in BF16 with mixed-precision Adam, no fused attention and no
+recomputation; 21.5 GiB with ZeRO-3 sharding over eight GPUs, fused
+attention and full recomputation; 18.2 GiB with context parallelism of
+degree 2 added (our derivations there). Without fused attention the
+attention scores of 14,848 tokens dominate; FlashAttention’s authors set
+out <span class="claim" src="2205.14135v2#S3.SS1.p4">to not store
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^{2})</annotation></semantics></math>
 intermediate values for the backward
 pass</span><label id="note-135" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#S3.SS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.p4">Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation</a></span></span>.
@@ -1944,8 +2037,10 @@ src="2403.17834v5#Sx4.SSx12.p1">CT-CHAT with the Llama 3.1 70B model is
 trained on four A100 GPUs using DeepSpeed
 ZeRO-3</span><label id="note-137" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx12.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx12.p1">Hamamci et al. 2024b, Computational hardware and software</a></span></span>.
 LoRA with rank 16 on all linear maps of Llama-3.1-8B trains 0.52% of its
-parameters (P4.5 §2, our derivation), which reduces model states, not
-activations; for a CT sequence, activations remain the larger item.</p>
+parameters
+(<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+§2, our derivation), which reduces model states, not activations; for a
+CT sequence, activations remain the larger item.</p>
 <h3 id="rollout-memory-for-grpo">Rollout memory for GRPO</h3>
 <p>GRPO samples
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
@@ -1978,21 +2073,24 @@ Llama-3.1-8B needs 14.50 GiB separate and 2.69 GiB shared (a saving of
 dimension 128 (that of Qwen3-4B) 16.31 and 3.02 GiB; Qwen3.5-4B 4.00 and
 1.05 GiB (74%), including the fixed state of its linear-attention
 layers, about 50 MB per sample, which cannot be shared (our derivation;
-P4.5 §4 gives the cache alone). NV-Reason-CT <span class="claim"
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+§4 gives the cache alone). NV-Reason-CT <span class="claim"
 src="2609.27511v2#S3.SS9.p3">samples 16 completions per
 prompt</span><sup class="sn-ref"><a href="#note-10" title="Same source as note 10">10</a></sup>
 with up to 1,300 tokens each: for Llama-3.1-8B that is 29.54 GiB
 separate against 4.23 GiB shared (our derivation), so sharing matters
 more as the group grows. A KL penalty adds a frozen reference copy of
-the model, another 16 GB of BF16 weights for Llama-3.1-8B (P4.5 §4),
-unless the reference is the base model under LoRA with the adapters
+the model, another 16 GB of BF16 weights for Llama-3.1-8B
+(<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+§4), unless the reference is the base model under LoRA with the adapters
 switched off.</p>
 <h3 id="serving-capacity">Serving capacity</h3>
 <p>During serving, each study in progress holds its visual tokens and
-report in the KV cache. Following the convention P4.5 used for the same
-comparison, on one L40S, a GPU with <span class="claim"
-src="url_nvidia-com-en-us-data-center-l40s#p1">48 gigabytes (GB) of
-memory
+report in the KV cache. Following the convention
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+used for the same comparison, on one L40S, a GPU with <span
+class="claim" src="url_nvidia-com-en-us-data-center-l40s#p1">48
+gigabytes (GB) of memory
 capacity</span><label id="note-140" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/l40s/" target="_blank" rel="noopener" title="paragraph p1">NVIDIA L40S GPU, ¶1</a></span></span>,
 take 85% of it as usable less 1.5 GiB for activations and the runtime,
 subtract the weights, and divide by the cache of one study
@@ -2026,12 +2124,15 @@ whose 36 layers all keep a cache fits 15 studies in BF16 and 34 with
 as 48 × 10⁹ bytes, 14 and 32 (our derivation). Qwen3.5-4B, the reference
 system’s language model, caches 8 of its 32 layers, and its cache per
 study is about a quarter as large: 62 and 129 studies (our derivation,
-P2.4 and P4.5). The 8-bit cache counts are design figures: none of the
-quantization studies below evaluates an 8-bit cache, and with 8-bit
-weights and a BF16 cache the counts are 17 and 70. A 27B model does not
-fit in 16-bit precision at all: the Gemma 3 report lists the 27B model’s
-weights at <span class="claim" src="2503.19786v1#S2.T3">54.0 GB in
-bfloat16 and 27.4 GB in SFP8, an 8-bit
+<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+and
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>).
+The 8-bit cache counts are design figures: none of the quantization
+studies below evaluates an 8-bit cache, and with 8-bit weights and a
+BF16 cache the counts are 17 and 70. A 27B model does not fit in 16-bit
+precision at all: the Gemma 3 report lists the 27B model’s weights at
+<span class="claim" src="2503.19786v1#S2.T3">54.0 GB in bfloat16 and
+27.4 GB in SFP8, an 8-bit
 format</span><label id="note-141" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S2.T3" target="_blank" rel="noopener" title="paragraph S2.T3">Team et al. 2025, Table 3</a></span></span>,
 and MedGemma <span class="claim"
 src="2507.05201v4#S2.SS2.SSS1.p1">follows Gemma
@@ -2089,8 +2190,9 @@ prefix should be cached so that each question pays only for its own
 tokens.</p>
 <h3 id="serving-precision">Serving precision</h3>
 <p>The evidence on quantization comes almost entirely from text-only
-models on medical question answering and text classification; P4.5 §6
-reviews it. Its findings in brief:</p>
+models on medical question answering and text classification;
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+§6 reviews it. Its findings in brief:</p>
 <ul>
 <li><em>Eight-bit weights.</em> Across five 7–8B models (on MedMCQA four
 of them score near or below the four-option chance level of 0.25 at full
@@ -2234,13 +2336,16 @@ the constraints and see which options the evidence supports.</p>
 built</h3>
 <p>Each configuration starts from its constraints and takes, for every
 decision, the default that the constraints select: decisions 1–5 from
-P5.1, 6–10 from P5.2, 11–14 from §1–§4 of this lecture. Where a choice
-that might seem natural for a configuration is not supported by the
-evidence, the text says so and states the supported alternative. Each
-configuration ends with the risks that remain, which are the unmeasured
-items of its decisions. The evidence status of each choice uses the
-categories of §6: controlled on 3D CT, uncontrolled on 3D CT, chest
-X-ray only, text-only models, or none (a design argument).</p>
+<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>,
+6–10 from
+<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>,
+11–14 from §1–§4 of this lecture. Where a choice that might seem natural
+for a configuration is not supported by the evidence, the text says so
+and states the supported alternative. Each configuration ends with the
+risks that remain, which are the unmeasured items of its decisions. The
+evidence status of each choice uses the categories of §6: controlled on
+3D CT, uncontrolled on 3D CT, chest X-ray only, text-only models, or
+none (a design argument).</p>
 <h3 id="configuration-1-research-benchmark">Configuration 1: research
 benchmark</h3>
 <p><em>Constraints.</em> The aim is a published result on CT-RATE and an
@@ -2265,20 +2370,20 @@ is available; the full CT-RATE training set can be used.</p>
 <td>research-licensed data and weights, clean splits; fixed spacing with
 a crop to the chest; a native 3D encoder at the token budget of the
 reference system</td>
-<td>P5.1</td>
+<td><a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a></td>
 </tr>
 <tr>
 <td>6–7 interface</td>
 <td>uncompressed MLP projector if the tokens fit; MRoPE (multimodal
 rotary position embedding) with the grid’s dimensions; a backbone with
 few cached layers</td>
-<td>P5.2</td>
+<td><a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a></td>
 </tr>
 <tr>
 <td>8–10 language model</td>
 <td>a 2–8B instruct VLM checkpoint; projector warm-up then LoRA or full
 SFT; measures against template collapse</td>
-<td>P5.2</td>
+<td><a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a></td>
 </tr>
 <tr>
 <td>11 post-training</td>
@@ -2311,7 +2416,7 @@ in rollouts; BF16</td>
 (Astra, §1); the reward design rests on that study and on chest X-ray
 results. <em>Remaining risks:</em> reward hacking that the held-out
 monitors miss; benchmark gains that do not transfer to the external set
-(P1.3).</p>
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>).</p>
 <h3
 id="configuration-2-commercial-use-on-one-workstation-gpu">Configuration
 2: commercial use on one workstation GPU</h3>
@@ -2336,29 +2441,29 @@ one 48 GB GPU in the hospital; training can use rented GPUs.</p>
 <td>1 licences</td>
 <td>data and weights with commercial licences only; CT-RATE-derived
 weights excluded unless their licence allows it</td>
-<td>P5.1</td>
+<td><a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a></td>
 </tr>
 <tr>
 <td>2–5 input and encoder</td>
 <td>as configuration 1, from the encoders whose licences permit it</td>
-<td>P5.1</td>
+<td><a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a></td>
 </tr>
 <tr>
 <td>6–7 interface</td>
 <td>compression only if the token budget requires it (pooling for
 convolutional encoders); a backbone with few cached layers if one with a
 commercial licence is available</td>
-<td>P5.2</td>
+<td><a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a></td>
 </tr>
 <tr>
 <td>8 backbone</td>
 <td>a permissively licensed instruct VLM (below)</td>
-<td>P5.2</td>
+<td><a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a></td>
 </tr>
 <tr>
 <td>9–10 adaptation</td>
 <td>projector warm-up, LoRA; template-collapse checks</td>
-<td>P5.2</td>
+<td><a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a></td>
 </tr>
 <tr>
 <td>11 post-training</td>
@@ -2406,8 +2511,10 @@ so here it is a flag whose error rate must be measured before it is
 relied on. Likewise, real INT8 engines have been shown to preserve
 accuracy for 3D segmentation networks, not for the encoders of report
 generators (§4). <em>Remaining risks:</em> the licence filter may leave
-too little CT data for decisions 4–5 (P5.1); 8-bit effects on report
-generation are inferred from text-only models.</p>
+too little CT data for decisions 4–5
+(<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>);
+8-bit effects on report generation are inferred from text-only
+models.</p>
 <h3 id="configuration-3-small-cohort-and-little-compute">Configuration
 3: small cohort and little compute</h3>
 <p><em>Constraints.</em> A few thousand scans or fewer, often from one
@@ -2429,24 +2536,25 @@ institution; one 24 GB or 48 GB GPU for training and serving.</p>
 <tr>
 <td>1–5 encoder</td>
 <td>a frozen pretrained 3D encoder; visual tokens precomputed once</td>
-<td>P5.1, §4</td>
+<td><a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>,
+§4</td>
 </tr>
 <tr>
 <td>6–7 interface</td>
 <td>compressed tokens (pooling) to fit the GPU</td>
-<td>P5.2</td>
+<td><a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a></td>
 </tr>
 <tr>
 <td>8–9 language model</td>
 <td>a small instruct VLM with the language model frozen, compared with
 LoRA under early stopping</td>
-<td>P5.2</td>
+<td><a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a></td>
 </tr>
 <tr>
 <td>10 template collapse</td>
 <td>a separate classifier for findings that conditions the
 generator</td>
-<td>P5.2</td>
+<td><a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a></td>
 </tr>
 <tr>
 <td>11 post-training</td>
@@ -2482,7 +2590,8 @@ and training passes per scan, slow on one GPU (a judgement), and the
 risk of overfitting a reward to a small set outweigh a gain measured
 only on large cohorts. <em>Remaining risks:</em> a frozen encoder
 pretrained on other data may miss the institution’s protocols; small
-validation sets make every gate noisy (P1.3).</p>
+validation sets make every gate noisy
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>).</p>
 <h3
 id="configuration-4-pre-drafting-with-an-inspectable-trace">Configuration
 4: pre-drafting with an inspectable trace</h3>
@@ -2507,7 +2616,8 @@ acceptable; a multi-GPU server is available.</p>
 <tr>
 <td>1–10 drafting model</td>
 <td>as configuration 1 or 2, according to the licence</td>
-<td>P5.1, P5.2</td>
+<td><a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>,
+<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a></td>
 </tr>
 <tr>
 <td>11 post-training</td>
@@ -2556,14 +2666,18 @@ timing (worklist pre-drafting or interactive) and audit requirement
 (standard or a per-finding trace), plus whether a program can check the
 target findings. For decisions 11–14 the figure shows the option this
 lecture’s defaults select, the reason, and the strongest setting of its
-evidence; for decisions 1–10 it points to P5.1 and P5.2; it names the
-nearest of the four configurations. Default (research, cluster, tens of
-thousands, worklist, standard): GRPO with a composite reward; a
-monolithic VLM, with measurement checks as optional flags; gates 1–4 and
-a reader study before clinical use; BF16 with ZeRO-3 and prefix sharing;
-configuration 1. A per-finding trace requirement selects the agent even
-for interactive use, with a warning that its latency is unreported. The
-rules restate §1–§4 and add no evidence of their own.</p>
+evidence; for decisions 1–10 it points to
+<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>
+and
+<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>;
+it names the nearest of the four configurations. Default (research,
+cluster, tens of thousands, worklist, standard): GRPO with a composite
+reward; a monolithic VLM, with measurement checks as optional flags;
+gates 1–4 and a reader study before clinical use; BF16 with ZeRO-3 and
+prefix sharing; configuration 1. A per-finding trace requirement selects
+the agent even for interactive use, with a warning that its latency is
+unreported. The rules restate §1–§4 and add no evidence of their
+own.</p>
 </div>
 <p>The constraints change the choice most at two points. Hardware and
 cohort size decide decision 11: on one small GPU each scan costs 8–16
@@ -2685,7 +2799,8 @@ Rad-VL-JEPA’s table</td>
 <tr>
 <td>14</td>
 <td>caching, sharding, fused attention, prefix sharing</td>
-<td>memory arithmetic (P4.5)</td>
+<td>memory arithmetic
+(<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>)</td>
 <td>derivation</td>
 </tr>
 <tr>
@@ -2912,6 +3027,7 @@ engine, not only overall accuracy.</li>
 </section>
 
 
+<nav class="lecnav"><span class="prev"><a class="lec" href="../p5-2-capstone-interface-llm/index.html">← P5.2 Interface and language model (decisions 6–10)</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"></span></nav>
 <section id="references" class="core"><h2>References</h2><ol><li><span>5C Network report 2026. </span>From Slices to Reports: The State of AI in Cross-Sectional Medical Imaging. <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" rel="noopener">https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf</a></li><li><span>Automatic Prefix Caching¶. </span><a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html" rel="noopener">https://docs.vllm.ai/en/latest/design/prefix_caching.html</a></li><li><span>Baharoon et al. 2025. </span>Exploring the Design Space of 3D MLLMs for CT Report Generation. <a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" rel="noopener">https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf</a></li><li><span>Mohammed Baharoon, Luyang Luo, Michael Moritz, Abhinav Kumar, Sung Eun Kim, Xiaoman Zhang, Miao Zhu, Mahmoud Hussain Alabbad, Maha Sbayel Alhazmi, Neel P. Mistry, Lucas Bijnens, Kent Ryan Kleinschmidt, Brady Chrisler, Sathvik Suryadevara, Sri Sai Dinesh Jaliparthi, Noah Michael Prudlo, Mark David Marino, Jeremy Palacio, Rithvik Akula, Di Zhou, Hong-Yu Zhou, Ibrahim Ethem Hamamci, Scott J. Adams, Hassan Rayhan AlOmaish, Pranav Rajpurkar. </span>ReXGroundingCT: A 3D Chest CT Dataset for Segmentation of Findings from Free-Text Reports. <a href="https://arxiv.org/abs/2507.22030" rel="noopener">https://arxiv.org/abs/2507.22030</a></li><li><span>Shuai Bai, Yuxuan Cai, Ruizhe Chen, Keqin Chen, Xionghui Chen, Zesen Cheng, Lianghao Deng, Wei Ding, Chang Gao, Chunjiang Ge, Wenbin Ge, Zhifang Guo, Qidong Huang, Jie Huang, Fei Huang, Binyuan Hui, Shutong Jiang, Zhaohai Li, Mingsheng Li, Mei Li, Kaixin Li, Zicheng Lin, Junyang Lin, Xuejing Liu, Jiawei Liu, Chenglong Liu, Yang Liu, Dayiheng Liu, Shixuan Liu, Dunjie Lu, Ruilin Luo, Chenxu Lv, Rui Men, Lingchen Meng, Xuancheng Ren, Xingzhang Ren, Sibo Song, Yuchong Sun, Jun Tang, Jianhong Tu, Jianqiang Wan, Peng Wang, Pengfei Wang, Qiuyue Wang, Yuxuan Wang, Tianbao Xie, Yiheng Xu, Haiyang Xu, Jin Xu, Zhibo Yang, Mingkun Yang, Jianxin Yang, An Yang, Bowen Yu, Fei Zhang, Hang Zhang, Xi Zhang, Bo Zheng, Humen Zhong, Jingren Zhou, Fan Zhou, Jing Zhou, Yuanzhi Zhu, Ke Zhu. </span>Qwen3-VL Technical Report. <a href="https://arxiv.org/abs/2511.21631" rel="noopener">https://arxiv.org/abs/2511.21631</a></li><li><span>David Bani-Harouni, Chantal Pellegrini, Julian Lüers, Su Hwan Kim, Markus Baalmann, Benedikt Wiestler, Rickmer Braren, Nassir Navab, Matthias Keicher. </span>Calibrated Confidence Expression for Radiology Report Generation. <a href="https://arxiv.org/abs/2603.29492" rel="noopener">https://arxiv.org/abs/2603.29492</a></li><li><span>Buess et al. 2026 (POLAR). </span>POLAR: Polarity-Aware and Anatomy-Conditioned Radiology Report Evaluation. <a href="https://aclanthology.org/2026.emnlp-main.2675.pdf" rel="noopener">https://aclanthology.org/2026.emnlp-main.2675.pdf</a></li><li><span>M. Jorge Cardoso, Wenqi Li, Richard Brown, Nic Ma, Eric Kerfoot, Yiheng Wang, Benjamin Murrey, Andriy Myronenko, Can Zhao, Dong Yang, Vishwesh Nath, Yufan He, Ziyue Xu, Ali Hatamizadeh, Andriy Myronenko, Wentao Zhu, Yun Liu, Mingxin Zheng, Yucheng Tang, Isaac Yang, Michael Zephyr, Behrooz Hashemian, Sachidanand Alle, Mohammad Zalbagi Darestani, Charlie Budd, Marc Modat, Tom Vercauteren, Guotai Wang, Yiwen Li, Yipeng Hu, Yunguan Fu, Benjamin Gorman, Hans Johnson, Brad Genereaux, Barbaros S. Erdal, Vikash Gupta, Andres Diaz-Pinto, Andre Dourson, Lena Maier-Hein, Paul F. Jaeger, Michael Baumgartner, Jayashree Kalpathy-Cramer, Mona Flores, Justin Kirby, Lee A. D. Cooper, Holger R. Roth, Daguang Xu, David Bericat, Ralf Floca, S. Kevin Zhou, Haris Shuaib, Keyvan Farahani, Klaus H. Maier-Hein, Stephen Aylward, Prerna Dogra, Sebastien Ourselin, Andrew Feng. </span>MONAI: An open-source framework for deep learning in healthcare. <a href="https://arxiv.org/abs/2211.02701" rel="noopener">https://arxiv.org/abs/2211.02701</a></li><li><span>Mengzhuo Chen, Yan Shu, Chi Liu, Hongming Piao, Xidong Wang, Derek Li, Bryan Dai. </span>UniReason-Med: A Shared Grounded Reasoning Interface for 2D-to-3D Transfer in Medical VQA. <a href="https://arxiv.org/abs/2606.11740" rel="noopener">https://arxiv.org/abs/2606.11740</a></li><li><span>Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, Christopher Ré. </span>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. <a href="https://arxiv.org/abs/2205.14135" rel="noopener">https://arxiv.org/abs/2205.14135</a></li><li><span>Halil Ibrahim Gulluk, Max Van Puyvelde, Wim Van Criekinge, Olivier Gevaert. </span>SDR: Set-Distance Rewards for Radiology Report Generation. <a href="https://arxiv.org/abs/2606.00440" rel="noopener">https://arxiv.org/abs/2606.00440</a></li><li><span>Benjamin Gundersen, Nicolas Deperrois, Samuel Ruiperez-Campillo, Thomas M. Sutter, Julia E. Vogt, Michael Moor, Farhad Nooralahzadeh, Michael Krauthammer. </span>Enhancing Radiology Report Generation and Visual Grounding using Reinforcement Learning. <a href="https://arxiv.org/abs/2512.10691" rel="noopener">https://arxiv.org/abs/2512.10691</a></li><li><span>Li Guo, Anas M. Tahir, Z. Jane Wang. </span>REVA-PO: Stabilizing Reinforcement Learning for Chest X-ray Report Generation. <a href="https://arxiv.org/abs/2607.10147" rel="noopener">https://arxiv.org/abs/2607.10147</a></li><li><span>Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, Furkan Almas, Ayse Gulnihan Simsek, Sevval Nil Esirgun, Irem Dogan, Omer Faruk Durugol, Benjamin Hou, Suprosanna Shit, Weicheng Dai, Murong Xu, Hadrien Reynaud, Muhammed Furkan Dasdelen, Bastian Wittmann, Tamaz Amiranashvili, Enis Simsar, Mehmet Simsar, Emine Bensu Erdemir, Abdullah Alanbay, Anjany Sekuboyina, Berkan Lafci, Ahmet Kaplan, Zhiyong Lu, Malgorzata Polacin, Bernhard Kainz, Christian Bluethgen, Kayhan Batmanghelich, Mehmet Kemal Ozdemir, Bjoern Menze. </span>Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography. <a href="https://arxiv.org/abs/2403.17834" rel="noopener">https://arxiv.org/abs/2403.17834</a></li><li><span>Ibrahim Ethem Hamamci, Sezgin Er, Suprosanna Shit, Hadrien Reynaud, Bernhard Kainz, Bjoern Menze. </span>CRG Score: A Distribution-Aware Clinical Metric for Radiology Report Generation. <a href="https://arxiv.org/abs/2505.17167" rel="noopener">https://arxiv.org/abs/2505.17167</a></li><li><span>Renjie Liang, Yiling Ma, Yang Xing, Zhengkang Fan, Jinqian Pan, Chengkun Sun, Li Li, Kuang Gong, Jie Xu. </span>Beyond the Embedding Bottleneck: Adaptive Retrieval-Augmented 3D CT Report Generation. <a href="https://arxiv.org/abs/2603.15822" rel="noopener">https://arxiv.org/abs/2603.15822</a></li><li><span>Renjie Liang, Zijian Xu, Jinqian Pan, Chengkun Sun, Zhengkang Fan, Shawn Li, You Qin, Mei Liu, Jie Xu. </span>When Do Cheap Probes Predict Expensive Training? Probing 3D-CT Encoders for Text Generation. <a href="https://arxiv.org/abs/2607.22771" rel="noopener">https://arxiv.org/abs/2607.22771</a></li><li><span>Renjie Liang, Zijian Xu, Jinqian Pan, Chengkun Sun, Zhengkang Fan, Shawn Li, You Qin, Mei Liu, Jie Xu. </span>ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression. <a href="https://arxiv.org/abs/2608.00345" rel="noopener">https://arxiv.org/abs/2608.00345</a></li><li><span>Renjie Liang, Yang Yang, Jinqian Pan, Zhengkang Fan, Chengkun Sun, Jie Xu. </span>SelfCue: Making a 3D CT Report Generator Say What It Already Knows. <a href="https://arxiv.org/abs/2609.31788" rel="noopener">https://arxiv.org/abs/2609.31788</a></li><li><span>Renjie Liang, Mengxian Lyu, Zijian Xu, Boxin Zhao, Yang Yang, Jinqian Pan, Zhengkang Fan, Mei Liu, Yonghui Wu, Jie Xu. </span>Learning a Rule Bank to Revise 3D CT Reports with Independent Evidence. <a href="https://arxiv.org/abs/2611.28281" rel="noopener">https://arxiv.org/abs/2611.28281</a></li><li><span>LightAlign model card. </span>yipengsun/lightalign-ctrate. <a href="https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md" rel="noopener">https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md</a></li><li><span>Yi Lin, Yihao Ding, Elana Benishay, Elefterios Trikantzopoulos, David Nauheim, Hanley Ong, Jiang Bian, Hua Xu, Yuzhe Yang, George Shih, Yifan Peng. </span>MonteRET: AI Agent Enhancing Multimodal LLMs with Multi-granularity Knowledge Retrieval for Chest CT Report Generation. <a href="https://arxiv.org/abs/2607.14264" rel="noopener">https://arxiv.org/abs/2607.14264</a></li><li><span>Zichen Liu, Changyu Chen, Wenjun Li, Penghui Qi, Tianyu Pang, Chao Du, Wee Sun Lee, Min Lin. </span>Understanding R1-Zero-Like Training: A Critical Perspective. <a href="https://arxiv.org/abs/2503.20783" rel="noopener">https://arxiv.org/abs/2503.20783</a></li><li><span>Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, Mickael Torjman, Alexander Dimitrakakis, Jiahua Lu, Timothy Deyer, Bachir Taouli, Zahi A. Fayad, Xueyan Mei. </span>ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling. <a href="https://arxiv.org/abs/2611.23529" rel="noopener">https://arxiv.org/abs/2611.23529</a></li><li><span>Tom Maye-Lasserre, Yitong Li, Bailiang Jian, Morteza Ghahremani, Benedikt Wiestler, Christian Wachinger. </span>Generating Reports or Repeating Templates? Measuring and Mitigating Template Collapse in 3D CT Report Generation. <a href="https://arxiv.org/abs/2605.30984" rel="noopener">https://arxiv.org/abs/2605.30984</a></li><li><span>MONAI Bootcamp notebook, Datasets and caching. </span># Understanding MONAI Datasets, Caching, and Networks. <a href="https://raw.githubusercontent.com/nvahmadi/NVIDIA_CAMP_Workshop/main/02_MONAI_datasets_and_caching.ipynb" rel="noopener">https://raw.githubusercontent.com/nvahmadi/NVIDIA_CAMP_Workshop/main/02_MONAI_datasets_and_caching.ipynb</a></li><li><span>Denis Musinguzi, Andrew Katumba, Prasenjit Mitra. </span>Enhancing Visual Reasoning in Chest X-Ray Report Generation Using Reinforcement Learning. <a href="https://arxiv.org/abs/2609.31911" rel="noopener">https://arxiv.org/abs/2609.31911</a></li><li><span>Andriy Myronenko, Dong Yang, Yucheng Tang, Baris Turkbey, Benjamin Simon, Stephanie Harmon, Rikhil Makwana, Mariam Aboian, Sena Azamat, Ibrahim Ethem Hamamci, Sezgin Er, Bjoern Menze, Zongwei Zhou, Wenxuan Li, Marc Edgar, Yufan He, Pengfei Guo, Daguang Xu. </span>NV-Reason-CT: 3D Visual Language Model for CT Analysis. <a href="https://arxiv.org/abs/2609.27511" rel="noopener">https://arxiv.org/abs/2609.27511</a></li><li><span>Nath et al. 2025 (VILA-M3). </span>VILA-M3: Enhancing Vision-Language Models with Medical Expert Knowledge. <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" rel="noopener">https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf</a></li><li><span>nibabel documentation, NIfTI images. </span>Working with NIfTI images#. <a href="https://nipy.org/nibabel/nifti_images.html" rel="noopener">https://nipy.org/nibabel/nifti_images.html</a></li><li><span>NVIDIA L40S GPU. </span><a href="https://www.nvidia.com/en-us/data-center/l40s/" rel="noopener">https://www.nvidia.com/en-us/data-center/l40s/</a></li><li><span>Ostmeier et al. 2024 (GREEN). </span>GREEN: Generative Radiology Report Evaluation and Error Notation. <a href="https://aclanthology.org/2024.findings-emnlp.21.pdf" rel="noopener">https://aclanthology.org/2024.findings-emnlp.21.pdf</a></li><li><span>Qian et al. 2026 (ACTOR). </span>ACTOR: Agentic CT Reasoning with Radiologist-Aligned Actions. <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" rel="noopener">https://aclanthology.org/2026.emnlp-main.2402.pdf</a></li><li><span>Chongyu Qu, Ritchie Zhao, Ye Yu, Bin Liu, Tianyuan Yao, Junchao Zhu, Bennett A. Landman, Yucheng Tang, Yuankai Huo. </span>Post-Training Quantization for 3D Medical Image Segmentation: A Practical Study on Real Inference Engines. <a href="https://arxiv.org/abs/2501.17343" rel="noopener">https://arxiv.org/abs/2501.17343</a></li><li><span>Qwen/Qwen3-4B. </span><a href="https://huggingface.co/Qwen/Qwen3-4B/raw/main/README.md" rel="noopener">https://huggingface.co/Qwen/Qwen3-4B/raw/main/README.md</a></li><li><span>Qwen/Qwen3.5-4B. </span><a href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" rel="noopener">https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md</a></li><li><span>Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher D. Manning, Chelsea Finn. </span>Direct Preference Optimization: Your Language Model is Secretly a Reward Model. <a href="https://arxiv.org/abs/2305.18290" rel="noopener">https://arxiv.org/abs/2305.18290</a></li><li><span>rajpurkarlab/ReXGroundingCT. </span><a href="https://huggingface.co/datasets/rajpurkarlab/ReXGroundingCT/raw/main/README.md" rel="noopener">https://huggingface.co/datasets/rajpurkarlab/ReXGroundingCT/raw/main/README.md</a></li><li><span>Anton Rasmussen, Hong Qin. </span>When Calibration Depends on the Scoring Rule: Quantized Biomedical LLM Classification. <a href="https://arxiv.org/abs/2608.03854" rel="noopener">https://arxiv.org/abs/2608.03854</a></li><li><span>Mélanie Roschewitz, Kenneth Styppa, Yitian Tao, Jiwoong Sohn, Jean-Benoit Delbrouck, Benjamin Gundersen, Nicolas Deperrois, Christian Bluethgen, Julia E. Vogt, Bjoern Menze, Farhad Nooralahzadeh, Michael Krauthammer, Michael Moor. </span>RadAgent: A tool-using AI agent for stepwise interpretation of chest computed tomography. <a href="https://arxiv.org/abs/2604.15231" rel="noopener">https://arxiv.org/abs/2604.15231</a></li><li><span>Andrew Sellergren, Sahar Kazemzadeh, Tiam Jaroensri, Atilla Kiraly, Madeleine Traverse, Timo Kohlberger, Shawn Xu, Fayaz Jamil, Cían Hughes, Charles Lau, Justin Chen, Fereshteh Mahvar, Liron Yatziv, Tiffany Chen, Bram Sterling, Stefanie Anna Baby, Susanna Maria Baby, Jeremy Lai, Samuel Schmidgall, Lu Yang, Kejia Chen, Per Bjornsson, Shashir Reddy, Ryan Brush, Kenneth Philbrick, Mercy Asiedu, Ines Mezerreg, Howard Hu, Howard Yang, Richa Tiwari, Sunny Jansen, Preeti Singh, Yun Liu, Shekoofeh Azizi, Aishwarya Kamath, Johan Ferret, Shreya Pathak, Nino Vieillard, Ramona Merhej, Sarah Perrin, Tatiana Matejovicova, Alexandre Ramé, Morgane Riviere, Louis Rouillard, Thomas Mesnard, Geoffrey Cideron, Jean-bastien Grill, Sabela Ramos, Edouard Yvinec, Michelle Casbon, Elena Buchatskaya, Jean-Baptiste Alayrac, Dmitry Lepikhin, Vlad Feinberg, Sebastian Borgeaud, Alek Andreev, Cassidy Hardin, Robert Dadashi, Léonard Hussenot, Armand Joulin, Olivier Bachem, Yossi Matias, Katherine Chou, Avinatan Hassidim, Kavi Goel, Clement Farabet, Joelle Barral, Tris Warkentin, Jonathon Shlens, David Fleet, Victor Cotruta, Omar Sanseviero, Gus Martins, Phoebe Kirk, Anand Rao, Shravya Shetty, David F. Steiner, Can Kirmizibayrak, Rory Pilgrim, Daniel Golden, Lin Yang. </span>MedGemma Technical Report. <a href="https://arxiv.org/abs/2507.05201" rel="noopener">https://arxiv.org/abs/2507.05201</a></li><li><span>Andrew Sellergren, Chufan Gao, Fereshteh Mahvar, Timo Kohlberger, Fayaz Jamil, Madeleine Traverse, Alberto Tono, Bashir Sadjad, Lin Yang, Charles Lau, Liron Yatziv, Tiffany Chen, Bram Sterling, Kenneth Philbrick, Richa Tiwari, Yun Liu, Madhuram Jajoo, Chandrashekar Sankarapu, Swapnil Vispute, Harshad Purandare, Abhishek Bijay Mishra, Sam Schmidgall, Tao Tu, Anil Palepu, Chunjong Park, Tim Strother, Rahul Thapa, Yong Cheng, Preeti Singh, Kat Black, Yossi Matias, Katherine Chou, Avinatan Hassidim, Kavi Goel, Joelle Barral, Tris Warkentin, Shravya Shetty, Dale Webster, Sunny Virmani, David F. Steiner, Can Kirmizibayrak, Daniel Golden. </span>MedGemma 1.5 Technical Report. <a href="https://arxiv.org/abs/2604.05081" rel="noopener">https://arxiv.org/abs/2604.05081</a></li><li><span>Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y. K. Li, Y. Wu, Daya Guo. </span>DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models. <a href="https://arxiv.org/abs/2402.03300" rel="noopener">https://arxiv.org/abs/2402.03300</a></li><li><span>Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, David Zimmerer, Kim-Celine Kahl, Stefan Denner, Yannick Kirchhoff, Karol Gotkowski, Maximilian Rokuss, Jeremias Traub, Tassilo Wald, Constantin Ulrich, Klaus Maier-Hein. </span>Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation. <a href="https://arxiv.org/abs/2608.08713" rel="noopener">https://arxiv.org/abs/2608.08713</a></li><li><span>Gemma Team, Aishwarya Kamath, Johan Ferret, Shreya Pathak, Nino Vieillard, Ramona Merhej, Sarah Perrin, Tatiana Matejovicova, Alexandre Ramé, Morgane Rivière, Louis Rouillard, Thomas Mesnard, Geoffrey Cideron, Jean-bastien Grill, Sabela Ramos, Edouard Yvinec, Michelle Casbon, Etienne Pot, Ivo Penchev, Gaël Liu, Francesco Visin, Kathleen Kenealy, Lucas Beyer, Xiaohai Zhai, Anton Tsitsulin, Robert Busa-Fekete, Alex Feng, Noveen Sachdeva, Benjamin Coleman, Yi Gao, Basil Mustafa, Iain Barr, Emilio Parisotto, David Tian, Matan Eyal, Colin Cherry, Jan-Thorsten Peter, Danila Sinopalnikov, Surya Bhupatiraju, Rishabh Agarwal, Mehran Kazemi, Dan Malkin, Ravin Kumar, David Vilar, Idan Brusilovsky, Jiaming Luo, Andreas Steiner, Abe Friesen, Abhanshu Sharma, Abheesht Sharma, Adi Mayrav Gilady, Adrian Goedeckemeyer, Alaa Saade, Alex Feng, Alexander Kolesnikov, Alexei Bendebury, Alvin Abdagic, Amit Vadi, András György, André Susano Pinto, Anil Das, Ankur Bapna, Antoine Miech, Antoine Yang, Antonia Paterson, Ashish Shenoy, Ayan Chakrabarti, Bilal Piot, Bo Wu, Bobak Shahriari, Bryce Petrini, Charlie Chen, Charline Le Lan, Christopher A. Choquette-Choo, CJ Carey, Cormac Brick, Daniel Deutsch, Danielle Eisenbud, Dee Cattle, Derek Cheng, Dimitris Paparas, Divyashree Shivakumar Sreepathihalli, Doug Reid, Dustin Tran, Dustin Zelle, Eric Noland, Erwin Huizenga, Eugene Kharitonov, Frederick Liu, Gagik Amirkhanyan, Glenn Cameron, Hadi Hashemi, Hanna Klimczak-Plucińska, Harman Singh, Harsh Mehta, Harshal Tushar Lehri, Hussein Hazimeh, Ian Ballantyne, Idan Szpektor, Ivan Nardini, Jean Pouget-Abadie, Jetha Chan, Joe Stanton, John Wieting, Jonathan Lai, Jordi Orbay, Joseph Fernandez, Josh Newlan, Ju-yeong Ji, Jyotinder Singh, Kat Black, Kathy Yu, Kevin Hui, Kiran Vodrahalli, Klaus Greff, Linhai Qiu, Marcella Valentine, Marina Coelho, Marvin Ritter, Matt Hoffman, Matthew Watson, Mayank Chaturvedi, Michael Moynihan, Min Ma, Nabila Babar, Natasha Noy, Nathan Byrd, Nick Roy, Nikola Momchev, Nilay Chauhan, Noveen Sachdeva, Oskar Bunyan, Pankil Botarda, Paul Caron, Paul Kishan Rubenstein, Phil Culliton, Philipp Schmid, Pier Giuseppe Sessa, Pingmei Xu, Piotr Stanczyk, Pouya Tafti, Rakesh Shivanna, Renjie Wu, Renke Pan, Reza Rokni, Rob Willoughby, Rohith Vallu, Ryan Mullins, Sammy Jerome, Sara Smoot, Sertan Girgin, Shariq Iqbal, Shashir Reddy, Shruti Sheth, Siim Põder, Sijal Bhatnagar, Sindhu Raghuram Panyam, Sivan Eiger, Susan Zhang, Tianqi Liu, Trevor Yacovone, Tyler Liechty, Uday Kalra, Utku Evci, Vedant Misra, Vincent Roseberry, Vlad Feinberg, Vlad Kolesnikov, Woohyun Han, Woosuk Kwon, Xi Chen, Yinlam Chow, Yuvein Zhu, Zichuan Wei, Zoltan Egyed, Victor Cotruta, Minh Giang, Phoebe Kirk, Anand Rao, Kat Black, Nabila Babar, Jessica Lo, Erica Moreira, Luiz Gustavo Martins, Omar Sanseviero, Lucas Gonzalez, Zach Gleicher, Tris Warkentin, Vahab Mirrokni, Evan Senter, Eli Collins, Joelle Barral, Zoubin Ghahramani, Raia Hadsell, Yossi Matias, D. Sculley, Slav Petrov, Noah Fiedel, Noam Shazeer, Oriol Vinyals, Jeff Dean, Demis Hassabis, Koray Kavukcuoglu, Clement Farabet, Elena Buchatskaya, Jean-Baptiste Alayrac, Rohan Anil, Dmitry, Lepikhin, Sebastian Borgeaud, Olivier Bachem, Armand Joulin, Alek Andreev, Cassidy Hardin, Robert Dadashi, Léonard Hussenot. </span>Gemma 3 Technical Report. <a href="https://arxiv.org/abs/2503.19786" rel="noopener">https://arxiv.org/abs/2503.19786</a></li><li><span>Leonard Twagirayezu, Prasenjit Mitra. </span>The Effect of Quantization on Clinical Benchmarks: Accuracy and Safety Across Model Families. <a href="https://arxiv.org/abs/2609.22216" rel="noopener">https://arxiv.org/abs/2609.22216</a></li><li><span>Zhuhao Wang, Fang Chen, Chaohui Yu, Zihan Li, Yuchao Zheng, Jing Wang, Xuan Yang, Jia Guo, Zhenlu Yang, Xingju Zheng, Yihua Sun, Haojie Han, Xiaoxiao Qin, Zhan Feng, Wenbo Xiao, Chao Zhu, Yuehua Li, Shipeng Zhang, Hao Luo, Yunsong Peng, Fan Wang, Hongen Liao. </span>Astra: a generalizable report generation foundation model for 3D computed tomography. <a href="https://arxiv.org/abs/2605.31437" rel="noopener">https://arxiv.org/abs/2605.31437</a></li><li><span>Yuan Wang, Wanxing Chang, Songtao Jiang, Shujian Gao, Xiaotian Zhang, Ruifeng Yuan, Weiwei Cao, Bowen Shi, Ling Zhang, Zuozhu Liu, Jianpeng Zhang. </span>AtomiMed: Hierarchical Atomic Fact-Checking for Universal Clinical-Aware Medical Report Evaluation. <a href="https://arxiv.org/abs/2606.31292" rel="noopener">https://arxiv.org/abs/2606.31292</a></li><li><span>Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich. </span>Decoupling Perception from Generation for Agentic 3D CT Report Generation. <a href="https://arxiv.org/abs/2611.29167" rel="noopener">https://arxiv.org/abs/2611.29167</a></li><li><span>When Quantization Preserves Accuracy but Not Evidence: Expla. </span>When Quantization Preserves Accuracy but Not Evidence: Explanation-Aware Post-Training Quantization for Medical LLMs. <a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" rel="noopener">https://aclanthology.org/2026.emnlp-main.1828.pdf</a></li><li><span>Ting Xiao, Lei Shi, Yang Zhang, HaoFeng Yang, Zhe Wang, Chenjia Bai. </span>Online Iterative Self-Alignment for Radiology Report Generation. <a href="https://arxiv.org/abs/2505.11983" rel="noopener">https://arxiv.org/abs/2505.11983</a></li><li><span>Yu Xin, Gorkem Can Ates, Kuang Gong, Wei Shao. </span>Med3DVLM: An Efficient Vision-Language Model for 3D Medical Image Analysis. <a href="https://arxiv.org/abs/2503.20047" rel="noopener">https://arxiv.org/abs/2503.20047</a></li><li><span>Justin Xu, Xi Zhang, Javid Abderezaei, Julie Bauml, Roger Boodoo, Fatemeh Haghighi, Ali Ganjizadeh, Eric Brattain, Dave Van Veen, Zaiqiao Meng, David Eyre, Jean-Benoit Delbrouck. </span>RadEval: A framework for radiology text evaluation. <a href="https://arxiv.org/abs/2509.18030" rel="noopener">https://arxiv.org/abs/2509.18030</a></li><li><span>Yu et al. 2023 (RadCliQ, Patterns). </span>Evaluating progress in automatic chest X-ray radiology report generation. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10499844/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC10499844/</a></li><li><span>Ruifeng Yuan, Wanxing Chang, Weiwei Cao, Bowen Shi, Zhongyu Wei, Ling Zhang, Jianpeng Zhang. </span>CT-FineBench: A Diagnostic Fidelity Benchmark for Fine-Grained Evaluation of CT Report Generation. <a href="https://arxiv.org/abs/2604.24001" rel="noopener">https://arxiv.org/abs/2604.24001</a></li><li><span>Hangjie Yuan, Yichen Qian, Zhiwei Tang, Xianzhe Xu, Sicheng Yang, Lirong Wu, Jinwang Wang, Pengju Wang, Zhitao Zeng, Yizeng Han, Yan Xing, Shengxuan Luo, Tao Feng, Qing Xie, Weigen Yao, Yi Yang, Zuozhu Liu, Jiasheng Tang, Xiaomao Yu, Shaocheng Wang, Jitao Wang, Jiahong Dong, Weihua Chen, Feng Xu, Fan Wang. </span>ClinFusion: A Vision-Centric Multimodal LLM System for Holistic Medical Understanding. <a href="https://arxiv.org/abs/2607.24743" rel="noopener">https://arxiv.org/abs/2607.24743</a></li></ol></section></article></main>
 <script>(()=>{var me=Object.defineProperty;var V=(e,t)=>{for(var n in t)me(e,n,{get:t[n],enumerable:!0})};var ee={};V(ee,{mount:()=>Le});function m(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function S(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let n;window.addEventListener("resize",()=>{clearTimeout(n),n=setTimeout(e,120)})}function c(e,t={},...n){let a=document.createElement(e);for(let[o,s]of Object.entries(t))o==="class"?a.className=s:o.startsWith("on")?a.addEventListener(o.slice(2),s):s!==!1&&s!=null&&a.setAttribute(o,s===!0?"":s);for(let o of n.flat())o!=null&&a.append(o.nodeType?o:document.createTextNode(o));return a}function I(e,t,{min:n,max:a,step:o,value:s,fmt:i=r=>r},d){let r=c("output",{for:e},i(s)),l=c("input",{type:"range",id:e,min:n,max:a,step:o,value:s});return l.addEventListener("input",()=>{r.textContent=i(+l.value),d(+l.value)}),{el:c("label",{class:"ctl",for:e},c("span",{class:"ctl-name"},t),l,r),input:l,value:()=>+l.value}}function ae(e,t,n,a,o){let s=c("select",{id:e},n.map(([i,d])=>c("option",{value:i,selected:i===a},d)));return s.addEventListener("change",()=>o(s.value)),{el:c("label",{class:"ctl",for:e},c("span",{class:"ctl-name"},t),s),input:s}}function E(e,t,n,a){let o=c("div",{class:"seg",role:"radiogroup"});for(let[s,i]of t){let d=`${e}-${s}`,r=c("input",{type:"radio",name:e,id:d,value:s,checked:s===n});r.addEventListener("change",()=>r.checked&&a(s)),o.append(r,c("label",{for:d},i))}return o}function $(e,t=1){let n=window.devicePixelRatio||1,a=e.clientWidth||300,o=Math.round(a*t);e.style.height=o+"px",e.width=Math.round(a*n),e.height=Math.round(o*n);let s=e.getContext("2d");return s.setTransform(n,0,0,n,0,0),s.clearRect(0,0,a,o),{ctx:s,W:a,H:o}}var G={llama8b:{name:"Llama-3.1-8B",kind:"full",L:32,d:4096,Hq:32,Hkv:8,dh:128,dff:14336,vocab:128256,tied:!1,src:"Llama 3 paper Table 3 (layers, model dimension, FFN dimension, heads, KV heads); head dim = 4096/32; vocabulary 128,256 as released (Table 3 rounds to 128,000)"},qwen35_4b:{name:"Qwen3.5-4B",kind:"hybrid",L:32,d:2560,Hq:16,Hkv:4,dh:256,dff:9216,vocab:248320,tied:!0,fullEvery:4,outGate:!0,lin:{Hk:16,Hv:32,dk:128,dv:128,stateBytes:4},src:"Qwen3.5-4B model card: 32 layers, layout 8 \xD7 (3 \xD7 Gated DeltaNet + 1 \xD7 Gated Attention), 16 Q / 4 KV heads of 256, DeltaNet 32 V / 16 QK heads of 128, FFN 9216, tied 248,320 vocabulary; state stored at 4 bytes is our assumption"},llama8b_mha:{name:"Llama-3.1-8B with 32 KV heads (MHA)",kind:"full",L:32,d:4096,Hq:32,Hkv:32,dh:128,dff:14336,vocab:128256,tied:!1,variant:!0},llama8b_mqa:{name:"Llama-3.1-8B with 1 KV head (MQA)",kind:"full",L:32,d:4096,Hq:32,Hkv:1,dh:128,dff:14336,vocab:128256,tied:!1,variant:!0},llama8b_lg:{name:"Llama-3.1-8B with Gemma 3's 5:1 local\u2013global layout",kind:"localGlobal",L:32,d:4096,Hq:32,Hkv:8,dh:128,dff:14336,vocab:128256,tied:!1,globalEvery:6,window:1024,variant:!0}};function z(e,t){return e.kind==="hybrid"?(t+1)%e.fullEvery===0?"full":"linear":e.kind==="localGlobal"?(t+1)%e.globalEvery===0?"full":"local":"full"}function he(e){let t={full:0,local:0,linear:0};for(let n=0;n<e.L;n++)t[z(e,n)]++;return t}function ge(e){return e.d*e.Hq*e.dh*(e.outGate?2:1)+2*e.d*e.Hkv*e.dh+e.Hq*e.dh*e.d}function be(e){let{Hk:t,Hv:n,dk:a,dv:o}=e.lin;return e.d*(2*t*a+2*n*o+2*n)+n*o*e.d}var we=e=>3*e.d*e.dff;function ie(e,t){return(t==="linear"?be(e):ge(e))+we(e)}function ye(e){let t=0;for(let n=0;n<e.L;n++)t+=ie(e,z(e,n));return t}var Y=e=>e.vocab*e.d;function J(e){return ye(e)+Y(e)*(e.tied?1:2)}var ve=(e,t)=>2*e.Hkv*e.dh*t;function W(e,t,n=2){let a=he(e),o=ve(e,n),s=a.full*o*t+a.local*o*Math.min(t,e.window??t),i=e.kind==="hybrid"?a.linear*e.lin.Hv*e.lin.dk*e.lin.dv*e.lin.stateBytes:0;return{growing:s,state:i,total:s+i}}function Z(e,t,{causal:n=!0,embedding:a=!1,logits:o="last"}={}){let s=0,i=0,d=0;for(let f=0;f<e.L;f++){let b=z(e,f);if(s+=2*ie(e,b)*t,b==="full")i+=n?2*e.Hq*e.dh*t*(t+1):4*e.Hq*e.dh*t*t;else if(b==="local"){let u=e.window,w=Math.min(t,u),L=n?w*(w+1)/2+Math.max(0,t-u)*u:t*Math.min(t,u);i+=4*e.Hq*e.dh*L}else d+=6*e.lin.Hv*e.lin.dk*e.lin.dv*t}let r=2*Y(e)*(o==="all"?t:1),l=a?2*Y(e)*t:0;return{linear:s,attn:i,mix:d,head:r,emb:l,total:s+i+d+r+l}}var N=2**30,C=e=>e.reduce((t,n)=>t+n,0)/e.length,xe=e=>{let t=C(e);return Math.sqrt(C(e.map(n=>(n-t)**2)))};function re(e,t=1e-4){let n=C(e),a=xe(e);return e.map(o=>(o-n)/(a+t))}var _={abn:[["pleural effusion","R"],["lung nodule","L"],["emphysema","-"]],normals:7},q=[{id:"A",label:"careful, one miss",abn:[["pleural effusion","R"],["lung nodule","L"]],fp:[],normals:0},{id:"B",label:"template",abn:[["pleural effusion","R"]],fp:[],normals:7},{id:"C",label:"nodule on wrong side",abn:[["pleural effusion","R"],["lung nodule","R"],["emphysema","-"]],fp:[],normals:2},{id:"D",label:"one false finding",abn:[["pleural effusion","R"],["lung nodule","L"]],fp:[["consolidation","L"]],normals:3}];function U(e,t=_){let n=f=>f[0],a=f=>f[0]+"|"+f[1],o=t.abn.map(n),s=t.abn.map(a),i=0,d=0;for(let f of e.abn)s.includes(a(f))?i++:o.includes(n(f))&&d++;let r=e.abn.map(n),l=t.abn.filter(f=>!r.includes(n(f))).length;return{exact:i,side:d,missed:l,fp:e.fp.length,normals:e.normals}}function ke(e){let t=e.exact+e.normals,n=e.missed+e.fp+e.side;return t>0?t/(t+n):0}function Pe(e,t={ab:2,n:.5,fn:2,fp:2,attr:1}){let n=e.exact+e.side,a=t.ab*n+t.n*e.normals,o=t.fp*e.fp+t.fn*e.missed+t.attr*e.side,s=t.ab*(n+e.missed)+t.n*e.normals;return(a-o)/(s+o)}function se(e,t=_,n=!1){let a=d=>n?d[0]+"|"+d[1]:d[0],o=[...e.abn,...e.fp].map(a),s=t.abn.map(a),i=o.filter(d=>s.includes(d)).length;return o.length+s.length?2*i/(o.length+s.length):1}var K={green:{label:"GREEN-style (matched statements)",f:e=>ke(U(e))},polar:{label:"polarity-weighted (POLAR weights)",f:e=>Pe(U(e))},set:{label:"set F1, findings without side",f:e=>se(e,_,!1)},side:{label:"set F1, finding and side",f:e=>se(e,_,!0)}},j=[["Medical material",10.3,57.14,71.57],["Arterial wall calcification",28.53,75.84,83.62],["Cardiomegaly",10.69,53.35,68.62],["Pericardial effusion",7.44,33.33,62.39],["Coronary artery wall calcification",25.17,72.27,85.49],["Hiatal hernia",13.72,29.53,50.84],["Lymphadenopathy",25.96,47.75,63.24],["Emphysema",19.74,50.37,56.5],["Atelectasis",23.46,47.11,67.46],["Lung nodule",44.78,63.27,82.66],["Lung opacity",38.96,72.83,78.8],["Pulmonary fibrotic sequela",27.34,43.03,63.54],["Pleural effusion",12.37,83.77,85.11],["Mosaic attenuation pattern",8.33,43.85,45.06],["Peribronchial thickening",11.68,37.2,44.23],["Consolidation",19.12,64.68,74.7],["Bronchiectasis",10.86,38.08,49.39],["Interlobular septal thickening",8.19,37.73,49.4]].map(([e,t,n,a])=>({name:e,p:t/100,P:n/100,R:a/100})).sort((e,t)=>e.p-t.p);function Te({p:e,P:t,R:n},a=!1){let o=a?0:e*n,s=e-o,i=a?0:o/t-o,d=1-e-i,r=o>0?2*o/(2*o+i+s):0,l=2*d/(2*d+s+i);return{fpos:r,fneg:l,weighted:e*r+(1-e)*l,acc:o+d}}function le(e=0,t=j){let n=t.map((a,o)=>Te(a,o<e));return{rows:n,pos:C(n.map(a=>a.fpos)),weighted:C(n.map(a=>a.weighted)),acc:C(n.map(a=>a.acc))}}var D={qwen35_4b:{name:"Qwen3.5-4B (8 of 32 layers cache)",params:J(G.qwen35_4b),cachePerToken:e=>W(G.qwen35_4b,1,e).growing,state:W(G.qwen35_4b,1).state,flops:e=>Z(G.qwen35_4b,e).total},qwen3_4b:{name:"Qwen3-4B layout (36 full layers)",params:4e9,cachePerToken:e=>2*36*8*128*e,state:0,flops:e=>2*36e8*e+36*2*32*128*e*(e+1)},llama8b:{name:"Llama-3.1-8B (32 full layers)",params:J(G.llama8b),cachePerToken:e=>W(G.llama8b,1,e).growing,state:0,flops:e=>Z(G.llama8b,e).total}},O={l4:{name:"L4 (24 GB)",mem:24e9,f16:121e12,f8:2425e11},l40s:{name:"L40S (48 GB)",mem:48e9,f16:3665e11,f8:733e12},h100:{name:"H100 SXM (80 GB)",mem:8e10,f16:9895e11,f8:1979e12}};function ce(e,t,{wb:n=2,kb:a=2,Nv:o=13824,T:s=1024,frac:i=.85,overheadGiB:d=1.5,memGiB:r=!1}={}){let l=D[e],f=O[t],u=(r?f.mem/1e9*N:f.mem)*i-d*N,w=l.params*n,L=(o+s)*l.cachePerToken(a)+l.state;return{usable:u,weights:w,perStudy:L,n:Math.max(0,Math.floor((u-w)/L))}}function de(e,t,{Nv:n=13824,prompt:a=64}={}){let o=D[e],s=O[t];return o.flops(n+a)/s.f16}function ue({licence:e="research",gpu:t="cluster",cohort:n="mid",timing:a="worklist",audit:o="standard",labels:s="yes"}){let i={};s==="no"?i[11]={choice:"SFT only; spend effort on decision 10 (P5.2)",why:"no program can check the target findings, so any reward would be a proxy of unknown quality",evidence:"none (design argument)"}:t==="single24"?i[11]={choice:"SFT only, or DPO on metric-ranked pairs with a composite or polarity-aware ranking",why:"each scan costs 8\u201316 generations and as many training passes, slow on one GPU (a judgement; no CT timing is published); preference training is short per epoch (OISA)",evidence:"chest X-ray"}:n==="small"?i[11]={choice:"SFT only, or DPO on metric-ranked pairs with a composite or polarity-aware ranking",why:"a reward tuned on a few thousand scans is easy to overfit, and the measured RL gains come from large cohorts (\xA75, configuration 3)",evidence:"chest X-ray"}:t==="single48"?i[11]={choice:"SFT, then GRPO with a composite reward if rented training GPUs are available; otherwise DPO on metric-ranked pairs",why:"the serving GPU is not the training budget; online RL multiplies the passes per scan (\xA75, configuration 2)",evidence:"3D CT, controlled (GRPO); chest X-ray (DPO)"}:i[11]={choice:"GRPO with a composite reward: side- and region-aware set F1 + structure + length; G = 8\u201316; small KL to the SFT model; held-out and polarity-aware monitoring",why:"one controlled 3D CT report study (Astra) shows gains over SFT; single-metric rewards have been gamed (\xA71)",evidence:"3D CT, controlled"},o==="trace"?i[12]={choice:"tool-calling agent around a drafting model, with flags for a person"+(a==="interactive"?" (latency per study unreported: test before interactive use)":"")+(t!=="cluster"?" (RadAgent ran on eight GPUs over two nodes: one GPU may not hold the orchestrator and tools)":""),why:"an inspectable trace per finding; +5.8 macro F1 over a weak generator",evidence:"3D CT, uncontrolled"}:a==="interactive"?i[12]={choice:"monolithic VLM with a prefix cache of the visual tokens; measurement checks run offline",why:"one prefill per study, cached for follow-up questions; agent latency not reported",evidence:"none (design argument)"}:i[12]={choice:"monolithic VLM; optional measurement checks routed as flags",why:"strong single models score far above the weak generators agents have improved; in a revision study, measurement-based detail edits were contradicted in 0.3\u20132.4% of cases and classifier removals in 45.6% (LLM-judged)",evidence:"3D CT, uncontrolled"},i[13]={choice:"gates 1\u20134 (gate 3 where attribute or localisation labels exist), protocol stated, deployed-path check; a multi-reader study before clinical use",why:"each gate catches a different failure (\xA73); weighted F1 and accuracy are never gates",evidence:"3D CT, uncontrolled"};let d=t==="cluster"?"BF16 weights and cache (8-bit weights optional)":"8-bit weights (INT8; FP8 untested), cache in BF16 or audited 8-bit, encoder in BF16 or audited INT8";i[14]={choice:`${d}; cached deterministic preprocessing; ${t==="cluster"?"ZeRO-3/FSDP + fused attention + recomputation; shared visual prefix in GRPO":"precomputed tokens if the encoder is frozen"}; no 4-bit without the audit table`,why:"8-bit weights changed text-only medical benchmarks by a few relative percent at most; 4-bit effects were model-dependent: some models lost overall accuracy, others held it while subgroup, refusal or rationale measures moved (\xA74)",evidence:"text-only models"};let r=1;return o==="trace"?r=4:s==="no"||n==="small"||t==="single24"?r=3:(e==="commercial"||t==="single48")&&(r=2),i.blueprint=r,i}function Le(e){let t={r:"green"},n=c("canvas",{class:"hist",role:"img"}),a=c("div",{class:"fig-readout"}),o=E("hack-r",Object.entries(K).map(([i,d])=>[i,d.label]),"green",i=>{t.r=i,s()});e.append(c("div",{class:"fig-panel"},n,a),c("div",{class:"controls"},o));function s(){let i=q.map(K[t.r].f),d=re(i),r=i.reduce((p,g)=>p+g,0)/i.length,{ctx:l,W:f,H:b}=$(n,.5);l.font=`12px ${m("--sans")}`;let u=(f-20)/2,w=10,L=36,x=b-76,F=q.length,P=p=>L+x*(1-p),R=Math.max(2,...d.map(Math.abs)),h=p=>L+x/2-x/2*(p/R);l.fillStyle=m("--ink-2"),l.textAlign="left",l.textBaseline="top",l.fillText(`reward (dashed: group mean ${r.toFixed(2)})`,w,0),l.fillText("GRPO advantage",w+u+10,0);let v=u/F*.6,T=Math.max(...i),A=p=>Math.abs(p-T)<1e-9;for(let p=0;p<F;p++){let g=w+u*(p+.5)/F,M=q[p].id;l.fillStyle=A(i[p])?m("--read"):m("--decay"),l.fillRect(g-v/2,P(i[p]),v,P(0)-P(i[p])),l.fillStyle=m("--ink"),l.textAlign="center",l.textBaseline="bottom",l.fillText(i[p].toFixed(3),g,P(i[p])-2),l.textBaseline="top",l.fillText(M,g,P(0)+4);let H=w+u+10+u*(p+.5)/F,B=d[p];l.fillStyle=B>=0?m("--write"):m("--erase"),l.fillRect(H-v/2,Math.min(h(B),h(0)),v,Math.max(1,Math.abs(h(B)-h(0)))),l.fillStyle=m("--ink"),l.textBaseline=B>=0?"bottom":"top",l.fillText(B.toFixed(2),H,B>=0?h(B)-2:h(B)+2),l.textBaseline="top",l.fillText(M,H,L+x+4)}l.strokeStyle=m("--ink-2"),l.setLineDash([4,3]),l.beginPath(),l.moveTo(w,P(r)),l.lineTo(w+u,P(r)),l.stroke(),l.setLineDash([]),l.strokeStyle=m("--rule"),l.beginPath(),l.moveTo(w+u+10,h(0)),l.lineTo(f-10,h(0)),l.stroke();let k=q.map(p=>{let g=U(p);return`${p.id} (${p.label}): ${g.exact} correct abnormal, ${g.side} wrong side, ${g.missed} missed, ${g.fp} false, ${g.normals} normal statements`}),y=q.map((p,g)=>[p.id,i[g]]).sort((p,g)=>g[1]-p[1]),Q=y.map(([p],g)=>(g?Math.abs(y[g-1][1]-y[g][1])<1e-9?" = ":" > ":"")+p).join("");a.replaceChildren(c("p",{},`${K[t.r].label}. Ranking: ${Q}. Highlighted (ochre): the report or reports GRPO would push the policy toward most. Teal: made more likely; magenta: less likely.`),c("p",{"data-min-level":"2"},k.join("; ")+". Reference: three abnormal findings with side, seven normal statements."),c("p",{"data-min-level":"3"},"Assumptions: GREEN-style = matched / (matched + significant errors), counting normal statements as matches and a wrong side as an error; polarity-weighted with POLAR's weights (2 abnormal, 0.5 normal, 2 per miss or false finding, 1 per attribute error) and the normaliser reconstructed in P4.2; advantages with the population standard deviation.")),n.setAttribute("aria-label",a.textContent)}s(),S(s)}var te={};V(te,{mount:()=>Be});function Be(e){let t={k:0},n=c("canvas",{class:"hist",role:"img"}),a=c("div",{class:"fig-readout"}),o=I("gates-k","rarest findings never called",{min:0,max:18,step:1,value:0,fmt:i=>String(i)},i=>{t.k=i,s()});e.append(c("div",{class:"fig-panel"},n,a),c("div",{class:"controls"},o.el));function s(){let i=le(t.k),d=j.length,{ctx:r,W:l,H:f}=$(n,.62);r.font=`11px ${m("--sans")}`;let b=34,u=22,w=l-b-8,L=f-u-96,x=h=>u+L*(1-h);r.strokeStyle=m("--rule"),r.fillStyle=m("--ink-3"),r.textAlign="right",r.textBaseline="middle";for(let h of[0,.25,.5,.75,1])r.beginPath(),r.moveTo(b,x(h)),r.lineTo(b+w,x(h)),r.stroke(),r.fillText(h.toFixed(2),b-4,x(h));let F=w/d,P=F*.26,R=[m("--write"),m("--decay"),m("--ink-3")];i.rows.forEach((h,v)=>{let T=b+F*v+F*.11;[h.fpos,h.weighted,h.acc].forEach((k,y)=>{r.fillStyle=R[y],r.fillRect(T+y*P,x(k),P-1,x(0)-x(k))}),r.save(),r.translate(b+F*(v+.5),x(0)+4),r.rotate(-Math.PI/3),r.fillStyle=v<t.k?m("--erase"):m("--ink-2"),r.textAlign="right",r.textBaseline="middle";let A=j[v].name;r.fillText(A.length>18?A.slice(0,17)+"\u2026":A,0,0),r.restore()}),[[i.pos,0],[i.weighted,1],[i.acc,2]].forEach(([h,v])=>{r.strokeStyle=R[v],r.setLineDash([5,3]),r.beginPath(),r.moveTo(b,x(h)),r.lineTo(b+w,x(h)),r.stroke()}),r.setLineDash([]),r.textAlign="left",r.textBaseline="top",[["positive-class F1",0],["weighted binary F1",1],["accuracy",2]].forEach(([h,v],T)=>{r.fillStyle=R[v],r.fillRect(b+T*140,2,10,10),r.fillStyle=m("--ink-2"),r.fillText(h,b+T*140+14,1)}),a.replaceChildren(c("p",{},`Macro averages over 18 findings (dashed lines): positive-class F1 ${i.pos.toFixed(3)}, weighted binary F1 ${i.weighted.toFixed(3)}, accuracy ${i.acc.toFixed(3)}.`+(t.k?` The ${t.k} rarest findings (magenta labels) are never called.`:"")),c("p",{"data-min-level":"2"},"Findings sorted by prevalence in the validation set, from 7.4% (pericardial effusion) to 44.8% (lung nodule). Weighted F1 = prevalence \xD7 positive F1 + (1 \u2212 prevalence) \xD7 negative F1; the negative class dominates when prevalence is low."),c("p",{"data-min-level":"3"},"Confusion matrices per volume: TP = pR, FN = p(1 \u2212 R), FP = pR(1/P \u2212 1), TN = 1 \u2212 p \u2212 FP, from published prevalence p, precision P and recall R. Our derivation; rounding in the published table limits agreement to about 0.001.")),n.setAttribute("aria-label",a.textContent)}s(),S(s)}var ne={};V(ne,{mount:()=>Fe});function Fe(e){let t={gpu:"l40s",wb:2,kb:2,Nv:13824,gib:!0},n=c("canvas",{class:"hist",role:"img"}),a=c("div",{class:"fig-readout"}),o=ae("serve-gpu","GPU",Object.entries(O).map(([f,b])=>[f,b.name]),"l40s",f=>{t.gpu=f,l()}),s=c("div",{class:"ctl"},c("span",{class:"ctl-name"},"weights"),E("serve-w",[["2","BF16"],["1","8-bit"]],"2",f=>{t.wb=+f,l()})),i=c("div",{class:"ctl"},c("span",{class:"ctl-name"},"cache"),E("serve-c",[["2","BF16"],["1","8-bit"]],"2",f=>{t.kb=+f,l()})),d=I("serve-nv","visual tokens",{min:512,max:32768,step:256,value:13824,fmt:f=>f.toLocaleString("en")},f=>{t.Nv=f,l()}),r=E("serve-u",[["gib","GB read as GiB"],["gb","GB = 10\u2079 bytes"]],"gib",f=>{t.gib=f==="gib",l()});e.append(c("div",{class:"fig-panel"},n,a),c("div",{class:"controls"},o.el,s,i,d.el,r));function l(){let b=["qwen3_4b","qwen35_4b","llama8b"].map(k=>({k,c:ce(k,t.gpu,{wb:t.wb,kb:t.kb,Nv:t.Nv,memGiB:t.gib}),t:de(k,t.gpu,{Nv:t.Nv})})),{ctx:u,W:w,H:L}=$(n,.45);u.font=`12px ${m("--sans")}`;let x=10,F=Math.min(230,w*.4),P=x+F,R=w-P-70,h=(L-40)/3,v=b[0].c.usable,T=k=>P+R*k/v;u.textBaseline="middle",b.forEach(({k,c:y,t:Q},p)=>{let g=28+h*p,M=h*.5;u.fillStyle=m("--ink"),u.textAlign="left",u.fillText(D[k].name,x,g+M/2);let H=Math.min(y.weights,v);u.fillStyle=m("--erase"),u.fillRect(T(0),g,T(H)-T(0),M);for(let B=0;B<y.n;B++){let X=y.weights+B*y.perStudy;u.fillStyle=m("--write"),u.fillRect(T(X),g,Math.max(.5,T(X+y.perStudy)-T(X)-(y.n<80?1:0)),M)}u.strokeStyle=m("--ink-2"),u.strokeRect(T(0),g,R,M),u.fillStyle=m("--ink"),u.fillText(y.weights>v?"does not fit":`${y.n} studies`,P+R+6,g+M/2),u.fillStyle=m("--ink-3"),u.fillText(`prefill \u2265 ${Q.toFixed(2)} s`,T(0),g+M+10)}),u.fillStyle=m("--ink-2"),u.textAlign="left",u.textBaseline="top",u.fillText(`usable memory ${(v/N).toFixed(1)} GiB: magenta = weights, teal = one study's cache each`,P,2);let A=O[t.gpu];a.replaceChildren(c("p",{},`${A.name}, ${t.wb===2?"BF16":"8-bit"} weights, ${t.kb===2?"BF16":"8-bit"} cache, ${t.Nv.toLocaleString("en")} visual + 1,024 text tokens: `+b.map(({k,c:y})=>`${D[k].name.split(" (")[0]} ${y.weights>v?"does not fit":y.n}`).join(", ")+". Upper bounds: prefill activations are not counted."+(t.gpu==="l4"?" Measured: an 8B model at 13,824 visual tokens ran out of memory on an L4 (ORCA).":"")),c("p",{"data-min-level":"2"},"Per-study cache: "+b.map(({k,c:y})=>`${D[k].name.split(" (")[0]} ${(y.perStudy/N).toFixed(2)} GiB`).join(", ")+". Usable = 85% of memory \u2212 1.5 GiB (P4.5's convention). Prefill bound = FLOPs / dense 16-bit peak (half the vendor's \u201Cwith sparsity\u201D figure); weight-only 8-bit formats still compute in 16 bits. Only the language model's weights are subtracted; the 3D encoder and projector also need memory."),c("p",{"data-min-level":"3"},"Qwen3.5-4B keeps a growing cache in 8 of 32 layers (4 KV heads of dimension 256) plus a fixed DeltaNet state per sequence; the Qwen3-4B layout keeps one in all 36 layers (8 KV heads of dimension 128). Capacity bounds only: real engines also hold activations for the batch, fragmentation and the encoder.")),n.setAttribute("aria-label",a.textContent)}l(),S(l)}var oe={};V(oe,{mount:()=>Se});var Re={1:"Configuration 1: research benchmark",2:"Configuration 2: commercial use on one workstation GPU",3:"Configuration 3: small cohort and little compute",4:"Configuration 4: pre-drafting with an inspectable trace"},Me={11:"11 post-training",12:"12 system",13:"13 release gates",14:"14 infrastructure and precision"};function Se(e){let t={licence:"research",gpu:"cluster",cohort:"mid",timing:"worklist",audit:"standard",labels:"yes"},n=(s,i,d)=>c("div",{class:"ctl"},c("span",{class:"ctl-name"},i),E(`exp-${s}`,d,t[s],r=>{t[s]=r,o()})),a=c("div",{class:"fig-readout","aria-live":"polite"});e.append(c("div",{class:"controls"},n("licence","licence",[["research","research"],["commercial","commercial"]]),n("gpu","hardware",[["single24","one 24 GB GPU"],["single48","one 48 GB GPU"],["cluster","cluster of 80 GB GPUs"]]),n("cohort","cohort",[["small","a few thousand scans"],["mid","tens of thousands"]]),n("timing","timing",[["worklist","worklist pre-drafting"],["interactive","interactive"]]),n("audit","audit",[["standard","standard"],["trace","per-finding trace"]]),n("labels","findings checkable by a program",[["yes","yes"],["no","no"]])),a);function o(){let s=ue(t),i=[11,12,13,14].map(d=>c("tr",{},c("th",{scope:"row"},Me[d]),c("td",{},c("strong",{},s[d].choice),c("br"),s[d].why),c("td",{class:"ev"},s[d].evidence)));a.replaceChildren(c("table",{class:"explore"},c("thead",{},c("tr",{},c("th",{},"decision"),c("th",{},"supported option and reason"),c("th",{},"evidence"))),c("tbody",{},...i)),c("p",{},`Decisions 1\u20135: P5.1 (${t.licence==="commercial"?"commercially licensed data and weights only":"research licences acceptable"}). Decisions 6\u201310: P5.2 (${t.gpu==="cluster"?"uncompressed tokens if they fit":"compress tokens and choose a backbone with few cached layers"}${t.cohort==="small"?"; language model frozen or LoRA with early stopping":""}).`),c("p",{class:"explore-bp"},`Nearest: ${Re[s.blueprint]}.`))}o(),S(o)}var Ee={hack:ee,gates:te,serve:ne,explorer:oe},Ge={1:"Intuition",2:"Mechanism",3:"Research"},pe="ctvlm-level";function fe(e,t=!0){document.documentElement.dataset.level=e;for(let n of document.querySelectorAll(".depth button"))n.setAttribute("aria-pressed",String(n.dataset.level===String(e)));for(let n of document.querySelectorAll("details.deep"))n.open=e===3;if(t)try{localStorage.setItem(pe,String(e))}catch{}}function Ae(){let e=2;try{let t=+localStorage.getItem(pe);Ge[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>fe(+t.dataset.level));fe(e,!1)}function $e(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=Ee[e.dataset.widget];if(!t)continue;let n=document.createElement("div");n.className="widget",e.prepend(n);try{t.mount(n,{variant:e.dataset.variant})}catch(a){n.textContent="This figure could not be drawn.",console.error(a)}}}function Ce(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,n=o=>{e.textContent=o.dataset.def,e.hidden=!1;let s=o.getBoundingClientRect(),i=Math.min(320,window.innerWidth-32);e.style.width=i+"px",e.style.left=Math.max(16,Math.min(s.left+window.scrollX,window.scrollX+window.innerWidth-i-16))+"px",e.style.top=s.bottom+window.scrollY+6+"px",o.setAttribute("aria-describedby","term-pop")},a=o=>{t||(e.hidden=!0,o?.removeAttribute("aria-describedby"))};for(let o of document.querySelectorAll(".term"))o.addEventListener("mouseenter",()=>n(o)),o.addEventListener("mouseleave",()=>a(o)),o.addEventListener("focus",()=>n(o)),o.addEventListener("blur",()=>{t=null,a(o)}),o.addEventListener("click",s=>{s.stopPropagation(),t=t===o?null:o,t?n(o):a(o)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",o=>{o.key==="Escape"&&(t=null,e.hidden=!0)})}Ae();Ce();$e();})();
 </script>
@@ -3014,6 +3130,6 @@ engine, not only overall accuracy.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-08 · 216 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-08 · 216 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

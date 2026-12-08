@@ -1,6 +1,6 @@
 # Evaluating generated CT reports and 3D CT vision–language benchmarks
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-4-evaluation/ · Version 0.9 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-4-evaluation/ · Version 0.10 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Maye-Lasserre et al. 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 75 minutes at the default depth. Numbers marked “our derivation” or “our arithmetic” are computed from a stated model or from published counts, not taken from a paper.*
