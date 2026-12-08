@@ -1,0 +1,36 @@
+# Expected issues of the broken fixture: code, location, and the case it tests.
+# Manual negative check (from stent-ai):
+#   ../living-syllabus/.venv/bin/python -I roadmap/tools/validate.py --root examples/broken --quiet \
+#     | awk '{print $2, $3}' | sed 's/:$//' | sort -u > /tmp-or-scratch/actual.txt
+#   grep -v '^#' roadmap/examples/broken/expected.txt | awk '{print $1, $2}' | sort -u | diff - /tmp-or-scratch/actual.txt
+# The validator must exit 1; the diff must be empty.
+E-ID C-95                malformed id (file C-950.yaml)
+E-TRACK C-951            unknown track
+E-PHASE C-951            unknown phase
+E-DEP-MISSING C-952      depends_on names a card that does not exist
+E-DUP C-952              two files with the same id (C-952.yaml and C-973.yaml)
+E-CYCLE C-953            C-953 and C-954 depend on each other
+E-TRANSITION C-955       proposed -> done in one step
+E-DONE-RUN C-955         done without a run record
+E-DONE-ACCEPT C-955      done entry names no accepted run
+E-AGENT-DONE C-956       an agent set done
+E-PROTOCOL C-957         running without a protocol or protocol hash
+E-PRIVATE-PATH C-958     private_data card shows a path in its summary
+E-PRIVATE-PATH R-951     run on a private card names a data path
+E-APPROVED-BY C-959      approved_by names an agent
+W-KEY C-959              approved_by is not a card field
+E-GROUP-STATUS C-960     group with a hand-typed status
+E-PARENT-MISSING C-962   parent does not exist
+E-CYCLE C-963            group depends on its own child (loop through parent)
+E-NEST C-967             sub-subgroup (groups nest one level only)
+E-NEST C-968             card three groups deep
+E-CHECKIN C-969          check-in card set running by an agent
+E-PROTOCOL-CHANGED C-970 protocol differs from the hash recorded when the run started
+E-HISTORY-CHAIN C-971    status disagrees with the last history entry
+E-EVIDENCE-FORMAT C-972  evidence that is not a link
+W-EVIDENCE C-972         lecture claim key and dossier paragraph that do not resolve
+E-RUN-FIELD R-952        run without failures and negative_results lists
+E-RUN-OUTCOME R-952      outcome not in the list
+E-GATE-AGENT P0          gate passed by an agent (phases.yaml of this fixture)
+E-GATE-UNMET P0          gate passed with required cards not done
+E-GATE P1                gate requires names a card id that does not exist (C-999)

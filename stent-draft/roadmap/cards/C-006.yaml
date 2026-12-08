@@ -1,0 +1,31 @@
+# Roadmap card. Edit by hand or with tools/new_card.py and tools/log.py; history is append-only.
+id: C-006
+title: Pin the computing environment
+summary: Containers with pinned versions and image digests for the solvers and learning libraries the gates need, with a licence table.
+parent: C-001
+track: baselines
+phase: P0
+status: ready
+autonomy: unattended
+owner: agent:reproducer
+depends_on: []
+question: Can every tool the P0 and P1 gates need be run from a pinned, recorded environment on the machines we have?
+protocol:
+  success: "For each tool named in roadmap WP0 step 1 that a P0 or P1 card needs: a container or lock file with versions and image digest, a smoke test that runs, and a licence entry (AGPL and GPL tools isolated if anything is distributed). Tools that cannot be installed are listed with the reason."
+  tolerance: No numerical tolerance. Every needed tool is either pinned and smoke-tested or listed as not installable; nothing is left unrecorded.
+  fixed_on: 2026-12-08
+  fixed_by: agent:roadmap-builder
+evidence:
+  - doc:internal/ROADMAP-coronary-stent.md#WP0
+outputs: []
+history:
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: null
+    to_status: proposed
+    note: Card drafted from the internal roadmap v2 and the open questions of lectures s1 to s3.
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: proposed
+    to_status: ready
+    note: Protocol taken from roadmap WP0 step 1. Unattended under the PI's decision of 2026-12-08 (roadmap section 11, item 5).

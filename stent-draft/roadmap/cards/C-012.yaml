@@ -1,0 +1,31 @@
+# Roadmap card. Edit by hand or with tools/new_card.py and tools/log.py; history is append-only.
+id: C-012
+title: Check whether AI-aided multiple time stepping can be reproduced at a scale we can run
+summary: "Feasibility record for AI-MTS (Zhu and colleagues 2022): code availability, a reduced-size run, and whether the speed-up and accuracy trade-off survives at that size."
+parent: C-002
+track: baselines
+phase: P1
+status: proposed
+autonomy: unattended
+owner: agent:reproducer
+depends_on:
+  - C-006
+  - C-007
+question: Can the time-step controller be run on a system small enough for our hardware, and does it keep the reported accuracy while giving a speed-up?
+protocol:
+  success: Record code and data availability; if available, run the controller and a fixed-step reference on the same reduced system and report speed-up and the mechanical and thermodynamic checks the paper uses. The published 194 and 282 times (preprint) and 500 times (companion) are compared only at matching node counts.
+  tolerance: To be fixed before the run; a reduced-size run is reported as inconclusive for the published numbers, not as a reproduction.
+  fixed_on: null
+  fixed_by: null
+evidence:
+  - s2#05-cells/It has simulated a record-setting
+  - s2#05-cells/AI-MTS preserves system thermodynamics
+  - 2205.14121v1#p6
+  - doc:internal/ROADMAP-coronary-stent.md#9
+outputs: []
+history:
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: null
+    to_status: proposed
+    note: Card drafted from the internal roadmap v2 and the open questions of lectures s1 to s3.

@@ -1,0 +1,34 @@
+# Roadmap card. Edit by hand or with tools/new_card.py and tools/log.py; history is append-only.
+id: C-007
+title: Corpus check and tracing of the known issues
+summary: List every work of the stent dossiers as read, lead, or not retrieved, and trace each item of the roadmap's known-issues table to a primary passage.
+parent: C-001
+track: sources
+phase: P0
+status: ready
+autonomy: unattended
+owner: agent:librarian
+depends_on: []
+question: Which works and numbers that the gates rely on rest on a primary passage we hold, and which are leads only?
+protocol:
+  success: A table of every work used by a P0 to P2 card with its status (read, lead, not retrieved) and local text id; for each row of roadmap section 9 a claim with source span and a status (verified, partly, not found, contradicted); a hand-download list for the PI. No work-arounds for blocked sites.
+  tolerance: Complete coverage of roadmap section 9 and of the works the P0 to P2 cards cite as evidence; contradictions reported, not smoothed.
+  fixed_on: 2026-12-08
+  fixed_by: agent:roadmap-builder
+evidence:
+  - doc:internal/ROADMAP-coronary-stent.md#9
+  - doc:internal/ROADMAP-coronary-stent.md#10
+  - doc:dossiers/stents/README.md
+  - s2#05-cells/It has simulated a record-setting
+outputs: []
+history:
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: null
+    to_status: proposed
+    note: Card drafted from the internal roadmap v2 and the open questions of lectures s1 to s3.
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: proposed
+    to_status: ready
+    note: Protocol from roadmap sections 9 and 10 and agent protocol section 8, item 2. Literature tracing is unattended (section 11, item 5).

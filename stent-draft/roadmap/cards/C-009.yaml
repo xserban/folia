@@ -1,0 +1,30 @@
+# Roadmap card. Edit by hand or with tools/new_card.py and tools/log.py; history is append-only.
+id: C-009
+title: Reproduce published flow trends on an idealised stented segment (gate G2)
+summary: Strut-resolved CFD of an idealised stented segment, apposed and malapposed, thin and thick struts, against the trends the two- and three-dimensional studies report.
+parent: C-001
+track: baselines
+phase: P1
+status: proposed
+autonomy: unattended
+owner: agent:reproducer
+depends_on:
+  - C-008
+question: Does our solver reproduce the published change of recirculation and low-shear area with strut thickness, malapposition gap, and indentation?
+protocol:
+  success: Same geometry, rheology, and boundary conditions as the two reference papers; report recirculation length and the low-shear wall fraction against gap and strut thickness, with a mesh study in the strut zone.
+  tolerance: Trend reproduced in sign and order; numerical tolerance on recirculation length to be fixed from the papers' figures before the run.
+  fixed_on: null
+  fixed_by: null
+evidence:
+  - s1#04-flow/Malapposed CC-DES struts increased the total extension
+  - s1#04-flow/higher indentations display higher frequency
+  - url_mdpi-com-2227-7390-9-8-795#p36
+  - 2401.08701v1#S3.SS2.p1
+outputs: []
+history:
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: null
+    to_status: proposed
+    note: Card drafted from the internal roadmap v2 and the open questions of lectures s1 to s3.

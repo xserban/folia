@@ -1,0 +1,63 @@
+# Machine-readable summary of the roadmap schema. SCHEMA.md explains each field; tools/rmlib.py enforces the rules.
+# validate.py --selftest checks that the enums below agree with the tools.
+version: 0.2-prototype
+enums:
+  statuses: [proposed, ready, running, needs-review, done, blocked, dropped]
+  autonomy: [unattended, check-in]
+  outcomes: [reproduced, not-reproduced, inconclusive, failed]
+  gate_status: [open, passed]
+  actor_kinds: [human, agent]
+ids:
+  card: "C-NNN (three digits), file cards/C-NNN.yaml"
+  run: "R-NNN (three digits), file runs/R-NNN.yaml"
+  phase: "P0, P1, ..."
+  track: "lower-case word or words joined by hyphens"
+  actor: "human:<role> or agent:<role>, listed in actors.yaml"
+files:
+  tracks.yaml: {tracks: "list of {id, title, summary}"}
+  phases.yaml: {phases: "list of {id, title, timebox {months, start, end}, gate {text, status, decided_by, decided_on, requires, history}}"}
+  actors.yaml: {actors: "list of {id, kind, title}"}
+  roadmap.yaml: {project_root: path, lectures: path, extra_dossier_roots: list, evidence_check: "resolve or form", board: "mapping {title, output, include_examples, robots}", stale_days: int, public: "mapping {folia, folder}"}
+card:
+  required: [id, title, summary]
+  required_on_leaf: [track, phase, status, autonomy, owner, question, history]
+  optional: [parent, depends_on, protocol, evidence, outputs, private_data, notes, example]
+  group_forbidden: [status, autonomy, protocol, history]
+  protocol: {success: text, tolerance: text, fixed_on: date, fixed_by: actor}
+  history_entry: {date: date, actor: actor, from_status: "status or null", to_status: status, note: text,
+                  protocol_sha: "required when to_status is running", accepts: "run ids, required when to_status is done"}
+  evidence_link_forms:
+    lecture_claim: "s1#04-flow/<claim key>  (key = part of a claim span's src or k attribute in that section)"
+    dossier_paragraph: "2410.11920v2#S3.SS4.p1  (text id # paragraph id as marked [S3.SS4.p1] in the text)"
+    project_doc: "doc:internal/ROADMAP-coronary-stent.md#11  (file relative to the project, heading text or number)"
+    run_record: "run:R-001"
+run:
+  required: [id, card, date, actor, environment, code, data, protocol_sha, outcome, numbers, report, failures, negative_results]
+  optional: [protocol, supports, notes, example]
+  numbers_entry: {name: text, value: number, unit: text, published: "number or null", source: "evidence link", within_tolerance: "true, false or null"}
+transitions:
+  forward: ["proposed -> ready", "ready -> running", "running -> needs-review", "needs-review -> done"]
+  back: ["ready -> proposed", "needs-review -> running"]
+  any_to: [blocked, dropped]
+  from_blocked: "the status held before the block"
+  from_dropped: "proposed, by a human only"
+rules:
+  - ids unique and well formed; file name equals id
+  - track and phase exist
+  - depends_on resolves; no cycle over depends_on and parent together
+  - parent exists; groups nest one level (group > subgroup > card)
+  - a group's status and progress are derived from its leaves and never typed
+  - history is a chain (each from_status equals the previous to_status), dated in order, and ends at the card's status
+  - status changes follow the transitions above
+  - running requires a fixed protocol, fixed on or before the running date, and its hash in the history entry
+  - the protocol may not change after the run started (hash check)
+  - running, needs-review and done require every dependency (own and inherited from groups) to be done
+  - check-in cards - proposed -> ready and ready -> running are set by a human
+  - done is set by a human, lists the run records it accepts, and at least one run record with an outcome exists
+  - phase gates are passed by a human only, with every required card done
+  - gate.requires lists existing card or group ids (a group stands for its cards); empty means every card of the phase that is not dropped
+  - approved_by, wherever it appears, names a human
+  - private_data (reserved, unused now) cards - no path in title or summary; the board shows only id, title, status, summary and placement
+  - run records - outcome from the list, failures and negative_results present, protocol hash equal to the card's, dated after the card was set running, no data paths on private cards
+  - evidence links are checked against lecture sections and dossier texts when they exist (warning if unresolvable)
+  - fixtures (example true) are not allowed in cards/ or runs/

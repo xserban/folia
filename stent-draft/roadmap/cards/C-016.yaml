@@ -1,0 +1,30 @@
+# Roadmap card. Edit by hand or with tools/new_card.py and tools/log.py; history is append-only.
+id: C-016
+title: Build a library of virtual stents on public coronary anatomy
+summary: Fast virtual stenting of thin- and thick-strut devices in apposed, malapposed, overlapping, bifurcation, and underexpanded configurations, audited against finite-element deployment on a subset.
+parent: C-004
+track: geometry
+phase: P2
+status: proposed
+autonomy: unattended
+owner: agent:reproducer
+depends_on:
+  - C-013
+  - C-009
+question: Can stented geometry be generated on public anatomy for each configuration, with a measured error of the fast method against finite-element deployment?
+protocol:
+  success: Device library with strut thickness as a controlled variable; configurations as in roadmap WP1 step 3; finite-element deployment on a subset of about 10 cases; mesh rules from WP1 step 4 verified on one case per configuration.
+  tolerance: Foreshortening and apposition error of the fast method against finite element, with the acceptance band fixed before the audit.
+  fixed_on: null
+  fixed_by: null
+evidence:
+  - s1#03-deployment/177,312 hexahedral elements
+  - s2#07-device/The average simulation time of the stent deploying
+  - doc:internal/ROADMAP-coronary-stent.md#WP1
+outputs: []
+history:
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: null
+    to_status: proposed
+    note: Card drafted from the internal roadmap v2 and the open questions of lectures s1 to s3.

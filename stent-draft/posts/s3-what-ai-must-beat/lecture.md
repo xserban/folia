@@ -1,6 +1,6 @@
 # What an AI claim must beat
 
-Source: https://xserban.github.io/folia/s-a01c506e9e/posts/s3-what-ai-must-beat/ · Version 0.7 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stent-draft/posts/s3-what-ai-must-beat/ · Version 0.7 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Suk et al. 2024c, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 70 minutes at the default depth. This lecture builds on lectures s1 and s2 of this series and on lectures t2, t3, t5, t6, and t8 of the thrombosis series. Part of the stent-ai series, a work in progress.*

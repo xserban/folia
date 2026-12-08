@@ -1,0 +1,29 @@
+# Roadmap card. Edit by hand or with tools/new_card.py and tools/log.py; history is append-only.
+id: C-008
+title: Verify the CFD solver on the FDA benchmark nozzle (gate G1)
+summary: "Calculation verification of the flow solver on the FDA nozzle: nested meshes, grid convergence index, comparison with the inter-laboratory PIV data."
+parent: C-001
+track: baselines
+phase: P0
+status: proposed
+autonomy: unattended
+owner: agent:reproducer
+depends_on:
+  - C-006
+question: Does our CFD set-up converge on the FDA nozzle and fall inside the spread of the inter-laboratory measurements?
+protocol:
+  success: Three nested meshes, grid convergence index on centreline velocity and on the recirculation after the sudden expansion; comparison with the inter-laboratory PIV datasets.
+  tolerance: "To be fixed from the benchmark paper before the run: the interval of the measurements at the chosen Reynolds number. The figure 'Re 500 on three nested meshes within the inter-laboratory interval' in the roadmap is not supported by any text read (s3 HANDOFF, Unverified) and must not be used."
+  fixed_on: null
+  fixed_by: null
+evidence:
+  - s3#04-vv/5 datasets from 3 laboratories
+  - s3#04-vv/by as much as 100%
+  - doc:internal/ROADMAP-coronary-stent.md#WP0
+outputs: []
+history:
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: null
+    to_status: proposed
+    note: Card drafted from the internal roadmap v2 and the open questions of lectures s1 to s3.

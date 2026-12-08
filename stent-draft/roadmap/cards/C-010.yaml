@@ -1,0 +1,37 @@
+# Roadmap card. Edit by hand or with tools/new_card.py and tools/log.py; history is append-only.
+id: C-010
+title: Reproduce LaB-GATr wall shear stress estimation on the public synthetic coronary dataset
+summary: "Reproduction of LaB-GATr (Suk and colleagues 2024a) on the publicly available dataset of 2,000 synthetic coronary artery surface meshes with steady-state wall shear stress, where the paper reports a mean approximation error of 5.5%."
+parent: C-002
+track: baselines
+phase: P1
+status: proposed
+autonomy: unattended
+owner: agent:reproducer
+depends_on:
+  - C-006
+  - C-007
+question: On the public dataset of 2,000 synthetic coronary surface meshes, with the published 1600:200:200 split and settings, do we obtain the reported mean approximation error of 5.5% (standard deviation 2.0% over 200 test cases)?
+protocol:
+  success: "Step 1: record where the dataset is released and under which terms (the paper calls it publicly available), and whether code or weights are released (our text of the paper does not say). Step 2: train with the published settings (coarse tokens 0.1 n, 4,000 epochs, batch size 8, 1600:200:200 split) or the released code, and report the mean and standard deviation of the approximation error over the 200 test meshes. If no code is released, the reimplementation is recorded as such, and a gap to the published number is reported as not reproduced, not tuned away."
+  tolerance: To be fixed before the run from Table 2 of the paper, as an absolute band on the mean approximation error.
+  fixed_on: null
+  fixed_by: null
+evidence:
+  - 2403.07536v2#S3.SS1.SSSx1.p1
+  - s2#03-surrogates/The publicly available dataset [25] consists of 2,000 synthetic, coronary artery surface meshes
+  - s2#03-surrogates/LaB-GATr matches GATr’s accuracy
+  - s3#02-baselines/LaB-GATr achieves the highest accuracy on the estimation
+outputs: []
+notes: "Replaces the reproduction of the steady-to-pulsatile operator and its vFFR error (PI decision of 2026-12-08, open question 6): its 74-artery dataset may not be public. That paper stays as evidence for the evaluation protocol (C-014). Evidence that the data is public: 2403.07536v2 [S3.SS1.SSSx1.p1], 'The publicly available dataset [25] consists of 2,000 synthetic, coronary artery surface meshes (around 7,000 vertices) with simulated, steady-state wall shear stress (WSS) vectors.'"
+history:
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: null
+    to_status: proposed
+    note: Card drafted from the internal roadmap v2 and the open questions of lectures s1 to s3.
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: proposed
+    to_status: proposed
+    note: Question and protocol replaced with a public-data reproduction (LaB-GATr on the public synthetic coronary dataset), PI decision of 2026-12-08 on open question 6.

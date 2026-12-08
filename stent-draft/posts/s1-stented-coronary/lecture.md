@@ -1,6 +1,6 @@
 # The stented coronary artery
 
-Source: https://xserban.github.io/folia/s-a01c506e9e/posts/s1-stented-coronary/ · Version 0.7 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stent-draft/posts/s1-stented-coronary/ · Version 0.7 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Lagache et al. 2021, 2.1. Parametric CFD Models of Malapposed and Overlapped Stents, ‘2.1.1. Geometries’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 70 minutes at the default depth. This lecture builds on lecture t1 of the thrombosis series (§3, §4). Part of the stent-ai series, a work in progress.*

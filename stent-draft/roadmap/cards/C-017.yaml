@@ -1,0 +1,31 @@
+# Roadmap card. Edit by hand or with tools/new_card.py and tools/log.py; history is append-only.
+id: C-017
+title: Compare surrogates against the cheapest baseline on held-out stent configurations
+summary: "The first model comparison on stented geometry: candidate surrogates against classical baselines, trained on single stents and tested on held-out configurations, under the evaluation protocol."
+parent: C-003
+track: models
+phase: P2
+status: proposed
+autonomy: check-in
+owner: human:pi
+depends_on:
+  - C-016
+  - C-014
+  - C-010
+question: Which surrogate class, if any, beats the cheapest adequate baseline on strut-zone wall shear for a stent configuration it has not seen?
+protocol:
+  success: As fixed in the evaluation protocol (C-014); same data, budget, and metrics for all candidates; baselines run and stored first.
+  tolerance: As fixed in the evaluation protocol; a model that does not beat the cheapest baseline on the held-out configuration is dropped and reported.
+  fixed_on: null
+  fixed_by: null
+evidence:
+  - s2#03-surrogates/2403.07536v2#S3.SS1.SSSx2.p1
+  - s3#02-baselines/LaB-GATr achieves the highest accuracy on the estimation
+  - doc:internal/ROADMAP-coronary-stent.md#WP2
+outputs: []
+history:
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: null
+    to_status: proposed
+    note: Card drafted from the internal roadmap v2 and the open questions of lectures s1 to s3.

@@ -41,8 +41,8 @@ jobs:
                   continue
               if p.name == "404.html":
                   continue
-              # Unlisted pages: folders named s-* and any page marked noindex.
-              if p.parts[0].startswith("s-"):
+              # Unlisted pages: folders named s-*, the stent-draft folder, and any page marked noindex.
+              if p.parts[0].startswith("s-") or p.parts[0] == "stent-draft":
                   continue
               if 'name="robots" content="noindex' in p.read_text(encoding="utf-8", errors="ignore"):
                   continue

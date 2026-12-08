@@ -1,0 +1,36 @@
+# BROKEN FIXTURE: every file here is wrong on purpose. validate.py --root examples/broken must fail (see expected.txt).
+id: C-970
+title: "BROKEN: protocol changed after the run started"
+summary: "Fixture that must fail: protocol changed after the run started."
+track: baselines
+phase: P0
+status: running
+autonomy: unattended
+owner: agent:reproducer
+depends_on: []
+question: Does the validator catch this?
+protocol:
+  success: Broken fixture protocol.
+  tolerance: None.
+  fixed_on: 2026-12-08
+  fixed_by: human:pi
+evidence: []
+outputs: []
+example: true
+history:
+  - date: 2026-12-08
+    actor: human:pi
+    from_status: null
+    to_status: proposed
+    note: created
+  - date: 2026-12-08
+    actor: human:pi
+    from_status: proposed
+    to_status: ready
+    note: ready
+  - date: 2026-12-08
+    actor: agent:reproducer
+    from_status: ready
+    to_status: running
+    note: start
+    protocol_sha: "000000000000"

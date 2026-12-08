@@ -1,6 +1,6 @@
 # Learned models at the five modelling layers near a stent strut
 
-Source: https://xserban.github.io/folia/s-a01c506e9e/posts/s2-ai-at-each-layer/ · Version 0.7 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/stent-draft/posts/s2-ai-at-each-layer/ · Version 0.7 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Ranno et al. 2024, Section 2.1 Geometry of expanded Xience V stent], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 75 minutes at the default depth. This lecture builds on lecture s1 of this series and on lectures t1 to t9 of the thrombosis series. Part of the stent-ai series, a work in progress.*

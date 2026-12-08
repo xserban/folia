@@ -1,0 +1,57 @@
+# Phases: time-boxed stages, each closed by a gate (columns of the map view).
+# A gate is passed only by a human, with tools/log.py gate <phase> --actor human:<role>. Dates are left empty until
+# the PI sets the calendar; months count from the start of the programme (roadmap section 5).
+# gate.requires is optional: when empty, the gate requires every card of the phase that is not dropped.
+phases:
+  - id: P0
+    title: Set-up and source checks
+    timebox:
+      months: 0 to 1
+      start: null
+      end: null
+    gate:
+      text: "The environment is pinned with image digests and licences, the corpus check lists every work as read, lead, or not retrieved, and the CFD verification gate (G1) has a reproduction record."
+      status: open
+      decided_by: null
+      decided_on: null
+      requires: []
+      history: []
+  - id: P1
+    title: Public-data baselines
+    timebox:
+      months: 1 to 9
+      start: null
+      end: null
+    gate:
+      text: "Each chosen published model has a reproduction record (reproduced, not reproduced, or inconclusive, with failures logged), the public coronary split is fixed and hashed, and the evaluation protocol is accepted by the PI."
+      status: open
+      decided_by: null
+      decided_on: null
+      requires: []
+      history: []
+  - id: P2
+    title: Stented-geometry models
+    timebox:
+      months: 8 to 16
+      start: null
+      end: null
+    gate:
+      text: "A benchmark card exists for stented configurations with splits by configuration and a leak audit, and every candidate model is reported against the cheapest adequate baseline on the held-out configuration, including those that fail."
+      status: open
+      decided_by: null
+      decided_on: null
+      requires: []
+      history: []
+  - id: P3
+    title: Multi-level models
+    timebox:
+      months: 15 to 24
+      start: null
+      end: null
+    gate:
+      text: "At least one coupled model across two layers has been run on public data and open code, with the same protocol as P2 (cheapest baseline, held-out test, failures reported), and the PI has decided which research question is the anchor of the thesis."
+      status: open
+      decided_by: null
+      decided_on: null
+      requires: []
+      history: []

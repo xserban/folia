@@ -1,0 +1,29 @@
+# Roadmap card. Edit by hand or with tools/new_card.py and tools/log.py; history is append-only.
+id: C-013
+title: Audit public coronary data and fix a patient-level split
+summary: Licences and terms of the public coronary sources, a hash register of geometries, and one patient-level split, fixed and hashed before any model is chosen.
+parent: C-003
+track: data
+phase: P1
+status: proposed
+autonomy: check-in
+owner: human:pi
+depends_on:
+  - C-007
+question: Which public coronary datasets may we use, and what split keeps every patient, remeshing, and augmented copy on one side?
+protocol:
+  success: Terms recorded for each source; geometries registered and hashed; near duplicates checked by shape; split by patient and by site, with a calibration set disjoint from training and model selection; the split file hashed.
+  tolerance: No patient or near-duplicate geometry on both sides of the split; the split hash recorded before any baseline run.
+  fixed_on: null
+  fixed_by: null
+evidence:
+  - s3#03-splits/avoiding data leaks
+  - s3#03-splits/both where included in the same dataset split
+  - doc:internal/ROADMAP-coronary-stent.md#WP1
+outputs: []
+history:
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: null
+    to_status: proposed
+    note: Card drafted from the internal roadmap v2 and the open questions of lectures s1 to s3.

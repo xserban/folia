@@ -1,0 +1,25 @@
+# BROKEN FIXTURE: every file here is wrong on purpose. validate.py --root examples/broken must fail (see expected.txt).
+id: C-955
+title: "BROKEN: jump from proposed to done"
+summary: "Fixture that must fail: jump from proposed to done."
+track: baselines
+phase: P0
+status: done
+autonomy: unattended
+owner: agent:reproducer
+depends_on: []
+question: Does the validator catch this?
+evidence: []
+outputs: []
+example: true
+history:
+  - date: 2026-12-08
+    actor: human:pi
+    from_status: null
+    to_status: proposed
+    note: created
+  - date: 2026-12-08
+    actor: human:pi
+    from_status: proposed
+    to_status: done
+    note: skipping every step

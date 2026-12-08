@@ -1,0 +1,31 @@
+# Roadmap card. Edit by hand or with tools/new_card.py and tools/log.py; history is append-only.
+id: C-011
+title: "Reproduce the coronary wall-shear inversion: discrete adjoint against a soft-constraint PINN"
+summary: Reproduction of the comparison in which differentiable physics recovered coronary wall shear with 2.5% error and a physics-informed network with 31% (gate G4, extended).
+parent: C-002
+track: baselines
+phase: P1
+status: proposed
+autonomy: unattended
+owner: agent:reproducer
+depends_on:
+  - C-006
+question: Is the gap between hard-constraint and soft-constraint inversion of wall shear on a coronary geometry reproduced, and how much does it depend on the single geometry and the PINN settings?
+protocol:
+  success: Rerun both methods on the published geometry and data, with the published settings, and report relative L2 error of wall shear for each; then the five-run spread the paper reports.
+  tolerance: Relative L2 error of each method within a band to be fixed from the paper's numbers before the run; the ordering of the two methods must hold.
+  fixed_on: null
+  fixed_by: null
+evidence:
+  - s2#04-inverse/Quantitatively, differentiable physics achieves
+  - 2606.06313v2#S3.SS2.p4
+  - 2606.06313v2#Sx1.p1
+  - s2#04-inverse/it should be noted that this evaluation utilized only a sing
+outputs: []
+notes: "Public data and code: 2606.06313v2 [Sx1.p1], 'The implementation details and datasets used for the 2D backward-facing step (2D-BFS) and coronary artery cases are publicly available in the following GitHub repository'."
+history:
+  - date: 2026-12-08
+    actor: agent:roadmap-builder
+    from_status: null
+    to_status: proposed
+    note: Card drafted from the internal roadmap v2 and the open questions of lectures s1 to s3.
