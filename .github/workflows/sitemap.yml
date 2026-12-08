@@ -1,0 +1,81 @@
+name: Update sitemap
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.html"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate sitemap.xml
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+          from xml.sax.saxutils import escape
+
+          BASE = "https://xserban.github.io/folia/"
+          root = Path(".")
+
+          def lastmod(rel: str) -> str:
+              out = subprocess.check_output(
+                  ["git", "log", "-1", "--format=%cs", "--", rel],
+                  text=True,
+              ).strip()
+              return out
+
+          entries = []
+          for p in sorted(root.rglob("*.html")):
+              if any(part.startswith(".") for part in p.parts):
+                  continue
+              if p.name == "404.html":
+                  continue
+              rel = p.as_posix()
+              if rel == "index.html":
+                  url = BASE
+                  priority = "1.0"
+              elif p.name == "index.html":
+                  url = BASE + p.parent.as_posix() + "/"
+                  priority = "0.9" if len(p.parts) == 2 else "0.8"
+              else:
+                  url = BASE + rel
+                  priority = "0.8"
+              entries.append((url, lastmod(rel), priority))
+
+          entries.sort(key=lambda x: (0 if x[0] == BASE else 1, x[0]))
+
+          lines = [
+              '<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+          ]
+          for url, date, prio in entries:
+              lines.append("  <url>")
+              lines.append(f"    <loc>{escape(url)}</loc>")
+              if date:
+                  lines.append(f"    <lastmod>{date}</lastmod>")
+              lines.append(f"    <priority>{prio}</priority>")
+              lines.append("  </url>")
+          lines.append("</urlset>")
+          Path("sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Commit and push sitemap.xml
+        run: |
+          if ! git diff --quiet sitemap.xml || [ -n "$(git ls-files --others --exclude-standard sitemap.xml)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add sitemap.xml
+            git commit -m "Update sitemap.xml [skip ci]"
+            git push
+          fi
