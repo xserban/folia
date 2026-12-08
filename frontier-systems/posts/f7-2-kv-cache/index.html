@@ -86,11 +86,14 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 .sidenote, .marginnote { float: right; clear: right; width: var(--margin); margin-right: calc(-1 * (var(--margin) + var(--gap)));
   margin-top: 0.15rem; margin-bottom: 0.8rem; font: 0.78rem/1.38 var(--sans); color: var(--ink-3); position: relative; }
 .sidenote-number { counter-increment: sidenote; }
+/* two notes in a row (a bracket citing two papers): a comma keeps the counter numbers apart */
+.sidenote + label.sidenote-number::before { content: ","; font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); }
 .sidenote-number::after { content: counter(sidenote); font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
 .sidenote::before { content: counter(sidenote) " "; font-weight: 600; color: var(--ink-2); }
 .sidenote .q { color: var(--ink-2); }
 .sidenote .src { display: block; margin-top: 0.15rem; }
-.sidenote .src a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .src a, .sidenote .cites a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .cites em { color: var(--ink-2); }
 input.margin-toggle { display: none; }
 label.margin-toggle:not(.sidenote-number) { display: none; }
 label.sidenote-number { display: inline; }
@@ -196,10 +199,8 @@ svg .series { font: 600 11px var(--sans); }
 /* ---- iteration 2: glossary terms, background section, new figures */
 .term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--read); }
-
 .term-pop { position: absolute; z-index: 20; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); padding: 0.55rem 0.7rem; font: 0.82rem/1.42 var(--sans); border-radius: 3px; }
-
 .primer > h2 + p em { color: var(--ink-3); }
 .scene { display: block; width: 100%; max-width: 336px; cursor: pointer; image-rendering: pixelated; }
 .toplist { display: grid; gap: 0.3rem; max-width: 420px; margin-bottom: 1.2rem; }
@@ -264,7 +265,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
 a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
 a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
-.cite, .sidenote .src a { color: inherit; }
+.cite, .sidenote .src a, .sidenote .cites a { color: inherit; }
 :focus-visible { outline-color: var(--accent); }
 p, li { text-wrap: pretty; }
 h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
@@ -402,7 +403,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>The KV cache as managed memory</h1>
 <p class="subtitle">sizing, quantization, eviction and tiered offload</p>
-<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the cache
@@ -500,14 +501,12 @@ tokens from the cache. The OCP agentic-fabric whitepaper summarises the
 classical arrangement: <span class="claim"
 src="url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p27">the
 KV cache resides in GPU HBM and is discarded at session
-termination</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p27">OCP 2026, AI fabric for agentic AI, 2. Background: From Stateless Inference to Agentic AI</a></span></span>
-(<a class="cite" href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" data-title="AI Fabric Specialization for Agentic AI">OCP 2026, AI fabric for agentic AI</a>).
+termination</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p27">OCP 2026, AI fabric for agentic AI, 2. Background: From Stateless Inference to Agentic AI</a></span></span>.
 Every decode step reads the whole cache of every sequence in the batch.
 KIVI’s authors put the consequence plainly: <span class="claim"
 src="2402.02750v2#abstract">the loading of the KV cache causes the
 computational core to be idle, which limits the inference
-speed</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2024a, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener" data-title="KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache" data-authors="Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others">Liu et al. 2024a</a>).
+speed</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2024a, abstract</a></span></span>.
 The cache therefore costs twice: capacity, which limits how many
 requests fit, and bandwidth, which sets how long each step takes.</p>
 <p>In the series’ notation (1.1 §2), the cache holds
@@ -561,34 +560,28 @@ src="2405.04437v3#S3.SS2.p1">the serving system needs to track the
 virtual memory addresses of KV cache blocks and pass them to the
 attention kernel at
 runtime</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.04437v3#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Prabhu et al. 2024, 3.2. Adds Redundancy in the Serving Framework</a></span></span>,
-in a <em>block table</em>
-(<a class="cite" href="https://arxiv.org/abs/2405.04437" target="_blank" rel="noopener" data-title="vAttention: Dynamic Memory Management for Serving LLMs without PagedAttention" data-authors="Ramya Prabhu, Ajay Nayak, Jayashree Mohan, and 2 others">Prabhu et al. 2024</a>).
-vAttention, a competing design, notes that the scheme <span
-class="claim" src="2405.04437v3#S1.p4">has become the de facto standard
-for dynamic memory allocation in LLM serving
+in a <em>block table</em>. vAttention, a competing design, notes that
+the scheme <span class="claim" src="2405.04437v3#S1.p4">has become the
+de facto standard for dynamic memory allocation in LLM serving
 systems</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.04437v3#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Prabhu et al. 2024, 1. Introduction</a></span></span>,
 and the Workload-Router-Pool (WRP) vision paper of the vLLM Semantic
 Router project credits it with <span class="claim"
 src="2603.21354v2#S6.SS3.p3">reducing KV-cache waste to below
-4%</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.21354v2#S6.SS3.p3" target="_blank" rel="noopener" title="paragraph S6.SS3.p3">Chen et al. 2026c, Section 6.3 Disaggregated Prefill/Decode and KV-Cache Topology</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2603.21354" target="_blank" rel="noopener" data-title="The Workload-Router-Pool Architecture for LLM Inference Optimization: A Vision Paper from the vLLM Semantic Router Project" data-authors="Huamin Chen, Xunzhuo Liu, Bowei He, and 5 others">Chen et al. 2026c</a>).</p>
+4%</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.21354v2#S6.SS3.p3" target="_blank" rel="noopener" title="paragraph S6.SS3.p3">Chen et al. 2026c, Section 6.3 Disaggregated Prefill/Decode and KV-Cache Topology</a></span></span>.</p>
 <p>The block size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">k</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{\mathrm{blk}}</annotation></semantics></math>,
 in tokens, differs between engines and kernels. NVIDIA’s lab describes
 vLLM-style paging as <span class="claim"
 src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p23">fixed-size
 physical blocks, each holding KV data for about 16
-tokens</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p23">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶13</a></span></span>
-(<a class="cite" href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" data-title="KV Cache Compression and Its Infra Problems">NVIDIA Efficient AI lab, KV cache compression blog</a>);
+tokens</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p23">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶13</a></span></span>;
 DeepSeek’s FlashMLA kernel uses a <span class="claim"
 src="github_deepseek-ai_open-infra-index#p9">paged KV cache (block size
-64)</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/open-infra-index" target="_blank" rel="noopener" title="paragraph p9">DeepSeek, open-infra-index repository, Day 1 - FlashMLA</a></span></span>
-(<a class="cite" href="https://github.com/deepseek-ai/open-infra-index" target="_blank" rel="noopener" data-title="deepseek-ai/open-infra-index">DeepSeek, open-infra-index repository</a>);
+64)</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/open-infra-index" target="_blank" rel="noopener" title="paragraph p9">DeepSeek, open-infra-index repository, Day 1 - FlashMLA</a></span></span>;
 SGLang’s RadixAttention stores the cache in <span class="claim"
 src="2312.07104v2#S3.p4">a non-contiguous, paged layout, where the size
 of each page is equivalent to one
-token</span><label id="note-9" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Zheng et al. 2023, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023</a>).
+token</span><label id="note-9" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Zheng et al. 2023, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>.
 How the allocator lets continuous batching admit requests is 7.1’s
 subject. Here blocks matter as the unit in which memory is returned
 (§4), shared (§5) and moved (§6).</p>
@@ -609,8 +602,7 @@ src="url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p61">Tier
 GPUDirect Storage to bypass CPU overhead, supporting full session
 persistence and cross-session retrieval. Tier 3 (T3) provides long-term
 episodic memory storage in a distributed object
-store</span><sup class="sn-ref"><a href="#note-10" title="Same source as note 10">10</a></sup>
-(<a class="cite" href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" data-title="AI Fabric Specialization for Agentic AI">OCP 2026, AI fabric for agentic AI</a>).
+store</span><sup class="sn-ref"><a href="#note-10" title="Same source as note 10">10</a></sup>.
 Most deployed systems also use the host’s own DRAM, reached over <span
 class="term"
 data-def="PCI Express, the link between an accelerator and its host CPU and memory; a Gen5 x16 link carries about 63 GB/s in each direction by specification (4.1)."
@@ -618,8 +610,7 @@ tabindex="0">PCIe</span>, as the first tier below HBM (§6).</p>
 <p>A request whose prompt starts with tokens already cached can skip
 their prefill. SGLang defines the <span class="claim"
 src="2312.07104v2#S3.p6">cache hit rate as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mtext mathvariant="normal">number of cached prompt tokens</mtext><mtext mathvariant="normal">number of prompt tokens</mtext></mfrac><annotation encoding="application/x-tex">\frac{\text{number of cached prompt tokens}}{\text{number of prompt tokens}}</annotation></semantics></math></span><label id="note-11" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p6" target="_blank" rel="noopener" title="paragraph S3.p6">Zheng et al. 2023, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023</a>);
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mtext mathvariant="normal">number of cached prompt tokens</mtext><mtext mathvariant="normal">number of prompt tokens</mtext></mfrac><annotation encoding="application/x-tex">\frac{\text{number of cached prompt tokens}}{\text{number of prompt tokens}}</annotation></semantics></math></span><label id="note-11" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p6" target="_blank" rel="noopener" title="paragraph S3.p6">Zheng et al. 2023, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>;
 we write it
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">h_{\mathrm{hit}}</annotation></semantics></math>.</p>
 <h3 id="notation">Notation</h3>
@@ -789,16 +780,14 @@ attention design</h3>
 its results. DeepSeek’s own comparison, in BF16, is <span class="claim"
 src="2505.09343v2#S2.T1">70.272 KB per token for DeepSeek-V3 with MLA,
 327.680 KB for Qwen-2.5 72B and 516.096 KB for LLaMA-3.1 405B, both with
-GQA</span><label id="note-12" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Zhao et al. 2025a, Table 1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener" data-title="Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures" data-authors="Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others">Zhao et al. 2025a</a>).
+GQA</span><label id="note-12" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Zhao et al. 2025a, Table 1</a></span></span>.
 Both numbers follow from the configurations. Llama 3 405B has <span
 class="claim" src="2407.21783v3#S3.T3">126
 layers</span><label id="note-13" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Grattafiori et al. 2024, Table 3</a></span></span>
 and <span class="claim" src="2407.21783v3#S3.T3">8 key/value
 heads</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup>
 of dimension
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>,</mo><mn>384</mn><mi>/</mi><mn>128</mn><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">16{,}384/128 = 128</annotation></semantics></math>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>,</mo><mn>384</mn><mi>/</mi><mn>128</mn><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">16{,}384/128 = 128</annotation></semantics></math>,
 so</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mrow><mn>405</mn><mi mathvariant="normal">B</mi></mrow></msub><mo>=</mo><mn>2</mn><mo>×</mo><mn>126</mn><mo>×</mo><mn>8</mn><mo>×</mo><mn>128</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>516</mn><mo>,</mo><mn>096</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">bytes</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \kappa_{405\mathrm{B}} = 2 \times 126 \times 8 \times 128 \times 2 = 516{,}096 \ \text{bytes}.
@@ -813,8 +802,7 @@ of
 512</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>
 and a <span class="claim"
 src="2412.19437v2#S4.SS2.SSS0.Px1.p1">decoupled rotary key of dimension
-64</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>),
+64</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>,
 so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>512</mn><mo>+</mo><mn>64</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>61</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>70</mn><mo>,</mo><mn>272</mn></mrow><annotation encoding="application/x-tex">\kappa = (512 + 64) \times 61 \times 2 = 70{,}272</annotation></semantics></math>
 bytes. Llama 3.1 70B, with 80 layers and the same eight heads of 128,
@@ -832,8 +820,7 @@ and 96 heads of dimension 128 which, <span class="claim"
 src="url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p37 url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p40">serving
 a 128K-token context in FP16, would require ~825 GB of KV cache memory,
 already exceeding the HBM of a single high-end
-GPU</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p37">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context, ¶5</a>; <a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p40">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context, ¶8</a></span></span>
-(<a class="cite" href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" data-title="AI Fabric Specialization for Agentic AI">OCP 2026, AI fabric for agentic AI</a>);
+GPU</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p37">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context, ¶5</a>; <a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p40">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context, ¶8</a></span></span>;
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>96</mn><mo>×</mo><mn>128</mn><mo>×</mo><mn>128</mn><mo>×</mo><mn>2</mn><mo>×</mo><mn>131</mn><mo>,</mo><mn>072</mn><mo>=</mo><mn>825</mn></mrow><annotation encoding="application/x-tex">2 \times 96 \times 128 \times 128 \times 2 \times 131{,}072 = 825</annotation></semantics></math>
 GB checks it (our arithmetic).</p>
 <p>Two newer designs change the count in different ways (3.2 §3 and §6).
@@ -843,8 +830,7 @@ Kimi Delta Attention (KDA), <span class="claim"
 src="2510.26692v2#S1.p6">interleaves KDA with periodic full attention
 layers in a uniform 3:1 ratio. This hybrid structure reduces memory and
 KV-cache usage by up to 75% during long-sequence
-generation</span><label id="note-16" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Team et al. 2025b, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener" data-title="Kimi Linear: An Expressive, Efficient Attention Architecture" data-authors="Kimi Team, Yu Zhang, Zongyu Lin, and 57 others">Team et al. 2025b</a>),
+generation</span><label id="note-16" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Team et al. 2025b, Section 1 Introduction</a></span></span>,
 at the price of a fixed-size recurrent state per sequence that the
 engine must also store (§5). MiniMax-M1 goes further, with <span
 class="claim" src="2506.13585v1#S1.p3">a transformer block with softmax
@@ -855,10 +841,8 @@ consequence for compute, <span class="claim"
 src="2506.13585v1#S1.p3">approximately 25% of the
 FLOPs</span><sup class="sn-ref"><a href="#note-17" title="Same source as note 17">17</a></sup>
 of DeepSeek-R1 at 100K generated tokens, a count rather than a measured
-latency
-(<a class="cite" href="https://arxiv.org/abs/2506.13585" target="_blank" rel="noopener" data-title="MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention" data-authors="MiniMax, :, Aili Chen, and 125 others">MiniMax 2025 (MiniMax-M1)</a>).
-DeepSeek-V3.2’s sparse attention does not shrink what is stored. Its
-indexer <span class="claim"
+latency. DeepSeek-V3.2’s sparse attention does not shrink what is
+stored. Its indexer <span class="claim"
 src="2512.02556v1#S2.SS1.SSS0.Px1.p3">retrieves only the key-value
 entries
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi mathvariant="bold-italic">𝒄</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\mathbf{c}_{s}\}</annotation></semantics></math>
@@ -866,8 +850,7 @@ corresponding to the top-k index
 scores</span><label id="note-18" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S2.SS1.SSS0.Px1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p3">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.1 DeepSeek Sparse Attention, ‘Prototype of DSA’</a></span></span>,
 <span class="claim" src="2512.02556v1#S2.SS1.SSS1.Px2.p1">2048 key-value
 tokens for each query
-token</span><label id="note-19" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S2.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.Px2.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.1 DeepSeek Sparse Attention, ‘Sparse Training Stage’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener" data-title="DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models" data-authors="DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others">DeepSeek-AI 2025 (DeepSeek-V3.2)</a>).
+token</span><label id="note-19" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S2.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.Px2.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.1 DeepSeek Sparse Attention, ‘Sparse Training Stage’</a></span></span>.
 Every latent stays in the cache, because any of them may be selected by
 a later query, and the indexer adds its own keys (3.2 §3). DSA reduces
 the bytes read per step, not the bytes held.</p>
@@ -885,10 +868,8 @@ not fit at all. On 8 × H200, with <span class="claim"
 src="url_nvidia-com-en-us-data-center-h200#p7">141 gigabytes (GB) of
 HBM3e memory at 4.8 terabytes per second
 (TB/s)</span><label id="note-20" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/h200/" target="_blank" rel="noopener" title="paragraph p7">NVIDIA, H200 product page, Higher Performance With Larger, Faster Memory</a></span></span>
-per GPU
-(<a class="cite" href="https://www.nvidia.com/en-us/data-center/h200/" target="_blank" rel="noopener" data-title="NVIDIA H200 GPU">NVIDIA, H200 product page</a>),
-the node holds 1,128 GB: Llama 3.1 405B leaves 723 GB, room for 10
-sequences; DeepSeek-V3 leaves 457 GB, room for 49 (our arithmetic
+per GPU, the node holds 1,128 GB: Llama 3.1 405B leaves 723 GB, room for
+10 sequences; DeepSeek-V3 leaves 457 GB, room for 49 (our arithmetic
 throughout). An FP8 cache doubles both: 21 and 99. The DeepSeek-V3
 counts assume that each sequence’s latent is stored once on the node, as
 when attention runs data-parallel and each GPU holds whole sequences. A
@@ -900,8 +881,7 @@ and 12 with FP8.</p>
 models report long contexts on one GPU. KVQuant’s table puts LLaMA-7B’s
 fp16 cache at <span class="claim" src="2401.18079v6#A1.T8">64.0 GB at
 128K tokens and 512.0 GB at
-1M</span><label id="note-21" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.18079v6#A1.T8" target="_blank" rel="noopener" title="paragraph A1.T8">Hooper et al. 2024, Table 8</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2401.18079" target="_blank" rel="noopener" data-title="KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization" data-authors="Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, and 4 others">Hooper et al. 2024</a>),
+1M</span><label id="note-21" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.18079v6#A1.T8" target="_blank" rel="noopener" title="paragraph A1.T8">Hooper et al. 2024, Table 8</a></span></span>,
 in binary gigabytes (64.0 GiB is 68.7 GB): a model of 7B parameters
 without head sharing caches as much per token as Llama 405B with it.</p>
 <h3 id="step-time-at-full-memory">Step time at full memory</h3>
@@ -959,8 +939,7 @@ src="url_vllm-ai-blog-2025-09-11-qwen3-next#p12">automatically tunes the
 “logical” block size of the full attention layers to ensure that the
 state for the full attention layers and linear attention layers occupy
 the same amount of “physical” GPU
-memory</span><label id="note-23" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-09-11-qwen3-next" target="_blank" rel="noopener" title="paragraph p12">vLLM 2025, Qwen3-Next blog post, Hybrid Attention: Efficient Context Modeling, ¶5</a></span></span>
-(<a class="cite" href="https://vllm.ai/blog/2025-09-11-qwen3-next" target="_blank" rel="noopener" data-title="vLLM Now Supports Qwen3-Next: Hybrid Architecture with Extreme Efficiency">vLLM 2025, Qwen3-Next blog post</a>).
+memory</span><label id="note-23" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-09-11-qwen3-next" target="_blank" rel="noopener" title="paragraph p12">vLLM 2025, Qwen3-Next blog post, Hybrid Attention: Efficient Context Modeling, ¶5</a></span></span>.
 The figure’s hybrid option keeps the cache of 32 of the 126 layers,
 about a quarter, as a 3:1 ratio would, and ignores the states. At 128K
 tokens their size is small next to the cache, at short contexts it is
@@ -993,8 +972,7 @@ src="2401.18079v6#S3.SS3.p1">KV cache loading is memory bandwidth bound,
 regardless of batch size or sequence length, meaning that the
 dequantization overhead introduced by non-uniform quantization methods
 is not
-problematic</span><label id="note-24" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.18079v6#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Hooper et al. 2024, Section 3.3 nuqX: An X-Bit Per-Layer Sensitivity-Weighted Non-Uniform Datatype</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2401.18079" target="_blank" rel="noopener" data-title="KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization" data-authors="Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, and 4 others">Hooper et al. 2024</a>).
+problematic</span><label id="note-24" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.18079v6#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Hooper et al. 2024, Section 3.3 nuqX: An X-Bit Per-Layer Sensitivity-Weighted Non-Uniform Datatype</a></span></span>.
 What it can cost is accuracy, because the cache, unlike the weights, is
 produced at run time from inputs the quantiser has not seen, and errors
 in keys change which tokens attention selects.</p>
@@ -1008,8 +986,7 @@ cache</span><label id="note-25" for="sn-30" class="margin-toggle sidenote-number
 and that <span class="claim"
 src="url_nvidia-github-io-tensorrt-llm-1-1-0rc5-blogs-best-perf-pract#p28">we
 are seeing meaningful speedup using FP8 KV
-cache</span><label id="note-26" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvidia.github.io/TensorRT-LLM/1.1.0rc5/blogs/Best_perf_practice_on_DeepSeek-R1_in_TensorRT-LLM.html" target="_blank" rel="noopener" title="paragraph p28">NVIDIA 2025, TensorRT-LLM DeepSeek-R1 performance blog, B200 max-throughput for R1-0528 with FP8 KV cache, ¶2</a></span></span>
-(<a class="cite" href="https://nvidia.github.io/TensorRT-LLM/1.1.0rc5/blogs/Best_perf_practice_on_DeepSeek-R1_in_TensorRT-LLM.html" target="_blank" rel="noopener" data-title="How to get best performance on DeepSeek-R1 in TensorRT LLM#">NVIDIA 2025, TensorRT-LLM DeepSeek-R1 performance blog</a>).
+cache</span><label id="note-26" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvidia.github.io/TensorRT-LLM/1.1.0rc5/blogs/Best_perf_practice_on_DeepSeek-R1_in_TensorRT-LLM.html" target="_blank" rel="noopener" title="paragraph p28">NVIDIA 2025, TensorRT-LLM DeepSeek-R1 performance blog, B200 max-throughput for R1-0528 with FP8 KV cache, ¶2</a></span></span>.
 The passage cited gives no accuracy table. In vLLM, FP8 is <span
 class="claim"
 src="url_spheron-network-blog-kv-cache-quantization-with-kivi-int2-se#p12">a
@@ -1018,8 +995,7 @@ running</span><label id="note-27" for="sn-32" class="margin-toggle sidenote-numb
 and a secondary guide quotes vLLM’s benchmarks as <span class="claim"
 src="url_spheron-network-blog-kv-cache-quantization-with-kivi-int2-se#p13">reducing
 per-token cache cost to as low as 54% of the BF16 baseline in the best
-cases</span><label id="note-28" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/kv-cache-quantization-with-kivi-int2-setup-guide-2026/" target="_blank" rel="noopener" title="paragraph p13">Spheron 2026, KIVI in vLLM guide, Where vLLM’s Native FP8 KV Cache Stops Short of INT2, ¶2</a></span></span>
-(<a class="cite" href="https://www.spheron.network/blog/kv-cache-quantization-with-kivi-int2-setup-guide-2026/" target="_blank" rel="noopener" data-title="KV Cache Quantization vLLM Setup: KIVI’s INT2 Method (2026)">Spheron 2026, KIVI in vLLM guide</a>).
+cases</span><label id="note-28" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/kv-cache-quantization-with-kivi-int2-setup-guide-2026/" target="_blank" rel="noopener" title="paragraph p13">Spheron 2026, KIVI in vLLM guide, Where vLLM’s Native FP8 KV Cache Stops Short of INT2, ¶2</a></span></span>.
 The share above one half is the scales and other metadata. FP8 formats
 and their scaling are defined in 1.2 §3 and 3.4. Below eight bits, the
 formats need the methods of the rest of this section.</p>
@@ -1043,8 +1019,7 @@ class="claim" src="2402.02750v2#S3.SS2.SSS0.Px1.p1">the per-token
 quantization can lead to almost
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">5\times</annotation></semantics></math>
 larger attention score error than per-channel
-quantization</span><label id="note-30" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p1">Liu et al. 2024a, Section 3.2 Why Key and Value Cache Should Quantize Along Different Dimensions?, ‘Analysi…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener" data-title="KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache" data-authors="Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others">Liu et al. 2024a</a>).</p>
+quantization</span><label id="note-30" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p1">Liu et al. 2024a, Section 3.2 Why Key and Value Cache Should Quantize Along Different Dimensions?, ‘Analysi…</a></span></span>.</p>
 <p>Values have no such channels, and they enter attention differently:
 the output is a weighted sum of value rows, with weights concentrated on
 a few tokens. Measured on that output, <span class="claim"
@@ -1055,8 +1030,7 @@ smaller than per-channel
 quantization</span><label id="note-31" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px2.p1">Liu et al. 2024a, Section 3.2 Why Key and Value Cache Should Quantize Along Different Dimensions?, ‘Analysi…</a></span></span>;
 <span class="claim" src="2402.02750v2#S3.SS2.SSS0.Px2.p1">the intuition
 behind this observation stems from the attention
-sparsity</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener" data-title="KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache" data-authors="Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others">Liu et al. 2024a</a>).
+sparsity</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>.
 The rule is therefore asymmetric: <span class="claim"
 src="2402.02750v2#abstract">the key cache should be quantized
 per-channel, i.e., group elements along the channel dimension and
@@ -1069,8 +1043,7 @@ keys and
 values</span><label id="note-32" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Liu et al. 2024a, Table 1</a></span></span>,
 but only to <span class="claim" src="2402.02750v2#S3.T1">63.53 with
 per-channel keys and per-token
-values</span><sup class="sn-ref"><a href="#note-32" title="Same source as note 32">32</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener" data-title="KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache" data-authors="Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others">Liu et al. 2024a</a>),
+values</span><sup class="sn-ref"><a href="#note-32" title="Same source as note 32">32</a></sup>,
 in fake quantisation of every token: <span class="claim"
 src="2402.02750v2#S3.SS1.SSS0.Px1.p1">we simulate the quantization
 process by first quantizing KV cache into lower precision and then
@@ -1106,8 +1079,7 @@ in Algorithm 1 for quantization is set as 32 across all experiments, the
 residual length
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
 for key and value cache is set to
-128</span><label id="note-36" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Liu et al. 2024a, Section 4.1 Settings, ‘Models’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener" data-title="KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache" data-authors="Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others">Liu et al. 2024a</a>).
+128</span><label id="note-36" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Liu et al. 2024a, Section 4.1 Settings, ‘Models’</a></span></span>.
 The residual is also a full-precision window over the most recent
 tokens, and <span class="claim"
 src="2402.02750v2#S3.SS3.SSS0.Px2.p1">this full precision sliding window
@@ -1132,10 +1104,8 @@ throughput</span><label id="note-39" for="sn-49" class="margin-toggle sidenote-n
 measured on <span class="claim" src="2402.02750v2#S4.SS2.SSS4.p1">a
 single NVIDIA A100 GPU
 (80GB)</span><label id="note-40" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#S4.SS2.SSS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS4.p1">Liu et al. 2024a, Section 4.2 Accuracy and Efficiency Analysis, ‘4.2.4 Efficiency Comparison’</a></span></span>
-with ShareGPT-length requests
-(<a class="cite" href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener" data-title="KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache" data-authors="Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others">Liu et al. 2024a</a>).
-The reduction is 2.6× rather than 8× because peak memory includes the
-weights and the residual.</p>
+with ShareGPT-length requests. The reduction is 2.6× rather than 8×
+because peak memory includes the weights and the residual.</p>
 <details class="deep" id="kvquant-pre-rotation-keys-and-outliers"><summary>KVQuant: pre-rotation keys and outliers <span class="lvl-tag">Research level</span></summary>
 <p>KVQuant arrived at the same axis independently; KIVI notes that <span
 class="claim" src="2402.02750v2#S5.p3">a similar observation and
@@ -1159,8 +1129,7 @@ Third, a small share of outliers per vector is kept in full precision in
 a sparse matrix, and <span class="claim" src="2401.18079v6#S3.SS5.p1">by
 keeping only the first token in fp16, we can attain perplexity benefits,
 particularly for 2-bit
-quantization</span><label id="note-44" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.18079v6#S3.SS5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.p1">Hooper et al. 2024, Section 3.5 Attention Sink-Aware Quantization</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2401.18079" target="_blank" rel="noopener" data-title="KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization" data-authors="Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, and 4 others">Hooper et al. 2024</a>).
+quantization</span><label id="note-44" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.18079v6#S3.SS5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.p1">Hooper et al. 2024, Section 3.5 Attention Sink-Aware Quantization</a></span></span>.
 The first token is the attention sink of §3.</p>
 <p>With these, on the LLaMA models of its Table 1 and with 1% of
 outliers kept in sparse form, KVQuant reports <span class="claim"
@@ -1183,8 +1152,7 @@ on an 8-GPU
 system</span><sup class="sn-ref"><a href="#note-43" title="Same source as note 43">43</a></sup>
 at 2 bits, where the cache at 128K tokens shrinks to <span class="claim"
 src="2401.18079v6#A1.T8">8.0
-GB</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2401.18079" target="_blank" rel="noopener" data-title="KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization" data-authors="Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, and 4 others">Hooper et al. 2024</a>).</p>
+GB</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>.</p>
 <p>Perplexity is a weak test for a cache. KVQuant also compared the two
 methods on retrieval at 32K tokens on LLaMA-2-7B-32K, with passkey
 retrieval and RULER, a suite of synthetic long-context tasks such as
@@ -1203,8 +1171,7 @@ and <span class="claim" src="2401.18079v6#S4.T4">36.54 for KVQuant at
 bits</span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup>,
 which <span class="claim" src="2401.18079v6#S4.T2">passes every passkey
 test at
-32K</span><sup class="sn-ref"><a href="#note-46" title="Same source as note 46">46</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2401.18079" target="_blank" rel="noopener" data-title="KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization" data-authors="Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, and 4 others">Hooper et al. 2024</a>).
+32K</span><sup class="sn-ref"><a href="#note-46" title="Same source as note 46">46</a></sup>.
 KIVI-2 averages 3.05 bits at 32K once its scales and 128-token
 full-precision residual are counted, so the authors set it against their
 3-bit configuration, which <span class="claim"
@@ -1215,16 +1182,14 @@ and describe their 2-bit one as reaching <span class="claim"
 src="2401.18079v6#S4.SS2.p4">similar accuracy to KIVI with 1.5
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 smaller
-bit-width</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2401.18079" target="_blank" rel="noopener" data-title="KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization" data-authors="Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, and 4 others">Hooper et al. 2024</a>).
+bit-width</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>.
 The comparison is by KVQuant’s authors. It shows that near two bits per
 element both methods lose much of RULER’s accuracy at 32K tokens, and
 that passkey retrieval alone can hide the loss. KIVI’s own long-context
 evaluation, on LongBench with 7B and 13B models, reports <span
 class="claim" src="2402.02750v2#S4.SS2.SSS2.Px2.p1">minimal impact on
 accuracy across various hard long context generation
-tasks</span><label id="note-49" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#S4.SS2.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.Px2.p1">Liu et al. 2024a, Section 4.2 Accuracy and Efficiency Analysis, ‘LongBench Results’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener" data-title="KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache" data-authors="Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others">Liu et al. 2024a</a>).
+tasks</span><label id="note-49" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#S4.SS2.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.Px2.p1">Liu et al. 2024a, Section 4.2 Accuracy and Efficiency Analysis, ‘LongBench Results’</a></span></span>.
 The two sets of tasks differ.</p>
 </details>
 <details class="deep" id="support-in-engines"><summary>Support in engines <span class="lvl-tag">Research level</span></summary>
@@ -1235,14 +1200,11 @@ src="url_spheron-network-blog-kv-cache-quantization-with-kivi-int2-se#p17">no
 <code>--kv-cache-dtype</code> flag, no PagedAttention, no continuous
 batching
 scheduler</span><label id="note-50" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/kv-cache-quantization-with-kivi-int2-setup-guide-2026/" target="_blank" rel="noopener" title="paragraph p17">Spheron 2026, KIVI in vLLM guide, build the custom CUDA quantization kernel</a></span></span>,
-according to a secondary guide
-(<a class="cite" href="https://www.spheron.network/blog/kv-cache-quantization-with-kivi-int2-setup-guide-2026/" target="_blank" rel="noopener" data-title="KV Cache Quantization vLLM Setup: KIVI’s INT2 Method (2026)">Spheron 2026, KIVI in vLLM guide</a>).
-vLLM’s own blog index lists recent model launches with <span
-class="claim" src="url_vllm-ai-blog#p3">an NVFP4 KV
+according to a secondary guide. vLLM’s own blog index lists recent model
+launches with <span class="claim" src="url_vllm-ai-blog#p3">an NVFP4 KV
 cache</span><label id="note-51" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p3">vLLM blog (index), Blog, ¶2</a></span></span>
 or a <span class="claim" src="url_vllm-ai-blog#p5">selective FP8 KV
-cache</span><label id="note-52" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p5">vLLM blog (index), Blog, ¶4</a></span></span>
-(<a class="cite" href="https://vllm.ai/blog" target="_blank" rel="noopener" data-title="vLLM Blog">vLLM blog (index)</a>).
+cache</span><label id="note-52" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p5">vLLM blog (index), Blog, ¶4</a></span></span>.
 These are project and vendor statements with dates, not evaluations;
 4-bit floating-point formats and their kernels are treated in 3.4 and
 7.5.</p>
@@ -1271,8 +1233,7 @@ during decode. All of them rest on attention being concentrated. H2O’s
 observation is that <span class="claim" src="2306.14048v3#abstract">a
 small portion of tokens contributes most of the value when computing
 attention scores. We call these tokens Heavy
-Hitters</span><label id="note-53" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.14048v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhang et al. 2023b, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2306.14048" target="_blank" rel="noopener" data-title="H_2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models" data-authors="Zhenyu Zhang, Ying Sheng, Tianyi Zhou, and 9 others">Zhang et al. 2023b</a>).
+Hitters</span><label id="note-53" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.14048v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhang et al. 2023b, abstract</a></span></span>.
 The question is whether the tokens that matter can be identified before
 the queries that will need them have arrived.</p>
 <h3 id="sinks-and-windows">Sinks and windows</h3>
@@ -1295,10 +1256,9 @@ src="2309.17453v4#S3.SS2.p1">(1) Attention sinks (four initial tokens)
 stabilize the attention computation; 2) Rolling KV Cache retains the
 most recent tokens, crucial for language
 modeling</span><label id="note-55" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.17453v4#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Xiao et al. 2023, Section 3.2 Rolling KV Cache with Attention Sinks</a></span></span>,
-with positions assigned within the cache
-(<a class="cite" href="https://arxiv.org/abs/2309.17453" target="_blank" rel="noopener" data-title="Efficient Streaming Language Models with Attention Sinks" data-authors="Guangxuan Xiao, Yuandong Tian, Beidi Chen, and 2 others">Xiao et al. 2023</a>).
-This keeps perplexity stable <span class="claim"
-src="2309.17453v4#abstract">with up to 4 million tokens and
+with positions assigned within the cache. This keeps perplexity stable
+<span class="claim" src="2309.17453v4#abstract">with up to 4 million
+tokens and
 more</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>
 and runs <span class="claim" src="2309.17453v4#abstract">up to 22.2
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>
@@ -1316,8 +1276,7 @@ summarization</span><sup class="sn-ref"><a href="#note-56" title="Same source as
 greedily from <span class="claim" src="2306.14048v3#S1.p7">local
 statistics at each decoding step—summing the attention scores of only
 the preceding
-tokens</span><label id="note-57" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.14048v3#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Zhang et al. 2023b, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2306.14048" target="_blank" rel="noopener" data-title="H_2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models" data-authors="Zhenyu Zhang, Ying Sheng, Tianyi Zhou, and 9 others">Zhang et al. 2023b</a>).
+tokens</span><label id="note-57" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.14048v3#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Zhang et al. 2023b, Section 1 Introduction</a></span></span>.
 It reports that it <span class="claim" src="2306.14048v3#S5.p1">can
 reduce the memory footprint of <span
 class="math inline">$\kv\cache$</span> by up to
@@ -1346,13 +1305,12 @@ during generation. Meanwhile, this robust pattern can be obtained from
 an ‘observation’ window located at the end of the
 prompts</span><label id="note-60" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.14469v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Li et al. 2024c, abstract</a></span></span>,
 so it keeps, per head, the prompt positions that the last prompt tokens
-attend to, in clusters
-(<a class="cite" href="https://arxiv.org/abs/2404.14469" target="_blank" rel="noopener" data-title="SnapKV: LLM Knows What You are Looking for Before Generation" data-authors="Yuhong Li, Yingbing Huang, Bowen Yang, and 6 others">Li et al. 2024c</a>).
-That targets the larger part of the cache in long-prompt applications:
-earlier methods <span class="claim" src="2404.14469v2#S1.p2">mainly
-focus on compressing the KV cache appended during decoding steps, while
-overlooking the realistic problem of compressing KV cache for prompts,
-which is typically the bottleneck in memory
+attend to, in clusters. That targets the larger part of the cache in
+long-prompt applications: earlier methods <span class="claim"
+src="2404.14469v2#S1.p2">mainly focus on compressing the KV cache
+appended during decoding steps, while overlooking the realistic problem
+of compressing KV cache for prompts, which is typically the bottleneck
+in memory
 efficiency</span><label id="note-61" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.14469v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Li et al. 2024c, Section 1 Introduction</a></span></span>.
 At 16K-token inputs it reports <span class="claim"
 src="2404.14469v2#abstract">a 3.6x increase in generation speed and an
@@ -1367,8 +1325,7 @@ one 7B model, LWM-Text-Chat-1M, against the baseline implementation. The
 class="claim" src="2404.14469v2#S5.SS1.SSS2.p1">at a batch size of 2,
 the baseline model encounters an OOM error beyond 16k input tokens,
 whereas the SnapKV-enhanced model extends this limit to 131k input
-tokens</span><label id="note-62" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.14469v2#S5.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS2.p1">Li et al. 2024c, Section 5.1 Benchmarks on LWM-Text-Chat-1M, ‘5.1.2 Decoding Speed and Memory Bound’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2404.14469" target="_blank" rel="noopener" data-title="SnapKV: LLM Knows What You are Looking for Before Generation" data-authors="Yuhong Li, Yingbing Huang, Bowen Yang, and 6 others">Li et al. 2024c</a>).</p>
+tokens</span><label id="note-62" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.14469v2#S5.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS2.p1">Li et al. 2024c, Section 5.1 Benchmarks on LWM-Text-Chat-1M, ‘5.1.2 Decoding Speed and Memory Bound’</a></span></span>.</p>
 <h3 id="budgets-per-layer-per-chunk-and-per-head">Budgets per layer, per
 chunk and per head</h3>
 <p>Later work keeps SnapKV-style scoring and changes the allocation.
@@ -1379,16 +1336,13 @@ and <span class="claim" src="2406.02069v4#abstract">matches the
 performance of models with a full KV cache while retaining only 12% of
 the KV
 cache</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>
-on LongBench
-(<a class="cite" href="https://arxiv.org/abs/2406.02069" target="_blank" rel="noopener" data-title="PyramidKV: Dynamic KV Cache Compression based on Pyramidal Information Funneling" data-authors="Zefan Cai, Yichi Zhang, Bofei Gao, and 8 others">Cai et al. 2024b</a>);
-DynamicKV adapts the per-layer budgets to the task and <span
-class="claim" src="2412.14838v4#abstract">retains only
+on LongBench; DynamicKV adapts the per-layer budgets to the task and
+<span class="claim" src="2412.14838v4#abstract">retains only
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1.7\%</annotation></semantics></math>
 of the KV cache size while achieving
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>90</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sim 90\%</annotation></semantics></math>
 of the Full KV cache performance on
-LongBench</span><label id="note-64" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.14838v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhou et al. 2024b, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2412.14838" target="_blank" rel="noopener" data-title="DynamicKV: Task-Aware Adaptive KV Cache Compression for Long Context LLMs" data-authors="Xiabin Zhou, Wenbin Wang, Minyan Zeng, and 5 others">Zhou et al. 2024b</a>).
+LongBench</span><label id="note-64" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.14838v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhou et al. 2024b, abstract</a></span></span>.
 ChunkKV keeps contiguous spans, <span class="claim"
 src="2502.00299v5#abstract">treating semantic chunks - rather than
 isolated tokens - as basic compression
@@ -1396,10 +1350,9 @@ units</span><label id="note-65" for="sn-89" class="margin-toggle sidenote-number
 and reports <span class="claim" src="2502.00299v5#abstract">up to 8.7%
 in
 precision</span><sup class="sn-ref"><a href="#note-65" title="Same source as note 65">65</a></sup>
-over other methods at the same compression ratio
-(<a class="cite" href="https://arxiv.org/abs/2502.00299" target="_blank" rel="noopener" data-title="ChunkKV: Semantic-Preserving KV Cache Compression for Efficient Long-Context LLM Inference" data-authors="Xiang Liu, Zhenheng Tang, Peijie Dong, and 5 others">Liu et al. 2025g</a>),
-where “precision” means benchmark scores such as LongBench’s, not
-numerical precision. Chunks matter again in §4.</p>
+over other methods at the same compression ratio, where “precision”
+means benchmark scores such as LongBench’s, not numerical precision.
+Chunks matter again in §4.</p>
 <p>DuoAttention allocates by head. It finds that <span class="claim"
 src="2410.10819v1#abstract">only a fraction of attention heads, a.k.a,
 Retrieval Heads, are critical for processing long contexts and require
@@ -1408,9 +1361,7 @@ primarily focus on recent tokens and attention sinks–referred to as
 Streaming Heads–do not require full
 attention</span><label id="note-66" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.10819v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xiao et al. 2024, abstract</a></span></span>,
 and identifies retrieval heads by training one gate per head on
-synthetic data
-(<a class="cite" href="https://arxiv.org/abs/2410.10819" target="_blank" rel="noopener" data-title="DuoAttention: Efficient Long-Context LLM Inference with Retrieval and Streaming Heads" data-authors="Guangxuan Xiao, Jiaming Tang, Jingwei Zuo, and 5 others">Xiao et al. 2024</a>).
-At run time it keeps <span class="claim"
+synthetic data. At run time it keeps <span class="claim"
 src="2410.10819v1#S2.SS3.SSS0.Px3.p1">two KV caches for each layer in
 the LLM during decoding: one for retrieval heads, which stores all past
 Keys and Values, and another for streaming heads, which stores only
@@ -1448,12 +1399,11 @@ In its example prompt, the token that answers the final question <span
 class="claim" src="2406.10774v2#S3.SS3.p1">is not critical for any
 previous query and has very low attention
 scores</span><label id="note-72" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.10774v2#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Tang et al. 2024, Section 3.3 Critical Tokens Depend on the Query</a></span></span>
-until the question arrives
-(<a class="cite" href="https://arxiv.org/abs/2406.10774" target="_blank" rel="noopener" data-title="Quest: Query-Aware Sparsity for Efficient Long-Context LLM Inference" data-authors="Jiaming Tang, Yilong Zhao, Kan Zhu, and 3 others">Tang et al. 2024</a>).
-Measured over generations, <span class="claim"
-src="2406.10774v2#S3.SS3.p2">KV cache eviction algorithm like H2O (Zhang
-et al., 2023b) which prunes tokens based on history information, suffers
-from low recall rates since critical tokens are pruned in previous
+until the question arrives. Measured over generations, <span
+class="claim" src="2406.10774v2#S3.SS3.p2">KV cache eviction algorithm
+like H2O (Zhang et al., 2023b) which prunes tokens based on history
+information, suffers from low recall rates since critical tokens are
+pruned in previous
 iterations</span><label id="note-73" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.10774v2#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Tang et al. 2024, Section 3.3 Critical Tokens Depend on the Query</a></span></span>.</p>
 <p>The same argument applies across the turns of a conversation. A cache
 compressed with an observation window chosen for one question is kept
@@ -1462,8 +1412,7 @@ DuoAttention’s authors summarise the trade-off the field faced: <span
 class="claim" src="2410.10819v1#abstract">existing KV cache pruning
 methods either damage the long-context capabilities of LLMs or offer
 only limited efficiency
-improvements</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2410.10819" target="_blank" rel="noopener" data-title="DuoAttention: Efficient Long-Context LLM Inference with Retrieval and Streaming Heads" data-authors="Guangxuan Xiao, Jiaming Tang, Jingwei Zuo, and 5 others">Xiao et al. 2024</a>).
+improvements</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup>.
 We found no measurement of observation-window methods across many
 conversation turns in the studies cited. The concern rests on the
 query-dependence evidence above.</p>
@@ -1476,8 +1425,7 @@ attention</span><sup class="sn-ref"><a href="#note-71" title="Same source as not
 it reaches <span class="claim" src="2406.10774v2#abstract">up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7.03</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">7.03\times</annotation></semantics></math>
 self-attention speedup, which reduces inference latency by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.23</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.23\times</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2406.10774" target="_blank" rel="noopener" data-title="Quest: Query-Aware Sparsity for Efficient Long-Context LLM Inference" data-authors="Jiaming Tang, Yilong Zhao, Kan Zhu, and 3 others">Tang et al. 2024</a>).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.23</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.23\times</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>.
 The 7.03× is self-attention alone against FlashInfer at 32K tokens. The
 end-to-end figure was measured in <span class="claim"
 src="2406.10774v2#S4.SS3.SSS2.p1">single-batch
@@ -1497,8 +1445,7 @@ cache</span><label id="note-75" for="sn-105" class="margin-toggle sidenote-numbe
 so <span class="claim"
 src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p31">KV
 memory still grows with context
-length</span><label id="note-76" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p31">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶21</a></span></span>
-(<a class="cite" href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" data-title="KV Cache Compression and Its Infra Problems">NVIDIA Efficient AI lab, KV cache compression blog</a>).
+length</span><label id="note-76" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p31">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶21</a></span></span>.
 Selection of this kind, like DeepSeek-V3.2’s trained indexer (§1), saves
 bandwidth; eviction saves capacity.</p>
 <details class="deep" id="what-the-scores-require"><summary>What the scores require <span class="lvl-tag">Research level</span></summary>
@@ -1514,8 +1461,7 @@ that scores tokens by attention) at long context, DuoAttention’s authors
 <span class="claim" src="2410.10819v1#S3.SS2.p1">modify their algorithms
 by replacing the pre-filling stage with FlashAttention and simulating
 decoding for the last 50 tokens of the
-input</span><sup class="sn-ref"><a href="#note-68" title="Same source as note 68">68</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2410.10819" target="_blank" rel="noopener" data-title="DuoAttention: Efficient Long-Context LLM Inference with Retrieval and Streaming Heads" data-authors="Guangxuan Xiao, Jiaming Tang, Jingwei Zuo, and 5 others">Xiao et al. 2024</a>).
+input</span><sup class="sn-ref"><a href="#note-68" title="Same source as note 68">68</a></sup>.
 The lab’s own proposal scores tokens from key geometry before rotation
 instead, a method we do not evaluate here (the post comes from its
 authors). The other practical requirement, freeing memory once tokens
@@ -1556,8 +1502,7 @@ survivor</span><label id="note-79" for="sn-111" class="margin-toggle sidenote-nu
 so the <span class="claim"
 src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p26">allocator
 reclaims almost
-nothing</span><label id="note-80" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p26">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶16</a></span></span>
-(<a class="cite" href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" data-title="KV Cache Compression and Its Infra Problems">NVIDIA Efficient AI lab, KV cache compression blog</a>).</p>
+nothing</span><label id="note-80" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p26">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶16</a></span></span>.</p>
 <p>How much is “almost nothing” depends on where the survivors fall. If
 a share
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi></mrow></msub><annotation encoding="application/x-tex">f_{\mathrm{ev}}</annotation></semantics></math>
@@ -1634,8 +1579,7 @@ src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p35">hole-f
 variant (Figure 8) instead drops the newest survivors straight into the
 slots vacated by eviction: far less data movement per compaction, at the
 cost of a scrambled physical order that must then be tracked
-explicitly</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>
-(<a class="cite" href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" data-title="KV Cache Compression and Its Infra Problems">NVIDIA Efficient AI lab, KV cache compression blog</a>).
+explicitly</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>.
 A scrambled order matters because positions, for rotary embeddings, and
 the block table must stay consistent with what each slot holds.</p>
 <h3 id="savings-measured-without-blocks">Savings measured without
@@ -1652,8 +1596,7 @@ src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p42">evicti
 frees no GPU memory when the allocator works in whole blocks and the
 survivors stay scattered. A method that cannot clear the second wall
 saves compute but not
-memory</span><label id="note-83" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p42">NVIDIA Efficient AI lab, KV cache compression blog, 5. Closing Thoughts</a></span></span>
-(<a class="cite" href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" data-title="KV Cache Compression and Its Infra Problems">NVIDIA Efficient AI lab, KV cache compression blog</a>).
+memory</span><label id="note-83" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p42">NVIDIA Efficient AI lab, KV cache compression blog, 5. Closing Thoughts</a></span></span>.
 In §3, SnapKV’s measurements use a HuggingFace implementation,
 DuoAttention’s its own PyTorch implementation and H2O’s an offloading
 system. None reports memory freed inside a block allocator. The blog
@@ -1693,8 +1636,7 @@ it, never after: <span class="claim" src="2312.07104v2#S3.p1">KV cache
 computation depends only on prefix tokens. Therefore, requests with the
 same prompt prefix can reuse the KV cache, reducing redundant
 computation and
-memory</span><label id="note-84" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Zheng et al. 2023, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023</a>).
+memory</span><label id="note-84" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Zheng et al. 2023, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>.
 Engines once discarded a request’s cache when it finished. SGLang’s
 RadixAttention keeps it: <span class="claim"
 src="2312.07104v2#S1.p7">our system maintains an LRU cache of the KV
@@ -1719,8 +1661,7 @@ class="claim" src="2312.07104v2#S3.p6">sorts requests by matched prefix
 length and prioritizes requests with longer matched
 prefixes</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>,
 which <span class="claim" src="2312.07104v2#S3.p7">can lead to
-starvation</span><label id="note-87" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p7" target="_blank" rel="noopener" title="paragraph S3.p7">Zheng et al. 2023, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023</a>).
+starvation</span><label id="note-87" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p7" target="_blank" rel="noopener" title="paragraph S3.p7">Zheng et al. 2023, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>.
 A hit saves memory, because requests share blocks, and prefill compute,
 which shortens the time to first token. For the engine as a whole, <span
 class="claim" src="2312.07104v2#abstract">SGLang achieves up to
@@ -1728,15 +1669,13 @@ class="claim" src="2312.07104v2#abstract">SGLang achieves up to
 higher throughput compared to state-of-the-art inference
 systems</span><label id="note-88" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zheng et al. 2023, abstract</a></span></span>
 on workloads from agent control to multi-turn chat, a figure that
-combines RadixAttention with the runtime’s other optimisations
-(<a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023</a>).</p>
+combines RadixAttention with the runtime’s other optimisations.</p>
 <p>Mooncake, Kimi’s serving platform, identifies reusable blocks by
 hashing instead of by a tree: <span class="claim"
 src="2407.00079v5#S3.F3">each block is attached with a hash value
 determined by both its own hash and its prefix for
 deduplication</span><label id="note-89" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.00079v5#S3.F3" target="_blank" rel="noopener" title="paragraph S3.F3">Qin et al. 2024, Figure 3</a></span></span>,
-so two requests share a block only if all preceding tokens match too
-(<a class="cite" href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener" data-title="Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving" data-authors="Ruoyu Qin, Zheming Li, Weiran He, and 4 others">Qin et al. 2024</a>).
+so two requests share a block only if all preceding tokens match too.
 Its public trace hashes <span class="claim"
 src="2407.00079v5#S4.SS1.p4">token blocks (with a block size of
 512)</span><label id="note-90" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.00079v5#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Qin et al. 2024, Section 4.1 Data Details</a></span></span>.</p>
@@ -1753,8 +1692,7 @@ thousands of
 times</span><label id="note-92" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.00079v5#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Qin et al. 2024, Section 4.2 Statistical Features</a></span></span>,
 so that <span class="claim" src="2407.00079v5#S4.SS2.p3">replicating
 these hot blocks is essential to avoid transfer
-congestion</span><sup class="sn-ref"><a href="#note-92" title="Same source as note 92">92</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener" data-title="Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving" data-authors="Ruoyu Qin, Zheming Li, Weiran He, and 4 others">Qin et al. 2024</a>).
+congestion</span><sup class="sn-ref"><a href="#note-92" title="Same source as note 92">92</a></sup>.
 A trace of 512-token blocks with 50,000 blocks of capacity corresponds
 to 25.6 million tokens of cache, far beyond one node’s HBM for any of
 our running examples (§1), which is why such caches live in host memory
@@ -1768,16 +1706,14 @@ with 20 vLLM instances under a 30 s limit on time to first token and 0.1
 s on time between tokens, and <span class="claim"
 src="2407.00079v5#S8.SS1.SSS3.p1">Mooncake can process approximately 75%
 more requests while adhering to the
-SLOs</span><label id="note-94" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.00079v5#S8.SS1.SSS3.p1" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS3.p1">Qin et al. 2024, Section 8.1 End-to-end Performance, ‘8.1.3 Real Workload’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener" data-title="Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving" data-authors="Ruoyu Qin, Zheming Li, Weiran He, and 4 others">Qin et al. 2024</a>).</p>
+SLOs</span><label id="note-94" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.00079v5#S8.SS1.SSS3.p1" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS3.p1">Qin et al. 2024, Section 8.1 End-to-end Performance, ‘8.1.3 Real Workload’</a></span></span>.</p>
 <p>For DeepSeek’s service, a hit rate is quoted in Huawei’s
 CloudMatrix384 paper, which describes DeepSeek’s deployment: <span
 class="claim" src="2506.12708v3#S3.SS5.SSS1.p4">each H800 GPU achieves
 up to 9,213 tokens/s during prefill, aided by a 56.3% context caching
 hit rate, resulting in an effective throughput of 4,026 tokens/s when
 cache hits are
-excluded</span><label id="note-95" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.12708v3#S3.SS5.SSS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS1.p4">Zuo et al. 2025, 3.5. Suitability Analysis for DeepSeek Models, ‘3.5.1. DeepSeek Models and Their Deployme…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2506.12708" target="_blank" rel="noopener" data-title="Serving Large Language Models on Huawei CloudMatrix384" data-authors="Pengfei Zuo, Huimin Lin, Junbo Deng, and 43 others">Zuo et al. 2025</a>).
+excluded</span><label id="note-95" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.12708v3#S3.SS5.SSS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS1.p4">Zuo et al. 2025, 3.5. Suitability Analysis for DeepSeek Models, ‘3.5.1. DeepSeek Models and Their Deployme…</a></span></span>.
 The two throughputs are consistent:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>,</mo><mn>213</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.563</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4</mn><mo>,</mo><mn>026</mn></mrow><annotation encoding="application/x-tex">9{,}213 \times (1 - 0.563) = 4{,}026</annotation></semantics></math>
 (our arithmetic). More than half of the prompt tokens counted as
@@ -1787,8 +1723,7 @@ not among our sources.</p>
 report from deployments that <span class="claim"
 src="2510.09665v2#p1">context truncation, which is a widely applied
 technique in industry, can greatly reduce prefix cache hit ratio by
-half</span><label id="note-96" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09665v2#p1" target="_blank" rel="noopener" title="paragraph p1">Liu et al. 2025i, ¶1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2510.09665" target="_blank" rel="noopener" data-title="LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference" data-authors="Yuhan Liu, Yihua Cheng, Jiayi Yao, and 8 others">Liu et al. 2025i</a>):
+half</span><label id="note-96" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09665v2#p1" target="_blank" rel="noopener" title="paragraph p1">Liu et al. 2025i, ¶1</a></span></span>:
 dropping the oldest turns to fit a context window changes the prefix of
 every later request.</p>
 <h3 id="text-that-is-not-a-prefix">Text that is not a prefix</h3>
@@ -1799,8 +1734,7 @@ passages. Each passage could be prefilled once and cached, but <span
 class="claim" src="2405.16444v3#abstract">the reused text chunks are not
 always the input prefix, which makes precomputed KV caches not directly
 usable since they ignore the text’s cross-attention with the preceding
-texts</span><label id="note-97" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16444v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yao et al. 2024a, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2405.16444" target="_blank" rel="noopener" data-title="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion" data-authors="Jiayi Yao, Hanchen Li, Yuhan Liu, and 6 others">Yao et al. 2024a</a>).
+texts</span><label id="note-97" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16444v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yao et al. 2024a, abstract</a></span></span>.
 Prefix caching is exact precisely because <span class="claim"
 src="2405.16444v3#S1.p5">the prefix’s KV cache is independent of the
 succeeding
@@ -1824,8 +1758,7 @@ The recomputation of one layer runs while the next layer’s cache is
 loaded, which <span class="claim" src="2405.16444v3#S1.p10">enables
 CacheBlend to store KV caches in slower non-volatile devices (e.g.,
 disk) without incurring extra
-delay</span><label id="note-101" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16444v3#S1.p10" target="_blank" rel="noopener" title="paragraph S1.p10">Yao et al. 2024a, 1. Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2405.16444" target="_blank" rel="noopener" data-title="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion" data-authors="Jiayi Yao, Hanchen Li, Yuhan Liu, and 6 others">Yao et al. 2024a</a>).
+delay</span><label id="note-101" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16444v3#S1.p10" target="_blank" rel="noopener" title="paragraph S1.p10">Yao et al. 2024a, 1. Introduction</a></span></span>.
 It reports <span class="claim" src="2405.16444v3#abstract">time to first
 token 2.2–3.3 times lower and throughput 2.8–5 times
 higher</span><sup class="sn-ref"><a href="#note-97" title="Same source as note 97">97</a></sup>,
@@ -1838,8 +1771,7 @@ src="2405.16444v3#abstract">from full KV
 recompute</span><sup class="sn-ref"><a href="#note-97" title="Same source as note 97">97</a></sup>,
 the introduction that they are <span class="claim"
 src="2405.16444v3#S1.p12">compared to prefix
-caching</span><label id="note-102" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16444v3#S1.p12" target="_blank" rel="noopener" title="paragraph S1.p12">Yao et al. 2024a, 1. Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2405.16444" target="_blank" rel="noopener" data-title="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion" data-authors="Jiayi Yao, Hanchen Li, Yuhan Liu, and 6 others">Yao et al. 2024a</a>).
+caching</span><label id="note-102" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16444v3#S1.p12" target="_blank" rel="noopener" title="paragraph S1.p12">Yao et al. 2024a, 1. Introduction</a></span></span>.
 The evaluation’s summary settles most of this: <span class="claim"
 src="2405.16444v3#S7.p1">compared to full KV recompute, CacheBlend
 reduces TTFT by 2.2-3.3
@@ -1852,8 +1784,7 @@ increase throughput by up to 5
 compared with full KV recompute and 3.3
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 compared with prefix
-caching</span><sup class="sn-ref"><a href="#note-103" title="Same source as note 103">103</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2405.16444" target="_blank" rel="noopener" data-title="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion" data-authors="Jiayi Yao, Hanchen Li, Yuhan Liu, and 6 others">Yao et al. 2024a</a>).
+caching</span><sup class="sn-ref"><a href="#note-103" title="Same source as note 103">103</a></sup>.
 We therefore read the time-to-first-token range as measured against full
 recomputation, and treat the introduction’s attribution of the same
 ranges to prefix caching as inconsistent with the evaluation. For a RAG
@@ -1873,10 +1804,9 @@ turns</span><label id="note-104" for="sn-147" class="margin-toggle sidenote-numb
 After eviction, <span class="claim" src="2511.02230v7#S1.p3">the engine
 must recompute the prefix (prefill) or reload from
 CPU</span><label id="note-105" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.02230v7#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Li et al. 2025d, 1. Introduction</a></span></span>
-when the tool returns
-(<a class="cite" href="https://arxiv.org/abs/2511.02230" target="_blank" rel="noopener" data-title="Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live" data-authors="Hanchen Li, Runyuan He, Qiuyang Mang, and 8 others">Li et al. 2025d</a>).
-The WRP vision paper, citing other work, puts the scale at <span
-class="claim" src="2603.21354v2#S4.SS2.p2">40–60% of session
+when the tool returns. The WRP vision paper, citing other work, puts the
+scale at <span class="claim" src="2603.21354v2#S4.SS2.p2">40–60% of
+session
 time</span><label id="note-106" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.21354v2#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Chen et al. 2026c, Section 4.2 Warm vs. Cold Requests</a></span></span>
 spent in paused tool calls, with <span class="claim"
 src="2603.21354v2#Thmopportunity15.p1">full recomputation of 70K–200K
@@ -1885,8 +1815,7 @@ resumes</span><label id="note-107" for="sn-150" class="margin-toggle sidenote-nu
 and a skewed reuse pattern in which <span class="claim"
 src="2603.21354v2#Thmopportunity15.p1">10% of KV blocks account for 77%
 of
-reuses</span><sup class="sn-ref"><a href="#note-107" title="Same source as note 107">107</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2603.21354" target="_blank" rel="noopener" data-title="The Workload-Router-Pool Architecture for LLM Inference Optimization: A Vision Paper from the vLLM Semantic Router Project" data-authors="Huamin Chen, Xunzhuo Liu, Bowei He, and 5 others">Chen et al. 2026c</a>).
+reuses</span><sup class="sn-ref"><a href="#note-107" title="Same source as note 107">107</a></sup>.
 These figures come from the sources it cites, which we have not
 read.</p>
 <p>Continuum’s answer is a time-to-live: it <span class="claim"
@@ -1899,8 +1828,7 @@ On agents for SWE-Bench (coding), BFCL (function calling) and OpenHands
 (coding) with models from 8B to 355B, it <span class="claim"
 src="2511.02230v7#abstract">improves the average job completion times by
 over 8x while improving
-throughput</span><sup class="sn-ref"><a href="#note-104" title="Same source as note 104">104</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2511.02230" target="_blank" rel="noopener" data-title="Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live" data-authors="Hanchen Li, Runyuan He, Qiuyang Mang, and 8 others">Li et al. 2025d</a>).
+throughput</span><sup class="sn-ref"><a href="#note-104" title="Same source as note 104">104</a></sup>.
 The body of the paper qualifies the figure: across three hardware and
 model setups, <span class="claim" src="2511.02230v7#S1.p7">Continnum
 reduces delay by 1.12x to 3.66x and improves throughput by 1.10x to
@@ -1908,12 +1836,11 @@ reduces delay by 1.12x to 3.66x and improves throughput by 1.10x to
 workloads</span><label id="note-108" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.02230v7#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Li et al. 2025d, 1. Introduction</a></span></span>,
 and the largest gain, <span class="claim" src="2511.02230v7#S1.p7">up to
 8.18x</span><sup class="sn-ref"><a href="#note-108" title="Same source as note 108">108</a></sup>,
-is on one company’s internal testbed with real SWE-agent workloads
-(<a class="cite" href="https://arxiv.org/abs/2511.02230" target="_blank" rel="noopener" data-title="Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live" data-authors="Hanchen Li, Runyuan He, Qiuyang Mang, and 8 others">Li et al. 2025d</a>).
-The decision weighs two costs that §6 quantifies: re-creating the cache
-(by prefill or by reload) against holding memory that other requests
-could use. Open designs push the same signal through the API. A vLLM
-proposal, as described by the WRP paper, <span class="claim"
+is on one company’s internal testbed with real SWE-agent workloads. The
+decision weighs two costs that §6 quantifies: re-creating the cache (by
+prefill or by reload) against holding memory that other requests could
+use. Open designs push the same signal through the API. A vLLM proposal,
+as described by the WRP paper, <span class="claim"
 src="2603.21354v2#Thmopportunity15.p2">lets an orchestrator annotate
 token ranges with eviction priorities and TTL durations, but leaves the
 policy question
@@ -1921,8 +1848,7 @@ open</span><label id="note-109" for="sn-156" class="margin-toggle sidenote-numbe
 and <span class="claim" src="2603.21354v2#Thmopportunity15.p2">a
 previous_response_id or session-chaining field is a binary signal that
 the session will
-resume</span><sup class="sn-ref"><a href="#note-109" title="Same source as note 109">109</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2603.21354" target="_blank" rel="noopener" data-title="The Workload-Router-Pool Architecture for LLM Inference Optimization: A Vision Paper from the vLLM Semantic Router Project" data-authors="Huamin Chen, Xunzhuo Liu, Bowei He, and 5 others">Chen et al. 2026c</a>).</p>
+resume</span><sup class="sn-ref"><a href="#note-109" title="Same source as note 109">109</a></sup>.</p>
 <p>Disaggregated serving (7.3) adds a second location for a session’s
 cache: after decode, the latest turn’s keys and values sit on a decode
 machine, while the next turn’s prefill runs elsewhere. vLLM’s blog index
@@ -1931,8 +1857,7 @@ src="url_vllm-ai-blog#p39">bi-directional KV transfer lets vLLM prefill
 nodes reuse previously computed KV from decode nodes on later
 conversation turns, cutting redundant prefill recompute and reducing
 TTFT by up to 3.3x on long multi-turn
-prompts</span><label id="note-110" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p39">vLLM blog (index), Blog, ¶38</a></span></span>
-(<a class="cite" href="https://vllm.ai/blog" target="_blank" rel="noopener" data-title="vLLM Blog">vLLM blog (index)</a>),
+prompts</span><label id="note-110" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p39">vLLM blog (index), Blog, ¶38</a></span></span>,
 a project’s summary of its own post.</p>
 <details class="deep" id="limits-of-reuse"><summary>Limits of reuse <span class="lvl-tag">Research level</span></summary>
 <p>Two limits are structural. First, the cache belongs to a model: <span
@@ -1943,20 +1868,17 @@ size</span><label id="note-111" for="sn-159" class="margin-toggle sidenote-numbe
 and the WRP authors note that <span class="claim"
 src="2603.21354v2#Thmobservation7.p1">no current system explicitly
 optimizes this
-trade-off</span><sup class="sn-ref"><a href="#note-111" title="Same source as note 111">111</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2603.21354" target="_blank" rel="noopener" data-title="The Workload-Router-Pool Architecture for LLM Inference Optimization: A Vision Paper from the vLLM Semantic Router Project" data-authors="Huamin Chen, Xunzhuo Liu, Bowei He, and 5 others">Chen et al. 2026c</a>).
+trade-off</span><sup class="sn-ref"><a href="#note-111" title="Same source as note 111">111</a></sup>.
 Second, hybrid models keep a recurrent state that summarises the whole
 prefix and cannot be cut at an arbitrary token, so prefix reuse requires
 saved states at reuse points; vLLM’s blog index lists <span
 class="claim" src="url_vllm-ai-blog#p51">KDA prefix caching, ReplaySSM
 state recovery, PD disaggregation and state
 offload</span><label id="note-112" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p51">vLLM blog (index), Blog, ¶50</a></span></span>
-among its optimisations for one such model
-(<a class="cite" href="https://vllm.ai/blog" target="_blank" rel="noopener" data-title="vLLM Blog">vLLM blog (index)</a>),
-without details in the index entry. A third concern, that shared
-prefixes let one tenant infer another’s prompts from timing, is raised
-in the sources but measured in none of them. It belongs with
-multi-tenancy in 7.6.</p>
+among its optimisations for one such model, without details in the index
+entry. A third concern, that shared prefixes let one tenant infer
+another’s prompts from timing, is raised in the sources but measured in
+none of them. It belongs with multi-tenancy in 7.6.</p>
 </details>
 </section>
 <section id="tiered-offload-host-memory-ssd-and-remote-stores"
@@ -1986,8 +1908,7 @@ memory</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 9
 Their library keeps it <span class="claim" src="2510.09665v2#S1.p8">in a
 hierarchy of storage devices (CPU memory, local disk, remote disk, and
 Redis), and transferred over different networks (Ethernet, RDMA,
-NVLink)</span><label id="note-113" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09665v2#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Liu et al. 2025i, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2510.09665" target="_blank" rel="noopener" data-title="LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference" data-authors="Yuhan Liu, Yihua Cheng, Jiayi Yao, and 8 others">Liu et al. 2025i</a>).
+NVLink)</span><label id="note-113" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09665v2#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Liu et al. 2025i, Section 1 Introduction</a></span></span>.
 Combined with vLLM, it reports <span class="claim"
 src="2510.09665v2#p1">up to 15
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
@@ -2007,27 +1928,23 @@ src="2510.09665v2#S8.SS2.p2">2.3–14
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 higher query processing
 rate</span><label id="note-116" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09665v2#S8.SS2.p2" target="_blank" rel="noopener" title="paragraph S8.SS2.p2">Liu et al. 2025i, Section 8.2 Single-node CPU Offloading</a></span></span>
-at the same time to first token
-(<a class="cite" href="https://arxiv.org/abs/2510.09665" target="_blank" rel="noopener" data-title="LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference" data-authors="Yuhan Liu, Yihua Cheng, Jiayi Yao, and 8 others">Liu et al. 2025i</a>).
-Mooncake <span class="claim" src="2407.00079v5#abstract">leverages the
-underutilized CPU, DRAM, and SSD resources of the GPU cluster to
-implement a disaggregated cache of
+at the same time to first token. Mooncake <span class="claim"
+src="2407.00079v5#abstract">leverages the underutilized CPU, DRAM, and
+SSD resources of the GPU cluster to implement a disaggregated cache of
 KVCache</span><label id="note-117" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.00079v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Qin et al. 2024, abstract</a></span></span>,
 storing blocks in host memory and <span class="claim"
 src="2407.00079v5#S3.p4">loads the prefix cache from remote CPU memory
 into GPU
 memory</span><label id="note-118" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.00079v5#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Qin et al. 2024, Section 3 Overview of Mooncake’s Disaggregated Architecture</a></span></span>
-when a request starts
-(<a class="cite" href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener" data-title="Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving" data-authors="Ruoyu Qin, Zheming Li, Weiran He, and 4 others">Qin et al. 2024</a>).
-DeepSeek’s file system 3FS lists among its uses <span class="claim"
+when a request starts. DeepSeek’s file system 3FS lists among its uses
+<span class="claim"
 src="github_deepseek-ai_open-infra-index#p18">KVCache lookups for
 inference in
 V3/R1</span><label id="note-119" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/open-infra-index" target="_blank" rel="noopener" title="paragraph p18">DeepSeek, open-infra-index repository, Day 5 - 3FS, Thruster for All DeepSeek Data Access</a></span></span>,
 with <span class="claim"
 src="github_deepseek-ai_open-infra-index#p18">40+ GiB/s peak throughput
 per client node for KVCache
-lookup</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>
-(<a class="cite" href="https://github.com/deepseek-ai/open-infra-index" target="_blank" rel="noopener" data-title="deepseek-ai/open-infra-index">DeepSeek, open-infra-index repository</a>).</p>
+lookup</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>.</p>
 <p>NVIDIA’s Dynamo documents a block manager, KVBM, that <span
 class="claim"
 src="url_docs-nvidia-com-dynamo-v1-3-0-components-kvbm#p2">acts as a
@@ -2039,8 +1956,7 @@ class="claim"
 src="url_docs-nvidia-com-dynamo-v1-3-0-components-kvbm#p7">offloading KV
 cache to CPU or storage is most effective when KV Cache exceeds GPU
 memory and cache reuse outweighs the overhead of transferring
-data</span><label id="note-121" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/dynamo/v1.3.0/components/kvbm" target="_blank" rel="noopener" title="paragraph p7">NVIDIA Dynamo docs v1.3.0, KVBM, When to Use KV Cache Offloading</a></span></span>
-(<a class="cite" href="https://docs.nvidia.com/dynamo/v1.3.0/components/kvbm" target="_blank" rel="noopener" data-title="KVBM">NVIDIA Dynamo docs v1.3.0, KVBM</a>).
+data</span><label id="note-121" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/dynamo/v1.3.0/components/kvbm" target="_blank" rel="noopener" title="paragraph p7">NVIDIA Dynamo docs v1.3.0, KVBM, When to Use KV Cache Offloading</a></span></span>.
 Because it is a <span class="term"
 data-def="A cache tier that copies every block it receives on to the next, slower tier at once, so the slower tier always holds a superset; it only helps if each lower tier is larger than the one above."
 tabindex="0">write-through cache</span>, lower tiers must be larger than
@@ -2062,8 +1978,7 @@ GPUs serve the same sequences, <span class="claim"
 src="url_docs-nvidia-com-dynamo-v1-1-1-user-guides-kv-cache-offloadin#p27">only
 rank 0 loads KV blocks from G2/G3 storage and then broadcasts them to
 all GPUs via
-NCCL</span><label id="note-124" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/dynamo/v1.1.1/user-guides/kv-cache-offloading" target="_blank" rel="noopener" title="paragraph p27">NVIDIA Dynamo docs v1.1.1, KVBM guide, NCCL Replicated Mode for MLA Models</a></span></span>
-(<a class="cite" href="https://docs.nvidia.com/dynamo/v1.1.1/user-guides/kv-cache-offloading" target="_blank" rel="noopener" data-title="KVBM Guide">NVIDIA Dynamo docs v1.1.1, KVBM guide</a>);
+NCCL</span><label id="note-124" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/dynamo/v1.1.1/user-guides/kv-cache-offloading" target="_blank" rel="noopener" title="paragraph p27">NVIDIA Dynamo docs v1.1.1, KVBM guide, NCCL Replicated Mode for MLA Models</a></span></span>;
 G2 and G3 are the documentation’s labels for tiers below GPU memory.
 These are documented configuration rules of one vendor’s product
 (documentation versions 1.1.1 and 1.3.0), not measurements.</p>
@@ -2092,8 +2007,7 @@ costs. Over PCIe 5.0, which the OCP whitepaper puts at <span
 class="claim"
 src="url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p51">~64
 GB/s per direction on PCIe 5.0 x16, ~128 GB/s
-aggregate</span><label id="note-125" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p51">OCP 2026, AI fabric for agentic AI, B. KV Cache Offloading to CPU Memory or NVMe</a></span></span>
-(<a class="cite" href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" data-title="AI Fabric Specialization for Agentic AI">OCP 2026, AI fabric for agentic AI</a>),
+aggregate</span><label id="note-125" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p51">OCP 2026, AI fabric for agentic AI, B. KV Cache Offloading to CPU Memory or NVMe</a></span></span>,
 with 1.1’s H100 BF16 peak of 989 TFLOP/s and a BF16 cache (our
 arithmetic throughout):</p>
 <table style="width:100%;">
@@ -2188,8 +2102,7 @@ Mooncake’s scheduler nevertheless sometimes recomputes: it prefers <span
 class="claim" src="2407.00079v5#S6.SS2.p3">to compute the input tokens
 if the best remote prefix match length is no larger than the current
 local reusable prefix multiplied by a
-threshold</span><label id="note-126" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.00079v5#S6.SS2.p3" target="_blank" rel="noopener" title="paragraph S6.SS2.p3">Qin et al. 2024, Section 6.2 Cache Load Balancing</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener" data-title="Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving" data-authors="Ruoyu Qin, Zheming Li, Weiran He, and 4 others">Qin et al. 2024</a>),
+threshold</span><label id="note-126" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.00079v5#S6.SS2.p3" target="_blank" rel="noopener" title="paragraph S6.SS2.p3">Qin et al. 2024, Section 6.2 Cache Load Balancing</a></span></span>,
 because the cost of a fetch also includes waiting for a congested
 source, which the bound above leaves out. Its authors note that <span
 class="claim" src="2407.00079v5#S1.SS1.p3">reusing KVCache from a remote
@@ -2218,8 +2131,7 @@ and <span class="claim"
 src="url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p51">at
 128K token context lengths, even modest attention head counts make PCIe
 offloading impractical for latency-sensitive agentic reasoning
-steps</span><sup class="sn-ref"><a href="#note-125" title="Same source as note 125">125</a></sup>
-(<a class="cite" href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" data-title="AI Fabric Specialization for Agentic AI">OCP 2026, AI fabric for agentic AI</a>).
+steps</span><sup class="sn-ref"><a href="#note-125" title="Same source as note 125">125</a></sup>.
 Selection methods such as Quest (§3), which read only some pages per
 step, are the case in which per-step access to a lower tier could pay.
 We found no measurement of that combination in the studies cited.</p>
@@ -2236,8 +2148,7 @@ bandwidth</span><sup class="sn-ref"><a href="#note-129" title="Same source as no
 LMCache therefore <span class="claim"
 src="2510.09665v2#S5.SS1.p2">groups multiple pages from multiple layers
 into larger chunks, with a default size of 256 tokens per
-chunk</span><label id="note-130" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09665v2#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Liu et al. 2025i, Section 5.1 Batched Operations</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2510.09665" target="_blank" rel="noopener" data-title="LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference" data-authors="Yuhan Liu, Yihua Cheng, Jiayi Yao, and 8 others">Liu et al. 2025i</a>).
+chunk</span><label id="note-130" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09665v2#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Liu et al. 2025i, Section 5.1 Batched Operations</a></span></span>.
 For Llama 3.1 70B in BF16, 256 tokens are
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mo>×</mo><mn>327</mn><mo>,</mo><mn>680</mn><mo>≈</mo><mn>84</mn></mrow><annotation encoding="application/x-tex">256 \times 327{,}680 \approx 84</annotation></semantics></math>
 MB across all layers, while one 16-token block of one layer is
@@ -2251,16 +2162,14 @@ vLLM’s blog index reports that on AMD MI355X GPUs <span class="claim"
 src="url_vllm-ai-blog#p10">a MoRI UMBP KV pool on NVMe matched a DRAM
 pool of the same size within 1% for Kimi-K3 on vLLM, and drives that
 hold a day of agent KV cost less than DRAM that holds 31
-minutes</span><label id="note-131" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p10">vLLM blog (index), Blog, ¶9</a></span></span>
-(<a class="cite" href="https://vllm.ai/blog" target="_blank" rel="noopener" data-title="vLLM Blog">vLLM blog (index)</a>),
+minutes</span><label id="note-131" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p10">vLLM blog (index), Blog, ¶9</a></span></span>,
 a single project report. At the scale of a cluster, the OCP whitepaper
 argues that per-session compression does not remove the need for shared
 tiers, since many concurrent long sessions exceed any single scale-up
 domain’s memory: <span class="claim"
 src="url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p41">Compression
 changes the per-session arithmetic; the aggregate conclusion
-stands</span><label id="note-132" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p41">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context, ¶9</a></span></span>
-(<a class="cite" href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" data-title="AI Fabric Specialization for Agentic AI">OCP 2026, AI fabric for agentic AI</a>).
+stands</span><label id="note-132" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p41">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context, ¶9</a></span></span>.
 Its proposed cluster-wide DRAM tier would create <span class="claim"
 src="url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p75">a
 third category: latency-sensitive but small-message, occurring at high
@@ -2309,7 +2218,7 @@ speed-up</td>
 blog)</td>
 <td style="text-align: left;">BF16 cache</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://nvidia.github.io/TensorRT-LLM/1.1.0rc5/blogs/Best_perf_practice_on_DeepSeek-R1_in_TensorRT-LLM.html" target="_blank" rel="noopener" data-title="How to get best performance on DeepSeek-R1 in TensorRT LLM#">NVIDIA 2025, TensorRT-LLM DeepSeek-R1 performance blog</a>)</td>
+style="text-align: left;"><label id="note-134" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://nvidia.github.io/TensorRT-LLM/1.1.0rc5/blogs/Best_perf_practice_on_DeepSeek-R1_in_TensorRT-LLM.html" target="_blank" rel="noopener" data-title="How to get best performance on DeepSeek-R1 in TensorRT LLM#">NVIDIA 2025, TensorRT-LLM DeepSeek-R1 performance blog</a>, <em>How to get best performance on DeepSeek-R1 in TensorRT LLM#</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">KIVI (2-bit)</td>
@@ -2319,7 +2228,7 @@ style="text-align: left;">(<a class="cite" href="https://nvidia.github.io/Tensor
 one A100</td>
 <td style="text-align: left;">FP16 cache</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener" data-title="KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache" data-authors="Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others">Liu et al. 2024a</a>)</td>
+style="text-align: left;"><label id="note-135" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener" data-title="KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache" data-authors="Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others">Liu et al. 2024a</a>, <em>KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">KVQuant (2–4-bit)</td>
@@ -2330,7 +2239,7 @@ bits) vs 56.40 (fp16) and 39.78 (KIVI-2, 3.05 bits)</td>
 passkey, LongBench, RULER</td>
 <td style="text-align: left;">FP16; KIVI-2 (by KVQuant’s authors)</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2401.18079" target="_blank" rel="noopener" data-title="KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization" data-authors="Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, and 4 others">Hooper et al. 2024</a>)</td>
+style="text-align: left;"><label id="note-136" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2401.18079" target="_blank" rel="noopener" data-title="KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization" data-authors="Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, and 4 others">Hooper et al. 2024</a>, <em>KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">StreamingLLM</td>
@@ -2340,7 +2249,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2401.1807
 modelling</td>
 <td style="text-align: left;">sliding-window recomputation</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2309.17453" target="_blank" rel="noopener" data-title="Efficient Streaming Language Models with Attention Sinks" data-authors="Guangxuan Xiao, Yuandong Tian, Beidi Chen, and 2 others">Xiao et al. 2023</a>)</td>
+style="text-align: left;"><label id="note-137" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2309.17453" target="_blank" rel="noopener" data-title="Efficient Streaming Language Models with Attention Sinks" data-authors="Guangxuan Xiao, Yuandong Tian, Beidi Chen, and 2 others">Xiao et al. 2023</a>, <em>Efficient Streaming Language Models with Attention Sinks</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">H2O</td>
@@ -2351,7 +2260,7 @@ A100</td>
 <td style="text-align: left;">offloading systems (DeepSpeed
 Zero-Inference, Accelerate, FlexGen)</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2306.14048" target="_blank" rel="noopener" data-title="H_2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models" data-authors="Zhenyu Zhang, Ying Sheng, Tianyi Zhou, and 9 others">Zhang et al. 2023b</a>)</td>
+style="text-align: left;"><label id="note-138" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2306.14048" target="_blank" rel="noopener" data-title="H_2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models" data-authors="Zhenyu Zhang, Ying Sheng, Tianyi Zhou, and 9 others">Zhang et al. 2023b</a>, <em>H_2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">SnapKV</td>
@@ -2362,7 +2271,7 @@ A100</td>
 batch size 2; accuracy: 16 long-sequence datasets; HuggingFace</td>
 <td style="text-align: left;">full cache (baseline implementation)</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2404.14469" target="_blank" rel="noopener" data-title="SnapKV: LLM Knows What You are Looking for Before Generation" data-authors="Yuhong Li, Yingbing Huang, Bowen Yang, and 6 others">Li et al. 2024c</a>)</td>
+style="text-align: left;"><label id="note-139" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2404.14469" target="_blank" rel="noopener" data-title="SnapKV: LLM Knows What You are Looking for Before Generation" data-authors="Yuhong Li, Yingbing Huang, Bowen Yang, and 6 others">Li et al. 2024c</a>, <em>SnapKV: LLM Knows What You are Looking for Before Generation</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">PyramidKV, DynamicKV</td>
@@ -2371,7 +2280,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2404.1446
 <td style="text-align: left;">LongBench, needle in a haystack</td>
 <td style="text-align: left;">full cache; other evictors</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2406.02069" target="_blank" rel="noopener" data-title="PyramidKV: Dynamic KV Cache Compression based on Pyramidal Information Funneling" data-authors="Zefan Cai, Yichi Zhang, Bofei Gao, and 8 others">Cai et al. 2024b</a>; <a class="cite" href="https://arxiv.org/abs/2412.14838" target="_blank" rel="noopener" data-title="DynamicKV: Task-Aware Adaptive KV Cache Compression for Long Context LLMs" data-authors="Xiabin Zhou, Wenbin Wang, Minyan Zeng, and 5 others">Zhou et al. 2024b</a>)</td>
+style="text-align: left;"><label id="note-140" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.02069" target="_blank" rel="noopener" data-title="PyramidKV: Dynamic KV Cache Compression based on Pyramidal Information Funneling" data-authors="Zefan Cai, Yichi Zhang, Bofei Gao, and 8 others">Cai et al. 2024b</a>, <em>PyramidKV: Dynamic KV Cache Compression based on Pyramidal Information Funneling</em></span></span><label id="note-141" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.14838" target="_blank" rel="noopener" data-title="DynamicKV: Task-Aware Adaptive KV Cache Compression for Long Context LLMs" data-authors="Xiabin Zhou, Wenbin Wang, Minyan Zeng, and 5 others">Zhou et al. 2024b</a>, <em>DynamicKV: Task-Aware Adaptive KV Cache Compression for Long Context LLMs</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">DuoAttention</td>
@@ -2382,7 +2291,7 @@ memory; 3.3M tokens with 8-bit weights and 4-bit cache</td>
 <td style="text-align: left;">full attention; H2O, TOVA, StreamingLLM at
 equal budget</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2410.10819" target="_blank" rel="noopener" data-title="DuoAttention: Efficient Long-Context LLM Inference with Retrieval and Streaming Heads" data-authors="Guangxuan Xiao, Jiaming Tang, Jingwei Zuo, and 5 others">Xiao et al. 2024</a>)</td>
+style="text-align: left;"><label id="note-142" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.10819" target="_blank" rel="noopener" data-title="DuoAttention: Efficient Long-Context LLM Inference with Retrieval and Streaming Heads" data-authors="Guangxuan Xiao, Jiaming Tang, Jingwei Zuo, and 5 others">Xiao et al. 2024</a>, <em>DuoAttention: Efficient Long-Context LLM Inference with Retrieval and Streaming Heads</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Quest</td>
@@ -2392,7 +2301,7 @@ end-to-end at batch size 1 with 4-bit weights, 1.74× with FP16 weights
 <td style="text-align: left;">32K context; PG19, passkey, LongBench</td>
 <td style="text-align: left;">FlashInfer full attention</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2406.10774" target="_blank" rel="noopener" data-title="Quest: Query-Aware Sparsity for Efficient Long-Context LLM Inference" data-authors="Jiaming Tang, Yilong Zhao, Kan Zhu, and 3 others">Tang et al. 2024</a>)</td>
+style="text-align: left;"><label id="note-143" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.10774" target="_blank" rel="noopener" data-title="Quest: Query-Aware Sparsity for Efficient Long-Context LLM Inference" data-authors="Jiaming Tang, Yilong Zhao, Kan Zhu, and 3 others">Tang et al. 2024</a>, <em>Quest: Query-Aware Sparsity for Efficient Long-Context LLM Inference</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Eviction in paged blocks</td>
@@ -2401,7 +2310,7 @@ survivors in almost every block</td>
 <td style="text-align: left;">lab blog, arithmetic example</td>
 <td style="text-align: left;"></td>
 <td
-style="text-align: left;">(<a class="cite" href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" data-title="KV Cache Compression and Its Infra Problems">NVIDIA Efficient AI lab, KV cache compression blog</a>)</td>
+style="text-align: left;"><label id="note-144" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" data-title="KV Cache Compression and Its Infra Problems">NVIDIA Efficient AI lab, KV cache compression blog</a>, <em>KV Cache Compression and Its Infra Problems</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">RadixAttention</td>
@@ -2411,7 +2320,7 @@ style="text-align: left;">(<a class="cite" href="https://research.nvidia.com/lab
 optimisations</td>
 <td style="text-align: left;">other engines</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023</a>)</td>
+style="text-align: left;"><label id="note-145" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023</a>, <em>SGLang: Efficient Execution of Structured Language Model Programs</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Mooncake</td>
@@ -2423,7 +2332,7 @@ decode instances</td>
 <td style="text-align: left;">75%: 20 vLLM instances, TTFT ≤ 30 s, time
 between tokens ≤ 0.1 s</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener" data-title="Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving" data-authors="Ruoyu Qin, Zheming Li, Weiran He, and 4 others">Qin et al. 2024</a>)</td>
+style="text-align: left;"><label id="note-146" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener" data-title="Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving" data-authors="Ruoyu Qin, Zheming Li, Weiran He, and 4 others">Qin et al. 2024</a>, <em>Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">DeepSeek prefix hits</td>
@@ -2433,7 +2342,7 @@ tokens/s per H800</td>
 Huawei</td>
 <td style="text-align: left;"></td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2506.12708" target="_blank" rel="noopener" data-title="Serving Large Language Models on Huawei CloudMatrix384" data-authors="Pengfei Zuo, Huimin Lin, Junbo Deng, and 43 others">Zuo et al. 2025</a>)</td>
+style="text-align: left;"><label id="note-147" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2506.12708" target="_blank" rel="noopener" data-title="Serving Large Language Models on Huawei CloudMatrix384" data-authors="Pengfei Zuo, Huimin Lin, Junbo Deng, and 43 others">Zuo et al. 2025</a>, <em>Serving Large Language Models on Huawei CloudMatrix384</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">CacheBlend</td>
@@ -2444,7 +2353,7 @@ higher; recompute &lt; 15% of tokens</td>
 prefix caching in the introduction; throughput up to 3.3× over prefix
 caching (evaluation)</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2405.16444" target="_blank" rel="noopener" data-title="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion" data-authors="Jiayi Yao, Hanchen Li, Yuhan Liu, and 6 others">Yao et al. 2024a</a>)</td>
+style="text-align: left;"><label id="note-148" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.16444" target="_blank" rel="noopener" data-title="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion" data-authors="Jiayi Yao, Hanchen Li, Yuhan Liu, and 6 others">Yao et al. 2024a</a>, <em>CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">LMCache</td>
@@ -2456,7 +2365,7 @@ each model needs; enterprise deployments</td>
 <td style="text-align: left;">vLLM with GPU-only prefix caching, vLLM
 CPU offloading, two commercial endpoints</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2510.09665" target="_blank" rel="noopener" data-title="LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference" data-authors="Yuhan Liu, Yihua Cheng, Jiayi Yao, and 8 others">Liu et al. 2025i</a>)</td>
+style="text-align: left;"><label id="note-149" for="sn-204" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-204" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.09665" target="_blank" rel="noopener" data-title="LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference" data-authors="Yuhan Liu, Yihua Cheng, Jiayi Yao, and 8 others">Liu et al. 2025i</a>, <em>LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Continuum</td>
@@ -2468,7 +2377,7 @@ models; vLLM</td>
 <td style="text-align: left;">engine eviction at end of turn;
 InferCept</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2511.02230" target="_blank" rel="noopener" data-title="Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live" data-authors="Hanchen Li, Runyuan He, Qiuyang Mang, and 8 others">Li et al. 2025d</a>)</td>
+style="text-align: left;"><label id="note-150" for="sn-205" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-205" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.02230" target="_blank" rel="noopener" data-title="Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live" data-authors="Hanchen Li, Runyuan He, Qiuyang Mang, and 8 others">Li et al. 2025d</a>, <em>Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Bi-directional KV transfer</td>
@@ -2478,7 +2387,7 @@ prompts</td>
 index)</td>
 <td style="text-align: left;">prefill recomputation</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://vllm.ai/blog" target="_blank" rel="noopener" data-title="vLLM Blog">vLLM blog (index)</a>)</td>
+style="text-align: left;"><label id="note-151" for="sn-206" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://vllm.ai/blog" target="_blank" rel="noopener" data-title="vLLM Blog">vLLM blog (index)</a>, <em>vLLM Blog</em></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2643,7 +2552,7 @@ them. Fetch prefixes rather than recompute them whenever a link of even
 a few gigabytes per second per accelerator is available (about 8 GB/s
 for a replicated latent cache). Never place the blocks that every decode
 step reads behind
-PCIe.</span><label for="mn-189" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-189" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
+PCIe.</span><label for="mn-207" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-207" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
 </section>
 <section id="open-questions" class="core">
 <h2>9. Open questions</h2>
@@ -2764,47 +2673,46 @@ from the reload cost and the queueing delay that eviction would cause
 <section id="further-reading" class="core">
 <h2>11. Further reading</h2>
 <ul>
-<li>Liu et al., “KIVI”
-(<a class="cite" href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener" data-title="KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache" data-authors="Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others">Liu et al. 2024a</a>),
+<li>Liu et al.,
+“KIVI”<sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup>,
 §3: the distribution of key and value outliers and the reasons for
 per-channel keys and per-token values, with the streaming
 algorithm.</li>
-<li>Hooper et al., “KVQuant”
-(<a class="cite" href="https://arxiv.org/abs/2401.18079" target="_blank" rel="noopener" data-title="KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization" data-authors="Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, and 4 others">Hooper et al. 2024</a>),
+<li>Hooper et al.,
+“KVQuant”<sup class="sn-ref"><a href="#note-136" title="Same source as note 136">136</a></sup>,
 §3 and the long-context appendix: pre-RoPE key quantisation, non-uniform
 datatypes, and the comparison with KIVI on passkey retrieval and
 RULER.</li>
 <li>Xiao et al., “Efficient streaming language models with attention
-sinks”
-(<a class="cite" href="https://arxiv.org/abs/2309.17453" target="_blank" rel="noopener" data-title="Efficient Streaming Language Models with Attention Sinks" data-authors="Guangxuan Xiao, Yuandong Tian, Beidi Chen, and 2 others">Xiao et al. 2023</a>),
+sinks”<sup class="sn-ref"><a href="#note-137" title="Same source as note 137">137</a></sup>,
 §3: why window attention fails and what the first tokens do.</li>
-<li>Tang et al., “Quest”
-(<a class="cite" href="https://arxiv.org/abs/2406.10774" target="_blank" rel="noopener" data-title="Quest: Query-Aware Sparsity for Efficient Long-Context LLM Inference" data-authors="Jiaming Tang, Yilong Zhao, Kan Zhu, and 3 others">Tang et al. 2024</a>),
+<li>Tang et al.,
+“Quest”<sup class="sn-ref"><a href="#note-143" title="Same source as note 143">143</a></sup>,
 §2–§3: query dependence of token importance and page-level
 selection.</li>
-<li>Xiao et al., “DuoAttention”
-(<a class="cite" href="https://arxiv.org/abs/2410.10819" target="_blank" rel="noopener" data-title="DuoAttention: Efficient Long-Context LLM Inference with Retrieval and Streaming Heads" data-authors="Guangxuan Xiao, Jiaming Tang, Jingwei Zuo, and 5 others">Xiao et al. 2024</a>),
+<li>Xiao et al.,
+“DuoAttention”<sup class="sn-ref"><a href="#note-142" title="Same source as note 142">142</a></sup>,
 §2–§3: retrieval and streaming heads, and how they are identified.</li>
-<li>NVIDIA lab, “KV cache compression and its infra problems”
-(<a class="cite" href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" data-title="KV Cache Compression and Its Infra Problems">NVIDIA Efficient AI lab, KV cache compression blog</a>):
+<li>NVIDIA lab, “KV cache compression and its infra
+problems”<sup class="sn-ref"><a href="#note-144" title="Same source as note 144">144</a></sup>:
 eviction in a paged allocator and compaction, from the authors of one
 consolidating method.</li>
-<li>Zheng et al., “SGLang”
-(<a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023</a>),
+<li>Zheng et al.,
+“SGLang”<sup class="sn-ref"><a href="#note-145" title="Same source as note 145">145</a></sup>,
 §3: RadixAttention, its eviction and cache-aware scheduling.</li>
-<li>Qin et al., “Mooncake”
-(<a class="cite" href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener" data-title="Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving" data-authors="Ruoyu Qin, Zheming Li, Weiran He, and 4 others">Qin et al. 2024</a>),
+<li>Qin et al.,
+“Mooncake”<sup class="sn-ref"><a href="#note-146" title="Same source as note 146">146</a></sup>,
 §4 and §6: a disaggregated KV store with block hashes, and the trace
 analysis of hit rates and capacity.</li>
-<li>Yao et al., “CacheBlend”
-(<a class="cite" href="https://arxiv.org/abs/2405.16444" target="_blank" rel="noopener" data-title="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion" data-authors="Jiayi Yao, Hanchen Li, Yuhan Liu, and 6 others">Yao et al. 2024a</a>),
+<li>Yao et al.,
+“CacheBlend”<sup class="sn-ref"><a href="#note-148" title="Same source as note 148">148</a></sup>,
 §4–§5: selective recomputation for reused chunks that are not
 prefixes.</li>
-<li>Li et al., “Continuum”
-(<a class="cite" href="https://arxiv.org/abs/2511.02230" target="_blank" rel="noopener" data-title="Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live" data-authors="Hanchen Li, Runyuan He, Qiuyang Mang, and 8 others">Li et al. 2025d</a>),
+<li>Li et al.,
+“Continuum”<sup class="sn-ref"><a href="#note-150" title="Same source as note 150">150</a></sup>,
 §3–§4: time-to-live for agent caches across tool calls.</li>
-<li>Open Compute Project, “AI fabric specialization for agentic AI”
-(<a class="cite" href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" data-title="AI Fabric Specialization for Agentic AI">OCP 2026, AI fabric for agentic AI</a>):
+<li>Open Compute Project, “AI fabric specialization for agentic
+AI”<label id="note-152" for="sn-218" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" data-title="AI Fabric Specialization for Agentic AI">OCP 2026, AI fabric for agentic AI</a>, <em>AI Fabric Specialization for Agentic AI</em></span></span>:
 the argument for cluster-level KV tiers and its arithmetic.</li>
 </ul>
 </section>
@@ -2912,6 +2820,6 @@ the argument for cluster-level KV tiers and its arithmetic.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.4 · 2026-12-07 · 187 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.5 · 2026-12-08 · 187 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

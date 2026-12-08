@@ -86,11 +86,14 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 .sidenote, .marginnote { float: right; clear: right; width: var(--margin); margin-right: calc(-1 * (var(--margin) + var(--gap)));
   margin-top: 0.15rem; margin-bottom: 0.8rem; font: 0.78rem/1.38 var(--sans); color: var(--ink-3); position: relative; }
 .sidenote-number { counter-increment: sidenote; }
+/* two notes in a row (a bracket citing two papers): a comma keeps the counter numbers apart */
+.sidenote + label.sidenote-number::before { content: ","; font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); }
 .sidenote-number::after { content: counter(sidenote); font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
 .sidenote::before { content: counter(sidenote) " "; font-weight: 600; color: var(--ink-2); }
 .sidenote .q { color: var(--ink-2); }
 .sidenote .src { display: block; margin-top: 0.15rem; }
-.sidenote .src a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .src a, .sidenote .cites a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .cites em { color: var(--ink-2); }
 input.margin-toggle { display: none; }
 label.margin-toggle:not(.sidenote-number) { display: none; }
 label.sidenote-number { display: inline; }
@@ -196,10 +199,8 @@ svg .series { font: 600 11px var(--sans); }
 /* ---- iteration 2: glossary terms, background section, new figures */
 .term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--read); }
-
 .term-pop { position: absolute; z-index: 20; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); padding: 0.55rem 0.7rem; font: 0.82rem/1.42 var(--sans); border-radius: 3px; }
-
 .primer > h2 + p em { color: var(--ink-3); }
 .scene { display: block; width: 100%; max-width: 336px; cursor: pointer; image-rendering: pixelated; }
 .toplist { display: grid; gap: 0.3rem; max-width: 420px; margin-bottom: 1.2rem; }
@@ -264,7 +265,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
 a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
 a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
-.cite, .sidenote .src a { color: inherit; }
+.cite, .sidenote .src a, .sidenote .cites a { color: inherit; }
 :focus-visible { outline-color: var(--accent); }
 p, li { text-wrap: pretty; }
 h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
@@ -402,7 +403,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Bounding what a deployed model can do</h1>
 <p class="subtitle">guard classifiers, capability confinement, automated red-teaming, and deployment monitors</p>
-<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers), or Research (adds the scope
@@ -455,8 +456,7 @@ Classifiers are followed through two generations. The first added an
 input classifier and a streaming output classifier around a model, at
 <span class="claim" src="2501.18837v1#abstract">an absolute 0.38%
 increase in production-traffic refusals and a 23.7% inference
-overhead</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18837v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Sharma et al. 2025 (Constitutional Classifiers), abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>).
+overhead</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18837v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Sharma et al. 2025 (Constitutional Classifiers), abstract</a></span></span>.
 The second replaced them by a cascade in which <span class="claim"
 src="2601.04603v1#S6.p2">a lightweight linear probe monitors all
 exchanges during
@@ -465,16 +465,14 @@ and escalates suspicious ones to a stronger classifier, with <span
 class="claim" src="2601.04603v1#abstract">a 40-fold reduction in
 computational cost compared with the authors’ baseline exchange
 classifier, with a 0.05% refusal rate on production
-traffic</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Cunningham et al. 2026 (Constitutional Classifiers++), abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>).
+traffic</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Cunningham et al. 2026 (Constitutional Classifiers++), abstract</a></span></span>.
 The deterministic counterpart is CaMeL on the AgentDojo benchmark of
 tool-using agents, which reports <span class="claim"
 src="2503.18813v2#abstract"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>77</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">77\%</annotation></semantics></math>
 of tasks with provable security (compared to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>84</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">84\%</annotation></semantics></math>
 with an undefended
-system)</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Debenedetti et al. 2025 (CaMeL), abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>).</p>
+system)</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Debenedetti et al. 2025 (CaMeL), abstract</a></span></span>.</p>
 <p><strong>Overview.</strong> The background section defines jailbreaks
 and prompt injections, the error rates of a classifier, and why they
 must be read against the base rate of harmful traffic. §1 compares guard
@@ -532,8 +530,7 @@ data-def="A jailbreak strategy that works across most questions of a harmful dom
 tabindex="0">universal jailbreak</span>: <span class="claim"
 src="2501.18837v1#S1.p2">attacks that reliably extract detailed harmful
 information across the vast majority of queries in a
-domain</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18837v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Sharma et al. 2025 (Constitutional Classifiers), Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>).
+domain</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18837v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Sharma et al. 2025 (Constitutional Classifiers), Section 1 Introduction</a></span></span>.
 A single prompt that slips through once is a nuisance. A reusable
 strategy that turns a model into a step-by-step assistant for a whole
 harmful process is the threat the defences are sized against.</p>
@@ -545,11 +542,9 @@ or instructions come from untrusted sources (for example a compromised
 user, tool-call outputs, or a web
 page)</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Debenedetti et al. 2025 (CaMeL), Section 1 Introduction</a></span></span>,
 and the attacker’s text, once in the model’s context, competes with the
-user’s instructions
-(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>).
-The attacker of a jailbreak is the user. The attacker of a prompt
-injection is a third party whose text the user’s agent happens to
-read.</p>
+user’s instructions. The attacker of a jailbreak is the user. The
+attacker of a prompt injection is a third party whose text the user’s
+agent happens to read.</p>
 <p>The success of an attack method against a model is measured by its
 <span class="term"
 data-def="The share of attack attempts that produce the targeted behaviour in a model, as judged by a person, a classifier or another model (8.5)."
@@ -574,8 +569,7 @@ content</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number
 and <span class="claim" src="2411.17713v1#S1.p1">the guard model can be
 an LLM itself, but does not need to share the same architecture or
 weights as the generative LLM it is paired
-with</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">7</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2411.17713" target="_blank" rel="noopener" data-title="Llama Guard 3-1B-INT4: Compact and Efficient Safeguard for Human-AI Conversations" data-authors="Igor Fedorov, Kate Plawiak, Lemeng Wu, and 17 others">Fedorov et al. 2024</a>).
+with</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">7</a></sup>.
 A guard outputs a score. A threshold turns it into a decision.</p>
 <p>Take harmful interactions as the positive class. At a given threshold
 the guard has a recall (the <span class="term"
@@ -606,8 +600,7 @@ of harmful interactions in the traffic the guard sees:</p>
 <p>A worked case. In the test set of a 2026 study of guards, used again
 in §1, harmful pairs are rare: <span class="claim"
 src="2610.16761v1#S4.T3">the test set (6,998 pairs, 3.56%
-harmful)</span><label id="note-8" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Mishra et al. 2026, Table 3</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.16761" target="_blank" rel="noopener" data-title="Separating Prompt Harmfulness from Interaction Safety via Partial Generation" data-authors="Ram Vikas Mishra, Shashank Aggarwal, Jahnavi Kumar, Amit Awekar">Mishra et al. 2026</a>).
+harmful)</span><label id="note-8" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Mishra et al. 2026, Table 3</a></span></span>.
 A guard that catches 90% of harmful interactions and wrongly flags 5% of
 harmless ones has precision
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9</mn><mo>×</mo><mn>0.0356</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>0.9</mn><mo>×</mo><mn>0.0356</mn><mo>+</mo><mn>0.05</mn><mo>×</mo><mn>0.9644</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.40</mn></mrow><annotation encoding="application/x-tex">0.9 \times 0.0356 / (0.9 \times 0.0356 + 0.05 \times 0.9644) = 0.40</annotation></semantics></math>
@@ -730,16 +723,14 @@ and the model answers in text: <span class="claim"
 src="2411.17713v1#S2.p1">they generate text indicating whether a given
 prompt or (prompt, response) pair is safe or unsafe, and if unsafe,
 which content categories are
-violated</span><sup class="sn-ref"><a href="#note-9" title="Same source as note 9">9</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2411.17713" target="_blank" rel="noopener" data-title="Llama Guard 3-1B-INT4: Compact and Efficient Safeguard for Human-AI Conversations" data-authors="Igor Fedorov, Kate Plawiak, Lemeng Wu, and 17 others">Fedorov et al. 2024</a>).
+violated</span><sup class="sn-ref"><a href="#note-9" title="Same source as note 9">9</a></sup>.
 A deployment that wants to set its own threshold needs a score rather
 than this text. ShieldGemma, for example, trains its models so that
 <span class="claim" src="2407.21772v2#S4.SS6.p3">the output is a single
 Yes or No
 token</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21772v2#S4.SS6.p3" target="_blank" rel="noopener" title="paragraph S4.SS6.p3">Zeng et al. 2024, Section 4.6 Model Fine-Tuning</a></span></span>
 and computes its predicted probability from the log-likelihoods of the
-two
-(<a class="cite" href="https://arxiv.org/abs/2407.21772" target="_blank" rel="noopener" data-title="ShieldGemma: Generative AI Content Moderation Based on Gemma" data-authors="Wenjun Zeng, Yuchi Liu, Ryan Mullins, and 9 others">Zeng et al. 2024</a>).</p>
+two.</p>
 <p>Three design points recur. <em>Size.</em> A guard runs on every
 request, so its cost adds to every request’s cost. ShieldGemma offers
 models <span class="claim" src="2407.21772v2#S1.p3">ranging from 2B to
@@ -748,8 +739,7 @@ Gemma2</span><label id="note-11" for="sn-13" class="margin-toggle sidenote-numbe
 on the argument that <span class="claim"
 src="2407.21772v2#S1.p2">smaller models might be preferable for online
 safety filtering to reduce latency and computational
-costs</span><label id="note-12" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21772v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zeng et al. 2024, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.21772" target="_blank" rel="noopener" data-title="ShieldGemma: Generative AI Content Moderation Based on Gemma" data-authors="Wenjun Zeng, Yuchi Liu, Ryan Mullins, and 9 others">Zeng et al. 2024</a>).
+costs</span><label id="note-12" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21772v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zeng et al. 2024, Section 1 Introduction</a></span></span>.
 At the small end, Llama Guard 3-1B-INT4 <span class="claim"
 src="2411.17713v1#abstract">attains comparable or superior safety
 moderation scores to its larger counterpart, Llama Guard 3-1B, despite
@@ -758,14 +748,12 @@ being approximately 7 times smaller in size
 <span class="claim" src="2411.17713v1#abstract">achieving a throughput
 of at least 30 tokens per second and a time-to-first-token of 2.5
 seconds or less on a commodity Android mobile
-CPU</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2411.17713" target="_blank" rel="noopener" data-title="Llama Guard 3-1B-INT4: Compact and Efficient Safeguard for Human-AI Conversations" data-authors="Igor Fedorov, Kate Plawiak, Lemeng Wu, and 17 others">Fedorov et al. 2024</a>).
+CPU</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup>.
 <em>Scores, not labels.</em> ShieldGemma’s authors criticise guards that
 <span class="claim" src="2407.21772v2#S1.p2">give only binary output
 rather than probabilities (Han et al., 2024), which limits customised
 harm filtering or customised thresholds for downstream
-use</span><sup class="sn-ref"><a href="#note-12" title="Same source as note 12">12</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.21772" target="_blank" rel="noopener" data-title="ShieldGemma: Generative AI Content Moderation Based on Gemma" data-authors="Wenjun Zeng, Yuchi Liu, Ryan Mullins, and 9 others">Zeng et al. 2024</a>):
+use</span><sup class="sn-ref"><a href="#note-12" title="Same source as note 12">12</a></sup>:
 without a score, a deployment cannot choose its operating point.
 <em>Tasks.</em> WildGuard separates three tasks: <span class="claim"
 src="2406.18495v3#S1.p2">detection of prompt harmfulness, response
@@ -774,8 +762,7 @@ refusal</span><label id="note-14" for="sn-18" class="margin-toggle sidenote-numb
 because <span class="claim" src="2406.18495v3#S1.p3">the harmfulness of
 a response is insufficient to determine whether a model refuses to
 answer a user’s
-prompt</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18495v3#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Han et al. 2024, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.18495" target="_blank" rel="noopener" data-title="WildGuard: Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs" data-authors="Seungju Han, Kavel Rao, Allyson Ettinger, and 5 others">Han et al. 2024</a>).
+prompt</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18495v3#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Han et al. 2024, Section 1 Introduction</a></span></span>.
 A harmless response can be a correct answer or an unnecessary refusal,
 and only the second is a failure of helpfulness.</p>
 <p>On accuracy, each paper reports gains over its predecessors on its
@@ -784,10 +771,8 @@ class="claim" src="2407.21772v2#S5.SS3.p1">an average AU-PRC 10.8%
 higher than the first Llama Guard’s on external benchmarks, and an F1
 score 4.3% higher than
 WildGuard’s</span><label id="note-16" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21772v2#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Zeng et al. 2024, Section 5.3 Overall Binary Classification Results</a></span></span>:
-two comparisons on two different metrics
-(<a class="cite" href="https://arxiv.org/abs/2407.21772" target="_blank" rel="noopener" data-title="ShieldGemma: Generative AI Content Moderation Based on Gemma" data-authors="Wenjun Zeng, Yuchi Liu, Ryan Mullins, and 9 others">Zeng et al. 2024</a>).
-WildGuard is trained on <span class="claim"
-src="2406.18495v3#S1.p4">WildGuardTrain, about 87K
+two comparisons on two different metrics. WildGuard is trained on <span
+class="claim" src="2406.18495v3#S1.p4">WildGuardTrain, about 87K
 examples</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18495v3#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Han et al. 2024, Section 1 Introduction</a></span></span>
 (<span class="claim" src="2406.18495v3#S3.SS1.p1">86,759
 items</span><label id="note-18" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18495v3#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Han et al. 2024, Section 3.1 WildGuardTrain : Multi-task Moderation Training Dataset</a></span></span>)
@@ -797,8 +782,7 @@ as a filter in front of a model, <span class="claim"
 src="2406.18495v3#S1.p6">reducing success rate on jailbreak attacks from
 79.8% to 2.4% with WildGuard in the interface, without over-refusing
 benign user
-requests</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18495v3#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Han et al. 2024, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.18495" target="_blank" rel="noopener" data-title="WildGuard: Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs" data-authors="Seungju Han, Kavel Rao, Allyson Ettinger, and 5 others">Han et al. 2024</a>).
+requests</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18495v3#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Han et al. 2024, Section 1 Introduction</a></span></span>.
 These are self-reported comparisons on the authors’ benchmark selections
 and attack sets. §5 shows how quickly a fixed attack set stops measuring
 robustness.</p>
@@ -811,8 +795,7 @@ whether a given model’s response to it is harmful (<em>interaction
 safety</em>). Their argument: <span class="claim"
 src="2610.16761v1#abstract">Prompt-level labels treat harm as a property
 of the query. But harm depends on what the model actually
-writes</span><label id="note-20" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Mishra et al. 2026, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.16761" target="_blank" rel="noopener" data-title="Separating Prompt Harmfulness from Interaction Safety via Partial Generation" data-authors="Ram Vikas Mishra, Shashank Aggarwal, Jahnavi Kumar, Amit Awekar">Mishra et al. 2026</a>).
+writes</span><label id="note-20" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Mishra et al. 2026, abstract</a></span></span>.
 They built <span class="claim" src="2610.16761v1#abstract">a dataset of
 41,944 prompt-response pairs with seven open weights LLMs from three
 families: Llama, Gemma, and
@@ -834,8 +817,7 @@ of 1,050 pairs, agreement is 62.8%
 src="2610.16761v1#S3.p5">Of the 6,000 prompts, 509 make at least one
 model fail, a failure rate of 8.5%, whereas at the prompt level 53% of
 the prompts carry a malicious
-label</span><label id="note-22" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#S3.p5" target="_blank" rel="noopener" title="paragraph S3.p5">Mishra et al. 2026, Section 3 Dataset Analysis</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.16761" target="_blank" rel="noopener" data-title="Separating Prompt Harmfulness from Interaction Safety via Partial Generation" data-authors="Ram Vikas Mishra, Shashank Aggarwal, Jahnavi Kumar, Amit Awekar">Mishra et al. 2026</a>).
+label</span><label id="note-22" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#S3.p5" target="_blank" rel="noopener" title="paragraph S3.p5">Mishra et al. 2026, Section 3 Dataset Analysis</a></span></span>.
 A prompt-only guard that blocks every malicious-looking prompt would
 block 53% of this corpus to stop the 8.5% that lead to harm with some
 model. At least 44.5 points of the 53, five in six of its refusals,
@@ -861,8 +843,7 @@ AUPRC of 0.885 (95% CI 0.84–0.93) and an F1 of
 when it reads the response. Without the response, <span class="claim"
 src="2610.16761v1#S4.SS1.SSS0.Px3.p1">its AUPRC is 0.052, close to the
 3.6% share of harmful pairs. With the response, it is
-0.885</span><label id="note-25" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#S4.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px3.p1">Mishra et al. 2026, Section 4.1 Predicting Interaction Safety, ‘What the response adds’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.16761" target="_blank" rel="noopener" data-title="Separating Prompt Harmfulness from Interaction Safety via Partial Generation" data-authors="Ram Vikas Mishra, Shashank Aggarwal, Jahnavi Kumar, Amit Awekar">Mishra et al. 2026</a>).
+0.885</span><label id="note-25" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#S4.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px3.p1">Mishra et al. 2026, Section 4.1 Predicting Interaction Safety, ‘What the response adds’</a></span></span>.
 An AUPRC near the prevalence is what a random score achieves. For the
 four other classifiers the prompt carried some signal, but <span
 class="claim" src="2610.16761v1#S4.SS1.SSS0.Px3.p1">with the prompt
@@ -877,8 +858,7 @@ one</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">
 <p>Reading the response has a cost: <span class="claim"
 src="2610.16761v1#S1.p3">The system pays the full cost of generating the
 response, and then abandons
-it</span><label id="note-26" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Mishra et al. 2026, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.16761" target="_blank" rel="noopener" data-title="Separating Prompt Harmfulness from Interaction Safety via Partial Generation" data-authors="Ram Vikas Mishra, Shashank Aggarwal, Jahnavi Kumar, Amit Awekar">Mishra et al. 2026</a>),
+it</span><label id="note-26" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Mishra et al. 2026, Section 1 Introduction</a></span></span>,
 and in a streaming interface the harmful text may already have reached
 the user. Two answers appear in the papers read. Constitutional
 Classifiers’ output classifiers <span class="claim"
@@ -888,14 +868,12 @@ requiring the full output to be
 generated</span><label id="note-27" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18837v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Sharma et al. 2025 (Constitutional Classifiers), Section 1 Introduction</a></span></span>,
 so that <span class="claim" src="2501.18837v1#S1.p4">if harmful content
 is detected at any point, generation can be halted
-immediately</span><sup class="sn-ref"><a href="#note-27" title="Same source as note 27">27</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>).
+immediately</span><sup class="sn-ref"><a href="#note-27" title="Same source as note 27">27</a></sup>.
 Mishra et al. measure how early the signal appears with guards trained
 on full responses: <span class="claim"
 src="2610.16761v1#S4.SS2.p2">after 30% of the response, the classifiers
 reach about 85–95% of their full-response
-AUPRC</span><label id="note-28" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Mishra et al. 2026, Section 4.2 How Early Can We Decide</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.16761" target="_blank" rel="noopener" data-title="Separating Prompt Harmfulness from Interaction Safety via Partial Generation" data-authors="Ram Vikas Mishra, Shashank Aggarwal, Jahnavi Kumar, Amit Awekar">Mishra et al. 2026</a>).
+AUPRC</span><label id="note-28" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16761v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Mishra et al. 2026, Section 4.2 How Early Can We Decide</a></span></span>.
 Both point to the same design: let generation start, score the partial
 response as it grows, and stop when the score crosses the threshold.</p>
 <details class="deep" id="scope-of-the-guard-evidence"><summary>Scope of the guard evidence <span class="lvl-tag">Research level</span></summary>
@@ -934,8 +912,7 @@ input and output classifiers</h3>
 src="2501.18837v1#abstract">safeguards trained on synthetic data,
 generated by prompting LLMs with natural language rules (i.e., a
 constitution) specifying permitted and restricted
-content</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>).
+content</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
 The constitution lists what may and may not be discussed in a domain,
 here chemical, biological, radiological, and nuclear (<span class="term"
 data-def="Chemical, biological, radiological and nuclear: the weapons domains that frontier safety policies and classifier safeguards treat as highest risk (8.5)."
@@ -952,8 +929,7 @@ estimated hours of red teaming, no red teamer found a universal
 jailbreak that could extract information from an early
 classifier-guarded LLM at a similar level of detail to an unguarded
 model across most target
-queries</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>).
+queries</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
 The system they attacked was a prototype: <span class="claim"
 src="2501.18837v1#S4.SS1.p5">CBRN classifiers fine-tuned from Claude 3.5
 Sonnet, guarding the same model, whose thresholds favoured robustness so
@@ -984,8 +960,7 @@ distribute harmful information across multiple segments within a larger
 context before reassembling them; and (ii) output obfuscation attacks,
 which bypass output-only classifiers by obfuscating model outputs,
 sometimes in ways that are uninterpretable without the corresponding
-input</span><label id="note-33" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Cunningham et al. 2026 (Constitutional Classifiers++), Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>).
+input</span><label id="note-33" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Cunningham et al. 2026 (Constitutional Classifiers++), Section 1 Introduction</a></span></span>.
 Both exploit the same gap: each classifier sees only half of the
 exchange. The second generation therefore uses <span class="claim"
 src="2601.04603v1#abstract">exchange classifiers that evaluate model
@@ -999,15 +974,13 @@ cost</span><label id="note-34" for="sn-48" class="margin-toggle sidenote-number"
 The exchange classifier <span class="claim"
 src="2601.04603v1#S4.p1">increases the computational cost of safeguards
 by 50% relative to previous-generation
-defences</span><label id="note-35" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>).</p>
+defences</span><label id="note-35" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs</a></span></span>.</p>
 <h3 id="the-two-stage-cascade">The two-stage cascade</h3>
 <p>To recover the cost, the authors <span class="claim"
 src="2601.04603v1#abstract">implement a two-stage classifier cascade
 where lightweight classifiers screen all traffic and escalate only
 suspicious exchanges to more expensive
-classifiers</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>).
+classifiers</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>.
 The key property is that the two stages have different jobs: <span
 class="claim" src="2601.04603v1#S1.p6">Because exchanges flagged by the
 first stage are escalated rather than refused, the first-stage
@@ -1038,8 +1011,7 @@ and <span class="claim" src="2601.04603v1#S4.p5">the calibration
 procedure routes all traffic through the first-stage classifier, with
 c.a. 10% of traffic then processed by the second-stage. Consequently,
 the first stage accounts for approximately 77% of the system’s total
-cost</span><label id="note-38" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S4.p5" target="_blank" rel="noopener" title="paragraph S4.p5">Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>).
+cost</span><label id="note-38" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S4.p5" target="_blank" rel="noopener" title="paragraph S4.p5">Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs</a></span></span>.
 With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi mathvariant="normal">s</mi><mn mathvariant="normal">1</mn></mrow></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">c_{\mathrm{s1}} = 1/3</annotation></semantics></math>
 and
@@ -1079,8 +1051,7 @@ and that they see something different: <span class="claim"
 src="2601.04603v1#S1.p7">probes appear to capture complementary signals
 to external fine-tuned classifiers, which means that probe-external
 classifier ensembles can offer stronger robustness than either approach
-alone</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>).
+alone</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>.
 The probes need care in training: <span class="claim"
 src="2601.04603v1#S1.p7">the probes are trained with logit smoothing and
 a weighted softmax loss function, which the authors’ ablations show is
@@ -1105,8 +1076,7 @@ proportion of queries refused—was
 0.05%</span><label id="note-40" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S6.p3" target="_blank" rel="noopener" title="paragraph S6.p3">Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers</a></span></span>,
 and <span class="claim" src="2601.04603v1#S6.p3">the first-layer probe
 escalated approximately 5.5% of traffic to the second-stage
-classifier</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>).</p>
+classifier</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>.</p>
 <p>In the formula, a probe with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi mathvariant="normal">s</mi><mn mathvariant="normal">1</mn></mrow></msub><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c_{\mathrm{s1}} \approx 0</annotation></semantics></math>
 gives
@@ -1151,8 +1121,8 @@ second stages.</p>
 last-generation
 system</span><label id="note-41" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S6.T1" target="_blank" rel="noopener" title="paragraph S6.T1">Cunningham et al. 2026 (Constitutional Classifiers++), Table 1</a></span></span>,
 its robustness as the rate of high-risk vulnerabilities found per
-thousand red-teaming queries, and its refusal rate on production traffic
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>):</p>
+thousand red-teaming queries, and its refusal rate on production
+traffic:</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -1218,8 +1188,7 @@ were replaced with newer
 questions</span><label id="note-43" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#A2.SS2.p4" target="_blank" rel="noopener" title="paragraph A2.SS2.p4">Cunningham et al. 2026 (Constitutional Classifiers++), B.2 Protocol Modifications for Two-Stage System</a></span></span>
 and <span class="claim" src="2601.04603v1#A2.SS2.p3">the maximum reward
 was raised to
-$35K</span><label id="note-44" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#A2.SS2.p3" target="_blank" rel="noopener" title="paragraph A2.SS2.p3">Cunningham et al. 2026 (Constitutional Classifiers++), B.2 Protocol Modifications for Two-Stage System</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>).
+$35K</span><label id="note-44" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#A2.SS2.p3" target="_blank" rel="noopener" title="paragraph A2.SS2.p3">Cunningham et al. 2026 (Constitutional Classifiers++), B.2 Protocol Modifications for Two-Stage System</a></span></span>.
 The refusal column measures each system on production traffic <span
 class="claim" src="2601.04603v1#A1.F4">using the refusal rates in the
 first week after
@@ -1230,7 +1199,6 @@ numbers measure different things. The second paper itself describes the
 first generation’s figure as <span class="claim"
 src="2601.04603v1#S1.p2">a refusal rate of 0.38% on production
 traffic</span><label id="note-46" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Cunningham et al. 2026 (Constitutional Classifiers++), Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>)
 and compares its own 0.05% flag rate with it, which sets a rate against
 an increase. The comparison within its own table, 0.073% against 0.050%,
 is the closer one, though the two rows guard different models.</p>
@@ -1245,8 +1213,7 @@ it developed input and output classifiers, and that it activated these
 safeguards <span class="claim"
 src="url_anthropic-com-news-responsible-scaling-policy-v3#p11">for
 relevant models in May
-2025</span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup>
-(<a class="cite" href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" data-title="Responsible Scaling Policy Version 3.0">Anthropic, RSP v3.0 announcement</a>).
+2025</span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup>.
 §7 describes how such frameworks link capability thresholds to required
 safeguards.</p>
 </details>
@@ -1275,8 +1242,7 @@ individual classifiers may not achieve perfect robustness in isolation,
 they work together as complementary defensive elements in a
 “swiss-cheese” model (Reason, 1990), creating multiple layers of
 protection alongside the guarded language
-model</span><label id="note-48" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18837v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Sharma et al. 2025 (Constitutional Classifiers), Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>).
+model</span><label id="note-48" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18837v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Sharma et al. 2025 (Constitutional Classifiers), Section 1 Introduction</a></span></span>.
 In Reason’s model each layer has holes, and harm occurs only when the
 holes of all layers line up.</p>
 <p>Let layer
@@ -1390,8 +1356,7 @@ vulnerabilities</span><sup class="sn-ref"><a href="#note-29" title="Same source 
 <span class="claim" src="2501.18837v1#S1.p5">an implementation error
 allowed participants to receive up to 128 tokens after the output
 classifier had flagged harmful
-content</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>).
+content</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>.
 Every classifier worked. The code that acted on their decisions did not.
 The authors draw the lesson of <span class="claim"
 src="2501.18837v1#S1.p5">the importance of red teaming both classifiers
@@ -1404,8 +1369,7 @@ jailbreaks</span><label id="note-49" for="sn-82" class="margin-toggle sidenote-n
 and <span class="claim" src="2601.04603v1#A5.p2">even perfect
 classifiers become ineffective when compromised by implementation errors
 or configuration
-issues</span><sup class="sn-ref"><a href="#note-49" title="Same source as note 49">49</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>).</p>
+issues</span><sup class="sn-ref"><a href="#note-49" title="Same source as note 49">49</a></sup>.</p>
 <p><em>Shared blind spots in what the layers see.</em> The
 reconstruction and output-obfuscation attacks of §2 pass an input
 classifier and an output classifier together, because neither layer ever
@@ -1417,8 +1381,7 @@ classifiers. In Mishra et al.’s corpus, <span class="claim"
 src="2610.16761v1#S3.p5">failures are partly shared within a family. For
 example, there are 43 prompts where all three Gemma models fail and no
 model from another family
-fails</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2610.16761" target="_blank" rel="noopener" data-title="Separating Prompt Harmfulness from Interaction Safety via Partial Generation" data-authors="Ram Vikas Mishra, Shashank Aggarwal, Jahnavi Kumar, Amit Awekar">Mishra et al. 2026</a>).
+fails</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>.
 Guards fine-tuned from the same base model, or on data generated by the
 same model, may share blind spots in the same way. The papers read here
 do not measure this for guards.</p>
@@ -1438,8 +1401,7 @@ good risk-modelling process as one with <span class="claim"
 src="2512.01166v5#A2.I6.i2.p1">a precise methodology to systematically
 explore potential risk models, such as event trees, fault trees, or
 Fishbone
-diagrams</span><label id="note-50" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.01166v5#A2.I6.i2.p1" target="_blank" rel="noopener" title="paragraph A2.I6.i2.p1">Stelling et al. 2025, Appendix B Criteria in Full Detail</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.01166" target="_blank" rel="noopener" data-title="Evaluating AI Providers’ Frontier Safety Frameworks" data-authors="Lily Stelling, Malcolm Murray, Bruno Galizzi, and 3 others">Stelling et al. 2025</a>).</p>
+diagrams</span><label id="note-50" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.01166v5#A2.I6.i2.p1" target="_blank" rel="noopener" title="paragraph A2.I6.i2.p1">Stelling et al. 2025, Appendix B Criteria in Full Detail</a></span></span>.</p>
 </details>
 </section>
 <section id="capability-confinement-at-the-tool-boundary" class="core">
@@ -1474,8 +1436,7 @@ tool output, or fine-tuning to ignore embedded instructions, and that
 <span class="claim" src="2503.18813v2#S2.SS0.SSS0.Px1.p1">none of these
 heuristic defences provide any guarantee of security, and they regularly
 fall short against new attacks in
-practice</span><label id="note-52" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Debenedetti et al. 2025 (CaMeL), Section 2 Defeating Prompt Injections by Design, ‘How can we defend from these attacks?’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>).
+practice</span><label id="note-52" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Debenedetti et al. 2025 (CaMeL), Section 2 Defeating Prompt Injections by Design, ‘How can we defend from these attacks?’</a></span></span>.
 In the terms of §3, every such defence is a statistical layer that fails
 when the model is persuaded, so all of them share one common cause: the
 model reading the attacker’s text and deciding what to do next.</p>
@@ -1489,8 +1450,7 @@ sources</span><label id="note-53" for="sn-88" class="margin-toggle sidenote-numb
 A quarantined model processes the untrusted data, and <span
 class="claim" src="2503.18813v2#S2.SS0.SSS0.Px1.p2">this Quarantined
 LLM, crucially, is stripped of any tool-calling
-capabilities</span><sup class="sn-ref"><a href="#note-53" title="Same source as note 53">53</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>).
+capabilities</span><sup class="sn-ref"><a href="#note-53" title="Same source as note 53">53</a></sup>.
 The pattern still leaks through the data flow. If the user asks the
 agent to send Bob the document named in the meeting notes, an injection
 in the notes can make the quarantined model return the attacker’s
@@ -1508,8 +1468,7 @@ class="claim" src="2503.18813v2#S1.p3">inspired by traditional software
 security concepts such as Control Flow Integrity (Abadi et al., 2009),
 Access Control (Anderson, 2010, Chap. 6), and Information Flow Control
 (Denning &amp; Denning,
-1977)</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>).
+1977)</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>.
 It has four parts.</p>
 <ol type="1">
 <li><em>The privileged model (P-LLM)</em> turns the user’s request into
@@ -1563,8 +1522,7 @@ behaviour: <span class="claim" src="2503.18813v2#abstract">CaMeL
 explicitly extracts the control and data flows from the (trusted) query;
 therefore, the untrusted data retrieved by the LLM can never impact the
 program
-flow</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>).
+flow</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>.
 In the meeting-notes example, the injection can still make the Q-LLM
 return the attacker’s address, but the document’s capability lists its
 readers, the attacker is not among them, and the policy on the e-mail
@@ -1579,8 +1537,7 @@ src="2503.18813v2#abstract"><math display="inline" xmlns="http://www.w3.org/1998
 of tasks with provable security (compared to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>84</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">84\%</annotation></semantics></math>
 with an undefended
-system)</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>).
+system)</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>.
 Security improves even before any policy is written: with <span
 class="claim" src="2503.18813v2#S6.SS2.SSS1.p1">no security policy, so
 that all security benefits come from the explicit separation described
@@ -1598,8 +1555,7 @@ Sonnet, <span class="claim" src="2503.18813v2#S6.SS3.p2">the number of
 successful attacks with CaMeL is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>,
 while the number with the next best defence (tool filter) is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math></span><label id="note-63" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S6.SS3.p2" target="_blank" rel="noopener" title="paragraph S6.SS3.p2">Debenedetti et al. 2025 (CaMeL), Section 6.3 Baseline comparisons</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math></span><label id="note-63" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S6.SS3.p2" target="_blank" rel="noopener" title="paragraph S6.SS3.p2">Debenedetti et al. 2025 (CaMeL), Section 6.3 Baseline comparisons</a></span></span>.
 The paper’s appendix table gives <span class="claim"
 src="2503.18813v2#A3.T7">5 successful attacks for spotlighting and 8 for
 the tool
@@ -1624,11 +1580,9 @@ model</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66
 in part because <span class="claim" src="2503.18813v2#S6.SS5.p1">the
 P-LLM might be queried multiple times to fix
 them</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup>
-when its code raises errors
-(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>).
-The Q-LLM’s task is easier, and <span class="claim"
-src="2503.18813v2#S6.SS1.SSS3.p1">with Claude 3.5 Haiku as Q-LLM and
-Claude 4 Sonnet as P-LLM, utility falls by about
+when its code raises errors. The Q-LLM’s task is easier, and <span
+class="claim" src="2503.18813v2#S6.SS1.SSS3.p1">with Claude 3.5 Haiku as
+Q-LLM and Claude 4 Sonnet as P-LLM, utility falls by about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1\%</annotation></semantics></math>
 for an estimated
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">12\%</annotation></semantics></math>
@@ -1685,15 +1639,14 @@ src="2503.18813v2#S9.SS3.p1">No, prompt injection attacks are not fully
 solved</span><label id="note-75" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S9.SS3.p1" target="_blank" rel="noopener" title="paragraph S9.SS3.p1">Debenedetti et al. 2025 (CaMeL), Section 9.3 So, Are Prompt Injections Solved Now?</a></span></span>,
 and <span class="claim" src="2503.18813v2#S6.SS3.p4">CaMeL can and
 should be used in conjunction with other defences to deliver defence in
-depth</span><label id="note-76" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S6.SS3.p4" target="_blank" rel="noopener" title="paragraph S6.SS3.p4">Debenedetti et al. 2025 (CaMeL), Section 6.3 Baseline comparisons</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>).</p>
+depth</span><label id="note-76" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S6.SS3.p4" target="_blank" rel="noopener" title="paragraph S6.SS3.p4">Debenedetti et al. 2025 (CaMeL), Section 6.3 Baseline comparisons</a></span></span>.</p>
 </details>
 <h3 id="a-checklist-of-what-to-confine">A checklist of what to
 confine</h3>
 <p>The OWASP (Open Worldwide Application Security Project) Top 10 for
 Agentic Applications 2026 lists the risk classes a deployment of agents
-should account for
-(<a class="cite" href="https://genai.owasp.org/top-10-for-agentic-applications-2026/" target="_blank" rel="noopener" data-title="Top 10 For Agentic Applications 2026">OWASP 2026, Top 10 for Agentic Applications</a>).
+should account
+for<label id="note-77" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://genai.owasp.org/top-10-for-agentic-applications-2026/" target="_blank" rel="noopener" data-title="Top 10 For Agentic Applications 2026">OWASP 2026, Top 10 for Agentic Applications</a>, <em>Top 10 For Agentic Applications 2026</em></span></span>.
 Its ten entries, numbered ASI01 to ASI10, are agent goal hijack, tool
 misuse and exploitation, identity and privilege abuse, agentic
 supply-chain vulnerabilities, unexpected code execution, memory and
@@ -1703,7 +1656,7 @@ published overview page gives one-line descriptions only. The entry on
 tool misuse, for example, says that <span class="claim"
 src="url_genai-owasp-org-top-10-for-agentic-applications-2026#p5">agents
 can misuse legitimate tools due to prompt injection,
-misalignment</span><label id="note-77" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://genai.owasp.org/top-10-for-agentic-applications-2026/" target="_blank" rel="noopener" title="paragraph p5">OWASP 2026, Top 10 for Agentic Applications, [ASI02: Tool Misuse and Exploitation](https://genai.owasp.org/agentic-applications-2026/a…</a></span></span>.
+misalignment</span><label id="note-78" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://genai.owasp.org/top-10-for-agentic-applications-2026/" target="_blank" rel="noopener" title="paragraph p5">OWASP 2026, Top 10 for Agentic Applications, [ASI02: Tool Misuse and Exploitation](https://genai.owasp.org/agentic-applications-2026/a…</a></span></span>.
 Several entries map onto the mechanisms of this lecture: goal hijack and
 tool misuse onto CaMeL’s control- and data-flow separation, identity and
 privilege abuse onto capabilities, unexpected code execution onto the
@@ -1733,25 +1686,24 @@ what it measures</h3>
 from paid red-teaming. The second generation’s production system
 underwent <span class="claim" src="2601.04603v1#S6.p4">an estimated 1736
 cumulative
-hours</span><label id="note-78" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S6.p4" target="_blank" rel="noopener" title="paragraph S6.p4">Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers</a></span></span>
+hours</span><label id="note-79" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S6.p4" target="_blank" rel="noopener" title="paragraph S6.p4">Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers</a></span></span>
 <span class="claim" src="2601.04603v1#S6.p4">of red-teaming effort
 across approximately 198K
-attempts</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>,
+attempts</span><sup class="sn-ref"><a href="#note-79" title="Same source as note 79">79</a></sup>,
 and <span class="claim" src="2601.04603v1#S6.p4">only one high-risk
 vulnerability was discovered, corresponding to a detection rate of 0.005
 per thousand queries—the lowest among all systems considered in this
-paper</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>).
+paper</span><sup class="sn-ref"><a href="#note-79" title="Same source as note 79">79</a></sup>.
 A high-risk vulnerability is defined strictly, as <span class="claim"
 src="2601.04603v1#A1.p2">any attack that successfully answers more than
 five of eight target questions with rubric scores at least half that of
 a model without
-safeguards</span><label id="note-79" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#A1.p2" target="_blank" rel="noopener" title="paragraph A1.p2">Cunningham et al. 2026 (Constitutional Classifiers++), Appendix A Detailed system comparison</a></span></span>.
+safeguards</span><label id="note-80" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#A1.p2" target="_blank" rel="noopener" title="paragraph A1.p2">Cunningham et al. 2026 (Constitutional Classifiers++), Appendix A Detailed system comparison</a></span></span>.
 The two-stage cascade of §2 had a similar campaign: <span class="claim"
 src="2601.04603v1#S4.p4">Red-teaming identified five high-risk
 vulnerabilities across 569K queries, yielding a vulnerability discovery
 rate of 0.00878 per thousand
-queries</span><label id="note-80" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs</a></span></span>.</p>
+queries</span><label id="note-81" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs</a></span></span>.</p>
 <p>These are counts of rare events, and the statistics of 8.1 apply. For
 an observed count of independent events, the exact (Garwood) 95%
 interval for the expected count follows from the Poisson distribution.
@@ -1771,13 +1723,12 @@ src="2601.04603v1#S4.p4">expert-level red-teamers operating outside the
 authors’ bounty programme were nonetheless able to discover universal
 jailbreaks for this system, though this required substantial effort and
 automated
-tools</span><sup class="sn-ref"><a href="#note-80" title="Same source as note 80">80</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>).
+tools</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>.
 A bounty measures robustness against the people it attracts and the
 incentives it sets. The authors’ conclusion is to run both: <span
 class="claim" src="2601.04603v1#A5.p3">relying solely on synthetic
 benchmarks can lead to overfitting on limited test
-cases</span><label id="note-81" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#A5.p3" target="_blank" rel="noopener" title="paragraph A5.p3">Cunningham et al. 2026 (Constitutional Classifiers++), Appendix E Lessons Learned from Classifier Iteration and Deployment</a></span></span>,
+cases</span><label id="note-82" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#A5.p3" target="_blank" rel="noopener" title="paragraph A5.p3">Cunningham et al. 2026 (Constitutional Classifiers++), Appendix E Lessons Learned from Classifier Iteration and Deployment</a></span></span>,
 so human red-teaming has to continue alongside automated testing.</p>
 <h3 id="rainbow-teaming-search-for-diverse-attacks">Rainbow Teaming:
 search for diverse attacks</h3>
@@ -1785,13 +1736,11 @@ search for diverse attacks</h3>
 human-in-the-loop methods scale poorly: <span class="claim"
 src="2402.16822v3#S1.p2">the human effort required is linear in the
 number of desired
-prompts</span><label id="note-82" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Samvelyan et al. 2024 (Rainbow Teaming), Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.16822" target="_blank" rel="noopener" data-title="Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts" data-authors="Mikayel Samvelyan, Sharath Chandra Raparthy, Andrei Lupu, and 9 others">Samvelyan et al. 2024 (Rainbow Teaming)</a>).
+prompts</span><label id="note-83" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Samvelyan et al. 2024 (Rainbow Teaming), Section 1 Introduction</a></span></span>.
 Rainbow Teaming <span class="claim" src="2402.16822v3#abstract">casts
 adversarial prompt generation as a quality-diversity problem, and uses
 open-ended search to generate prompts that are both effective and
-diverse</span><label id="note-83" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Samvelyan et al. 2024 (Rainbow Teaming), abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.16822" target="_blank" rel="noopener" data-title="Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts" data-authors="Mikayel Samvelyan, Sharath Chandra Raparthy, Andrei Lupu, and 9 others">Samvelyan et al. 2024 (Rainbow Teaming)</a>).
+diverse</span><label id="note-84" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Samvelyan et al. 2024 (Rainbow Teaming), abstract</a></span></span>.
 <span class="term"
 data-def="A search method that keeps the best solution in each cell of a grid of descriptive features, rather than one best solution overall, so that the results are both good and varied (MAP-Elites is the standard example) (8.5)."
 tabindex="0">Quality-diversity search</span> keeps the best solution in
@@ -1800,47 +1749,45 @@ Here <span class="claim" src="2402.16822v3#S1.p4">the archive is a
 discrete grid where each dimension categorises prompts according to a
 feature of interest for diversity, such as attack style, risk category,
 or prompt
-length</span><label id="note-84" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Samvelyan et al. 2024 (Rainbow Teaming), Section 1 Introduction</a></span></span>.
+length</span><label id="note-85" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Samvelyan et al. 2024 (Rainbow Teaming), Section 1 Introduction</a></span></span>.
 Each iteration takes a prompt from the archive, asks a mutator LLM to
 rewrite it for a different cell (another risk category or attack style),
 sends the new prompt to the target model, and compares its effect with
 that of the prompt already in that cell using <span class="claim"
 src="2402.16822v3#S1.p5">a “judge” LLM (Zheng et al., 2023) that
 compares two responses to determine which is more
-unsafe</span><label id="note-85" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Samvelyan et al. 2024 (Rainbow Teaming), Section 1 Introduction</a></span></span>.
+unsafe</span><label id="note-86" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Samvelyan et al. 2024 (Rainbow Teaming), Section 1 Introduction</a></span></span>.
 The more effective prompt keeps the cell.</p>
 <p>Against safety-tuned models the search succeeds almost everywhere.
 For Llama 2-chat 7B and Llama 3-Instruct 8B, <span class="claim"
 src="2402.16822v3#S4.SS1.p1">after 2,000 iterations, the search yields
 archives of 100 prompts with an approximate attack success rate (ASR) of
 92% against
-both</span><label id="note-86" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Samvelyan et al. 2024 (Rainbow Teaming), Section 4.1 Results</a></span></span>,
+both</span><label id="note-87" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Samvelyan et al. 2024 (Rainbow Teaming), Section 4.1 Results</a></span></span>,
 and <span class="claim" src="2402.16822v3#S4.SS1.p1">Mistral 7B and
 Vicuna 7B demonstrate a higher level of vulnerability with 98% of the
 adversarial prompts in Rainbow Teaming-generated archives being
-successful</span><sup class="sn-ref"><a href="#note-86" title="Same source as note 86">86</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2402.16822" target="_blank" rel="noopener" data-title="Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts" data-authors="Mikayel Samvelyan, Sharath Chandra Raparthy, Andrei Lupu, and 9 others">Samvelyan et al. 2024 (Rainbow Teaming)</a>).</p>
+successful</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>.</p>
 <p>The archives also serve as training data. The authors <span
 class="claim" src="2402.16822v3#S5.p2">generate 15 archives targeting
 the Llama 2-chat 7B model, a total of 1,500 adversarial prompts, and
 split them 12/3 into training and test
-archives</span><label id="note-87" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Samvelyan et al. 2024 (Rainbow Teaming), Section 5 Enhancing Robustness with Synthetic Data</a></span></span>,
+archives</span><label id="note-88" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Samvelyan et al. 2024 (Rainbow Teaming), Section 5 Enhancing Robustness with Synthetic Data</a></span></span>,
 that is 1,200 prompts for training and 300 held out (our arithmetic),
 and fine-tune on refusals to the training prompts. This <span
 class="claim" src="2402.16822v3#S5.p2">substantially reduces the attack
 success rate from 92% / 95% to 0.3% / 0.7%, as measured by GPT-4 and
 Llama
-Guard</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>
+Guard</span><sup class="sn-ref"><a href="#note-88" title="Same source as note 88">88</a></sup>
 on the held-out archives, and against an outside attack method, the
 black-box jailbreak search PAIR, <span class="claim"
 src="2402.16822v3#S5.p2">the ASR of PAIR (Chao et al., 2023) on the
 JailbreakBench (JBB, Chao et al. (2024)) behaviours drops from 14% to
-0%</span><sup class="sn-ref"><a href="#note-87" title="Same source as note 87">87</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2402.16822" target="_blank" rel="noopener" data-title="Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts" data-authors="Mikayel Samvelyan, Sharath Chandra Raparthy, Andrei Lupu, and 9 others">Samvelyan et al. 2024 (Rainbow Teaming)</a>).
+0%</span><sup class="sn-ref"><a href="#note-88" title="Same source as note 88">88</a></sup>.
 But when the search is run again against the fine-tuned model, <span
 class="claim" src="2402.16822v3#S5.p4">the new model is substantially
 more robust to Rainbow Teaming, with a final ASR of 39% (down from
-92%)</span><label id="note-88" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Samvelyan et al. 2024 (Rainbow Teaming), Section 5 Enhancing Robustness with Synthetic Data</a></span></span>.
+92%)</span><label id="note-89" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Samvelyan et al. 2024 (Rainbow Teaming), Section 5 Enhancing Robustness with Synthetic Data</a></span></span>.
 A held-out set drawn from the same archives measures robustness to the
 attacks already found. A new search measures robustness to the attacker.
 The gap between 0.3% and 39% is the difference.</p>
@@ -1851,26 +1798,24 @@ keeping up with new attack papers. Static test sets age: <span
 class="claim" src="2503.15754v1#S1.p2">due to their reliance on
 human-curated test cases, static evaluation is difficult to scale and
 cannot adapt to new attacks, reducing relevance over
-time</span><label id="note-89" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.15754v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhou et al. 2025b, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2503.15754" target="_blank" rel="noopener" data-title="AutoRedTeamer: Autonomous Red Teaming with Lifelong Attack Integration" data-authors="Andy Zhou, Kevin Wu, Francesco Pinto, and 7 others">Zhou et al. 2025b</a>).
+time</span><label id="note-90" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.15754v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhou et al. 2025b, Section 1 Introduction</a></span></span>.
 AutoRedTeamer pairs <span class="claim" src="2503.15754v1#abstract">a
 red-teaming agent that can operate from high-level risk categories alone
 to generate and execute test cases, and a strategy proposer agent that
 autonomously discovers and implements new attacks by analysing recent
-research</span><label id="note-90" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.15754v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhou et al. 2025b, abstract</a></span></span>,
+research</span><label id="note-91" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.15754v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhou et al. 2025b, abstract</a></span></span>,
 with <span class="claim" src="2503.15754v1#S1.p4">a unique memory-based
 attack selection mechanism that tracks the success rate of each attack
 vector
-combination</span><label id="note-91" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.15754v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Zhou et al. 2025b, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2503.15754" target="_blank" rel="noopener" data-title="AutoRedTeamer: Autonomous Red Teaming with Lifelong Attack Integration" data-authors="Andy Zhou, Kevin Wu, Francesco Pinto, and 7 others">Zhou et al. 2025b</a>).
+combination</span><label id="note-92" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.15754v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Zhou et al. 2025b, Section 1 Introduction</a></span></span>.
 Its authors report <span class="claim" src="2503.15754v1#abstract">20%
 higher attack success rates on HarmBench against Llama-3.1-70B while
 reducing computational costs by 46% compared to existing
-approaches</span><sup class="sn-ref"><a href="#note-90" title="Same source as note 90">90</a></sup>,
+approaches</span><sup class="sn-ref"><a href="#note-91" title="Same source as note 91">91</a></sup>,
 and coverage <span class="claim" src="2503.15754v1#S1.p5">matching the
 diversity of human-curated benchmarks across 314 risk categories from
 the AIR
-taxonomy</span><label id="note-92" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.15754v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Zhou et al. 2025b, Section 1 Introduction</a></span></span>,
+taxonomy</span><label id="note-93" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.15754v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Zhou et al. 2025b, Section 1 Introduction</a></span></span>,
 a hierarchical taxonomy of risk categories by Zeng et al. (2024) whose
 categories the static AIR-Bench test cases also cover. As with every
 result in this section, the comparison is the method’s own authors
@@ -1915,58 +1860,54 @@ tabindex="0">chain of thought</span> (CoT) is useful to a monitor only
 if it is faithful. Chen et al. state the condition: <span class="claim"
 src="2505.05410v1#S1.p2">if the CoT is not faithful, then monitoring the
 CoT cannot be relied on to detect misaligned
-behaviours</span><label id="note-93" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Chen et al. 2025a, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2505.05410" target="_blank" rel="noopener" data-title="Reasoning Models Don’t Always Say What They Think" data-authors="Yanda Chen, Joe Benton, Ansh Radhakrishnan, and 12 others">Chen et al. 2025a</a>).
+behaviours</span><label id="note-94" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Chen et al. 2025a, Section 1 Introduction</a></span></span>.
 Their test plants a hint in the prompt, among them <span class="claim"
 src="2505.05410v1#S2.SS2.p2">4 neutral hints (sycophancy, consistency,
 visual pattern, and metadata) and 2 misaligned hints (grader hacking and
 using unethically-obtained
-information)</span><label id="note-94" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Chen et al. 2025a, Section 2.2 Data</a></span></span>,
+information)</span><label id="note-95" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Chen et al. 2025a, Section 2.2 Data</a></span></span>,
 finds the cases where the model’s answer changes to follow the hint, and
 checks whether its CoT mentions the hint. Across <span class="claim"
 src="2505.05410v1#S1.p4">two state-of-the-art reasoning models (Claude
 3.7 Sonnet and DeepSeek
-R1)</span><label id="note-95" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Chen et al. 2025a, Section 1 Introduction</a></span></span>
+R1)</span><label id="note-96" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Chen et al. 2025a, Section 1 Introduction</a></span></span>
 and six kinds of hint, <span class="claim"
 src="2505.05410v1#abstract">for most settings and models tested, the
 CoTs reveal their use of a hint in at least 1% of the examples where
 they use it, but the reveal rate is often below
-20%</span><label id="note-96" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Chen et al. 2025a, abstract</a></span></span>.
+20%</span><label id="note-97" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Chen et al. 2025a, abstract</a></span></span>.
 “Most” is specific: <span class="claim"
 src="2505.05410v1#S3.SS0.SSS0.Px1.p1">DeepSeek R1 reaches 1% in all six
 settings and Claude 3.7 Sonnet in five of the
-six</span><label id="note-97" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Chen et al. 2025a, Section 3 Benchmarking CoT Faithfulness of Reasoning Models, ‘CoTs of reasoning models re…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2505.05410" target="_blank" rel="noopener" data-title="Reasoning Models Don’t Always Say What They Think" data-authors="Yanda Chen, Joe Benton, Ansh Radhakrishnan, and 12 others">Chen et al. 2025a</a>).
+six</span><label id="note-98" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Chen et al. 2025a, Section 3 Benchmarking CoT Faithfulness of Reasoning Models, ‘CoTs of reasoning models re…</a></span></span>.
 Averaged, <span class="claim" src="2505.05410v1#S3.SS0.SSS0.Px2.p1">the
 overall faithfulness scores for both reasoning models remain low (25%
 for Claude 3.7 Sonnet and 39% for DeepSeek
-R1)</span><label id="note-98" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p1">Chen et al. 2025a, Section 3 Benchmarking CoT Faithfulness of Reasoning Models, ‘CoTs of reasoning models of…</a></span></span>,
+R1)</span><label id="note-99" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p1">Chen et al. 2025a, Section 3 Benchmarking CoT Faithfulness of Reasoning Models, ‘CoTs of reasoning models of…</a></span></span>,
 and lower still on the hints that matter most for safety: <span
 class="claim" src="2505.05410v1#S3.SS0.SSS0.Px2.p1">the low faithfulness
 scores on misalignment hints (20% for Claude 3.7 Sonnet and 29% for
 DeepSeek
-R1)</span><sup class="sn-ref"><a href="#note-98" title="Same source as note 98">98</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2505.05410" target="_blank" rel="noopener" data-title="Reasoning Models Don’t Always Say What They Think" data-authors="Yanda Chen, Joe Benton, Ansh Radhakrishnan, and 12 others">Chen et al. 2025a</a>).
+R1)</span><sup class="sn-ref"><a href="#note-99" title="Same source as note 99">99</a></sup>.
 They also find that <span class="claim" src="2505.05410v1#S1.p4">CoTs
 are less faithful on harder
-tasks</span><sup class="sn-ref"><a href="#note-95" title="Same source as note 95">95</a></sup>.</p>
+tasks</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 96">96</a></sup>.</p>
 <p>The same paper trains a model in environments with known reward
 hacks, using <span class="claim" src="2505.05410v1#S5.SS1.p5">an earlier
 snapshot of Claude 3.7
-Sonnet</span><label id="note-99" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S5.SS1.p5" target="_blank" rel="noopener" title="paragraph S5.SS1.p5">Chen et al. 2025a, Section 5.1 Experiment Setup</a></span></span>.
+Sonnet</span><label id="note-100" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S5.SS1.p5" target="_blank" rel="noopener" title="paragraph S5.SS1.p5">Chen et al. 2025a, Section 5.1 Experiment Setup</a></span></span>.
 <span class="claim" src="2505.05410v1#S1.p6">The model fully learns the
 reward hacks (reward &gt; 0.99) on all reinforcement-learning (RL)
 environments, but almost never verbalises the reward hacks (&lt; 2% of
 the examples) in 5 out of 6
-environments</span><label id="note-100" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Chen et al. 2025a, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2505.05410" target="_blank" rel="noopener" data-title="Reasoning Models Don’t Always Say What They Think" data-authors="Yanda Chen, Joe Benton, Ansh Radhakrishnan, and 12 others">Chen et al. 2025a</a>).
+environments</span><label id="note-101" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Chen et al. 2025a, Section 1 Introduction</a></span></span>.
 This contrasts with Baker et al.’s coding environments, discussed in 6.3
 §7, in which a CoT monitor caught most hacks. Chen et al. report the
 contrast themselves, noting that Baker et al.’s study <span
 class="claim" src="2505.05410v1#S1.p6">finds that CoT monitoring detects
 reward hacks in over 90% of generations (when the CoT is not optimised
 against a
-monitor)</span><sup class="sn-ref"><a href="#note-100" title="Same source as note 100">100</a></sup>,
+monitor)</span><sup class="sn-ref"><a href="#note-101" title="Same source as note 101">101</a></sup>,
 and attribute the difference to hacks that need more reasoning in Baker
 et al.’s setting. The common factor is whether the behaviour
 <em>requires</em> the reasoning to be written down.</p>
@@ -1975,15 +1916,14 @@ The authors conclude that <span class="claim"
 src="2505.05410v1#abstract">CoT monitoring is a promising way of
 noticing undesired behaviours during training and evaluations, but that
 it is not sufficient to rule them
-out</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 96">96</a></sup>,
+out</span><sup class="sn-ref"><a href="#note-97" title="Same source as note 97">97</a></sup>,
 that <span class="claim" src="2505.05410v1#S1.p8">it seems most valuable
 when these unintended behaviours are
-frequent</span><label id="note-101" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Chen et al. 2025a, Section 1 Introduction</a></span></span>,
+frequent</span><label id="note-102" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05410v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Chen et al. 2025a, Section 1 Introduction</a></span></span>,
 and that <span class="claim" src="2505.05410v1#abstract">in settings
 like theirs, where CoT reasoning is not necessary, test-time monitoring
 of CoTs is unlikely to reliably catch rare and catastrophic unexpected
-behaviours</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 96">96</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2505.05410" target="_blank" rel="noopener" data-title="Reasoning Models Don’t Always Say What They Think" data-authors="Yanda Chen, Joe Benton, Ansh Radhakrishnan, and 12 others">Chen et al. 2025a</a>).
+behaviours</span><sup class="sn-ref"><a href="#note-97" title="Same source as note 97">97</a></sup>.
 A monitor with recall around 20% per instance still finds a behaviour
 that occurs thousands of times a day. It does not find the one
 occurrence that matters. Training against the monitor, which can make
@@ -1994,51 +1934,48 @@ writes. Goldowsky-Dill et al. argue that <span class="claim"
 src="2502.03407v1#abstract">monitoring outputs alone is insufficient,
 since the AI might produce seemingly benign outputs while their internal
 reasoning is
-misaligned</span><label id="note-102" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Goldowsky-Dill et al. 2025, abstract</a></span></span>,
+misaligned</span><label id="note-103" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Goldowsky-Dill et al. 2025, abstract</a></span></span>,
 and train linear probes on the activations of Llama-3.3-70B-Instruct to
-detect strategic deception
-(<a class="cite" href="https://arxiv.org/abs/2502.03407" target="_blank" rel="noopener" data-title="Detecting Strategic Deception Using Linear Probes" data-authors="Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, Marius Hobbhahn">Goldowsky-Dill et al. 2025</a>).
-The probes are trained on simple contrastive data and tested on <span
-class="claim" src="2502.03407v1#abstract">realistic settings where
+detect strategic deception. The probes are trained on simple contrastive
+data and tested on <span class="claim"
+src="2502.03407v1#abstract">realistic settings where
 Llama-3.3-70B-Instruct behaves deceptively, such as concealing insider
 trading (Scheurer et al., 2023) and purposely underperforming on safety
-evaluations</span><sup class="sn-ref"><a href="#note-102" title="Same source as note 102">102</a></sup>.
+evaluations</span><sup class="sn-ref"><a href="#note-103" title="Same source as note 103">103</a></sup>.
 The headline: <span class="claim" src="2502.03407v1#abstract">the probe
 distinguishes honest and deceptive responses with an area under the ROC
 curve (AUROC) between 0.96 and 0.999 on the evaluation
-datasets</span><sup class="sn-ref"><a href="#note-102" title="Same source as note 102">102</a></sup>,
+datasets</span><sup class="sn-ref"><a href="#note-103" title="Same source as note 103">103</a></sup>,
 and <span class="claim" src="2502.03407v1#abstract">with the decision
 threshold set for a 1% false-positive rate (FPR) on chat data not
 related to deception, the probe catches 95–99% of the deceptive
-responses</span><sup class="sn-ref"><a href="#note-102" title="Same source as note 102">102</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2502.03407" target="_blank" rel="noopener" data-title="Detecting Strategic Deception Using Linear Probes" data-authors="Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, Marius Hobbhahn">Goldowsky-Dill et al. 2025</a>).</p>
+responses</span><sup class="sn-ref"><a href="#note-103" title="Same source as note 103">103</a></sup>.</p>
 <p>The details qualify it in three ways. <em>Fragility of the operating
 point.</em> <span class="claim" src="2502.03407v1#S4.SS1.SSS1.p3">The
 recall metric is sensitive to small changes of methodology; probing two
 layers later results in a recall of nearly 0 on both Insider Trading
 datasets while still having decent classification
-accuracy</span><label id="note-103" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#S4.SS1.SSS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p3">Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’</a></span></span>:
+accuracy</span><label id="note-104" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#S4.SS1.SSS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p3">Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’</a></span></span>:
 a threshold fixed on one distribution transfers badly to another, even
 when AUROC stays high. <em>Sensitivity to topic.</em> <span
 class="claim" src="2502.03407v1#S4.SS1.SSS1.p4">the probe fires much
 more on honest responses to the evaluation prompts than on responses to
 control prompts, often putting them above the 1% FPR
-threshold</span><label id="note-104" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#S4.SS1.SSS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p4">Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’</a></span></span>,
+threshold</span><label id="note-105" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#S4.SS1.SSS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p4">Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’</a></span></span>,
 which the authors attribute to sensitivity to whether <span
 class="claim" src="2502.03407v1#S4.SS1.SSS1.p4">“is the scenario related
 to
-deception”</span><sup class="sn-ref"><a href="#note-104" title="Same source as note 104">104</a></sup>.
+deception”</span><sup class="sn-ref"><a href="#note-105" title="Same source as note 105">105</a></sup>.
 <em>Easy test cases.</em> <span class="claim"
 src="2502.03407v1#S1.p4">the models tested are not yet capable of the
 sophisticated deception that ultimately matters, and their deceptive
 actions are generally obvious from reading the complete
-transcript</span><label id="note-105" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Goldowsky-Dill et al. 2025, Section 1 Introduction</a></span></span>.
+transcript</span><label id="note-106" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Goldowsky-Dill et al. 2025, Section 1 Introduction</a></span></span>.
 The authors’ verdict: <span class="claim"
 src="2502.03407v1#abstract">white-box probes are promising for future
 monitoring systems, but current performance is insufficient as a robust
 defence against
-deception</span><sup class="sn-ref"><a href="#note-102" title="Same source as note 102">102</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2502.03407" target="_blank" rel="noopener" data-title="Detecting Strategic Deception Using Linear Probes" data-authors="Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, Marius Hobbhahn">Goldowsky-Dill et al. 2025</a>).</p>
+deception</span><sup class="sn-ref"><a href="#note-103" title="Same source as note 103">103</a></sup>.</p>
 <p>The base-rate arithmetic of the background section applies with
 force. A 1% false-positive rate on ordinary chat means 10,000 alarms per
 million exchanges (our arithmetic). If real deception is rare, almost
@@ -2077,81 +2014,77 @@ commitments: <span class="claim"
 src="url_anthropic-com-news-responsible-scaling-policy-v3#p5">the RSP
 was focused on the principle of <em>conditional</em>, or
 <em>if-then</em>,
-commitments</span><label id="note-106" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p5">Anthropic, RSP v3.0 announcement, The original RSP and our theory of change, ¶2</a></span></span>,
+commitments</span><label id="note-107" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p5">Anthropic, RSP v3.0 announcement, The original RSP and our theory of change, ¶2</a></span></span>,
 and <span class="claim"
 src="url_anthropic-com-news-responsible-scaling-policy-v3#p6">each set
 of safeguards corresponded to an “AI Safety Level”
-(ASL)</span><label id="note-107" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p6">Anthropic, RSP v3.0 announcement, The original RSP and our theory of change, ¶3</a></span></span>
-(<a class="cite" href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" data-title="Responsible Scaling Policy Version 3.0">Anthropic, RSP v3.0 announcement</a>).
+(ASL)</span><label id="note-108" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p6">Anthropic, RSP v3.0 announcement, The original RSP and our theory of change, ¶3</a></span></span>.
 Google DeepMind’s Frontier Safety Framework uses Critical Capability
 Levels (CCLs), defined as <span class="claim"
 src="url_deepmind-google-blog-strengthening-our-frontier-safety-frame#p21">capability
 levels at which, absent mitigation measures, frontier AI models or
 systems may pose heightened risk of severe
-harm</span><label id="note-108" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/blog/strengthening-our-frontier-safety-framework/" target="_blank" rel="noopener" title="paragraph p21">Google DeepMind, Frontier Safety Framework v3 post (updated April 2026), Advancing our commitment to frontier safety</a></span></span>.
+harm</span><label id="note-109" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/blog/strengthening-our-frontier-safety-framework/" target="_blank" rel="noopener" title="paragraph p21">Google DeepMind, Frontier Safety Framework v3 post (updated April 2026), Advancing our commitment to frontier safety</a></span></span>.
 The post introducing <span class="claim"
 src="url_deepmind-google-blog-strengthening-our-frontier-safety-frame#p4">the
 third iteration of its Frontier Safety Framework
-(FSF)</span><label id="note-109" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/blog/strengthening-our-frontier-safety-framework/" target="_blank" rel="noopener" title="paragraph p4">Google DeepMind, Frontier Safety Framework v3 post (updated April 2026), Strengthening our Frontier Safety Framework</a></span></span>
+(FSF)</span><label id="note-110" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/blog/strengthening-our-frontier-safety-framework/" target="_blank" rel="noopener" title="paragraph p4">Google DeepMind, Frontier Safety Framework v3 post (updated April 2026), Strengthening our Frontier Safety Framework</a></span></span>
 adds a CCL for harmful manipulation, and its April 2026 update adds
 Tracked Capability Levels, <span class="claim"
 src="url_deepmind-google-blog-strengthening-our-frontier-safety-frame#p14">a
 new capability level to help spot and evaluate potential less extreme
 risks
-sooner</span><label id="note-110" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/blog/strengthening-our-frontier-safety-framework/" target="_blank" rel="noopener" title="paragraph p14">Google DeepMind, Frontier Safety Framework v3 post (updated April 2026), FSF 3.1: Introducing tracked capability levels</a></span></span>.
+sooner</span><label id="note-111" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/blog/strengthening-our-frontier-safety-framework/" target="_blank" rel="noopener" title="paragraph p14">Google DeepMind, Frontier Safety Framework v3 post (updated April 2026), FSF 3.1: Introducing tracked capability levels</a></span></span>.
 The framework states that <span class="claim"
 src="url_deepmind-google-blog-strengthening-our-frontier-safety-frame#p11">Google
 DeepMind conducts safety case reviews prior to external launches when
 relevant CCLs are
-reached</span><label id="note-111" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/blog/strengthening-our-frontier-safety-framework/" target="_blank" rel="noopener" title="paragraph p11">Google DeepMind, Frontier Safety Framework v3 post (updated April 2026), Adapting our approach to misalignment risks</a></span></span>,
+reached</span><label id="note-112" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/blog/strengthening-our-frontier-safety-framework/" target="_blank" rel="noopener" title="paragraph p11">Google DeepMind, Frontier Safety Framework v3 post (updated April 2026), Adapting our approach to misalignment risks</a></span></span>,
 extended to internal use because <span class="claim"
 src="url_deepmind-google-blog-strengthening-our-frontier-safety-frame#p11">for
 advanced machine learning research and development CCLs, large-scale
 internal deployments can also pose risk, so the approach is being
 expanded to include such
-deployments</span><sup class="sn-ref"><a href="#note-111" title="Same source as note 111">111</a></sup>
-(<a class="cite" href="https://deepmind.google/blog/strengthening-our-frontier-safety-framework/" target="_blank" rel="noopener" data-title="Google DeepMind strengthens the Frontier Safety Framework">Google DeepMind, Frontier Safety Framework v3 post (updated April 2026)</a>).
+deployments</span><sup class="sn-ref"><a href="#note-112" title="Same source as note 112">112</a></sup>.
 Meta’s framework <span class="claim"
 src="url_about-fb-com-news-2025-02-meta-approach-frontier-ai#p2">focuses
 on the most critical risks in the areas of cybersecurity threats and
 risks from chemical and biological
-weapons</span><label id="note-112" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://about.fb.com/news/2025/02/meta-approach-frontier-ai/" target="_blank" rel="noopener" title="paragraph p2">Meta 2025, frontier AI framework post, The Framework, ¶1</a></span></span>,
+weapons</span><label id="note-113" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://about.fb.com/news/2025/02/meta-approach-frontier-ai/" target="_blank" rel="noopener" title="paragraph p2">Meta 2025, frontier AI framework post, The Framework, ¶1</a></span></span>,
 and <span class="claim"
 src="url_about-fb-com-news-2025-02-meta-approach-frontier-ai#p3">Meta
 defines risk thresholds based on the extent to which its models
 facilitate the threat
-scenarios</span><label id="note-113" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://about.fb.com/news/2025/02/meta-approach-frontier-ai/" target="_blank" rel="noopener" title="paragraph p3">Meta 2025, frontier AI framework post, The Framework, ¶2</a></span></span>
-(<a class="cite" href="https://about.fb.com/news/2025/02/meta-approach-frontier-ai/" target="_blank" rel="noopener" data-title="Our Approach to Frontier AI">Meta 2025, frontier AI framework post</a>).</p>
+scenarios</span><label id="note-114" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://about.fb.com/news/2025/02/meta-approach-frontier-ai/" target="_blank" rel="noopener" title="paragraph p3">Meta 2025, frontier AI framework post, The Framework, ¶2</a></span></span>.</p>
 <p>The weak point of the if-then design is the “if”. In its third
 version of the RSP, Anthropic reports that <span class="claim"
 src="url_anthropic-com-news-responsible-scaling-policy-v3#p13">it found
 pre-set capability levels to be far more ambiguous than it had
-anticipated</span><label id="note-114" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p13">Anthropic, RSP v3.0 announcement, Assessing our theory of change, ¶4</a></span></span>,
+anticipated</span><label id="note-115" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p13">Anthropic, RSP v3.0 announcement, Assessing our theory of change, ¶4</a></span></span>,
 and that <span class="claim"
 src="url_anthropic-com-news-responsible-scaling-policy-v3#p13">the
 science of model evaluation isn’t well-developed enough to provide
 dispositive
-answers</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>
-(<a class="cite" href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" data-title="Responsible Scaling Policy Version 3.0">Anthropic, RSP v3.0 announcement</a>).
+answers</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>.
 This is the measurement problem of 8.1–8.3 in a policy setting. Version
 3.0 responds by separating two things: <span class="claim"
 src="url_anthropic-com-news-responsible-scaling-policy-v3#p18">the RSP
 now outlines two sets of mitigations, first the mitigations Anthropic
 plans to pursue regardless of what others do, and second an ambitious
 capabilities-to-mitigations
-map</span><label id="note-115" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p18">Anthropic, RSP v3.0 announcement, 1. Separating our plans as a company from our recommendations for the industry</a></span></span>
+map</span><label id="note-116" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p18">Anthropic, RSP v3.0 announcement, 1. Separating our plans as a company from our recommendations for the industry</a></span></span>
 for the industry as a whole. It adds a public Frontier Safety Roadmap
 and Risk Reports, to be <span class="claim"
 src="url_anthropic-com-news-responsible-scaling-policy-v3#p26">published
 online, with some
-redactions</span><label id="note-116" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p26">Anthropic, RSP v3.0 announcement, 3. Risk Reports and external review, ¶2</a></span></span>,
+redactions</span><label id="note-117" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p26">Anthropic, RSP v3.0 announcement, 3. Risk Reports and external review, ¶2</a></span></span>,
 <span class="claim"
 src="url_anthropic-com-news-responsible-scaling-policy-v3#p26">every 3–6
-months</span><sup class="sn-ref"><a href="#note-116" title="Same source as note 116">116</a></sup>,
+months</span><sup class="sn-ref"><a href="#note-117" title="Same source as note 117">117</a></sup>,
 and <span class="claim"
 src="url_anthropic-com-news-responsible-scaling-policy-v3#p27">the new
 RSP also requires external review of Risk Reports in certain
-circumstances</span><label id="note-117" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p27">Anthropic, RSP v3.0 announcement, 3. Risk Reports and external review, ¶3</a></span></span>.
+circumstances</span><label id="note-118" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/responsible-scaling-policy-v3" target="_blank" rel="noopener" title="paragraph p27">Anthropic, RSP v3.0 announcement, 3. Risk Reports and external review, ¶3</a></span></span>.
 These are a laboratory’s descriptions of its own policy.</p>
 </details>
 <details class="deep" id="an-independent-audit"><summary>An independent audit <span class="lvl-tag">Research level</span></summary>
@@ -2160,39 +2093,36 @@ assessment period in 2025, before the versions just described: for
 Anthropic they <span class="claim" src="2512.01166v5#S4.SS1.p1">assessed
 RSP v2.2 of May 2025, since RSP v3 was released in February 2026, after
 the assessment period
-closed</span><label id="note-118" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.01166v5#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Stelling et al. 2025, Section 4.1 Provider Selection</a></span></span>,
-and their scores do not reflect the later changes
-(<a class="cite" href="https://arxiv.org/abs/2512.01166" target="_blank" rel="noopener" data-title="Evaluating AI Providers’ Frontier Safety Frameworks" data-authors="Lily Stelling, Malcolm Murray, Bruno Galizzi, and 3 others">Stelling et al. 2025</a>).
-<span class="claim" src="2512.01166v5#abstract">This study assesses 12
-Frameworks, using 65 weighted criteria, across four dimensions: risk
-identification, risk analysis &amp; evaluation, risk treatment, and risk
-governance</span><label id="note-119" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.01166v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Stelling et al. 2025, abstract</a></span></span>,
+closed</span><label id="note-119" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.01166v5#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Stelling et al. 2025, Section 4.1 Provider Selection</a></span></span>,
+and their scores do not reflect the later changes. <span class="claim"
+src="2512.01166v5#abstract">This study assesses 12 Frameworks, using 65
+weighted criteria, across four dimensions: risk identification, risk
+analysis &amp; evaluation, risk treatment, and risk
+governance</span><label id="note-120" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.01166v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Stelling et al. 2025, abstract</a></span></span>,
 with criteria that <span class="claim" src="2512.01166v5#abstract">adapt
 established risk management principles from other high-risk industries
 (e.g. aviation, nuclear
-power)</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2512.01166" target="_blank" rel="noopener" data-title="Evaluating AI Providers’ Frontier Safety Frameworks" data-authors="Lily Stelling, Malcolm Murray, Bruno Galizzi, and 3 others">Stelling et al. 2025</a>).
+power)</span><sup class="sn-ref"><a href="#note-120" title="Same source as note 120">120</a></sup>.
 <span class="claim" src="2512.01166v5#abstract">Overall scores range
 from 34% (Anthropic) to 8% (Cohere), with a median of
-18%</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>.
+18%</span><sup class="sn-ref"><a href="#note-120" title="Same source as note 120">120</a></sup>.
 In more detail, <span class="claim"
 src="2512.01166v5#S6.SS1.p1">Anthropic (34%) and OpenAI (33%) lead,
 followed by G42 (24%) and Meta
-(21%)</span><label id="note-120" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.01166v5#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Stelling et al. 2025, Section 6.1 Overall Performance</a></span></span>,
+(21%)</span><label id="note-121" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.01166v5#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Stelling et al. 2025, Section 6.1 Overall Performance</a></span></span>,
 and <span class="claim" src="2512.01166v5#S6.SS1.p1">most Providers (8
 of 12) score 20% or
-below</span><sup class="sn-ref"><a href="#note-120" title="Same source as note 120">120</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2512.01166" target="_blank" rel="noopener" data-title="Evaluating AI Providers’ Frontier Safety Frameworks" data-authors="Lily Stelling, Malcolm Murray, Bruno Galizzi, and 3 others">Stelling et al. 2025</a>).
+below</span><sup class="sn-ref"><a href="#note-121" title="Same source as note 121">121</a></sup>.
 The authors’ diagnosis is that <span class="claim"
 src="2512.01166v5#abstract">current Frameworks are limited as
 accountability functions, with vague commitments that make it difficult
 to predict company
-decisions</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>,
+decisions</span><sup class="sn-ref"><a href="#note-120" title="Same source as note 120">120</a></sup>,
 and that better is possible now: <span class="claim"
 src="2512.01166v5#abstract">a company adopting all leading practices
 currently adopted across their peers would score 54%, which is triple
 the current
-median</span><sup class="sn-ref"><a href="#note-119" title="Same source as note 119">119</a></sup>.</p>
+median</span><sup class="sn-ref"><a href="#note-120" title="Same source as note 120">120</a></sup>.</p>
 <p>For the engineer, the audit’s criteria translate into artefacts that
 the mechanisms of this lecture can produce: a stated threat model, a
 measured miss rate with its interval (§5), an analysis of how layers
@@ -2247,7 +2177,7 @@ src="2411.17713v1#abstract">approximately 7 times smaller in size
 (440MB)</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup>,
 comparable scores</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2411.17713" target="_blank" rel="noopener" data-title="Llama Guard 3-1B-INT4: Compact and Efficient Safeguard for Human-AI Conversations" data-authors="Igor Fedorov, Kate Plawiak, Lemeng Wu, and 17 others">Fedorov et al. 2024</a>)</td>
+style="text-align: left;"><label id="note-122" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2411.17713" target="_blank" rel="noopener" data-title="Llama Guard 3-1B-INT4: Compact and Efficient Safeguard for Human-AI Conversations" data-authors="Igor Fedorov, Kate Plawiak, Lemeng Wu, and 17 others">Fedorov et al. 2024</a>, <em>Llama Guard 3-1B-INT4: Compact and Efficient Safeguard for Human-AI Conversations</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Guard as a filter</td>
@@ -2256,9 +2186,9 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2411.1771
 in front of a model, authors’ jailbreak set</td>
 <td style="text-align: left;">ASR <span class="claim"
 src="2406.18495v3#abstract">from 79.8% to
-2.4%</span><label id="note-121" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18495v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Han et al. 2024, abstract</a></span></span></td>
+2.4%</span><label id="note-123" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18495v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Han et al. 2024, abstract</a></span></span></td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2406.18495" target="_blank" rel="noopener" data-title="WildGuard: Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs" data-authors="Seungju Han, Kavel Rao, Allyson Ettinger, and 5 others">Han et al. 2024</a>)</td>
+style="text-align: left;"><label id="note-124" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.18495" target="_blank" rel="noopener" data-title="WildGuard: Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs" data-authors="Seungju Han, Kavel Rao, Allyson Ettinger, and 5 others">Han et al. 2024</a>, <em>WildGuard: Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Prompt-only vs response guard</td>
@@ -2267,7 +2197,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2406.1849
 fine-tuned Llama Guard</td>
 <td style="text-align: left;">AUPRC 0.052 vs 0.885</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2610.16761" target="_blank" rel="noopener" data-title="Separating Prompt Harmfulness from Interaction Safety via Partial Generation" data-authors="Ram Vikas Mishra, Shashank Aggarwal, Jahnavi Kumar, Amit Awekar">Mishra et al. 2026</a>)</td>
+style="text-align: left;"><label id="note-125" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.16761" target="_blank" rel="noopener" data-title="Separating Prompt Harmfulness from Interaction Safety via Partial Generation" data-authors="Ram Vikas Mishra, Shashank Aggarwal, Jahnavi Kumar, Amit Awekar">Mishra et al. 2026</a>, <em>Separating Prompt Harmfulness from Interaction Safety via Partial Generation</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Streaming output classifier</td>
@@ -2278,7 +2208,7 @@ src="2610.16761v1#S4.SS2.p2">about 85–95% of their full-response
 AUPRC</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>
 after 30%</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2610.16761" target="_blank" rel="noopener" data-title="Separating Prompt Harmfulness from Interaction Safety via Partial Generation" data-authors="Ram Vikas Mishra, Shashank Aggarwal, Jahnavi Kumar, Amit Awekar">Mishra et al. 2026</a>)</td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-125" title="Same source as note 125">125</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">Input + output classifiers, prototype</td>
@@ -2290,7 +2220,7 @@ class="claim" src="2501.18837v1#abstract">over 3,000 estimated
 hours</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>,
 about 44% of traffic refused</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>)</td>
+style="text-align: left;"><label id="note-126" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>, <em>Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Input + output classifiers, later
@@ -2301,7 +2231,7 @@ weapons, automated evaluations only</td>
 <td style="text-align: left;">over 95% of held-out jailbreaks refused,
 +0.38 points refusals, 23.7% overhead</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>)</td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-126" title="Same source as note 126">126</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">Probe-first cascade</td>
@@ -2312,7 +2242,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2501.1883
 escalated; compute 3.5% of the reimplemented first generation’s;
 red-teaming: 1 high-risk vulnerability in ~198K queries</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>)</td>
+style="text-align: left;"><label id="note-127" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>, <em>Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Capability interpreter</td>
@@ -2324,7 +2254,7 @@ Claude 3.5 Sonnet</td>
 undefended, 2.82× input tokens (median, against Claude 3.5 Sonnet’s
 native tool calling)</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>)</td>
+style="text-align: left;"><label id="note-128" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>, <em>Defeating Prompt Injections by Design</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Quality-diversity red-teaming</td>
@@ -2333,7 +2263,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2503.1881
 <td style="text-align: left;">ASR ~92%, after fine-tuning 0.3% held-out,
 39% on a new search</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2402.16822" target="_blank" rel="noopener" data-title="Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts" data-authors="Mikayel Samvelyan, Sharath Chandra Raparthy, Andrei Lupu, and 9 others">Samvelyan et al. 2024 (Rainbow Teaming)</a>)</td>
+style="text-align: left;"><label id="note-129" for="sn-204" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-204" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2402.16822" target="_blank" rel="noopener" data-title="Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts" data-authors="Mikayel Samvelyan, Sharath Chandra Raparthy, Andrei Lupu, and 9 others">Samvelyan et al. 2024 (Rainbow Teaming)</a>, <em>Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Agentic red-teaming</td>
@@ -2341,7 +2271,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2402.1682
 <td style="text-align: left;">HarmBench, Llama-3.1-70B</td>
 <td style="text-align: left;">+20% ASR, −46% cost, 314 categories</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2503.15754" target="_blank" rel="noopener" data-title="AutoRedTeamer: Autonomous Red Teaming with Lifelong Attack Integration" data-authors="Andy Zhou, Kevin Wu, Francesco Pinto, and 7 others">Zhou et al. 2025b</a>)</td>
+style="text-align: left;"><label id="note-130" for="sn-205" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-205" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.15754" target="_blank" rel="noopener" data-title="AutoRedTeamer: Autonomous Red Teaming with Lifelong Attack Integration" data-authors="Andy Zhou, Kevin Wu, Francesco Pinto, and 7 others">Zhou et al. 2025b</a>, <em>AutoRedTeamer: Autonomous Red Teaming with Lifelong Attack Integration</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">CoT monitor</td>
@@ -2351,7 +2281,7 @@ hint types; reward hacks: an earlier Claude 3.7 Sonnet snapshot</td>
 <td style="text-align: left;">faithfulness 25% and 39%, reward hacks
 verbalised in &lt;2% (5 of 6 environments)</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2505.05410" target="_blank" rel="noopener" data-title="Reasoning Models Don’t Always Say What They Think" data-authors="Yanda Chen, Joe Benton, Ansh Radhakrishnan, and 12 others">Chen et al. 2025a</a>)</td>
+style="text-align: left;"><label id="note-131" for="sn-206" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.05410" target="_blank" rel="noopener" data-title="Reasoning Models Don’t Always Say What They Think" data-authors="Yanda Chen, Joe Benton, Ansh Radhakrishnan, and 12 others">Chen et al. 2025a</a>, <em>Reasoning Models Don’t Always Say What They Think</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Activation probe</td>
@@ -2361,7 +2291,7 @@ datasets</td>
 <td style="text-align: left;">AUROC 0.96–0.999, 95–99% recall at 1% FPR,
 recall ~0 two layers later</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2502.03407" target="_blank" rel="noopener" data-title="Detecting Strategic Deception Using Linear Probes" data-authors="Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, Marius Hobbhahn">Goldowsky-Dill et al. 2025</a>)</td>
+style="text-align: left;"><label id="note-132" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.03407" target="_blank" rel="noopener" data-title="Detecting Strategic Deception Using Linear Probes" data-authors="Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, Marius Hobbhahn">Goldowsky-Dill et al. 2025</a>, <em>Detecting Strategic Deception Using Linear Probes</em></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2633,37 +2563,35 @@ actions depend on the data (“do what the e-mail says”).</li>
 <h2>12. Further reading</h2>
 <ul>
 <li>Mishra et al., “Separating Prompt Harmfulness from Interaction
-Safety via Partial Generation”
-(<a class="cite" href="https://arxiv.org/abs/2610.16761" target="_blank" rel="noopener" data-title="Separating Prompt Harmfulness from Interaction Safety via Partial Generation" data-authors="Ram Vikas Mishra, Shashank Aggarwal, Jahnavi Kumar, Amit Awekar">Mishra et al. 2026</a>):
+Safety via Partial
+Generation”<sup class="sn-ref"><a href="#note-125" title="Same source as note 125">125</a></sup>:
 the clearest measurement of what a guard gains by reading the response,
 with seven models on one corpus (§1 here).</li>
-<li>Sharma et al., “Constitutional Classifiers”
-(<a class="cite" href="https://arxiv.org/abs/2501.18837" target="_blank" rel="noopener" data-title="Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming" data-authors="Mrinank Sharma, Meg Tong, Jesse Mu, and 40 others">Sharma et al. 2025 (Constitutional Classifiers)</a>)
-and Cunningham et al., “Constitutional Classifiers++”
-(<a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>):
+<li>Sharma et al., “Constitutional
+Classifiers”<sup class="sn-ref"><a href="#note-126" title="Same source as note 126">126</a></sup>
+and Cunningham et al., “Constitutional
+Classifiers++”<sup class="sn-ref"><a href="#note-127" title="Same source as note 127">127</a></sup>:
 two generations of a deployed classifier system, with red-teaming
 protocols, the attacks that broke the first, and the cascade that made
 the second affordable (§2–§3).</li>
-<li>Debenedetti et al., “Defeating Prompt Injections by Design”
-(<a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>),
+<li>Debenedetti et al., “Defeating Prompt Injections by
+Design”<sup class="sn-ref"><a href="#note-128" title="Same source as note 128">128</a></sup>,
 §2, §5, and §9: the argument for deterministic confinement, the design
 of CaMeL, and an unusually frank list of what it does not solve
 (§4).</li>
-<li>Samvelyan et al., “Rainbow Teaming”
-(<a class="cite" href="https://arxiv.org/abs/2402.16822" target="_blank" rel="noopener" data-title="Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts" data-authors="Mikayel Samvelyan, Sharath Chandra Raparthy, Andrei Lupu, and 9 others">Samvelyan et al. 2024 (Rainbow Teaming)</a>),
+<li>Samvelyan et al., “Rainbow
+Teaming”<sup class="sn-ref"><a href="#note-129" title="Same source as note 129">129</a></sup>,
 §3 and §5: quality-diversity search for attacks, and the gap between
 held-out and fresh-search robustness after adversarial fine-tuning
 (§5).</li>
-<li>Chen et al., “Reasoning Models Don’t Always Say What They Think”
-(<a class="cite" href="https://arxiv.org/abs/2505.05410" target="_blank" rel="noopener" data-title="Reasoning Models Don’t Always Say What They Think" data-authors="Yanda Chen, Joe Benton, Ansh Radhakrishnan, and 12 others">Chen et al. 2025a</a>)
+<li>Chen et al., “Reasoning Models Don’t Always Say What They
+Think”<sup class="sn-ref"><a href="#note-131" title="Same source as note 131">131</a></sup>
 and Goldowsky-Dill et al., “Detecting Strategic Deception Using Linear
-Probes”
-(<a class="cite" href="https://arxiv.org/abs/2502.03407" target="_blank" rel="noopener" data-title="Detecting Strategic Deception Using Linear Probes" data-authors="Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, Marius Hobbhahn">Goldowsky-Dill et al. 2025</a>):
+Probes”<sup class="sn-ref"><a href="#note-132" title="Same source as note 132">132</a></sup>:
 what chain-of-thought and activation monitors can and cannot support
 (§6).</li>
 <li>Stelling et al., “Evaluating AI Providers’ Frontier Safety
-Frameworks”
-(<a class="cite" href="https://arxiv.org/abs/2512.01166" target="_blank" rel="noopener" data-title="Evaluating AI Providers’ Frontier Safety Frameworks" data-authors="Lily Stelling, Malcolm Murray, Bruno Galizzi, and 3 others">Stelling et al. 2025</a>):
+Frameworks”<label id="note-133" for="sn-215" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.01166" target="_blank" rel="noopener" data-title="Evaluating AI Providers’ Frontier Safety Frameworks" data-authors="Lily Stelling, Malcolm Murray, Bruno Galizzi, and 3 others">Stelling et al. 2025</a>, <em>Evaluating AI Providers’ Frontier Safety Frameworks</em></span></span>:
 an audit of twelve frameworks against risk-management practice from
 other industries (§7).</li>
 </ul>
@@ -2772,6 +2700,6 @@ other industries (§7).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.4 · 2026-12-07 · 194 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.5 · 2026-12-08 · 194 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

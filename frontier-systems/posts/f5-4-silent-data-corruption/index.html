@@ -86,11 +86,14 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 .sidenote, .marginnote { float: right; clear: right; width: var(--margin); margin-right: calc(-1 * (var(--margin) + var(--gap)));
   margin-top: 0.15rem; margin-bottom: 0.8rem; font: 0.78rem/1.38 var(--sans); color: var(--ink-3); position: relative; }
 .sidenote-number { counter-increment: sidenote; }
+/* two notes in a row (a bracket citing two papers): a comma keeps the counter numbers apart */
+.sidenote + label.sidenote-number::before { content: ","; font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); }
 .sidenote-number::after { content: counter(sidenote); font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
 .sidenote::before { content: counter(sidenote) " "; font-weight: 600; color: var(--ink-2); }
 .sidenote .q { color: var(--ink-2); }
 .sidenote .src { display: block; margin-top: 0.15rem; }
-.sidenote .src a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .src a, .sidenote .cites a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .cites em { color: var(--ink-2); }
 input.margin-toggle { display: none; }
 label.margin-toggle:not(.sidenote-number) { display: none; }
 label.sidenote-number { display: inline; }
@@ -196,10 +199,8 @@ svg .series { font: 600 11px var(--sans); }
 /* ---- iteration 2: glossary terms, background section, new figures */
 .term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--read); }
-
 .term-pop { position: absolute; z-index: 20; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); padding: 0.55rem 0.7rem; font: 0.82rem/1.42 var(--sans); border-radius: 3px; }
-
 .primer > h2 + p em { color: var(--ink-3); }
 .scene { display: block; width: 100%; max-width: 336px; cursor: pointer; image-rendering: pixelated; }
 .toplist { display: grid; gap: 0.3rem; max-width: 420px; margin-bottom: 1.2rem; }
@@ -264,7 +265,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
 a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
 a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
-.cite, .sidenote .src a { color: inherit; }
+.cite, .sidenote .src a, .sidenote .cites a { color: inherit; }
 :focus-visible { outline-color: var(--accent); }
 p, li { text-wrap: pretty; }
 h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
@@ -402,7 +403,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Silent data corruption</h1>
 <p class="subtitle">prevalence, signatures, detection and verification</p>
-<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the units
@@ -494,8 +495,7 @@ silent corruption</h3>
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p31">training can
 yield incorrect data in three characteristic ways: crash, detected
 unrecoverable error (DUE), and silent data corruption
-(SDC)</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p31">Zheng et al. 2026 (SDCs in the Wild), Section 2.1 Silent Data Corruption</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>).
+(SDC)</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p31">Zheng et al. 2026 (SDCs in the Wild), Section 2.1 Silent Data Corruption</a></span></span>.
 A crash is an abnormal termination such as a segmentation fault. A <span
 class="term"
 data-def="An error that hardware or software detects but cannot correct, so the program stops with a report (DUE); contrasted with silent data corruption (5.4)."
@@ -511,14 +511,12 @@ assume, are of these two kinds. An SDC gives no such feedback: <span
 class="claim" src="url_usenix-org-system-files-osdi26-lei-pdf#p11">an
 SDC occurs when hardware produces incorrect results without triggering
 any hardware or software
-alarms</span><label id="note-2" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p11">Lei et al. 2026 (AEGIS), Section 1 Introduction, ¶2</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>).
+alarms</span><label id="note-2" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p11">Lei et al. 2026 (AEGIS), Section 1 Introduction, ¶2</a></span></span>.
 The industry has several names for it: <span class="claim"
 src="url_cdrdv2-public-intel-com-788204-788204-20data-20center-20sile#p26">Meta
 called this silent data corruption and Google referred to it as corrupt
 execution error. Intel uses the term Silent Data Error
-(SDE)</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" target="_blank" rel="noopener" title="paragraph p26">Intel 2024, Data Center Silent Data Errors, Section 2.1 What Is a Silent Data Error?</a></span></span>
-(<a class="cite" href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" target="_blank" rel="noopener" data-title="Data Center Silent Data Errors">Intel 2024, Data Center Silent Data Errors</a>).</p>
+(SDE)</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" target="_blank" rel="noopener" title="paragraph p26">Intel 2024, Data Center Silent Data Errors, Section 2.1 What Is a Silent Data Error?</a></span></span>.</p>
 <p>A crash can still be caused by an SDC. If a wrong value is later used
 as an index or a size, the program fails downstream, far from the faulty
 instruction; §2 shows two such cases. What makes these failures silent
@@ -539,19 +537,16 @@ checked. Meta’s CPU studies describe the gap: silent errors arise <span
 class="claim" src="2203.08989v1#abstract">when an internal defect
 manifests in a part of the circuit which does not have check logic to
 detect the incorrect circuit
-operation</span><label id="note-5" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dixit et al. 2022, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2203.08989" target="_blank" rel="noopener" data-title="Detecting silent data corruptions in the wild" data-authors="Harish Dattatraya Dixit, Laura Boyle, Gautham Vunnam, and 3 others">Dixit et al. 2022</a>),
+operation</span><label id="note-5" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dixit et al. 2022, abstract</a></span></span>,
 and <span class="claim" src="2102.11245v1#S1.p2">not all the blocks
 within a datacenter CPU have similar datapath
-protection</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2102.11245v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Dixit et al. 2021, 1. Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2102.11245" target="_blank" rel="noopener" data-title="Silent Data Corruptions at Scale" data-authors="Harish Dattatraya Dixit, Sneha Pendharkar, Matt Beadon, and 4 others">Dixit et al. 2021</a>).
+protection</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2102.11245v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Dixit et al. 2021, 1. Introduction</a></span></span>.
 The GPU studies agree. SpareTrain’s authors write that <span
 class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p8">processors
 such as CPUs and GPUs are more vulnerable to SDCs than memory systems
 because they have limited protection
-mechanisms</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p8">Park et al. 2026 (SpareTrain), Section 2.1 SILENT DATA CORRUPTIONS IN LLM TRAINING, ¶1</a></span></span>
-(<a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY">Park et al. 2026 (SpareTrain)</a>);
+mechanisms</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p8">Park et al. 2026 (SpareTrain), Section 2.1 SILENT DATA CORRUPTIONS IN LLM TRAINING, ¶1</a></span></span>;
 AEGIS <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p122">did not observe
 communication-induced
@@ -585,8 +580,7 @@ reliability models long assumed the first kind. Meta found the second:
 <span class="claim" src="2102.11245v1#S1.p2">silent data corruptions can
 occur due to device characteristics and are repeatable at scale. We
 observe that these failures are reproducible and not
-transient</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2102.11245" target="_blank" rel="noopener" data-title="Silent Data Corruptions at Scale" data-authors="Harish Dattatraya Dixit, Sneha Pendharkar, Matt Beadon, and 4 others">Dixit et al. 2021</a>).
+transient</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>.
 AEGIS found the same in GPUs: <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p20">all detected SDCs
 were identified as permanent SDCs, which stem from GPU faults and recur
@@ -621,8 +615,7 @@ result. SDCs in the Wild calls this the occurrence rate: <span
 class="claim" src="url_usenix-org-system-files-osdi26-zheng-pdf#p45">the
 fraction of deterministic replays of an alert-triggering workload that
 produce an incorrect
-tensor</span><label id="note-12" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p45">Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining, ¶2</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>).
+tensor</span><label id="note-12" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p45">Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining, ¶2</a></span></span>.
 We write it
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{occ}}</annotation></semantics></math>.</li>
 </ul>
@@ -637,8 +630,7 @@ update (Part 4). ByteRobust’s authors spell out the consequence: <span
 class="claim" src="2509.16293v4#S2.SS3.p3">a single corrupted gradient
 from one node can contaminate the global parameter update across all
 participating
-workers</span><label id="note-13" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Wan et al. 2025, 2.3. Challenges to Achieve High ETTR</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+workers</span><label id="note-13" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Wan et al. 2025, 2.3. Challenges to Achieve High ETTR</a></span></span>.
 AEGIS’s authors make the same point, that <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p25">distributed
 collective communication can rapidly propagate a single corrupted value
@@ -781,8 +773,7 @@ largest share appeared about a year later.</p>
 <p>The first fleet-scale evidence came from CPUs. Fault-injection
 studies had <span class="claim" src="2203.08989v1#S2.p1">modeled at one
 fault in a million silicon
-devices</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Dixit et al. 2022, 2. Related Work</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2203.08989" target="_blank" rel="noopener" data-title="Detecting silent data corruptions in the wild" data-authors="Harish Dattatraya Dixit, Laura Boyle, Gautham Vunnam, and 3 others">Dixit et al. 2022</a>).
+devices</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Dixit et al. 2022, 2. Related Work</a></span></span>.
 Meta’s observation was a thousand times higher: <span class="claim"
 src="2203.08989v1#S4.p1">with one faulty device in a thousand, silent
 data corruptions can affect numerous
@@ -797,8 +788,7 @@ corruptions</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-
 The 2021 paper puts the gap qualitatively: <span class="claim"
 src="2102.11245v1#S1.p2">CPU SDCs are orders of magnitude more frequent
 than simulations of soft-error failure rates
-predict</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2102.11245" target="_blank" rel="noopener" data-title="Silent Data Corruptions at Scale" data-authors="Harish Dattatraya Dixit, Sneha Pendharkar, Matt Beadon, and 4 others">Dixit et al. 2021</a>).
+predict</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>.
 Google’s and Alibaba’s fleet studies, which the source literature cites
 alongside Meta’s, were not available to us.</p>
 <p>Vendors do not publish a rate. Intel’s white paper says why one is
@@ -811,8 +801,7 @@ and <span class="claim"
 src="url_cdrdv2-public-intel-com-788204-788204-20data-20center-20sile#p17">in
 a data center running multiple millions of servers, 24 hours a day, the
 rare event becomes an expected
-occurrence</span><label id="note-19" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" target="_blank" rel="noopener" title="paragraph p17">Intel 2024, Data Center Silent Data Errors, Section 1 Document Overview, ¶3</a></span></span>
-(<a class="cite" href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" target="_blank" rel="noopener" data-title="Data Center Silent Data Errors">Intel 2024, Data Center Silent Data Errors</a>).
+occurrence</span><label id="note-19" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" target="_blank" rel="noopener" title="paragraph p17">Intel 2024, Data Center Silent Data Errors, Section 1 Document Overview, ¶3</a></span></span>.
 A decade earlier, an exascale study had asked <span class="claim"
 src="url_christian-engelmann-info-publications-snir14addressing-pdf#p22">what
 is the frequency of SDC? This information is not readily
@@ -820,8 +809,7 @@ available</span><label id="note-20" for="sn-25" class="margin-toggle sidenote-nu
 and recommended to <span class="claim"
 src="url_christian-engelmann-info-publications-snir14addressing-pdf#p23">perform
 experiments to estimate SDC rates on current
-platforms</span><label id="note-21" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" target="_blank" rel="noopener" title="paragraph p23">Snir et al. 2014, Executive Summary, ¶19</a></span></span>
-(<a class="cite" href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" target="_blank" rel="noopener" data-title="Addressing Failures in Exascale Computing ∗">Snir et al. 2014</a>).</p>
+platforms</span><label id="note-21" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" target="_blank" rel="noopener" title="paragraph p23">Snir et al. 2014, Executive Summary, ¶19</a></span></span>.</p>
 <p><strong>Worked example.</strong> What would a CPU-fleet prevalence
 mean for a training job? With a fraction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">f_{\mathrm{def}}</annotation></semantics></math>
@@ -862,7 +850,6 @@ src="url_usenix-org-system-files-osdi26-lei-pdf#p91">Among these
 incidents, only three incidents manifested as observable training
 failures (e.g., unexpected NaN loss); the rest were
 silent.</span><label id="note-22" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p91">Lei et al. 2026 (AEGIS), Section 7.2 AEGIS in Production, ¶2</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>)
 A count of interruptions, such as Llama 3’s, includes only incidents of
 the visible kind.</li>
 <li><em>The rate depends on the fleet’s history.</em> <span
@@ -888,8 +875,7 @@ continuous detection mode, <span class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p114">has
 detected 21 distinct SDC machines that all successfully passed these
 pre-flight health
-checks</span><label id="note-26" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="paragraph p114">Zhou et al. 2026 (OpGuard), Section 6.4 Silent Data Corruption (SDC) Detection, ¶3</a></span></span>
-(<a class="cite" href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" data-title="OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training">Zhou et al. 2026 (OpGuard)</a>).
+checks</span><label id="note-26" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="paragraph p114">Zhou et al. 2026 (OpGuard), Section 6.4 Silent Data Corruption (SDC) Detection, ¶3</a></span></span>.
 SDCHunter’s paper reports 40, calling them incidents in three places
 (for example, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p24">it has mitigated
@@ -898,8 +884,7 @@ date</span><label id="note-27" for="sn-32" class="margin-toggle sidenote-number"
 and defective GPUs in three others (for example, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p111">SDCHUNTER has
 detected 40 SDC-defective GPUs in the production
-cluster</span><label id="note-28" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p111">Zheng et al. 2026 (SDCs in the Wild), Section 6.1 Production Deployment</a></span></span>)
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>).
+cluster</span><label id="note-28" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p111">Zheng et al. 2026 (SDCs in the Wild), Section 6.1 Production Deployment</a></span></span>).
 None of the three papers gives the size of the fleet the counts come
 from, so none yields a prevalence. For TPUs, SDCs in the Wild quotes
 Google as observing <span class="claim"
@@ -932,8 +917,7 @@ Meta’s CPU paper describes the same pattern for early-life failures,
 which <span class="claim" src="2102.11245v1#S3.SS2.p1">may manifest
 within the first weeks, months or any time before the end of the
 expected device
-life</span><label id="note-32" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2102.11245v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Dixit et al. 2021, 3.2. Early Life Failures</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2102.11245" target="_blank" rel="noopener" data-title="Silent Data Corruptions at Scale" data-authors="Harish Dattatraya Dixit, Sneha Pendharkar, Matt Beadon, and 4 others">Dixit et al. 2021</a>).</p>
+life</span><label id="note-32" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2102.11245v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Dixit et al. 2021, 3.2. Early Life Failures</a></span></span>.</p>
 <p>The lifecycle data are the strongest reason why screening at delivery
 cannot be enough: in this study, three quarters of the defective GPUs
 were found after deployment, and if, as the authors conclude, their
@@ -951,8 +935,7 @@ count is bounded by the detector’s recall (§3–§6). Meta’s figure for
 CPUs, the only prevalence in the retrieved literature, is for one fleet
 and, in its coverage study, for <span class="claim"
 src="2203.08989v1#S6.p1">a large subset of defects for one CPU defect
-family</span><label id="note-33" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Dixit et al. 2022, 6. Results</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2203.08989" target="_blank" rel="noopener" data-title="Detecting silent data corruptions in the wild" data-authors="Harish Dattatraya Dixit, Laura Boyle, Gautham Vunnam, and 3 others">Dixit et al. 2022</a>).</p>
+family</span><label id="note-33" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Dixit et al. 2022, 6. Results</a></span></span>.</p>
 </details>
 </section>
 <section id="how-silent-corruption-shows-up-in-training" class="core">
@@ -984,8 +967,7 @@ errors, where the SDC triggers a system exception (e.g., shape mismatch
 or out-of-bounds access) causing an immediate crash; and (2) implicit
 anomalies, where the training continues but exhibits incorrect behavior
 (e.g., loss
-spikes)</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>).
+spikes)</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>.
 AEGIS’s online checks add a third outcome, which by definition cannot
 appear in a list of interruptions: most of its incidents produced no
 visible failure at all (§1).</p>
@@ -1006,8 +988,7 @@ OpGuard’s authors list the same pattern among the production failures
 they diagnosed, <span class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p24">one-bit
 routing errors in MoE routing kernels that later explode into shape
-mismatches</span><label id="note-36" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="paragraph p24">Zhou et al. 2026 (OpGuard), Section 1 Introduction, ¶16</a></span></span>
-(<a class="cite" href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" data-title="OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training">Zhou et al. 2026 (OpGuard)</a>).
+mismatches</span><label id="note-36" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="paragraph p24">Zhou et al. 2026 (OpGuard), Section 1 Introduction, ¶16</a></span></span>.
 In the case they describe in detail the cause was a hardware fault: in a
 scatter kernel that regroups tokens by expert, <span class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p103">a
@@ -1049,8 +1030,7 @@ class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p9">its
 accumulation over time can cause parameter divergence and convergence to
 yield suboptimal
-models</span><label id="note-40" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p9">Park et al. 2026 (SpareTrain), Section 2.1 SILENT DATA CORRUPTIONS IN LLM TRAINING, ¶2</a></span></span>
-(<a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY">Park et al. 2026 (SpareTrain)</a>);
+models</span><label id="note-40" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p9">Park et al. 2026 (SpareTrain), Section 2.1 SILENT DATA CORRUPTIONS IN LLM TRAINING, ¶2</a></span></span>;
 SDCs in the Wild cites the same study as showing <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p124">catastrophic
 parameter drift silently, even when loss curves remain
@@ -1064,8 +1044,7 @@ and <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p32">the faulty GPU
 instead returned either a near-zero value, a large but incorrect value
 with flipped sign, or
-inf</span><label id="note-42" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p32">Lei et al. 2026 (AEGIS), Section 3.1 Observations on SDC Incidents, ¶2</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>).
+inf</span><label id="note-42" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p32">Lei et al. 2026 (AEGIS), Section 3.1 Observations on SDC Incidents, ¶2</a></span></span>.
 An infinity is caught by any NaN/inf check. A sign flip of a large value
 produces a spike. A near-zero value where a large one was expected may
 produce neither. At the other end are the
@@ -1116,8 +1095,7 @@ exhausted</span><label id="note-47" for="sn-61" class="margin-toggle sidenote-nu
 Meta reports the same cost in CPU fleets, where such errors <span
 class="claim" src="2102.11245v1#abstract">can require months of debug
 engineering
-time</span><label id="note-48" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2102.11245v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dixit et al. 2021, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2102.11245" target="_blank" rel="noopener" data-title="Silent Data Corruptions at Scale" data-authors="Harish Dattatraya Dixit, Sneha Pendharkar, Matt Beadon, and 4 others">Dixit et al. 2021</a>).</p>
+time</span><label id="note-48" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2102.11245v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dixit et al. 2021, abstract</a></span></span>.</p>
 <p>Three observations help separate the two causes, none conclusive
 alone.</p>
 <ul>
@@ -1196,8 +1174,7 @@ src="url_gpusmith-com-articles-en-silent-data-corruption-gpu-fleets-d#p17">a
 corrupted value becomes NaN and spreads through collectives to the whole
 cluster, hiding its source. Restarting from a checkpoint without
 removing the bad accelerator just produces NaNs
-again</span><label id="note-55" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://gpusmith.com/articles/en/silent-data-corruption-gpu-fleets-detection" target="_blank" rel="noopener" title="paragraph p17">GPU Smith 2026, SDC in GPU fleets, How SDC shows up in training and inference</a></span></span>
-(<a class="cite" href="https://gpusmith.com/articles/en/silent-data-corruption-gpu-fleets-detection" target="_blank" rel="noopener" data-title="Silent Data Corruption in GPU Fleets: Detect and Screen">GPU Smith 2026, SDC in GPU fleets</a>).
+again</span><label id="note-55" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://gpusmith.com/articles/en/silent-data-corruption-gpu-fleets-detection" target="_blank" rel="noopener" title="paragraph p17">GPU Smith 2026, SDC in GPU fleets, How SDC shows up in training and inference</a></span></span>.
 The second matches the “nothing visible” outcome above.</p>
 </details>
 </section>
@@ -1238,19 +1215,17 @@ class="claim"
 src="url_cdrdv2-public-intel-com-788204-788204-20data-20center-20sile#p43">execute
 two operations back-to-back and are supposed to arrive at the original
 input</span><label id="note-58" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" target="_blank" rel="noopener" title="paragraph p43">Intel 2024, Data Center Silent Data Errors, Section 4.3 Error Detection Methodology, ¶4</a></span></span>,
-such as compressing and decompressing
-(<a class="cite" href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" target="_blank" rel="noopener" data-title="Data Center Silent Data Errors">Intel 2024, Data Center Silent Data Errors</a>).
-GPU vendor diagnostics (NVIDIA’s Extended Utility Diagnostics, EUD, and
-AMD’s validation suite) and stress tools such as GPU-Burn are of the
-first two kinds. Intel’s tool <span class="claim"
+such as compressing and decompressing. GPU vendor diagnostics (NVIDIA’s
+Extended Utility Diagnostics, EUD, and AMD’s validation suite) and
+stress tools such as GPU-Burn are of the first two kinds. Intel’s tool
+<span class="claim"
 src="url_cdrdv2-public-intel-com-788204-788204-20data-20center-20sile#p38">takes
 about 45 minutes to
 complete</span><label id="note-59" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" target="_blank" rel="noopener" title="paragraph p38">Intel 2024, Data Center Silent Data Errors, Section 4.2 Detecting SDEs with the Intel Data Center Diagnostics Tool (DCDiag)</a></span></span>;
 AEGIS describes GPU suites as <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p26">taking over 8 hours
 and substantial cluster resources to identify a single faulty
-GPU</span><label id="note-60" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p26">Lei et al. 2026 (AEGIS), Section 2.2 Existing Approaches to Detect SDCs, ¶1</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>).</p>
+GPU</span><label id="note-60" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p26">Lei et al. 2026 (AEGIS), Section 2.2 Existing Approaches to Detect SDCs, ¶1</a></span></span>.</p>
 <p>The test’s length trades against what it finds. Intel’s
 characterisation: <span class="claim"
 src="url_cdrdv2-public-intel-com-788204-788204-20data-20center-20sile#p35">longer
@@ -1273,8 +1248,7 @@ Across SDCs in the Wild’s defective GPUs, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p45">this replay
 occurrence rate ranges from 100% down to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>%</span><sup class="sn-ref"><a href="#note-12" title="Same source as note 12">12</a></sup>:
-eight orders of magnitude
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>).</li>
+eight orders of magnitude.</li>
 <li><strong>Data dependence.</strong> A defect may fire only for some
 operands. AEGIS found that <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p33">SDCs occur only
@@ -1288,8 +1262,7 @@ Meta’s CPU example makes the point in one line: <span class="claim"
 src="2203.08989v1#S4.p2">3 times 5 is 15, but 3 times 4 is evaluated to
 10, and thus until and unless 3 times 4 is verified specifically, we
 cannot confirm computation
-accuracy</span><label id="note-65" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Dixit et al. 2022, 4. Why is this a hard problem ?</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2203.08989" target="_blank" rel="noopener" data-title="Detecting silent data corruptions in the wild" data-authors="Harish Dattatraya Dixit, Laura Boyle, Gautham Vunnam, and 3 others">Dixit et al. 2022</a>).
+accuracy</span><label id="note-65" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Dixit et al. 2022, 4. Why is this a hard problem ?</a></span></span>.
 Operating conditions matter too: <span class="claim"
 src="2203.08989v1#S4.p2">changing operating voltages, frequency and
 current associated with the device can lead to acceleration of
@@ -1418,8 +1391,7 @@ src="url_usenix-org-system-files-osdi26-lei-pdf#p97">detect only 25% of
 them (2 out of 8). We note that this recall is lower than the 70%
 reported elsewhere. We attribute this discrepancy primarily to
 pre-screening bias in our operational
-environment.</span><label id="note-68" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p97">Lei et al. 2026 (AEGIS), Section 7.3 Analysis of Detection Capability, ¶2</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>).
+environment.</span><label id="note-68" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p97">Lei et al. 2026 (AEGIS), Section 7.3 Analysis of Detection Capability, ¶2</a></span></span>.
 The bias is explicit: <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p97">these eight GPUs
 were initially certified as healthy and then admitted into the LLM
@@ -1439,18 +1411,15 @@ and <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#t5">PEPPA-X
 37.5%</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>,
 the last a tool that searches for inputs to which a device is most
-sensitive
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>).
-The abstract’s summary is that such methods <span class="claim"
-src="url_usenix-org-system-files-osdi26-zheng-pdf#p9">miss over 60% of
-defective
+sensitive. The abstract’s summary is that such methods <span
+class="claim" src="url_usenix-org-system-files-osdi26-zheng-pdf#p9">miss
+over 60% of defective
 devices</span><label id="note-70" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p9">Zheng et al. 2026 (SDCs in the Wild), abstract</a></span></span>.</li>
 <li><em>OpGuard’s machines.</em> All 21 SDC machines it found online had
 passed the pre-flight vendor checks (§1), <span class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p113">machines
 that pass these vendor diagnostics are considered
-healthy</span><label id="note-71" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="paragraph p113">Zhou et al. 2026 (OpGuard), Section 6.4 Silent Data Corruption (SDC) Detection, ¶2</a></span></span>
-(<a class="cite" href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" data-title="OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training">Zhou et al. 2026 (OpGuard)</a>):
+healthy</span><label id="note-71" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="paragraph p113">Zhou et al. 2026 (OpGuard), Section 6.4 Silent Data Corruption (SDC) Detection, ¶2</a></span></span>:
 an offline recall of zero on that population, again by
 construction.</li>
 </ul>
@@ -1487,8 +1456,7 @@ frequent ones alongside real work. Meta ran two systems. Fleetscanner
 tests machines when they enter maintenance, out of production; Ripple
 <span class="claim" src="2203.08989v1#S5.SS2.p2">co-locates with the
 workload, and executes test instructions for millisecond level
-intervals</span><label id="note-74" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Dixit et al. 2022, 5.2. In-production testing</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2203.08989" target="_blank" rel="noopener" data-title="Detecting silent data corruptions in the wild" data-authors="Harish Dattatraya Dixit, Laura Boyle, Gautham Vunnam, and 3 others">Dixit et al. 2022</a>).
+intervals</span><label id="note-74" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Dixit et al. 2022, 5.2. In-production testing</a></span></span>.
 For one CPU defect family over about three years, <span class="claim"
 src="2203.08989v1#S6.SS1.p1">fleetscanner provides 93 percent coverage
 among all detected silent data corruptions for defect family under
@@ -1563,8 +1531,7 @@ src="url_usenix-org-system-files-osdi26-lei-pdf#p28">by comparing the
 results of two equivalent computation paths, for example
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑪</mi><mn mathvariant="bold">𝟏</mn><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="bold-italic">𝑨</mi><mi mathvariant="bold-italic">𝑩</mi></mrow><mo stretchy="false" form="postfix">)</mo><mn mathvariant="bold">𝟏</mn><mo>=</mo><mi mathvariant="bold-italic">𝑨</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑩</mi><mn mathvariant="bold">𝟏</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf C\mathbf 1 = (\mathbf{AB})\mathbf 1 = \mathbf A(\mathbf B\mathbf 1)</annotation></semantics></math>,
 where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn mathvariant="bold">𝟏</mn><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">]</mo><mi mathvariant="sans-serif">𝖳</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf 1 = [1, 1, \dots, 1]^{\mathsf T}</annotation></semantics></math></span><label id="note-80" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p28">Lei et al. 2026 (AEGIS), Section 2.2 Existing Approaches to Detect SDCs, ¶3</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn mathvariant="bold">𝟏</mn><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">]</mo><mi mathvariant="sans-serif">𝖳</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf 1 = [1, 1, \dots, 1]^{\mathsf T}</annotation></semantics></math></span><label id="note-80" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p28">Lei et al. 2026 (AEGIS), Section 2.2 Existing Approaches to Detect SDCs, ¶3</a></span></span>.
 The left side sums the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 outputs of each row, about
@@ -1629,8 +1596,7 @@ SpareTrain’s authors note that <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p13">the
 limited numerical precision can compromise the accuracy of ABFT,
 potentially leading to false negatives (Ma et al.,
-2025)</span><label id="note-83" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p13">Park et al. 2026 (SpareTrain), Section 2.2 SOFTWARE TECHNIQUES FOR DETECTING SDCS, ¶4</a></span></span>
-(<a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY">Park et al. 2026 (SpareTrain)</a>).</p>
+2025)</span><label id="note-83" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p13">Park et al. 2026 (SpareTrain), Section 2.2 SOFTWARE TECHNIQUES FOR DETECTING SDCS, ¶4</a></span></span>.</p>
 <h3 id="summing-before-rounding">Summing before rounding</h3>
 <p>How large is the noise? Each output
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">C_{ij}</annotation></semantics></math>
@@ -1925,8 +1891,7 @@ class="claim" src="url_ittc-ku-edu-sun-publications-ic322-pdf#p77">even
 for a given type of error, the detector will not detect all the errors
 of that type, but only a fraction of them (one says that the detector
 recall is strictly smaller than
-one)</span><label id="note-105" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p77">Benoit et al., Young/Daly overview, Section 5.1 Background, ¶7</a></span></span>
-(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).</p>
+one)</span><label id="note-105" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p77">Benoit et al., Young/Daly overview, Section 5.1 Background, ¶7</a></span></span>.</p>
 <details class="deep" id="what-the-checks-found"><summary>What the checks found <span class="lvl-tag">Research level</span></summary>
 <p>AEGIS ran two detectors: the checksums (“algorithmic detection”) and
 the bitwise comparison of recomputed work of §5 (“deterministic
@@ -1955,9 +1920,8 @@ into inference and finds that <span class="claim"
 src="2610.12756v1#abstract">agents can recover from faulty model outputs
 and still complete tasks
 correctly</span><sup class="sn-ref"><a href="#note-109" title="Same source as note 109">109</a></sup>
-at extra cost
-(<a class="cite" href="https://arxiv.org/abs/2610.12756" target="_blank" rel="noopener" data-title="How Do Hardware Faults Manifest Differently in LLM Agents?" data-authors="Aiden Rubey, Zachary Coalson, Cong Chen, and 3 others">Rubey et al. 2026</a>).
-It concerns serving, not training, and is left to Part 7.</p>
+at extra cost. It concerns serving, not training, and is left to Part
+7.</p>
 </details>
 </section>
 <section id="recomputation-and-dual-modular-redundancy" class="core">
@@ -1982,15 +1946,12 @@ Snir and colleagues put it simply: <span class="claim"
 src="url_christian-engelmann-info-publications-snir14addressing-pdf#p15">silent
 hardware errors can be masked in software: the simple approach is to
 duplicate computations and compare
-results</span><label id="note-110" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" target="_blank" rel="noopener" title="paragraph p15">Snir et al. 2014, Executive Summary, ¶11</a></span></span>
-(<a class="cite" href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" target="_blank" rel="noopener" data-title="Addressing Failures in Exascale Computing ∗">Snir et al. 2014</a>),
+results</span><label id="note-110" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" target="_blank" rel="noopener" title="paragraph p15">Snir et al. 2014, Executive Summary, ¶11</a></span></span>,
 and Benoit and colleagues call it <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p75">the only
 general-purpose
 method</span><label id="note-111" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p75">Benoit et al., Young/Daly overview, Section 5.1 Background, ¶5</a></span></span>
-for detection
-(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).
-In current terms, <span class="term"
+for detection. In current terms, <span class="term"
 data-def="Running each operation twice and comparing the results; any difference reveals an error, but not which copy is wrong, and the cost is about double unless idle time or existing recomputation absorbs it (5.4)."
 tabindex="0">dual modular redundancy</span> (DMR) runs each operation
 twice and compares. Its strength is generality: <span class="claim"
@@ -1998,9 +1959,8 @@ src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p11">it
 can be applied to any type of operation, whether linear or
 non-linear</span><label id="note-112" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p11">Park et al. 2026 (SpareTrain), Section 2.2 SOFTWARE TECHNIQUES FOR DETECTING SDCS, ¶2</a></span></span>,
 and under the assumption that the two executions do not fail identically
-it detects every corruption in the operations it covers
-(<a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY">Park et al. 2026 (SpareTrain)</a>).
-Its weakness is cost: <span class="claim"
+it detects every corruption in the operations it covers. Its weakness is
+cost: <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p11">it
 incurs substantial computational overhead, approximately 100%, since
 each operation must be performed
@@ -2033,8 +1993,7 @@ src="url_usenix-org-system-files-osdi26-lei-pdf#p18">this
 self-equivalence arises both at the operator level (for example,
 FlashAttention recomputing forward intermediates in backward) and at the
 framework level (for example, activation
-recomputation)</span><label id="note-114" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p18">Lei et al. 2026 (AEGIS), Section 1 Introduction, ¶9</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>).
+recomputation)</span><label id="note-114" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p18">Lei et al. 2026 (AEGIS), Section 1 Introduction, ¶9</a></span></span>.
 If both executions are deterministic, <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p62">when a computation
 is executed twice deterministically, such as an original execution and a
@@ -2204,14 +2163,12 @@ and the goal is not total determinism; OpGuard <span class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p19">identifies
 and neutralizes avoidable sources of variation for bitwise comparison to
 be
-well-posed</span><label id="note-130" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="paragraph p19">Zhou et al. 2026 (OpGuard), Section 1 Introduction, ¶11</a></span></span>
-(<a class="cite" href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" data-title="OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training">Zhou et al. 2026 (OpGuard)</a>).
+well-posed</span><label id="note-130" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="paragraph p19">Zhou et al. 2026 (OpGuard), Section 1 Introduction, ¶11</a></span></span>.
 SDCHunter <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p23">eliminates noise
 by locking random-number-generator (RNG) seeds, enforcing deterministic
 GPU kernels, and standardizing communication
-order</span><label id="note-131" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p23">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction, ¶14</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>).
+order</span><label id="note-131" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p23">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction, ¶14</a></span></span>.
 In practice it disables autotuning and fixes collective algorithms,
 because <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p72">NIC failures or
@@ -2418,7 +2375,6 @@ and HWSentinel, a real-time detector that <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p126">monitors large
 data-center fleets using software failure
 indicators</span><label id="note-147" for="sn-205" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-205" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p126">Lei et al. 2026 (AEGIS), Section 9 RelatedWork</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>)
 and whose paper was not retrieved, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#t5">17.5%</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>.
 For localisation, <span class="claim"
@@ -2480,8 +2436,7 @@ while varying only the data-parallel
 size</span><label id="note-151" for="sn-213" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-213" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p5" target="_blank" rel="noopener" title="paragraph S4.SS2.p5">Wan et al. 2025, 4.2. Hierarchical Stop-time Checks</a></span></span>;
 <span class="claim" src="2509.16293v4#S4.SS2.p6">only 1.23% of failures
 required dual-phase
-replay</span><label id="note-152" for="sn-214" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p6" target="_blank" rel="noopener" title="paragraph S4.SS2.p6">Wan et al. 2025, 4.2. Hierarchical Stop-time Checks</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+replay</span><label id="note-152" for="sn-214" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p6" target="_blank" rel="noopener" title="paragraph S4.SS2.p6">Wan et al. 2025, 4.2. Hierarchical Stop-time Checks</a></span></span>.
 When the loss becomes NaN and the standard GPU and network tests pass,
 it runs <span class="claim" src="2509.16293v4#S4.SS3.p1">a bit-wise
 alignment
@@ -2605,8 +2560,7 @@ so <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p74">if the error struck
 before the last checkpoint, and is detected after that checkpoint, then
 the checkpoint is corrupted and cannot be used to restore the
-application</span><label id="note-168" for="sn-235" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-235" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p74">Benoit et al., Young/Daly overview, Section 5.1 Background, ¶4</a></span></span>
-(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).
+application</span><label id="note-168" for="sn-235" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-235" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p74">Benoit et al., Young/Daly overview, Section 5.1 Background, ¶4</a></span></span>.
 Their remedy is to verify before saving: <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p78">if the verification
 succeeds, then one can safely store the
@@ -2662,8 +2616,7 @@ spikes: <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p44">implicit
 anomalies are more difficult to handle because the training job may
 continue to produce invalid
-checkpoints</span><label id="note-170" for="sn-237" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p44">Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining, ¶1</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>).
+checkpoints</span><label id="note-170" for="sn-237" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p44">Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining, ¶1</a></span></span>.
 A detector that works step by step lets the job tag each checkpoint as
 verified; SDCHunter resumes <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p98">from the latest
@@ -2673,8 +2626,7 @@ and AEGIS’s prompt flags are meant for <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p42">enabling rapid
 restart and rollback to the previous checkpoint so training can resume
 with minimal wasted
-computation</span><label id="note-171" for="sn-239" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-239" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p42">Lei et al. 2026 (AEGIS), Section 4 Overview</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>).</p>
+computation</span><label id="note-171" for="sn-239" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-239" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p42">Lei et al. 2026 (AEGIS), Section 4 Overview</a></span></span>.</p>
 <p>The work lost to one detected incident, if the last clean checkpoint
 can be identified, is about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mi>/</mi><mn>2</mn><mo>+</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\tau/2 + T_{\mathrm{det}} + T_{\mathrm{rs}}</annotation></semantics></math>:
@@ -2709,8 +2661,7 @@ puts it this way: <span class="claim"
 src="url_gpusmith-com-articles-en-silent-data-corruption-gpu-fleets-d#p17">restarting
 from a checkpoint without removing the bad accelerator just produces
 NaNs
-again</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
-(<a class="cite" href="https://gpusmith.com/articles/en/silent-data-corruption-gpu-fleets-detection" target="_blank" rel="noopener" data-title="Silent Data Corruption in GPU Fleets: Detect and Screen">GPU Smith 2026, SDC in GPU fleets</a>).
+again</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>.
 AEGIS observed that a recurring fault’s <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p116">time between
 re-triggered incidents during training varied widely, ranging from
@@ -2794,8 +2745,7 @@ three years</td>
 <td style="text-align: left;">CPUs; one fleet; coverage relative to all
 detected defects</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2102.11245" target="_blank" rel="noopener" data-title="Silent Data Corruptions at Scale" data-authors="Harish Dattatraya Dixit, Sneha Pendharkar, Matt Beadon, and 4 others">Dixit et al. 2021</a>),
-(<a class="cite" href="https://arxiv.org/abs/2203.08989" target="_blank" rel="noopener" data-title="Detecting silent data corruptions in the wild" data-authors="Harish Dattatraya Dixit, Laura Boyle, Gautham Vunnam, and 3 others">Dixit et al. 2022</a>)</td>
+style="text-align: left;"><label id="note-172" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2102.11245" target="_blank" rel="noopener" data-title="Silent Data Corruptions at Scale" data-authors="Harish Dattatraya Dixit, Sneha Pendharkar, Matt Beadon, and 4 others">Dixit et al. 2021</a>, <em>Silent Data Corruptions at Scale</em></span></span>,<label id="note-173" for="sn-246" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-246" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2203.08989" target="_blank" rel="noopener" data-title="Detecting silent data corruptions in the wild" data-authors="Harish Dattatraya Dixit, Laura Boyle, Gautham Vunnam, and 3 others">Dixit et al. 2022</a>, <em>Detecting silent data corruptions in the wild</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">AEGIS (OSDI 2026)</td>
@@ -2808,7 +2758,7 @@ mixture-of-experts models, up to 1,024 GPUs, for overhead</td>
 <td style="text-align: left;">GPU model not named; recall on
 pre-screened machines</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>)</td>
+style="text-align: left;"><label id="note-174" for="sn-247" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-247" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>, <em>Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">SDCs in the Wild / SDCHunter (OSDI
@@ -2821,7 +2771,7 @@ and 512 GPUs, 50B and 150B models</td>
 <td style="text-align: left;">counts called incidents and GPUs in
 different places; detector comparison on own injected faults</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>)</td>
+style="text-align: left;"><label id="note-175" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>, <em>SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">OpGuard (OSDI 2026)</td>
@@ -2832,7 +2782,7 @@ online mode about 1.00–1.01×; first-divergence diagnosis</td>
 <td style="text-align: left;">detection counts, no fleet size or
 recall</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" data-title="OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training">Zhou et al. 2026 (OpGuard)</a>)</td>
+style="text-align: left;"><label id="note-176" for="sn-249" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-249" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" data-title="OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training">Zhou et al. 2026 (OpGuard)</a>, <em>OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">SpareTrain (ICLR 2026)</td>
@@ -2842,7 +2792,7 @@ than naive DMR</td>
 <td style="text-align: left;">small scale; idle time at large scale
 untested</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY">Park et al. 2026 (SpareTrain)</a>)</td>
+style="text-align: left;"><label id="note-177" for="sn-250" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY">Park et al. 2026 (SpareTrain)</a>, <em>SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">ByteRobust (2025)</td>
@@ -2851,7 +2801,7 @@ dual-phase replay for 1.23% of failures</td>
 <td style="text-align: left;">ByteDance production</td>
 <td style="text-align: left;">SDC is one failure class among many</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>)</td>
+style="text-align: left;"><label id="note-178" for="sn-251" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-251" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>, <em>Robust LLM Training Infrastructure at ByteDance</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Intel white paper (2024)</td>
@@ -2860,7 +2810,7 @@ diminishing return</td>
 <td style="text-align: left;">vendor</td>
 <td style="text-align: left;">no rates</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" target="_blank" rel="noopener" data-title="Data Center Silent Data Errors">Intel 2024, Data Center Silent Data Errors</a>)</td>
+style="text-align: left;"><label id="note-179" for="sn-252" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-252" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" target="_blank" rel="noopener" data-title="Data Center Silent Data Errors">Intel 2024, Data Center Silent Data Errors</a>, <em>Data Center Silent Data Errors</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Benoit et al.; Snir et al.</td>
@@ -2869,8 +2819,7 @@ detector recall below one</td>
 <td style="text-align: left;">models; HPC</td>
 <td style="text-align: left;">not training-specific</td>
 <td
-style="text-align: left;">(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>),
-(<a class="cite" href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" target="_blank" rel="noopener" data-title="Addressing Failures in Exascale Computing ∗">Snir et al. 2014</a>)</td>
+style="text-align: left;"><label id="note-180" for="sn-253" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-253" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>, <em>Checkpointing à la Young/Daly: An Overview</em></span></span>,<label id="note-181" for="sn-254" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-254" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" target="_blank" rel="noopener" data-title="Addressing Failures in Exascale Computing ∗">Snir et al. 2014</a>, <em>Addressing Failures in Exascale Computing ∗</em></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2880,7 +2829,7 @@ one operator’s fleet and partly from the same tools (SDCHunter is
 deployed <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p126">in cooperation
 with SDC detection tools and
-OpGuard</span><label id="note-172" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p126">Zheng et al. 2026 (SDCs in the Wild), Section 8 Discussion, ¶1</a></span></span>),
+OpGuard</span><label id="note-182" for="sn-255" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-255" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p126">Zheng et al. 2026 (SDCs in the Wild), Section 8 Discussion, ¶1</a></span></span>),
 so they are not independent confirmations. Second, every recall figure
 is conditional on how the defective devices were found. A population
 found by online checks after passing offline screening shows low offline
@@ -3114,25 +3063,25 @@ devices (replicas) avoids that.</li>
 <section id="further-reading" class="core">
 <h2>12. Further reading</h2>
 <ul>
-<li>Lei et al., “AEGIS” (OSDI 2026)
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>),
+<li>Lei et al., “AEGIS” (OSDI
+2026)<sup class="sn-ref"><a href="#note-174" title="Same source as note 174">174</a></sup>,
 §3–§6: checksums from FP32 accumulators, the attention invariant,
 adaptive thresholds, and the deterministic comparison of recomputed
 work, with a production deployment (§4–§5 here).</li>
-<li>Zheng et al., “SDCs in the Wild” (OSDI 2026)
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>),
+<li>Zheng et al., “SDCs in the Wild” (OSDI
+2026)<sup class="sn-ref"><a href="#note-175" title="Same source as note 175">175</a></sup>,
 §2–§4: characterisation of 23 defective GPUs, why offline tests miss,
 and SDCHunter’s replay-based localisation (§1–§3, §6).</li>
-<li>Dixit et al., “Detecting silent data corruptions in the wild”
-(<a class="cite" href="https://arxiv.org/abs/2203.08989" target="_blank" rel="noopener" data-title="Detecting silent data corruptions in the wild" data-authors="Harish Dattatraya Dixit, Laura Boyle, Gautham Vunnam, and 3 others">Dixit et al. 2022</a>):
+<li>Dixit et al., “Detecting silent data corruptions in the
+wild”<sup class="sn-ref"><a href="#note-173" title="Same source as note 173">173</a></sup>:
 the CPU-fleet evidence and the case for frequent testing in production
 (§1, §3).</li>
-<li>Park et al., “SpareTrain” (ICLR 2026)
-(<a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY">Park et al. 2026 (SpareTrain)</a>):
+<li>Park et al., “SpareTrain” (ICLR
+2026)<sup class="sn-ref"><a href="#note-177" title="Same source as note 177">177</a></sup>:
 dual modular redundancy built on activation recomputation and idle time
 (§5).</li>
-<li>Benoit et al., “Checkpointing à la Young/Daly”
-(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>),
+<li>Benoit et al., “Checkpointing à la
+Young/Daly”<sup class="sn-ref"><a href="#note-180" title="Same source as note 180">180</a></sup>,
 the section on silent errors: verified checkpoints and the cost of
 detection (§7; 5.2 §7).</li>
 </ul>
@@ -3241,6 +3190,6 @@ detection (§7; 5.2 §7).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.4 · 2026-12-07 · 244 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.5 · 2026-12-08 · 244 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

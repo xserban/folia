@@ -86,11 +86,14 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 .sidenote, .marginnote { float: right; clear: right; width: var(--margin); margin-right: calc(-1 * (var(--margin) + var(--gap)));
   margin-top: 0.15rem; margin-bottom: 0.8rem; font: 0.78rem/1.38 var(--sans); color: var(--ink-3); position: relative; }
 .sidenote-number { counter-increment: sidenote; }
+/* two notes in a row (a bracket citing two papers): a comma keeps the counter numbers apart */
+.sidenote + label.sidenote-number::before { content: ","; font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); }
 .sidenote-number::after { content: counter(sidenote); font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
 .sidenote::before { content: counter(sidenote) " "; font-weight: 600; color: var(--ink-2); }
 .sidenote .q { color: var(--ink-2); }
 .sidenote .src { display: block; margin-top: 0.15rem; }
-.sidenote .src a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .src a, .sidenote .cites a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .cites em { color: var(--ink-2); }
 input.margin-toggle { display: none; }
 label.margin-toggle:not(.sidenote-number) { display: none; }
 label.sidenote-number { display: inline; }
@@ -196,10 +199,8 @@ svg .series { font: 600 11px var(--sans); }
 /* ---- iteration 2: glossary terms, background section, new figures */
 .term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--read); }
-
 .term-pop { position: absolute; z-index: 20; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); padding: 0.55rem 0.7rem; font: 0.82rem/1.42 var(--sans); border-radius: 3px; }
-
 .primer > h2 + p em { color: var(--ink-3); }
 .scene { display: block; width: 100%; max-width: 336px; cursor: pointer; image-rendering: pixelated; }
 .toplist { display: grid; gap: 0.3rem; max-width: 420px; margin-bottom: 1.2rem; }
@@ -264,7 +265,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
 a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
 a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
-.cite, .sidenote .src a { color: inherit; }
+.cite, .sidenote .src a, .sidenote .cites a { color: inherit; }
 :focus-visible { outline-color: var(--accent); }
 p, li { text-wrap: pretty; }
 h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
@@ -372,6 +373,10 @@ canvas.plot { width: 100%; display: block; }
 .fig-legend { font: 0.78rem/1.5 var(--sans); color: var(--ink-2); margin: 0.3rem 0 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
 .fig-legend .key { display: inline-flex; align-items: center; gap: 0.35rem; }
 .fig-legend .sw { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; }
+
+/* A cell with several notes (a bracket citing two papers, or two claims): hovering a number shows that note only, so the popups do not stack on each other. */
+.content table td:has(.sidenote ~ .sidenote):hover .sidenote { display: none; }
+.content table td:has(.sidenote ~ .sidenote) label.sidenote-number:hover + input + .sidenote { display: block; }
 </style>
 <style>body{margin:0}</style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
@@ -410,7 +415,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Inference cost of 3D CT vision–language models</h1>
 <p class="subtitle">KV cache, prefill, decoding and quantization</p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds
@@ -426,18 +431,15 @@ data-def="One vector in the sequence a transformer processes. In a ViT, one toke
 tabindex="0">visual tokens</span>. COLIPRI’s encoder, for example, <span
 class="claim" src="2608.00345v1#Sx1.p1">emits a 24³ grid, or 13,824
 visual
-tokens</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx1.p1" target="_blank" rel="noopener" title="paragraph Sx1.p1">Liang et al. 2026c, Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.00345" target="_blank" rel="noopener" data-title="ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026c</a>),
+tokens</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx1.p1" target="_blank" rel="noopener" title="paragraph Sx1.p1">Liang et al. 2026c, Introduction</a></span></span>,
 and NV-Reason-CT <span class="claim" src="2609.27511v2#S3.SS2.p2">keeps
 all 13,824 of
 them</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface</a></span></span>
-when it hands them to its language model, Qwen3.5-4B
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
-MedGemma 1.5 encodes a volume as up to <span class="claim"
+when it hands them to its language model, Qwen3.5-4B. MedGemma 1.5
+encodes a volume as up to <span class="claim"
 src="2604.05081v2#S2.SS3.SSS1.p2">85 axial slices, which amount to
 21,760 vision
-tokens</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.SS3.SSS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS1.p2">Sellergren et al. 2026, Section 2.3 Preprocessing, ‘2.3.1 Preprocessing of Volumetric Images’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2604.05081" target="_blank" rel="noopener" data-title="MedGemma 1.5 Technical Report" data-authors="Andrew Sellergren, Chufan Gao, Fereshteh Mahvar, and 39 others">Sellergren et al. 2026</a>).
+tokens</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.SS3.SSS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS1.p2">Sellergren et al. 2026, Section 2.3 Preprocessing, ‘2.3.1 Preprocessing of Volumetric Images’</a></span></span>.
 A chest radiograph, by comparison, is a few hundred tokens. Phase 1 of
 this series asked how such tokens are produced (P1.1) and what they
 encode (P1.2, P1.3); P2.1 to P2.3 ask how they are compressed,
@@ -466,8 +468,7 @@ tabindex="0">TFLOP</span> is 10¹² floating-point operations. The B200 is
 a large NVIDIA data-centre GPU and the L4 a small inference card.
 Compressed to 216 tokens, the same model needs <span class="claim"
 src="2608.00345v1#Sx4.T8">4.5 TFLOP and 36.7 MB, and runs on the
-L4</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.00345" target="_blank" rel="noopener" data-title="ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026c</a>).
+L4</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>.
 Yet the time to write a report fell only from 1.84 s to 1.43 s on the
 B200. This measurement is the running example of the lecture.</p>
 <p>Each of these numbers can be rebuilt from the model’s configuration
@@ -522,13 +523,11 @@ pass</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"><
 The answer is then produced by a loop in which <span class="claim"
 src="2211.05102v1#S2.SS2.p2">each step consists of a single forwards
 pass through the
-model</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
+model</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>.
 Serving papers name the two latencies after the phases: <span
 class="claim" src="2401.09670v3#abstract">time to first token (TTFT) for
 prefill and time per output token (TPOT) for
-decoding</span><label id="note-7" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhong et al. 2024, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener" data-title="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving" data-authors="Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others">Zhong et al. 2024</a>).</p>
+decoding</span><label id="note-7" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhong et al. 2024, abstract</a></span></span>.</p>
 <h3 id="queries-keys-values-and-the-cache">Queries, keys, values, and
 the cache</h3>
 <p>In each <span class="term"
@@ -552,19 +551,16 @@ In the original multi-head attention they are equal. Multi-query
 attention (MQA) keeps <span class="claim" src="1911.02150v1#abstract">a
 single key and value head shared across all query heads, greatly
 reducing the size of these
-tensors</span><label id="note-8" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1911.02150v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Shazeer 2019, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1911.02150" target="_blank" rel="noopener" data-title="Fast Transformer Decoding: One Write-Head is All You Need" data-authors="Noam Shazeer">Shazeer 2019</a>).
+tensors</span><label id="note-8" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1911.02150v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Shazeer 2019, abstract</a></span></span>.
 <span class="term"
 data-def="Attention in which several query heads share one key head and one value head, so fewer keys and values are cached. Multi-query attention is the extreme of one shared key/value head."
 tabindex="0">Grouped-query attention</span> (GQA) uses <span
 class="claim" src="2305.13245v3#abstract">an intermediate number of
 key-value heads, more than one and fewer than the query
-heads</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.13245v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Ainslie et al. 2023, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener" data-title="GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints" data-authors="Joshua Ainslie, James Lee-Thorp, Michiel de Jong, and 3 others">Ainslie et al. 2023</a>).
+heads</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.13245v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Ainslie et al. 2023, abstract</a></span></span>.
 Llama-3.1-8B has <span class="claim" src="2407.21783v3#S3.T3">32 query
 heads and 8 key/value
-heads</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Grattafiori et al. 2024, Table 3</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>):
+heads</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Grattafiori et al. 2024, Table 3</a></span></span>:
 groups of four query heads share one key head and one value head.</p>
 <h3 id="counting-operations-and-bytes">Counting operations and
 bytes</h3>
@@ -583,8 +579,7 @@ matrices, <span class="claim" src="2211.05102v1#S2.SS0.SSS0.Px2.p1">an
 decoder needs about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">2N</annotation></semantics></math>
 matmul FLOPs per
-token</span><label id="note-11" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px2.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>; <a class="cite" href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener" data-title="Scaling Laws for Neural Language Models" data-authors="Jared Kaplan, Sam McCandlish, Tom Henighan, and 7 others">Kaplan et al. 2020</a>).
+token</span><label id="note-11" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px2.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’</a></span></span><label id="note-12" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener" data-title="Scaling Laws for Neural Language Models" data-authors="Jared Kaplan, Sam McCandlish, Tom Henighan, and 7 others">Kaplan et al. 2020</a>, <em>Scaling Laws for Neural Language Models</em></span></span>.
 Attention adds products of queries with keys and of weights with values,
 whose cost grows with the number of earlier tokens.</p>
 <p>Memory is counted in bytes per number. The running example uses <span
@@ -593,10 +588,9 @@ data-def="A 16-bit floating-point format with float32’s 8 exponent bits and fe
 tabindex="0">bfloat16</span>, a 16-bit format with <span class="claim"
 src="url_en-wikipedia-org-wiki-bfloat16-floating-point-format#p5">8
 exponent
-bits</span><label id="note-12" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/Bfloat16_floating-point_format" target="_blank" rel="noopener" title="paragraph p5">bfloat16 floating-point format, bfloat16 floating-point format</a></span></span>,
-the same as 32-bit floats
-(<a class="cite" href="https://en.wikipedia.org/wiki/Bfloat16_floating-point_format" target="_blank" rel="noopener" data-title="bfloat16 floating-point format">bfloat16 floating-point format</a>):
-2 bytes per number. FP8 and INT8 take 1 byte, INT4 half a byte (§6).</p>
+bits</span><label id="note-13" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/Bfloat16_floating-point_format" target="_blank" rel="noopener" title="paragraph p5">bfloat16 floating-point format, bfloat16 floating-point format</a></span></span>,
+the same as 32-bit floats: 2 bytes per number. FP8 and INT8 take 1 byte,
+INT4 half a byte (§6).</p>
 <h3 id="the-gpu">The GPU</h3>
 <p>A GPU holds weights and the KV cache in its main memory (on
 data-centre GPUs such as the H100, <span class="term"
@@ -627,36 +621,34 @@ lecture.</p>
 <tr>
 <td>NVIDIA L4</td>
 <td><span class="claim" src="url_nvidia-com-en-us-data-center-l4#t1">24
-GB</span><label id="note-13" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/l4/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA L4 Tensor Core GPU, Product Specifications</a></span></span></td>
+GB</span><label id="note-14" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/l4/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA L4 Tensor Core GPU, Product Specifications</a></span></span></td>
 <td><span class="claim" src="url_nvidia-com-en-us-data-center-l4#t1">300
-GB/s</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup></td>
+GB/s</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup></td>
 <td>121 TFLOP/s</td>
 </tr>
 <tr>
 <td>NVIDIA H100 SXM</td>
 <td><span class="claim"
 src="url_nvidia-com-en-us-data-center-h100#t1">80
-GB</span><label id="note-14" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA H100 GPU, Product Specifications</a></span></span></td>
+GB</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA H100 GPU, Product Specifications</a></span></span></td>
 <td><span class="claim"
 src="url_nvidia-com-en-us-data-center-h100#t1">3.35
-TB/s</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup></td>
+TB/s</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup></td>
 <td>989.5 TFLOP/s</td>
 </tr>
 </tbody>
 </table>
 <p>NVIDIA’s pages give <span class="claim"
 src="url_nvidia-com-en-us-data-center-l4#t1">242 TFLOPS for the
-L4</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup>
-(<a class="cite" href="https://www.nvidia.com/en-us/data-center/l4/" target="_blank" rel="noopener" data-title="NVIDIA L4 Tensor Core GPU">NVIDIA L4 Tensor Core GPU</a>)
+L4</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>
 and <span class="claim"
 src="url_nvidia-com-en-us-data-center-h100#t1">1,979 TFLOPS for the H100
-SXM</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>
-(<a class="cite" href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener" data-title="NVIDIA H100 GPU">NVIDIA H100 GPU</a>),
+SXM</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>,
 both marked as figures with sparsity, a pattern of zero weights that
 dense models do not have. The L4 page states that <span class="claim"
 src="url_nvidia-com-en-us-data-center-l4#p20">specifications are
 one-half lower without
-sparsity</span><label id="note-15" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/l4/" target="_blank" rel="noopener" title="paragraph p20">NVIDIA L4 Tensor Core GPU, Product Specifications</a></span></span>.
+sparsity</span><label id="note-16" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/l4/" target="_blank" rel="noopener" title="paragraph p20">NVIDIA L4 Tensor Core GPU, Product Specifications</a></span></span>.
 The dense column above applies the same halving to the H100 (our
 assumption for the H100). ORCA’s measurements were made on a B200. The
 B200’s specifications are not among our sources, so this lecture
@@ -680,8 +672,7 @@ room for activations, not for the cache.</p>
 parameter. Llama-3.1-8B has <span class="claim"
 src="2407.21783v3#S3.T3">32 layers, model dimension 4,096, feed-forward
 dimension 14,336, 32 attention heads and 8 key/value
-heads</span><sup class="sn-ref"><a href="#note-10" title="Same source as note 10">10</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
+heads</span><sup class="sn-ref"><a href="#note-10" title="Same source as note 10">10</a></sup>.
 Counting its matrices (attention projections, the three matrices of the
 SwiGLU feed-forward block, a gated variant of the two-matrix MLP, and
 separate input and output embeddings of 128,256 × 4,096) gives 8.03
@@ -708,8 +699,7 @@ so one token costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><mn>32</mn><mo>⋅</mo><mn>8</mn><mo>⋅</mo><mn>128</mn><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>131</mn><mo>,</mo><mn>072</mn></mrow><annotation encoding="application/x-tex">2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072</annotation></semantics></math>
 bytes (128 KiB). ORCA reports <span class="claim"
 src="2608.00345v1#Sx4.T8">1,820 MB of KV cache for the uncompressed
-CT</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.00345" target="_blank" rel="noopener" data-title="ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026c</a>).
+CT</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>.
 Dividing, 1,820 MB corresponds to 13,888 tokens: the 13,824 visual
 tokens plus 64 text tokens, presumably the prompt. The same 64 extra
 tokens reproduce every KV value in ORCA’s table, down to <span
@@ -720,7 +710,7 @@ budget</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5"
 so the cache scales directly with the number of visual tokens:
 compressing 64-fold (13,824 to 216 tokens) shrinks it <span
 class="claim" src="2608.00345v1#abstract">about
-50-fold</span><label id="note-16" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liang et al. 2026c, abstract</a></span></span>,
+50-fold</span><label id="note-17" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liang et al. 2026c, abstract</a></span></span>,
 not 64-fold, because the 64 text tokens are not compressed.</p>
 <p>Three architectural choices change the factors in front of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
@@ -732,23 +722,20 @@ head (32 instead of 8), the same model would need 7.28 GB per CT; with a
 single shared head, 0.23 GB. GQA’s authors report that grouped heads
 give <span class="claim" src="2305.13245v3#abstract">quality close to
 multi-head attention with comparable speed to
-MQA</span><sup class="sn-ref"><a href="#note-9" title="Same source as note 9">9</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener" data-title="GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints" data-authors="Joshua Ainslie, James Lee-Thorp, Michiel de Jong, and 3 others">Ainslie et al. 2023</a>).</p>
+MQA</span><sup class="sn-ref"><a href="#note-9" title="Same source as note 9">9</a></sup>.</p>
 <p><em>Local layers.</em> In sliding-window attention a layer attends
 only to the last
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
 tokens, so <span class="claim" src="2310.06825v1#S2.p3">the cache has a
 fixed size of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math></span><label id="note-17" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.06825v1#S2.p3" target="_blank" rel="noopener" title="paragraph S2.p3">Jiang et al. 2023b, Section 2 Architectural details</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2310.06825" target="_blank" rel="noopener" data-title="Mistral 7B" data-authors="Albert Q. Jiang, Alexandre Sablayrolles, Arthur Mensch, and 15 others">Jiang et al. 2023b</a>).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math></span><label id="note-18" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.06825v1#S2.p3" target="_blank" rel="noopener" title="paragraph S2.p3">Jiang et al. 2023b, Section 2 Architectural details</a></span></span>.
 Gemma 3, the language model under MedGemma 1.5, <span class="claim"
 src="2503.19786v1#S1.p3">interleaves local layers with a span of only
 1024 tokens between global
-layers</span><label id="note-18" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Team et al. 2025, Section 1 Introduction</a></span></span>,
+layers</span><label id="note-19" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Team et al. 2025, Section 1 Introduction</a></span></span>,
 with <span class="claim" src="2503.19786v1#S1.p3">1 global for every 5
 local
-layers</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2503.19786" target="_blank" rel="noopener" data-title="Gemma 3 Technical Report" data-authors="Gemma Team, Aishwarya Kamath, Johan Ferret, and 213 others">Team et al. 2025</a>).
+layers</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>.
 Applied to Llama-3.1-8B (5 global and 27 local layers), this layout
 would reduce the cache of one CT from 1.82 GB to 0.40 GB (our
 derivation). The Gemma 3 report does not give the layer count and head
@@ -759,17 +746,15 @@ tabindex="0">Linear attention</span> replaces the growing cache by a
 state of fixed size: linear transformers, the family to which Gated
 DeltaNet belongs, cut inference memory <span class="claim"
 src="2412.06464v3#S1.p2">by reframing as a linear RNN with matrix-valued
-states</span><label id="note-19" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Yang et al. 2024, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener" data-title="Gated Delta Networks: Improving Mamba2 with Delta Rule" data-authors="Songlin Yang, Jan Kautz, Ali Hatamizadeh">Yang et al. 2024</a>).
+states</span><label id="note-20" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Yang et al. 2024, Section 1 Introduction</a></span></span>.
 Qwen3.5-4B, the language model of NV-Reason-CT, has the layout <span
 class="claim" src="hf_Qwen_Qwen3.5-4B#p12">8 × (3 × (Gated DeltaNet →
 FFN) → 1 × (Gated Attention →
-FFN))</span><label id="note-20" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p12">Qwen/Qwen3.5-4B, Model Overview</a></span></span>:
+FFN))</span><label id="note-21" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p12">Qwen/Qwen3.5-4B, Model Overview</a></span></span>:
 only 8 of its 32 layers keep a growing cache, each with <span
 class="claim" src="hf_Qwen_Qwen3.5-4B#p12">16 query heads and 4
 key/value heads of dimension
-256</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>
-(<a class="cite" href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" target="_blank" rel="noopener" data-title="Qwen/Qwen3.5-4B">Qwen/Qwen3.5-4B</a>).
+256</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>.
 One token then costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><mn>8</mn><mo>⋅</mo><mn>4</mn><mo>⋅</mo><mn>256</mn><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>32</mn><mo>,</mo><mn>768</mn></mrow><annotation encoding="application/x-tex">2 \cdot 8 \cdot 4 \cdot 256 \cdot 2 = 32{,}768</annotation></semantics></math>
 bytes, and one CT of 13,888 tokens 455 MB. The 24 DeltaNet layers each
@@ -804,7 +789,7 @@ generation needs only the last row. ORCA’s own summary fits this
 reading: <span class="claim" src="2608.00345v1#Sx4.SSx5.p1">peak memory
 falls only modestly but crosses the threshold that lets the budget run
 at
-all</span><label id="note-21" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx4.SSx5.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx5.p1">Liang et al. 2026c, Efficiency</a></span></span>.
+all</span><label id="note-22" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx4.SSx5.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx5.p1">Liang et al. 2026c, Efficiency</a></span></span>.
 At 216 visual tokens the peak is <span class="claim"
 src="2608.00345v1#Sx4.T8">16.3
 GB</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>,
@@ -815,16 +800,14 @@ several gigabytes for a long prompt unless the prefill is split into
 chunks. Mistral’s authors note that <span class="claim"
 src="2310.06825v1#S2.p4">a very large prompt can be chunked into smaller
 pieces to pre-fill the
-cache</span><label id="note-22" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.06825v1#S2.p4" target="_blank" rel="noopener" title="paragraph S2.p4">Jiang et al. 2023b, Section 2 Architectural details</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2310.06825" target="_blank" rel="noopener" data-title="Mistral 7B" data-authors="Albert Q. Jiang, Alexandre Sablayrolles, Arthur Mensch, and 15 others">Jiang et al. 2023b</a>).
+cache</span><label id="note-23" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.06825v1#S2.p4" target="_blank" rel="noopener" title="paragraph S2.p4">Jiang et al. 2023b, Section 2 Architectural details</a></span></span>.
 Chunking bounds activation memory at the price of more passes.</p>
 <details class="deep" id="concurrent-cts-per-gpu"><summary>Concurrent CTs per GPU <span class="lvl-tag">Research level</span></summary>
 <p>Serving many requests at once requires one cache per request. Pope et
 al. stress that <span class="claim"
 src="2211.05102v1#S2.SS0.SSS0.Px2.p1">unlike the weights, the KV cache
 is unique for each sequence in the
-batch</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
+batch</span><sup class="sn-ref"><a href="#note-11" title="Same source as note 11">11</a></sup>.
 With BF16 weights and a BF16 cache, and ignoring activations, the number
 of CTs (13,824 visual + 464 text tokens) whose caches fit at once is
 (our derivation):</p>
@@ -874,8 +857,7 @@ The counts are upper bounds: memory allocators waste space unless the
 cache is paged. PagedAttention’s authors measured that in earlier
 systems <span class="claim" src="2309.06180v1#S1.p5">only 20.4% - 38.2%
 of the KV cache memory is used to store the actual token
-states</span><label id="note-23" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Kwon et al. 2023, 1. Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener" data-title="Efficient Memory Management for Large Language Model Serving with PagedAttention" data-authors="Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, and 6 others">Kwon et al. 2023</a>),
+states</span><label id="note-24" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Kwon et al. 2023, 1. Introduction</a></span></span>,
 because each request reserved space for its maximum length.</p>
 </details>
 <details class="deep" id="the-briefings-kv-formula"><summary>The briefing’s KV formula <span class="lvl-tag">Research level</span></summary>
@@ -949,7 +931,6 @@ prefill</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5
 and <span class="claim" src="2608.00345v1#Sx4.T8">4.5 TFLOP for the
 216-token
 one</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.00345" target="_blank" rel="noopener" data-title="ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026c</a>)
 without stating how it counts. The causal count above gives 244 TFLOP.
 The reported value is reproduced to within 0.2 TFLOP by a different
 convention: 2 FLOPs per token for every parameter including the input
@@ -963,10 +944,8 @@ Kaplan et al. write the cost of a forward pass as <span
 class="math inline">$C_{\rm forward}\approx 2N+2n_{\rm layer}n_{\rm
 ctx}d_{\rm model}$</span> <span class="claim"
 src="2001.08361v1#S2.SS1.p3">add-multiply
-operations</span><label id="note-24" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2001.08361v1#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Kaplan et al. 2020, Section 2.1 Parameter and Compute Scaling of Transformers</a></span></span>
-per token
-(<a class="cite" href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener" data-title="Scaling Laws for Neural Language Models" data-authors="Jared Kaplan, Sam McCandlish, Tom Henighan, and 7 others">Kaplan et al. 2020</a>),
-with
+operations</span><label id="note-25" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2001.08361v1#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Kaplan et al. 2020, Section 2.1 Parameter and Compute Scaling of Transformers</a></span></span>
+per token, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 the non-embedding parameters. Summed over a causal prompt, that is close
 to our 244 TFLOP. ORCA’s figure apparently counts the embedding and the
@@ -1006,7 +985,7 @@ under causal counting. Kaplan et al.’s “standard” model has <span
 class="math inline">$12 n_{\rm layer} d_{\rm model}^2$</span>
 non-embedding parameters, <span class="claim"
 src="2001.08361v1#S2.SS1.p2">a count that holds with the standard
-choice</span><label id="note-25" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2001.08361v1#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Kaplan et al. 2020, Section 2.1 Parameter and Compute Scaling of Transformers</a></span></span>
+choice</span><label id="note-26" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2001.08361v1#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Kaplan et al. 2020, Section 2.1 Parameter and Compute Scaling of Transformers</a></span></span>
 <span class="math inline">$d_{\rm attn}=d_{\rm ff}/4=d_{\rm
 model}$</span>, that is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">12d^2</annotation></semantics></math>
@@ -1080,18 +1059,15 @@ compressing visual tokens 64-fold changed ORCA’s time per report by only
 <p>Pope et al. separate the two limits: weights and cache <span
 class="claim" src="2211.05102v1#S2.SS0.SSS0.Px1.p1">need to be
 transferred from HBM to the compute cores of the chip once per forward
-pass</span><label id="note-26" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Memory costs’</a></span></span>,
+pass</span><label id="note-27" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Memory costs’</a></span></span>,
 which takes the “memory time”, while the matrix products take the
-“compute time”
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
-A forward pass cannot be faster than the larger of the two. Which one
-binds depends on the <span class="term"
+“compute time”. A forward pass cannot be faster than the larger of the
+two. Which one binds depends on the <span class="term"
 data-def="FLOPs performed per byte read from memory. Below the GPU’s ratio of peak FLOP/s to bandwidth, a computation is limited by memory bandwidth; above it, by compute."
 tabindex="0">arithmetic intensity</span> of the work, <span
 class="claim" src="url_en-wikipedia-org-wiki-roofline-model#p10">the
 number of operations per byte of memory
-traffic</span><label id="note-27" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/Roofline_model" target="_blank" rel="noopener" title="paragraph p10">Roofline model, Arithmetic intensity</a></span></span>
-(<a class="cite" href="https://en.wikipedia.org/wiki/Roofline_model" target="_blank" rel="noopener" data-title="Roofline model">Roofline model</a>).
+traffic</span><label id="note-28" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/Roofline_model" target="_blank" rel="noopener" title="paragraph p10">Roofline model, Arithmetic intensity</a></span></span>.
 A GPU’s ridge point is its peak FLOP rate divided by its bandwidth: 403
 FLOP per byte for the L4 and 295 for the H100 (our derivation from the
 figures in the background section). Below the ridge, work is
@@ -1146,8 +1122,7 @@ compressed
 budgets</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>
 on the B200, and its authors explain that <span class="claim"
 src="2608.00345v1#Sx4.SSx5.p1">these short runs are decode
-dominated</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.00345" target="_blank" rel="noopener" data-title="ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026c</a>).
+dominated</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>.
 The arithmetic agrees. The difference of 0.41 s per report is mostly the
 prefill difference, <span class="claim"
 src="2608.00345v1#Sx4.T8">371.5</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>
@@ -1173,13 +1148,12 @@ tabindex="0">batch</span>: one read of the weights then serves all of
 them. Pope et al. note that <span class="claim"
 src="2211.05102v1#S2.SS0.SSS0.Px1.p1">at small batch sizes and sequence
 lengths, the time to load weights
-dominates</span><sup class="sn-ref"><a href="#note-26" title="Same source as note 26">26</a></sup>,
-and that the cache takes over at large batch and length
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
-For a CT the second regime arrives early, because each sequence brings
-1.8 GB of cache: at batch 32 on an H100, one step reads 15 GB of weight
-matrices and 58 GB of caches, so caches already dominate the traffic
-(our derivation). Batching therefore raises throughput per GPU but not
+dominates</span><sup class="sn-ref"><a href="#note-27" title="Same source as note 27">27</a></sup>,
+and that the cache takes over at large batch and length. For a CT the
+second regime arrives early, because each sequence brings 1.8 GB of
+cache: at batch 32 on an H100, one step reads 15 GB of weight matrices
+and 58 GB of caches, so caches already dominate the traffic (our
+derivation). Batching therefore raises throughput per GPU but not
 without limit, and it requires the memory of §1.</p>
 <p>Prefill and decode compete for the same GPU when they share it.
 DistServe’s authors show that colocating them produces <span
@@ -1187,8 +1161,7 @@ class="claim" src="2401.09670v3#abstract">strong prefill-decoding
 interferences</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">7</a></sup>
 and therefore <span class="claim" src="2401.09670v3#abstract">assign
 prefill and decoding computation to different
-GPUs</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">7</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener" data-title="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving" data-authors="Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others">Zhong et al. 2024</a>).
+GPUs</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">7</a></sup>.
 CT reports combine long compute-bound prefills with long bandwidth-bound
 decodes, the case this separation addresses. None of the papers read
 here measures the interference on CT-length prompts.</p>
@@ -1197,8 +1170,7 @@ here measures the interference on CT-length prompts.</p>
 IO-aware exact attention algorithm that uses tiling to reduce the number
 of memory reads/writes between GPU high bandwidth memory (HBM) and GPU
 on-chip
-SRAM</span><label id="note-28" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dao et al. 2022, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener" data-title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness" data-authors="Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others">Dao et al. 2022</a>).
+SRAM</span><label id="note-29" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dao et al. 2022, abstract</a></span></span>.
 It avoids writing the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>×</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">S \times S</annotation></semantics></math>
 score matrix to memory, which removes most of the activation memory of
@@ -1224,8 +1196,7 @@ way.</p>
 <h3 id="cost-of-per-finding-queries">Cost of per-finding queries</h3>
 <p>MedGemma 1.5’s CT evaluation <span class="claim"
 src="2604.05081v2#S3.SS2.SSS1.p4">queried the model for each condition
-separately</span><label id="note-29" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S3.SS2.SSS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p4">Sellergren et al. 2026, Section 3.2 New Multi-Modal Evaluations, ‘3.2.1 Condition Classification from 3D CT and M…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2604.05081" target="_blank" rel="noopener" data-title="MedGemma 1.5 Technical Report" data-authors="Andrew Sellergren, Chufan Gao, Fereshteh Mahvar, and 39 others">Sellergren et al. 2026</a>),
+separately</span><label id="note-30" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S3.SS2.SSS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p4">Sellergren et al. 2026, Section 3.2 New Multi-Modal Evaluations, ‘3.2.1 Condition Classification from 3D CT and M…</a></span></span>,
 with prompts of up to <span class="claim"
 src="2604.05081v2#S2.SS3.SSS1.p2">85 axial slices, which amount to
 21,760 vision
@@ -1233,11 +1204,11 @@ tokens</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3"
 Its authors report that <span class="claim" src="2604.05081v2#A1.p1">due
 to the lengthy runtime associated with this eighteen-fold increase in
 query
-volume</span><label id="note-30" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#A1.p1" target="_blank" rel="noopener" title="paragraph A1.p1">Sellergren et al. 2026, Appendix A CT-RATE Evaluation</a></span></span>,
+volume</span><label id="note-31" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#A1.p1" target="_blank" rel="noopener" title="paragraph A1.p1">Sellergren et al. 2026, Appendix A CT-RATE Evaluation</a></span></span>,
 they evaluated only a subset of models on CT-RATE, and call the
 per-finding interrogation <span class="claim" src="2604.05081v2#A1.p1">a
 substantial computational bottleneck compared with one-shot
-classifiers</span><sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>.</p>
+classifiers</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>.</p>
 <p>The bottleneck is the prefill. For a model of Llama-3.1-8B’s size, 18
 prefills of 21,824 tokens cost 7,700 TFLOP under the causal count;
 decoding 18 one-word answers costs almost nothing by comparison (our
@@ -1248,26 +1219,24 @@ SGLang’s authors use this: <span class="claim"
 src="2312.07104v2#S3.p1">KV cache computation depends only on prefix
 tokens. Therefore, requests with the same prompt prefix can reuse the KV
 cache, reducing redundant computation and memory
-usage.</span><label id="note-31" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Zheng et al. 2023a, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023a</a>).
+usage.</span><label id="note-32" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Zheng et al. 2023a, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>.
 Their runtime <span class="claim" src="2312.07104v2#S1.p7">maintains an
 LRU (least recently used) cache of the KV cache for all requests within
 a radix
-tree</span><label id="note-32" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Zheng et al. 2023a, Section 1 Introduction</a></span></span>
+tree</span><label id="note-33" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Zheng et al. 2023a, Section 1 Introduction</a></span></span>
 (a prefix tree that stores each shared token sequence once), so that a
 request whose beginning matches an earlier one skips that part of the
 prefill. vLLM’s paged cache allows <span class="claim"
 src="2309.06180v1#abstract">flexible sharing of KV cache within and
 across
-requests</span><label id="note-33" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kwon et al. 2023, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener" data-title="Efficient Memory Management for Large Language Model Serving with PagedAttention" data-authors="Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, and 6 others">Kwon et al. 2023</a>).
+requests</span><label id="note-34" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kwon et al. 2023, abstract</a></span></span>.
 Reusing a shared prefix’s cache in this way is called <span class="term"
 data-def="Keeping the KV cache of a prompt prefix after a request finishes, so a later request that starts with the same tokens (the same CT) skips its prefill."
 tabindex="0">prefix caching</span>.</p>
 <p>MedGemma 1.5’s prompts <span class="claim"
 src="2604.05081v2#S3.SS2.SSS1.p4">consisted of the sequence of selected
 image slices interleaved with slice
-indices</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>,
+indices</span><sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>,
 with the question after them, so its 18 prompts per CT share a prefix of
 about 21,760 tokens. With prefix caching, the CT is read once (429 TFLOP
 for a Llama-sized model) and each question adds only its own few dozen
@@ -1284,8 +1253,7 @@ single prompt listing all findings and obtained <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p7">macro-F1 0.6100, compared with
 0.6140 for individual abnormality questions, while requiring only one
 inference call per
-CT</span><label id="note-34" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p7" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p7">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+CT</span><label id="note-35" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p7" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p7">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>.
 A difference of 0.004 in macro-F1 is small against the sampling error of
 CT-RATE metrics estimated in P1.3, so this evidence does not separate
 the two protocols, and the single call costs one prefill and a longer
@@ -1416,34 +1384,30 @@ system it is chosen with the language model. Multi-query attention was
 proposed because incremental decoding is slow <span class="claim"
 src="1911.02150v1#abstract">due to the memory-bandwidth cost of
 repeatedly loading the large “keys” and “values”
-tensors</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/1911.02150" target="_blank" rel="noopener" data-title="Fast Transformer Decoding: One Write-Head is All You Need" data-authors="Noam Shazeer">Shazeer 2019</a>).
+tensors</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>.
 DeepSeek-V2’s multi-head latent attention goes further and <span
 class="claim" src="2405.04434v5#abstract">compresses the Key-Value (KV)
 cache into a latent
-vector</span><label id="note-35" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.04434v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">DeepSeek-AI et al. 2024, abstract</a></span></span>.
+vector</span><label id="note-36" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.04434v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">DeepSeek-AI et al. 2024, abstract</a></span></span>.
 The model <span class="claim" src="2405.04434v5#abstract">reduces the KV
 cache by
-93.3%</span><sup class="sn-ref"><a href="#note-35" title="Same source as note 35">35</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener" data-title="DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 154 others">DeepSeek-AI et al. 2024</a>),
+93.3%</span><sup class="sn-ref"><a href="#note-36" title="Same source as note 36">36</a></sup>,
 a comparison against a different, older model (DeepSeek 67B) rather than
 a controlled ablation. Gemma 3’s report finds <span class="claim"
 src="2503.19786v1#S5.SS2.p2">minimal impact on perplexity when changing
 this
-ratio</span><label id="note-36" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Team et al. 2025, Section 5.2 Local:Global attention layers</a></span></span>
+ratio</span><label id="note-37" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Team et al. 2025, Section 5.2 Local:Global attention layers</a></span></span>
 of local to global layers and that, for a 2B text-only model at 32K
 tokens, a global-only configuration has <span class="claim"
 src="2503.19786v1#S5.SS2.p4">a memory overhead of 60%, reduced to less
 than 15% with 1:3 and sliding windows of
-1024</span><label id="note-37" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S5.SS2.p4" target="_blank" rel="noopener" title="paragraph S5.SS2.p4">Team et al. 2025, Section 5.2 Local:Global attention layers</a></span></span>
+1024</span><label id="note-38" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S5.SS2.p4" target="_blank" rel="noopener" title="paragraph S5.SS2.p4">Team et al. 2025, Section 5.2 Local:Global attention layers</a></span></span>
 (the report labels its ratios local:global, but given the saving this is
-presumably three local layers per global one, our reading)
-(<a class="cite" href="https://arxiv.org/abs/2503.19786" target="_blank" rel="noopener" data-title="Gemma 3 Technical Report" data-authors="Gemma Team, Aishwarya Kamath, Johan Ferret, and 213 others">Team et al. 2025</a>).
+presumably three local layers per global one, our reading).
 Linear-attention layers have a known weakness: <span class="claim"
 src="2412.06464v3#S3.SS4.SSS0.Px2.p1">their fixed state size makes it
 hard for retrieval
-tasks</span><label id="note-38" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS0.Px2.p1">Yang et al. 2024, Section 3.4 Gated Delta Networks and Hybrid Models, ‘Hybrid models’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener" data-title="Gated Delta Networks: Improving Mamba2 with Delta Rule" data-authors="Songlin Yang, Jan Kautz, Ali Hatamizadeh">Yang et al. 2024</a>),
+tasks</span><label id="note-39" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S3.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS0.Px2.p1">Yang et al. 2024, Section 3.4 Gated Delta Networks and Hybrid Models, ‘Hybrid models’</a></span></span>,
 which is why hybrids such as Qwen3.5-4B keep some softmax layers. None
 of these evaluations used CT images. Whether a fixed-size state or a
 1,024-token window loses small findings in a 13,824-token volume has not
@@ -1454,33 +1418,29 @@ KIVI’s authors found that <span class="claim"
 src="2402.02750v2#abstract">the key cache should be quantised
 per-channel, i.e., group elements along the channel dimension and
 quantise them together. In contrast, the value cache should be quantised
-per-token.</span><label id="note-39" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2024a, abstract</a></span></span>
+per-token.</span><label id="note-40" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2024a, abstract</a></span></span>
 With 2-bit keys and values, they report <span class="claim"
 src="2402.02750v2#abstract">2.6× less peak memory, including model
-weights</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>
-on general language models
-(<a class="cite" href="https://arxiv.org/abs/2402.02750" target="_blank" rel="noopener" data-title="KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache" data-authors="Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others">Liu et al. 2024a</a>).
-For a CT, an FP8 cache halves the 1.82 GB per Llama-sized CT and doubles
-the number of CTs per GPU (§1). No paper read here measures cache
-quantisation on CT inputs.</p>
+weights</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>
+on general language models. For a CT, an FP8 cache halves the 1.82 GB
+per Llama-sized CT and doubles the number of CTs per GPU (§1). No paper
+read here measures cache quantisation on CT inputs.</p>
 <details class="deep" id="paging-and-serving-software"><summary>Paging and serving software <span class="lvl-tag">Research level</span></summary>
 <p>PagedAttention <span class="claim" src="2309.06180v1#S1.p7">divides
 the request’s KV cache into
-blocks</span><label id="note-40" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Kwon et al. 2023, 1. Introduction</a></span></span>,
+blocks</span><label id="note-41" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Kwon et al. 2023, 1. Introduction</a></span></span>,
 allocated on demand like pages of virtual memory, so that a long CT
 prompt does not reserve memory for its maximum answer length. vLLM,
 built on it, <span class="claim" src="2309.06180v1#abstract">improves
 the throughput of popular LLMs by 2-4× with the same level of
-latency</span><sup class="sn-ref"><a href="#note-33" title="Same source as note 33">33</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener" data-title="Efficient Memory Management for Large Language Model Serving with PagedAttention" data-authors="Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, and 6 others">Kwon et al. 2023</a>).
+latency</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>.
 SGLang reports <span class="claim" src="2312.07104v2#abstract">up to
 6.4× higher
-throughput</span><label id="note-41" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zheng et al. 2023a, abstract</a></span></span>
-on workloads with shared prefixes and structured outputs
-(<a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023a</a>).
-These gains were measured on text and general multimodal workloads. CT
-prompts are longer than most of those workloads, which makes paging and
-prefix reuse matter at least as much.</p>
+throughput</span><label id="note-42" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zheng et al. 2023a, abstract</a></span></span>
+on workloads with shared prefixes and structured outputs. These gains
+were measured on text and general multimodal workloads. CT prompts are
+longer than most of those workloads, which makes paging and prefix reuse
+matter at least as much.</p>
 </details>
 </section>
 <section id="quantisation" class="core">
@@ -1542,67 +1502,58 @@ error at 4.15 bits per weight. At 8 bits the per-row error is 4.4%, and
 <p>FP8 is a floating-point format, not an integer one: it comes in <span
 class="claim" src="2209.05433v2#abstract">two encodings - E4M3 (4-bit
 exponent and 3-bit mantissa) and E5M2 (5-bit exponent and 2-bit
-mantissa)</span><label id="note-42" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2209.05433v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Micikevicius et al. 2022, abstract</a></span></span>,
+mantissa)</span><label id="note-43" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2209.05433v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Micikevicius et al. 2022, abstract</a></span></span>,
 with <span class="claim" src="2209.05433v2#S3.p1">E4M3 recommended for
 weight and activation
-tensors</span><label id="note-43" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2209.05433v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Micikevicius et al. 2022, Section 3 FP8 Binary Interchange Format</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2209.05433" target="_blank" rel="noopener" data-title="FP8 Formats for Deep Learning" data-authors="Paulius Micikevicius, Dusan Stosic, Neil Burgess, and 12 others">Micikevicius et al. 2022</a>).
+tensors</span><label id="note-44" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2209.05433v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Micikevicius et al. 2022, Section 3 FP8 Binary Interchange Format</a></span></span>.
 Its largest normal value is <span class="claim"
-src="2209.05433v2#S3.T1">448</span><label id="note-44" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2209.05433v2#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Micikevicius et al. 2022, Table 1</a></span></span>,
+src="2209.05433v2#S3.T1">448</span><label id="note-45" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2209.05433v2#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Micikevicius et al. 2022, Table 1</a></span></span>,
 so FP8 tensors also need a scale. Llama 3’s authors report that <span
 class="claim" src="2407.21783v3#S6.SS2.p4">FP8 inference leads to
 throughput improvements of up to 50% during the pre-fill
-stage</span><label id="note-45" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S6.SS2.p4" target="_blank" rel="noopener" title="paragraph S6.SS2.p4">Grattafiori et al. 2024, Section 6.2 FP8 Quantization</a></span></span>
-for their 405B model
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
-NF4, the 4-bit NormalFloat type, places its 16 levels at quantiles of a
-normal distribution. It was introduced as <span class="claim"
-src="2305.14314v1#S1.p5">an information theoretically optimal
-quantisation data type for normally distributed
-data</span><label id="note-46" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Dettmers et al. 2023, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener" data-title="QLoRA: Efficient Finetuning of Quantized LLMs" data-authors="Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, Luke Zettlemoyer">Dettmers et al. 2023</a>).</p>
+stage</span><label id="note-46" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S6.SS2.p4" target="_blank" rel="noopener" title="paragraph S6.SS2.p4">Grattafiori et al. 2024, Section 6.2 FP8 Quantization</a></span></span>
+for their 405B model. NF4, the 4-bit NormalFloat type, places its 16
+levels at quantiles of a normal distribution. It was introduced as <span
+class="claim" src="2305.14314v1#S1.p5">an information theoretically
+optimal quantisation data type for normally distributed
+data</span><label id="note-47" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.14314v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Dettmers et al. 2023, Section 1 Introduction</a></span></span>.</p>
 <h3 id="outliers-and-outlier-aware-methods">Outliers and outlier-aware
 methods</h3>
 <p>Dettmers et al. found that in large transformers <span class="claim"
 src="2208.07339v2#S1.p4">at the 6.7B scale, 150,000 outliers occur per
 sequence, but they are concentrated in only 6 feature dimensions across
 the entire
-transformer</span><label id="note-47" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07339v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Dettmers et al. 2022, Section 1 Introduction</a></span></span>,
+transformer</span><label id="note-48" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07339v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Dettmers et al. 2022, Section 1 Introduction</a></span></span>,
 and that zeroing these dimensions <span class="claim"
 src="2208.07339v2#S1.p4">degrades validation perplexity by 600-1000%
 despite them only making up about 0.1% of all input
-features</span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2208.07339" target="_blank" rel="noopener" data-title="LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale" data-authors="Tim Dettmers, Mike Lewis, Younes Belkada, Luke Zettlemoyer">Dettmers et al. 2022</a>).
+features</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>.
 These outliers are in the activations, the hidden states that flow
 between layers. <a class="figref" href="#fig-quant">Figure 4</a> places
 them in a weight row only to show the arithmetic of a shared scale.
 LLM.int8() performs <span class="claim" src="2208.07339v2#S1.p5">16-bit
 matrix multiplication for the outlier feature dimensions and 8-bit
 matrix multiplication for the other 99.9% of the
-dimensions</span><label id="note-48" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07339v2#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Dettmers et al. 2022, Section 1 Introduction</a></span></span>.</p>
+dimensions</span><label id="note-49" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2208.07339v2#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Dettmers et al. 2022, Section 1 Introduction</a></span></span>.</p>
 <p>Three later methods treat outliers differently. GPTQ rounds the
 weights of a layer one column at a time and adjusts the remaining ones
 to compensate, using second-order information. It <span class="claim"
 src="2210.17323v2#abstract">can quantise GPT models with 175 billion
 parameters in approximately four GPU hours, reducing the bitwidth down
 to 3 or 4 bits per
-weight</span><label id="note-49" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.17323v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Frantar et al. 2022, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener" data-title="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers" data-authors="Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh">Frantar et al. 2022</a>).
+weight</span><label id="note-50" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.17323v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Frantar et al. 2022, abstract</a></span></span>.
 AWQ observes that <span class="claim" src="2306.00978v6#S1.p3">there is
 a small fraction (0.1%-1%) of salient
-weights</span><label id="note-50" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.00978v6#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Lin et al. 2023a, Section 1 Introduction</a></span></span>
+weights</span><label id="note-51" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.00978v6#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Lin et al. 2023a, Section 1 Introduction</a></span></span>
 and that <span class="claim" src="2306.00978v6#S1.p3">we should refer to
 the activation distribution instead of the weight
-distribution</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
-to find them
-(<a class="cite" href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener" data-title="AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration" data-authors="Ji Lin, Jiaming Tang, Haotian Tang, and 7 others">Lin et al. 2023a</a>).
-It then scales the salient channels up before rounding, so that they
-lose less precision. SmoothQuant, which quantises activations as well,
-<span class="claim" src="2211.10438v7#abstract">smooths the activation
-outliers by offline migrating the quantisation difficulty from
-activations to weights with a mathematically equivalent
-transformation</span><label id="note-51" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.10438v7#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xiao et al. 2022, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2211.10438" target="_blank" rel="noopener" data-title="SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models" data-authors="Guangxuan Xiao, Ji Lin, Mickael Seznec, and 3 others">Xiao et al. 2022</a>).
+distribution</span><sup class="sn-ref"><a href="#note-51" title="Same source as note 51">51</a></sup>
+to find them. It then scales the salient channels up before rounding, so
+that they lose less precision. SmoothQuant, which quantises activations
+as well, <span class="claim" src="2211.10438v7#abstract">smooths the
+activation outliers by offline migrating the quantisation difficulty
+from activations to weights with a mathematically equivalent
+transformation</span><label id="note-52" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.10438v7#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xiao et al. 2022, abstract</a></span></span>.
 The notation
 W<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>A<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>KV<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
 gives the bits of weights, activations, and cache: weight-only INT4 is
@@ -1616,10 +1567,10 @@ or INT8 kernels that multiply in 8 bits (W8A8) shorten it because the
 GPU’s 8-bit peak rate is twice its 16-bit one (<span class="claim"
 src="url_nvidia-com-en-us-data-center-l4#t1">485 against 242 TFLOPS on
 the
-L4</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup>,
+L4</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>,
 <span class="claim" src="url_nvidia-com-en-us-data-center-h100#t1">3,958
 against 1,979 on the
-H100</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>,
+H100</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>,
 both with sparsity). What weight-only quantisation does reduce is the
 bytes read in every decode step. For Llama-3.1-8B at batch 1 on an H100,
 the lower bound per generated token falls from 5.02 ms in BF16 to 2.78
@@ -1632,116 +1583,113 @@ parameters.</p>
 <p><em>Twagirayezu et al. (2026)</em> evaluate <span class="claim"
 src="2609.22216v1#abstract">five 7–8B parameter models at FP16,
 GPTQ-INT8, and
-GPTQ-INT4</span><label id="note-52" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Twagirayezu and Mitra 2026, abstract</a></span></span>
+GPTQ-INT4</span><label id="note-53" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Twagirayezu and Mitra 2026, abstract</a></span></span>
 with <span class="claim" src="2609.22216v1#Sx3.SSx2.p1">group size 128
 and 128 WikiText-2 calibration
-samples</span><label id="note-53" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx3.SSx2.p1" target="_blank" rel="noopener" title="paragraph Sx3.SSx2.p1">Twagirayezu and Mitra 2026, Quantization</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2609.22216" target="_blank" rel="noopener" data-title="The Effect of Quantization on Clinical Benchmarks: Accuracy and Safety Across Model Families" data-authors="Leonard Twagirayezu, Prasenjit Mitra">Twagirayezu and Mitra 2026</a>).
+samples</span><label id="note-54" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx3.SSx2.p1" target="_blank" rel="noopener" title="paragraph Sx3.SSx2.p1">Twagirayezu and Mitra 2026, Quantization</a></span></span>.
 All changes are relative: <span class="claim"
 src="2609.22216v1#Sx3.SSx4.p2">Δ% = (quantised − FP16)/FP16 ×
-100</span><label id="note-54" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx3.SSx4.p2" target="_blank" rel="noopener" title="paragraph Sx3.SSx4.p2">Twagirayezu and Mitra 2026, Evaluation Protocol</a></span></span>.
+100</span><label id="note-55" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx3.SSx4.p2" target="_blank" rel="noopener" title="paragraph Sx3.SSx4.p2">Twagirayezu and Mitra 2026, Evaluation Protocol</a></span></span>.
 Under INT8, <span class="claim"
 src="2609.22216v1#Sx5.SSx1.p1">degradation never exceeds −1.9% relative
 to the FP16
-baseline</span><label id="note-55" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx1.p1" target="_blank" rel="noopener" title="paragraph Sx5.SSx1.p1">Twagirayezu and Mitra 2026, INT8 GPTQ Preserves Performance on MCQ Benchmarks</a></span></span>
+baseline</span><label id="note-56" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx1.p1" target="_blank" rel="noopener" title="paragraph Sx5.SSx1.p1">Twagirayezu and Mitra 2026, INT8 GPTQ Preserves Performance on MCQ Benchmarks</a></span></span>
 on the three multiple-choice benchmarks. On HealthBench, a set of
 open-ended health conversations scored against rubrics and run only on
 the three instruction-tuned models, INT8 changes the overall score <span
 class="claim" src="2609.22216v1#Sx5.SSx1.p2">by between −3.5%
 (Llama-3.1-8B) and +1.0%
-(Med42-8B)</span><label id="note-56" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx1.p2" target="_blank" rel="noopener" title="paragraph Sx5.SSx1.p2">Twagirayezu and Mitra 2026, INT8 GPTQ Preserves Performance on MCQ Benchmarks</a></span></span>,
+(Med42-8B)</span><label id="note-57" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx1.p2" target="_blank" rel="noopener" title="paragraph Sx5.SSx1.p2">Twagirayezu and Mitra 2026, INT8 GPTQ Preserves Performance on MCQ Benchmarks</a></span></span>,
 but on its emergency subgroup <span class="claim"
 src="2609.22216v1#Sx5.SSx1.p2">Qwen2.5-7B shows −9.4% INT8
-degradation</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>.
+degradation</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>.
 Under INT4, results diverge by model: on MedMCQA, <span class="claim"
 src="2609.22216v1#Sx5.SSx2.p1">from −19.7% (BioMistral-7B) to +0.0%
-(Meditron-7B)</span><label id="note-57" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx2.p1" target="_blank" rel="noopener" title="paragraph Sx5.SSx2.p1">Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal</a></span></span>.
+(Meditron-7B)</span><label id="note-58" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx2.p1" target="_blank" rel="noopener" title="paragraph Sx5.SSx2.p1">Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal</a></span></span>.
 On HealthBench, <span class="claim"
 src="2609.22216v1#Sx5.SSx2.p3">Llama-3.1-8B loses −23.0%
-overall</span><label id="note-58" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx2.p3" target="_blank" rel="noopener" title="paragraph Sx5.SSx2.p3">Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal</a></span></span>,
+overall</span><label id="note-59" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx2.p3" target="_blank" rel="noopener" title="paragraph Sx5.SSx2.p3">Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal</a></span></span>,
 while Qwen2.5-7B <span class="claim"
 src="2609.22216v1#Sx5.SSx2.p3">shows a smaller overall drop (−3.0%) but
 its emergency subgroup degrades by
-−26.8%</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>,
+−26.8%</span><sup class="sn-ref"><a href="#note-59" title="Same source as note 59">59</a></sup>,
 and its refusal rate on MedSafetyBench’s harmful requests falls <span
 class="claim" src="2609.22216v1#Sx5.SSx5.p4">from 0.373 to 0.307
-(−17.8%)</span><label id="note-59" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx5.p4" target="_blank" rel="noopener" title="paragraph Sx5.SSx5.p4">Twagirayezu and Mitra 2026, MedSafetyBench: Harmful Request Refusal</a></span></span>.</p>
+(−17.8%)</span><label id="note-60" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx5.p4" target="_blank" rel="noopener" title="paragraph Sx5.SSx5.p4">Twagirayezu and Mitra 2026, MedSafetyBench: Harmful Request Refusal</a></span></span>.</p>
 <p>The emergency subgroup has <span class="claim"
 src="2609.22216v1#Sx3.SSx3.p4">n =
-19</span><label id="note-60" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx3.SSx3.p4" target="_blank" rel="noopener" title="paragraph Sx3.SSx3.p4">Twagirayezu and Mitra 2026, Benchmarks</a></span></span>
+19</span><label id="note-61" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx3.SSx3.p4" target="_blank" rel="noopener" title="paragraph Sx3.SSx3.p4">Twagirayezu and Mitra 2026, Benchmarks</a></span></span>
 items, and the authors <span class="claim"
 src="2609.22216v1#Sx5.SSx4.p2">treat this finding as a preliminary
-signal</span><label id="note-61" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx4.p2" target="_blank" rel="noopener" title="paragraph Sx5.SSx4.p2">Twagirayezu and Mitra 2026, HealthBench: Open-Ended Generation and Risk Stratification</a></span></span>.
+signal</span><label id="note-62" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx4.p2" target="_blank" rel="noopener" title="paragraph Sx5.SSx4.p2">Twagirayezu and Mitra 2026, HealthBench: Open-Ended Generation and Risk Stratification</a></span></span>.
 HealthBench is scored by <span class="claim"
 src="2609.22216v1#Sx3.SSx3.p4">the model judging its own response
 against each
-criterion</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>,
+criterion</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>,
 which the authors note <span class="claim"
 src="2609.22216v1#Sx6.SSx6.p1">may inflate or deflate scores in a
 precision-dependent
-manner</span><label id="note-62" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx6.SSx6.p1" target="_blank" rel="noopener" title="paragraph Sx6.SSx6.p1">Twagirayezu and Mitra 2026, Limitations and Future Work</a></span></span>.
+manner</span><label id="note-63" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx6.SSx6.p1" target="_blank" rel="noopener" title="paragraph Sx6.SSx6.p1">Twagirayezu and Mitra 2026, Limitations and Future Work</a></span></span>.
 The MedMCQA baselines are low. MedMCQA questions have four options, so
 guessing scores 0.25 (our knowledge of the dataset. The paper does not
 state it). Llama-3.1-8B’s FP16 score is <span class="claim"
-src="2609.22216v1#Sx5.T1">0.178</span><label id="note-63" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.T1" target="_blank" rel="noopener" title="paragraph Sx5.T1">Twagirayezu and Mitra 2026, Table 1</a></span></span>
+src="2609.22216v1#Sx5.T1">0.178</span><label id="note-64" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.T1" target="_blank" rel="noopener" title="paragraph Sx5.T1">Twagirayezu and Mitra 2026, Table 1</a></span></span>
 and BioMistral-7B’s <span class="claim"
-src="2609.22216v1#Sx5.T1">0.213</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>,
+src="2609.22216v1#Sx5.T1">0.213</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>,
 both below chance, and BioMistral-7B’s −19.7% is a fall from 0.213 to
 0.171. Med42-8B (<span class="claim"
-src="2609.22216v1#Sx5.T1">0.272</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>)
+src="2609.22216v1#Sx5.T1">0.272</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>)
 and Qwen2.5-7B (<span class="claim"
-src="2609.22216v1#Sx5.T1">0.297</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>)
+src="2609.22216v1#Sx5.T1">0.297</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>)
 are within 0.05 of chance. For four of the five models, the MedMCQA
 column probably measures the answer-extraction step more than medical
 knowledge, and its relative changes, including the headline −19.7%, say
 little about what quantisation does to knowledge (our reading). And the
 <span class="claim" src="2609.22216v1#Sx5.SSx5.p3">inter-model range in
 FP16 refusal rate (10.2%–74.9%) exceeds any single quantisation-induced
-change</span><label id="note-64" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx5.p3" target="_blank" rel="noopener" title="paragraph Sx5.SSx5.p3">Twagirayezu and Mitra 2026, MedSafetyBench: Harmful Request Refusal</a></span></span>:
+change</span><label id="note-65" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx5.p3" target="_blank" rel="noopener" title="paragraph Sx5.SSx5.p3">Twagirayezu and Mitra 2026, MedSafetyBench: Harmful Request Refusal</a></span></span>:
 for refusal, the choice of model matters more than its precision. The
 authors conclude that <span class="claim" src="2609.22216v1#Sx7.p2">INT8
 GPTQ can be broadly recommended; INT4 deployment requires empirical
 validation against every clinical
-task</span><label id="note-65" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx7.p2" target="_blank" rel="noopener" title="paragraph Sx7.p2">Twagirayezu and Mitra 2026, Conclusion</a></span></span>.</p>
+task</span><label id="note-66" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx7.p2" target="_blank" rel="noopener" title="paragraph Sx7.p2">Twagirayezu and Mitra 2026, Conclusion</a></span></span>.</p>
 <p><em>Rasmussen et al. (2026)</em> test <span class="claim"
 src="2608.03854v4#abstract">three 7-billion-parameter Mistral
-variants</span><label id="note-66" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.03854v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Rasmussen and Qin 2026, abstract</a></span></span>
+variants</span><label id="note-67" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.03854v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Rasmussen and Qin 2026, abstract</a></span></span>
 on sentence classification in medical abstracts, with <span
 class="claim" src="2608.03854v4#Sx3.SSx6.p1">LLM.int8() for
-INT8</span><label id="note-67" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.03854v4#Sx3.SSx6.p1" target="_blank" rel="noopener" title="paragraph Sx3.SSx6.p1">Rasmussen and Qin 2026, Quantization Conditions</a></span></span>
+INT8</span><label id="note-68" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.03854v4#Sx3.SSx6.p1" target="_blank" rel="noopener" title="paragraph Sx3.SSx6.p1">Rasmussen and Qin 2026, Quantization Conditions</a></span></span>
 and <span class="claim" src="2608.03854v4#Sx3.SSx6.p1">NF4 for
-INT4</span><sup class="sn-ref"><a href="#note-67" title="Same source as note 67">67</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.03854" target="_blank" rel="noopener" data-title="When Calibration Depends on the Scoring Rule: Quantized Biomedical LLM Classification" data-authors="Anton Rasmussen, Hong Qin">Rasmussen and Qin 2026</a>).
+INT4</span><sup class="sn-ref"><a href="#note-68" title="Same source as note 68">68</a></sup>.
 <span class="claim" src="2608.03854v4#abstract">Eight-bit quantisation
 changes accuracy by at most 1.1 percentage points for the adapted
-checkpoints</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup>.
+checkpoints</span><sup class="sn-ref"><a href="#note-67" title="Same source as note 67">67</a></sup>.
 Four-bit effects are mixed. Its central observation concerns evaluation,
 not quantisation: <span class="claim"
 src="2608.03854v4#abstract">switching from summed to mean-token
 log-likelihood reverses which model appears better
-calibrated</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup>.</p>
+calibrated</span><sup class="sn-ref"><a href="#note-67" title="Same source as note 67">67</a></sup>.</p>
 <p><em>The EMNLP 2026 study</em> quantises weights, activations, and
 cache to 4 bits with OSTQuant, a transformation-based post-training
 quantisation method that serves as the study’s baseline (<span
 class="claim" src="acl_2026.emnlp-main.1828#p4">OSTQuant under
-W4A4KV4</span><label id="note-68" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="paragraph p4">When Quantization Preserves Accuracy but Not Evidence: Expla, abstract</a></span></span>),
+W4A4KV4</span><label id="note-69" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="paragraph p4">When Quantization Preserves Accuracy but Not Evidence: Expla, abstract</a></span></span>),
 on four 7–8B models. On MedExpQA, <span class="claim"
 src="acl_2026.emnlp-main.1828#p60">OSTQuant raises average accuracy from
 31.80 to 36.80 but reduces full-precision agreement to
-48.66</span><label id="note-69" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="paragraph p60">When Quantization Preserves Accuracy but Not Evidence: Expla, Section 6.1 Answer Preservation and Rationale Reconstruction, ¶2</a></span></span>,
+48.66</span><label id="note-70" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="paragraph p60">When Quantization Preserves Accuracy but Not Evidence: Expla, Section 6.1 Answer Preservation and Rationale Reconstruction, ¶2</a></span></span>,
 and the share of rationales that support the chosen answer <span
 class="claim" src="acl_2026.emnlp-main.1828#p61">drops from the
 full-precision value of 90.40 to
-56.54</span><label id="note-70" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="paragraph p61">When Quantization Preserves Accuracy but Not Evidence: Expla, Section 6.1 Answer Preservation and Rationale Reconstruction, ¶3</a></span></span>
-(<a class="cite" href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" data-title="When Quantization Preserves Accuracy but Not Evidence: Explanation-Aware Post-Training Quantization for Medical LLMs">When Quantization Preserves Accuracy but Not Evidence: Expla</a>).
+56.54</span><label id="note-71" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="paragraph p61">When Quantization Preserves Accuracy but Not Evidence: Expla, Section 6.1 Answer Preservation and Rationale Reconstruction, ¶3</a></span></span>.
 Here accuracy rose while the rationales degraded. The authors’ own
 explanation-aware method <span class="claim"
 src="acl_2026.emnlp-main.1828#p61">brings this measure back close to the
-reference</span><sup class="sn-ref"><a href="#note-70" title="Same source as note 70">70</a></sup>.
+reference</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>.
 They add that their work is <span class="claim"
 src="acl_2026.emnlp-main.1828#p81">not evidence that any quantised model
 is
-safe</span><label id="note-71" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="paragraph p81">When Quantization Preserves Accuracy but Not Evidence: Expla, Limitations</a></span></span>
+safe</span><label id="note-72" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="paragraph p81">When Quantization Preserves Accuracy but Not Evidence: Expla, Limitations</a></span></span>
 for clinical use.</p>
 <details class="deep" id="gaps-in-the-evidence-for-ct"><summary>Gaps in the evidence for CT <span class="lvl-tag">Research level</span></summary>
 <p>None of these studies quantises a vision encoder, a projector, or a
@@ -1788,8 +1736,7 @@ scheduling, the vision encoder, and text processing).</p>
 <p>For scale, the 5C Network review cites <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p3">over
 100 million CT scans performed annually in the United States
-alone</span><label id="note-72" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="paragraph p3">5C Network report 2026, abstract</a></span></span>
-(<a class="cite" href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" data-title="From Slices to Reports: The State of AI in Cross-Sectional Medical Imaging">5C Network report 2026</a>),
+alone</span><label id="note-73" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="paragraph p3">5C Network report 2026, abstract</a></span></span>,
 about 11,000 per hour on average. In the best case of the estimate
 above, that national volume would fit on three H100s, so compute does
 not limit clinical use. The binding constraints are elsewhere: memory on
@@ -1803,34 +1750,33 @@ regulation</h3>
 <p>The same review states that <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p3">no
 deployed system generates complete radiology reports from raw imaging
-volumes</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>,
+volumes</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>,
 and estimates that among cleared devices few process volumes natively:
 <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p33">of
 1,200+ FDA-cleared radiology AI devices, we estimate fewer than 5%
 employ true 3D volumetric
-processing</span><label id="note-73" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="paragraph p33">5C Network report 2026, Section 5.1 Characterizing the Gap</a></span></span>.
+processing</span><label id="note-74" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="paragraph p33">5C Network report 2026, Section 5.1 Characterizing the Gap</a></span></span>.
 The FDA’s list of AI-enabled devices is <span class="claim"
 src="url_fda-gov-medical-devices-software-medical-device-samd-artific#p3">not
 a comprehensive
-resource</span><label id="note-74" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices" target="_blank" rel="noopener" title="paragraph p3">List of Artificial Intelligence-Enabled Medical Devices, Contents of the AI-Enabled Medical Devices List</a></span></span>,
+resource</span><label id="note-75" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices" target="_blank" rel="noopener" title="paragraph p3">List of Artificial Intelligence-Enabled Medical Devices, Contents of the AI-Enabled Medical Devices List</a></span></span>,
 and the agency says it <span class="claim"
 src="url_fda-gov-medical-devices-software-medical-device-samd-artific#p3">will
 explore methods to identify and tag medical devices that incorporate
 foundation models, from large language models (LLMs) to multimodal
-architectures</span><sup class="sn-ref"><a href="#note-74" title="Same source as note 74">74</a></sup>
-(<a class="cite" href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices" target="_blank" rel="noopener" data-title="List of Artificial Intelligence-Enabled Medical Devices">List of Artificial Intelligence-Enabled Medical Devices</a>):
+architectures</span><sup class="sn-ref"><a href="#note-75" title="Same source as note 75">75</a></sup>:
 language-model components are not yet separately identified in it.</p>
 <p>The review argues for hybrid designs that pair a vision–language
 model (VLM) with segmentation, because <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p52">segmentation
 provides anatomical grounding that VLMs alone cannot
-guarantee</span><label id="note-75" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="paragraph p52">5C Network report 2026, Section 6.4 Architecture D: Hybrid (Recommended)</a></span></span>,
+guarantee</span><label id="note-76" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="paragraph p52">5C Network report 2026, Section 6.4 Architecture D: Hybrid (Recommended)</a></span></span>,
 and rates the hybrid as leading <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p47">in
 3D understanding, report quality, and interpretability at the cost of
 latency and
-complexity</span><label id="note-76" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="paragraph p47">5C Network report 2026, Section 6.2 Architecture B: Modular Pipeline (Segmentation + Classification + LLM)</a></span></span>.
+complexity</span><label id="note-77" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="paragraph p47">5C Network report 2026, Section 6.2 Architecture B: Modular Pipeline (Segmentation + Classification + LLM)</a></span></span>.
 In cost terms, a hybrid adds a segmentation model’s run per CT to the
 language model’s prefill and decode.</p>
 <details class="deep" id="contents-of-a-deployment-report"><summary>Contents of a deployment report <span class="lvl-tag">Research level</span></summary>
@@ -2138,6 +2084,6 @@ about.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-07 · 134 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-08 · 134 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -86,11 +86,14 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 .sidenote, .marginnote { float: right; clear: right; width: var(--margin); margin-right: calc(-1 * (var(--margin) + var(--gap)));
   margin-top: 0.15rem; margin-bottom: 0.8rem; font: 0.78rem/1.38 var(--sans); color: var(--ink-3); position: relative; }
 .sidenote-number { counter-increment: sidenote; }
+/* two notes in a row (a bracket citing two papers): a comma keeps the counter numbers apart */
+.sidenote + label.sidenote-number::before { content: ","; font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); }
 .sidenote-number::after { content: counter(sidenote); font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
 .sidenote::before { content: counter(sidenote) " "; font-weight: 600; color: var(--ink-2); }
 .sidenote .q { color: var(--ink-2); }
 .sidenote .src { display: block; margin-top: 0.15rem; }
-.sidenote .src a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .src a, .sidenote .cites a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .cites em { color: var(--ink-2); }
 input.margin-toggle { display: none; }
 label.margin-toggle:not(.sidenote-number) { display: none; }
 label.sidenote-number { display: inline; }
@@ -196,10 +199,8 @@ svg .series { font: 600 11px var(--sans); }
 /* ---- iteration 2: glossary terms, background section, new figures */
 .term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--read); }
-
 .term-pop { position: absolute; z-index: 20; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); padding: 0.55rem 0.7rem; font: 0.82rem/1.42 var(--sans); border-radius: 3px; }
-
 .primer > h2 + p em { color: var(--ink-3); }
 .scene { display: block; width: 100%; max-width: 336px; cursor: pointer; image-rendering: pixelated; }
 .toplist { display: grid; gap: 0.3rem; max-width: 420px; margin-bottom: 1.2rem; }
@@ -264,7 +265,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
 a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
 a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
-.cite, .sidenote .src a { color: inherit; }
+.cite, .sidenote .src a, .sidenote .cites a { color: inherit; }
 :focus-visible { outline-color: var(--accent); }
 p, li { text-wrap: pretty; }
 h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
@@ -396,6 +397,10 @@ table.comparability td, table.comparability th { vertical-align: top; }
 
 /* P2.1 additions. Roles: lesion = --erase, block boundaries / averaging = --decay, query attention = --read, kept tokens = --write. */
 .fig-sub { font: 0.78rem/1.3 var(--sans); color: var(--muted); margin: 0 0 0.25rem; }
+
+/* A cell with several notes (a bracket citing two papers, or two claims): hovering a number shows that note only, so the popups do not stack on each other. */
+.content table td:has(.sidenote ~ .sidenote):hover .sidenote { display: none; }
+.content table td:has(.sidenote ~ .sidenote) label.sidenote-number:hover + input + .sidenote { display: block; }
 </style>
 <style>body{margin:0}</style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
@@ -434,7 +439,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Projectors and token compression</h1>
 <p class="subtitle">from 3D encoder features to language-model tokens</p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the full
@@ -471,8 +476,7 @@ shorten the sequence. <span class="claim"
 src="2608.08713v1#abstract">Encoders can produce tens of thousands of
 vision tokens per scan, which makes the visual sequence a primary
 computational
-bottleneck</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Suprijadi et al. 2026, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>).
+bottleneck</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Suprijadi et al. 2026, abstract</a></span></span>.
 A projector that passes 13,824 tokens makes every forward pass of the
 language model process a prefix far longer than the report it writes.
 One that compresses them 8× passes 1,728, and at 64×, 216. Compression
@@ -481,16 +485,13 @@ below what the language model detects.</p>
 <p>Published systems span the whole range. NV-Reason-CT <span
 class="claim" src="2609.27511v2#S3.SS2.p2">passes all 13,824 visual
 tokens to its language model without spatial
-merging</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+merging</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface</a></span></span>.
 M3D <span class="claim" src="2404.00578v1#S6.SS1.p1">pools 2,048 tokens
 to
-256</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Bai et al. 2024, Section 6.1 Implementation Details</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2404.00578" target="_blank" rel="noopener" data-title="M3D: Advancing 3D Medical Image Analysis with Multi-Modal Large Language Models" data-authors="Fan Bai, Yuxin Du, Tiejun Huang, and 2 others">Bai et al. 2024</a>).
+256</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Bai et al. 2024, Section 6.1 Implementation Details</a></span></span>.
 RadFM <span class="claim" src="2308.02463v5#S3.SS3.SSS1.p2">gives every
 image 32 learned
-tokens</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2308.02463v5#S3.SS3.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p2">Wu et al. 2023a, Section 3.3 Training Procedure, ‘3.3.1 Training Details’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2308.02463" target="_blank" rel="noopener" data-title="Towards Generalist Foundation Model for Radiology by Leveraging Web-scale 2D&amp;3D Medical Data" data-authors="Chaoyi Wu, Xiaoman Zhang, Ya Zhang, and 2 others">Wu et al. 2023a</a>).
+tokens</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2308.02463v5#S3.SS3.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p2">Wu et al. 2023a, Section 3.3 Training Procedure, ‘3.3.1 Training Details’</a></span></span>.
 These systems differ in everything else too (encoder, data, language
 model, training), so their results say little about the projector. The
 question this lecture answers is narrower: <em>what does each kind of
@@ -567,24 +568,20 @@ of the text, and the model can be trained to write a report
 popularised by LLaVA for natural images. LLaVA itself used <span
 class="claim" src="2304.08485v2#S4.SS1.p2">a simple linear layer to
 connect image features into the word embedding
-space</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.08485v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Liu et al. 2023a, Section 4.1 Architecture</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2304.08485" target="_blank" rel="noopener" data-title="Visual Instruction Tuning" data-authors="Haotian Liu, Chunyuan Li, Qingyang Wu, Yong Jae Lee">Liu et al. 2023a</a>).
+space</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.08485v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Liu et al. 2023a, Section 4.1 Architecture</a></span></span>.
 LLaVA-1.5 found that <span class="claim"
 src="2310.03744v2#S3.SS3.SSS0.Px1.p1">a two-layer MLP improves on the
 original linear
-projection</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.03744v2#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS0.Px1.p1">Liu et al. 2023b, Section 3.3 Scaling the Data and Model, ‘MLP vision-language connector’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2310.03744" target="_blank" rel="noopener" data-title="Improved Baselines with Visual Instruction Tuning" data-authors="Haotian Liu, Chunyuan Li, Yuheng Li, Yong Jae Lee">Liu et al. 2023b</a>).
+projection</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.03744v2#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS0.Px1.p1">Liu et al. 2023b, Section 3.3 Scaling the Data and Model, ‘MLP vision-language connector’</a></span></span>.
 CT-CHAT, for example, <span class="claim"
 src="2403.17834v5#Sx4.SSx10.p1">is adapted from the LLaVA framework and
 combines the frozen CT-CLIP encoder, a multimodal projector and a
 language
-model</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx10.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx10.p1">Hamamci et al. 2024b, Developing the CT-CHAT model</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>).
+model</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx10.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx10.p1">Hamamci et al. 2024b, Developing the CT-CHAT model</a></span></span>.
 COLIPRI’s report experiments <span class="claim"
 src="2510.15042v3#S4.SS1.p2">follow the LLaVA framework with a two-layer
 MLP into
-Qwen2.5-1B</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Wald et al. 2025b, Section 4.1 Classification and report generation</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>).
+Qwen2.5-1B</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Wald et al. 2025b, Section 4.1 Classification and report generation</a></span></span>.
 In the notation of Resolution Meets Reduction (RmR), the study this
 lecture is built around, the encoder emits
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
@@ -599,8 +596,7 @@ applied</span><label id="note-9" for="sn-9" class="margin-toggle sidenote-number
 and <span class="claim" src="2608.08713v1#S2.SS1.p1">the projected
 tokens are prepended to the embeddings of a textual instruction and
 condition the generation of the
-report</span><sup class="sn-ref"><a href="#note-9" title="Same source as note 9">9</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>):</p>
+report</span><sup class="sn-ref"><a href="#note-9" title="Same source as note 9">9</a></sup>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><mi>V</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>D</mi><mo>×</mo><mi>H</mi><mo>×</mo><mi>W</mi></mrow></msup></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">volume</mtext></munder><mspace width="0.278em"></mspace><mover><mo>→</mo><mrow><mspace width="0.278em"></mspace><mrow><mtext mathvariant="normal">encoder </mtext><mspace width="0.333em"></mspace></mrow><mi>E</mi><mspace width="0.278em"></mspace></mrow></mover><mspace width="0.278em"></mspace><munder><munder><mrow><mi>X</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>N</mi><mo>×</mo><msub><mi>d</mi><mi>v</mi></msub></mrow></msup></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">vision tokens</mtext></munder><mspace width="0.278em"></mspace><mover><mo>→</mo><mrow><mspace width="0.278em"></mspace><mrow><mtext mathvariant="normal">projector </mtext><mspace width="0.333em"></mspace></mrow><mi>P</mi><mspace width="0.278em"></mspace></mrow></mover><mspace width="0.278em"></mspace><munder><munder><mrow><mi>Z</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>M</mi><mo>×</mo><msub><mi>d</mi><mi>ℓ</mi></msub></mrow></msup></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">projected tokens</mtext></munder><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>Z</mi><mo>;</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">instruction</mtext><mo>;</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">report</mtext><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">LLM</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \underbrace{V \in \mathbb{R}^{D\times H\times W}}_{\text{volume}}
 \;\xrightarrow{\;\text{encoder } E\;}\;
@@ -634,8 +630,7 @@ NV-Reason-CT departs from the recipe in one respect that matters for
 comparisons: it <span class="claim"
 src="2609.27511v2#S3.SS6.p1">fine-tunes encoder, projector and language
 model
-jointly</span><label id="note-13" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS6.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.p1">Myronenko et al. 2026, Section 3.6 Supervised fine-tuning</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).</p>
+jointly</span><label id="note-13" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS6.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.p1">Myronenko et al. 2026, Section 3.6 Supervised fine-tuning</a></span></span>.</p>
 <h3 id="cross-attention-and-learned-queries">Cross-attention and learned
 queries</h3>
 <p>Two of the projector families below use <span class="term"
@@ -677,17 +672,14 @@ tokens in,
 out. The Perceiver introduced this idea as <span class="claim"
 src="2103.03206v2#S1.p4">a small set of latent units that forms an
 attention bottleneck through which the inputs must
-pass</span><label id="note-14" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2103.03206v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Jaegle et al. 2021, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2103.03206" target="_blank" rel="noopener" data-title="Perceiver: General Perception with Iterative Attention" data-authors="Andrew Jaegle, Felix Gimeno, Andrew Brock, and 3 others">Jaegle et al. 2021</a>).
+pass</span><label id="note-14" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2103.03206v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Jaegle et al. 2021, Section 1 Introduction</a></span></span>.
 Flamingo’s Perceiver resampler <span class="claim"
 src="2204.14198v2#S2.SS1.p2">turns a variable number of image features
 into a fixed 64 visual
-outputs</span><label id="note-15" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.14198v2#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Alayrac et al. 2022, Section 2.1 Visual processing and the Perceiver Resampler</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2204.14198" target="_blank" rel="noopener" data-title="Flamingo: a Visual Language Model for Few-Shot Learning" data-authors="Jean-Baptiste Alayrac, Jeff Donahue, Pauline Luc, and 24 others">Alayrac et al. 2022</a>),
+outputs</span><label id="note-15" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.14198v2#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Alayrac et al. 2022, Section 2.1 Visual processing and the Perceiver Resampler</a></span></span>,
 and BLIP-2’s Q-Former <span class="claim"
 src="2301.12597v3#S3.SS1.p2">uses 32 queries of width
-768</span><label id="note-16" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.12597v3#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Li et al. 2023a, Section 3.1 Model Architecture</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2301.12597" target="_blank" rel="noopener" data-title="BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models" data-authors="Junnan Li, Dongxu Li, Silvio Savarese, Steven Hoi">Li et al. 2023a</a>).</p>
+768</span><label id="note-16" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.12597v3#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Li et al. 2023a, Section 3.1 Model Architecture</a></span></span>.</p>
 <p>As a worked example of what the softmax adds, let a query score 64
 tokens. 63 of them give the same score, one (a lesion token) scores
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
@@ -987,8 +979,7 @@ cheaper at a given input, and, at a fixed token budget, it lets a larger
 or finer input be used: <span class="claim"
 src="2608.08713v1#abstract">effective compression can accommodate
 higher-resolution inputs while keeping the downstream token count
-fixed</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>).
+fixed</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
 §7 examines the second use.</p>
 <details class="deep" id="token-counts-beyond-the-rmr-settings"><summary>Token counts beyond the RmR settings <span class="lvl-tag">Research level</span></summary>
 <p>The briefing opens Phase 2 with a range of “512–74,088” volumetric
@@ -998,8 +989,7 @@ Pillar-0, “6×6×6 fine patches (74,088 at 256³)”. 74,088 is
 but 256/6 is not an integer. Pillar-0’s paper uses <span class="claim"
 src="2511.17803v1#A1.T7">6³ patches on 384³ abdomen–pelvis volumes (256k
 tokens) and 8 × 8 × 4 patches on 256³ chest volumes
-(64k)</span><label id="note-29" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#A1.T7" target="_blank" rel="noopener" title="paragraph A1.T7">Agrawal et al. 2025b, Table 7</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2511.17803" target="_blank" rel="noopener" data-title="Pillar-0: A New Frontier for Radiology Foundation Models" data-authors="Kumar Krishna Agrawal, Longchao Liu, Long Lian, and 11 others">Agrawal et al. 2025b</a>):
+(64k)</span><label id="note-29" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#A1.T7" target="_blank" rel="noopener" title="paragraph A1.T7">Agrawal et al. 2025b, Table 7</a></span></span>:
 the briefing combined the patch size of one setting with the resolution
 of the other. Pillar-0’s abdomen–pelvis setting thus reaches
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>64</mn><mn>3</mn></msup><mo>=</mo><mn>262</mn><mo>,</mo><mn>144</mn></mrow><annotation encoding="application/x-tex">64^3 = 262{,}144</annotation></semantics></math>
@@ -1010,8 +1000,7 @@ src="2510.20639v1#S4.SS2.SSS0.Px3.p1">512 × 512 × 241
 volumes</span><label id="note-30" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px3.p1">Hamamci et al. 2025a, Section 4.2 Radiology report generation from 3D chest CT, ‘Dataset and implementation’</a></span></span>
 with <span class="claim" src="2510.20639v1#S3.SS1.SSS0.Px2.p2">16×
 in-plane and 8× axial
-compression</span><label id="note-31" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S3.SS1.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p2">Hamamci et al. 2025a, Section 3.1 Model architecture, ‘Encoder with causal 3D convolutions’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2510.20639" target="_blank" rel="noopener" data-title="Better Tokens for Better 3D: Advancing Vision-Language Modeling in 3D Medical Imaging" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Suprosanna Shit, and 7 others">Hamamci et al. 2025a</a>),
+compression</span><label id="note-31" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S3.SS1.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p2">Hamamci et al. 2025a, Section 3.1 Model architecture, ‘Encoder with causal 3D convolutions’</a></span></span>,
 gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>31</mn><mo>=</mo><mn>31</mn><mo>,</mo><mn>744</mn></mrow><annotation encoding="application/x-tex">32\times32\times31 = 31{,}744</annotation></semantics></math>
 tokens (our arithmetic. 31 axial positions follow from the windowing,
@@ -1061,8 +1050,7 @@ and a non-linearity
 src="2608.08713v1#S2.SS2.SSS3.p1">an MLP independently maps each of the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 vision tokens into the language model’s embedding
-space</span><label id="note-32" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS2.SSS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.p1">Suprijadi et al. 2026, Section 2.2 Vision-Language Projectors, ‘2.2.3 Token-Preserving Baseline’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>).
+space</span><label id="note-32" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS2.SSS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.p1">Suprijadi et al. 2026, Section 2.2 Vision-Language Projectors, ‘2.2.3 Token-Preserving Baseline’</a></span></span>.
 The parameter count does not depend on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>:
 for Primus features
@@ -1080,13 +1068,11 @@ src="2406.06512v2#S4.SS5.p4">a 7 × 7 × 10 grid of 2,048-dimensional
 features and maps them with a single linear adapter layer to width
 4,096</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>,
 then generates text with <span class="claim"
-src="2406.06512v2#S4.SS5.p4">RadLlama-7B</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2406.06512" target="_blank" rel="noopener" data-title="Merlin: A Computed Tomography Vision-Language Foundation Model and Dataset" data-authors="Louis Blankemeier, Ashwin Kumar, Joseph Paul Cohen, and 37 others">Blankemeier et al. 2024</a>).
+src="2406.06512v2#S4.SS5.p4">RadLlama-7B</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>.
 490 tokens is short enough that compression is unnecessary.</li>
 <li><strong>COLIPRI</strong> passes image tokens <span class="claim"
 src="2510.15042v3#S4.SS1.p2">through a two-layer MLP into
-Qwen2.5-1B</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>).</li>
+Qwen2.5-1B</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>.</li>
 <li><strong>NV-Reason-CT</strong> applies the same idea to a
 13,824-token grid: <span class="claim" src="2609.27511v2#S3.SS2.p2">8 ×
 8 × 8-voxel patches give a 24 × 24 × 24 grid of 864-dimensional
@@ -1097,8 +1083,7 @@ tokens</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2"
 Each token keeps its grid coordinates, and the language model’s <span
 class="claim" src="2609.27511v2#S3.SS2.p3">multimodal rotary encoding
 assigns each visual token explicit depth, height and width
-indices</span><label id="note-33" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+indices</span><label id="note-33" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface</a></span></span>.
 The projector gets <span class="claim" src="2609.27511v2#S3.SS9.p2">a
 learning rate five times the base rate, the encoder one
 tenth</span><label id="note-34" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS9.p2" target="_blank" rel="noopener" title="paragraph S3.SS9.p2">Myronenko et al. 2026, Section 3.9 Training and implementation details</a></span></span>.</li>
@@ -1106,8 +1091,7 @@ tenth</span><label id="note-34" for="sn-50" class="margin-toggle sidenote-number
 <p>BTB3D also connects its discrete tokeniser to the language model with
 <span class="claim" src="2510.20639v1#S4.SS2.p1">a linear layer into
 LLaMA 3.1-8B, following the CT-CHAT
-setup</span><label id="note-35" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Hamamci et al. 2025a, Section 4.2 Radiology report generation from 3D chest CT</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2510.20639" target="_blank" rel="noopener" data-title="Better Tokens for Better 3D: Advancing Vision-Language Modeling in 3D Medical Imaging" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Suprosanna Shit, and 7 others">Hamamci et al. 2025a</a>).
+setup</span><label id="note-35" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Hamamci et al. 2025a, Section 4.2 Radiology report generation from 3D chest CT</a></span></span>.
 Its compression happens inside the tokeniser (§5), not in the projector.
 The 2026 survey of volumetric models describes Merlin’s design as <span
 class="claim" src="2608.20549v1#S3.SS3.SSS2.p3">the conventional route
@@ -1116,8 +1100,7 @@ tuning</span><label id="note-36" for="sn-52" class="margin-toggle sidenote-numbe
 and reports that MedM-VL found <span class="claim"
 src="2608.20549v1#S3.SS3.SSS2.p4">even a simple linear connector can
 remain competitive when the encoder and training data are well
-chosen</span><label id="note-37" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.20549v1#S3.SS3.SSS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p4">Ye et al. 2026, Section 3.3 Multimodal Large Language Models, ‘3.3.2 Vision-Language Interfaces: Projecti…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.20549" target="_blank" rel="noopener" data-title="Volumetric Radiology AI in the Era of Multimodal Large Language Models" data-authors="Zanting Ye, Shengyuan Liu, Xin Liu, and 16 others">Ye et al. 2026</a>).</p>
+chosen</span><label id="note-37" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.20549v1#S3.SS3.SSS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p4">Ye et al. 2026, Section 3.3 Multimodal Large Language Models, ‘3.3.2 Vision-Language Interfaces: Projecti…</a></span></span>.</p>
 <h3 id="the-sequence-the-language-model-reads">The sequence the language
 model reads</h3>
 <p>A token-preserving projector does not choose what to keep. Every
@@ -1160,8 +1143,7 @@ Grid-based projectors compute one output per block and then, as RmR
 implements them, <span class="claim"
 src="2608.08713v1#S2.SS2.SSS1.p1">map the result to the language model’s
 width with an
-MLP</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>).
+MLP</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>.
 Because the blocks tile the grid, the outputs form a smaller grid with
 the same layout, and grid positions can still be passed to the language
 model.</p>
@@ -1182,8 +1164,7 @@ width 768 become
 256</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>
 (8×), with <span class="claim" src="2404.00578v1#A1.T1">3.1 million
 parameters in the linear variant and 19.9 million in the MLP
-variant</span><label id="note-41" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#A1.T1" target="_blank" rel="noopener" title="paragraph A1.T1">Bai et al. 2024, Table 1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2404.00578" target="_blank" rel="noopener" data-title="M3D: Advancing 3D Medical Image Analysis with Multi-Modal Large Language Models" data-authors="Fan Bai, Yuxin Du, Tiejun Huang, and 2 others">Bai et al. 2024</a>).
+variant</span><label id="note-41" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#A1.T1" target="_blank" rel="noopener" title="paragraph A1.T1">Bai et al. 2024, Table 1</a></span></span>.
 It has no learned queries and no cross-attention, so it is not a
 Perceiver.</p>
 <p>Averaging is linear, and that determines what happens to a feature
@@ -1206,8 +1187,7 @@ the factor. ORCA states the clinical version of the argument: <span
 class="claim" src="2608.00345v1#Sx1.p2">a small nodule or a calcified
 plaque occupies only a few tokens, and a grid cell that averages it into
 surrounding lung or muscle erases the
-finding</span><label id="note-42" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx1.p2" target="_blank" rel="noopener" title="paragraph Sx1.p2">Liang et al. 2026c, Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.00345" target="_blank" rel="noopener" data-title="ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026c</a>),
+finding</span><label id="note-42" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx1.p2" target="_blank" rel="noopener" title="paragraph Sx1.p2">Liang et al. 2026c, Introduction</a></span></span>,
 and RmR attributes the decline of AveragePool at high compression to the
 same cause: <span class="claim" src="2608.08713v1#S4.SS2.p3">averaging
 over large token groups removes fine-grained spatial information that
@@ -1241,12 +1221,10 @@ size</span><label id="note-44" for="sn-62" class="margin-toggle sidenote-number"
 Qwen2-VL <span class="claim"
 src="2409.12191v2#S2.SS1.SSS0.Px1.p1">employs a simple MLP after the
 vision transformer (ViT) to compress adjacent 2 × 2 tokens into
-one</span><label id="note-45" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.12191v2#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p1">Wang et al. 2024, Section 2.1 Model Architecture, ‘Naive Dynamic Resolution’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2409.12191" target="_blank" rel="noopener" data-title="Qwen2-VL: Enhancing Vision-Language Model’s Perception of the World at Any Resolution" data-authors="Peng Wang, Shuai Bai, Sinan Tan, and 16 others">Wang et al. 2024</a>),
+one</span><label id="note-45" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.12191v2#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p1">Wang et al. 2024, Section 2.1 Model Architecture, ‘Naive Dynamic Resolution’</a></span></span>,
 and InternVL 1.5 <span class="claim" src="2404.16821v2#S3.SS1.p2">uses a
 pixel shuffle to reduce the number of visual tokens to a
-quarter</span><label id="note-46" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.16821v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Chen et al. 2024f, Section 3.1 Overall Architecture</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2404.16821" target="_blank" rel="noopener" data-title="How Far Are We to GPT-4V? Closing the Gap to Commercial Multimodal Models with Open-Source Suites" data-authors="Zhe Chen, Weiyun Wang, Hao Tian, and 32 others">Chen et al. 2024f</a>),
+quarter</span><label id="note-46" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.16821v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Chen et al. 2024f, Section 3.1 Overall Architecture</a></span></span>,
 a space-to-channel reshape usually called pixel <em>un</em>shuffle. No
 information is discarded. The grid becomes coarser and the vectors
 wider. In 2D the block holds 4 tokens. In 3D a block of the same edge
@@ -1283,8 +1261,7 @@ tokens while preserving their spatial
 relationships</span><label id="note-49" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16110v2#S2.SS1.p5" target="_blank" rel="noopener" title="paragraph S2.SS1.p5">Lin et al. 2026a, Section 2.1 Spatial Consistency Enhancement</a></span></span>,
 <span class="claim" src="2602.16110v2#S2.SS1.p5">to mitigate token
 explosion for native volume
-input</span><sup class="sn-ref"><a href="#note-49" title="Same source as note 49">49</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2602.16110" target="_blank" rel="noopener" data-title="OmniCT: Towards a Unified Slice-Volume LVLM for Comprehensive CT Analysis" data-authors="Tianwei Lin, Zhongwei Qiu, Wenqiao Zhang, and 12 others">Lin et al. 2026a</a>).</p>
+input</span><sup class="sn-ref"><a href="#note-49" title="Same source as note 49">49</a></sup>.</p>
 <h3 id="tokenpacker">TokenPacker</h3>
 <p>TokenPacker sits between the two. <span class="claim"
 src="2608.08713v1#S2.SS2.SSS1.p4">It constructs a low-resolution query
@@ -1304,8 +1281,7 @@ The output keeps the grid layout. In the original TokenPacker for
 natural images, <span class="claim" src="2407.02392v4#S1.p4">the
 low-resolution point query is updated with high-resolution region
 details within a local context
-region</span><label id="note-51" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.02392v4#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Li et al. 2024a, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.02392" target="_blank" rel="noopener" data-title="TokenPacker: Efficient Visual Projector for Multimodal LLM" data-authors="Wentong Li, Yuqian Yuan, Jian Liu, and 5 others">Li et al. 2024a</a>):
+region</span><label id="note-51" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.02392v4#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Li et al. 2024a, Section 1 Introduction</a></span></span>:
 each coarse token attends only to the fine tokens of its own region.
 RmR’s version differs from the original in one respect: <span
 class="claim" src="2608.08713v1#S2.SS2.SSS1.p4">it uses only the
@@ -1315,15 +1291,13 @@ implementation</span><sup class="sn-ref"><a href="#note-50" title="Same source a
 The AMOS-MM study (Baharoon and colleagues) <span class="claim"
 src="miccai_miccai-2025_2261#p13">extended TokenPacker to 3D by
 expanding the depth
-dimension</span><label id="note-52" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p13">Baharoon et al. 2025, Section 2.2 Projector Variants</a></span></span>
-(<a class="cite" href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" data-title="Exploring the Design Space of 3D MLLMs for CT Report Generation">Baharoon et al. 2025</a>).</p>
+dimension</span><label id="note-52" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p13">Baharoon et al. 2025, Section 2.2 Projector Variants</a></span></span>.</p>
 <h3 id="properties-of-grid-compression">Properties of grid
 compression</h3>
 <p>In the 2D literature, plain pooling has been proposed as a deliberate
 choice: DeCo <span class="claim" src="2405.20985v1#S4.p2">uses 2D
 adaptive average pooling as a downsampler at the patch
-level</span><label id="note-53" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.20985v1#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Yao et al. 2024, Section 4 DeCo: Decoupling Vision Token Compression</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2405.20985" target="_blank" rel="noopener" data-title="DeCo: Decoupling Token Compression from Semantic Abstraction in Multimodal Large Language Models" data-authors="Linli Yao, Lei Li, Shuhuai Ren, and 4 others">Yao et al. 2024</a>),
+level</span><label id="note-53" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.20985v1#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Yao et al. 2024, Section 4 DeCo: Decoupling Vision Token Compression</a></span></span>,
 on the argument, examined in §4, that queries lose locality.</p>
 <p>All three grid projectors keep the topology of the grid: output token
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
@@ -1384,8 +1358,7 @@ learnable tokens that aggregate information from all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 vision tokens through cross-attention, decoupling the output length from
 the spatial resolution of the
-encoder</span><label id="note-54" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p1">Suprijadi et al. 2026, Section 2.2 Vision-Language Projectors, ‘2.2.2 Query-Based Projectors’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>).
+encoder</span><label id="note-54" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p1">Suprijadi et al. 2026, Section 2.2 Vision-Language Projectors, ‘2.2.2 Query-Based Projectors’</a></span></span>.
 The mechanism is the one of the background section. What varies is the
 depth and what the queries may attend to.</p>
 <h3 id="attention-pooling">Attention pooling</h3>
@@ -1398,8 +1371,7 @@ layer</span><label id="note-55" for="sn-80" class="margin-toggle sidenote-number
 queries reads the whole grid once. RmR cites CT-CHAT for this projector
 (reference 7 of its paper), and the 2026 survey says that <span
 class="claim" src="2608.20549v1#S3.SS3.SSS1.p6">CT-CHAT uses attention
-pooling</span><label id="note-56" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.20549v1#S3.SS3.SSS1.p6" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p6">Ye et al. 2026, Section 3.3 Multimodal Large Language Models, ‘3.3.1 Vision Encoders’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.20549" target="_blank" rel="noopener" data-title="Volumetric Radiology AI in the Era of Multimodal Large Language Models" data-authors="Zanting Ye, Shengyuan Liu, Xin Liu, and 16 others">Ye et al. 2026</a>).
+pooling</span><label id="note-56" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.20549v1#S3.SS3.SSS1.p6" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p6">Ye et al. 2026, Section 3.3 Multimodal Large Language Models, ‘3.3.1 Vision Encoders’</a></span></span>.
 The CT-RATE paper describes it: <span class="claim"
 src="2403.17834v5#Sx4.SSx10.p2">an attention-pooling layer followed by a
 two-layer
@@ -1407,13 +1379,11 @@ MLP</span><label id="note-57" for="sn-82" class="margin-toggle sidenote-number">
 where <span class="claim" src="2403.17834v5#Sx4.SSx10.p2">256 learned
 latent queries with multi-head cross-attention compress the encoder’s
 final-layer features into a fixed-length sequence of image
-tokens</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>).
+tokens</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>.
 NV-Reason-CT, describing CT-CHAT, adds that <span class="claim"
 src="2609.27511v2#S2.SS1.p2">the language model receives this 1D
 sequence without a depth–height–width
-grid</span><label id="note-58" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Myronenko et al. 2026, Section 2.1 Contrastive and representation-learning methods</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+grid</span><label id="note-58" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Myronenko et al. 2026, Section 2.1 Contrastive and representation-learning methods</a></span></span>.
 From CT-CLIP’s 13,824 tokens that is a 54-fold compression (our
 arithmetic).</p>
 <h3 id="the-perceiver-resampler">The Perceiver resampler</h3>
@@ -1460,8 +1430,7 @@ In the implementation, <span class="claim"
 src="2308.02463v5#S3.SS3.SSS1.p2">the Perceiver is a 6-layer transformer
 decoder with a learnable latent array of size 32 × 5,120, so every image
 is embedded as 32 tokens of width
-5,120</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2308.02463" target="_blank" rel="noopener" data-title="Towards Generalist Foundation Model for Radiology by Leveraging Web-scale 2D&amp;3D Medical Data" data-authors="Chaoyi Wu, Xiaoman Zhang, Ya Zhang, and 2 others">Wu et al. 2023a</a>).
+5,120</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>.
 The visual embeddings are then <span class="claim"
 src="2308.02463v5#S3.SS2.p5">interleaved with the text at image
 placeholder
@@ -1479,10 +1448,8 @@ Z-former)</span><sup class="sn-ref"><a href="#note-64" title="Same source as not
 and then uses <span class="claim" src="2412.13558v1#S3.SS2.SSS3.p1">a
 perceiver resampler and an MLP with ReLU
 activation</span><label id="note-65" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.13558v1#S3.SS2.SSS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.p1">Lee et al. 2024, Section 3.2 Model Training, ‘3.2.3 Training the Bridger Module’</a></span></span>
-as the bridge
-(<a class="cite" href="https://arxiv.org/abs/2412.13558" target="_blank" rel="noopener" data-title="Read Like a Radiologist: Efficient Vision-Language Model for 3D Medical Imaging Interpretation" data-authors="Changsun Lee, Sangjoon Park, Cheong-Il Shin, and 4 others">Lee et al. 2024</a>).
-Its <span class="claim" src="2412.13558v1#S3.SS3.SSS2.p3">32 learnable
-queries, each of width
+as the bridge. Its <span class="claim"
+src="2412.13558v1#S3.SS3.SSS2.p3">32 learnable queries, each of width
 4,096</span><label id="note-66" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.13558v1#S3.SS3.SSS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p3">Lee et al. 2024, Section 3.3 Implementation Details, ‘3.3.2 Training Details’</a></span></span>,
 read one vector per slice, not a 3D grid.</li>
 </ul>
@@ -1537,33 +1504,28 @@ insufficient</span><sup class="sn-ref"><a href="#note-67" title="Same source as 
 and the results disagree. Flamingo reported that <span class="claim"
 src="2204.14198v2#S2.SS1.p2">its resampler outperforms a plain
 Transformer and an
-MLP</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2204.14198" target="_blank" rel="noopener" data-title="Flamingo: a Visual Language Model for Few-Shot Learning" data-authors="Jean-Baptiste Alayrac, Jeff Donahue, Pauline Luc, and 24 others">Alayrac et al. 2022</a>),
+MLP</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>,
 and Idefics2 that <span class="claim"
 src="2405.02246v1#S3.SS3.SSS0.Px1.p2">Perceiver pooling increases
 performance by 8.5 points on average while reducing the visual tokens
 per image from 729 to
-64</span><label id="note-68" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.02246v1#S3.SS3.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS0.Px1.p2">Laurençon et al. 2024, Section 3.3 Where are the efficiency gains?, ‘Number of visual tokens’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2405.02246" target="_blank" rel="noopener" data-title="What matters when building vision-language models?" data-authors="Hugo Laurençon, Léo Tronchon, Matthieu Cord, Victor Sanh">Laurençon et al. 2024</a>).
+64</span><label id="note-68" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.02246v1#S3.SS3.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS0.Px1.p2">Laurençon et al. 2024, Section 3.3 Where are the efficiency gains?, ‘Number of visual tokens’</a></span></span>.
 On the other side, Honeybee found that <span class="claim"
 src="2312.06742v2#S1.p3">abstractors such as the resampler have more
 difficulty learning spatial understanding tasks than linear
 projectors</span><label id="note-69" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.06742v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Cha et al. 2023, Section 1 Introduction</a></span></span>
 and argued that a projector needs both <span class="claim"
 src="2312.06742v2#abstract">a flexible token count and preserved local
-context</span><label id="note-70" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.06742v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Cha et al. 2023, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2312.06742" target="_blank" rel="noopener" data-title="Honeybee: Locality-enhanced Projector for Multimodal LLM" data-authors="Junbum Cha, Wooyoung Kang, Jonghwan Mun, Byungseok Roh">Cha et al. 2023</a>).
+context</span><label id="note-70" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.06742v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Cha et al. 2023, abstract</a></span></span>.
 DeCo traced how <span class="claim" src="2405.20985v1#S1.p4">query
 tokens abstract semantic-level concepts and lose fine-grained attributes
 and spatial
-locality</span><label id="note-71" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.20985v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Yao et al. 2024, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2405.20985" target="_blank" rel="noopener" data-title="DeCo: Decoupling Token Compression from Semantic Abstraction in Multimodal Large Language Models" data-authors="Linli Yao, Lei Li, Shuhuai Ren, and 4 others">Yao et al. 2024</a>).
+locality</span><label id="note-71" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.20985v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Yao et al. 2024, Section 1 Introduction</a></span></span>.
 MM1’s large ablation concluded that <span class="claim"
 src="2403.09611v4#p6">the image encoder, image resolution and image
 token count matter substantially, while the connector design is of
 comparatively negligible
-importance</span><label id="note-72" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.09611v4#p6" target="_blank" rel="noopener" title="paragraph p6">McKinzie et al. 2024, MM1: Methods, Analysis &amp; Insights from Multimodal LLM Pre-training</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2403.09611" target="_blank" rel="noopener" data-title="MM1: Methods, Analysis &amp; Insights from Multimodal LLM Pre-training" data-authors="Brandon McKinzie, Zhe Gan, Jean-Philippe Fauconnier, and 29 others">McKinzie et al. 2024</a>).
+importance</span><label id="note-72" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.09611v4#p6" target="_blank" rel="noopener" title="paragraph p6">McKinzie et al. 2024, MM1: Methods, Analysis &amp; Insights from Multimodal LLM Pre-training</a></span></span>.
 RmR’s CT results (§6) resemble MM1’s ranking of factors: on average the
 encoder matters several times more than the projector. They resemble
 Honeybee’s warning in that the uncompressed, fully local MLP is the
@@ -1573,9 +1535,8 @@ class="claim" src="2301.12597v3#S3.SS1.p1">it extracts a fixed number of
 output features independent of input
 resolution</span><label id="note-73" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.12597v3#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Li et al. 2023a, Section 3.1 Model Architecture</a></span></span>,
 and its queries are pretrained on image–text objectives before the
-language model is attached
-(<a class="cite" href="https://arxiv.org/abs/2301.12597" target="_blank" rel="noopener" data-title="BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models" data-authors="Junnan Li, Dongxu Li, Silvio Savarese, Steven Hoi">Li et al. 2023a</a>).
-No CT paper of the reading set uses a pretrained Q-Former.</p>
+language model is attached. No CT paper of the reading set uses a
+pretrained Q-Former.</p>
 </details>
 </section>
 <section id="content-aware-merging-and-learned-tokenisers" class="core">
@@ -1601,8 +1562,7 @@ guidance</span><label id="note-74" for="sn-109" class="margin-toggle sidenote-nu
 and represents each merged region by its features while <span
 class="claim" src="2608.00345v1#Sx3.SSx2.p1">appending a sinusoidal
 encoding of the region’s 3D
-centroid</span><sup class="sn-ref"><a href="#note-74" title="Same source as note 74">74</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.00345" target="_blank" rel="noopener" data-title="ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026c</a>).
+centroid</span><sup class="sn-ref"><a href="#note-74" title="Same source as note 74">74</a></sup>.
 The regions follow organ boundaries rather than a block grid, and the
 position that a query projector discards is reattached explicitly.</p>
 <p>ORCA’s evaluation is useful beyond ORCA because it measures what
@@ -1673,8 +1633,7 @@ layer</span><label id="note-81" for="sn-122" class="margin-toggle sidenote-numbe
 Each stream passes through Mixer layers, and <span class="claim"
 src="2503.20047v3#S3.SS2.SSS2.p3">the results are concatenated into one
 sequence of image
-tokens</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2503.20047" target="_blank" rel="noopener" data-title="Med3DVLM: An Efficient Vision-Language Model for 3D Medical Image Analysis" data-authors="Yu Xin, Gorkem Can Ates, Kuang Gong, Wei Shao">Xin et al. 2025</a>).
+tokens</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>.
 If the Mixer layers preserve sequence length, as standard Mixer layers
 do, the language model receives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>+</mo><mn>256</mn><mo>=</mo><mn>288</mn></mrow><annotation encoding="application/x-tex">32 + 256 = 288</annotation></semantics></math>
@@ -1741,8 +1700,7 @@ kept</span><label id="note-89" for="sn-136" class="margin-toggle sidenote-number
 The report generator receives <span class="claim"
 src="2510.20639v1#S4.SS2.p1">18-dimensional
 tokens</span><sup class="sn-ref"><a href="#note-35" title="Same source as note 35">35</a></sup>
-through a linear layer into LLaMA 3.1-8B
-(<a class="cite" href="https://arxiv.org/abs/2510.20639" target="_blank" rel="noopener" data-title="Better Tokens for Better 3D: Advancing Vision-Language Modeling in 3D Medical Imaging" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Suprosanna Shit, and 7 others">Hamamci et al. 2025a</a>).</p>
+through a linear layer into LLaMA 3.1-8B.</p>
 <p>On CT-RATE its 16 × 16 × 8 variant reaches <span class="claim"
 src="2510.20639v1#S4.T3">F1
 0.258</span><label id="note-90" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.20639v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Hamamci et al. 2025a, Table 3</a></span></span>
@@ -1797,8 +1755,7 @@ slices</span><sup class="sn-ref"><a href="#note-49" title="Same source as note 4
 and the “mixture-of-experts” projection uses one input matrix for slice
 inputs and one for volume inputs, selected by <span class="claim"
 src="2602.16110v2#S2.SS1.p5">binary indicators of the input
-type</span><sup class="sn-ref"><a href="#note-49" title="Same source as note 49">49</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2602.16110" target="_blank" rel="noopener" data-title="OmniCT: Towards a Unified Slice-Volume LVLM for Comprehensive CT Analysis" data-authors="Tianwei Lin, Zhongwei Qiu, Wenqiao Zhang, and 12 others">Lin et al. 2026a</a>),
+type</span><sup class="sn-ref"><a href="#note-49" title="Same source as note 49">49</a></sup>,
 not by a learned router. The unshuffle is the ConcatAdapter of §3 in two
 dimensions, applied after position has been attached to every token.
 OmniCT’s reported scores are on its own benchmark and do not isolate the
@@ -1829,8 +1786,7 @@ language models of 1.7–4 billion parameters on CT-RATE and
 Merlin</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>,
 <span class="claim" src="2608.08713v1#S1.SS0.SSS2.p1">with three seeds
 per configuration and about 60,000 A100 and 6,000 H100 GPU-hours in
-total</span><label id="note-97" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S1.SS0.SSS2.p1" target="_blank" rel="noopener" title="paragraph S1.SS0.SSS2.p1">Suprijadi et al. 2026, Section 1 Introduction, ‘1.0.2 Encoder, Projector, and Language Model’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>).
+total</span><label id="note-97" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S1.SS0.SSS2.p1" target="_blank" rel="noopener" title="paragraph S1.SS0.SSS2.p1">Suprijadi et al. 2026, Section 1 Introduction, ‘1.0.2 Encoder, Projector, and Language Model’</a></span></span>.
 Its design choices determine what the results can mean:</p>
 <ul>
 <li><strong>Encoders.</strong> (i) <span class="claim"
@@ -2100,8 +2056,7 @@ TokenPacker</span><sup class="sn-ref"><a href="#note-117" title="Same source as 
 The authors attribute the gain to <span class="claim"
 src="miccai_miccai-2025_2261#p28">the projector’s ability to preserve 3D
 spatial
-information</span><label id="note-118" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p28">Baharoon et al. 2025, Section 3.3 Results, ¶6</a></span></span>
-(<a class="cite" href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" data-title="Exploring the Design Space of 3D MLLMs for CT Report Generation">Baharoon et al. 2025</a>).
+information</span><label id="note-118" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p28">Baharoon et al. 2025, Section 3.3 Results, ¶6</a></span></span>.
 (<span class="term"
 data-def="A report-generation metric in which a language model counts clinically significant errors of a generated report against the reference and scores matched findings."
 tabindex="0">GREEN</span> and <span class="term"
@@ -2135,8 +2090,7 @@ gives <span class="claim"
 src="2404.00578v1#S5.T7">72.87</span><label id="note-123" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S5.T7" target="_blank" rel="noopener" title="paragraph S5.T7">Bai et al. 2024, Table 7</a></span></span>
 against <span class="claim" src="2404.00578v1#S5.T7">74.96 with spatial
 pooling and an MLP, and 73.50 with a linear layer instead of the
-MLP</span><sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2404.00578" target="_blank" rel="noopener" data-title="M3D: Advancing 3D Medical Image Analysis with Multi-Modal Large Language Models" data-authors="Fan Bai, Yuxin Du, Tiejun Huang, and 2 others">Bai et al. 2024</a>):
+MLP</span><sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>:
 pooling in 3D, which respects the grid, is about two points better than
 pooling the flattened sequence, which merges tokens that are neighbours
 only in raster order. These are single runs without intervals.</p>
@@ -2198,8 +2152,7 @@ reconstructions</span><label id="note-127" for="sn-209" class="margin-toggle sid
 not RmR’s 1,564 reports. It fine-tunes the encoder, and it trains on
 <span class="claim" src="2609.27511v2#abstract">about 550,000
 instruction examples from 70,111 CT
-inputs</span><sup class="sn-ref"><a href="#note-124" title="Same source as note 124">124</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+inputs</span><sup class="sn-ref"><a href="#note-124" title="Same source as note 124">124</a></sup>.
 Its numbers cannot be placed on RmR’s scale, and they say nothing about
 compression, since it does not compress.</p>
 </details>
@@ -2280,8 +2233,7 @@ The idea of the ROI regime is stated in the paper: <span class="claim"
 src="2608.08713v1#S2.SS3.SSS1.p1">cropping removes background and
 irrelevant regions, so the target anatomy is represented at a higher
 effective resolution within the same input and token
-budget</span><label id="note-129" for="sn-214" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS3.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS1.p1">Suprijadi et al. 2026, Section 2.3 Vision Encoders and Input Preprocessing, ‘2.3.1 Region-of-Interest Cropping’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>).</p>
+budget</span><label id="note-129" for="sn-214" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS3.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS1.p1">Suprijadi et al. 2026, Section 2.3 Vision Encoders and Input Preprocessing, ‘2.3.1 Region-of-Interest Cropping’</a></span></span>.</p>
 <h3 id="cropping">Cropping</h3>
 <p><span class="claim" src="2608.08713v1#S4.SS1.p1">Cropping to the
 region of interest improves F1 over the Whole baseline in 19 of 20
@@ -2378,8 +2330,7 @@ significantly</span><sup class="sn-ref"><a href="#note-134" title="Same source a
 This is the case the dilution argument of §3 predicts. On the Merlin
 dataset, the High Res. setting for Primus resizes the body crop onto
 <span class="claim" src="2608.08713v1#S2.T1">2 × 2 × 1
-blocks</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>),
+blocks</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>,
 a 48 × 48 × 24 token grid instead of 24³: the in-plane token edge halves
 and the axial edge is unchanged. For an assumed body crop of 400 mm per
 side, an encoder token is about 16.7 mm in the ROI regime and about 8.3
@@ -2537,7 +2488,6 @@ of the encoder</td>
 <td>“Spearman ρ N/S”: the paper reports <span class="claim"
 src="2607.22771v3#S5.SS1.p2">ρ = 0.90 on
 CE-F1</span><label id="note-139" for="sn-239" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-239" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Liang et al. 2026b, Section 5.1 Forecast agreement</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2607.22771" target="_blank" rel="noopener" data-title="When Do Cheap Probes Predict Expensive Training? Probing 3D-CT Encoders for Text Generation" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026b</a>)
 (P1.3)</td>
 </tr>
 </tbody>
@@ -2550,8 +2500,7 @@ Reg2RG and MedRegion-CT (region tokens, P2.3), and ClinFusion, RadSight,
 and U-VLM. For U-VLM, RmR lists <span class="claim"
 src="2608.08713v1#S4.T7">41.4 macro F1 on
 CT-RATE</span><sup class="sn-ref"><a href="#note-93" title="Same source as note 93">93</a></sup>,
-a published value
-(<a class="cite" href="https://arxiv.org/abs/2608.08713" target="_blank" rel="noopener" data-title="Resolution Meets Reduction: Efficient Visual Context for 3D Radiology Report Generation" data-authors="Jonathan Suprijadi, Raphael Stock, Moritz Langenberg, and 10 others">Suprijadi et al. 2026</a>).</p>
+a published value.</p>
 <details class="deep" id="the-briefings-four-operational-laws"><summary>The briefing’s four “operational laws” <span class="lvl-tag">Research level</span></summary>
 <p>The briefing’s §2.2 condenses the evidence into four laws. Checked
 against the sources:</p>
@@ -2879,6 +2828,6 @@ checks presence, size, and location.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-07 · 241 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-08 · 241 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -86,11 +86,14 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 .sidenote, .marginnote { float: right; clear: right; width: var(--margin); margin-right: calc(-1 * (var(--margin) + var(--gap)));
   margin-top: 0.15rem; margin-bottom: 0.8rem; font: 0.78rem/1.38 var(--sans); color: var(--ink-3); position: relative; }
 .sidenote-number { counter-increment: sidenote; }
+/* two notes in a row (a bracket citing two papers): a comma keeps the counter numbers apart */
+.sidenote + label.sidenote-number::before { content: ","; font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); }
 .sidenote-number::after { content: counter(sidenote); font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
 .sidenote::before { content: counter(sidenote) " "; font-weight: 600; color: var(--ink-2); }
 .sidenote .q { color: var(--ink-2); }
 .sidenote .src { display: block; margin-top: 0.15rem; }
-.sidenote .src a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .src a, .sidenote .cites a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .cites em { color: var(--ink-2); }
 input.margin-toggle { display: none; }
 label.margin-toggle:not(.sidenote-number) { display: none; }
 label.sidenote-number { display: inline; }
@@ -196,10 +199,8 @@ svg .series { font: 600 11px var(--sans); }
 /* ---- iteration 2: glossary terms, background section, new figures */
 .term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--read); }
-
 .term-pop { position: absolute; z-index: 20; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); padding: 0.55rem 0.7rem; font: 0.82rem/1.42 var(--sans); border-radius: 3px; }
-
 .primer > h2 + p em { color: var(--ink-3); }
 .scene { display: block; width: 100%; max-width: 336px; cursor: pointer; image-rendering: pixelated; }
 .toplist { display: grid; gap: 0.3rem; max-width: 420px; margin-bottom: 1.2rem; }
@@ -264,7 +265,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
 a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
 a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
-.cite, .sidenote .src a { color: inherit; }
+.cite, .sidenote .src a, .sidenote .cites a { color: inherit; }
 :focus-visible { outline-color: var(--accent); }
 p, li { text-wrap: pretty; }
 h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
@@ -402,7 +403,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Detection, localisation and recovery of failures in large training jobs</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers), or Research (adds detection
@@ -501,15 +502,13 @@ tabindex="0">all-reduce</span>, which completes only when every member
 has contributed. In Llama 3’s words, <span class="claim"
 src="2407.21783v3#S3.SS3.SSS4.p1">a single GPU failure may require a
 restart of the entire
-job</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS4.p1">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).</p>
+job</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS4.p1">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…</a></span></span>.</p>
 <p>The consequence for diagnosis is that the waiting spreads faster than
 any alarm. Collectives run many times per step, and when one stalls,
 <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p74">these
 anomalies can propagate cluster-wide within a few hundred
-milliseconds</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p74">Deng et al. 2025 (Mycroft), Section 4.1 Opportunities</a></span></span>
-(<a class="cite" href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" data-title="Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training">Deng et al. 2025 (Mycroft)</a>).
+milliseconds</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p74">Deng et al. 2025 (Mycroft), Section 4.1 Opportunities</a></span></span>.
 MegaScale describes the result: <span class="claim"
 src="2402.15627v1#S5.SS2.p1">when a single GPU worker experiences a
 fault, the entire cluster of nodes can stall in the NCCL communication
@@ -517,8 +516,7 @@ operations, ultimately leading to a system-wide
 timeout</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Jiang et al. 2024, Section 5.2 3D Parallel Training Visualization</a></span></span>,
 so that the root cause <span class="claim"
 src="2402.15627v1#S5.SS2.p1">is often buried under a deluge of timeout
-messages</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).</p>
+messages</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>.</p>
 <h3 id="timeouts">Timeouts</h3>
 <p>The last line of defence is a timeout. In PyTorch, <span
 class="claim" src="2410.21680v2#S2.SS5.p1">a NCCL timeout occurs
@@ -536,8 +534,7 @@ rank that raises the timeout is often not the problem: another rank may
 that same operation because it was, for example, stuck trying to load
 data for the next iteration. In this case, the rank that times out is
 fully
-functional.</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2410.21680" target="_blank" rel="noopener" data-title="Revisiting Reliability in Large-Scale Machine Learning Research Clusters" data-authors="Apostolos Kokolis, Michael Kuchnik, John Hoffman, and 7 others">Kokolis et al. 2024</a>).
+functional.</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>.
 A timeout therefore says <em>that</em> a collective did not finish, not
 <em>who</em> stopped it.</p>
 <h3 id="explicit-and-implicit-fail-stop-and-fail-slow">Explicit and
@@ -552,8 +549,7 @@ codes</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number">
 src="2509.16293v4#S2.SS2.p1">often manifest as job hang-ups, performance
 degradation, or anomalous training trajectories, whose root causes are
 often
-elusive</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+elusive</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>.
 A second distinction concerns what the fault does to progress. A
 <em>fail-stop</em> fault halts the job. A <em>fail-slow</em> fault does
 not: in ARGUS’s definition, <span class="claim"
@@ -561,8 +557,7 @@ src="2606.20374v2#S1.p2">fail-slow refers to performance degradation in
 any component—such as GPU hardware, communication fabric, or host-side
 software—that drags down the entire synchronous training job without
 triggering explicit
-errors</span><label id="note-6" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhou et al. 2026a, 1. Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>).
+errors</span><label id="note-6" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhou et al. 2026a, 1. Introduction</a></span></span>.
 A rank that runs slower than its peers is a <span class="term"
 data-def="A rank that runs slower than its peers; in synchronous training every other rank waits for it at the next collective, so the whole job runs at its pace (5.3)."
 tabindex="0">straggler</span>. A component that works, but worse than it
@@ -576,10 +571,9 @@ produces wrong values without slowing anything, is the subject of
 class="claim"
 src="2401.00134v1#S2.SS2.p4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">recovery</mtext></msub><mo>=</mo><msub><mi>C</mi><mtext mathvariant="normal">detection</mtext></msub><mo>+</mo><msub><mi>C</mi><mtext mathvariant="normal">transition</mtext></msub><mo>+</mo><msub><mi>C</mi><mtext mathvariant="normal">sub-healthy</mtext></msub></mrow><annotation encoding="application/x-tex">C_{\text{recovery}}=C_{\text{detection}}+C_{\text{transition}}+C_{\text{sub-healthy}}</annotation></semantics></math></span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S2.SS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.p4">He et al. 2023, Section 2.2 Failure Statistics</a></span></span>:
 the time to notice, the time to move to a working configuration, and the
-throughput lost while running in a degraded one
-(<a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>).
-This lecture splits the time between a failure and the first productive
-step after it into four stages:</p>
+throughput lost while running in a degraded one. This lecture splits the
+time between a failure and the first productive step after it into four
+stages:</p>
 <ul>
 <li><strong>detection</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{det}}</annotation></semantics></math>,
@@ -799,8 +793,7 @@ followed by task termination and a succession of steps including a
 9-minute wait for task resubmission, a 14-minute span for environment
 and CUDA configuration, and a final 15-minute recomputation phase.
 Collectively, this results in a downtime of 68
-minutes.</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">He et al. 2023, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>).
+minutes.</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">He et al. 2023, Section 1 Introduction</a></span></span>.
 Detection, replacement, and restore: 30, 9, and 29 minutes.</li>
 <li><strong>C4</strong>, a 175B-parameter job on 2,400 GPUs at Alibaba:
 before its detection system was deployed, the downtime caused by errors
@@ -813,13 +806,11 @@ detection 3.41%, and diagnosis and isolation
 plus re-initialisation 0.6%. Diagnosis dominated: <span class="claim"
 src="2406.04594v2#S4.SS2.SSS1.p2">the majority of the downtime was due
 to extended periods of system
-diagnosis</span><label id="note-10" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S4.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p2">Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>).</li>
+diagnosis</span><label id="note-10" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S4.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p2">Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’</a></span></span>.</li>
 <li><strong>Meta’s research clusters</strong> assume a restart overhead
 of <span class="claim"
 src="2410.21680v2#S3.p31"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>0</mn></msub><mo>≈</mo><mn>5</mn><mo>−</mo><mn>20</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi></mrow></mrow><annotation encoding="application/x-tex">u_{0}\approx 5-20~\mathrm{mins}</annotation></semantics></math></span><label id="note-11" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21680v2#S3.p31" target="_blank" rel="noopener" title="paragraph S3.p31">Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters</a></span></span>
-in their ETTR model
-(<a class="cite" href="https://arxiv.org/abs/2410.21680" target="_blank" rel="noopener" data-title="Revisiting Reliability in Large-Scale Machine Learning Research Clusters" data-authors="Apostolos Kokolis, Michael Kuchnik, John Hoffman, and 7 others">Kokolis et al. 2024</a>).</li>
+in their ETTR model.</li>
 </ul>
 <p>With tooling, the stages shrink. ByteRobust reports that explicit
 failures <span class="claim" src="2509.16293v4#S2.SS2.p2">typically
@@ -830,32 +821,26 @@ minutes)</span><label id="note-12" for="sn-16" class="margin-toggle sidenote-num
 while a hang without a clear signal <span class="claim"
 src="2509.16293v4#S2.SS2.p2">took us more than one and a half hours for
 manual
-diagnosis</span><sup class="sn-ref"><a href="#note-12" title="Same source as note 12">12</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+diagnosis</span><sup class="sn-ref"><a href="#note-12" title="Same source as note 12">12</a></sup>.
 MegaScale reports that <span class="claim"
 src="2402.15627v1#S6.SS3.p1">the average time required for detecting
 failure and executing diagnostic tests is less than 10
 minutes</span><label id="note-13" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S6.SS3.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.p1">Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed</a></span></span>,
 and that the job catches up to its pre-failure progress within 15
-minutes of loading the latest checkpoint
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).
-In C4’s job, six months later, the error-induced downtime was <span
-class="claim"
+minutes of loading the latest checkpoint. In C4’s job, six months later,
+the error-induced downtime was <span class="claim"
 src="2406.04594v2#S4.SS2.SSS1.p1">1.16%</span><label id="note-14" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S4.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p1">Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’</a></span></span>.
 The paper notes that <span class="claim"
 src="2406.04594v2#S4.SS2.SSS1.p3">the average error rate has decreased
 by
 3.33x</span><label id="note-15" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S4.SS2.SSS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p3">Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’</a></span></span>
 over the same period, so part of the reduction came from fewer errors,
-not faster recovery
-(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>).
-For the restore stage alone, Leto measured on 64 A100 GPUs that recovery
-with in-memory checkpoints and a pre-initialised spare <span
-class="claim" src="2610.00687v1#S1.p2">takes 88 seconds with both
-optimizations, including 35 seconds for remaining initialization and
-checkpoint loading and 53 seconds for
-recomputation</span><label id="note-16" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Kim et al. 2026a, 1. Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>).</p>
+not faster recovery. For the restore stage alone, Leto measured on 64
+A100 GPUs that recovery with in-memory checkpoints and a pre-initialised
+spare <span class="claim" src="2610.00687v1#S1.p2">takes 88 seconds with
+both optimizations, including 35 seconds for remaining initialization
+and checkpoint loading and 53 seconds for
+recomputation</span><label id="note-16" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Kim et al. 2026a, 1. Introduction</a></span></span>.</p>
 <h3 id="worked-numbers-llama-3-405b">Worked numbers: Llama 3 405B</h3>
 <p>The Llama 3 report gives none of these stage times. Its team <span
 class="claim" src="2407.21783v3#S3.SS3.SSS4.p3">reduced job startup and
@@ -863,8 +848,7 @@ checkpointing time, and developed tools for fast diagnosis and problem
 resolution</span><label id="note-17" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS4.p3">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…</a></span></span>
 and reached <span class="claim" src="2407.21783v3#S3.SS3.SSS4.p1">higher
 than 90% effective training
-time</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
+time</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
 To see what each stage is worth, we combine Llama 3’s failure rate
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>≈</mo><mn>186</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{int}} \approx 186</annotation></semantics></math>
 min at 16,384 GPUs) with stage times measured by other operators (our
@@ -903,8 +887,7 @@ timeout-driven one, 23.6%. Leto’s authors make the same point with
 Meta’s projected time to failure of 0.23 h at 131,072 GPUs: <span
 class="claim" src="2610.00687v1#S2.SS3.p5">an illustrative recovery cost
 of 88 seconds per failure would consume roughly 10.6% of wall-clock
-time</span><label id="note-18" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S2.SS3.p5" target="_blank" rel="noopener" title="paragraph S2.SS3.p5">Kim et al. 2026a, 2.3. The Cost of Reconstructing State</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>),
+time</span><label id="note-18" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S2.SS3.p5" target="_blank" rel="noopener" title="paragraph S2.SS3.p5">Kim et al. 2026a, 2.3. The Cost of Reconstructing State</a></span></span>,
 a first-order share
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi mathvariant="normal">f</mi></msub><mi>/</mi><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{\mathrm{f}}/T_{\mathrm{int}}</annotation></semantics></math>).
 The renewal form gives 9.6%.</p>
@@ -965,20 +948,17 @@ other.</p>
 job stops producing output. ByteRobust notes that <span class="claim"
 src="2509.16293v4#S2.SS3.p3">when hang happens, the training job will
 not produce any logs until timeout (i.e., 30 or 60 minutes for
-NCCL)</span><label id="note-19" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Wan et al. 2025, 2.3. Challenges to Achieve High ETTR</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>);
+NCCL)</span><label id="note-19" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Wan et al. 2025, 2.3. Challenges to Achieve High ETTR</a></span></span>;
 C4 describes <span class="claim"
 src="2406.04594v2#S4.SS2.SSS1.p2">PyTorch jobs that might hang for up to
 30 minutes, until the elastic agent kills the
-processes</span><sup class="sn-ref"><a href="#note-10" title="Same source as note 10">10</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>).
+processes</span><sup class="sn-ref"><a href="#note-10" title="Same source as note 10">10</a></sup>.
 Unicron explains why the value is not simply lowered: <span
 class="claim" src="2401.00134v1#S4.SS1.p5">although the timeout
 threshold can be adjusted, it is challenging to determine the
 appropriate value, as it is highly dependent on the system configuration
 and the
-workload</span><label id="note-20" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S4.SS1.p5" target="_blank" rel="noopener" title="paragraph S4.SS1.p5">He et al. 2023, Section 4.1 Error Detection</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>).
+workload</span><label id="note-20" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S4.SS1.p5" target="_blank" rel="noopener" title="paragraph S4.SS1.p5">He et al. 2023, Section 4.1 Error Detection</a></span></span>.
 MegaScale learned the opposite lesson from a flapping network interface,
 one that goes down and up again: <span class="claim"
 src="2402.15627v1#S6.SS3.p4">the interval between down and up time
@@ -987,8 +967,7 @@ seconds</span><label id="note-21" for="sn-28" class="margin-toggle sidenote-numb
 and <span class="claim" src="2402.15627v1#S6.SS3.p4">the timeout should
 be set explicitly to a larger value, because the default makes NCCL time
 out and return a completion error before the network card is up
-again</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).
+again</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>.
 A timeout long enough to ride out transient faults is therefore too long
 to detect hangs. Faster detection has to come from another signal.</p>
 <h3 id="step-time-and-heartbeat-monitors">Step-time and heartbeat
@@ -998,8 +977,7 @@ signal. C4 builds on this: <span class="claim"
 src="2406.04594v2#S3.SS1.p4">parallel training tasks exhibit a regular
 and predictable running rhythm, enabling us to precisely identify
 abnormal
-behaviors</span><label id="note-22" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S3.SS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.p4">Dong et al. 2024a, III-A Mitigating Error-induced Downtime</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>).
+behaviors</span><label id="note-22" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S3.SS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.p4">Dong et al. 2024a, III-A Mitigating Error-induced Downtime</a></span></span>.
 Unicron runs its monitor on the CPU and declares a failure from the step
 time alone. Normal fluctuations <span class="claim"
 src="2401.00134v1#S4.SS1.p6">typically stay within
@@ -1011,8 +989,7 @@ of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">3\times</annotation></semantics></math>
 the average iteration time achieves a practical balance between
 efficiency and
-accuracy</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>).
+accuracy</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>.
 With a threshold of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">k_{\mathrm{thr}}</annotation></semantics></math>
 steps,</p>
@@ -1032,19 +1009,16 @@ src="2402.15627v1#S4.SS1.p1">when the driver process detects an abnormal
 status in a particular training process, or fails to receive a heartbeat
 from an executor within a predefined time window, it triggers the fault
 recovery
-procedure</span><label id="note-24" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Jiang et al. 2024, Section 4.1 Robust Training Workflow</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).
+procedure</span><label id="note-24" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Jiang et al. 2024, Section 4.1 Robust Training Workflow</a></span></span>.
 torchft’s coordination primitives <span class="claim"
 src="github_meta-pytorch_torchft#p11">can determine which workers are
 healthy via heartbeating on a per-step
-basis</span><label id="note-25" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/meta-pytorch/torchft" target="_blank" rel="noopener" title="paragraph p11">meta-pytorch/torchft, Overview</a></span></span>
-(<a class="cite" href="https://github.com/meta-pytorch/torchft" target="_blank" rel="noopener" data-title="meta-pytorch/torchft">meta-pytorch/torchft</a>).
+basis</span><label id="note-25" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/meta-pytorch/torchft" target="_blank" rel="noopener" title="paragraph p11">meta-pytorch/torchft, Overview</a></span></span>.
 Llama 3 used both kinds of alarm as triggers for evidence collection:
 the team <span class="claim"
 src="2407.21783v3#S3.SS3.SSS4.p3">automatically dumped tracing data on a
 watchdog or heartbeat timeout of
 NCCLX</span><sup class="sn-ref"><a href="#note-17" title="Same source as note 17">17</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>)
 (NCCLX is Meta’s fork of NCCL; §3).</p>
 <h3 id="inspection-health-queries-and-traffic">Inspection: health
 queries and traffic</h3>
@@ -1054,8 +1028,7 @@ src="2509.16293v4#S4.SS1.p1">the monitor employs inspection threads to
 carry out a series of lightweight system health status queries at
 predefined second-level intervals. These inspections introduce no
 workload to
-GPUs</span><label id="note-26" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Wan et al. 2025, 4.1. Proactive Real-time Checks</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+GPUs</span><label id="note-26" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Wan et al. 2025, 4.1. Proactive Real-time Checks</a></span></span>.
 ByteRobust’s table of detection times in its production deployment gives
 <span class="claim" src="2509.16293v4#S8.T3">30 s for a network
 interface
@@ -1087,8 +1060,7 @@ patterns</span><label id="note-31" for="sn-42" class="margin-toggle sidenote-num
 so a decline is a warning, and <span class="claim"
 src="2402.15627v1#S4.SS2.p1">if the traffic ceases entirely, the driver
 will automatically initiate the fault recovery
-procedure</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).</p>
+procedure</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>.</p>
 <h3 id="tracing-inside-the-collectives">Tracing inside the
 collectives</h3>
 <p>The most direct signal comes from the communication library itself.
@@ -1117,13 +1089,11 @@ ranks</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34
 In ByteDance’s deployment it <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p10">detected
 anomalies within 15 seconds in 90% of
-cases</span><label id="note-35" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p10">Deng et al. 2025 (Mycroft), abstract</a></span></span>
-(<a class="cite" href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" data-title="Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training">Deng et al. 2025 (Mycroft)</a>).
+cases</span><label id="note-35" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p10">Deng et al. 2025 (Mycroft), abstract</a></span></span>.
 C4 instruments the collective kernels in the same spirit, using <span
 class="claim" src="2406.04594v2#S3.SS1.p4">the synchronisation points as
 anchors for measuring
-anomalies</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>).</p>
+anomalies</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>.</p>
 <h3 id="limits-of-the-monitors">Limits of the monitors</h3>
 <p>Each signal assumes that a fault shows as a stop or a visible
 slowdown. ARGUS reports a case where it did neither: a PCIe degradation
@@ -1132,8 +1102,7 @@ src="2606.20374v2#S9.SS2.p3">undetectable by systems relying on
 iteration time thresholds or heartbeats (e.g., Greyhound (Wu et al.,
 2025), C4 (Dong et al., 2025a)), because their detection logic depends
 on visible performance fluctuations as a trigger
-condition</span><label id="note-36" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S9.SS2.p3" target="_blank" rel="noopener" title="paragraph S9.SS2.p3">Zhou et al. 2026a, 9.2. Case 2: Communication Link Degradation</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>).
+condition</span><label id="note-36" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S9.SS2.p3" target="_blank" rel="noopener" title="paragraph S9.SS2.p3">Zhou et al. 2026a, 9.2. Case 2: Communication Link Degradation</a></span></span>.
 Slowdowns that are visible but small are the second gap: in a 4,096-GPU
 job, ARGUS counts <span class="claim" src="2606.20374v2#S1.p2">iteration
 time exhibits numerous spikes exceeding twice the expected duration,
@@ -1146,8 +1115,7 @@ src="2402.15627v1#S5.SS1.p2">approximately
 of machines were substantially slower and that <span class="claim"
 src="2402.15627v1#S5.SS1.p2">the training efficiency is predominantly
 determined by the slowest machine’s performance (i.e.,
-stragglers)</span><sup class="sn-ref"><a href="#note-37" title="Same source as note 37">37</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).
+stragglers)</span><sup class="sn-ref"><a href="#note-37" title="Same source as note 37">37</a></sup>.
 Values that are wrong without being slow, silent data corruption, are
 5.4’s subject.</p>
 <section id="detection-thresholds-in-detail" class="details">
@@ -1188,20 +1156,17 @@ trace
 accumulation</span><label id="note-39" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S8.SS2.p1" target="_blank" rel="noopener" title="paragraph S8.SS2.p1">Zhou et al. 2026a, 8.2. Runtime Overhead</a></span></span>
 on 8 and 32 GPUs. Its own always-on collection runs <span class="claim"
 src="2606.20374v2#abstract">under a combined overhead of less than
-2%</span><sup class="sn-ref"><a href="#note-38" title="Same source as note 38">38</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>);
+2%</span><sup class="sn-ref"><a href="#note-38" title="Same source as note 38">38</a></sup>;
 LMTracer reports <span class="claim"
 src="url_weiliu-pro-files-sosp26-lmtracer-pdf#p3">only 0.9% average
 overhead</span><label id="note-40" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://weiliu.pro/files/sosp26_lmtracer.pdf" target="_blank" rel="noopener" title="paragraph p3">Liu et al. 2026 (LMTracer), abstract</a></span></span>
-for probes compiled into the execution graph
-(<a class="cite" href="https://weiliu.pro/files/sosp26_lmtracer.pdf" target="_blank" rel="noopener" data-title="LMTracer: Fine-Grained and Real-Time Performance Profiling for Production LLM Systems">Liu et al. 2026 (LMTracer)</a>).
-Mycroft lists the limits of earlier tools: <span class="claim"
+for probes compiled into the execution graph. Mycroft lists the limits
+of earlier tools: <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p35">Nsight
 Systems can only be used on a single server; NPKit caused a two-thirds
 drop in bus bandwidth in our experiments; and NVRx relies on a low
 sampling rate and provides results every 60
-seconds</span><label id="note-41" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p35">Deng et al. 2025 (Mycroft), Section 2.3 Current Reliability Solutions</a></span></span>
-(<a class="cite" href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" data-title="Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training">Deng et al. 2025 (Mycroft)</a>).
+seconds</span><label id="note-41" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p35">Deng et al. 2025 (Mycroft), Section 2.3 Current Reliability Solutions</a></span></span>.
 1.4 §4 treats these profilers as performance tools. Here the point is
 that always-on detection must cost at most a few percent, or it costs
 more than the failures it catches.</p>
@@ -1235,8 +1200,7 @@ and <span class="claim" src="2406.04594v2#S2.SS3.p2">this same error
 code could also be generated by other issues such as network
 disconnections, memory overflows resulting in container eviction, or
 users’ code errors like tensor size
-mismatches</span><sup class="sn-ref"><a href="#note-42" title="Same source as note 42">42</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>).
+mismatches</span><sup class="sn-ref"><a href="#note-42" title="Same source as note 42">42</a></sup>.
 Yet the faults themselves are local: <span class="claim"
 src="2406.04594v2#S2.SS3.p3">the majority of errors (approximately
 82.5%) are confined to specific nodes or individual
@@ -1252,7 +1216,6 @@ bandwidth aligns with expected benchmarks. Once intra-host communication
 test is passed, each node also conducts an all-reduce test with
 neighboring machines under the same ToR
 switch</span><label id="note-44" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S4.SS3.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.p3">Jiang et al. 2024, Section 4.3 Diagnostic Tests</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>)
 (a ToR, top-of-rack, switch connects the machines of one rack).
 ByteRobust’s diagnoser <span class="claim"
 src="2509.16293v4#S4.SS2.p2">first runs NVIDIA Extended Utility
@@ -1263,8 +1226,7 @@ If everything passes, it <span class="claim"
 src="2509.16293v4#S4.SS2.p3">assumes that the failures are caused by
 transient faults such as temporary link flapping, switches down,
 connection reset, etc. The training job is then directly
-restarted</span><label id="note-46" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Wan et al. 2025, 4.2. Hierarchical Stop-time Checks</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+restarted</span><label id="note-46" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Wan et al. 2025, 4.2. Hierarchical Stop-time Checks</a></span></span>.
 Tests are imperfect: for silent data corruption, <span class="claim"
 src="2509.16293v4#S9.p3">EUD achieves only 70%
 recall</span><label id="note-47" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S9.p3" target="_blank" rel="noopener" title="paragraph S9.p3">Wan et al. 2025, 9. Experiences and Limitations</a></span></span>
@@ -1273,8 +1235,7 @@ trade-off: <span class="claim" src="2402.15627v1#S4.SS3.p1">extended
 diagnostic duration can adversely affect the effective training time,
 while high false positive rates can lead to unnecessary exclusion of
 machines that are actually
-functional</span><label id="note-48" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Jiang et al. 2024, Section 4.3 Diagnostic Tests</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).</p>
+functional</span><label id="note-48" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Jiang et al. 2024, Section 4.3 Diagnostic Tests</a></span></span>.</p>
 <h3 id="hangs">Hangs</h3>
 <p>In a hang, every healthy rank is blocked in a collective and the
 faulty one is blocked somewhere else, or not running at all. Three
@@ -1287,8 +1248,7 @@ timeout</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3
 to waiting for the faulty ones will log their ongoing operations upon
 exiting. In contrast, the nodes with the faulty GPUs are hung and do not
 log any such
-information.</span><label id="note-49" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S5.SS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS2.p3">Jiang et al. 2024, Section 5.2 3D Parallel Training Visualization</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).
+information.</span><label id="note-49" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S5.SS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS2.p3">Jiang et al. 2024, Section 5.2 3D Parallel Training Visualization</a></span></span>.
 The missing log is the localisation, but it arrives only at the
 timeout.</p>
 <p><strong>Stack-trace outliers.</strong> ByteRobust dumps the stack of
@@ -1303,14 +1263,12 @@ In the paper’s example, <span class="claim"
 src="2509.16293v4#S5.SS1.p2">machine 15, which hosts the last stage of a
 model pipeline to generate activation gradients for backward
 propagation, stalls in
-all_gather_into_tensor</span><sup class="sn-ref"><a href="#note-51" title="Same source as note 51">51</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+all_gather_into_tensor</span><sup class="sn-ref"><a href="#note-51" title="Same source as note 51">51</a></sup>.
 Mycroft offers the same view to engineers: <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p109">stuck
 threads typically have different call stacks from the rest, making them
 stand out on the grid for ease of
-troubleshooting</span><label id="note-52" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p109">Deng et al. 2025 (Mycroft), Section 6.2 Integration with Other Debugging Systems</a></span></span>
-(<a class="cite" href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" data-title="Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training">Deng et al. 2025 (Mycroft)</a>).
+troubleshooting</span><label id="note-52" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p109">Deng et al. 2025 (Mycroft), Section 6.2 Integration with Other Debugging Systems</a></span></span>.
 Note that the faulty rank’s pipeline neighbours also differ from the
 majority: they wait in point-to-point sends and receives, not in the
 data-parallel collective. The outliers name a group, not a machine.</p>
@@ -1324,8 +1282,7 @@ progress</span><label id="note-53" for="sn-74" class="margin-toggle sidenote-num
 and, in production, <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p10">identified
 the root cause within 20 seconds in 60% of
-cases</span><sup class="sn-ref"><a href="#note-35" title="Same source as note 35">35</a></sup>
-(<a class="cite" href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" data-title="Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training">Deng et al. 2025 (Mycroft)</a>).
+cases</span><sup class="sn-ref"><a href="#note-35" title="Same source as note 35">35</a></sup>.
 Llama 3’s NCCLX (Meta’s fork of NCCL) does the same for NVLink faults,
 which <span class="claim" src="2407.21783v3#S3.SS3.SSS4.p4">often
 manifest as stalled load/store operations within CUDA kernels without
@@ -1334,16 +1291,14 @@ code</span><label id="note-54" for="sn-76" class="margin-toggle sidenote-number"
 it <span class="claim" src="2407.21783v3#S3.SS3.SSS4.p4">provides a
 snapshot of the failing NCCLX collective’s internal state, including
 finished and pending data transfers between all
-ranks</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).</p>
+ranks</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>.</p>
 <h3 id="slowdowns">Slowdowns</h3>
 <p>A straggler is harder. Nothing stops, and every rank of the job runs
 at the straggler’s pace, so the step time is the same everywhere. Llama
 3’s report puts it plainly: <span class="claim"
 src="2407.21783v3#S3.SS3.SSS4.p5">even a single straggler can slow down
 thousands of other GPUs, often appearing as functioning but slow
-communications</span><label id="note-55" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p5" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS4.p5">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).</p>
+communications</span><label id="note-55" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p5" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS4.p5">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…</a></span></span>.</p>
 <p>The key is where the time goes. In
 <a class="figref" href="#fig-localise">Figure 2</a>, one rank of a
 4-stage, 8-replica job computes 10% slower. Its pipeline finishes later
@@ -1355,8 +1310,7 @@ receivers drive the transfer, and <span class="claim"
 src="2406.04594v2#S3.SS1.p8">by comparing the wait time of receivers, we
 can pinpoint the ranks that are experiencing non-communication slows,
 such as those caused by additional computation or data loading
-costs</span><label id="note-56" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S3.SS1.p8" target="_blank" rel="noopener" title="paragraph S3.SS1.p8">Dong et al. 2024a, III-A Mitigating Error-induced Downtime</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>).
+costs</span><label id="note-56" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S3.SS1.p8" target="_blank" rel="noopener" title="paragraph S3.SS1.p8">Dong et al. 2024a, III-A Mitigating Error-induced Downtime</a></span></span>.
 Mycroft reports the same from injected faults: <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p124">the
 abnormal rank always finishes last in the DP
@@ -1369,21 +1323,18 @@ To call a rank a straggler, Mycroft flags one that starts or ends later
 than the others by more than a threshold, and <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p98">we
 choose one second as the threshold from
-experience</span><label id="note-59" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p98">Deng et al. 2025 (Mycroft), Section 5.2 Root Cause Analysis Rules, ¶8</a></span></span>
-(<a class="cite" href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" data-title="Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training">Deng et al. 2025 (Mycroft)</a>).</p>
+experience</span><label id="note-59" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p98">Deng et al. 2025 (Mycroft), Section 5.2 Root Cause Analysis Rules, ¶8</a></span></span>.</p>
 <p>Two cautions follow from the dependencies. First, comparisons are
 valid only among ranks that do the same work: ARGUS insists that <span
 class="claim" src="2606.20374v2#S6.SS1.p2">each event must be compared
 only among ranks that share the same parallel
 role</span><label id="note-60" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S6.SS1.p2" target="_blank" rel="noopener" title="paragraph S6.SS1.p2">Zhou et al. 2026a, 6.1. Iteration-level Detection (L1) and Phase-level Attribution (L2)</a></span></span>,
 since ranks of different pipeline stages or expert groups have different
-healthy times
-(<a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>).
-Second, the waiting times point to the slow <em>pipeline</em>, not the
-slow rank: the wait is the same for all of its stages, because <span
-class="claim" src="2606.20374v2#S9.SS5.p2">pipeline-parallel (PP)
-inter-stage dependencies propagate the delay to all other stages in the
-same
+healthy times. Second, the waiting times point to the slow
+<em>pipeline</em>, not the slow rank: the wait is the same for all of
+its stages, because <span class="claim"
+src="2606.20374v2#S9.SS5.p2">pipeline-parallel (PP) inter-stage
+dependencies propagate the delay to all other stages in the same
 pipeline</span><label id="note-61" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S9.SS5.p2" target="_blank" rel="noopener" title="paragraph S9.SS5.p2">Zhou et al. 2026a, 9.5. Case 5: Compute Straggler with Misleading Out-of-band Metrics</a></span></span>.
 Within it, the compute time of each rank separates the culprit. In
 ARGUS’s ~10,000-GPU mixture-of-experts (MoE) case, the slow
@@ -1392,8 +1343,7 @@ class="claim" src="2606.20374v2#S9.SS5.p2">because the other EP groups
 in the same data-parallel group are already ready when this EP group
 arrives, its ReduceScatter duration appears
 shorter</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>,
-while compute-only phases were several times longer
-(<a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>).</p>
+while compute-only phases were several times longer.</p>
 <p>Misattribution is the main hazard. In the same case <span
 class="claim" src="2606.20374v2#S9.SS5.p3">the out-of-band monitoring
 system reported a “server port down” event on one of the affected nodes,
@@ -1405,13 +1355,11 @@ src="2606.20374v2#S9.SS5.p3">communication anomalies observed at the
 infrastructure level do not necessarily originate from network hardware
 itself—they can be secondary effects of compute degradation propagating
 through collective
-dependencies</span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>).
+dependencies</span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>.
 The same holds for timeouts: <span class="claim"
 src="2410.21680v2#S2.SS5.p1">the rank that times out is fully
 functional</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
-in Kokolis et al.’s example
-(<a class="cite" href="https://arxiv.org/abs/2410.21680" target="_blank" rel="noopener" data-title="Revisiting Reliability in Large-Scale Machine Learning Research Clusters" data-authors="Apostolos Kokolis, Michael Kuchnik, John Hoffman, and 7 others">Kokolis et al. 2024</a>).</p>
+in Kokolis et al.’s example.</p>
 <div id="fig-localise" class="figure" data-widget="localise">
 <p><strong>Figure 2.</strong> A job of 4 pipeline stages (rows) by 8
 data-parallel replicas (columns), one rank per machine, with one faulty
@@ -1446,8 +1394,7 @@ In practice it <span class="claim" src="2509.16293v4#S9.p2">evicts
 entire pipeline-parallel groups (e.g., 8 machines per group in a
 9600-GPU job), even though only 1–2 nodes are typically faulty, which
 results in 6–7 false
-positives</span><label id="note-64" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S9.p2" target="_blank" rel="noopener" title="paragraph S9.p2">Wan et al. 2025, 9. Experiences and Limitations</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+positives</span><label id="note-64" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S9.p2" target="_blank" rel="noopener" title="paragraph S9.p2">Wan et al. 2025, 9. Experiences and Limitations</a></span></span>.
 For a slowdown, ByteRobust <span class="claim"
 src="2509.16293v4#S5.SS1.p3">repeats aggregation every 10 seconds,
 flagging the parallel group with the most outliers at each
@@ -1456,8 +1403,7 @@ C4 takes the same stance: <span class="claim"
 src="2406.04594v2#S2.SS3.p4">upon locating a defect, the system promptly
 initiates isolation and restart procedures, deferring in-depth root
 cause analysis to offline
-processing</span><label id="note-66" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Dong et al. 2024a, II-C The Quantitative Analyses of Job Crashes</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>).</p>
+processing</span><label id="note-66" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Dong et al. 2024a, II-C The Quantitative Analyses of Job Crashes</a></span></span>.</p>
 <p>The cost of over-eviction is the evicted healthy machines, which must
 be replaced from the standby pool (§4) and tested offline before they
 return. With 7 false positives out of 1,200 machines (9,600 GPUs,
@@ -1470,8 +1416,7 @@ secondary guide describes the procedure: <span class="claim"
 src="url_rik-kisnah-ai-posts-gpu-burn-in-at-scale-reference-guide#p47">on
 a big cluster, cut the nodes in half, keep the slow half, and repeat.
 Microsoft’s team used this to find one slow node in a 1,024-GPU
-run.</span><label id="note-67" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.rik-kisnah.ai/posts/gpu-burn-in-at-scale-reference-guide/" target="_blank" rel="noopener" title="paragraph p47">Kisnah 2026, GPU burn-in guide, What numbers to expect</a></span></span>
-(<a class="cite" href="https://www.rik-kisnah.ai/posts/gpu-burn-in-at-scale-reference-guide/" target="_blank" rel="noopener" data-title="GPU Burn-In at Scale: Commands, Gates, and Troubleshooting for NVIDIA and AMD Clusters">Kisnah 2026, GPU burn-in guide</a>).
+run.</span><label id="note-67" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.rik-kisnah.ai/posts/gpu-burn-in-at-scale-reference-guide/" target="_blank" rel="noopener" title="paragraph p47">Kisnah 2026, GPU burn-in guide, What numbers to expect</a></span></span>.
 With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi mathvariant="normal">m</mi></msub><annotation encoding="application/x-tex">N_{\mathrm{m}}</annotation></semantics></math>
 machines it takes
@@ -1486,8 +1431,7 @@ src="2407.21783v3#S3.SS3.SSS4.p5">developed tools to prioritize
 potentially problematic communications from selected process groups. By
 investigating just a few top suspects, we were usually able to
 effectively identify the
-stragglers.</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
+stragglers.</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>.
 Its tracing relies on PyTorch’s flight recorder, <span class="claim"
 src="2407.21783v3#S3.SS3.SSS4.p3">a feature that captures collective
 metadata and stack traces into a ring
@@ -1501,8 +1445,7 @@ class="claim" src="2406.04594v2#S3.SS1.p7">a single large number
 indicates a specific connection bottleneck, a row of large numbers
 suggests a problem with the source, and a column of large numbers points
 to an issue with the
-destination</span><label id="note-68" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S3.SS1.p7" target="_blank" rel="noopener" title="paragraph S3.SS1.p7">Dong et al. 2024a, III-A Mitigating Error-induced Downtime</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>).
+destination</span><label id="note-68" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S3.SS1.p7" target="_blank" rel="noopener" title="paragraph S3.SS1.p7">Dong et al. 2024a, III-A Mitigating Error-induced Downtime</a></span></span>.
 ARGUS compares phase durations within each parallel group (coefficient
 of variation, CV, and z-scores) and, for compute-only phases, <span
 class="claim" src="2606.20374v2#S6.SS1.p2">a high CV within the
@@ -1519,21 +1462,18 @@ on two replicas against 6–16 ms elsewhere, and since <span class="claim"
 src="2606.20374v2#S9.SS1.p2">these phases are compute-only and involve
 no collective communication, so the anomaly points to local GPU compute
 degradation rather than synchronization
-delay</span><sup class="sn-ref"><a href="#note-70" title="Same source as note 70">70</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>).</p>
+delay</span><sup class="sn-ref"><a href="#note-70" title="Same source as note 70">70</a></sup>.</p>
 <p>Some faults resist all of these. Mycroft describes a defective GPU
 where <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p28">all
 ranks got stuck on network communications almost simultaneously, without
 raising an exception or output on any machine. The job eventually failed
 after 10 minutes when NCCL timeout was
-triggered.</span><label id="note-71" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p28">Deng et al. 2025 (Mycroft), Section 2.2 Problem: Lack of Observability</a></span></span>
-(<a class="cite" href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" data-title="Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training">Deng et al. 2025 (Mycroft)</a>);
+triggered.</span><label id="note-71" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p28">Deng et al. 2025 (Mycroft), Section 2.2 Problem: Lack of Observability</a></span></span>;
 ByteRobust’s evaluation-hang case needed days: <span class="claim"
 src="2509.16293v4#S5.SS2.p2">background stress testing spanning several
 days finally found the root cause, two machines with defective CUDA
-cores</span><label id="note-72" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Wan et al. 2025, 5.2. Case Study</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+cores</span><label id="note-72" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Wan et al. 2025, 5.2. Case Study</a></span></span>.
 Over-eviction is what lets the job continue while such a search runs
 offline. The forensics of such incidents is Part 8’s subject.</p>
 </section>
@@ -1562,11 +1502,9 @@ class="claim" src="2509.16293v4#S8.SS2.SSS1.p1">(i) requeue, which kills
 and requeues the entire job, reallocating all machines, (ii) reschedule,
 which spins up replacements only for evicted
 machines</span><label id="note-73" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S8.SS2.SSS1.p1">Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’</a></span></span>,
-and (iii) warm standbys
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
-Requeue is slow and grows with scale: <span class="claim"
-src="2509.16293v4#S8.SS2.SSS1.p5">as the training scale grows, requeue’s
-restart time increases
+and (iii) warm standbys. Requeue is slow and grows with scale: <span
+class="claim" src="2509.16293v4#S8.SS2.SSS1.p5">as the training scale
+grows, requeue’s restart time increases
 markedly</span><label id="note-74" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.SS2.SSS1.p5" target="_blank" rel="noopener" title="paragraph S8.SS2.SSS1.p5">Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’</a></span></span>.
 On ByteRobust’s cluster a requeue took <span class="claim"
 src="2509.16293v4#S8.T7">454 s at 128 machines and 768 s at
@@ -1589,8 +1527,7 @@ On eviction the standbys are woken and join, so that <span class="claim"
 src="2509.16293v4#S6.SS2.p2">only a minimal number of machines change in
 the event of a failure and subsequent job restart; the remainder
 continue exactly as
-before</span><sup class="sn-ref"><a href="#note-77" title="Same source as note 77">77</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+before</span><sup class="sn-ref"><a href="#note-77" title="Same source as note 77">77</a></sup>.
 Its evaluation reports that <span class="claim"
 src="2509.16293v4#S8.SS2.SSS1.p4">our warm-standby approach reduces
 recovery time by
@@ -1615,14 +1552,12 @@ src="2406.04594v2#S3.SS1.p2">we have allocated 64 backup GPUs across 8
 servers for every 1024 GPUs on 128 servers, ensuring consistent
 communication and performance for parallel training on any of the 128
 servers within this 136-server
-pool</span><label id="note-79" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Dong et al. 2024a, III-A Mitigating Error-induced Downtime</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>),
+pool</span><label id="note-79" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Dong et al. 2024a, III-A Mitigating Error-induced Downtime</a></span></span>,
 a reserve of 6.25% of the active machines (our arithmetic; 8 of 136, or
 5.9%, of the whole pool). Leto’s testbed <span class="claim"
 src="2610.00687v1#S8.SS1.p1">reserves one warm spare per cluster; the
 replaced node becomes the next
-spare</span><label id="note-80" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S8.SS1.p1" target="_blank" rel="noopener" title="paragraph S8.SS1.p1">Kim et al. 2026a, 8.1. Experimental Setup and Methodology</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>).</p>
+spare</span><label id="note-80" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S8.SS1.p1" target="_blank" rel="noopener" title="paragraph S8.SS1.p1">Kim et al. 2026a, 8.1. Experimental Setup and Methodology</a></span></span>.</p>
 <h3 id="standby-pool-sizing">Standby pool sizing</h3>
 <p>Spares are idle accelerators, so the pool should be as small as
 possible while rarely running out. ByteRobust sizes it with a binomial
@@ -1635,8 +1570,7 @@ relying on the observation that <span class="claim"
 src="2509.16293v4#S6.SS2.p1">failures in large-scale training are
 typically independent, happening at single nodes, and simultaneous
 failures involving multiple nodes are extremely
-rare</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+rare</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>.
 If each of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi mathvariant="normal">m</mi></msub><annotation encoding="application/x-tex">N_{\mathrm{m}}</annotation></semantics></math>
 machines fails within a day with probability
@@ -1690,8 +1624,7 @@ faster than full
 requeue</span><label id="note-85" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.SS2.SSS1.p3" target="_blank" rel="noopener" title="paragraph S8.SS2.SSS1.p3">Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’</a></span></span>,
 <span class="claim" src="2509.16293v4#S8.T7">46 s against 454 s at 128
 machines and 65 s against 768 s at
-1,024</span><sup class="sn-ref"><a href="#note-75" title="Same source as note 75">75</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+1,024</span><sup class="sn-ref"><a href="#note-75" title="Same source as note 75">75</a></sup>.
 Non-urgent changes wait for the next failure: <span class="claim"
 src="2509.16293v4#S6.SS1.p1">for less critical changes such as
 experimenting with new optimizations or updating software versions,
@@ -1716,22 +1649,18 @@ src="2402.15627v1#S4.SS4.p3">a single worker in the group read the
 shared state partition from HDFS (its distributed file system), reducing
 the load linearly, and broadcast the partition to all other GPU workers
 that share the same
-data</span><label id="note-87" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S4.SS4.p3" target="_blank" rel="noopener" title="paragraph S4.SS4.p3">Jiang et al. 2024, Section 4.4 Fast Checkpointing and Recovery</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).
+data</span><label id="note-87" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S4.SS4.p3" target="_blank" rel="noopener" title="paragraph S4.SS4.p3">Jiang et al. 2024, Section 4.4 Fast Checkpointing and Recovery</a></span></span>.
 ByteCheckpoint reports a load of <span class="claim"
 src="2407.20143v4#S6.T8">129.49
 s</span><label id="note-88" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.T8" target="_blank" rel="noopener" title="paragraph S6.T8">Wan et al. 2024, Table 8</a></span></span>
-for a 405B model on 8,960 GPUs
-(<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>).
-Recomputation, half a checkpoint interval on average, is usually the
-larger part. In-memory checkpoints (5.2) shorten both. Leto measured the
-remaining initialisation separately: with in-memory checkpoints and a
-pre-initialised spare, recovery took <span class="claim"
-src="2610.00687v1#S1.p2">35 seconds for remaining initialization and
-checkpoint loading and 53 seconds for
+for a 405B model on 8,960 GPUs. Recomputation, half a checkpoint
+interval on average, is usually the larger part. In-memory checkpoints
+(5.2) shorten both. Leto measured the remaining initialisation
+separately: with in-memory checkpoints and a pre-initialised spare,
+recovery took <span class="claim" src="2610.00687v1#S1.p2">35 seconds
+for remaining initialization and checkpoint loading and 53 seconds for
 recomputation</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>
-on 64 A100s
-(<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>).</p>
+on 64 A100s.</p>
 <section id="requeue-reschedule-and-standby-compared" class="details">
 <h3>Requeue, reschedule, and standby compared</h3>
 <p>ByteRobust’s three options differ in what they redo. A requeue
@@ -1746,8 +1675,7 @@ most, against 518 s for the stress
 tests</span><label id="note-89" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.T6" target="_blank" rel="noopener" title="paragraph S8.T6">Wan et al. 2025, Table 6</a></span></span>,
 and the paper reports <span class="claim"
 src="2509.16293v4#S8.SS1.SSS4.p1">up to an 84.50% reduction for CUDA
-errors</span><label id="note-90" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.SS1.SSS4.p1" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS4.p1">Wan et al. 2025, 8.1. Robustness in Real Production, ‘8.1.4. Compare with Prior Practice’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+errors</span><label id="note-90" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.SS1.SSS4.p1" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS4.p1">Wan et al. 2025, 8.1. Robustness in Real Production, ‘8.1.4. Compare with Prior Practice’</a></span></span>.
 The table also marks the stress-test value INF. Its 93 s against 518 s
 is an 82.0% reduction; 84.50% corresponds to 93 s against 600 s (our
 arithmetic). The evaluation cluster is <span class="claim"
@@ -1763,8 +1691,7 @@ an overhead
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mn>0</mn></msub><annotation encoding="application/x-tex">u_0</annotation></semantics></math>
 of 5 to 20 minutes and checks health <span class="claim"
 src="2410.21680v2#S2.SS3.p4">every five
-minutes</span><label id="note-92" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21680v2#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Kokolis et al. 2024, II-C Observations on Cluster Infrastructure</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2410.21680" target="_blank" rel="noopener" data-title="Revisiting Reliability in Large-Scale Machine Learning Research Clusters" data-authors="Apostolos Kokolis, Michael Kuchnik, John Hoffman, and 7 others">Kokolis et al. 2024</a>).
+minutes</span><label id="note-92" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21680v2#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Kokolis et al. 2024, II-C Observations on Cluster Infrastructure</a></span></span>.
 At a fixed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mn>0</mn></msub><annotation encoding="application/x-tex">u_0</annotation></semantics></math>,
 the effective training time ratio (ETTR) falls as the job grows, because
@@ -1812,8 +1739,7 @@ unchanged</span><label id="note-95" for="sn-134" class="margin-toggle sidenote-n
 Only for sev1 failures does the coordinator <span class="claim"
 src="2401.00134v1#S4.SS2.p4">isolate the failed node and initiate a
 reconfiguration
-procedure</span><label id="note-96" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">He et al. 2023, Section 4.2 Error Handling</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>).</p>
+procedure</span><label id="note-96" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">He et al. 2023, Section 4.2 Error Handling</a></span></span>.</p>
 <p>While a data-parallel replica is missing, the others can finish its
 work. Unicron <span class="claim"
 src="2401.00134v1#S6.SS2.p2">redistributes micro-batches from the failed
@@ -1836,8 +1762,7 @@ process takes its state from its peers first: Unicron <span
 class="claim" src="2401.00134v1#S6.SS3.p2">initially requests the state
 from a healthy data-parallel rank, since the state is already replicated
 in each of
-them</span><label id="note-99" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S6.SS3.p2" target="_blank" rel="noopener" title="paragraph S6.SS3.p2">He et al. 2023, Section 6.3 Transitioning to the New Configuration</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>).</p>
+them</span><label id="note-99" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S6.SS3.p2" target="_blank" rel="noopener" title="paragraph S6.SS3.p2">He et al. 2023, Section 6.3 Transitioning to the New Configuration</a></span></span>.</p>
 <h3 id="per-replica-group-fault-tolerance">Per-replica-group fault
 tolerance</h3>
 <p>torchft makes the data-parallel replica group the unit of failure. It
@@ -1856,8 +1781,7 @@ errors</span><label id="note-102" for="sn-141" class="margin-toggle sidenote-num
 A group that fails drops out of the quorum, and when it returns it can
 <span class="claim" src="github_meta-pytorch_torchft#p11">do live
 recovery from a healthy
-peer</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>
-(<a class="cite" href="https://github.com/meta-pytorch/torchft" target="_blank" rel="noopener" data-title="meta-pytorch/torchft">meta-pytorch/torchft</a>).
+peer</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>.
 The scope is stated: torchft <span class="claim"
 src="github_meta-pytorch_torchft#p21">is designed to allow for fault
 tolerance when using training with replicated
@@ -1889,8 +1813,7 @@ different length, and <span class="claim"
 src="2309.08125v2#S1.p5">pipelines affected by failures can reconstruct
 model states by copying missing layers from other replicas without
 having to restart from a
-checkpoint</span><label id="note-107" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.08125v2#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Jang et al. 2023, 1. Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2309.08125" target="_blank" rel="noopener" data-title="Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates" data-authors="Insu Jang, Zhenning Yang, Zhen Zhang, and 2 others">Jang et al. 2023</a>).</p>
+checkpoint</span><label id="note-107" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.08125v2#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Jang et al. 2023, 1. Introduction</a></span></span>.</p>
 <p>The guarantee is a worst case. With three replicas of four stages,
 <span class="claim" src="2309.08125v2#S3.SS2.p1">we can tolerate at most
 two simultaneous node failures in the worst case, because if three
@@ -1928,10 +1851,8 @@ replicas. Only when they cannot does Oobleck <span class="claim"
 src="2309.08125v2#S3.SS4.p2">store the progress, inform the user, and
 exit</span><sup class="sn-ref"><a href="#note-109" title="Same source as note 109">109</a></sup>,
 leaving the user to restart from a recent checkpoint once enough nodes
-are back
-(<a class="cite" href="https://arxiv.org/abs/2309.08125" target="_blank" rel="noopener" data-title="Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates" data-authors="Insu Jang, Zhenning Yang, Zhen Zhang, and 2 others">Jang et al. 2023</a>).
-The evaluation used <span class="claim" src="2309.08125v2#S7.SS1.p1">30
-NVIDIA A40
+are back. The evaluation used <span class="claim"
+src="2309.08125v2#S7.SS1.p1">30 NVIDIA A40
 GPUs</span><label id="note-110" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.08125v2#S7.SS1.p1" target="_blank" rel="noopener" title="paragraph S7.SS1.p1">Jang et al. 2023, 7.1. Experimental Setup</a></span></span>.
 Its largest gain, <span class="claim"
 src="2309.08125v2#S7.SS2.p4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>29.6</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">29.6\times</annotation></semantics></math>
@@ -1949,8 +1870,7 @@ Oobleck <span class="claim" src="2309.08125v2#S7.p2">outperforms the
 rest by up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.1</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">9.1\times</annotation></semantics></math>
 on
-average</span><label id="note-114" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.08125v2#S7.p2" target="_blank" rel="noopener" title="paragraph S7.p2">Jang et al. 2023, 7. Evaluation</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2309.08125" target="_blank" rel="noopener" data-title="Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates" data-authors="Insu Jang, Zhenning Yang, Zhen Zhang, and 2 others">Jang et al. 2023</a>).
+average</span><label id="note-114" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.08125v2#S7.p2" target="_blank" rel="noopener" title="paragraph S7.p2">Jang et al. 2023, 7. Evaluation</a></span></span>.
 The setting is a small cluster with frequent failures, not a frontier
 pre-training job.</p>
 <h3 id="in-place-recovery-on-surviving-hardware">In-place recovery on
@@ -1973,8 +1893,7 @@ The shadow <span class="claim" src="2610.00687v1#S1.p4">prepares the
 remaining process state, including CUDA contexts and NCCL communicators,
 for the same GPUs and training rank. After a HOF, the shadow takes over
 and reattaches to the retained
-state.</span><sup class="sn-ref"><a href="#note-117" title="Same source as note 117">117</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>).</p>
+state.</span><sup class="sn-ref"><a href="#note-117" title="Same source as note 117">117</a></sup>.</p>
 <p>On Kimi-MoE on 64 A100s, with one HOF every 10 minutes and a
 checkpoint every 11 iterations, its Table 3 reports <span class="claim"
 src="2610.00687v1#S8.T3">recovery in 127 s for Gemini (in-memory
@@ -1999,8 +1918,7 @@ to step time on OLMoE, against 7.1% and 6.7% for synchronous and
 asynchronous snapshotting, and <span class="claim"
 src="2610.00687v1#S8.SS2.p4">with only FFs, its steady-state overhead
 costs 0.8 percentage
-points</span><label id="note-122" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S8.SS2.p4" target="_blank" rel="noopener" title="paragraph S8.SS2.p4">Kim et al. 2026a, 8.2. End-to-End Performance</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>).
+points</span><label id="note-122" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S8.SS2.p4" target="_blank" rel="noopener" title="paragraph S8.SS2.p4">Kim et al. 2026a, 8.2. End-to-End Performance</a></span></span>.
 The measurements are on <span class="claim"
 src="2610.00687v1#abstract">6- and 72-GPU NVIDIA A100
 clusters</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>.
@@ -2012,21 +1930,17 @@ src="2610.00687v1#S2.SS1.p3">across 19 large-scale training jobs at
 ByteDance, 22.7% of failures were resolved by restarting training on the
 same hardware, and a 256-GPU study reports that 73% of failures can be
 resolved by restarting the training
-processes</span><label id="note-123" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Kim et al. 2026a, 2.1. Hardware-Operable Failures</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>).
+processes</span><label id="note-123" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.00687v1#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Kim et al. 2026a, 2.1. Hardware-Operable Failures</a></span></span>.
 The first is ByteRobust’s share of failures <span class="claim"
 src="2509.16293v4#S4.SS2.p6">recovered by
 reattempts</span><label id="note-124" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p6" target="_blank" rel="noopener" title="paragraph S4.SS2.p6">Wan et al. 2025, 4.2. Hierarchical Stop-time Checks</a></span></span>
-after all tests passed
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>),
-which excludes failures that were handled by eviction but might also
-have allowed a restart in place. The second is Unicron’s share of <span
-class="claim" src="2401.00134v1#S1.p3">transient
+after all tests passed, which excludes failures that were handled by
+eviction but might also have allowed a restart in place. The second is
+Unicron’s share of <span class="claim"
+src="2401.00134v1#S1.p3">transient
 faults</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>
-on one cluster
-(<a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>).
-Neither was measured as Leto defines a HOF, so the share for a given
-cluster is open (§8).</p>
+on one cluster. Neither was measured as Leto defines a HOF, so the share
+for a given cluster is open (§8).</p>
 <h3 id="comparisons-across-mechanisms-and-workloads">Comparisons across
 mechanisms and workloads</h3>
 <p>FailBench compared mechanisms across training architectures on <span
@@ -2043,8 +1957,7 @@ overhead ranges from 3.7% to
 across architectures, and <span class="claim"
 src="2610.07688v1#abstract">when process-group re-formation takes
 seconds, mechanisms differ more in runtime overhead than restore
-speed</span><sup class="sn-ref"><a href="#note-125" title="Same source as note 125">125</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2610.07688" target="_blank" rel="noopener" data-title="FailBench: Evaluating Fault Tolerance Across Distributed Training Architectures" data-authors="Khaled Aljbab, Amine Barrak">Aljbab and Barrak 2026</a>).
+speed</span><sup class="sn-ref"><a href="#note-125" title="Same source as note 125">125</a></sup>.
 The scale is small and the result is a single 2026 preprint. It supports
 the point that a mechanism’s cost in failure-free steps belongs in its
 budget.</p>
@@ -2060,8 +1973,8 @@ src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p18">rollouts
 can idle their GPUs while awaiting external tool responses, causing
 false
 positives</span><sup class="sn-ref"><a href="#note-126" title="Same source as note 126">126</a></sup>.
-It recovers only the failed role
-(<a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" data-title="RobustRL: Role-based Fault Tolerance System for RL Post-Training">Chen et al. 2026 (RobustRL)</a>).
+It recovers only the failed
+role<label id="note-127" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" data-title="RobustRL: Role-based Fault Tolerance System for RL Post-Training">Chen et al. 2026 (RobustRL)</a>, <em>RobustRL: Role-based Fault Tolerance System for RL Post-Training</em></span></span>.
 Peer comparison assumes peers that do the same work. That assumption is
 what fails there.</p>
 </section>
@@ -2101,7 +2014,7 @@ automatically; over 100 restarts in several weeks</td>
 <td style="text-align: left;">production, more than 10,000 GPUs</td>
 <td style="text-align: left;">none stated</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>)</td>
+style="text-align: left;"><label id="note-128" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>, <em>MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">C4 (C4D)</td>
@@ -2111,7 +2024,7 @@ six months; response in tens of seconds</td>
 <td style="text-align: left;">the same job before deployment; error rate
 fell 3.33× in the same period</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>)</td>
+style="text-align: left;"><label id="note-129" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>, <em>Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Unicron</td>
@@ -2123,7 +2036,7 @@ threshold</td>
 <td style="text-align: left;">Megatron v23.08, Oobleck, Varuna,
 Bamboo</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>)</td>
+style="text-align: left;"><label id="note-130" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>, <em>Unicron: Economizing Self-Healing LLM Training at Scale</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">ByteRobust</td>
@@ -2136,7 +2049,7 @@ standbys</td>
 <td style="text-align: left;">requeue, reschedule, timeout-plus-alerts,
 selective stress testing (resolution time)</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>)</td>
+style="text-align: left;"><label id="note-131" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>, <em>Robust LLM Training Infrastructure at ByteDance</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Mycroft</td>
@@ -2147,7 +2060,7 @@ detected</td>
 injection on 32 A100s</td>
 <td style="text-align: left;">none (deployment statistics)</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" data-title="Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training">Deng et al. 2025 (Mycroft)</a>)</td>
+style="text-align: left;"><label id="note-132" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" data-title="Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training">Deng et al. 2025 (Mycroft)</a>, <em>Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">ARGUS</td>
@@ -2157,7 +2070,7 @@ events compressed about 3,700×; case studies</td>
 overhead on 8 and 32 GPUs (one 2026 preprint)</td>
 <td style="text-align: left;">PyTorch Profiler, nsys</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>)</td>
+style="text-align: left;"><label id="note-133" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>, <em>ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Llama 3</td>
@@ -2166,7 +2079,7 @@ significant manual intervention only three times in 54 days</td>
 <td style="text-align: left;">production, 16,384 H100 GPUs</td>
 <td style="text-align: left;">none</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>)</td>
+style="text-align: left;"><label id="note-134" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Oobleck</td>
@@ -2181,7 +2094,7 @@ spot traces</td>
 <td style="text-align: left;">Varuna (Bamboo ran out of memory on GPT-3
 models)</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2309.08125" target="_blank" rel="noopener" data-title="Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates" data-authors="Insu Jang, Zhenning Yang, Zhen Zhang, and 2 others">Jang et al. 2023</a>)</td>
+style="text-align: left;"><label id="note-135" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2309.08125" target="_blank" rel="noopener" data-title="Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates" data-authors="Insu Jang, Zhenning Yang, Zhen Zhang, and 2 others">Jang et al. 2023</a>, <em>Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">torchft</td>
@@ -2190,7 +2103,7 @@ groups</td>
 <td style="text-align: left;">README; no measurements</td>
 <td style="text-align: left;">none</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://github.com/meta-pytorch/torchft" target="_blank" rel="noopener" data-title="meta-pytorch/torchft">meta-pytorch/torchft</a>)</td>
+style="text-align: left;"><label id="note-136" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/meta-pytorch/torchft" target="_blank" rel="noopener" data-title="meta-pytorch/torchft">meta-pytorch/torchft</a></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Leto</td>
@@ -2204,7 +2117,7 @@ HOFs</td>
 <td style="text-align: left;">in-memory checkpointing: Gemini,
 MoEvement, JIT-Ckpt, each also with a pre-initialised spare (+)</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>)</td>
+style="text-align: left;"><label id="note-137" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>, <em>Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">FailBench</td>
@@ -2213,7 +2126,7 @@ replication overhead 3.7–176%</td>
 <td style="text-align: left;">8 × V100 (one 2026 preprint)</td>
 <td style="text-align: left;">across mechanisms</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2610.07688" target="_blank" rel="noopener" data-title="FailBench: Evaluating Fault Tolerance Across Distributed Training Architectures" data-authors="Khaled Aljbab, Amine Barrak">Aljbab and Barrak 2026</a>)</td>
+style="text-align: left;"><label id="note-138" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.07688" target="_blank" rel="noopener" data-title="FailBench: Evaluating Fault Tolerance Across Distributed Training Architectures" data-authors="Khaled Aljbab, Amine Barrak">Aljbab and Barrak 2026</a>, <em>FailBench: Evaluating Fault Tolerance Across Distributed Training Architectures</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">RobustRL</td>
@@ -2222,7 +2135,7 @@ under 10% failure injection</td>
 <td style="text-align: left;">256 GPUs, RL post-training (Part 6)</td>
 <td style="text-align: left;">ByteRobust</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" data-title="RobustRL: Role-based Fault Tolerance System for RL Post-Training">Chen et al. 2026 (RobustRL)</a>)</td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-127" title="Same source as note 127">127</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2468,30 +2381,30 @@ user, and exit (§5).</li>
 <section id="further-reading" class="core">
 <h2>10. Further reading</h2>
 <ul>
-<li>Wan et al., “ByteRobust”
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>):
+<li>Wan et al.,
+“ByteRobust”<sup class="sn-ref"><a href="#note-131" title="Same source as note 131">131</a></sup>:
 the most complete description of a production stack, from inspection and
 stack aggregation to warm standbys and hot updates, with its incident
 statistics (§2–§4).</li>
-<li>Jiang et al., “MegaScale”
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>),
+<li>Jiang et al.,
+“MegaScale”<sup class="sn-ref"><a href="#note-128" title="Same source as note 128">128</a></sup>,
 §4–§6: heartbeats, detection from RDMA (remote direct memory access)
 traffic, self-check tests, and the lessons of network flapping
 (§2–§3).</li>
-<li>Dong et al., “C4”
-(<a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>):
+<li>Dong et al.,
+“C4”<sup class="sn-ref"><a href="#note-129" title="Same source as note 129">129</a></sup>:
 detection from timing at synchronisation points and the downtime
 breakdown before and after (§1, §3).</li>
-<li>Deng et al., “Mycroft”
-(<a class="cite" href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" data-title="Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training">Deng et al. 2025 (Mycroft)</a>):
+<li>Deng et al.,
+“Mycroft”<sup class="sn-ref"><a href="#note-132" title="Same source as note 132">132</a></sup>:
 tracing inside NCCL to detect stalls in seconds and find the flow that
 stopped (§2–§3).</li>
-<li>He et al., “Unicron”
-(<a class="cite" href="https://arxiv.org/abs/2401.00134" target="_blank" rel="noopener" data-title="Unicron: Economizing Self-Healing LLM Training at Scale" data-authors="Tao He, Xue Li, Zhibin Wang, and 4 others">He et al. 2023</a>):
+<li>He et al.,
+“Unicron”<sup class="sn-ref"><a href="#note-130" title="Same source as note 130">130</a></sup>:
 the cost decomposition, a step-time threshold, and severity-based
 escalation (§2, §5).</li>
-<li>Kim et al., “Leto”
-(<a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>):
+<li>Kim et al.,
+“Leto”<sup class="sn-ref"><a href="#note-137" title="Same source as note 137">137</a></sup>:
 in-place recovery for failures that leave hardware usable, with its
 stage-by-stage restore times (§5).</li>
 </ul>
@@ -2600,6 +2513,6 @@ stage-by-stage restore times (§5).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.4 · 2026-12-07 · 177 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.5 · 2026-12-08 · 177 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

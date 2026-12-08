@@ -86,11 +86,14 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 .sidenote, .marginnote { float: right; clear: right; width: var(--margin); margin-right: calc(-1 * (var(--margin) + var(--gap)));
   margin-top: 0.15rem; margin-bottom: 0.8rem; font: 0.78rem/1.38 var(--sans); color: var(--ink-3); position: relative; }
 .sidenote-number { counter-increment: sidenote; }
+/* two notes in a row (a bracket citing two papers): a comma keeps the counter numbers apart */
+.sidenote + label.sidenote-number::before { content: ","; font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); }
 .sidenote-number::after { content: counter(sidenote); font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
 .sidenote::before { content: counter(sidenote) " "; font-weight: 600; color: var(--ink-2); }
 .sidenote .q { color: var(--ink-2); }
 .sidenote .src { display: block; margin-top: 0.15rem; }
-.sidenote .src a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .src a, .sidenote .cites a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .cites em { color: var(--ink-2); }
 input.margin-toggle { display: none; }
 label.margin-toggle:not(.sidenote-number) { display: none; }
 label.sidenote-number { display: inline; }
@@ -196,10 +199,8 @@ svg .series { font: 600 11px var(--sans); }
 /* ---- iteration 2: glossary terms, background section, new figures */
 .term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--read); }
-
 .term-pop { position: absolute; z-index: 20; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); padding: 0.55rem 0.7rem; font: 0.82rem/1.42 var(--sans); border-radius: 3px; }
-
 .primer > h2 + p em { color: var(--ink-3); }
 .scene { display: block; width: 100%; max-width: 336px; cursor: pointer; image-rendering: pixelated; }
 .toplist { display: grid; gap: 0.3rem; max-width: 420px; margin-bottom: 1.2rem; }
@@ -264,7 +265,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
 a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
 a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
-.cite, .sidenote .src a { color: inherit; }
+.cite, .sidenote .src a, .sidenote .cites a { color: inherit; }
 :focus-visible { outline-color: var(--accent); }
 p, li { text-wrap: pretty; }
 h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
@@ -418,7 +419,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Stacking efficiency levers in self-supervised vision pretraining</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -482,8 +483,7 @@ throughout would take roughly 60
 GPU-years</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.SS4.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS0.Px3.p1">Assran et al. 2025, Section 2.4 Pretraining Recipe, ‘Efficient Progressive-Resolution Training’</a></span></span>,
 and a progressive-resolution schedule <span class="claim"
 src="2506.09985v1#S2.SS4.SSS0.Px3.p1">reduces the GPU time 8.4
-times</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>).
+times</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
 Its schedule is itself a small instance of the stacking problem (§3.5),
 and two objective redesigns named alongside the quoted “10× to 39×”,
 LeVJEPA and SALT, are both compared with V-JEPA 2, mostly at smaller
@@ -557,8 +557,7 @@ in FLOP/s, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
 the FLOPs. Worked example: the DINOv3 ViT-7B pre-training took <span
 class="claim" src="2508.10104v1#S9.T20">61,440 H100
-GPU-hours</span><label id="note-2" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S9.T20" target="_blank" rel="noopener" title="paragraph S9.T20">Siméoni et al. 2025, Table 20</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener" data-title="DINOv3" data-authors="Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, and 23 others">Siméoni et al. 2025</a>).
+GPU-hours</span><label id="note-2" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S9.T20" target="_blank" rel="noopener" title="paragraph S9.T20">Siméoni et al. 2025, Table 20</a></span></span>.
 At an assumed MFU of 35% and the H100’s dense BF16 (bfloat16, a 16-bit
 floating-point format) peak of 989.4 TFLOP/s (a vendor datasheet value,
 not in the papers) this is
@@ -567,8 +566,7 @@ FLOPs. With the FP8 peak of 1,978.9 TFLOP/s it is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.53</mn><mo>×</mo><msup><mn>10</mn><mn>23</mn></msup></mrow><annotation encoding="application/x-tex">1.53 \times 10^{23}</annotation></semantics></math>,
 twice as much. DINOv3 used <span class="claim"
 src="2508.10104v1#A3.p1">bfloat16 and 8-bit floating-point matrix
-multiplications</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#A3.p1" target="_blank" rel="noopener" title="paragraph A3.p1">Siméoni et al. 2025, Appendix C Implementation Details</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener" data-title="DINOv3" data-authors="Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, and 23 others">Siméoni et al. 2025</a>),
+multiplications</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#A3.p1" target="_blank" rel="noopener" title="paragraph A3.p1">Siméoni et al. 2025, Appendix C Implementation Details</a></span></span>,
 so the conversion alone cannot say which peak applies. A FLOP figure
 converted from GPU-hours carries both assumptions, MFU and peak, and can
 move by a factor of two or more with them.</p>
@@ -584,9 +582,7 @@ while <span class="claim" src="2508.10104v1#A3.p1">the teacher processes
 the global crops
 only</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>,
 two crops of 256 tokens for each of the 4,096 images of a batch (2.1M
-tokens), and the run has 1M iterations
-(<a class="cite" href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener" data-title="DINOv3" data-authors="Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, and 23 others">Siméoni et al. 2025</a>).
-Then</p>
+tokens), and the run has 1M iterations. Then</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>6.7</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>×</mo><mn>3.7</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>×</mo><mn>6.7</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>×</mo><mn>2.1</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mn>1.49</mn><mo>×</mo><msup><mn>10</mn><mn>23</mn></msup><mo>+</mo><mn>0.28</mn><mo>×</mo><msup><mn>10</mn><mn>23</mn></msup><mspace width="0.278em"></mspace><mo>≈</mo><mspace width="0.278em"></mspace><mn>1.8</mn><mo>×</mo><msup><mn>10</mn><mn>23</mn></msup></mrow><annotation encoding="application/x-tex">
 6 \times 6.7 \times 10^{9} \times 3.7 \times 10^{6} \times 10^{6} \;+\; 2 \times 6.7 \times 10^{9} \times 2.1 \times 10^{6} \times 10^{6} \;=\; 1.49 \times 10^{23} + 0.28 \times 10^{23} \;\approx\; 1.8 \times 10^{23}
 </annotation></semantics></math></p>
@@ -817,8 +813,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 </tr>
 </tbody>
 </table>
-<p>Sources:
-(<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>; <a class="cite" href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener" data-title="DINOv3" data-authors="Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, and 23 others">Siméoni et al. 2025</a>; <a class="cite" href="https://arxiv.org/abs/2301.08243" target="_blank" rel="noopener" data-title="Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture" data-authors="Mahmoud Assran, Quentin Duval, Ishan Misra, and 5 others">Assran et al. 2023</a>; <a class="cite" href="https://arxiv.org/abs/2407.20179" target="_blank" rel="noopener" data-title="Theia: Distilling Diverse Vision Foundation Models for Robot Learning" data-authors="Jinghuan Shang, Karl Schmeckpeper, Brandon B. May, and 4 others">Shang et al. 2024</a>).
+<p>Sources:<label id="note-10" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>, <em>V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning</em></span></span><label id="note-11" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener" data-title="DINOv3" data-authors="Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, and 23 others">Siméoni et al. 2025</a>, <em>DINOv3</em></span></span><label id="note-12" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2301.08243" target="_blank" rel="noopener" data-title="Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture" data-authors="Mahmoud Assran, Quentin Duval, Ishan Misra, and 5 others">Assran et al. 2023</a>, <em>Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</em></span></span><label id="note-13" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.20179" target="_blank" rel="noopener" data-title="Theia: Distilling Diverse Vision Foundation Models for Robot Learning" data-authors="Jinghuan Shang, Karl Schmeckpeper, Brandon B. May, and 4 others">Shang et al. 2024</a>, <em>Theia: Distilling Diverse Vision Foundation Models for Robot Learning</em></span></span>.
 The FLOP column uses the conversion of the Background section with an
 MFU of 35% and dense peaks of 312 TFLOP/s (A100, BF16) and 989.4 TFLOP/s
 (H100, BF16). All three numbers are our assumptions, not values from the
@@ -827,8 +822,7 @@ papers.</p>
 agree: the card states <span class="claim"
 src="hf_facebook_dinov3-vitb16-pretrain-lvd1689m#p63">61,440 hours for
 ViT-7B model
-training</span><label id="note-10" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p63">DINOv3 model card, You need to agree to share your Hugging Face information to access this model</a></span></span>
-(<a class="cite" href="https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m/raw/main/README.md" target="_blank" rel="noopener" data-title="facebook/dinov3-vitb16-pretrain-lvd1689m">DINOv3 model card</a>).
+training</span><label id="note-14" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/facebook/dinov3-vitb16-pretrain-lvd1689m/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p63">DINOv3 model card, You need to agree to share your Hugging Face information to access this model</a></span></span>.
 The table’s row covers 1,000k iterations, and its caption says it
 reports <span class="claim" src="2508.10104v1#S9.T20">the potential
 carbon emission of reproducing a full model
@@ -836,24 +830,21 @@ pre-training</span><sup class="sn-ref"><a href="#note-2" title="Same source as n
 The later stages are not itemised: the Gram-anchoring refinement, for
 example, is applied <span class="claim"
 src="2508.10104v1#S4.SS2.p3">only after 1M
-iterations</span><label id="note-11" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Siméoni et al. 2025, Section 4.2 Gram Anchoring Objective</a></span></span>.
+iterations</span><label id="note-15" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Siméoni et al. 2025, Section 4.2 Gram Anchoring Objective</a></span></span>.
 For the project as a whole, including all ablations and smaller models,
 the authors <span class="claim"
 src="2508.10104v1#S9.SS0.SSS0.Px1.p1">use a rough estimate of a total 9M
 GPU
-hours</span><label id="note-12" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S9.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S9.SS0.SSS0.Px1.p1">Siméoni et al. 2025, Section 9 Environmental Impact, ‘Carbon Footprint of the Whole Project’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener" data-title="DINOv3" data-authors="Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, and 23 others">Siméoni et al. 2025</a>),
+hours</span><label id="note-16" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.10104v1#S9.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S9.SS0.SSS0.Px1.p1">Siméoni et al. 2025, Section 9 Environmental Impact, ‘Carbon Footprint of the Whole Project’</a></span></span>,
 about 146 times the main run (9,000,000 / 61,440, ours).</p>
 <p><strong>V-JEPA 2.</strong> The 60 GPU-years is a projection of a run
 that was not carried out. The paper reports that progressive resolution
 gives <span class="claim" src="2506.09985v1#S2.SS4.SSS0.Px3.p1">an 8.4×
 reduction in GPU
 time</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
-against it
-(<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>),
-and the figure of its training times reports <span class="claim"
-src="2506.09985v1#S2.F5">GPU-days for ViT-g on A100
-GPUs</span><label id="note-13" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.F5" target="_blank" rel="noopener" title="paragraph S2.F5">Assran et al. 2025, Figure 5</a></span></span>.
+against it, and the figure of its training times reports <span
+class="claim" src="2506.09985v1#S2.F5">GPU-days for ViT-g on A100
+GPUs</span><label id="note-17" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S2.F5" target="_blank" rel="noopener" title="paragraph S2.F5">Assran et al. 2025, Figure 5</a></span></span>.
 Dividing gives 525,600 / 8.4 = 62,571 A100-hours, or 7.14 A100-years.
 This is the only anchor that has both a baseline and a lever measured in
 GPU time, which is why it is the running example, but its baseline is
@@ -910,14 +901,13 @@ iterations</span><sup class="sn-ref"><a href="#note-1" title="Same source as not
 describes <span class="claim" src="2506.09985v1#S2.F5">252K iterations
 at 16 frames / 256 × 256 resolution, followed by 12K cooldown iterations
 at 384 × 384
-resolution</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup>:
-264K in total
-(<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>).
-We use the caption’s 12K of 264K in §3.5. With 252K the conclusions
-change little (a per-step cost ratio of 13.3 instead of 13.0, a ceiling
-of 21× instead of 22×). The caption also states that <span class="claim"
-src="2506.09985v1#S2.F5">progressive training provides up to 8×
-speedup</span><sup class="sn-ref"><a href="#note-13" title="Same source as note 13">13</a></sup>,
+resolution</span><sup class="sn-ref"><a href="#note-17" title="Same source as note 17">17</a></sup>:
+264K in total. We use the caption’s 12K of 264K in §3.5. With 252K the
+conclusions change little (a per-step cost ratio of 13.3 instead of
+13.0, a ceiling of 21× instead of 22×). The caption also states that
+<span class="claim" src="2506.09985v1#S2.F5">progressive training
+provides up to 8×
+speedup</span><sup class="sn-ref"><a href="#note-17" title="Same source as note 17">17</a></sup>,
 while the text gives 8.4×.</p>
 </details>
 </section>
@@ -974,7 +964,7 @@ src="2506.09985v1#S2.SS4.SSS0.Px3.p1">8.4× less GPU
 time</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
 against a projected full-resolution run (video, ViT-g); CLIPA-v2: <span
 class="claim" src="2306.15658v1#S1.p3">about 39×
-faster</span><label id="note-14" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Li et al. 2023a, Section 1 Introduction</a></span></span>
+faster</span><label id="note-18" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Li et al. 2023a, Section 1 Introduction</a></span></span>
 than the best OpenCLIP model, a larger contrastive model, in estimated
 cost</td>
 <td style="text-align: left;">quoted estimate</td>
@@ -986,16 +976,16 @@ accuracy</td>
 <td style="text-align: left;">FLIP: <span class="claim"
 src="2212.00794v2#S1.p4">more than 3× faster in wall-clock time to
 similar
-accuracy</span><label id="note-15" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Li et al. 2022, Section 1 Introduction</a></span></span>
+accuracy</span><label id="note-19" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2212.00794v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Li et al. 2022, Section 1 Introduction</a></span></span>
 as <span class="term"
 data-def="Contrastive Language–Image Pretraining: an image encoder and a text encoder trained contrastively on image–caption pairs, usable for zero-shot classification."
 tabindex="0">CLIP</span>; NaViT: <span class="claim"
 src="2307.06304v1#S1.p5">the top ViT’s performance with 4× less
-compute</span><label id="note-16" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Dehghani et al. 2023b, Section 1 Introduction</a></span></span>
+compute</span><label id="note-20" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.06304v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Dehghani et al. 2023b, Section 1 Introduction</a></span></span>
 (supervised pretraining on JFT, a large proprietary labelled image
 collection); LeVJEPA <span class="claim"
 src="2608.27395v1#S3.SS2.p1">drops 95% of the tokens of each
-view</span><label id="note-17" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Kuhn et al. 2026, Section 3.2 Architecture</a></span></span>,
+view</span><label id="note-21" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Kuhn et al. 2026, Section 3.2 Architecture</a></span></span>,
 inside its objective’s saving (§4)</td>
 <td style="text-align: left;">quoted estimate</td>
 <td style="text-align: left;">dropping alone at matched accuracy for
@@ -1006,16 +996,16 @@ image SSL</td>
 <td style="text-align: left;"><span class="claim"
 src="2303.04947v2#abstract">40% overall cost saved on CIFAR, ImageNet-1K
 and ADE20K; 24.8% for MAE pretraining and 27% for a diffusion
-model</span><label id="note-18" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Qin et al. 2023, abstract</a></span></span>;
+model</span><label id="note-22" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Qin et al. 2023, abstract</a></span></span>;
 as factors 1.67×, 1.33×, and 1.37× (ours). On ImageNet-1K the 40% is one
 recipe: the paper’s table lists prune ratios of <span class="claim"
 src="2303.04947v2#S3.T3.p2">40.5% for ResNet-50 with the PyTorch recipe,
 20.3% with the Timm recipe and 19.0% for
-Swin-T</span><label id="note-19" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#S3.T3.p2" target="_blank" rel="noopener" title="paragraph S3.T3.p2">Qin et al. 2023, Section 3.2 Comparisons with SOTA methods</a></span></span>.
+Swin-T</span><label id="note-23" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#S3.T3.p2" target="_blank" rel="noopener" title="paragraph S3.T3.p2">Qin et al. 2023, Section 3.2 Comparisons with SOTA methods</a></span></span>.
 The “cost” is the share of sample passes pruned: for MAE the paper’s
 table lists <span class="claim" src="2303.04947v2#S3.T3.p2">a prune
 ratio of
-24.8%</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>
+24.8%</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>
 (ADE20K is a semantic-segmentation benchmark)</td>
 <td style="text-align: left;">quoted estimate within the measured
 range</td>
@@ -1026,14 +1016,14 @@ than MAE</td>
 <td style="text-align: left;">Muon or SOAP 1.3×</td>
 <td style="text-align: left;">Muon: <span class="claim"
 src="2502.16982v1#abstract">about 2× computational efficiency against
-AdamW</span><label id="note-20" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16982v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2025, abstract</a></span></span>
+AdamW</span><label id="note-24" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16982v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2025, abstract</a></span></span>
 in compute-optimal language-model training; SOAP: <span class="claim"
 src="2409.11321v2#abstract">over 40% fewer iterations and over 35% less
 wall-clock
-time</span><label id="note-21" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.11321v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Vyas et al. 2024, abstract</a></span></span>
+time</span><label id="note-25" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.11321v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Vyas et al. 2024, abstract</a></span></span>
 than AdamW (language models, in the large-batch regime); Muon: <span
 class="claim" src="url_kellerjordan-github-io-posts-muon#p62">35%
-faster</span><label id="note-22" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener" title="paragraph p62">Jordan 2024 (Muon blog post), Discussion: Solving the undertuned baseline problem with the competitive task framework[#…</a></span></span>
+faster</span><label id="note-26" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener" title="paragraph p62">Jordan 2024 (Muon blog post), Discussion: Solving the undertuned baseline problem with the competitive task framework[#…</a></span></span>
 on the NanoGPT speedrun</td>
 <td style="text-align: left;">quoted estimate, below the language-model
 measurements</td>
@@ -1044,11 +1034,11 @@ measurements</td>
 <td style="text-align: left;"><span class="claim"
 src="url_docs-nvidia-com-nemo-automodel-development-fp8-training#p14">1.24×
 speedup on 8 × H100 with 8k sequence
-length</span><label id="note-23" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/nemo/automodel/development/fp8-training" target="_blank" rel="noopener" title="paragraph p14">NVIDIA NeMo AutoModel documentation, FP8 training, Speed and Convergence</a></span></span>
+length</span><label id="note-27" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/nemo/automodel/development/fp8-training" target="_blank" rel="noopener" title="paragraph p14">NVIDIA NeMo AutoModel documentation, FP8 training, Speed and Convergence</a></span></span>
 (a language model; the documentation does not name it); linear layers in
 int8 (8-bit integers): <span class="claim" src="2304.13013v2#S1.p2">13%
 to 25% end to end for CLIP
-ViT-Huge</span><label id="note-24" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.13013v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Wortsman et al. 2023, Section 1 Introduction</a></span></span>;
+ViT-Huge</span><label id="note-28" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.13013v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Wortsman et al. 2023, Section 1 Introduction</a></span></span>;
 DINOv3 trained with FP8 matrix multiplies and reports no speedup</td>
 <td style="text-align: left;">quoted estimate consistent with one
 language-model measurement</td>
@@ -1056,8 +1046,7 @@ language-model measurement</td>
 </tr>
 </tbody>
 </table>
-<p>Sources:
-(<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>; <a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>; <a class="cite" href="https://arxiv.org/abs/2212.00794" target="_blank" rel="noopener" data-title="Scaling Language-Image Pre-training via Masking" data-authors="Yanghao Li, Haoqi Fan, Ronghang Hu, and 2 others">Li et al. 2022</a>; <a class="cite" href="https://arxiv.org/abs/2307.06304" target="_blank" rel="noopener" data-title="Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution" data-authors="Mostafa Dehghani, Basil Mustafa, Josip Djolonga, and 12 others">Dehghani et al. 2023b</a>; <a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>; <a class="cite" href="https://arxiv.org/abs/2303.04947" target="_blank" rel="noopener" data-title="InfoBatch: Lossless Training Speed Up by Unbiased Dynamic Data Pruning" data-authors="Ziheng Qin, Kai Wang, Zangwei Zheng, and 8 others">Qin et al. 2023</a>; <a class="cite" href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener" data-title="Muon is Scalable for LLM Training" data-authors="Jingyuan Liu, Jianlin Su, Xingcheng Yao, and 25 others">Liu et al. 2025</a>; <a class="cite" href="https://arxiv.org/abs/2409.11321" target="_blank" rel="noopener" data-title="SOAP: Improving and Stabilizing Shampoo using Adam" data-authors="Nikhil Vyas, Depen Morwani, Rosie Zhao, and 5 others">Vyas et al. 2024</a>; <a class="cite" href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener" data-title="Muon: An optimizer for hidden layers in neural networks">Jordan 2024 (Muon blog post)</a>; <a class="cite" href="https://docs.nvidia.com/nemo/automodel/development/fp8-training" target="_blank" rel="noopener" data-title="FP8 Training in NeMo AutoModel">NVIDIA NeMo AutoModel documentation, FP8 training</a>; <a class="cite" href="https://arxiv.org/abs/2304.13013" target="_blank" rel="noopener" data-title="Stable and low-precision training for large-scale vision-language models" data-authors="Mitchell Wortsman, Tim Dettmers, Luke Zettlemoyer, and 3 others">Wortsman et al. 2023</a>).</p>
+<p>Sources:<sup class="sn-ref"><a href="#note-10" title="Same source as note 10">10</a></sup><label id="note-29" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>, <em>CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy</em></span></span><label id="note-30" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2212.00794" target="_blank" rel="noopener" data-title="Scaling Language-Image Pre-training via Masking" data-authors="Yanghao Li, Haoqi Fan, Ronghang Hu, and 2 others">Li et al. 2022</a>, <em>Scaling Language-Image Pre-training via Masking</em></span></span><label id="note-31" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2307.06304" target="_blank" rel="noopener" data-title="Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution" data-authors="Mostafa Dehghani, Basil Mustafa, Josip Djolonga, and 12 others">Dehghani et al. 2023b</a>, <em>Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution</em></span></span><label id="note-32" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>, <em>LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics</em></span></span><label id="note-33" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2303.04947" target="_blank" rel="noopener" data-title="InfoBatch: Lossless Training Speed Up by Unbiased Dynamic Data Pruning" data-authors="Ziheng Qin, Kai Wang, Zangwei Zheng, and 8 others">Qin et al. 2023</a>, <em>InfoBatch: Lossless Training Speed Up by Unbiased Dynamic Data Pruning</em></span></span><label id="note-34" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener" data-title="Muon is Scalable for LLM Training" data-authors="Jingyuan Liu, Jianlin Su, Xingcheng Yao, and 25 others">Liu et al. 2025</a>, <em>Muon is Scalable for LLM Training</em></span></span><label id="note-35" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2409.11321" target="_blank" rel="noopener" data-title="SOAP: Improving and Stabilizing Shampoo using Adam" data-authors="Nikhil Vyas, Depen Morwani, Rosie Zhao, and 5 others">Vyas et al. 2024</a>, <em>SOAP: Improving and Stabilizing Shampoo using Adam</em></span></span><label id="note-36" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener" data-title="Muon: An optimizer for hidden layers in neural networks">Jordan 2024 (Muon blog post)</a>, <em>Muon: An optimizer for hidden layers in neural networks</em></span></span><label id="note-37" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.nvidia.com/nemo/automodel/development/fp8-training" target="_blank" rel="noopener" data-title="FP8 Training in NeMo AutoModel">NVIDIA NeMo AutoModel documentation, FP8 training</a>, <em>FP8 Training in NeMo AutoModel</em></span></span><label id="note-38" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2304.13013" target="_blank" rel="noopener" data-title="Stable and low-precision training for large-scale vision-language models" data-authors="Mitchell Wortsman, Tim Dettmers, Luke Zettlemoyer, and 3 others">Wortsman et al. 2023</a>, <em>Stable and low-precision training for large-scale vision-language models</em></span></span>.</p>
 <p>No factor was measured on the target setting. The closest are
 InfoBatch’s MAE result, a self-supervised image objective whose 1.33× is
 below the 1.4× used, and V-JEPA 2’s 8.4× on a self-supervised video
@@ -1072,21 +1061,18 @@ measurement of any run.</p>
 practitioner benchmark reports that <span class="claim"
 src="github_vuiseng9_fp4-training#p46">NVFP4 achieves about 1.25×
 speedup over MXFP8 and about 1.65× over
-BF16</span><label id="note-25" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/vuiseng9/fp4-training" target="_blank" rel="noopener" title="paragraph p46">fp4-training repository (vuiseng9), (2) Transformer Engine (TE), ¶11</a></span></span>
+BF16</span><label id="note-39" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/vuiseng9/fp4-training" target="_blank" rel="noopener" title="paragraph p46">fp4-training repository (vuiseng9), (2) Transformer Engine (TE), ¶11</a></span></span>
 (NVFP4 and MXFP8 are 4-bit and 8-bit floating-point formats in which
 small blocks of values share a scale) for Llama3-8B pretraining on 8 ×
 B200. The same repository’s ViT example is a small TinyViT trained on
 MNIST, for which <span class="claim"
 src="github_vuiseng9_fp4-training#p45">training speedup is not
-reported</span><label id="note-26" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/vuiseng9/fp4-training" target="_blank" rel="noopener" title="paragraph p45">fp4-training repository (vuiseng9), (2) Transformer Engine (TE), ¶10</a></span></span>
-because the implementation is slower
-(<a class="cite" href="https://github.com/vuiseng9/fp4-training" target="_blank" rel="noopener" data-title="vuiseng9/fp4-training">fp4-training repository (vuiseng9)</a>).
-Progressive growth of depth, the other frontier lever, was validated by
-Apollo only on language models: <span class="claim"
-src="2401.09192v3#Sx4.SSx3.SSS0.Px1.p1">we implement a series of
-experiments on BERT and GPT for
-validation</span><label id="note-27" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09192v3#Sx4.SSx3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx3.SSS0.Px1.p1">Pan et al. 2024, Experiment, ‘Common setting’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2401.09192" target="_blank" rel="noopener" data-title="Preparing Lessons for Progressive Training on Language Models" data-authors="Yu Pan, Ye Yuan, Yichun Yin, and 6 others">Pan et al. 2024</a>).
+reported</span><label id="note-40" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/vuiseng9/fp4-training" target="_blank" rel="noopener" title="paragraph p45">fp4-training repository (vuiseng9), (2) Transformer Engine (TE), ¶10</a></span></span>
+because the implementation is slower. Progressive growth of depth, the
+other frontier lever, was validated by Apollo only on language models:
+<span class="claim" src="2401.09192v3#Sx4.SSx3.SSS0.Px1.p1">we implement
+a series of experiments on BERT and GPT for
+validation</span><label id="note-41" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09192v3#Sx4.SSx3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx3.SSS0.Px1.p1">Pan et al. 2024, Experiment, ‘Common setting’</a></span></span>.
 Both are unknown for ViT SSL (Lecture 5).</p>
 <p>The next section asks what the five factors give when each is turned
 into a speedup of the part of the step it acts on, first one at a time
@@ -1254,31 +1240,30 @@ of the step, and the same kernels give
 not 1.24×. The int8 result on CLIP ViT-Huge fits the same pattern.
 SwitchBack runs <span class="claim" src="2304.13013v2#S1.p2">all linear
 layers in low precision
-(int8)</span><sup class="sn-ref"><a href="#note-24" title="Same source as note 24">24</a></sup>,
+(int8)</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>,
 but inside each layer it <span class="claim"
 src="2304.13013v2#S2.SS2.SSS1.p1">uses 8 bit precision for the first two
 matrix multiplies but switches back to higher precision for the weight
-gradient</span><label id="note-28" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.13013v2#S2.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p1">Wortsman et al. 2023, Section 2.2 SwitchBack, ‘2.2.1 Method’</a></span></span>.
+gradient</span><label id="note-42" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.13013v2#S2.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p1">Wortsman et al. 2023, Section 2.2 SwitchBack, ‘2.2.1 Method’</a></span></span>.
 Its <span class="claim" src="2304.13013v2#S2.SS2.SSS3.p6">int8
 multiplies occupy just over half the time of standard fp16
-matmuls</span><label id="note-29" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.13013v2#S2.SS2.SSS3.p6" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.p6">Wortsman et al. 2023, Section 2.2 SwitchBack, ‘2.2.3 Results’</a></span></span>,
+matmuls</span><label id="note-43" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.13013v2#S2.SS2.SSS3.p6" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.p6">Wortsman et al. 2023, Section 2.2 SwitchBack, ‘2.2.3 Results’</a></span></span>,
 but the whole layer, with the 16-bit weight-gradient multiply and the
 quantise operations, gains much less: over a standard fp16 layer, <span
 class="claim" src="2304.13013v2#S2.SS2.SSS3.p7">the speedup ranges from
 5% to
-35%</span><label id="note-30" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.13013v2#S2.SS2.SSS3.p7" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.p7">Wortsman et al. 2023, Section 2.2 SwitchBack, ‘2.2.3 Results’</a></span></span>,
+35%</span><label id="note-44" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.13013v2#S2.SS2.SSS3.p7" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.p7">Wortsman et al. 2023, Section 2.2 SwitchBack, ‘2.2.3 Results’</a></span></span>,
 depending on the layer width and the number of tokens. End to end, the
 gain is <span class="claim" src="2304.13013v2#S1.p2">13% to
-25%</span><sup class="sn-ref"><a href="#note-24" title="Same source as note 24">24</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2304.13013" target="_blank" rel="noopener" data-title="Stable and low-precision training for large-scale vision-language models" data-authors="Mitchell Wortsman, Tim Dettmers, Luke Zettlemoyer, and 3 others">Wortsman et al. 2023</a>):
+25%</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>:
 13% against <span class="claim" src="2304.13013v2#S1.p2">the standard
 PyTorch layer which includes CUDA and C++
-optimisations</span><sup class="sn-ref"><a href="#note-24" title="Same source as note 24">24</a></sup>
+optimisations</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>
 and 25% against a slower baseline layer written with PyTorch’s autograd.
 The two ends differ in the baseline implementation, not in the workload.
 The layer benchmark has a third baseline: <span class="claim"
 src="2304.13013v2#S2.SS2.SSS3.p6">for the baseline we profile
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="sans-serif">𝗍</mi><mi mathvariant="sans-serif">𝗈</mi><mi mathvariant="sans-serif">𝗋</mi><mi mathvariant="sans-serif">𝖼</mi><mi mathvariant="sans-serif">𝗁</mi><mi mathvariant="sans-serif">.</mi><mi mathvariant="sans-serif">𝗆</mi><mi mathvariant="sans-serif">𝖺</mi><mi mathvariant="sans-serif">𝗍</mi><mi mathvariant="sans-serif">𝗆</mi><mi mathvariant="sans-serif">𝗎</mi><mi mathvariant="sans-serif">𝗅</mi></mrow><annotation encoding="application/x-tex">\mathsf{torch.matmul}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="sans-serif">𝗍</mi><mi mathvariant="sans-serif">𝗈</mi><mi mathvariant="sans-serif">𝗋</mi><mi mathvariant="sans-serif">𝖼</mi><mi mathvariant="sans-serif">𝗁</mi><mi mathvariant="sans-serif">.</mi><mi mathvariant="sans-serif">𝗆</mi><mi mathvariant="sans-serif">𝖺</mi><mi mathvariant="sans-serif">𝗍</mi><mi mathvariant="sans-serif">𝗆</mi><mi mathvariant="sans-serif">𝗎</mi><mi mathvariant="sans-serif">𝗅</mi></mrow><annotation encoding="application/x-tex">\mathsf{torch.matmul}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-43" title="Same source as note 43">43</a></sup>,
 summed over the operations of a layer. The paper does not say which
 end-to-end baseline this resembles. A sum of plain matrix-multiply calls
 is probably closer to the autograd layer, which is built from such
@@ -1291,7 +1276,7 @@ of the step time against the 13%, and
 against the 25% (both ours). A smaller layer speedup would require
 larger shares. The paper also states that linear layers account for
 <span class="claim" src="2304.13013v2#S1.p2">usually more than
-90%</span><sup class="sn-ref"><a href="#note-24" title="Same source as note 24">24</a></sup>
+90%</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>
 of the compute of standard transformers, and a 1.35× layer speedup on
 90% of the step would give 1.30× end to end: close to the 25% measured
 against the autograd layer, and well above the 13% against the optimised
@@ -1311,7 +1296,7 @@ is the model dimension,
 is the batch size in tokens, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
 is the number of NS iteration
-steps</span><label id="note-31" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener" title="paragraph p43">Jordan 2024 (Muon blog post), Runtime analysis#, ¶5</a></span></span>
+steps</span><label id="note-45" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener" title="paragraph p43">Jordan 2024 (Muon blog post), Runtime analysis#, ¶5</a></span></span>
 (here
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
 counts Newton–Schulz iterations, not the step time
@@ -1322,15 +1307,13 @@ is the width, written
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
 in Lecture 3), and for language models it is <span class="claim"
 src="url_kellerjordan-github-io-posts-muon#p46">below
-1%</span><label id="note-32" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener" title="paragraph p46">Jordan 2024 (Muon blog post), Runtime analysis#, ¶8</a></span></span>
-(<a class="cite" href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener" data-title="Muon: An optimizer for hidden layers in neural networks">Jordan 2024 (Muon blog post)</a>).
+1%</span><label id="note-46" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener" title="paragraph p46">Jordan 2024 (Muon blog post), Runtime analysis#, ¶8</a></span></span>.
 Consider, hypothetically, Muon on a DINOv3-sized ViT-7B, which has <span
 class="claim" src="2508.10104v1#S3.T2">an embedding dimension of
 4096</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
 and <span class="claim" src="2508.10104v1#S3.SS2.SSS0.Px3.p1">3.7M
 tokens per
 batch</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener" data-title="DINOv3" data-authors="Oriane Siméoni, Huy V. Vo, Maximilian Seitzer, and 23 others">Siméoni et al. 2025</a>)
 (DINOv3 itself uses AdamW). With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">T = 5</annotation></semantics></math>
 the overhead is
@@ -1342,31 +1325,28 @@ whole weight matrices, which must be gathered from their shards first,
 and Muon <span class="claim" src="2608.11612v1#S1.p1">is more difficult
 than traditional optimisers to parallelise, introducing additional
 communication overhead in distributed
-settings</span><label id="note-33" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Amsel et al. 2026, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.11612" target="_blank" rel="noopener" data-title="Dion3: Full-Stack Orthogonal Updates" data-authors="Noah Amsel, Jack Zhang, Kwangjun Ahn, and 5 others">Amsel et al. 2026</a>).
+settings</span><label id="note-47" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Amsel et al. 2026, Section 1 Introduction</a></span></span>.
 Measured in time, the authors of Dion3 report Muon’s <span class="claim"
 src="2608.11612v1#S0.F1">optimiser step time (excluding forward/backward
 pass) relative to AdamW for a 7B-parameter language model trained on
 four
-GH200s</span><label id="note-34" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S0.F1" target="_blank" rel="noopener" title="paragraph S0.F1">Amsel et al. 2026, Figure 1</a></span></span>:
+GH200s</span><label id="note-48" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S0.F1" target="_blank" rel="noopener" title="paragraph S0.F1">Amsel et al. 2026, Figure 1</a></span></span>:
 their changes (a cheaper form of the Newton–Schulz iteration, symmetric
 matrix-multiply kernels, orthogonalising only a fraction of the rows,
 and batched communication) <span class="claim"
 src="2608.11612v1#S0.F1">reduce Muon’s cost from 26× AdamW to just
-4×</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.11612" target="_blank" rel="noopener" data-title="Dion3: Full-Stack Orthogonal Updates" data-authors="Noah Amsel, Jack Zhang, Kwangjun Ahn, and 5 others">Amsel et al. 2026</a>).
+4×</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>.
 As a share of training time, their <span class="claim"
 src="2608.11612v1#S9.p1">estimates suggest that optimiser step time
 accounts for between 1% and 17% of total training
-time</span><label id="note-35" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S9.p1" target="_blank" rel="noopener" title="paragraph S9.p1">Amsel et al. 2026, Section 9 Conclusion</a></span></span>
+time</span><label id="note-49" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S9.p1" target="_blank" rel="noopener" title="paragraph S9.p1">Amsel et al. 2026, Section 9 Conclusion</a></span></span>
 of language models trained with Muon: about 2% for a large
 mixture-of-experts run with <span class="claim"
 src="2608.11612v1#A5.SSx1.p2">a batch of 67 million
-tokens</span><label id="note-36" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#A5.SSx1.p2" target="_blank" rel="noopener" title="paragraph A5.SSx1.p2">Amsel et al. 2026, Case Study 1: Standard Newton-Schulz takes 2% of Kimi K2 training time</a></span></span>,
+tokens</span><label id="note-50" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#A5.SSx1.p2" target="_blank" rel="noopener" title="paragraph A5.SSx1.p2">Amsel et al. 2026, Case Study 1: Standard Newton-Schulz takes 2% of Kimi K2 training time</a></span></span>,
 and 17% for fine-tuning a 70B model with <span class="claim"
 src="2608.11612v1#A5.SSx2.p1">small batches of 32 to 256
-sequences</span><label id="note-37" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#A5.SSx2.p1" target="_blank" rel="noopener" title="paragraph A5.SSx2.p1">Amsel et al. 2026, Case Study 2: Standard Newton-Schulz takes 17% of Llama3-70B SFT time</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.11612" target="_blank" rel="noopener" data-title="Dion3: Full-Stack Orthogonal Updates" data-authors="Noah Amsel, Jack Zhang, Kwangjun Ahn, and 5 others">Amsel et al. 2026</a>).
+sequences</span><label id="note-51" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#A5.SSx2.p1" target="_blank" rel="noopener" title="paragraph A5.SSx2.p1">Amsel et al. 2026, Case Study 2: Standard Newton-Schulz takes 17% of Llama3-70B SFT time</a></span></span>.
 The direction agrees with Jordan’s bound, since the larger batch has the
 smaller share, but the bound does not transfer in size to either case.
 It counts FLOPs of a dense model. The 2% run is Kimi K2 Thinking, <span
@@ -1375,8 +1355,7 @@ class="claim" src="2608.11612v1#A5.SSx1.p2">a
 trillion parameter model with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>32</mn><annotation encoding="application/x-tex">32</annotation></semantics></math>
 billion active
-parameters</span><sup class="sn-ref"><a href="#note-36" title="Same source as note 36">36</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.11612" target="_blank" rel="noopener" data-title="Dion3: Full-Stack Orthogonal Updates" data-authors="Noah Amsel, Jack Zhang, Kwangjun Ahn, and 5 others">Amsel et al. 2026</a>),
+parameters</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>,
 so the orthogonalisation works on all the weights while the forward and
 backward passes use the active ones, and the dense formula with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>7168</mn></mrow><annotation encoding="application/x-tex">m = 7168</annotation></semantics></math>
@@ -1417,30 +1396,29 @@ and the total rises to
 LoongForge-Embodied profiles LingBot-VA, <span class="claim"
 src="2611.25460v1#A1.SS6.SSS0.Px1.p1">a Transformer-based architecture
 for joint video and action
-modelling</span><label id="note-38" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25460v1#A1.SS6.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A1.SS6.SSS0.Px1.p1">Team 2026, A.6 LingBot-VA, ‘Architecture and bottlenecks’</a></span></span>:
+modelling</span><label id="note-52" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25460v1#A1.SS6.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A1.SS6.SSS0.Px1.p1">Team 2026, A.6 LingBot-VA, ‘Architecture and bottlenecks’</a></span></span>:
 after optimisation, <span class="claim"
 src="2611.25460v1#A1.SS6.SSS0.Px5.p1">GEMM/MMA operators represent
 57.91% of cumulative GPU kernel
-time</span><label id="note-39" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25460v1#A1.SS6.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph A1.SS6.SSS0.Px5.p1">Team 2026, A.6 LingBot-VA, ‘Residual bottlenecks’</a></span></span>
+time</span><label id="note-53" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25460v1#A1.SS6.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph A1.SS6.SSS0.Px5.p1">Team 2026, A.6 LingBot-VA, ‘Residual bottlenecks’</a></span></span>
 (MMA: the matrix multiply–accumulate instructions of the <span
 class="term"
 data-def="A unit on NVIDIA GPUs that multiplies small matrix tiles in one operation. Its throughput depends on the number format: on recent GPUs FP8 runs at about twice the rate of BF16."
 tabindex="0">tensor cores</span>), leaving <span class="claim"
 src="2611.25460v1#A1.SS6.SSS0.Px5.p1">4.48% of the profiled step wall as
 exposed NCCL
-time</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>
+time</span><sup class="sn-ref"><a href="#note-53" title="Same source as note 53">53</a></sup>
 (NCCL is the library that carries communication between NVIDIA GPUs).
 For another model in the same paper, computation optimisations gave
 <span class="claim" src="2611.25460v1#A1.SS5.SSS0.Px5.p1">a 23.6%
 throughput improvement on one GPU, substantially larger than the 9.5%
 computational gain observed in the eight-GPU
-setting</span><label id="note-40" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25460v1#A1.SS5.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph A1.SS5.SSS0.Px5.p1">Team 2026, A.5 FastWAM, ‘Computation ablation and training fidelity’</a></span></span>,
+setting</span><label id="note-54" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25460v1#A1.SS5.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph A1.SS5.SSS0.Px5.p1">Team 2026, A.5 FastWAM, ‘Computation ablation and training fidelity’</a></span></span>,
 which the authors attribute to exposed gradient communication. They also
 warn that gains measured separately <span class="claim"
 src="2611.25460v1#A1.SS8.SSS0.Px3.p2">cannot be multiplied or added to
 estimate total
-speedup</span><label id="note-41" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25460v1#A1.SS8.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph A1.SS8.SSS0.Px3.p2">Team 2026, A.8 Cosmos 3, ‘Optimization analysis’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.25460" target="_blank" rel="noopener" data-title="LoongForge-Embodied: A Unified Framework for Training Heterogeneous Embodied Models" data-authors="LoongForge Team">Team 2026</a>).
+speedup</span><label id="note-55" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.25460v1#A1.SS8.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph A1.SS8.SSS0.Px3.p2">Team 2026, A.8 Cosmos 3, ‘Optimization analysis’</a></span></span>.
 This is a video world-model trainer, not ViT SSL, and its shares are of
 kernel time and of step wall time respectively. It shows that a
 well-tuned trainer can keep exposed communication small, not what any
@@ -1468,15 +1446,14 @@ ablation adds random masking to that fine-tuning stage only. Measured by
 data-def="Classification accuracy of an image–text model with no training on the target labels: each image is assigned the class whose text prompt has the most similar embedding."
 tabindex="0">zero-shot accuracy</span> on ImageNet, fine-tuning without
 masking gives <span class="claim"
-src="2306.15658v1#S1.T3">77.9%</span><label id="note-42" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S1.T3" target="_blank" rel="noopener" title="paragraph S1.T3">Li et al. 2023a, Table 2</a></span></span>,
+src="2306.15658v1#S1.T3">77.9%</span><label id="note-56" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S1.T3" target="_blank" rel="noopener" title="paragraph S1.T3">Li et al. 2023a, Table 2</a></span></span>,
 and random masking gives <span class="claim"
 src="2306.15658v1#S1.T3">78.2% at 25%, 77.7% at 50% and 76.2% at
-75%</span><sup class="sn-ref"><a href="#note-42" title="Same source as note 42">42</a></sup>.
+75%</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>.
 The authors note that <span class="claim"
 src="2306.15658v1#S3.SS0.SSS0.Px3.p1">with a larger masking ratio, all
 these masking strategies lead to worse performance than full-resolution
-fine-tuning</span><label id="note-43" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p1">Li et al. 2023a, Section 3 Experiments, ‘Ablation’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>).
+fine-tuning</span><label id="note-57" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p1">Li et al. 2023a, Section 3 Experiments, ‘Ablation’</a></span></span>.
 This is masking on top of a full-resolution stage, not on top of a
 low-resolution one, so it bounds the overlap only loosely. No paper we
 read measures resolution and dropping together at matched accuracy for
@@ -1488,18 +1465,17 @@ same accuracy. LeVJEPA reports one instance of the first kind: <span
 class="claim" src="2608.27395v1#S4.SS1.p2">on Something-Something-v2,
 which primarily probes motion understanding, accuracy declines for
 dropping ratios beyond
-0.3</span><label id="note-44" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Kuhn et al. 2026, Section 4.1 Token Dropping Improves Representations</a></span></span>
+0.3</span><label id="note-58" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Kuhn et al. 2026, Section 4.1 Token Dropping Improves Representations</a></span></span>
 (SSv2 below). The authors attribute this to reduced signal per sample:
 sparse random observations make motion cues, which depend on
 correspondences across frames, less often recoverable, and <span
 class="claim" src="2608.27395v1#S4.SS1.p2">additional iterations
 compensate for the reduced per-sample
-signal</span><sup class="sn-ref"><a href="#note-44" title="Same source as note 44">44</a></sup>.
+signal</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>.
 With longer training, <span class="claim"
 src="2608.27395v1#S4.SS1.p2">aggressive dropping remains the more
 efficient configuration in terms of total pretraining
-compute</span><sup class="sn-ref"><a href="#note-44" title="Same source as note 44">44</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>).
+compute</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>.
 In this instance the extra steps used up only part of the per-step
 saving. In the model, an assumed 15% step penalty on top of the
 redundancy overlap gives 3.9×. A figure sometimes quoted alongside
@@ -1533,14 +1509,13 @@ and attention grows faster than the token count, so 13 is plausible. A
 count of per-layer FLOPs at the ViT-g’s size (<span class="claim"
 src="2506.09985v1#A1.T12">width 1408, MLP size 6,144 and tubelets of 2
 frames × 16 × 16
-pixels</span><label id="note-45" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A1.T12" target="_blank" rel="noopener" title="paragraph A1.T12">Assran et al. 2025, Table 12</a></span></span>,
+pixels</span><label id="note-59" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#A1.T12" target="_blank" rel="noopener" title="paragraph A1.T12">Assran et al. 2025, Table 12</a></span></span>,
 so 2,048 tokens per low-resolution clip and 18,432 per full-resolution
 clip) puts the ratio at about 22, which would predict a saving of about
 11× on this schedule (ours). The implied 13 is lower, as expected if
 <span class="claim" src="2506.09985v1#S1.F2">a mask is applied by
 dropping a subset of the
-tokens</span><label id="note-46" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S1.F2" target="_blank" rel="noopener" title="paragraph S1.F2">Assran et al. 2025, Figure 2</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>)
+tokens</span><label id="note-60" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09985v1#S1.F2" target="_blank" rel="noopener" title="paragraph S1.F2">Assran et al. 2025, Figure 2</a></span></span>
 before the encoder: with fewer tokens per clip, the attention term,
 which grows with the square of the token count, weighs less. Lecture 1
 bounds the saving with the same two counts but takes the step counts of
@@ -1613,17 +1588,16 @@ tabindex="0">EMA</span>) teacher, and drops most tokens (Lecture 2). The
 authors retrain V-JEPA 2 <span class="claim"
 src="2608.27395v1#S5.SS1.p1">on the identical 20% subsample of K710, for
 the same number of epochs (240) and at the same effective batch size
-(3,072)</span><label id="note-47" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Kuhn et al. 2026, Section 5.1 Comparison to Video Models</a></span></span>
+(3,072)</span><label id="note-61" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Kuhn et al. 2026, Section 5.1 Comparison to Video Models</a></span></span>
 (K710 is Kinetics-710, a collection of short video clips), and find that
 <span class="claim" src="2608.27395v1#S5.SS1.p2">LeVJEPA attains
 accuracy comparable to V-JEPA 2 at a small fraction of the total
 pretraining compute, with the efficiency advantage ranging from 5.6× at
 ViT-L to 20.8× at
-ViT-S</span><label id="note-48" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Kuhn et al. 2026, Section 5.1 Comparison to Video Models</a></span></span>.
+ViT-S</span><label id="note-62" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Kuhn et al. 2026, Section 5.1 Comparison to Video Models</a></span></span>.
 At ViT-B, <span class="claim" src="2608.27395v1#S5.SS1.p2">LeVJEPA
 requires 4.8 rather than 36.4
-ExaFLOPs</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>)
+ExaFLOPs</span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>
 (one ExaFLOP is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>18</mn></msup><annotation encoding="application/x-tex">10^{18}</annotation></semantics></math>
 FLOPs). The unit is total pretraining FLOPs. The comparison is at
@@ -1635,28 +1609,27 @@ grows.</p>
 trains a teacher by pixel reconstruction, then freezes it and trains a
 student to predict its features: <span class="claim"
 src="2509.24317v1#abstract">a frozen teacher
-suffices</span><label id="note-49" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Li et al. 2025, abstract</a></span></span>.
+suffices</span><label id="note-63" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Li et al. 2025, abstract</a></span></span>.
 Its appendix compares the two methods for ViT-L <span class="claim"
 src="2509.24317v1#A8.T16">at matched total
-steps</span><label id="note-50" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#A8.T16" target="_blank" rel="noopener" title="paragraph A8.T16">Li et al. 2025, Table 16</a></span></span>.
+steps</span><label id="note-64" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#A8.T16" target="_blank" rel="noopener" title="paragraph A8.T16">Li et al. 2025, Table 16</a></span></span>.
 At 240k steps, <span class="claim" src="2509.24317v1#A8.T16">V-JEPA 2
 uses 1.900 × 10²¹ FLOPs and reaches 68.4% on
-SSv2</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>,
+SSv2</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>,
 while SALT’s schedules use between <span class="claim"
-src="2509.24317v1#A8.T16">1.192</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
+src="2509.24317v1#A8.T16">1.192</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
 and <span class="claim" src="2509.24317v1#A8.T16">1.370 × 10²¹ FLOPs and
 reach
-71.2%</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
+71.2%</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
 to <span class="claim"
-src="2509.24317v1#A8.T16">71.8%</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>).
+src="2509.24317v1#A8.T16">71.8%</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>.
 As the table counts it, that is a saving of 1.39× to 1.59× in FLOPs
 (ours), with higher accuracy. At the 120k-step budget of the same table,
 SALT’s cheapest schedule uses <span class="claim"
-src="2509.24317v1#A8.T16">0.479</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
+src="2509.24317v1#A8.T16">0.479</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
 against V-JEPA 2’s <span class="claim" src="2509.24317v1#A8.T16">0.951 ×
 10²¹
-FLOPs</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>,
+FLOPs</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>,
 a saving of 1.99× (ours). These baselines are charged at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>256</mn><mn>2</mn></msup><annotation encoding="application/x-tex">256^2</annotation></semantics></math>,
 the resolution of the published V-JEPA 2 models, although the
@@ -1664,13 +1637,12 @@ matched-step runs are at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>224</mn><mn>2</mn></msup><annotation encoding="application/x-tex">224^2</annotation></semantics></math>:
 the paper computes <span class="claim" src="2509.24317v1#A6.T10">1.9 ×
 10²¹ FLOPs for V-JEPA 2 ViT-L at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>256</mn><mn>2</mn></msup><annotation encoding="application/x-tex">256^2</annotation></semantics></math></span><label id="note-51" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#A6.T10" target="_blank" rel="noopener" title="paragraph A6.T10">Li et al. 2025, Table 10</a></span></span>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>256</mn><mn>2</mn></msup><annotation encoding="application/x-tex">256^2</annotation></semantics></math></span><label id="note-65" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#A6.T10" target="_blank" rel="noopener" title="paragraph A6.T10">Li et al. 2025, Table 10</a></span></span>
 and lists <span class="claim" src="2509.24317v1#S4.T1">1.4 for the same
 model retrained on SALT’s
-data</span><label id="note-52" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Li et al. 2025, Table 1</a></span></span>,
+data</span><label id="note-66" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Li et al. 2025, Table 1</a></span></span>,
 which corresponds to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>224</mn><mn>2</mn></msup><annotation encoding="application/x-tex">224^2</annotation></semantics></math>
-(<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>)
 (Lecture 2, §5, shows the scaling). With about 1.43 in place of 1.9 (the
 unrounded count of the same table, 1.863, scaled by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>224</mn><mi>/</mi><mn>256</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(224/256)^2</annotation></semantics></math>,
@@ -1680,43 +1652,39 @@ the inputs rather than the objective: the authors name as the main
 differences <span class="claim"
 src="2509.24317v1#A6.SS0.SSS0.Px3.p1">the use of same-sized or smaller
 teacher encoder as well using a smaller resolution for the
-inputs</span><label id="note-53" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#A6.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph A6.SS0.SSS0.Px3.p1">Li et al. 2025, Appendix F Floating Point Operations (FLOPs) Estimation, ‘SALT’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>).
+inputs</span><label id="note-67" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#A6.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph A6.SS0.SSS0.Px3.p1">Li et al. 2025, Appendix F Floating Point Operations (FLOPs) Estimation, ‘SALT’</a></span></span>.
 In the same appendix, on the same pretraining data and resolution and
 <span class="claim" src="2509.24317v1#S4.SS0.SSS0.Px2.p1">at 240k total
 steps for both
-methods</span><label id="note-54" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px2.p1">Li et al. 2025, Section 4 Experimental Results, ‘Static teacher improves representation quality’</a></span></span>,
+methods</span><label id="note-68" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px2.p1">Li et al. 2025, Section 4 Experimental Results, ‘Static teacher improves representation quality’</a></span></span>,
 SALT’s students reach SSv2 accuracies of <span class="claim"
 src="2509.24317v1#A8.T12">71.3% at
-ViT-L</span><label id="note-55" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#A8.T12" target="_blank" rel="noopener" title="paragraph A8.T12">Li et al. 2025, Table 12</a></span></span>
+ViT-L</span><label id="note-69" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#A8.T12" target="_blank" rel="noopener" title="paragraph A8.T12">Li et al. 2025, Table 12</a></span></span>
 against V-JEPA 2’s <span class="claim"
-src="2509.24317v1#A8.T12">68.4%</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>,
+src="2509.24317v1#A8.T12">68.4%</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>,
 and <span class="claim" src="2509.24317v1#A8.T12">72.6% for a ViT-H
 student with a ViT-L
-teacher</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
+teacher</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
 against <span class="claim"
-src="2509.24317v1#A8.T12">68.9%</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>):
+src="2509.24317v1#A8.T12">68.9%</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>:
 gains of 2.9 and 3.7 points, and 4.7 at ViT-B (ours). Against the
 published V-JEPA 2 models, trained on other data at 256 × 256 pixels
 rather than 224 × 224, the paper’s compute table gives V-JEPA 2 <span
 class="claim" src="2509.24317v1#A6.T11">1.9 × 10²¹ FLOPs at
-ViT-L</span><label id="note-56" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#A6.T11" target="_blank" rel="noopener" title="paragraph A6.T11">Li et al. 2025, Table 11</a></span></span>
+ViT-L</span><label id="note-70" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.24317v1#A6.T11" target="_blank" rel="noopener" title="paragraph A6.T11">Li et al. 2025, Table 11</a></span></span>
 and <span class="claim" src="2509.24317v1#A6.T11">5.3 at
-ViT-g</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>,
+ViT-g</span><sup class="sn-ref"><a href="#note-70" title="Same source as note 70">70</a></sup>,
 against SALT’s <span class="claim"
-src="2509.24317v1#A6.T11">1.2</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>
+src="2509.24317v1#A6.T11">1.2</span><sup class="sn-ref"><a href="#note-70" title="Same source as note 70">70</a></sup>
 and <span class="claim"
-src="2509.24317v1#A6.T11">1.9</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>):
+src="2509.24317v1#A6.T11">1.9</span><sup class="sn-ref"><a href="#note-70" title="Same source as note 70">70</a></sup>:
 1.6× to 2.8× fewer FLOPs (ours), a different baseline from the
 matched-step comparison above. SALT’s gain is in accuracy per FLOP, not
 an order-of-magnitude saving.</p>
 <p><strong>LeJEPA against I-JEPA, in epochs.</strong> On images, LeJEPA
 reports <span class="claim" src="2511.08544v3#S6.T2">only 100
 pretraining epochs compared to I-JEPA’s 300 epochs, a 3×
-reduction</span><label id="note-57" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.08544v3#S6.T2" target="_blank" rel="noopener" title="paragraph S6.T2">Balestriero and LeCun 2025, Table 2</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2511.08544" target="_blank" rel="noopener" data-title="LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics" data-authors="Randall Balestriero, Yann LeCun">Balestriero and LeCun 2025</a>).
+reduction</span><label id="note-71" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.08544v3#S6.T2" target="_blank" rel="noopener" title="paragraph S6.T2">Balestriero and LeCun 2025, Table 2</a></span></span>.
 The unit is epochs, a step-count factor, and the comparison is loose:
 both are pretrained on ImageNet-1K and evaluated by few-shot
 classification on eight other datasets, but LeJEPA is a ViT-L (304M
@@ -1727,36 +1695,33 @@ CLIPA-v2 trains a contrastive image–text model mostly at low resolution.
 It reports <span class="claim" src="2306.15658v1#S1.p3">an H/14 model
 with 81.1% accuracy within a 10,000-dollar budget, both better (+1.0%)
 and faster (by about
-39×)</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>
-than the best public OpenCLIP model
-(<a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>).
-That model is a G/14, larger than CLIPA-v2’s H/14, <span class="claim"
-src="2306.15658v1#S2.T4">trained with FLIP at a masking ratio of
-50%</span><label id="note-58" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S2.T4" target="_blank" rel="noopener" title="paragraph S2.T4">Li et al. 2023a, Table 4</a></span></span>,
+39×)</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>
+than the best public OpenCLIP model. That model is a G/14, larger than
+CLIPA-v2’s H/14, <span class="claim" src="2306.15658v1#S2.T4">trained
+with FLIP at a masking ratio of
+50%</span><label id="note-72" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S2.T4" target="_blank" rel="noopener" title="paragraph S2.T4">Li et al. 2023a, Table 4</a></span></span>,
 so the baseline already uses a token lever, and trained on <span
 class="claim" src="2306.15658v1#S2.T4">LAION-2B for 232,448 GPU-hours at
 an estimated 366,105
-dollars</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>,
+dollars</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>,
 and the GPU-hours of CLIPA-v2 are <span class="claim"
 src="2306.15658v1#S2.T4">estimated using an 8-A100 80GB GPU machine on
 Google
-Cloud</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>).
+Cloud</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>.
 Both costs are GPU-hours multiplied by one cloud price, <span
 class="claim" src="2306.15658v1#S2.T4">which is $1.575 per GPU
-hour</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>,
+hour</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>,
 so the 39× is also the ratio of estimated GPU-hours: CLIPA-v2’s 81.1%
 model took <span class="claim" src="2306.15658v1#S2.T4">5,920 GPU-hours
 on
-DataComp-1B</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>,
+DataComp-1B</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>,
 and 232,448 / 5,920 = 39.3 (ours). The two models differ in size and in
 training data (DataComp-1B against LAION-2B). On the same data, the
 paper compares its H/14 with OpenCLIP’s H/14: <span class="claim"
 src="2306.15658v1#S3.SS0.SSS0.Px4.p1">when trained on the LAION-2B
 dataset, CLIPA-v2 H/14 outperforms OpenCLIP’s version by 1.1% (79.1%
 vs. 78.0%) while reducing the training cost by about
-18×</span><label id="note-59" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p1">Li et al. 2023a, Section 3 Experiments, ‘Comparison with OpenCLIP’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>).
+18×</span><label id="note-73" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.15658v1#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p1">Li et al. 2023a, Section 3 Experiments, ‘Comparison with OpenCLIP’</a></span></span>.
 The 39× thus compares estimated costs of two different models on
 different data; CLIPA-v2 is also not a self-supervised vision objective
 in the sense of this series, since it learns from captions. Its cost and
@@ -1788,7 +1753,7 @@ src="2608.27395v1#S4.SS1.p1">reduces the cost of each forward pass by up
 to a factor of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">(1-\rho)^{-1}</annotation></semantics></math>
 in the feed-forward
-layers</span><label id="note-60" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Kuhn et al. 2026, Section 4.1 Token Dropping Improves Representations</a></span></span>,
+layers</span><label id="note-74" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Kuhn et al. 2026, Section 4.1 Token Dropping Improves Representations</a></span></span>,
 20× at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\rho = 0.95</annotation></semantics></math>,
 but that bound is relative to LeVJEPA without dropping. Against V-JEPA
@@ -1796,13 +1761,11 @@ but that bound is relative to LeVJEPA without dropping. Against V-JEPA
 class="claim" src="2608.27395v1#S5.SS1.p3">no full-length token sequence
 is processed at any point during pretraining, and no target-encoder or
 predictor forward passes are
-performed</span><label id="note-61" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Kuhn et al. 2026, Section 5.1 Comparison to Video Models</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>).
+performed</span><label id="note-75" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Kuhn et al. 2026, Section 5.1 Comparison to Video Models</a></span></span>.
 V-JEPA 2’s own encoder already sees a masked clip, from which <span
 class="claim" src="2506.09985v1#S1.F2">a mask is applied by dropping a
 subset of the
-tokens</span><sup class="sn-ref"><a href="#note-46" title="Same source as note 46">46</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>),
+tokens</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>,
 so dropping is not the whole difference, and the paper does not split
 the saving between the dropping and the removed target-encoder and
 predictor passes. Removing a teacher’s forward pass is a per-step
@@ -1815,18 +1778,16 @@ does not hold accuracy fixed: <span class="claim"
 src="2608.27395v1#S4.SS1.p1">ImageNet accuracy increases monotonically
 with the dropping ratio, from 33.9% when all tokens are processed to
 47.6% at ρ =
-0.95</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>
+0.95</span><sup class="sn-ref"><a href="#note-74" title="Same source as note 74">74</a></sup>
 in the authors’ ablation, so token dropping acts as an augmentation as
 well as a saving, while on SSv2 high dropping costs accuracy unless
-training is extended (§3.4)
-(<a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>).
-The pretraining set is a 20% subsample of K710, much smaller than V-JEPA
-2’s own data, and the largest model compared is a ViT-L, not the ViT-g
-of the running example. The paper also reports that <span class="claim"
-src="2608.27395v1#S1.p4">a ViT-Tiny pretrained for 12 hours on a single
-consumer GPU on unlabelled walking videos attains non-trivial ImageNet
-accuracy</span><label id="note-62" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Kuhn et al. 2026, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>),
+training is extended (§3.4). The pretraining set is a 20% subsample of
+K710, much smaller than V-JEPA 2’s own data, and the largest model
+compared is a ViT-L, not the ViT-g of the running example. The paper
+also reports that <span class="claim" src="2608.27395v1#S1.p4">a
+ViT-Tiny pretrained for 12 hours on a single consumer GPU on unlabelled
+walking videos attains non-trivial ImageNet
+accuracy</span><label id="note-76" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.27395v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Kuhn et al. 2026, Section 1 Introduction</a></span></span>,
 which supports the feasibility of small-budget video pretraining but not
 a speedup factor.</p>
 </details>
@@ -1878,16 +1839,14 @@ GPUs.</strong> The matrix recommends distilling existing models on a
 small proxy set (Lecture 1). Proteus distils <span class="claim"
 src="2407.10366v2#abstract">on ImageNet-1K without access to the
 original training
-data</span><label id="note-63" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.10366v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhang et al. 2024, abstract</a></span></span>,
+data</span><label id="note-77" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.10366v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhang et al. 2024, abstract</a></span></span>,
 and with a DINOv2-g/14 teacher <span class="claim"
 src="2407.10366v2#abstract">Proteus-L/14 matches the performance of the
 Oracle method DINOv2-L/14 (142M training data) across 19
-benchmarks</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.10366" target="_blank" rel="noopener" data-title="Accessing Vision Foundation Models via ImageNet-1K" data-authors="Yitian Zhang, Xu Ma, Yue Bai, and 2 others">Zhang et al. 2024</a>).
+benchmarks</span><sup class="sn-ref"><a href="#note-77" title="Same source as note 77">77</a></sup>.
 Theia’s <span class="claim" src="2407.20179v2#S4.SS2.SSS0.Px1.p1">about
 150 GPU hours on NVIDIA H100
 GPUs</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.20179" target="_blank" rel="noopener" data-title="Theia: Distilling Diverse Vision Foundation Models for Robot Learning" data-authors="Jinghuan Shang, Karl Schmeckpeper, Brandon B. May, and 4 others">Shang et al. 2024</a>)
 are 0.24% of DINOv3’s 61,440 (ours), but exclude the teachers and are
 not stated for a particular Theia size. Adding FP8 or Muon to
 distillation has not been measured.</p>
@@ -1898,20 +1857,17 @@ dropout, a cautious optimiser, and FP8, and expects “4× to 10× faster
 than DINOv2/MAE”. That range is not in the LeJEPA paper or any other
 text we read. LeJEPA reports <span class="claim"
 src="2511.08544v3#S6.T2">100 pretraining epochs compared to I-JEPA’s
-300</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>
+300</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>
 on ImageNet-1K, with a smaller model (ViT-L against ViT-H) and few-shot
-transfer as the measure (§4)
-(<a class="cite" href="https://arxiv.org/abs/2511.08544" target="_blank" rel="noopener" data-title="LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics" data-authors="Randall Balestriero, Yann LeCun">Balestriero and LeCun 2025</a>).
-The two data levers were measured separately and on other objectives:
-SemDeDup <span class="claim" src="2303.09540v3#abstract">can remove 50%
-of the data with minimal performance
-loss</span><label id="note-64" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.09540v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Abbas et al. 2023, abstract</a></span></span>
-on a LAION subset for CLIP
-(<a class="cite" href="https://arxiv.org/abs/2303.09540" target="_blank" rel="noopener" data-title="SemDeDup: Data-efficient learning at web-scale through semantic deduplication" data-authors="Amro Abbas, Kushal Tirumala, Dániel Simig, and 2 others">Abbas et al. 2023</a>),
-and InfoBatch saves <span class="claim" src="2303.04947v2#S1.p7">20% to
-40% overall cost across various tasks and
-architectures</span><label id="note-65" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Qin et al. 2023, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2303.04947" target="_blank" rel="noopener" data-title="InfoBatch: Lossless Training Speed Up by Unbiased Dynamic Data Pruning" data-authors="Ziheng Qin, Kai Wang, Zangwei Zheng, and 8 others">Qin et al. 2023</a>).
+transfer as the measure (§4). The two data levers were measured
+separately and on other objectives: SemDeDup <span class="claim"
+src="2303.09540v3#abstract">can remove 50% of the data with minimal
+performance
+loss</span><label id="note-78" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.09540v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Abbas et al. 2023, abstract</a></span></span>
+on a LAION subset for CLIP, and InfoBatch saves <span class="claim"
+src="2303.04947v2#S1.p7">20% to 40% overall cost across various tasks
+and
+architectures</span><label id="note-79" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.04947v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Qin et al. 2023, Section 1 Introduction</a></span></span>.
 Their combination with LeJEPA is unmeasured. The failure mode the matrix
 names, that one isotropic Gaussian target may over-compress data with
 several modes, rests on a secondary source (Lecture 2).</p>
@@ -1921,43 +1877,38 @@ GPUs.</strong> LeVJEPA or SALT, with progressive resolution and 90% to
 V-JEPA 2’s <span class="claim"
 src="2506.09985v1#S2.SS4.SSS0.Px3.p1">8.4× reduction in GPU
 time</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>)
 and LeVJEPA’s <span class="claim" src="2608.27395v1#S5.SS1.p2">5.6× at
 ViT-L to 20.8× at
-ViT-S</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>
-in FLOPs at matched epochs
-(<a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>).
-No run combines them. The matrix’s “+2.9 to 3.7% SSv2 at matched steps”
-for SALT is in SALT’s comparison on the same pretraining data at 240k
-total steps: <span class="claim"
-src="2509.24317v1#A8.T12">71.3</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
+ViT-S</span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>
+in FLOPs at matched epochs. No run combines them. The matrix’s “+2.9 to
+3.7% SSv2 at matched steps” for SALT is in SALT’s comparison on the same
+pretraining data at 240k total steps: <span class="claim"
+src="2509.24317v1#A8.T12">71.3</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
 against <span class="claim"
-src="2509.24317v1#A8.T12">68.4</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
+src="2509.24317v1#A8.T12">68.4</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
 for ViT-L, and <span class="claim"
-src="2509.24317v1#A8.T12">72.6</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
+src="2509.24317v1#A8.T12">72.6</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
 against <span class="claim"
-src="2509.24317v1#A8.T12">68.9</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>
-for a ViT-H student with a ViT-L teacher. ViT-B gives +4.7
-(<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>).
+src="2509.24317v1#A8.T12">68.9</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
+for a ViT-H student with a ViT-L teacher. ViT-B gives
++4.7<label id="note-80" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>, <em>Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers</em></span></span>.
 Under fixed budgets of total steps for ViT-L, SALT gains between 1.6
 points (<span class="claim"
-src="2509.24317v1#A8.T16">69.5</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
+src="2509.24317v1#A8.T16">69.5</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
 against <span class="claim"
-src="2509.24317v1#A8.T16">67.9</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
+src="2509.24317v1#A8.T16">67.9</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
 at 120k steps) and 3.4 points (<span class="claim"
-src="2509.24317v1#A8.T16">71.8</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
+src="2509.24317v1#A8.T16">71.8</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
 against <span class="claim"
-src="2509.24317v1#A8.T16">68.4</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>
+src="2509.24317v1#A8.T16">68.4</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
 at 240k), with at most about 1.2× fewer FLOPs at 240k once both are
 charged at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>224</mn><mn>2</mn></msup><annotation encoding="application/x-tex">224^2</annotation></semantics></math>
-(1.4× to 1.6× as the paper’s table charges the baseline, §4)
-(<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>).
-The failure mode, weaker motion cues under heavy dropping, matches
-LeVJEPA’s finding that SSv2 accuracy <span class="claim"
+(1.4× to 1.6× as the paper’s table charges the baseline, §4). The
+failure mode, weaker motion cues under heavy dropping, matches LeVJEPA’s
+finding that SSv2 accuracy <span class="claim"
 src="2608.27395v1#S4.SS1.p2">declines for dropping ratios beyond
-0.3</span><sup class="sn-ref"><a href="#note-44" title="Same source as note 44">44</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>).</p>
+0.3</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>.</p>
 <p><strong>Vision–language encoders with paired captions.</strong>
 CLIPA-v2 or a captioning objective, with deduplication, JEST-style
 selection (choosing whole training batches by how much they are expected
@@ -1967,17 +1918,15 @@ for an estimated 10,000 dollars, about 39× cheaper in estimated cost
 than OpenCLIP G/14, a larger model trained on other data and itself with
 FLIP at 50% masking (§4), and <span class="claim"
 src="2306.15658v1#S1.p3">81.8% with an additional 4,000
-dollars</span><sup class="sn-ref"><a href="#note-14" title="Same source as note 14">14</a></sup>,
+dollars</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>,
 which makes the ratio about 27×: <span class="claim"
-src="2306.15658v1#S2.T4">12,247</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>
+src="2306.15658v1#S2.T4">12,247</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>
 plus <span class="claim" src="2306.15658v1#S2.T4">1,366
-dollars</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>
-is 13,613, and 366,105 / 13,613 = 26.9 (ours)
-(<a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>).
-JEST <span class="claim" src="2406.17711v1#abstract">surpasses
-state-of-the-art models with up to 13× fewer iterations and 10× less
-computation</span><label id="note-66" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17711v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Evans et al. 2024, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.17711" target="_blank" rel="noopener" data-title="Data curation via joint example selection further accelerates multimodal learning" data-authors="Talfan Evans, Nikhil Parthasarathy, Hamza Merzic, Olivier J. Henaff">Evans et al. 2024</a>),
+dollars</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>
+is 13,613, and 366,105 / 13,613 = 26.9 (ours). JEST <span class="claim"
+src="2406.17711v1#abstract">surpasses state-of-the-art models with up to
+13× fewer iterations and 10× less
+computation</span><label id="note-81" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17711v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Evans et al. 2024, abstract</a></span></span>,
 where the 10× belongs to Flexi-JEST, which scores at low resolution,
 while full-resolution JEST++ uses 4× less compute, and neither figure
 includes training the reference model. It needs a curated reference set
@@ -1991,8 +1940,7 @@ class="claim"
 src="url_cvpr-thecvf-com-virtual-2023-poster-22854#p1">0.5% difference
 from the top-1 accuracy (84.2%) achieved by the JFT-300M pre-training,
 even though the scale of images is
-1/14</span><label id="note-67" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cvpr.thecvf.com/virtual/2023/poster/22854" target="_blank" rel="noopener" title="paragraph p1">Visual Atoms: Pre-Training Vision Transformers With Sinusoid, abstract</a></span></span>
-(<a class="cite" href="https://cvpr.thecvf.com/virtual/2023/poster/22854" target="_blank" rel="noopener" data-title="Visual Atoms: Pre-Training Vision Transformers With Sinusoidal Waves">Visual Atoms: Pre-Training Vision Transformers With Sinusoid</a>).
+1/14</span><label id="note-82" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cvpr.thecvf.com/virtual/2023/poster/22854" target="_blank" rel="noopener" title="paragraph p1">Visual Atoms: Pre-Training Vision Transformers With Sinusoid, abstract</a></span></span>.
 With the 21M images of VisualAtom-21k (Lecture 4: the page itself gives
 only the ratio), 300M / 21M = 14.3 (ours). The result is after
 fine-tuning on ImageNet-1k. Progressive growth, listed as a lever for
@@ -2022,39 +1970,36 @@ argue, combines three choices: <span class="claim"
 src="2611.17334v1#abstract">a visual prior from upstream pretraining,
 dedicated vision capacity, and pre-fusion placement of that capacity
 (i.e., before the multimodal
-backbone)</span><label id="note-68" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Brown et al. 2026, abstract</a></span></span>.
+backbone)</span><label id="note-83" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Brown et al. 2026, abstract</a></span></span>.
 To separate them, they <span class="claim"
 src="2611.17334v1#abstract">pretrain all models from scratch on common
 data and compare them on visual question answering (VQA) and language
 benchmarks at matched lifetime
-compute</span><sup class="sn-ref"><a href="#note-68" title="Same source as note 68">68</a></sup>,
+compute</span><sup class="sn-ref"><a href="#note-83" title="Same source as note 83">83</a></sup>,
 where lifetime compute is <span class="claim"
 src="2611.17334v1#S1.p4">the total compute of all training stages,
 including any pretraining of the encoder or language
-model</span><label id="note-69" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Brown et al. 2026, Section 1 Introduction</a></span></span>,
+model</span><label id="note-84" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Brown et al. 2026, Section 1 Introduction</a></span></span>,
 <span class="claim" src="2611.17334v1#S1.p4">at backbone sizes from 0.6B
 to
-6.4B</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2611.17334" target="_blank" rel="noopener" data-title="Unbundling Multimodal Vision Encoding" data-authors="Ellis Brown, Chris Hoang, Shengyi Qian, and 9 others">Brown et al. 2026</a>).</p>
+6.4B</span><sup class="sn-ref"><a href="#note-84" title="Same source as note 84">84</a></sup>.</p>
 <p>Their findings: <span class="claim" src="2611.17334v1#abstract">the
 visual prior is not necessary; an encoder trained jointly from scratch
 is on par with a pretrained one, without a separate training
-stage</span><sup class="sn-ref"><a href="#note-68" title="Same source as note 68">68</a></sup>.
+stage</span><sup class="sn-ref"><a href="#note-83" title="Same source as note 83">83</a></sup>.
 <span class="claim" src="2611.17334v1#abstract">What matters instead is
 dedicated vision capacity: an encoder-free model trails on visual
 understanding even when its backbone is enlarged by the encoder’s
 parameter
-count</span><sup class="sn-ref"><a href="#note-68" title="Same source as note 68">68</a></sup>,
+count</span><sup class="sn-ref"><a href="#note-83" title="Same source as note 83">83</a></sup>,
 and <span class="claim" src="2611.17334v1#abstract">that capacity need
 not precede multimodal
-fusion</span><sup class="sn-ref"><a href="#note-68" title="Same source as note 68">68</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2611.17334" target="_blank" rel="noopener" data-title="Unbundling Multimodal Vision Encoding" data-authors="Ellis Brown, Chris Hoang, Shengyi Qian, and 9 others">Brown et al. 2026</a>).
+fusion</span><sup class="sn-ref"><a href="#note-83" title="Same source as note 83">83</a></sup>.
 Measured in points, the project page reports that <span class="claim"
 src="url_unbundling-github-io#p13">at 1.7B and 4B, MetaCLIP trails the
 scratch encoder at every budget, by 1.8 Avg. VQA points at the largest
 4B
-budget</span><label id="note-70" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://unbundling.github.io/" target="_blank" rel="noopener" title="paragraph p13">Unbundling Multimodal Vision Encoding, Separate pretraining is optional</a></span></span>
-(<a class="cite" href="https://unbundling.github.io/" target="_blank" rel="noopener" data-title="Unbundling Multimodal Vision Encoding">Unbundling Multimodal Vision Encoding</a>).</p>
+budget</span><label id="note-85" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://unbundling.github.io/" target="_blank" rel="noopener" title="paragraph p13">Unbundling Multimodal Vision Encoding, Separate pretraining is optional</a></span></span>.</p>
 <p><strong>The setting of the 1.8 points.</strong> A quoted summary of
 the study states that MetaCLIP trails by 1.8 points “even when
 pretraining compute is excluded from the budget”. In the study, the 1.8
@@ -2063,45 +2008,42 @@ counted. When pretraining is treated as free, the paper reports
 something weaker: <span class="claim" src="2611.17334v1#S1.p5">even if
 we ignore upstream compute, more encoder pretraining improves
 recognition but not
-VQA</span><label id="note-71" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Brown et al. 2026, Section 1 Introduction</a></span></span>,
+VQA</span><label id="note-86" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Brown et al. 2026, Section 1 Introduction</a></span></span>,
 and a free MetaCLIP encoder <span class="claim"
 src="2611.17334v1#S6.SS2.p2">matches the from-scratch encoder when the
 backbone is also trained from scratch, but trails it when the backbone
 starts from a pretrained language
-model</span><label id="note-72" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#S6.SS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.p2">Brown et al. 2026, Section 6.2 Midtraining from pretrained language models</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.17334" target="_blank" rel="noopener" data-title="Unbundling Multimodal Vision Encoding" data-authors="Ellis Brown, Chris Hoang, Shengyi Qian, and 9 others">Brown et al. 2026</a>).
+model</span><label id="note-87" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#S6.SS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.p2">Brown et al. 2026, Section 6.2 Midtraining from pretrained language models</a></span></span>.
 The match holds for the shortest pretraining tested: with longer free
 pretraining, Avg. VQA fell from <span class="claim"
-src="2611.17334v1#A3.T18">43.2</span><label id="note-73" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#A3.T18" target="_blank" rel="noopener" title="paragraph A3.T18">Brown et al. 2026, Table 18</a></span></span>
+src="2611.17334v1#A3.T18">43.2</span><label id="note-88" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#A3.T18" target="_blank" rel="noopener" title="paragraph A3.T18">Brown et al. 2026, Table 18</a></span></span>
 to <span class="claim"
-src="2611.17334v1#A3.T18">41.6</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>,
+src="2611.17334v1#A3.T18">41.6</span><sup class="sn-ref"><a href="#note-88" title="Same source as note 88">88</a></sup>,
 against <span class="claim"
-src="2611.17334v1#A3.T18">43.5</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>
-for the scratch encoder
-(<a class="cite" href="https://arxiv.org/abs/2611.17334" target="_blank" rel="noopener" data-title="Unbundling Multimodal Vision Encoding" data-authors="Ellis Brown, Chris Hoang, Shengyi Qian, and 9 others">Brown et al. 2026</a>).
-With a backbone trained from scratch and pretraining treated as free,
-MetaCLIP thus trails the scratch encoder by 0.3 to 1.9 points depending
-on the pretraining length (1.7B backbone, ours, from the table), and
-separate pretraining brings no gain. The quoted 1.8 points comes from a
-different setting (4B backbone, matched lifetime compute). For
-self-supervised encoders specifically, at the 1.7B backbone <span
-class="claim" src="2611.17334v1#A3.SS2.p1">the from-scratch encoder and
-WebSSL lead on Avg. VQA, with the other objectives 0.7 to 1.8 points
-behind</span><label id="note-74" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#A3.SS2.p1" target="_blank" rel="noopener" title="paragraph A3.SS2.p1">Brown et al. 2026, C.2 Comparison of encoder objectives</a></span></span>,
+src="2611.17334v1#A3.T18">43.5</span><sup class="sn-ref"><a href="#note-88" title="Same source as note 88">88</a></sup>
+for the scratch encoder. With a backbone trained from scratch and
+pretraining treated as free, MetaCLIP thus trails the scratch encoder by
+0.3 to 1.9 points depending on the pretraining length (1.7B backbone,
+ours, from the table), and separate pretraining brings no gain. The
+quoted 1.8 points comes from a different setting (4B backbone, matched
+lifetime compute). For self-supervised encoders specifically, at the
+1.7B backbone <span class="claim" src="2611.17334v1#A3.SS2.p1">the
+from-scratch encoder and WebSSL lead on Avg. VQA, with the other
+objectives 0.7 to 1.8 points
+behind</span><label id="note-89" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#A3.SS2.p1" target="_blank" rel="noopener" title="paragraph A3.SS2.p1">Brown et al. 2026, C.2 Comparison of encoder objectives</a></span></span>,
 so a WebSSL encoder was not worse than the scratch encoder there. At 4B,
 <span class="claim" src="2611.17334v1#A3.SS2.SSS0.Px1.p1">the
 from-scratch encoder leads all three on Avg. VQA and Avg. Text, and on
 every VQA
-category</span><label id="note-75" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#A3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A3.SS2.SSS0.Px1.p1">Brown et al. 2026, C.2 Comparison of encoder objectives, ‘At 4B’</a></span></span>,
+category</span><label id="note-90" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#A3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A3.SS2.SSS0.Px1.p1">Brown et al. 2026, C.2 Comparison of encoder objectives, ‘At 4B’</a></span></span>,
 WebSSL included (<span class="claim"
-src="2611.17334v1#A3.T16">48.1</span><label id="note-76" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#A3.T16" target="_blank" rel="noopener" title="paragraph A3.T16">Brown et al. 2026, Table 16</a></span></span>
+src="2611.17334v1#A3.T16">48.1</span><label id="note-91" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17334v1#A3.T16" target="_blank" rel="noopener" title="paragraph A3.T16">Brown et al. 2026, Table 16</a></span></span>
 against <span class="claim"
-src="2611.17334v1#A3.T16">51.2</span><sup class="sn-ref"><a href="#note-76" title="Same source as note 76">76</a></sup>
+src="2611.17334v1#A3.T16">51.2</span><sup class="sn-ref"><a href="#note-91" title="Same source as note 91">91</a></sup>
 Avg. VQA, at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.8</mn><mo>×</mo><msup><mn>10</mn><mn>21</mn></msup></mrow><annotation encoding="application/x-tex">5.8 \times 10^{21}</annotation></semantics></math>
 FLOPs, with MetaCLIP at <span class="claim"
-src="2611.17334v1#A3.T16">46.5</span><sup class="sn-ref"><a href="#note-76" title="Same source as note 76">76</a></sup>)
-(<a class="cite" href="https://arxiv.org/abs/2611.17334" target="_blank" rel="noopener" data-title="Unbundling Multimodal Vision Encoding" data-authors="Ellis Brown, Chris Hoang, Shengyi Qian, and 9 others">Brown et al. 2026</a>).
+src="2611.17334v1#A3.T16">46.5</span><sup class="sn-ref"><a href="#note-91" title="Same source as note 91">91</a></sup>).
 Over the three 4B budgets (2.90, 5.79, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.6</mn><mo>×</mo><msup><mn>10</mn><mn>21</mn></msup></mrow><annotation encoding="application/x-tex">11.6 \times 10^{21}</annotation></semantics></math>
 FLOPs) the scratch encoder scores 47.8, 51.2, and 51.9 Avg. VQA against
@@ -2117,8 +2059,7 @@ Web-SSL’s controlled comparison, <span class="claim"
 src="2504.01017v1#abstract">visual SSL models scale better than CLIP
 models in terms of data and model capacity, and visual SSL performance
 does not saturate even after scaling up to 7B
-parameters</span><label id="note-77" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.01017v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Fan et al. 2025, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2504.01017" target="_blank" rel="noopener" data-title="Scaling Language-Free Visual Representation Learning" data-authors="David Fan, Shengbang Tong, Jiachen Zhu, and 8 others">Fan et al. 2025</a>).
+parameters</span><label id="note-92" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.01017v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Fan et al. 2025, abstract</a></span></span>.
 For a team whose end product is a multimodal language model trained from
 scratch, the cheapest pretraining of a separate encoder may be none. For
 a team that needs a standalone backbone, the levers of §3 to §5 still
@@ -2295,36 +2236,24 @@ tasks, or domain transfer</td>
 </tr>
 </tbody>
 </table>
-<p>The quotes behind each row are in §1 to §6. Sources: V-JEPA 2
-(<a class="cite" href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener" data-title="V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning" data-authors="Mido Assran, Adrien Bardes, David Fan, and 27 others">Assran et al. 2025</a>),
-FLIP
-(<a class="cite" href="https://arxiv.org/abs/2212.00794" target="_blank" rel="noopener" data-title="Scaling Language-Image Pre-training via Masking" data-authors="Yanghao Li, Haoqi Fan, Ronghang Hu, and 2 others">Li et al. 2022</a>),
-NaViT
-(<a class="cite" href="https://arxiv.org/abs/2307.06304" target="_blank" rel="noopener" data-title="Patch n’ Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution" data-authors="Mostafa Dehghani, Basil Mustafa, Josip Djolonga, and 12 others">Dehghani et al. 2023b</a>),
-InfoBatch
-(<a class="cite" href="https://arxiv.org/abs/2303.04947" target="_blank" rel="noopener" data-title="InfoBatch: Lossless Training Speed Up by Unbiased Dynamic Data Pruning" data-authors="Ziheng Qin, Kai Wang, Zangwei Zheng, and 8 others">Qin et al. 2023</a>),
-Muon is Scalable
-(<a class="cite" href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener" data-title="Muon is Scalable for LLM Training" data-authors="Jingyuan Liu, Jianlin Su, Xingcheng Yao, and 25 others">Liu et al. 2025</a>),
-SOAP
-(<a class="cite" href="https://arxiv.org/abs/2409.11321" target="_blank" rel="noopener" data-title="SOAP: Improving and Stabilizing Shampoo using Adam" data-authors="Nikhil Vyas, Depen Morwani, Rosie Zhao, and 5 others">Vyas et al. 2024</a>),
-NeMo
-(<a class="cite" href="https://docs.nvidia.com/nemo/automodel/development/fp8-training" target="_blank" rel="noopener" data-title="FP8 Training in NeMo AutoModel">NVIDIA NeMo AutoModel documentation, FP8 training</a>),
-SwitchBack
-(<a class="cite" href="https://arxiv.org/abs/2304.13013" target="_blank" rel="noopener" data-title="Stable and low-precision training for large-scale vision-language models" data-authors="Mitchell Wortsman, Tim Dettmers, Luke Zettlemoyer, and 3 others">Wortsman et al. 2023</a>),
-Dion3
-(<a class="cite" href="https://arxiv.org/abs/2608.11612" target="_blank" rel="noopener" data-title="Dion3: Full-Stack Orthogonal Updates" data-authors="Noah Amsel, Jack Zhang, Kwangjun Ahn, and 5 others">Amsel et al. 2026</a>),
-MuonQ
-(<a class="cite" href="https://arxiv.org/abs/2605.11396" target="_blank" rel="noopener" data-title="MuonQ: Enhancing Low-Bit Muon Quantization via Directional Fidelity Optimization" data-authors="Yupeng Su, Ruijie Zhang, Ziyue Liu, and 2 others">Su et al. 2026</a>),
-LoongForge-Embodied
-(<a class="cite" href="https://arxiv.org/abs/2611.25460" target="_blank" rel="noopener" data-title="LoongForge-Embodied: A Unified Framework for Training Heterogeneous Embodied Models" data-authors="LoongForge Team">Team 2026</a>),
-LeVJEPA
-(<a class="cite" href="https://arxiv.org/abs/2608.27395" target="_blank" rel="noopener" data-title="LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics" data-authors="Lukas Kuhn, Lucas Maes, Giuseppe Serra, and 4 others">Kuhn et al. 2026</a>),
-SALT
-(<a class="cite" href="https://arxiv.org/abs/2509.24317" target="_blank" rel="noopener" data-title="Rethinking JEPA: Compute-Efficient Video SSL with Frozen Teachers" data-authors="Xianhang Li, Chen Huang, Chun-Liang Li, and 4 others">Li et al. 2025</a>),
-CLIPA-v2
-(<a class="cite" href="https://arxiv.org/abs/2306.15658" target="_blank" rel="noopener" data-title="CLIPA-v2: Scaling CLIP Training with 81.1% Zero-shot ImageNet Accuracy within a $10,000 Budget; An Extra $4,000 Unlocks 81.8% Accuracy" data-authors="Xianhang Li, Zeyu Wang, Cihang Xie">Li et al. 2023a</a>),
-the unbundling study
-(<a class="cite" href="https://arxiv.org/abs/2611.17334" target="_blank" rel="noopener" data-title="Unbundling Multimodal Vision Encoding" data-authors="Ellis Brown, Chris Hoang, Shengyi Qian, and 9 others">Brown et al. 2026</a>).</p>
+<p>The quotes behind each row are in §1 to §6. Sources: V-JEPA
+2<sup class="sn-ref"><a href="#note-10" title="Same source as note 10">10</a></sup>,
+FLIP<sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>,
+NaViT<sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>,
+InfoBatch<sup class="sn-ref"><a href="#note-33" title="Same source as note 33">33</a></sup>,
+Muon is
+Scalable<sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>,
+SOAP<sup class="sn-ref"><a href="#note-35" title="Same source as note 35">35</a></sup>,
+NeMo<sup class="sn-ref"><a href="#note-37" title="Same source as note 37">37</a></sup>,
+SwitchBack<sup class="sn-ref"><a href="#note-38" title="Same source as note 38">38</a></sup>,
+Dion3<label id="note-93" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.11612" target="_blank" rel="noopener" data-title="Dion3: Full-Stack Orthogonal Updates" data-authors="Noah Amsel, Jack Zhang, Kwangjun Ahn, and 5 others">Amsel et al. 2026</a>, <em>Dion3: Full-Stack Orthogonal Updates</em></span></span>,
+MuonQ<label id="note-94" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.11396" target="_blank" rel="noopener" data-title="MuonQ: Enhancing Low-Bit Muon Quantization via Directional Fidelity Optimization" data-authors="Yupeng Su, Ruijie Zhang, Ziyue Liu, and 2 others">Su et al. 2026</a>, <em>MuonQ: Enhancing Low-Bit Muon Quantization via Directional Fidelity Optimization</em></span></span>,
+LoongForge-Embodied<label id="note-95" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.25460" target="_blank" rel="noopener" data-title="LoongForge-Embodied: A Unified Framework for Training Heterogeneous Embodied Models" data-authors="LoongForge Team">Team 2026</a>, <em>LoongForge-Embodied: A Unified Framework for Training Heterogeneous Embodied Models</em></span></span>,
+LeVJEPA<sup class="sn-ref"><a href="#note-32" title="Same source as note 32">32</a></sup>,
+SALT<sup class="sn-ref"><a href="#note-80" title="Same source as note 80">80</a></sup>,
+CLIPA-v2<sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>,
+the unbundling
+study<label id="note-96" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.17334" target="_blank" rel="noopener" data-title="Unbundling Multimodal Vision Encoding" data-authors="Ellis Brown, Chris Hoang, Shengyi Qian, and 9 others">Brown et al. 2026</a>, <em>Unbundling Multimodal Vision Encoding</em></span></span>.</p>
 <p><strong>Shared limits.</strong> Most stacking factors come from
 language-model or CLIP runs. No text we read measures a combined stack
 of two or more of these levers on ViT SSL at matched accuracy, and none
@@ -2361,8 +2290,7 @@ which sets a floor on the data and compute a run needs. No text we read
 quantifies this floor. We report it as an argument. Web-SSL’s finding
 that visual SSL <span class="claim" src="2504.01017v1#abstract">does not
 saturate even after scaling up to 7B
-parameters</span><sup class="sn-ref"><a href="#note-77" title="Same source as note 77">77</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2504.01017" target="_blank" rel="noopener" data-title="Scaling Language-Free Visual Representation Learning" data-authors="David Fan, Shengbang Tong, Jiachen Zhu, and 8 others">Fan et al. 2025</a>)
+parameters</span><sup class="sn-ref"><a href="#note-92" title="Same source as note 92">92</a></sup>
 is consistent with it, but does not measure it.</p>
 <p><strong>Three proposed research frontiers.</strong></p>
 <ol type="1">
@@ -2379,43 +2307,39 @@ tabindex="0">soft-label</span> files that current methods depend on: for
 ImageNet-1K at 200 images per class, one method <span class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2024-file-1da9ca7e9#p4">compresses
 the required soft labels from 113 GB to 2.8
-GB</span><label id="note-78" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1da9ca7e9cef4b1af63913f05d1630a4-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p4">Xiao and He 2024 (LPLD), abstract</a></span></span>
-(<a class="cite" href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1da9ca7e9cef4b1af63913f05d1630a4-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="Are Large-scale Soft Labels Necessary for Large-scale Dataset Distillation?">Xiao and He 2024 (LPLD)</a>)
+GB</span><label id="note-97" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/1da9ca7e9cef4b1af63913f05d1630a4-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p4">Xiao and He 2024 (LPLD), abstract</a></span></span>
 (Lecture 4).</li>
 <li><em>4-bit training with distributed orthogonalised optimisers on
 large ViTs.</em> Two optimisers are named for this frontier. Dion3 is a
 revision of Muon that cuts the cost of its optimiser step: <span
 class="claim" src="2608.11612v1#abstract">Dion3 matches or improves on
 the loss achieved by Muon but reduces optimiser step time by up to
-6×</span><label id="note-79" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Amsel et al. 2026, abstract</a></span></span>,
+6×</span><label id="note-98" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Amsel et al. 2026, abstract</a></span></span>,
 measured on language models of <span class="claim"
-src="2608.11612v1#S8.SS1.p3">1B</span><label id="note-80" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S8.SS1.p3" target="_blank" rel="noopener" title="paragraph S8.SS1.p3">Amsel et al. 2026, Section 8.1 Model Quality Is Preserved</a></span></span>
+src="2608.11612v1#S8.SS1.p3">1B</span><label id="note-99" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S8.SS1.p3" target="_blank" rel="noopener" title="paragraph S8.SS1.p3">Amsel et al. 2026, Section 8.1 Model Quality Is Preserved</a></span></span>
 (trained with 8-bit MXFP8 weights) and <span class="claim"
 src="2608.11612v1#S8.SS1.SSS0.Px2.p2">3B to 14B
-parameters</span><label id="note-81" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S8.SS1.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS0.Px2.p2">Amsel et al. 2026, Section 8.1 Model Quality Is Preserved, ‘Dion3 improves the loss’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2608.11612" target="_blank" rel="noopener" data-title="Dion3: Full-Stack Orthogonal Updates" data-authors="Noah Amsel, Jack Zhang, Kwangjun Ahn, and 5 others">Amsel et al. 2026</a>)
+parameters</span><label id="note-100" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.11612v1#S8.SS1.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S8.SS1.SSS0.Px2.p2">Amsel et al. 2026, Section 8.1 Model Quality Is Preserved, ‘Dion3 improves the loss’</a></span></span>
 (§3.2). MuonQ <span class="claim" src="2605.11396v2#abstract">enables
 stable 4-bit quantisation of Muon’s optimiser
-states</span><label id="note-82" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Su et al. 2026, abstract</a></span></span>,
+states</span><label id="note-101" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Su et al. 2026, abstract</a></span></span>,
 <span class="claim" src="2605.11396v2#abstract">reducing optimiser-state
 memory by up to
-7.3×</span><sup class="sn-ref"><a href="#note-82" title="Same source as note 82">82</a></sup>,
+7.3×</span><sup class="sn-ref"><a href="#note-101" title="Same source as note 101">101</a></sup>,
 at a cost in step time, <span class="claim"
 src="2605.11396v2#S4.SS1.SSS0.Px4.p1">+10.72% per step over
 full-precision
-Muon</span><label id="note-83" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px4.p1">Su et al. 2026, Section 4.1 Main Results, ‘Comparison with GRASP and training efficiency’</a></span></span>,
+Muon</span><label id="note-102" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px4.p1">Su et al. 2026, Section 4.1 Main Results, ‘Comparison with GRASP and training efficiency’</a></span></span>,
 and in validation perplexity, <span class="claim"
-src="2605.11396v2#S4.T3">12.67</span><label id="note-84" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Su et al. 2026, Table 3</a></span></span>
+src="2605.11396v2#S4.T3">12.67</span><label id="note-103" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Su et al. 2026, Table 3</a></span></span>
 against <span class="claim"
-src="2605.11396v2#S4.T3">11.47</span><sup class="sn-ref"><a href="#note-84" title="Same source as note 84">84</a></sup>
-on LLaMA-1.1B
-(<a class="cite" href="https://arxiv.org/abs/2605.11396" target="_blank" rel="noopener" data-title="MuonQ: Enhancing Low-Bit Muon Quantization via Directional Fidelity Optimization" data-authors="Yupeng Su, Ruijie Zhang, Ziyue Liu, and 2 others">Su et al. 2026</a>).
-Its 4 bits are a storage format for the optimiser state, not 4-bit
-matrix multiplies, so it saves memory rather than time. Neither paper
-trains a vision model. <span class="claim"
+src="2605.11396v2#S4.T3">11.47</span><sup class="sn-ref"><a href="#note-103" title="Same source as note 103">103</a></sup>
+on LLaMA-1.1B. Its 4 bits are a storage format for the optimiser state,
+not 4-bit matrix multiplies, so it saves memory rather than time.
+Neither paper trains a vision model. <span class="claim"
 src="2605.11396v2#S4.p1">MuonQ’s models are GPT-2 Medium and Large and
 LLaMA at 350M and
-1.1B</span><label id="note-85" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Su et al. 2026, Section 4 Experiments</a></span></span>.
+1.1B</span><label id="note-104" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11396v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Su et al. 2026, Section 4 Experiments</a></span></span>.
 That no large-ViT FP4 benchmark exists agrees with §2: the FP4
 measurements are on a language model, and the ViT example is a small
 model on MNIST without a speedup. Combining 4-bit arithmetic, 4-bit
@@ -2427,26 +2351,23 @@ generative model on checkpoints and samples new weights instead of
 training them. p-diff worked on <span class="claim"
 src="2402.13144v3#S3.SS2.SSS0.Px2.p1">5 small, hand-designed
 architectures (ranging from 24K to 81K parameters due to GPU memory
-constraints)</span><label id="note-86" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.13144v3#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px2.p1">Wang et al. 2024, Section 3.2 Results, ‘Generalization to full parameter generation’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.13144" target="_blank" rel="noopener" data-title="Neural Network Diffusion" data-authors="Kai Wang, Dongwen Tang, Boya Zeng, and 7 others">Wang et al. 2024</a>).
+constraints)</span><label id="note-105" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.13144v3#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px2.p1">Wang et al. 2024, Section 3.2 Results, ‘Generalization to full parameter generation’</a></span></span>.
 D2NWG conditions the generator on the dataset, using <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2025-file-f74d79573d71#p18">a
 Set Transformer-based encoder to encode the pretraining
-datasets</span><label id="note-87" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2025/file/f74d79573d71078848973009d0e99bdb-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p18">D2NWG (ICLR 2025), Section 3.3 DATASET ENCODING</a></span></span>
-(<a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2025/file/f74d79573d71078848973009d0e99bdb-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="DIFFUSION-BASED NEURAL NETWORK WEIGHTS GENERATION">D2NWG (ICLR 2025)</a>).
+datasets</span><label id="note-106" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2025/file/f74d79573d71078848973009d0e99bdb-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p18">D2NWG (ICLR 2025), Section 3.3 DATASET ENCODING</a></span></span>.
 RPG synthesises <span class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2025-file-85de6d417#p15">up
 to about 200M weights in a single
-pass</span><label id="note-88" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/85de6d4171114a24a083b5cdbc49091f-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p15">RPG (NeurIPS 2025), Section 1 Introduction</a></span></span>,
+pass</span><label id="note-107" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/85de6d4171114a24a083b5cdbc49091f-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p15">RPG (NeurIPS 2025), Section 1 Introduction</a></span></span>,
 with a generator whose <span class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2025-file-85de6d417#t8">recurrent
-part</span><label id="note-89" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/85de6d4171114a24a083b5cdbc49091f-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph t8">RPG (NeurIPS 2025), Section 3.3 Ablation Studies, Analysis, and Comparison</a></span></span>
+part</span><label id="note-108" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/85de6d4171114a24a083b5cdbc49091f-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph t8">RPG (NeurIPS 2025), Section 3.3 Ablation Studies, Analysis, and Comparison</a></span></span>
 and <span class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2025-file-85de6d417#t8">denoising
-part</span><sup class="sn-ref"><a href="#note-89" title="Same source as note 89">89</a></sup>
-have about 3,349M parameters for that size (ours, from its table)
-(<a class="cite" href="https://proceedings.neurips.cc/paper_files/paper/2025/file/85de6d4171114a24a083b5cdbc49091f-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="Scaling Up Parameter Generation: A Recurrent Diffusion Approach">RPG (NeurIPS 2025)</a>).
-A generator larger than the networks it produces is an amortisation over
+part</span><sup class="sn-ref"><a href="#note-108" title="Same source as note 108">108</a></sup>
+have about 3,349M parameters for that size (ours, from its table). A
+generator larger than the networks it produces is an amortisation over
 many generated models, like distillation (Lecture 1), not a replacement
 for pretraining one backbone. Progressive growth (Apollo) on ViT SSL,
 FP4 for ViTs, and Muon or SOAP at scale on SSL are open for the reasons
@@ -2458,8 +2379,8 @@ downstream accuracy, with a step-time profile (GEMM, attention, loading,
 exposed communication, optimiser) for each cell. It would replace the
 assumed fractions of §3 with measured ones and show directly how far the
 combined speedup falls below the product. LoongForge-Embodied’s profiles
-show that such measurements are routine for a systems paper
-(<a class="cite" href="https://arxiv.org/abs/2611.25460" target="_blank" rel="noopener" data-title="LoongForge-Embodied: A Unified Framework for Training Heterogeneous Embodied Models" data-authors="LoongForge Team">Team 2026</a>).
+show that such measurements are routine for a systems
+paper<sup class="sn-ref"><a href="#note-95" title="Same source as note 95">95</a></sup>.
 What is missing is a study that reports them for an SSL objective.</p>
 </section>
 <section id="summary-and-defaults" class="core">
@@ -2789,6 +2710,6 @@ which the 8.4× was measured.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-07 · 165 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-08 · 165 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

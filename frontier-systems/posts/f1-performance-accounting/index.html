@@ -86,11 +86,14 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 .sidenote, .marginnote { float: right; clear: right; width: var(--margin); margin-right: calc(-1 * (var(--margin) + var(--gap)));
   margin-top: 0.15rem; margin-bottom: 0.8rem; font: 0.78rem/1.38 var(--sans); color: var(--ink-3); position: relative; }
 .sidenote-number { counter-increment: sidenote; }
+/* two notes in a row (a bracket citing two papers): a comma keeps the counter numbers apart */
+.sidenote + label.sidenote-number::before { content: ","; font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); }
 .sidenote-number::after { content: counter(sidenote); font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
 .sidenote::before { content: counter(sidenote) " "; font-weight: 600; color: var(--ink-2); }
 .sidenote .q { color: var(--ink-2); }
 .sidenote .src { display: block; margin-top: 0.15rem; }
-.sidenote .src a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .src a, .sidenote .cites a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .cites em { color: var(--ink-2); }
 input.margin-toggle { display: none; }
 label.margin-toggle:not(.sidenote-number) { display: none; }
 label.sidenote-number { display: inline; }
@@ -196,10 +199,8 @@ svg .series { font: 600 11px var(--sans); }
 /* ---- iteration 2: glossary terms, background section, new figures */
 .term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--read); }
-
 .term-pop { position: absolute; z-index: 20; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); padding: 0.55rem 0.7rem; font: 0.82rem/1.42 var(--sans); border-radius: 3px; }
-
 .primer > h2 + p em { color: var(--ink-3); }
 .scene { display: block; width: 100%; max-width: 336px; cursor: pointer; image-rendering: pixelated; }
 .toplist { display: grid; gap: 0.3rem; max-width: 420px; margin-bottom: 1.2rem; }
@@ -264,7 +265,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
 a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
 a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
-.cite, .sidenote .src a { color: inherit; }
+.cite, .sidenote .src a, .sidenote .cites a { color: inherit; }
 :focus-visible { outline-color: var(--accent); }
 p, li { text-wrap: pretty; }
 h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
@@ -401,7 +402,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Performance accounting</h1>
 <p class="subtitle">rooflines, memory and communication bounds</p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds
@@ -458,8 +459,7 @@ FlashAttention-3 authors give the H100 SXM5 <span class="claim"
 src="2407.08608v2#S3.SS1.SSS0.Px2.p1">989 TFLOPS of FP16
 matmul</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.08608v2#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p1">Shah et al. 2024, Section 3.1 Producer-Consumer asynchrony through warp-specialization and pingpong schedul…</a></span></span>
 and <span class="claim" src="2407.08608v2#S2.T1">80 GiB of HBM at 3.35
-TB/s</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.08608v2#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Shah et al. 2024, Table 1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.08608" target="_blank" rel="noopener" data-title="FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision" data-authors="Jay Shah, Ganesh Bikshandi, Ying Zhang, and 3 others">Shah et al. 2024</a>).
+TB/s</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.08608v2#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Shah et al. 2024, Table 1</a></span></span>.
 We use
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>989</mn></mrow><annotation encoding="application/x-tex">P = 989</annotation></semantics></math>
 TFLOP/s and
@@ -709,8 +709,7 @@ memory
 bandwidth-limited</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1704.04760v1#p43" target="_blank" rel="noopener" title="paragraph p43">Jouppi et al. 2017, 4. Performance: Rooflines, Response-Time, and Throughput</a></span></span>,
 and <span class="claim" src="1704.04760v1#p43">the X-axis is operational
 intensity, measured as floating-point operations per DRAM byte
-accessed</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/1704.04760" target="_blank" rel="noopener" data-title="In-Datacenter Performance Analysis of a Tensor Processing Unit" data-authors="Norman P. Jouppi, Cliff Young, Nishant Patil, and 72 others">Jouppi et al. 2017</a>).
+accessed</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>.
 “Operational intensity” and “arithmetic intensity” name the same
 ratio.</p>
 <p>The two lines meet at the <span class="term"
@@ -722,8 +721,7 @@ I^{*} = \frac{P}{B},
 <p>also called the machine balance. <span class="claim"
 src="2607.02558v1#S4.SS1.p3">Below the ridge point workloads are
 memory-bound, above it
-compute-bound</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">Reddi 2026, Section 4.1 Node (Single-Accelerator Resources)</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>).
+compute-bound</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">Reddi 2026, Section 4.1 Node (Single-Accelerator Resources)</a></span></span>.
 For the H100,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>I</mi><mo>*</mo></msup><mo>=</mo><mn>989</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup><mi>/</mi><mn>3.35</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup><mo>≈</mo><mn>295</mn></mrow><annotation encoding="application/x-tex">I^{*} = 989\times10^{12} / 3.35\times10^{12} \approx 295</annotation></semantics></math>
 FLOPs per byte, the figure given by MLSYSIM, a first-principles
@@ -740,8 +738,7 @@ operations per byte of weight memory
 fetched</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1704.04760v1#p44" target="_blank" rel="noopener" title="paragraph p44">Jouppi et al. 2017, 4. Performance: Rooflines, Response-Time, and Throughput</a></span></span>,
 while an Intel Haswell server CPU of the same study had <span
 class="claim" src="1704.04760v1#p50">its ridge point at 13
-operations/byte</span><label id="note-6" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1704.04760v1#p50" target="_blank" rel="noopener" title="paragraph p50">Jouppi et al. 2017, 4. Performance: Rooflines, Response-Time, and Throughput</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1704.04760" target="_blank" rel="noopener" data-title="In-Datacenter Performance Analysis of a Tensor Processing Unit" data-authors="Norman P. Jouppi, Cliff Young, Nishant Patil, and 72 others">Jouppi et al. 2017</a>).
+operations/byte</span><label id="note-6" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1704.04760v1#p50" target="_blank" rel="noopener" title="paragraph p50">Jouppi et al. 2017, 4. Performance: Rooflines, Response-Time, and Throughput</a></span></span>.
 For a TPU v5e, a figure of 197 TFLOP/s in BF16 and about 820 GB/s of HBM
 bandwidth is often quoted, which would give
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>197</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup><mi>/</mi><mn>820</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>≈</mo><mn>240</mn></mrow><annotation encoding="application/x-tex">197\times10^{12}/820\times10^{9} \approx 240</annotation></semantics></math>
@@ -786,8 +783,7 @@ and moving the bytes at least
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi></mrow></msub><mo>=</mo><mi>Q</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">T_{\mathrm{mem}} = Q/B</annotation></semantics></math>.
 If the two overlap perfectly, the operation takes <span class="claim"
 src="2607.02558v1#S4.SS1.p3">the maximum of the two
-bounds</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>).
+bounds</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>.
 If they do not overlap at all, it takes the sum:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>W</mi><mi>P</mi></mfrac><mo>,</mo><mfrac><mi>Q</mi><mi>B</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><mo>≤</mo><mspace width="0.278em"></mspace><mi>T</mi><mspace width="0.278em"></mspace><mo>≤</mo><mspace width="0.278em"></mspace><mfrac><mi>W</mi><mi>P</mi></mfrac><mo>+</mo><mfrac><mi>Q</mi><mi>B</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \max\!\left(\frac{W}{P},\frac{Q}{B}\right) \;\le\; T \;\le\; \frac{W}{P}+\frac{Q}{B}.
@@ -820,13 +816,11 @@ class="claim" src="2009.05257v4#S2.SS2.p4">to construct a hierarchical
 Roofline on NVIDIA GPUs, we need to collect the following quantities,
 kernel run time, the total number of FLOPs performed in each kernel, and
 the number of bytes being read and written at each level of the memory
-hierarchy</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2009.05257v4#S2.SS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.p4">Yang et al. 2020, II-B Nsight Compute Metrics for Application Characterization</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2009.05257" target="_blank" rel="noopener" data-title="Hierarchical Roofline Performance Analysis for Deep Learning Applications" data-authors="Charlene Yang, Yunsong Wang, Steven Farrell, and 2 others">Yang et al. 2020</a>).
+hierarchy</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2009.05257v4#S2.SS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.p4">Yang et al. 2020, II-B Nsight Compute Metrics for Application Characterization</a></span></span>.
 The FlashAttention-3 authors list the H100’s levels: <span class="claim"
 src="2407.08608v2#S2.T1">80 GiB of HBM at 3.35 TB/s and 50 MiB of L2 at
 12
-TB/s</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.08608" target="_blank" rel="noopener" data-title="FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision" data-authors="Jay Shah, Ganesh Bikshandi, Ying Zhang, and 3 others">Shah et al. 2024</a>).
+TB/s</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>.
 A kernel that keeps its working set in L2 or shared memory is bounded by
 the higher roof of that level. IO-aware kernels raise the effective
 intensity of attention this way: FlashAttention <span class="claim"
@@ -837,7 +831,6 @@ and, for typical head dimensions and SRAM sizes, needs <span
 class="claim" src="2205.14135v2#S1.p5">up to 9× fewer HBM accesses than
 standard
 attention</span><label id="note-9" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Dao et al. 2022, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener" data-title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness" data-authors="Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others">Dao et al. 2022</a>)
 (Part 3).</p>
 <details class="deep" id="peak-rates-and-measured-ceilings"><summary>Peak rates and measured ceilings <span class="lvl-tag">Research level</span></summary>
 <p>The flat roof is usually the vendor’s peak, computed from unit counts
@@ -854,8 +847,7 @@ approach</span><label id="note-11" for="sn-15" class="margin-toggle sidenote-num
 They argue that such empirical ceilings give <span class="claim"
 src="2009.05257v4#S2.SS1.p1">a more accurate understanding of the
 architecture’s capability in real programming
-environments</span><label id="note-12" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2009.05257v4#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Yang et al. 2020, II-A ERT Extensions for Machine Characterization</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2009.05257" target="_blank" rel="noopener" data-title="Hierarchical Roofline Performance Analysis for Deep Learning Applications" data-authors="Charlene Yang, Yunsong Wang, Steven Farrell, and 2 others">Yang et al. 2020</a>).
+environments</span><label id="note-12" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2009.05257v4#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Yang et al. 2020, II-A ERT Extensions for Machine Characterization</a></span></span>.
 The practical consequence for accounting: state which roof was used. A
 bound computed from the vendor peak is a bound; a ratio to the vendor
 peak (MFU, §5) mixes the program’s inefficiency with the gap between
@@ -865,8 +857,7 @@ of two remedies: <span class="claim" src="1704.04760v1#p45">the gap
 between the actual operations per second of an application and the
 ceiling directly above it shows the potential benefit of further
 performance tuning while leaving operational intensity
-untouched</span><label id="note-13" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1704.04760v1#p45" target="_blank" rel="noopener" title="paragraph p45">Jouppi et al. 2017, 4. Performance: Rooflines, Response-Time, and Throughput</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1704.04760" target="_blank" rel="noopener" data-title="In-Datacenter Performance Analysis of a Tensor Processing Unit" data-authors="Norman P. Jouppi, Cliff Young, Nishant Patil, and 72 others">Jouppi et al. 2017</a>).
+untouched</span><label id="note-13" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1704.04760v1#p45" target="_blank" rel="noopener" title="paragraph p45">Jouppi et al. 2017, 4. Performance: Rooflines, Response-Time, and Throughput</a></span></span>.
 The other is to raise the intensity itself, by batching, fusion, or
 reuse.</p>
 </details>
@@ -878,8 +869,7 @@ while DRAM and interconnect bandwidth scaled at only 1.6× and
 1.4×</span><label id="note-14" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.14123v1#S1.p13" target="_blank" rel="noopener" title="paragraph S1.p13">Gholami et al. 2024, I Introduction</a></span></span>.
 Over the whole period, <span class="claim" src="2403.14123v1#S4.p1">peak
 FLOPS grew 60,000× against 100× for DRAM and 30× for interconnect
-bandwidth</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.14123v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Gholami et al. 2024, IV Conclusion</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2403.14123" target="_blank" rel="noopener" data-title="AI and Memory Wall" data-authors="Amir Gholami, Zhewei Yao, Sehoon Kim, and 3 others">Gholami et al. 2024</a>).
+bandwidth</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.14123v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Gholami et al. 2024, IV Conclusion</a></span></span>.
 The two statements agree:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>3.0</mn><mn>10</mn></msup><mo>≈</mo><mn>59</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">3.0^{10} \approx 59{,}000</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>1.6</mn><mn>10</mn></msup><mo>≈</mo><mn>110</mn></mrow><annotation encoding="application/x-tex">1.6^{10} \approx 110</annotation></semantics></math>
@@ -960,8 +950,7 @@ src="2211.05102v1#S2.SS0.SSS0.Px2.p1">an
 decoder-only model requires
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">2N</annotation></semantics></math>
 matmul FLOPs in the forward pass per token
-seen</span><label id="note-16" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px2.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
+seen</span><label id="note-16" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px2.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’</a></span></span>.
 Attention scores add FLOPs that grow with context length. For large
 models at moderate context <span class="claim"
 src="2211.05102v1#S2.SS0.SSS0.Px2.p1">the matmuls in the attention
@@ -996,8 +985,7 @@ context length
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mi>s</mi><mi>/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">h &gt; s/12</annotation></semantics></math>),
 the context-dependent computational cost per token is a relatively small
 fraction of the
-total</span><sup class="sn-ref"><a href="#note-17" title="Same source as note 17">17</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener" data-title="Scaling Laws for Neural Language Models" data-authors="Jared Kaplan, Sam McCandlish, Tom Henighan, and 7 others">Kaplan et al. 2020</a>).
+total</span><sup class="sn-ref"><a href="#note-17" title="Same source as note 17">17</a></sup>.
 The compute-optimal scaling study of Hoffmann et al. minimises loss
 <span class="claim" src="2203.15556v1#S3.SS3.SSS0.Px2.p1">under the
 constraint
@@ -1009,10 +997,8 @@ and <span class="claim"
 src="2203.15556v1#A6.T4">1.10</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>
 times
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">6ND</annotation></semantics></math>
-for models of 73M to 6.8B parameters
-(<a class="cite" href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener" data-title="Training Compute-Optimal Large Language Models" data-authors="Jordan Hoffmann, Sebastian Borgeaud, Arthur Mensch, and 19 others">Hoffmann et al. 2022</a>).
-When attention is counted, the conventions differ: the PaLM authors add
-<span class="claim"
+for models of 73M to 6.8B parameters. When attention is counted, the
+conventions differ: the PaLM authors add <span class="claim"
 src="2204.02311v5#A2.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>L</mi><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>Q</mi><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">6LH(2QT)</annotation></semantics></math>
 FLOPs per
 token</span><label id="note-21" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#A2.p1" target="_blank" rel="noopener" title="paragraph A2.p1">Chowdhery et al. 2022, Appendix B Compute Usage and Environmental Impact</a></span></span>
@@ -1023,8 +1009,7 @@ layers,
 heads of dimension
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>,
 and sequence length
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
-(<a class="cite" href="https://arxiv.org/abs/2204.02311" target="_blank" rel="noopener" data-title="PaLM: Scaling Language Modeling with Pathways" data-authors="Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, and 64 others">Chowdhery et al. 2022</a>),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>,
 that is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mspace width="0.167em"></mspace><mi>L</mi><mspace width="0.167em"></mspace><mi>a</mi><mspace width="0.167em"></mspace><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mspace width="0.167em"></mspace><mi>s</mi></mrow><annotation encoding="application/x-tex">12\,L\,a\,d_{\mathrm{head}}\,s</annotation></semantics></math>
 in our symbols, with
@@ -1041,8 +1026,7 @@ size is always
 256</span><label id="note-22" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Chowdhery et al. 2022, Table 1</a></span></span>
 and it has <span class="claim" src="2204.02311v5#S2.T1">48 heads at a
 width of
-18,432</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2204.02311" target="_blank" rel="noopener" data-title="PaLM: Scaling Language Modeling with Pathways" data-authors="Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, and 64 others">Chowdhery et al. 2022</a>),
+18,432</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>,
 so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mspace width="0.167em"></mspace><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mn>12</mn><mo>,</mo><mn>288</mn></mrow><annotation encoding="application/x-tex">a\,d_{\mathrm{head}} = 12{,}288</annotation></semantics></math>,
 two-thirds of
@@ -1067,8 +1051,7 @@ tokens</span><label id="note-24" for="sn-32" class="margin-toggle sidenote-numbe
 More precisely, the flagship had <span class="claim"
 src="2407.21783v3#S1.p5">405B trainable parameters and was trained on
 15.6T text
-tokens</span><sup class="sn-ref"><a href="#note-24" title="Same source as note 24">24</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
+tokens</span><sup class="sn-ref"><a href="#note-24" title="Same source as note 24">24</a></sup>.
 With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>405</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding="application/x-tex">N = 405\times10^9</annotation></semantics></math>
 and
@@ -1084,8 +1067,7 @@ DeepSeek-V3, 394 for a 72B dense model and 2448 for a 405B dense
 model</span><label id="note-25" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p2">Zhao et al. 2025a, 2.2. Cost-Effectiveness of MoE Models, ‘2.2.1. Reducing Computational Requirements for Tr…</a></span></span>,
 labelled training cost <span class="claim" src="2505.09343v2#S2.T2">at a
 sequence length of
-4096</span><label id="note-26" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.T2" target="_blank" rel="noopener" title="paragraph S2.T2">Zhao et al. 2025a, Table 2</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener" data-title="Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures" data-authors="Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others">Zhao et al. 2025a</a>).
+4096</span><label id="note-26" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.T2" target="_blank" rel="noopener" title="paragraph S2.T2">Zhao et al. 2025a, Table 2</a></span></span>.
 The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>
 rule gives 2,430 GFLOPs for 405B, within 1% of 2,448. The paper does not
@@ -1093,8 +1075,7 @@ say how it counted, and the gap of 18 GFLOPs is smaller than either
 attention term of the previous paragraph: for a 405B model of Llama 3’s
 shape, <span class="claim" src="2407.21783v3#S3.SS2.p3">126 layers and a
 token representation dimension of
-16,384</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>),
+16,384</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>,
 at 4,096 tokens, Kaplan et al.’s convention adds about 51 GFLOPs and
 PaLM’s about 101 (our arithmetic). A causally halved attention count
 comes closest (about 25 GFLOPs, 7 too many). A different parameter count
@@ -1115,8 +1096,7 @@ al. separate <span class="claim" src="2211.05102v1#S2.p1">the time to
 process the input tokens present at the start of the inference (which we
 call “prefill”) and the time to autoregressively generate output tokens
 (which we term
-“decode”)</span><label id="note-28" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
+“decode”)</span><label id="note-28" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs</a></span></span>.
 Prefill runs the whole prompt through each weight matrix at once: for a
 2,048-token prompt,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>2048</mn></mrow><annotation encoding="application/x-tex">m = 2048</annotation></semantics></math>
@@ -1152,10 +1132,9 @@ and compares a predicted inter-token latency of <span class="claim"
 src="2607.02558v1#S6.SS1.p3">approximately 43 ms with published vLLM
 benchmarks in the 40–50 ms
 range</span><sup class="sn-ref"><a href="#note-29" title="Same source as note 29">29</a></sup>
-(vLLM is an open-source LLM serving engine, §3)
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>).
-The measured latency is about twice the bandwidth floor. The bound
-identifies the bottleneck but not the overheads (§6).</p>
+(vLLM is an open-source LLM serving engine, §3). The measured latency is
+about twice the bandwidth floor. The bound identifies the bottleneck but
+not the overheads (§6).</p>
 <p><strong>Batching and the KV cache.</strong> Raising
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
 shares each weight read among
@@ -1167,8 +1146,7 @@ src="2211.05102v1#S2.SS0.SSS0.Px1.p1">at small batch sizes and sequence
 lengths, the time to load weights dominates. At larger batch sizes and
 sequence lengths (e.g. 2048+ tokens with batch size 512+), the time to
 load the KV cache
-dominates</span><label id="note-30" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Memory costs’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
+dominates</span><label id="note-30" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Memory costs’</a></span></span>.
 With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
 bytes of KV cache per token and a context of
@@ -1183,8 +1161,7 @@ I_{\text{decode}} = \frac{2Nb}{eN + b\,s\,\kappa}\;\xrightarrow{\;b\to\infty\;}\
 </annotation></semantics></math></p>
 <p>DeepSeek’s paper lists <span class="claim" src="2505.09343v2#S2.T1">a
 KV cache of 327.680 KB per token for Qwen-2.5 72B with grouped-query
-attention</span><label id="note-31" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Zhao et al. 2025a, Table 1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener" data-title="Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures" data-authors="Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others">Zhao et al. 2025a</a>).
+attention</span><label id="note-31" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Zhao et al. 2025a, Table 1</a></span></span>.
 Using that value for the 70B example, at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>4096</mn></mrow><annotation encoding="application/x-tex">s = 4096</annotation></semantics></math>
 the limit is
@@ -1195,8 +1172,7 @@ the limit is 417 and batching can reach the ridge.) MLSYSIM finds the
 same pattern for a 7B model, whose decode intensity <span class="claim"
 src="2607.02558v1#S7.SS2.SSS1.p3">saturates near 10 FLOP/byte, far left
 of the ridge, because KV-cache and activation reads grow with the
-batch</span><label id="note-32" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S7.SS2.SSS1.p3" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS1.p3">Reddi 2026, Section 7.2 Instructor Use Cases, ‘7.2.1 I1: Live Roofline Demo, Batch Size Sweep’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>).
+batch</span><label id="note-32" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S7.SS2.SSS1.p3" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS1.p3">Reddi 2026, Section 7.2 Instructor Use Cases, ‘7.2.1 I1: Live Roofline Demo, Batch Size Sweep’</a></span></span>.
 Decode at long context is bound by memory bandwidth whatever the batch.
 The levers are smaller KV caches (grouped-query and latent attention,
 Part 3), quantised weights and caches, and the serving designs of Part
@@ -1211,8 +1187,7 @@ and point out that attention, though cheap in FLOPs, <span class="claim"
 src="2211.05102v1#S2.SS0.SSS0.Px2.p1">can still account for a
 significant fraction of memory capacity and bandwidth costs, since
 (unlike the weights) the KV cache is unique for each sequence in the
-batch</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
+batch</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>.
 The per-token KV size is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mi>L</mi><mspace width="0.167em"></mspace><msub><mi>n</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mspace width="0.167em"></mspace><mi>e</mi></mrow><annotation encoding="application/x-tex">2\,L\,n_{kv}\,d_{\mathrm{head}}\,e</annotation></semantics></math>
 bytes (keys and values, per layer, per key–value head). The value
@@ -1222,8 +1197,7 @@ which matches a model with 80 layers and 8 key–value heads of dimension
 128 in BF16 (our decomposition). DeepSeek’s table gives <span
 class="claim" src="2505.09343v2#S2.T1">70.272 KB per token for
 DeepSeek-V3’s multi-head latent
-attention</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener" data-title="Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures" data-authors="Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others">Zhao et al. 2025a</a>).
+attention</span><sup class="sn-ref"><a href="#note-31" title="Same source as note 31">31</a></sup>.
 How latent and grouped-query attention shrink the cache is a topic of
 Part 3.</p>
 </details>
@@ -1258,8 +1232,7 @@ In mixed precision, the usual default is <span class="claim"
 src="url_nanotron-ultrascale-playbook-static-hf-space#p50">BF16 for most
 of the computations – requiring 2 bytes per parameter and gradient – as
 well as storing an additional copy of the model weights and gradients in
-FP32</span><label id="note-35" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nanotron-ultrascale-playbook.static.hf.space/" target="_blank" rel="noopener" title="paragraph p50">Hugging Face, Ultra-Scale Playbook, ¶50</a></span></span>
-(<a class="cite" href="https://nanotron-ultrascale-playbook.static.hf.space/" target="_blank" rel="noopener" data-title="The Ultra-Scale Playbook">Hugging Face, Ultra-Scale Playbook</a>).
+FP32</span><label id="note-35" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nanotron-ultrascale-playbook.static.hf.space/" target="_blank" rel="noopener" title="paragraph p50">Hugging Face, Ultra-Scale Playbook, ¶50</a></span></span>.
 Whether the FP32 gradient copy is kept decides the total. The Playbook’s
 table gives both cases, and its default is the larger: it labels the
 20-byte row <span class="claim"
@@ -1307,10 +1280,8 @@ src="1910.02054v3#S3.SS1.p3"><math display="inline" xmlns="http://www.w3.org/199
 bytes</span><label id="note-37" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters</a></span></span>
 for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ψ</mi><annotation encoding="application/x-tex">\Psi</annotation></semantics></math>
-parameters
-(<a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>).
-We adopt it as the series’ reference because the sharding formulas below
-are stated for it, written</p>
+parameters. We adopt it as the series’ reference because the sharding
+formulas below are stated for it, written</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">static state</mtext><mo>=</mo><mo stretchy="false" form="prefix">(</mo><munder><munder><mn>2</mn><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">weights</mtext></munder><mo>+</mo><munder><munder><mn>2</mn><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">gradients</mtext></munder><mo>+</mo><munder><munder><mrow><mn>4</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>4</mn></mrow><mo accent="true">⏟</mo></munder><mrow><mrow><mtext mathvariant="normal">master, </mtext><mspace width="0.333em"></mspace></mrow><mi>m</mi><mo>,</mo><mi>v</mi></mrow></munder><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>N</mi><mo>=</mo><mn>16</mn><mspace width="0.167em"></mspace><mi>N</mi><mspace width="0.222em"></mspace><mtext mathvariant="normal">bytes</mtext><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \text{static state} = (\underbrace{2}_{\text{weights}} + \underbrace{2}_{\text{gradients}} + \underbrace{4 + 4 + 4}_{\text{master, } m, v})\,N = 16\,N \ \text{bytes},
 </annotation></semantics></math></p>
@@ -1324,8 +1295,7 @@ its gains are in speed and activation memory. MLSYSIM writes the full
 per-accelerator account as <span class="claim"
 src="2607.02558v1#S4.SS1.p4">the sum of weights, gradients, optimizer
 state, activations and communication
-buffers</span><label id="note-39" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Reddi 2026, Section 4.1 Node (Single-Accelerator Resources)</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>),
+buffers</span><label id="note-39" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Reddi 2026, Section 4.1 Node (Single-Accelerator Resources)</a></span></span>,
 with a term for communication buffers that is easy to forget.</p>
 <p><strong>Worked numbers.</strong> A 7B model needs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>×</mo><mn>7</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>=</mo><mn>112</mn></mrow><annotation encoding="application/x-tex">16 \times 7\times10^9 = 112</annotation></semantics></math>
@@ -1355,13 +1325,11 @@ volume</span><label id="note-41" for="sn-57" class="margin-toggle sidenote-numbe
 and adding parameter partitioning, where <span class="claim"
 src="1910.02054v3#S1.p10">memory reduction is linear with the
 data-parallel
-degree</span><label id="note-42" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p10" target="_blank" rel="noopener" title="paragraph S1.p10">Rajbhandari et al. 2019, Section 1 Extended Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>).
+degree</span><label id="note-42" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p10" target="_blank" rel="noopener" title="paragraph S1.p10">Rajbhandari et al. 2019, Section 1 Extended Introduction</a></span></span>.
 PyTorch’s fully sharded data parallelism (FSDP) <span class="claim"
 src="2304.11277v2#S1.p3">is motivated by the ZeroRedundancyOptimizer
 technique from DeepSpeed but with a revised design and
-implementation</span><label id="note-43" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Zhao et al. 2023, 1. Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2304.11277" target="_blank" rel="noopener" data-title="PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel" data-authors="Yanli Zhao, Andrew Gu, Rohan Varma, and 15 others">Zhao et al. 2023</a>).
+implementation</span><label id="note-43" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Zhao et al. 2023, 1. Introduction</a></span></span>.
 Their communication costs are discussed in §4 and Part 4, their
 implementations in 1.3. Per rank, in bytes,</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mtext mathvariant="normal">stage 1: </mtext><mspace width="0.333em"></mspace></mrow><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>12</mn><mi>p</mi></mfrac></mstyle><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mi>N</mi><mo>,</mo><mspace width="2.0em"></mspace><mrow><mtext mathvariant="normal">stage 2: </mtext><mspace width="0.333em"></mspace></mrow><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mn>2</mn><mo>+</mo><mstyle displaystyle="false"><mfrac><mrow><mn>2</mn><mo>+</mo><mn>12</mn></mrow><mi>p</mi></mfrac></mstyle><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mi>N</mi><mo>,</mo><mspace width="2.0em"></mspace><mrow><mtext mathvariant="normal">stage 3: </mtext><mspace width="0.333em"></mspace></mrow><mstyle displaystyle="false"><mfrac><mn>16</mn><mi>p</mi></mfrac></mstyle><mspace width="0.167em"></mspace><mi>N</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -1378,8 +1346,7 @@ and
 The formulas reproduce ZeRO’s own table, which for a 7.5B model at a
 data-parallel degree of 64 lists <span class="claim"
 src="1910.02054v3#S5.T1">31.4, 16.6 and 1.88 GB per
-device</span><label id="note-44" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Rajbhandari et al. 2019, Table 1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>).
+device</span><label id="note-44" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Rajbhandari et al. 2019, Table 1</a></span></span>.
 The expressions give 31.4, 16.6 and 1.875 GB (our arithmetic). For the
 70B example with data parallelism alone over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">p = 64</annotation></semantics></math>
@@ -1407,19 +1374,19 @@ hidden size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
-heads, when no model parallelism is used
-(<a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>).
+heads, when no model parallelism is
+used<label id="note-46" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>, <em>Reducing Activation Recomputation in Large Transformer Models</em></span></span>.
 The derivation assumes that <span class="claim"
 src="2205.05198v1#S4.p3">activations are stored in a 16-bit floating
 point format, 2 bytes per element, except the dropout masks, which need
 a single byte per
-element</span><label id="note-46" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Korthikanti et al. 2022, Section 4 Activation Memory</a></span></span>,
+element</span><label id="note-47" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Korthikanti et al. 2022, Section 4 Activation Memory</a></span></span>,
 and a GeLU feed-forward block <span class="claim"
 src="2205.05198v1#S4.SS1.p3">whose two linear layers store their inputs
 with size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>s</mi><mi>b</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">2sbh</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>s</mi><mi>b</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">8sbh</annotation></semantics></math></span><label id="note-47" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">Korthikanti et al. 2022, Section 4.1 Activations Memory Per Transformer Layer</a></span></span>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>s</mi><mi>b</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">8sbh</annotation></semantics></math></span><label id="note-48" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">Korthikanti et al. 2022, Section 4.1 Activations Memory Per Transformer Layer</a></span></span>.
 The second term, quadratic in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
 is the attention scores and their softmax and dropout mask.
@@ -1427,25 +1394,23 @@ is the attention scores and their softmax and dropout mask.
 scores in the backward pass, which for GPT-3 and MT-NLG <span
 class="claim" src="2205.05198v1#S5.p4">introduces only 2.7% and 1.6%
 FLOPs
-overhead</span><label id="note-48" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Korthikanti et al. 2022, Section 5 Selective Activation Recomputation</a></span></span>.
+overhead</span><label id="note-49" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Korthikanti et al. 2022, Section 5 Selective Activation Recomputation</a></span></span>.
 <em>Sequence parallelism</em>, combined with tensor parallelism, splits
 the remaining activations along the sequence so that the per-layer
 memory <span class="claim" src="2205.05198v1#S4.SS2.SSS2.p8">is the
 figure without parallelism divided by the tensor-parallel
-size</span><label id="note-49" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.SS2.SSS2.p8" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p8">Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.2 Sequence Parallelism’</a></span></span>
+size</span><label id="note-50" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.SS2.SSS2.p8" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p8">Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.2 Sequence Parallelism’</a></span></span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
 With both, the total over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 layers is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>34</mn><mspace width="0.167em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><mi>h</mi><mspace width="0.167em"></mspace><mi>L</mi><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">34\,s\,b\,h\,L/t</annotation></semantics></math>
-bytes
-(<a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>).
+bytes<sup class="sn-ref"><a href="#note-46" title="Same source as note 46">46</a></sup>.
 MLSYSIM implements the same bounds as <span class="claim"
 src="2607.02558v1#S4.SS1.p4"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>34</mn><mspace width="0.167em"></mspace><mi>s</mi><mi>b</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">34\,sbh</annotation></semantics></math>
 bytes per layer with selective recomputation;
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>34</mn><mspace width="0.167em"></mspace><mi>s</mi><mi>b</mi><mi>h</mi><mo>+</mo><mn>5</mn><mi>a</mi><msup><mi>s</mi><mn>2</mn></msup><mi>b</mi></mrow><annotation encoding="application/x-tex">34\,sbh+5as^{2}b</annotation></semantics></math>
-without</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>).</p>
+without</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>.</p>
 <p><strong>Worked numbers.</strong> Assume a 70B-class shape of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">L = 80</annotation></semantics></math>
 layers,
@@ -1472,11 +1437,10 @@ degree
 parallelism alone leaves part of each layer unsplit, because <span
 class="claim" src="2205.05198v1#S4.SS2.SSS1.p2">the input activations to
 these blocks are not
-parallelized</span><label id="note-50" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p2">Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.1 Tensor Parallelism’</a></span></span>.
+parallelized</span><label id="note-51" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p2">Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.1 Tensor Parallelism’</a></span></span>.
 With selective recomputation the per-layer memory is then <span
 class="claim"
-src="2205.05198v1#S5.T2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>b</mi><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>+</mo><mn>24</mn><mi>/</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">sbh(10 + 24/t)</annotation></semantics></math></span><label id="note-51" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">Korthikanti et al. 2022, Table 2</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>),
+src="2205.05198v1#S5.T2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>b</mi><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>+</mo><mn>24</mn><mi>/</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">sbh(10 + 24/t)</annotation></semantics></math></span><label id="note-52" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">Korthikanti et al. 2022, Table 2</a></span></span>,
 about 0.44 GB per layer and 35 GB for 80 layers at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">t = 8</annotation></semantics></math>,
 three times as much (our arithmetic). These numbers keep Korthikanti et
@@ -1492,8 +1456,7 @@ applies to the first stage, which <span class="claim"
 src="2205.05198v1#S5.p7">must still store an equivalent of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 layers of
-activations</span><label id="note-52" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S5.p7" target="_blank" rel="noopener" title="paragraph S5.p7">Korthikanti et al. 2022, Section 5 Selective Activation Recomputation</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>).
+activations</span><label id="note-53" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S5.p7" target="_blank" rel="noopener" title="paragraph S5.p7">Korthikanti et al. 2022, Section 5 Selective Activation Recomputation</a></span></span>.
 The full derivation, sequence parallelism, and the choice of what to
 recompute belong to Part 4.</p>
 <p><strong>Static state and activations in one configuration.</strong>
@@ -1520,21 +1483,18 @@ backward pass.</p>
 recomputation <span class="claim" src="2205.05198v1#S5.p2">comes at the
 cost of an extra forward pass, which can introduce as much as 30-40%
 computational time
-overhead</span><label id="note-53" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Korthikanti et al. 2022, Section 5 Selective Activation Recomputation</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>),
+overhead</span><label id="note-54" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Korthikanti et al. 2022, Section 5 Selective Activation Recomputation</a></span></span>,
 a range the Ultra-Scale Playbook repeats (<span class="claim"
 src="url_nanotron-ultrascale-playbook-static-hf-space#p68">up to
-30-40%</span><label id="note-54" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nanotron-ultrascale-playbook.static.hf.space/" target="_blank" rel="noopener" title="paragraph p68">Hugging Face, Ultra-Scale Playbook, ¶68</a></span></span>)
-(<a class="cite" href="https://nanotron-ultrascale-playbook.static.hf.space/" target="_blank" rel="noopener" data-title="The Ultra-Scale Playbook">Hugging Face, Ultra-Scale Playbook</a>).
+30-40%</span><label id="note-55" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nanotron-ultrascale-playbook.static.hf.space/" target="_blank" rel="noopener" title="paragraph p68">Hugging Face, Ultra-Scale Playbook, ¶68</a></span></span>).
 In Korthikanti et al.’s measurement on one layer of a 22B model, <span
 class="claim" src="2205.05198v1#S6.SS2.p2">the overhead is 7% vs
-39%</span><label id="note-55" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S6.SS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.p2">Korthikanti et al. 2022, Section 6.2 Execution Time per Layer</a></span></span>
+39%</span><label id="note-56" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S6.SS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.p2">Korthikanti et al. 2022, Section 6.2 Execution Time per Layer</a></span></span>
 for selective against full recomputation, and on a 530B model on 2,240
 A100 GPUs the two techniques raised <span class="claim"
 src="2205.05198v1#abstract">Model Flops Utilization to 54.2%, from 42.1%
 with
-recomputation</span><label id="note-56" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Korthikanti et al. 2022, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>).
+recomputation</span><label id="note-57" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Korthikanti et al. 2022, abstract</a></span></span>.
 Recomputed FLOPs count towards hardware utilisation but not towards
 model utilisation (§5).</p>
 <div id="fig-memory" class="figure" data-widget="memory">
@@ -1581,18 +1541,17 @@ allocated matters as much as its size: allocated in contiguous chunks of
 the maximum length, <span class="claim" src="2309.06180v1#abstract">this
 memory can be significantly wasted by fragmentation and redundant
 duplication, limiting the batch
-size</span><label id="note-57" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kwon et al. 2023, abstract</a></span></span>.
+size</span><label id="note-58" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kwon et al. 2023, abstract</a></span></span>.
 PagedAttention allocates the KV cache in fixed-size blocks, reaching
 <span class="claim" src="2309.06180v1#abstract">near-zero waste in KV
 cache
-memory</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>
+memory</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>
 and, through the larger batches this allows, <span class="claim"
 src="2309.06180v1#abstract">2-4× higher throughput at the same
-latency</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>
-than the systems it was compared with
-(<a class="cite" href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener" data-title="Efficient Memory Management for Large Language Model Serving with PagedAttention" data-authors="Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, and 6 others">Kwon et al. 2023</a>).
-How serving systems allocate and share KV-cache memory, and how they
-split prefill and decode across machines, is Part 7.</p>
+latency</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>
+than the systems it was compared with. How serving systems allocate and
+share KV-cache memory, and how they split prefill and decode across
+machines, is Part 7.</p>
 </section>
 <section id="communication-bounds" class="core">
 <h2>4. Communication bounds</h2>
@@ -1626,8 +1585,7 @@ Hockney’s model. PCCL, a synthesiser of collective algorithms, states it
 as <span class="claim" src="2606.07019v1#S4.SS6.p1">the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
 model estimates the transfer time of a link as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>×</mo><mi>β</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\alpha+(m\times\beta)</annotation></semantics></math></span><label id="note-58" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.07019v1#S4.SS6.p1" target="_blank" rel="noopener" title="paragraph S4.SS6.p1">Won et al. 2026a, 4.6. Heterogeneous Networks</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2606.07019" target="_blank" rel="noopener" data-title="PCCL: Process Group-Aware Scalable and Generic Collective Algorithm Synthesizer" data-authors="William Won, Kartik Lakhotia, Madhu Kumar, and 2 others">Won et al. 2026a</a>).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>×</mo><mi>β</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\alpha+(m\times\beta)</annotation></semantics></math></span><label id="note-59" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.07019v1#S4.SS6.p1" target="_blank" rel="noopener" title="paragraph S4.SS6.p1">Won et al. 2026a, 4.6. Heterogeneous Networks</a></span></span>.
 Thakur, Rabenseifner, and Gropp used it to analyse and select the
 collective algorithms of MPICH, and Patarasuk and Yuan proved the
 bandwidth optimality of ring all-reduce. Both papers are the canonical
@@ -1650,13 +1608,12 @@ T_{\text{all-reduce}} = 2(p-1)\,\alpha + 2\,\frac{p-1}{p}\,M\,\beta .
 <p>The reduce-scatter has the same pattern with an addition at each
 step, and the all-reduce is one of each. MLSYSIM writes the all-reduce
 exactly so, <span class="claim"
-src="2607.02558v1#S4.SS4.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mtext mathvariant="normal">ring</mtext></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mi>N</mi></mfrac><mo>⋅</mo><mfrac><mi>M</mi><msub><mi>B</mi><mtext mathvariant="normal">link</mtext></msub></mfrac><mo>+</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">T_{\text{ring}}=\frac{2(N-1)}{N}\cdot\frac{M}{B_{\text{link}}}+2(N-1)\cdot\alpha</annotation></semantics></math></span><label id="note-59" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Reddi 2026, Section 4.4 Fleet (Multi-Node Coordination)</a></span></span>
+src="2607.02558v1#S4.SS4.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mtext mathvariant="normal">ring</mtext></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mi>N</mi></mfrac><mo>⋅</mo><mfrac><mi>M</mi><msub><mi>B</mi><mtext mathvariant="normal">link</mtext></msub></mfrac><mo>+</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">T_{\text{ring}}=\frac{2(N-1)}{N}\cdot\frac{M}{B_{\text{link}}}+2(N-1)\cdot\alpha</annotation></semantics></math></span><label id="note-60" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Reddi 2026, Section 4.4 Fleet (Multi-Node Coordination)</a></span></span>
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
-ranks
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>).
-Pope et al. derive the bandwidth term from the communication pattern,
-<span class="claim" src="2211.05102v1#A1.SS1.p1">for an all-gather over
+ranks. Pope et al. derive the bandwidth term from the communication
+pattern, <span class="claim" src="2211.05102v1#A1.SS1.p1">for an
+all-gather over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 partitions, where each chip produces an output of size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>,
@@ -1665,11 +1622,10 @@ chunks of size
 transferred over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(K-1)</annotation></semantics></math>
 interconnect
-links</span><label id="note-60" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#A1.SS1.p1" target="_blank" rel="noopener" title="paragraph A1.SS1.p1">Pope et al. 2022, A.1 Cost of all-gather/reduce-scatter</a></span></span>,
+links</span><label id="note-61" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#A1.SS1.p1" target="_blank" rel="noopener" title="paragraph A1.SS1.p1">Pope et al. 2022, A.1 Cost of all-gather/reduce-scatter</a></span></span>,
 and note that <span class="claim" src="2211.05102v1#A1.SS1.p2">the total
 communication time for an all-reduce is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mtext mathvariant="normal">comm(all-reduce)</mtext></msub><mo>=</mo><mn>2</mn><mo>×</mo><msub><mi>T</mi><mtext mathvariant="normal">comm(all-gather)</mtext></msub></mrow><annotation encoding="application/x-tex">T_{\textrm{comm(all-reduce)}}=2\times T_{\textrm{comm(all-gather)}}</annotation></semantics></math></span><label id="note-61" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#A1.SS1.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.p2">Pope et al. 2022, A.1 Cost of all-gather/reduce-scatter</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mtext mathvariant="normal">comm(all-reduce)</mtext></msub><mo>=</mo><mn>2</mn><mo>×</mo><msub><mi>T</mi><mtext mathvariant="normal">comm(all-gather)</mtext></msub></mrow><annotation encoding="application/x-tex">T_{\textrm{comm(all-reduce)}}=2\times T_{\textrm{comm(all-gather)}}</annotation></semantics></math></span><label id="note-62" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#A1.SS1.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.p2">Pope et al. 2022, A.1 Cost of all-gather/reduce-scatter</a></span></span>.</p>
 <p>Two properties follow. The bandwidth term approaches
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>M</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">2M\beta</annotation></semantics></math>
 as
@@ -1752,13 +1708,12 @@ src="2611.04032v1#A2.T5"><math display="inline" xmlns="http://www.w3.org/1998/Ma
 of 4.9–11.0 μs and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
 of 56–123
-GB/s</span><label id="note-62" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04032v1#A2.T5" target="_blank" rel="noopener" title="paragraph A2.T5">Raina et al. 2026, Table 5</a></span></span>,
+GB/s</span><label id="note-63" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04032v1#A2.T5" target="_blank" rel="noopener" title="paragraph A2.T5">Raina et al. 2026, Table 5</a></span></span>,
 and across two nodes <span class="claim"
 src="2611.04032v1#A2.T5">send/recv has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
 = 44 μs and 45
-GB/s</span><sup class="sn-ref"><a href="#note-62" title="Same source as note 62">62</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2611.04032" target="_blank" rel="noopener" data-title="ROCm InferaSim: Cut LLM Serving Trial Costs and Deploy the Best Configuration" data-authors="Anshu Raina, Yao Fu, Zhang Jiejing, and 11 others">Raina et al. 2026</a>).
+GB/s</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>.
 These constants describe a whole collective,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>α</mi><mo>+</mo><mi>M</mi><mi>/</mi><msub><mi>B</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T = \alpha + M/B_{\mathrm{link}}</annotation></semantics></math>,
 not one ring step, so they cannot be put into the per-step formula above
@@ -1771,20 +1726,18 @@ latencies, compared NCCL’s automatic choice (AUTO) with a <em>forced-arm
 sweep</em> that runs every arm and measures it. On one H100 campaign
 AUTO <span class="claim" src="2611.11303v1#S3.p1">picks the
 measured-best arm on about 80% of
-contexts</span><label id="note-63" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.11303v1#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Shteingart et al. 2026, Section 3 Failure mode: on forced arms, AUTO is usually exact, with a thin tail</a></span></span>,
+contexts</span><label id="note-64" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.11303v1#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Shteingart et al. 2026, Section 3 Failure mode: on forced arms, AUTO is usually exact, with a thin tail</a></span></span>,
 and where it loses more than 10%, <span class="claim"
 src="2611.11303v1#S3.SS0.SSS0.Px1.p1">the forced-arm sweep measures a
 protocol or algorithm crossover at a different message size than the
 cost model
-predicts</span><label id="note-64" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.11303v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Shteingart et al. 2026, Section 3 Failure mode: on forced arms, AUTO is usually exact, with a thin tail, ‘Where t…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.11303" target="_blank" rel="noopener" data-title="NCCL-BOT: Closing the Loop on NCCL’s Cost Model with Online Bandits" data-authors="Hanan Shteingart, Amedeo Sapio, Chen Avin, and 7 others">Shteingart et al. 2026</a>).
+predicts</span><label id="note-65" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.11303v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Shteingart et al. 2026, Section 3 Failure mode: on forced arms, AUTO is usually exact, with a thin tail, ‘Where t…</a></span></span>.
 ASTRA-sim’s authors make the same point analytically: with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
 costs, where the protocols cross over depends on the assumed link
 latency, and <span class="claim" src="2606.10440v1#S3.SS2.p3">improper
 latency modeling can lead to wrong design
-conclusions</span><label id="note-65" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.10440v1#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Won et al. 2026b, 3.2. Fine-Grained GPU Modeling</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2606.10440" target="_blank" rel="noopener" data-title="ASTRA-sim 3.0: Next-Level Distributed Machine Learning Simulations via High-Fidelity GPU and Infrastructure Modeling" data-authors="William Won, Jinsun Yoo, Tuan Ta, and 16 others">Won et al. 2026b</a>).</p>
+conclusions</span><label id="note-66" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.10440v1#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Won et al. 2026b, 3.2. Fine-Grained GPU Modeling</a></span></span>.</p>
 </details>
 <h3 id="communication-by-form-of-parallelism">Communication by form of
 parallelism</h3>
@@ -1806,18 +1759,16 @@ instead of the all-reduce’s two. ZeRO’s authors count the same: stages 1
 and 2 need a reduce-scatter and an all-gather, <span class="claim"
 src="1910.02054v3#S7.SS2.SSS1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ψ</mi><mo>+</mo><mi mathvariant="normal">Ψ</mi><mo>=</mo><mn>2</mn><mi mathvariant="normal">Ψ</mi></mrow><annotation encoding="application/x-tex">\Psi+\Psi=2\Psi</annotation></semantics></math>,
 exactly the same as the
-baseline</span><label id="note-66" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS1.p1">Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.1 Communication Volume with P o ​ s + g P…</a></span></span>,
+baseline</span><label id="note-67" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS1.p1">Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.1 Communication Volume with P o ​ s + g P…</a></span></span>,
 while stage 3 needs <span class="claim"
 src="1910.02054v3#S7.SS2.SSS2.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">Ψ</mi></mrow><annotation encoding="application/x-tex">3\Psi</annotation></semantics></math>,
 which is 1.5x compared to the
-baseline</span><label id="note-67" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS2.p2">Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.2 Communication Volume with P o ​ s + g +…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>).</li>
+baseline</span><label id="note-68" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS2.p2">Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.2 Communication Volume with P o ​ s + g +…</a></span></span>.</li>
 <li><em>Tensor parallelism</em> as introduced in Megatron-LM splits the
 two matrix multiplies of each attention and feed-forward block so that a
 layer needs <span class="claim" src="1909.08053v4#S3.p4">only two
 all-reduces in the forward path and two in the backward
-path</span><label id="note-68" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.08053v4#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Shoeybi et al. 2019, Section 3 Model Parallel Transformers</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1909.08053" target="_blank" rel="noopener" data-title="Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism" data-authors="Mohammad Shoeybi, Mostofa Patwary, Raul Puri, and 3 others">Shoeybi et al. 2019</a>),
+path</span><label id="note-69" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.08053v4#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Shoeybi et al. 2019, Section 3 Model Parallel Transformers</a></span></span>,
 on activations rather than weights, each of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mspace width="0.167em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><mi>h</mi><mspace width="0.167em"></mspace><mi>e</mi></mrow><annotation encoding="application/x-tex">b\,s\,h\,e</annotation></semantics></math>
 bytes: 67 MB per all-reduce for one 4,096-token sequence at
@@ -1826,24 +1777,21 @@ These sit on the critical path of every layer, which is why tensor
 parallelism is kept inside the fast scale-up domain (1.2). Adding
 sequence parallelism (§3) replaces the <span class="claim"
 src="2205.05198v1#S4.SS2.SSS2.p6">four
-all-reduces</span><label id="note-69" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.SS2.SSS2.p6" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p6">Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.2 Sequence Parallelism’</a></span></span>
+all-reduces</span><label id="note-70" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.SS2.SSS2.p6" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p6">Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.2 Sequence Parallelism’</a></span></span>
 with four all-gathers and four reduce-scatters at the same volume, since
 <span class="claim" src="2205.05198v1#S4.SS2.SSS2.p6">a ring all-reduce
 is composed of two steps: a reduce-scatter followed by an
-all-gather</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>).</li>
+all-gather</span><sup class="sn-ref"><a href="#note-70" title="Same source as note 70">70</a></sup>.</li>
 <li><em>Expert parallelism</em> sends tokens to experts with all-to-all,
 which MLSYSIM prices as <span class="claim"
-src="2607.02558v1#S4.SS4.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mtext mathvariant="normal">a2a</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mi>N</mi></mfrac><mo>⋅</mo><mfrac><mi>M</mi><msub><mi>B</mi><mtext mathvariant="normal">link</mtext></msub></mfrac><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">T_{\text{a2a}}=\frac{(N-1)}{N}\cdot\frac{M}{B_{\text{link}}}+(N-1)\cdot\alpha</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-59" title="Same source as note 59">59</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>).
+src="2607.02558v1#S4.SS4.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mtext mathvariant="normal">a2a</mtext></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mi>N</mi></mfrac><mo>⋅</mo><mfrac><mi>M</mi><msub><mi>B</mi><mtext mathvariant="normal">link</mtext></msub></mfrac><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">T_{\text{a2a}}=\frac{(N-1)}{N}\cdot\frac{M}{B_{\text{link}}}+(N-1)\cdot\alpha</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>.
 Its real cost depends on routing imbalance and on the scale-up to
 scale-out ratio. DeepSeek-V3’s training cluster had <span class="claim"
 src="2505.09343v2#S4.SS3.p1">NVLink at 200GB/s (about 160GB/s
 achievable) and 50GB/s per 400Gbps IB NIC, with 40GB/s used as effective
-bandwidth</span><label id="note-70" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Zhao et al. 2025a, 4.3. Model Co-Design: Node-Limited Routing</a></span></span>,
-a ratio of about 4:1 around which its expert routing was designed
-(<a class="cite" href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener" data-title="Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures" data-authors="Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others">Zhao et al. 2025a</a>)
-(1.2, Part 4).</li>
+bandwidth</span><label id="note-71" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Zhao et al. 2025a, 4.3. Model Co-Design: Node-Limited Routing</a></span></span>,
+a ratio of about 4:1 around which its expert routing was designed (1.2,
+Part 4).</li>
 </ul>
 <p><strong>Hierarchical collectives.</strong> A two-level all-reduce
 first reduces inside each node over the fast links, then across nodes
@@ -1854,8 +1802,7 @@ lead GPU holds
 of the reduced result; the inter-node phase therefore operates on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">M/n_{\mathrm{node}}</annotation></semantics></math>,
 not the full
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-59" title="Same source as note 59">59</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>,
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{node}}</annotation></semantics></math>
 accelerators per node (MLSYSIM’s
@@ -1868,31 +1815,29 @@ communication. Pope et al. state the general pattern, <span
 class="claim" src="2211.05102v1#S2.SS1.p1">the time needed for
 chip-to-chip communication decreases less quickly (or not at all) with
 the number of chips used, so it becomes an increasingly important
-bottleneck</span><label id="note-71" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Pope et al. 2022, Section 2.1 Expected tradeoffs and challenges</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
+bottleneck</span><label id="note-72" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Pope et al. 2022, Section 2.1 Expected tradeoffs and challenges</a></span></span>.
 MegaScale, a production system for training LLMs on more than 10,000
 GPUs, measured it in a strong-scaling experiment, in which it <span
 class="claim" src="2402.15627v1#S6.SS1.p3">evaluated the training
 performance of a 175B model by increasing the number of GPUs and
 maintaining a constant batch
-size</span><label id="note-72" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S6.SS1.p3" target="_blank" rel="noopener" title="paragraph S6.SS1.p3">Jiang et al. 2024, Section 6.1 Training Performance</a></span></span>
+size</span><label id="note-73" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S6.SS1.p3" target="_blank" rel="noopener" title="paragraph S6.SS1.p3">Jiang et al. 2024, Section 6.1 Training Performance</a></span></span>
 (3,072 to 12,288 GPUs, batch 6,144): <span class="claim"
 src="2402.15627v1#S6.SS1.p3">the MFU of MegaScale decreases from 59.1%
 to
-55.2%</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>,
+55.2%</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>,
 though not monotonically (<span class="claim"
 src="2402.15627v1#S6.T2">59.1%, 57.3% and 54.9% at 3,072, 6,144 and
 8,192
-GPUs</span><label id="note-73" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S6.T2" target="_blank" rel="noopener" title="paragraph S6.T2">Jiang et al. 2024, Table 2</a></span></span>,
+GPUs</span><label id="note-74" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S6.T2" target="_blank" rel="noopener" title="paragraph S6.T2">Jiang et al. 2024, Table 2</a></span></span>,
 then 55.2% at 12,288), which its authors explain as <span class="claim"
 src="2402.15627v1#S6.SS1.p3">expected since the batch size is fixed and
 the computation-to-communication ratio decreases with more
-GPUs</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>).
+GPUs</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>.
 The batch cannot simply be raised to compensate, since it <span
 class="claim" src="2402.15627v1#S6.SS1.p3">is constrained by convergence
 effects and cannot be indefinitely scaled with the number of
-GPUs</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>.</p>
+GPUs</span><sup class="sn-ref"><a href="#note-73" title="Same source as note 73">73</a></sup>.</p>
 <details class="deep" id="one-dimensional-and-two-dimensional-weight-stationary-layouts"><summary>One-dimensional and two-dimensional weight-stationary layouts <span class="lvl-tag">Research level</span></summary>
 <p>Pope et al. give a worked case of how the layout changes the
 communication bound. We write their quantities in this lecture’s
@@ -1925,22 +1870,21 @@ elements, and <span class="claim"
 src="2211.05102v1#S3.SS2.SSS1.Px2.p2">the communication time is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><mi>h</mi></mrow><annotation encoding="application/x-tex">2\,b\,s\,h</annotation></semantics></math>
 divided by the network
-bandwidth</span><label id="note-74" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S3.SS2.SSS1.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.Px2.p2">Pope et al. 2022, Section 3.2 Partitioning the feedforward layer, ‘Details’</a></span></span>,
+bandwidth</span><label id="note-75" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S3.SS2.SSS1.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.Px2.p2">Pope et al. 2022, Section 3.2 Partitioning the feedforward layer, ‘Details’</a></span></span>,
 independent of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.
 Splitting along both axes on a torus of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>×</mo><mi>Y</mi><mo>×</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">X\times Y\times Z</annotation></semantics></math>
 chips gives <span class="claim"
-src="2211.05102v1#A1.SS2.SSS1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><mi>s</mi></mrow><mtext mathvariant="normal">network bandwidth</mtext></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>h</mi><mi>X</mi></mfrac><mo>+</mo><mfrac><msub><mi>h</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mrow><mi>Y</mi><mi>Z</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">T_{\mathrm{comm}} = \frac{2\,b\,s}{\text{network bandwidth}}\left(\frac{h}{X}+\frac{h_{\mathrm{ff}}}{YZ}\right)</annotation></semantics></math></span><label id="note-75" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#A1.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph A1.SS2.SSS1.p1">Pope et al. 2022, A.2 Details for communication time calculations, ‘A.2.1 Feedforward layer, 2D weight-stat…</a></span></span>,
+src="2211.05102v1#A1.SS2.SSS1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><mi>s</mi></mrow><mtext mathvariant="normal">network bandwidth</mtext></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>h</mi><mi>X</mi></mfrac><mo>+</mo><mfrac><msub><mi>h</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mrow><mi>Y</mi><mi>Z</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">T_{\mathrm{comm}} = \frac{2\,b\,s}{\text{network bandwidth}}\left(\frac{h}{X}+\frac{h_{\mathrm{ff}}}{YZ}\right)</annotation></semantics></math></span><label id="note-76" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#A1.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph A1.SS2.SSS1.p1">Pope et al. 2022, A.2 Details for communication time calculations, ‘A.2.1 Feedforward layer, 2D weight-stat…</a></span></span>,
 minimised for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>=</mo><mn>4</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">h_{\mathrm{ff}} = 4h</annotation></semantics></math>
 <span class="claim" src="2211.05102v1#S3.SS2.SSS2.Px2.p3">with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0.5</mn><msqrt><mi>p</mi></msqrt></mrow><annotation encoding="application/x-tex">X=0.5\sqrt{p}</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>Z</mi><mo>=</mo><mn>2</mn><msqrt><mi>p</mi></msqrt></mrow><annotation encoding="application/x-tex">YZ=2\sqrt{p}</annotation></semantics></math></span><label id="note-76" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S3.SS2.SSS2.Px2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.Px2.p3">Pope et al. 2022, Section 3.2 Partitioning the feedforward layer, ‘Details’</a></span></span>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>Z</mi><mo>=</mo><mn>2</mn><msqrt><mi>p</mi></msqrt></mrow><annotation encoding="application/x-tex">YZ=2\sqrt{p}</annotation></semantics></math></span><label id="note-77" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S3.SS2.SSS2.Px2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.Px2.p3">Pope et al. 2022, Section 3.2 Partitioning the feedforward layer, ‘Details’</a></span></span>,
 which gives
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><mi>h</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msqrt><mi>p</mi></msqrt><mo>⋅</mo><mtext mathvariant="normal">network bandwidth</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">8\,b\,s\,h/(\sqrt{p}\cdot\text{network bandwidth})</annotation></semantics></math>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><mi>h</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msqrt><mi>p</mi></msqrt><mo>⋅</mo><mtext mathvariant="normal">network bandwidth</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">8\,b\,s\,h/(\sqrt{p}\cdot\text{network bandwidth})</annotation></semantics></math>.
 The ratio of the two is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>p</mi></msqrt><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\sqrt{p}/4</annotation></semantics></math>:
 the two-dimensional layout wins for
@@ -1949,11 +1893,11 @@ chips, by a factor of 2 at 64 chips (our arithmetic). In their
 benchmarks, NVIDIA’s FasterTransformer inference library <span
 class="claim" src="2211.05102v1#S5.p3">achieves a maximum of 33% MFU
 with 32-way tensor parallelism, compared to 46% MFU in its 16-way
-configuration</span><label id="note-77" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S5.p3" target="_blank" rel="noopener" title="paragraph S5.p3">Pope et al. 2022, Section 5 FasterTransformer Benchmarks</a></span></span>,
+configuration</span><label id="note-78" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S5.p3" target="_blank" rel="noopener" title="paragraph S5.p3">Pope et al. 2022, Section 5 FasterTransformer Benchmarks</a></span></span>,
 while Pope et al.’s implementation <span class="claim"
 src="2211.05102v1#S5.p3">is able to scale up to 64-way tensor
 parallelism while still achieving 44%
-MFU</span><sup class="sn-ref"><a href="#note-77" title="Same source as note 77">77</a></sup>
+MFU</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>
 on TPU v4. The comparison spans different hardware and implementations.
 It illustrates the bound but does not isolate it.</p>
 </details>
@@ -1979,8 +1923,7 @@ format, are stated.</p>
 as the ratio of the observed throughput to the theoretical maximum
 throughput if the benchmarked hardware setup were operating at peak
 FLOPS with no memory or communication
-overhead</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
+overhead</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>.
 For training with the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>
 rule,</p>
@@ -1999,13 +1942,12 @@ authors observed that <span class="claim"
 src="2204.02311v5#S4.SS1.p1">most previous reported numbers on
 accelerator efficiency for language models use a metric we call hardware
 FLOPs utilization
-(HFU)</span><label id="note-78" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Chowdhery et al. 2022, Section 4.1 Training Efficiency</a></span></span>
+(HFU)</span><label id="note-79" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Chowdhery et al. 2022, Section 4.1 Training Efficiency</a></span></span>
 and proposed MFU in its place. In their definition <span class="claim"
 src="2204.02311v5#S4.SS1.p2">the theoretical maximum throughput only
 accounts for the required operations to compute the forward+backward
 passes, and not
-rematerialization</span><label id="note-79" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Chowdhery et al. 2022, Section 4.1 Training Efficiency</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2204.02311" target="_blank" rel="noopener" data-title="PaLM: Scaling Language Modeling with Pathways" data-authors="Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, and 64 others">Chowdhery et al. 2022</a>).
+rematerialization</span><label id="note-80" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Chowdhery et al. 2022, Section 4.1 Training Efficiency</a></span></span>.
 Their numerator includes the attention FLOPs of §2,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi><mo>+</mo><mn>12</mn><mspace width="0.167em"></mspace><mi>L</mi><mspace width="0.167em"></mspace><mi>a</mi><mspace width="0.167em"></mspace><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mspace width="0.167em"></mspace><mi>s</mi></mrow><annotation encoding="application/x-tex">6N + 12\,L\,a\,d_{\mathrm{head}}\,s</annotation></semantics></math>
 per token in the symbols of §2, where the formula above uses
@@ -2013,26 +1955,24 @@ per token in the symbols of §2, where the formula above uses
 alone.</p>
 <p>PaLM 540B trained at <span class="claim"
 src="2204.02311v5#A2.p2">238.3K tokens per
-second</span><label id="note-80" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#A2.p2" target="_blank" rel="noopener" title="paragraph A2.p2">Chowdhery et al. 2022, Appendix B Compute Usage and Environmental Impact</a></span></span>
+second</span><label id="note-81" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#A2.p2" target="_blank" rel="noopener" title="paragraph A2.p2">Chowdhery et al. 2022, Appendix B Compute Usage and Environmental Impact</a></span></span>
 on 6,144 TPU v4 chips of 275 TFLOP/s peak, which gives <span
 class="claim" src="2204.02311v5#A2.p2">an MFU of 45.7% without
 self-attention
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>238.3</mn><mo>×</mo><mn>6</mn><mo>×</mo><mn>540</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>275</mn><mo>×</mo><mn>6144</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">238.3\times 6\times 540/(275\times 6144)</annotation></semantics></math>)
 or 46.2% with
-it</span><sup class="sn-ref"><a href="#note-80" title="Same source as note 80">80</a></sup>,
+it</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>,
 against an <span class="claim" src="2204.02311v5#A2.p2">analytically
 computed hardware FLOPs utilization, which includes rematerialization
 FLOPs, of
-57.8%</span><sup class="sn-ref"><a href="#note-80" title="Same source as note 80">80</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2204.02311" target="_blank" rel="noopener" data-title="PaLM: Scaling Language Modeling with Pathways" data-authors="Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, and 64 others">Chowdhery et al. 2022</a>).
+57.8%</span><sup class="sn-ref"><a href="#note-81" title="Same source as note 81">81</a></sup>.
 The gap is the rematerialised forward work: in PaLM’s layout <span
 class="claim" src="2204.02311v5#S4.p4">the rest of the activations are
 rematerialized during the backward
-pass</span><label id="note-81" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Chowdhery et al. 2022, Section 4 Training Infrastructure</a></span></span>.
+pass</span><label id="note-82" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Chowdhery et al. 2022, Section 4 Training Infrastructure</a></span></span>.
 A later analysis also attributes the gap to <span class="claim"
 src="2607.02558v1#S6.SS1.p5">the cross-pod gradient
-reduction</span><label id="note-82" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S6.SS1.p5" target="_blank" rel="noopener" title="paragraph S6.SS1.p5">Reddi 2026, Section 6.1 Empirical Anchors</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>).
+reduction</span><label id="note-83" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S6.SS1.p5" target="_blank" rel="noopener" title="paragraph S6.SS1.p5">Reddi 2026, Section 6.1 Empirical Anchors</a></span></span>.
 Since communication adds no FLOPs to the HFU numerator, communication
 time lowers MFU and HFU alike and does not explain their difference.</p>
 <h3 id="reported-values">Reported values</h3>
@@ -2093,16 +2033,14 @@ experiment</td>
 <p>Llama 3 reports <span class="claim"
 src="2407.21783v3#S3.SS3.SSS2.p3">an overall BF16 Model FLOPs
 Utilization of
-38-43%</span><label id="note-83" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p3">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>
+38-43%</span><label id="note-84" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p3">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>
 and attributes <span class="claim" src="2407.21783v3#S3.SS3.SSS2.p3">the
 slight drop in MFU to 41% on 16K
-GPUs</span><sup class="sn-ref"><a href="#note-83" title="Same source as note 83">83</a></sup>
-to a smaller batch per data-parallel group
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
-Its table also gives <span class="claim"
-src="2407.21783v3#S3.T4">throughput per GPU of 430, 400 and 380 TFLOP/s
-at 43%, 41% and 38%
-MFU</span><label id="note-84" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Grattafiori et al. 2024, Table 4</a></span></span>,
+GPUs</span><sup class="sn-ref"><a href="#note-84" title="Same source as note 84">84</a></sup>
+to a smaller batch per data-parallel group. Its table also gives <span
+class="claim" src="2407.21783v3#S3.T4">throughput per GPU of 430, 400
+and 380 TFLOP/s at 43%, 41% and 38%
+MFU</span><label id="note-85" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Grattafiori et al. 2024, Table 4</a></span></span>,
 so the peak it divides by can be recovered:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>430</mn><mi>/</mi><mn>0.43</mn><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">430/0.43 = 1000</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>400</mn><mi>/</mi><mn>0.41</mn><mo>≈</mo><mn>976</mn></mrow><annotation encoding="application/x-tex">400/0.41 \approx 976</annotation></semantics></math>,
@@ -2114,11 +2052,10 @@ so the 41% row needs a throughput between about 401 and 405 TFLOP/s
 before rounding (our arithmetic). Pope et al.’s 76% is <span
 class="claim" src="2211.05102v1#abstract">during large-batch-size
 processing of input
-tokens</span><label id="note-85" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Pope et al. 2022, abstract</a></span></span>:
+tokens</span><label id="note-86" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Pope et al. 2022, abstract</a></span></span>:
 a prefill figure, reached when <span class="claim"
 src="2211.05102v1#S4.SS1.p2">the communication overhead is almost
-negligible</span><label id="note-86" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Pope et al. 2022, Section 4.1 Partitioning feedforward layer</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>).
+negligible</span><label id="note-87" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Pope et al. 2022, Section 4.1 Partitioning feedforward layer</a></span></span>.
 The same abstract’s 29 ms per token is low-batch decode with int8
 weights, a different operating point.</p>
 <p><strong>Worked example: training time.</strong> At Llama 3’s reported
@@ -2130,11 +2067,10 @@ s, about 67 days of uninterrupted pre-training (our arithmetic: the real
 run also had stages at other scales and interruptions, Part 5).</p>
 <p><strong>Worked example: DeepSeek-V3’s implied utilisation.</strong>
 DeepSeek-V3’s pre-training on <span class="claim"
-src="2412.19437v2#S4.SS1.p1">14.8T</span><label id="note-87" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">DeepSeek-AI et al. 2024b, Section 4.1 Data Construction</a></span></span>
+src="2412.19437v2#S4.SS1.p1">14.8T</span><label id="note-88" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">DeepSeek-AI et al. 2024b, Section 4.1 Data Construction</a></span></span>
 tokens took <span class="claim" src="2412.19437v2#S1.p6">2,664K H800
 GPU-hours, as part of 2.788M GPU hours for its full
-training</span><label id="note-88" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">DeepSeek-AI et al. 2024b, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>).
+training</span><label id="note-89" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">DeepSeek-AI et al. 2024b, Section 1 Introduction</a></span></span>.
 At the reported 250 GFLOPs per token, that is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.7</mn><mo>×</mo><msup><mn>10</mn><mn>24</mn></msup></mrow><annotation encoding="application/x-tex">3.7\times10^{24}</annotation></semantics></math>
 FLOPs in
@@ -2142,29 +2078,27 @@ FLOPs in
 GPU-seconds, about 386 TFLOP/s per GPU. The H800 is <span class="claim"
 src="2505.09343v2#S4.SS1.p1">built on the Hopper architecture, similar
 to the
-H100</span><label id="note-89" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Zhao et al. 2025a, 4.1. Current Hardware Architecture</a></span></span>,
+H100</span><label id="note-90" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Zhao et al. 2025a, 4.1. Current Hardware Architecture</a></span></span>,
 <span class="claim" src="2505.09343v2#S4.SS1.p1">with reduced FP64 and
 NVLink
-bandwidth</span><sup class="sn-ref"><a href="#note-89" title="Same source as note 89">89</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener" data-title="Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures" data-authors="Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others">Zhao et al. 2025a</a>).
+bandwidth</span><sup class="sn-ref"><a href="#note-90" title="Same source as note 90">90</a></sup>.
 Assuming the H100’s BF16 dense peak of 989 TFLOP/s, the implied MFU is
 39%. In DeepSeek-V3 <span class="claim"
 src="2412.19437v2#S3.SS3.SSS1.p2">the majority of core computation
 kernels, i.e., GEMM operations, are implemented in
-FP8</span><label id="note-90" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS3.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p2">DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘3.3.1 Mixed Precision Framework’</a></span></span>,
+FP8</span><label id="note-91" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS3.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p2">DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘3.3.1 Mixed Precision Framework’</a></span></span>,
 while <span class="claim" src="2412.19437v2#S3.SS3.SSS1.p3">the
 embedding module, the output head, MoE gating modules, normalization
 operators, and attention
-operators</span><label id="note-91" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS3.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p3">DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘3.3.1 Mixed Precision Framework’</a></span></span>
-keep BF16 or FP32
-(<a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>).
-The FP8 dense peak on Hopper is commonly given as twice the BF16 rate.
-Against it the same throughput is about 20% (our arithmetic, and the FP8
-peak is not checked against a primary source here, see 1.2). The same
-run thus has an MFU of 39% or 20% depending on the denominator, and for
-a run that mixes precisions neither is the obvious choice: a peak
-weighted by each format’s share of the FLOPs would fall in between.
-Utilisation figures are comparable only at a stated precision (§8).</p>
+operators</span><label id="note-92" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS3.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p3">DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘3.3.1 Mixed Precision Framework’</a></span></span>
+keep BF16 or FP32. The FP8 dense peak on Hopper is commonly given as
+twice the BF16 rate. Against it the same throughput is about 20% (our
+arithmetic, and the FP8 peak is not checked against a primary source
+here, see 1.2). The same run thus has an MFU of 39% or 20% depending on
+the denominator, and for a run that mixes precisions neither is the
+obvious choice: a peak weighted by each format’s share of the FLOPs
+would fall in between. Utilisation figures are comparable only at a
+stated precision (§8).</p>
 <details class="deep" id="limits-of-mfu"><summary>Limits of MFU <span class="lvl-tag">Research level</span></summary>
 <p>MFU is measured over steps that ran. Time lost to failures, restarts
 and checkpointing is outside it. The fraction of wall-clock time spent
@@ -2173,8 +2107,7 @@ on useful steps is the subject of goodput and effective training time
 src="2402.15627v1#S5.SS1.p2">that a minor fraction of machines
 (approximately 0.5%) exhibit substantially slower performance during
 training, thereby hindering overall training
-progress</span><label id="note-92" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Jiang et al. 2024, Section 5.1 Performance Diagnosis with CUDA Event Monitor</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2402.15627" target="_blank" rel="noopener" data-title="MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs" data-authors="Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others">Jiang et al. 2024</a>):
+progress</span><label id="note-93" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Jiang et al. 2024, Section 5.1 Performance Diagnosis with CUDA Event Monitor</a></span></span>:
 a synchronous step runs at the speed of its slowest rank, which no
 per-accelerator bound captures. And because MFU’s numerator is the
 model’s FLOPs, a change that removes work (a smaller KV cache, fewer
@@ -2189,8 +2122,7 @@ for large-scale training,
 for highly optimized GEMM-heavy workloads, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>&lt;</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\eta&lt;0.10</annotation></semantics></math>
 for memory-bound inference
-decode</span><label id="note-93" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S4.SS1.p5" target="_blank" rel="noopener" title="paragraph S4.SS1.p5">Reddi 2026, Section 4.1 Node (Single-Accelerator Resources)</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>).</p>
+decode</span><label id="note-94" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S4.SS1.p5" target="_blank" rel="noopener" title="paragraph S4.SS1.p5">Reddi 2026, Section 4.1 Node (Single-Accelerator Resources)</a></span></span>.</p>
 </details>
 </section>
 <section id="accuracy-of-bounds-and-simulators-against-measurement"
@@ -2216,11 +2148,10 @@ network packets. ASTRA-sim 2.0 is an example of the last kind for
 training: it supports <span class="claim"
 src="2303.14006v1#abstract">arbitrary model parallelization strategies
 via a graph-based training-loop
-implementation</span><label id="note-94" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.14006v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Won et al. 2023, abstract</a></span></span>
+implementation</span><label id="note-95" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.14006v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Won et al. 2023, abstract</a></span></span>
 on <span class="claim" src="2303.14006v1#abstract">multi-dimensional
 heterogeneous topologies with analytical performance
-estimates</span><sup class="sn-ref"><a href="#note-94" title="Same source as note 94">94</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2303.14006" target="_blank" rel="noopener" data-title="ASTRA-sim2.0: Modeling Hierarchical Networks and Disaggregated Systems for Large-model Training at Scale" data-authors="William Won, Taekyung Heo, Saeed Rashidi, and 3 others">Won et al. 2023</a>).
+estimates</span><sup class="sn-ref"><a href="#note-95" title="Same source as note 95">95</a></sup>.
 All report accuracy against measurements, but on different hardware,
 workloads, and metrics. The numbers below are each tool’s own validation
 unless said otherwise, and they are not directly comparable.</p>
@@ -2242,50 +2173,45 @@ ran its own pipeline with a roofline step model scaled by fixed
 utilisation factors and found that <span class="claim"
 src="2610.14255v1#S4.SS4.p3">the roofline configuration systematically
 under-predicts
-latency</span><label id="note-95" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S4.SS4.p3" target="_blank" rel="noopener" title="paragraph S4.SS4.p3">Guhathakurta et al. 2026, 4.4. Ablations</a></span></span>,
+latency</span><label id="note-96" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S4.SS4.p3" target="_blank" rel="noopener" title="paragraph S4.SS4.p3">Guhathakurta et al. 2026, 4.4. Ablations</a></span></span>,
 with <span class="claim"
 src="2610.14255v1#S4.SS4.p3">time-to-first-token errors above 100% on
 most
-models</span><sup class="sn-ref"><a href="#note-95" title="Same source as note 95">95</a></sup>
+models</span><sup class="sn-ref"><a href="#note-96" title="Same source as note 96">96</a></sup>
 (an absolute error above 100% cannot come from under-prediction alone,
 so some of those predictions overshoot, and the paper does not separate
 the two). Its authors note that <span class="claim"
 src="2610.14255v1#S2.SS2.p2">steady-state analysis, which assumes a
 fixed or average
-batch</span><label id="note-96" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Guhathakurta et al. 2026, 2.2. Why Modeling Is Hard: Coupled Dynamics</a></span></span>
+batch</span><label id="note-97" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Guhathakurta et al. 2026, 2.2. Why Modeling Is Hard: Coupled Dynamics</a></span></span>
 misses the coupling between requests under continuous batching, and that
 closed-form estimators <span class="claim"
 src="2610.14255v1#S2.SS3.p3">ignore continuous batching, KV-cache
 pressure, or
-queueing</span><label id="note-97" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Guhathakurta et al. 2026, 2.3. Existing Approaches</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2610.14255" target="_blank" rel="noopener" data-title="Simulate Before You Scale: High-Fidelity LLM Inference Planning Without GPUs" data-authors="Dipanwita Guhathakurta, Mert Toslali, Srinivasan Parthasarathy, and 6 others">Guhathakurta et al. 2026</a>).
+queueing</span><label id="note-98" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Guhathakurta et al. 2026, 2.3. Existing Approaches</a></span></span>.
 ROCm InferaSim points to a fixed per-step cost that rooflines omit:
 <span class="claim" src="2611.04032v1#S1.p3">ignoring it and naively
 halving a measured four-GPU step time of DeepSeek-V4-Pro to predict
 eight-GPU performance gives a 44% median
-error</span><label id="note-98" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04032v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Raina et al. 2026, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.04032" target="_blank" rel="noopener" data-title="ROCm InferaSim: Cut LLM Serving Trial Costs and Deploy the Best Configuration" data-authors="Anshu Raina, Yao Fu, Zhang Jiejing, and 11 others">Raina et al. 2026</a>).
+error</span><label id="note-99" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04032v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Raina et al. 2026, Section 1 Introduction</a></span></span>.
 For single matrix multiplies the roofline does better: RAPID-LLM reports
 that <span class="claim" src="2512.19606v2#S5.SS4.SSS1.p1">its operator
 model reduces the error on profiled A100 GEMMs from 6.1% for a naive
 roofline to
-1.9%</span><label id="note-99" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.19606v2#S5.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.SSS1.p1">Karfakis et al. 2025, 5.4. Component-level validation, ‘5.4.1. Operator-model ablation’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2512.19606" target="_blank" rel="noopener" data-title="RAPID-LLM: Resilience-Aware Performance analysis of Infrastructure for Distributed LLM Training and Inference" data-authors="George Karfakis, Lime Yao, Binglu Chen, and 5 others">Karfakis et al. 2025</a>).
+1.9%</span><label id="note-100" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.19606v2#S5.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.SSS1.p1">Karfakis et al. 2025, 5.4. Component-level validation, ‘5.4.1. Operator-model ablation’</a></span></span>.
 The roofline is a good model of a large kernel and a poor model of a
 serving system.</p>
 <p>For training, LM-SimBench, a benchmark of performance simulators,
 points to the overlap problem. For vTrain on a small model (Qwen1.5-1.8B
 at 8K tokens on Ascend 910B3 NPUs), its component diagnostics give the
 prediction of non-overlapped communication time <span class="claim"
-src="2611.14285v1#S6.SS2.SSS0.Px3.p1">136.20%</span><label id="note-100" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14285v1#S6.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS0.Px3.p1">Dong et al. 2026a, Section 6.2 Diagnosis with Intermediate Profiles, ‘Communication’</a></span></span>
-symmetric error
-(<a class="cite" href="https://arxiv.org/abs/2611.14285" target="_blank" rel="noopener" data-title="LM-SimBench: A Unified Framework, Dataset, and Benchmark for Large Language Model Training Simulation" data-authors="Yu Dong, Hong Li, Qiang Sun, and 4 others">Dong et al. 2026a</a>).
-Separately, on six test configurations of the same model, vTrain’s
-iteration time was within 1.86% (table below). The two results are not
-on the same runs, so they do not show the errors cancelling. They
-caution that a simulator accurate on iteration time can still be far off
-in its communication breakdown, which is where the max-versus-sum
-bracket of §1 places the uncertainty.</p>
+src="2611.14285v1#S6.SS2.SSS0.Px3.p1">136.20%</span><label id="note-101" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14285v1#S6.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS0.Px3.p1">Dong et al. 2026a, Section 6.2 Diagnosis with Intermediate Profiles, ‘Communication’</a></span></span>
+symmetric error. Separately, on six test configurations of the same
+model, vTrain’s iteration time was within 1.86% (table below). The two
+results are not on the same runs, so they do not show the errors
+cancelling. They caution that a simulator accurate on iteration time can
+still be far off in its communication breakdown, which is where the
+max-versus-sum bracket of §1 places the uncertainty.</p>
 <h3 id="reported-accuracy-of-models-and-simulators">Reported accuracy of
 models and simulators</h3>
 <table>
@@ -2371,111 +2297,96 @@ configurations</td>
 class="claim" src="2607.02558v1#S6.SS1.p4">an aggregate MFU of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.93</mn><mo>×</mo><mn>0.42</mn><mo>≈</mo><mn>39.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.93\times 0.42\approx 39.1\%</annotation></semantics></math>,
 within the reported 38–43%
-range</span><label id="note-101" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S6.SS1.p4" target="_blank" rel="noopener" title="paragraph S6.SS1.p4">Reddi 2026, Section 6.1 Empirical Anchors</a></span></span>
+range</span><label id="note-102" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.02558v1#S6.SS1.p4" target="_blank" rel="noopener" title="paragraph S6.SS1.p4">Reddi 2026, Section 6.1 Empirical Anchors</a></span></span>
 for Llama 3, and <span class="claim" src="2607.02558v1#S6.SS1.p5">about
 43%, within about 3 percentage points of the reported
-46.2%</span><sup class="sn-ref"><a href="#note-82" title="Same source as note 82">82</a></sup>
+46.2%</span><sup class="sn-ref"><a href="#note-83" title="Same source as note 83">83</a></sup>
 for PaLM, but each anchor uses its own efficiency
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>,
 which <span class="claim" src="2607.02558v1#S6.SS1.p4">captures kernel
 utilization, stragglers, load imbalance, checkpointing pauses, and
 thermal throttling, effects that the analytical communication model does
 not
-represent</span><sup class="sn-ref"><a href="#note-101" title="Same source as note 101">101</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2607.02558" target="_blank" rel="noopener" data-title="MLSYSIM: First-Principles Infrastructure Modeling for Machine Learning Systems" data-authors="Vijay Janapa Reddi">Reddi 2026</a>).
+represent</span><sup class="sn-ref"><a href="#note-102" title="Same source as note 102">102</a></sup>.
 Agreement is partly by construction. LLMCompass reports <span
 class="claim" src="2312.03134v1#S3.SS3.p2">an average error rate of
 0.69% and
-7.5%</span><label id="note-102" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.03134v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Zhang et al. 2023a, III-C Performance Model Validation</a></span></span>
-for prefill and decode
-(<a class="cite" href="https://arxiv.org/abs/2312.03134" target="_blank" rel="noopener" data-title="A Hardware Evaluation Framework for Large Language Model Inference" data-authors="Hengrui Zhang, August Ning, Rohan Prabhakar, David Wentzlaff">Zhang et al. 2023a</a>).
-RAPID-LLM reports 10.0% MAPE <span class="claim"
+7.5%</span><label id="note-103" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.03134v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Zhang et al. 2023a, III-C Performance Model Validation</a></span></span>
+for prefill and decode. RAPID-LLM reports 10.0% MAPE <span class="claim"
 src="2512.19606v2#abstract">across 124 evaluation
-cases</span><label id="note-103" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.19606v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Karfakis et al. 2025, abstract</a></span></span>,
+cases</span><label id="note-104" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.19606v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Karfakis et al. 2025, abstract</a></span></span>,
 of which <span class="claim" src="2512.19606v2#S5.SS1.SSS0.Px2.p3">only
 31 out of the 124 total validation
-cases</span><label id="note-104" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.19606v2#S5.SS1.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px2.p3">Karfakis et al. 2025, 5.1. Methodology, ‘Hardware configuration’</a></span></span>
+cases</span><label id="note-105" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.19606v2#S5.SS1.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px2.p3">Karfakis et al. 2025, 5.1. Methodology, ‘Hardware configuration’</a></span></span>
 were used for calibration, and <span class="claim"
 src="2512.19606v2#S5.SS2.SSS2.p1">a MAPE of
-5.4%</span><label id="note-105" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.19606v2#S5.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS2.p1">Karfakis et al. 2025, 5.2. Inference validation, ‘5.2.2. H100 SXM systems’</a></span></span>
-on 28 H100 inference cases against 25.3% for GenZ
-(<a class="cite" href="https://arxiv.org/abs/2512.19606" target="_blank" rel="noopener" data-title="RAPID-LLM: Resilience-Aware Performance analysis of Infrastructure for Distributed LLM Training and Inference" data-authors="George Karfakis, Lime Yao, Binglu Chen, and 5 others">Karfakis et al. 2025</a>).
-Vidur <span class="claim" src="2405.05465v2#S7.SS2.p3">predicts even the
-tail latency (P95) with upto 3.33%
-error</span><label id="note-106" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.05465v2#S7.SS2.p3" target="_blank" rel="noopener" title="paragraph S7.SS2.p3">Agrawal et al. 2024a, Section 7.2 Simulator Fidelity</a></span></span>
+5.4%</span><label id="note-106" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.19606v2#S5.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS2.p1">Karfakis et al. 2025, 5.2. Inference validation, ‘5.2.2. H100 SXM systems’</a></span></span>
+on 28 H100 inference cases against 25.3% for GenZ. Vidur <span
+class="claim" src="2405.05465v2#S7.SS2.p3">predicts even the tail
+latency (P95) with upto 3.33%
+error</span><label id="note-107" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.05465v2#S7.SS2.p3" target="_blank" rel="noopener" title="paragraph S7.SS2.p3">Agrawal et al. 2024a, Section 7.2 Simulator Fidelity</a></span></span>
 on static workloads, but <span class="claim"
 src="2405.05465v2#S7.SS2.p5">as we approach capacity point, any small
 deltas in
-prediction</span><label id="note-107" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.05465v2#S7.SS2.p5" target="_blank" rel="noopener" title="paragraph S7.SS2.p5">Agrawal et al. 2024a, Section 7.2 Simulator Fidelity</a></span></span>
+prediction</span><label id="note-108" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.05465v2#S7.SS2.p5" target="_blank" rel="noopener" title="paragraph S7.SS2.p5">Agrawal et al. 2024a, Section 7.2 Simulator Fidelity</a></span></span>
 grow through queueing, reaching <span class="claim"
 src="2405.05465v2#A1.SS1.p1">up to 12.65% maximum
-error</span><label id="note-108" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.05465v2#A1.SS1.p1" target="_blank" rel="noopener" title="paragraph A1.SS1.p1">Agrawal et al. 2024a, A.1 Impact of Request Arrival Rate on Fidelity for Dynamic Workloads</a></span></span>
+error</span><label id="note-109" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.05465v2#A1.SS1.p1" target="_blank" rel="noopener" title="paragraph A1.SS1.p1">Agrawal et al. 2024a, A.1 Impact of Request Arrival Rate on Fidelity for Dynamic Workloads</a></span></span>
 at 95% of capacity for LLaMA2-7B, where CPU overheads add error, and
 <span class="claim" src="2405.05465v2#A1.SS1.p1">for larger models the
 simulator retains high fidelity even at 95% of maximum system
-capacity</span><sup class="sn-ref"><a href="#note-108" title="Same source as note 108">108</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2405.05465" target="_blank" rel="noopener" data-title="Vidur: A Large-Scale Simulation Framework For LLM Inference" data-authors="Amey Agrawal, Nitin Kedia, Jayashree Mohan, and 5 others">Agrawal et al. 2024a</a>).
+capacity</span><sup class="sn-ref"><a href="#note-109" title="Same source as note 109">109</a></sup>.
 BLIS reports <span class="claim" src="2610.14255v1#S4.SS1.p6">6.7%
 median E2E
-MAPE</span><label id="note-109" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S4.SS1.p6" target="_blank" rel="noopener" title="paragraph S4.SS1.p6">Guhathakurta et al. 2026, 4.1. Experimental Setup</a></span></span>,
+MAPE</span><label id="note-110" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S4.SS1.p6" target="_blank" rel="noopener" title="paragraph S4.SS1.p6">Guhathakurta et al. 2026, 4.1. Experimental Setup</a></span></span>,
 with <span class="claim" src="2610.14255v1#S4.SS2.p3">5.5% on H100 and
 15.7% and 13.3% on the
-unprofiled</span><label id="note-110" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Guhathakurta et al. 2026, 4.2. Head-to-Head Comparison</a></span></span>
-A100 and L40S
-(<a class="cite" href="https://arxiv.org/abs/2610.14255" target="_blank" rel="noopener" data-title="Simulate Before You Scale: High-Fidelity LLM Inference Planning Without GPUs" data-authors="Dipanwita Guhathakurta, Mert Toslali, Srinivasan Parthasarathy, and 6 others">Guhathakurta et al. 2026</a>).
-SimAI reports collective-communication deviations of <span class="claim"
+unprofiled</span><label id="note-111" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Guhathakurta et al. 2026, 4.2. Head-to-Head Comparison</a></span></span>
+A100 and L40S. SimAI reports collective-communication deviations of
+<span class="claim"
 src="url_usenix-org-system-files-nsdi25-wang-xizheng-simai-pdf#p98">3.9%
 and
-2.3%</span><label id="note-111" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/nsdi25-wang-xizheng-simai.pdf" target="_blank" rel="noopener" title="paragraph p98">SimAI: Unifying Architecture Design and Performance Tuning f, Section 4.2 Precision of Communication Simulation</a></span></span>
+2.3%</span><label id="note-112" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/nsdi25-wang-xizheng-simai.pdf" target="_blank" rel="noopener" title="paragraph p98">SimAI: Unifying Architecture Design and Performance Tuning f, Section 4.2 Precision of Communication Simulation</a></span></span>
 on A100 and H100 and an end-to-end gap that <span class="claim"
 src="url_usenix-org-system-files-nsdi25-wang-xizheng-simai-pdf#p106">is
 less than 4% even under the scale of 1024
-GPUs</span><label id="note-112" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/nsdi25-wang-xizheng-simai.pdf" target="_blank" rel="noopener" title="paragraph p106">SimAI: Unifying Architecture Design and Performance Tuning f, Section 4.4 Precision of End-to-end Simulation</a></span></span>
-(<a class="cite" href="https://www.usenix.org/system/files/nsdi25-wang-xizheng-simai.pdf" target="_blank" rel="noopener" data-title="SimAI: Unifying Architecture Design and Performance Tuning for Large-Scale Large Language Model Training with Scalability and Precision">SimAI: Unifying Architecture Design and Performance Tuning f</a>).
+GPUs</span><label id="note-113" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/nsdi25-wang-xizheng-simai.pdf" target="_blank" rel="noopener" title="paragraph p106">SimAI: Unifying Architecture Design and Performance Tuning f, Section 4.4 Precision of End-to-end Simulation</a></span></span>.
 ROCm InferaSim reports <span class="claim"
 src="2611.04032v1#S5.SS4.p2">median error 8.1% on TPOT, 8.8% on
 throughput and 13.6% on
-TTFT</span><label id="note-113" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04032v1#S5.SS4.p2" target="_blank" rel="noopener" title="paragraph S5.SS4.p2">Raina et al. 2026, Section 5.4 Fixed-length workloads</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.04032" target="_blank" rel="noopener" data-title="ROCm InferaSim: Cut LLM Serving Trial Costs and Deploy the Best Configuration" data-authors="Anshu Raina, Yao Fu, Zhang Jiejing, and 11 others">Raina et al. 2026</a>).
+TTFT</span><label id="note-114" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04032v1#S5.SS4.p2" target="_blank" rel="noopener" title="paragraph S5.SS4.p2">Raina et al. 2026, Section 5.4 Fixed-length workloads</a></span></span>.
 LM-SimBench’s profiles cover <span class="claim"
 src="2611.14285v1#S4.p1">23 model
-settings</span><label id="note-114" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14285v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Dong et al. 2026a, Section 4 LM-SimBench Dataset</a></span></span>
+settings</span><label id="note-115" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14285v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Dong et al. 2026a, Section 4 LM-SimBench Dataset</a></span></span>
 on Ascend NPUs, with <span class="claim" src="2611.14285v1#S4.p3">paired
 NVIDIA V100 and Ascend
-measurements</span><label id="note-115" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14285v1#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Dong et al. 2026a, Section 4 LM-SimBench Dataset</a></span></span>
+measurements</span><label id="note-116" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14285v1#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Dong et al. 2026a, Section 4 LM-SimBench Dataset</a></span></span>
 only for two small models. There <span class="claim"
 src="2611.14285v1#S6.SS1.SSS0.Px2.p1">vTrain achieves 1.86%
 iteration-time
-sMAPE</span><label id="note-116" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14285v1#S6.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.SSS0.Px2.p1">Dong et al. 2026a, Section 6.1 Simulator Accuracy, Selection, and Cost, ‘Accuracy, selection, and cost’</a></span></span>
-against 8.88% for the analytical Calculon
-(<a class="cite" href="https://arxiv.org/abs/2611.14285" target="_blank" rel="noopener" data-title="LM-SimBench: A Unified Framework, Dataset, and Benchmark for Large Language Model Training Simulation" data-authors="Yu Dong, Hong Li, Qiang Sun, and 4 others">Dong et al. 2026a</a>).</p>
+sMAPE</span><label id="note-117" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14285v1#S6.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.SSS0.Px2.p1">Dong et al. 2026a, Section 6.1 Simulator Accuracy, Selection, and Cost, ‘Accuracy, selection, and cost’</a></span></span>
+against 8.88% for the analytical Calculon.</p>
 <details class="deep" id="cross-checks-between-tools"><summary>Cross-checks between tools <span class="lvl-tag">Research level</span></summary>
 <p>When one tool is run outside the setting it was built for, errors are
 much larger than in its own validation. BLIS found that Vidur, run on
 its shipped profiles against a newer serving engine, had a
 time-to-first-token error that <span class="claim"
 src="2610.14255v1#S4.SS2.p2">exceeds 10,000% because it emulates an
-older</span><label id="note-117" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Guhathakurta et al. 2026, 4.2. Head-to-Head Comparison</a></span></span>
-scheduler
-(<a class="cite" href="https://arxiv.org/abs/2610.14255" target="_blank" rel="noopener" data-title="Simulate Before You Scale: High-Fidelity LLM Inference Planning Without GPUs" data-authors="Dipanwita Guhathakurta, Mert Toslali, Srinivasan Parthasarathy, and 6 others">Guhathakurta et al. 2026</a>).
-ROCm InferaSim reports Vidur ported to MI355X at <span class="claim"
-src="2611.04032v1#S6.p1">median errors of 34%, 40% and 40% on TTFT, TPOT
-and
-throughput</span><label id="note-118" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04032v1#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Raina et al. 2026, Section 6 Related Work</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.04032" target="_blank" rel="noopener" data-title="ROCm InferaSim: Cut LLM Serving Trial Costs and Deploy the Best Configuration" data-authors="Anshu Raina, Yao Fu, Zhang Jiejing, and 11 others">Raina et al. 2026</a>).
+older</span><label id="note-118" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.14255v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Guhathakurta et al. 2026, 4.2. Head-to-Head Comparison</a></span></span>
+scheduler. ROCm InferaSim reports Vidur ported to MI355X at <span
+class="claim" src="2611.04032v1#S6.p1">median errors of 34%, 40% and 40%
+on TTFT, TPOT and
+throughput</span><label id="note-119" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04032v1#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Raina et al. 2026, Section 6 Related Work</a></span></span>.
 RAPID-LLM reports LLMCompass at <span class="claim"
 src="2512.19606v2#A1.SS0.SSS0.Px1.p1">a MAPE of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>97.9</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">97.9\%</annotation></semantics></math>
 on the A100
-suite</span><label id="note-119" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.19606v2#A1.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A1.SS0.SSS0.Px1.p1">Karfakis et al. 2025, Appendix A Inference Tool Comparisons, ‘LLMCompass’</a></span></span>
-because it lacks grouped-query attention
-(<a class="cite" href="https://arxiv.org/abs/2512.19606" target="_blank" rel="noopener" data-title="RAPID-LLM: Resilience-Aware Performance analysis of Infrastructure for Distributed LLM Training and Inference" data-authors="George Karfakis, Lime Yao, Binglu Chen, and 5 others">Karfakis et al. 2025</a>).
-<span class="claim"
+suite</span><label id="note-120" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.19606v2#A1.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A1.SS0.SSS0.Px1.p1">Karfakis et al. 2025, Appendix A Inference Tool Comparisons, ‘LLMCompass’</a></span></span>
+because it lacks grouped-query attention. <span class="claim"
 src="url_usenix-org-system-files-nsdi25-wang-xizheng-simai-pdf#p98">SimAI
 measured ASTRA-sim’s collective deviations at 74.8% and 51.7% against
 its own 3.9% and
-2.3%</span><sup class="sn-ref"><a href="#note-111" title="Same source as note 111">111</a></sup>
-(<a class="cite" href="https://www.usenix.org/system/files/nsdi25-wang-xizheng-simai.pdf" target="_blank" rel="noopener" data-title="SimAI: Unifying Architecture Design and Performance Tuning for Large-Scale Large Language Model Training with Scalability and Precision">SimAI: Unifying Architecture Design and Performance Tuning f</a>).
+2.3%</span><sup class="sn-ref"><a href="#note-112" title="Same source as note 112">112</a></sup>.
 These are comparisons by one tool’s authors of a competitor, under their
 own setup. They show how much accuracy depends on matching the software
 and hardware being modelled, not which tool is best.</p>
@@ -2766,26 +2677,26 @@ queueing adds even for a simulator that models it.</li>
 performance model for multicore architectures” (Communications of the
 ACM, 2009): the original statement of the roofline model of §1, with the
 ceilings that refine it.</li>
-<li>Pope et al., “Efficiently scaling transformer inference”
-(<a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>):
+<li>Pope et al., “Efficiently scaling transformer
+inference”<label id="note-121" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>, <em>Efficiently Scaling Transformer Inference</em></span></span>:
 the clearest worked accounting of inference cost, from per-token FLOPs
 and the KV cache to the one- and two-dimensional layouts of §4.</li>
 <li>Korthikanti et al., “Reducing activation recomputation in large
-transformer models”
-(<a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>):
+transformer
+models”<sup class="sn-ref"><a href="#note-46" title="Same source as note 46">46</a></sup>:
 the derivation of the activation-memory formula of §3 and the reasoning
 behind sequence parallelism and selective recomputation.</li>
 <li>Rajbhandari et al., “ZeRO: memory optimizations toward training
-trillion parameter models”
-(<a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>):
+trillion parameter
+models”<label id="note-122" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>, <em>ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</em></span></span>:
 the memory and communication accounting behind the sharding stages of §3
 and §4.</li>
-<li>Chowdhery et al., “PaLM: scaling language modeling with Pathways”
-(<a class="cite" href="https://arxiv.org/abs/2204.02311" target="_blank" rel="noopener" data-title="PaLM: Scaling Language Modeling with Pathways" data-authors="Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, and 64 others">Chowdhery et al. 2022</a>),
+<li>Chowdhery et al., “PaLM: scaling language modeling with
+Pathways”<label id="note-123" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2204.02311" target="_blank" rel="noopener" data-title="PaLM: Scaling Language Modeling with Pathways" data-authors="Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, and 64 others">Chowdhery et al. 2022</a>, <em>PaLM: Scaling Language Modeling with Pathways</em></span></span>,
 Section 4.1 and Appendix B: where MFU and HFU are defined and computed
 step by step (§5).</li>
-<li>The Ultra-Scale Playbook
-(<a class="cite" href="https://nanotron-ultrascale-playbook.static.hf.space/" target="_blank" rel="noopener" data-title="The Ultra-Scale Playbook">Hugging Face, Ultra-Scale Playbook</a>):
+<li>The Ultra-Scale
+Playbook<label id="note-124" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://nanotron-ultrascale-playbook.static.hf.space/" target="_blank" rel="noopener" data-title="The Ultra-Scale Playbook">Hugging Face, Ultra-Scale Playbook</a>, <em>The Ultra-Scale Playbook</em></span></span>:
 a practitioner’s walk through memory, parallelism and communication for
 training at scale, with measurements.</li>
 </ul>
@@ -2894,6 +2805,6 @@ training at scale, with measurements.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-07 · 157 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-08 · 157 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

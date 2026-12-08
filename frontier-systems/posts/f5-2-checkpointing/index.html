@@ -86,11 +86,14 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 .sidenote, .marginnote { float: right; clear: right; width: var(--margin); margin-right: calc(-1 * (var(--margin) + var(--gap)));
   margin-top: 0.15rem; margin-bottom: 0.8rem; font: 0.78rem/1.38 var(--sans); color: var(--ink-3); position: relative; }
 .sidenote-number { counter-increment: sidenote; }
+/* two notes in a row (a bracket citing two papers): a comma keeps the counter numbers apart */
+.sidenote + label.sidenote-number::before { content: ","; font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); }
 .sidenote-number::after { content: counter(sidenote); font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
 .sidenote::before { content: counter(sidenote) " "; font-weight: 600; color: var(--ink-2); }
 .sidenote .q { color: var(--ink-2); }
 .sidenote .src { display: block; margin-top: 0.15rem; }
-.sidenote .src a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .src a, .sidenote .cites a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .cites em { color: var(--ink-2); }
 input.margin-toggle { display: none; }
 label.margin-toggle:not(.sidenote-number) { display: none; }
 label.sidenote-number { display: inline; }
@@ -196,10 +199,8 @@ svg .series { font: 600 11px var(--sans); }
 /* ---- iteration 2: glossary terms, background section, new figures */
 .term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--read); }
-
 .term-pop { position: absolute; z-index: 20; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); padding: 0.55rem 0.7rem; font: 0.82rem/1.42 var(--sans); border-radius: 3px; }
-
 .primer > h2 + p em { color: var(--ink-3); }
 .scene { display: block; width: 100%; max-width: 336px; cursor: pointer; image-rendering: pixelated; }
 .toplist { display: grid; gap: 0.3rem; max-width: 420px; margin-bottom: 1.2rem; }
@@ -264,7 +265,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
 a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
 a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
-.cite, .sidenote .src a { color: inherit; }
+.cite, .sidenote .src a, .sidenote .cites a { color: inherit; }
 :focus-visible { outline-color: var(--accent); }
 p, li { text-wrap: pretty; }
 h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
@@ -402,7 +403,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Checkpointing and effective training time</h1>
 <p class="subtitle">from Young–Daly to in-memory and replicated checkpoints</p>
-<p class="notice">Version 0.4. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 45 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -495,8 +496,7 @@ Adam)</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number">
 and <span class="claim" src="2407.20143v4#S2.SS1.p2">CPU states include
 dataloader module, Random Number Generator (RNG) state, global training
 step number, and learning-rate
-scheduler</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>).
+scheduler</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
 The GPU state is large and sharded across accelerators (4.1). The CPU
 state is small but easy to forget, and without it a resumed run would
 see different data or different random numbers. Where the data loader
@@ -516,8 +516,7 @@ TB, or about 0.40 GB per GPU when the state is spread over 16,384 GPUs
 without duplicates (our arithmetic). Llama 3’s report gives the range it
 saw: <span class="claim" src="2407.21783v3#S3.SS3.SSS1.p3">checkpointing
 saves each GPU’s model state, ranging from 1 MB to 4 GB per
-GPU</span><label id="note-2" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p3">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).</p>
+GPU</span><label id="note-2" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p3">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’</a></span></span>.</p>
 <h3 id="failures-of-a-synchronous-job">Failures of a synchronous
 job</h3>
 <p>A failure that stops a process, such as a crashed GPU or a lost
@@ -528,15 +527,13 @@ continue with wrong values are silent and are treated in §7 and 5.4. In
 a synchronous job, <span class="claim"
 src="2407.21783v3#S3.SS3.SSS4.p1">a single GPU failure may require a
 restart of the entire
-job</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS4.p1">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
+job</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS4.p1">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…</a></span></span>.
 The job therefore fails whenever any of its accelerators does: <span
 class="claim" src="url_ittc-ku-edu-sun-publications-ic322-pdf#p27">the
 application is struck by failures at a rate which is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 times higher than that of each enrolled
-processor</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p27">Benoit et al., Young/Daly overview, Section 2.1 Background, ¶3</a></span></span>
-(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).
+processor</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p27">Benoit et al., Young/Daly overview, Section 2.1 Background, ¶3</a></span></span>.
 In Benoit et al.’s words, <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p42">the parallel
 application can be viewed as a sequential one, executing on a single
@@ -569,8 +566,7 @@ their costs</h3>
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p26">all participating
 nodes take a checkpoint simultaneously. This is the standard coordinated
 checkpointing
-protocol</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p26">Benoit et al., Young/Daly overview, Section 2.1 Background, ¶2</a></span></span>
-(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).
+protocol</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p26">Benoit et al., Young/Daly overview, Section 2.1 Background, ¶2</a></span></span>.
 After a failure, <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p26">the platform is
 unavailable during a downtime
@@ -591,9 +587,8 @@ for the loading part when it matters.</p>
 src="url_jzzzli-github-io-assets-papers-checkpoint-apsys25-pdf#p8">The
 D2H step snapshots the GPU memory and the H2S step realizes the final
 persistence</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jzzzli.github.io/assets/papers/checkpoint-apsys25.pdf" target="_blank" rel="noopener" title="paragraph p8">Li et al. 2025 (APSys), Section 1 Introduction, ¶4</a></span></span>:
-a device-to-host copy, and a host-to-storage write
-(<a class="cite" href="https://jzzzli.github.io/assets/papers/checkpoint-apsys25.pdf" target="_blank" rel="noopener" data-title="Indispensable CPU-centric Checkpointing for GPUs">Li et al. 2025 (APSys)</a>).
-The first must see a consistent state, so <span class="claim"
+a device-to-host copy, and a host-to-storage write. The first must see a
+consistent state, so <span class="claim"
 src="url_jzzzli-github-io-assets-papers-checkpoint-apsys25-pdf#p6">performing
 checkpointing necessitates a temporary halting of computing streams to
 ensure the consistency of the checkpointed model
@@ -625,8 +620,7 @@ give
 FLOPs per step at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>,</mo><mn>384</mn><mo>×</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">16{,}384 \times 400</annotation></semantics></math>
 TFLOP/s, a step of about 6.2 s (our arithmetic, attention FLOPs
-excluded)
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).</p>
+excluded).</p>
 <h3 id="notation">Notation</h3>
 <table>
 <colgroup>
@@ -770,8 +764,7 @@ src="url_ittc-ku-edu-sun-publications-ic322-pdf#p21">taking too many
 checkpoints leads to high overhead, especially when there are few
 failures while taking too few checkpoints leads to a large re-execution
 time after each
-failure</span><label id="note-10" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p21">Benoit et al., Young/Daly overview, Thomas Herault</a></span></span>
-(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).
+failure</span><label id="note-10" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p21">Benoit et al., Young/Daly overview, Thomas Herault</a></span></span>.
 Their derivation counts <em>waste</em>, <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p29">the fraction of
 time during which the application is not performing useful
@@ -840,8 +833,7 @@ src="2410.21680v2#A0.SS1.p13"><math display="inline" xmlns="http://www.w3.org/19
 with the write cost
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>c</mi><mi>p</mi></mrow></msub><annotation encoding="application/x-tex">w_{cp}</annotation></semantics></math>
 and the job’s failure rate
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></msub><msub><mi>r</mi><mi>f</mi></msub></mrow><annotation encoding="application/x-tex">N_{\mathrm{nodes}}r_f</annotation></semantics></math>
-(<a class="cite" href="https://arxiv.org/abs/2410.21680" target="_blank" rel="noopener" data-title="Revisiting Reliability in Large-Scale Machine Learning Research Clusters" data-authors="Apostolos Kokolis, Michael Kuchnik, John Hoffman, and 7 others">Kokolis et al. 2024</a>).</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></msub><msub><mi>r</mi><mi>f</mi></msub></mrow><annotation encoding="application/x-tex">N_{\mathrm{nodes}}r_f</annotation></semantics></math>.</p>
 <p>At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\tau^*</annotation></semantics></math>
 the two terms are equal,
@@ -970,8 +962,7 @@ src="2410.21680v2#S3.p31">even for large, long-running hypothetical jobs
 (e.g., 8k GPUs), we find that the approximation above is accurate to
 within
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>
-5%</span><label id="note-18" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21680v2#S3.p31" target="_blank" rel="noopener" title="paragraph S3.p31">Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2410.21680" target="_blank" rel="noopener" data-title="Revisiting Reliability in Large-Scale Machine Learning Research Clusters" data-authors="Apostolos Kokolis, Michael Kuchnik, John Hoffman, and 7 others">Kokolis et al. 2024</a>).
+5%</span><label id="note-18" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21680v2#S3.p31" target="_blank" rel="noopener" title="paragraph S3.p31">Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters</a></span></span>.
 The authors also warn about one assumption: half an interval of lost
 work presumes that failures are unrelated to checkpoints, and <span
 class="claim" src="2410.21680v2#A0.SS1.p5">if there are
@@ -1000,8 +991,7 @@ first-order approximation of
 is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mrow><mi mathvariant="normal">Y</mi><mi mathvariant="normal">D</mi></mrow></msub><annotation encoding="application/x-tex">W_{\mathrm{YD}}</annotation></semantics></math>,
 the value given by the Young/Daly
-formula</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>
-(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).</p>
+formula</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>.</p>
 <p>Real failures are not memoryless. <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p32">The most accurate
 probability distributions modeling processor failures are LogNormal [33]
@@ -1051,11 +1041,9 @@ an interval computed for that case gave <span class="claim"
 src="url_salkhordeh-de-publication-checkpointing-ipdps-checkpointing#p3">up
 to 40% checkpoint savings for individual
 jobs</span><label id="note-27" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://salkhordeh.de/publication/checkpointing-ipdps/checkpointing-ipdps.pdf" target="_blank" rel="noopener" title="paragraph p3">Frank et al. (IPDPS), Improving checkpointing intervals by considering individual job failure probabilities</a></span></span>
-in trace-driven simulation
-(<a class="cite" href="https://salkhordeh.de/publication/checkpointing-ipdps/checkpointing-ipdps.pdf" target="_blank" rel="noopener" data-title="Improving checkpointing intervals by considering individual job failure probabilities">Frank et al. (IPDPS)</a>).
-A frontier pre-training run is the other extreme, with hundreds of
-failures, but short fine-tuning and evaluation jobs on the same cluster
-are not.</p>
+in trace-driven simulation. A frontier pre-training run is the other
+extreme, with hundreds of failures, but short fine-tuning and evaluation
+jobs on the same cluster are not.</p>
 </details>
 </section>
 <section id="effective-training-time-when-the-stall-shrinks"
@@ -1096,8 +1084,7 @@ In our terms, only the stall
 enters. At full overlap the period is zero, <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p34">which means that
 one should checkpoint all the time if checkpointing is
-free!</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>
-(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).
+free!</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>.
 Kokolis et al. reach the same direction from the data: for a job of up
 to two thirds of Meta’s RSC-1 cluster, good ETTR needs <span
 class="claim" src="2410.21680v2#S3.p35">checkpoint write overhead needs
@@ -1114,8 +1101,7 @@ the order of
 10 seconds or failure rate needs to dramatically improve from 6.50 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>
 1</span><label id="note-30" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.21680v2#S3.p36" target="_blank" rel="noopener" title="paragraph S3.p36">Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters</a></span></span>
-failures per thousand node-days
-(<a class="cite" href="https://arxiv.org/abs/2410.21680" target="_blank" rel="noopener" data-title="Revisiting Reliability in Large-Scale Machine Learning Research Clusters" data-authors="Apostolos Kokolis, Michael Kuchnik, John Hoffman, and 7 others">Kokolis et al. 2024</a>).</p>
+failures per thousand node-days.</p>
 <p>Their caveat matters. A checkpoint that stalls for a second may take
 a minute to reach storage, and the classical model has no place for that
 minute. Two constraints replace “checkpoint all the time”.</p>
@@ -1132,10 +1118,8 @@ src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p27">the worst case is
 that a failure occurs right before the completion of a
 checkpoint</span><label id="note-32" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p27">Wang et al. 2023 (GEMINI), Section 2.1 Failure Recovery inModel Training, ¶6</a></span></span>:
 the job then falls back to the previous checkpoint and loses a full
-interval plus the save in flight
-(<a class="cite" href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" data-title="Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints">Wang et al. 2023 (GEMINI)</a>).
-Averaged over a uniform failure time, the background part of the save
-adds
+interval plus the save in flight. Averaged over a uniform failure time,
+the background part of the save adds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{\mathrm{save}} - T_{\mathrm{ckpt}}</annotation></semantics></math>
 to the lost work of each failure (our derivation, for a blocking
 checkpoint,
@@ -1145,8 +1129,7 @@ and nothing is added). ByteCheckpoint’s authors make the same point:
 overlaps with training, its rapid completion allows more intermediate
 checkpoints to be stored before a failure occurs, enabling resumption
 from more recent states and improving
-ETTR</span><label id="note-33" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Wan et al. 2024, Section 2.3 LFM Checkpointing Requirements</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>).</p>
+ETTR</span><label id="note-33" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Wan et al. 2024, Section 2.3 LFM Checkpointing Requirements</a></span></span>.</p>
 <p>Second, the interval has a floor. <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p31">One checkpoint
 cannot start until its previous checkpoint completes, and there is no
@@ -1189,8 +1172,7 @@ class="claim" src="2407.20143v4#S6.T8">Text Transformer 405B
 Megatron-LM, 8960 GPUs, tensor-, data- and pipeline-parallel degrees
 (TP, DP, PP) 8, 70 and 16: blocking time 0.59 s, save 51.06 s, load
 129.49
-s</span><label id="note-36" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.T8" target="_blank" rel="noopener" title="paragraph S6.T8">Wan et al. 2024, Table 8</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>).
+s</span><label id="note-36" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.T8" target="_blank" rel="noopener" title="paragraph S6.T8">Wan et al. 2024, Table 8</a></span></span>.
 With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>0.59</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{ckpt}} = 0.59</annotation></semantics></math>
 s and
@@ -1233,8 +1215,7 @@ that, with remote checkpoints, <span class="claim"
 src="2509.16293v4#S2.SS3.p4">the time cost of failover operations is
 often more than 10 minutes for the large model training at the scale of
 10,000
-GPUs</span><label id="note-37" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Wan et al. 2025, 2.3. Challenges to Achieve High ETTR</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
+GPUs</span><label id="note-37" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Wan et al. 2025, 2.3. Challenges to Achieve High ETTR</a></span></span>.
 That figure is not comparable with our
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{rs}}</annotation></semantics></math>:
 ByteRobust’s failover covers rescheduling machines, rebuilding the pod
@@ -1286,10 +1267,8 @@ times. CheckFreq, an early system for this (not retrieved here), <span
 class="claim" src="2412.15411v5#S1.p4">pipelines the snapshot (copying
 state to local CPU memory) and persist (flushing to durable storage)
 phases</span><label id="note-38" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.15411v5#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Gandhi and Kozyrakis 2024, Section 1 Introduction</a></span></span>,
-as its successors describe it
-(<a class="cite" href="https://arxiv.org/abs/2412.15411" target="_blank" rel="noopener" data-title="Sparse Checkpointing for Fast and Reliable MoE Training" data-authors="Swapnil Gandhi, Christos Kozyrakis">Gandhi and Kozyrakis 2024</a>).
-Training waits only for the snapshot. The persist runs in the background
-and determines
+as its successors describe it. Training waits only for the snapshot. The
+persist runs in the background and determines
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{save}}</annotation></semantics></math>.</p>
 <p>The snapshot can itself be hidden. DataStates-LLM starts from the
 observation that <span class="claim"
@@ -1303,8 +1282,7 @@ class="claim" src="2406.10707v1#S1.SS0.SSS0.Px4.p1">we can copy the
 model state (parameters, optimizer state) during the forward and
 backward pass from the GPU to the host memory without blocking the
 training
-iteration</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2406.10707" target="_blank" rel="noopener" data-title="DataStates-LLM: Lazy Asynchronous Checkpointing for Large Language Models" data-authors="Avinash Maurya, Robert Underwood, M. Mustafa Rafique, and 2 others">Maurya et al. 2024</a>).
+iteration</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>.
 Only the optimiser step must wait until the copy has finished.</p>
 <p>The cost moves to the host. <span class="claim"
 src="2406.10707v1#S1.SS0.SSS0.Px5.p1">If the asynchronous flushes of the
@@ -1312,8 +1290,7 @@ checkpointing data from the host memory to the lower-level storage
 tiers, e.g., node-local NVMe storage and parallel file systems (PFS),
 are not fast enough to keep up with the device-to-host lazy copies, this
 will eventually become a
-bottleneck</span><label id="note-40" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.10707v1#S1.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S1.SS0.SSS0.Px5.p1">Maurya et al. 2024, 1. Introduction, ‘Limitations of the Proposed Approach’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.10707" target="_blank" rel="noopener" data-title="DataStates-LLM: Lazy Asynchronous Checkpointing for Large Language Models" data-authors="Avinash Maurya, Robert Underwood, M. Mustafa Rafique, and 2 others">Maurya et al. 2024</a>).
+bottleneck</span><label id="note-40" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.10707v1#S1.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S1.SS0.SSS0.Px5.p1">Maurya et al. 2024, 1. Introduction, ‘Limitations of the Proposed Approach’</a></span></span>.
 In the terms of §2, a checkpoint cannot start until the previous persist
 has finished, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{save}}</annotation></semantics></math>
@@ -1355,8 +1332,7 @@ src="2406.10707v1#S6.SS4.SSS0.Px3.p3">at least 3
 higher checkpointing throughput for the 7B model and 4.2
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 higher checkpointing throughput for the 13B
-model</span><label id="note-45" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.10707v1#S6.SS4.SSS0.Px3.p3" target="_blank" rel="noopener" title="paragraph S6.SS4.SSS0.Px3.p3">Maurya et al. 2024, 6.4. Performance Results, ‘Increasing Checkpointing Frequency’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.10707" target="_blank" rel="noopener" data-title="DataStates-LLM: Lazy Asynchronous Checkpointing for Large Language Models" data-authors="Avinash Maurya, Robert Underwood, M. Mustafa Rafique, and 2 others">Maurya et al. 2024</a>).
+model</span><label id="note-45" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.10707v1#S6.SS4.SSS0.Px3.p3" target="_blank" rel="noopener" title="paragraph S6.SS4.SSS0.Px3.p3">Maurya et al. 2024, 6.4. Performance Results, ‘Increasing Checkpointing Frequency’</a></span></span>.
 For the 7B model the throughput fell with frequency <span class="claim"
 src="2406.10707v1#S6.SS4.SSS0.Px3.p3">due to the bottleneck of slow
 checkpoint flushes to the
@@ -1386,12 +1362,10 @@ to 9.96
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 and 8.80
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-47" title="Same source as note 47">47</a></sup>
-in saving and loading time
-(<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>).
-These comparisons ran on 32 and 128 A100 GPUs (a 4B video model) and
-2,400 and 4,800 H800 GPUs (a 70B text model), and <span class="claim"
-src="2407.20143v4#S6.SS1.p3">we compare I/O performance with these
-baselines only for GPU
+in saving and loading time. These comparisons ran on 32 and 128 A100
+GPUs (a 4B video model) and 2,400 and 4,800 H800 GPUs (a 70B text
+model), and <span class="claim" src="2407.20143v4#S6.SS1.p3">we compare
+I/O performance with these baselines only for GPU
 states</span><sup class="sn-ref"><a href="#note-46" title="Same source as note 46">46</a></sup>,
 since neither baseline saves the data loader. In production, <span
 class="claim" src="2407.20143v4#S6.SS4.p2">average checkpoint stalls
@@ -1419,8 +1393,7 @@ durations</span><sup class="sn-ref"><a href="#note-2" title="Same source as note
 The team aimed <span class="claim" src="2407.21783v3#S3.SS3.SSS1.p3">to
 minimize GPU pause time during checkpointing and increase checkpoint
 frequency to reduce the amount of lost work after a
-recovery</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>).
+recovery</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>.
 At the sustained rate, the 6.5 TB of state estimated in the background
 section would take about 3.2 s if every byte were written once and the
 fabric served this job alone (our arithmetic). The measured 51 s of §2
@@ -1440,10 +1413,8 @@ src="url_xcybernow-com-gpu-parallel-file-systems-explained#p21">a
 sixteen 14 TiB SSDs, DeepSeek reports aggregate reads of about 6.6 TiB/s
 while training jobs were
 running</span><label id="note-51" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://xcybernow.com/gpu-parallel-file-systems-explained/" target="_blank" rel="noopener" title="paragraph p21">XCyberNow, GPU parallel file systems, DeepSeek 3FS (Fire-Flyer File System)</a></span></span>,
-according to a secondary page
-(<a class="cite" href="https://xcybernow.com/gpu-parallel-file-systems-explained/" target="_blank" rel="noopener" data-title="GPU Parallel File Systems Explained: Lustre vs WEKA vs VAST vs 3FS">XCyberNow, GPU parallel file systems</a>).
-The figure is for reads, not checkpoint writes, and we have not read the
-primary source.</p>
+according to a secondary page. The figure is for reads, not checkpoint
+writes, and we have not read the primary source.</p>
 <p>A second answer is to write from the accelerator to storage directly,
 without the host. Li et al. examined <span class="term"
 data-def="An NVIDIA mechanism that moves data between GPU memory and storage (local NVMe or a network file system) without a copy through host memory (5.2)."
@@ -1453,8 +1424,7 @@ src="url_jzzzli-github-io-assets-papers-checkpoint-apsys25-pdf#p10">the
 bandwidth of in-production storage devices lags behind the bandwidth
 expected by GDS in checkpointing. We argue that CPU-centric
 checkpointing remains indispensable in the foreseeable
-future</span><label id="note-52" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jzzzli.github.io/assets/papers/checkpoint-apsys25.pdf" target="_blank" rel="noopener" title="paragraph p10">Li et al. 2025 (APSys), abstract</a></span></span>
-(<a class="cite" href="https://jzzzli.github.io/assets/papers/checkpoint-apsys25.pdf" target="_blank" rel="noopener" data-title="Indispensable CPU-centric Checkpointing for GPUs">Li et al. 2025 (APSys)</a>).
+future</span><label id="note-52" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jzzzli.github.io/assets/papers/checkpoint-apsys25.pdf" target="_blank" rel="noopener" title="paragraph p10">Li et al. 2025 (APSys), abstract</a></span></span>.
 The third answer, which most recent systems take, is to stop treating
 remote storage as the place a failed job restarts from (§4).</p>
 </details>
@@ -1479,11 +1449,9 @@ memory</h3>
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p4">to CPU memory of the
 host machines with much larger aggregated
 bandwidth</span><label id="note-53" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p4">Wang et al. 2023 (GEMINI), abstract</a></span></span>
-than remote storage
-(<a class="cite" href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" data-title="Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints">Wang et al. 2023 (GEMINI)</a>).
-Its starting point is the cost of remote checkpoints, which GEMINI
-illustrates with two separate examples. Runs checkpoint rarely, for
-instance <span class="claim"
+than remote storage. Its starting point is the cost of remote
+checkpoints, which GEMINI illustrates with two separate examples. Runs
+checkpoint rarely, for instance <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p33">every three hours
 in BLOOM
 training</span><label id="note-54" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p33">Wang et al. 2023 (GEMINI), Section 2.2 Limitations of Existing Solutions</a></span></span>,
@@ -1610,8 +1578,7 @@ neighbouring machines at once. TierCheck’s authors note that <span
 class="claim" src="2605.17821v1#S1.p1">modern data centers also
 experience rack failures where multiple nodes within the same rack are
 unavailable simultaneously, albeit
-rarely</span><label id="note-63" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.17821v1#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Han et al. 2026, 1. Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2605.17821" target="_blank" rel="noopener" data-title="TierCheck: Tiered Checkpointing for Fault Tolerance in Large Language Model Training" data-authors="Shujie Han, Feng Jiang, Patrick P. C. Lee, and 5 others">Han et al. 2026</a>).
+rarely</span><label id="note-63" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.17821v1#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Han et al. 2026, 1. Introduction</a></span></span>.
 If the groups are formed of neighbouring machines, one rack can hold a
 whole group. <a class="figref" href="#fig-placement">Figure 2</a> lets
 the reader fail machines and compares the placements for failures
@@ -1641,11 +1608,10 @@ approach in production: it <span class="claim"
 src="2509.16293v4#S6.SS3.p1">advocates in-memory checkpointing by saving
 and backing up checkpoints on both local and peer
 machines</span><label id="note-64" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S6.SS3.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.p1">Wan et al. 2025, 6.3. Over-Eviction-Aware Checkpointing</a></span></span>,
-in host memory and local SSDs
-(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>).
-Avoiding remote storage also avoids its failures. For its remote store,
-the Hadoop distributed file system (HDFS), ByteDance counted <span
-class="claim" src="2509.16293v4#S6.SS3.p1">1104 HDFS
+in host memory and local SSDs. Avoiding remote storage also avoids its
+failures. For its remote store, the Hadoop distributed file system
+(HDFS), ByteDance counted <span class="claim"
+src="2509.16293v4#S6.SS3.p1">1104 HDFS
 errors</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
 in its three-month failure table. The backup is scheduled into idle
 time: ByteRobust <span class="claim"
@@ -1736,8 +1702,7 @@ and keeps only <span class="claim"
 src="2605.17821v1#abstract">lightweight differential checkpoints in
 local and peer memory for fast localized recovery, while asynchronously
 migrating heavyweight base checkpoints to remote persistent
-storage</span><label id="note-76" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.17821v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Han et al. 2026, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2605.17821" target="_blank" rel="noopener" data-title="TierCheck: Tiered Checkpointing for Fault Tolerance in Large Language Model Training" data-authors="Shujie Han, Feng Jiang, Patrick P. C. Lee, and 5 others">Han et al. 2026</a>).
+storage</span><label id="note-76" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.17821v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Han et al. 2026, abstract</a></span></span>.
 Its motivation is the same trade as GEMINI’s: <span class="claim"
 src="2605.17821v1#S1.p3">in-memory systems (e.g., Gemini (Wang et al.,
 2023)) prioritize fast recovery by saving snapshots in CPU memory, but
@@ -1776,8 +1741,7 @@ gradient replication to shadow nodes</h3>
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p3">key
 insight is that in data-parallel training, all information necessary to
 create a checkpoint already exists in the network as
-gradients</span><label id="note-80" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p3">Bhardwaj et al. (Checkmate), abstract</a></span></span>
-(<a class="cite" href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" data-title="Checkmate: Zero Performance Overhead Model Checkpointing via Network Gradient Replication">Bhardwaj et al. (Checkmate)</a>).
+gradients</span><label id="note-80" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p3">Bhardwaj et al. (Checkmate), abstract</a></span></span>.
 It rests on determinism: <span class="claim"
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p10">model
 updates are deterministic: given a model state at
@@ -1889,8 +1853,7 @@ so that <span class="claim" src="2412.15411v5#S1.p4">checkpointing every
 iteration for DeepSeek-16.4B/64E slows training by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.5</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.5\times</annotation></semantics></math>
 under
-Gemini</span><sup class="sn-ref"><a href="#note-38" title="Same source as note 38">38</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2412.15411" target="_blank" rel="noopener" data-title="Sparse Checkpointing for Fast and Reliable MoE Training" data-authors="Swapnil Gandhi, Christos Kozyrakis">Gandhi and Kozyrakis 2024</a>).
+Gemini</span><sup class="sn-ref"><a href="#note-38" title="Same source as note 38">38</a></sup>.
 Checkpointing less often moves the cost into recovery. In the paper’s
 introductory figure, <span class="claim"
 src="2412.15411v5#S1.p4">Gemini’s ETTR peaks at
@@ -1978,8 +1941,7 @@ relying on training to absorb the error, since <span class="claim"
 src="url_cis-temple-edu-wu-research-publications-publication-files-cp#p7">the
 prediction error exhibits as a minor perturbation that can be
 self-corrected by the training process
-itself</span><sup class="sn-ref"><a href="#note-103" title="Same source as note 103">103</a></sup>
-(<a class="cite" href="https://cis.temple.edu/~wu/research/publications/Publication_files/CPSR.pdf" target="_blank" rel="noopener" data-title="Rehabilitating over Recomputing: A Novel Failure Recovery Method for Large Model Training">Wang et al. (CPSR)</a>).
+itself</span><sup class="sn-ref"><a href="#note-103" title="Same source as note 103">103</a></sup>.
 It <span class="claim"
 src="url_cis-temple-edu-wu-research-publications-publication-files-cp#p7">reduces
 the recovery cost by 41.66% on average compared with state-of-the-art
@@ -2000,8 +1962,7 @@ and GPU
 state</span><label id="note-105" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16631v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Stoyanov et al. 2025, Introduction</a></span></span>,
 <span class="claim" src="2502.16631v1#abstract">completely eliminating
 steady-state performance
-overheads</span><label id="note-106" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16631v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Stoyanov et al. 2025, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2502.16631" target="_blank" rel="noopener" data-title="CRIUgpu: Transparent Checkpointing of GPU-Accelerated Workloads" data-authors="Radostin Stoyanov, Viktória Spišaková, Jesus Ramos, and 5 others">Stoyanov et al. 2025</a>).
+overheads</span><label id="note-106" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16631v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Stoyanov et al. 2025, abstract</a></span></span>.
 A transparent snapshot saves everything, including state an
 application-level checkpoint would skip, and freezes the process while
 it does. Its experiments ran on single servers with one to four GPUs,
@@ -2036,8 +1997,7 @@ More specifically, <span class="claim" src="2407.20143v4#S2.SS2.p2">GPU
 quota allocated for a training job of a large foundation model (LFM) can
 vary due to the removal of faulty machines [25, 22], adding new machines
 released from completed tasks, or running on tidal
-resources</span><label id="note-109" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Wan et al. 2024, Section 2.2 Checkpoint Resharding Scenarios</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>).
+resources</span><label id="note-109" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Wan et al. 2024, Section 2.2 Checkpoint Resharding Scenarios</a></span></span>.
 Long-context phases change the layout too, and post-training and
 evaluation load pre-training checkpoints on fewer accelerators.
 Resharding <span class="claim" src="2407.20143v4#S1.p4">transforms saved
@@ -2094,8 +2054,7 @@ class="claim" src="2407.20143v4#S6.SS1.p6">improvements ranging from
 1.16
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
 to 1.29
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math></span><label id="note-114" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.SS1.p6" target="_blank" rel="noopener" title="paragraph S6.SS1.p6">Wan et al. 2024, Section 6.1 Checkpointing Efficiency</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math></span><label id="note-114" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.SS1.p6" target="_blank" rel="noopener" title="paragraph S6.SS1.p6">Wan et al. 2024, Section 6.1 Checkpointing Efficiency</a></span></span>,
 computed with its own formula, which charges one failure, a save, and a
 load to every checkpoint interval of 100 steps (our reading of its
 Appendix C). With the full training state, data loader included, the
@@ -2126,8 +2085,7 @@ otherwise: <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p74">if the error struck
 before the last checkpoint, and is detected after that checkpoint, then
 the checkpoint is corrupted and cannot be used to restore the
-application</span><label id="note-116" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p74">Benoit et al., Young/Daly overview, Section 5.1 Background</a></span></span>
-(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).
+application</span><label id="note-116" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p74">Benoit et al., Young/Daly overview, Section 5.1 Background</a></span></span>.
 Keeping older checkpoints is not enough, because <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p74">one would not know
 how to identify the last valid one. Some verification mechanism, or
@@ -2258,7 +2216,7 @@ first order of the exact optimum for exponential failures</td>
 <td style="text-align: left;">model</td>
 <td style="text-align: left;"></td>
 <td
-style="text-align: left;">(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>)</td>
+style="text-align: left;"><label id="note-123" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>, <em>Checkpointing à la Young/Daly: An Overview</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Expected ETTR (Kokolis et al.)</td>
@@ -2267,7 +2225,7 @@ style="text-align: left;">(<a class="cite" href="http://www.ittc.ku.edu/~sun/pub
 8k GPUs</td>
 <td style="text-align: left;">Monte Carlo</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2410.21680" target="_blank" rel="noopener" data-title="Revisiting Reliability in Large-Scale Machine Learning Research Clusters" data-authors="Apostolos Kokolis, Michael Kuchnik, John Hoffman, and 7 others">Kokolis et al. 2024</a>)</td>
+style="text-align: left;"><label id="note-124" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.21680" target="_blank" rel="noopener" data-title="Revisiting Reliability in Large-Scale Machine Learning Research Clusters" data-authors="Apostolos Kokolis, Michael Kuchnik, John Hoffman, and 7 others">Kokolis et al. 2024</a>, <em>Revisiting Reliability in Large-Scale Machine Learning Research Clusters</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">DataStates-LLM</td>
@@ -2278,7 +2236,7 @@ and 4.2× throughput (7B, 13B)</td>
 <td style="text-align: left;">DeepSpeed synchronous (the 48×), an
 asynchronous checkpointer, TorchSnapshot</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2406.10707" target="_blank" rel="noopener" data-title="DataStates-LLM: Lazy Asynchronous Checkpointing for Large Language Models" data-authors="Avinash Maurya, Robert Underwood, M. Mustafa Rafique, and 2 others">Maurya et al. 2024</a>)</td>
+style="text-align: left;"><label id="note-125" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.10707" target="_blank" rel="noopener" data-title="DataStates-LLM: Lazy Asynchronous Checkpointing for Large Language Models" data-authors="Avinash Maurya, Robert Underwood, M. Mustafa Rafique, and 2 others">Maurya et al. 2024</a>, <em>DataStates-LLM: Lazy Asynchronous Checkpointing for Large Language Models</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">ByteCheckpoint</td>
@@ -2292,7 +2250,7 @@ baseline</td>
 <td style="text-align: left;">PyTorch DCP, Megatron distributed
 checkpoint</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>)</td>
+style="text-align: left;"><label id="note-126" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>, <em>ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">GEMINI</td>
@@ -2302,7 +2260,7 @@ up to 250×; frequency up to 8×; no throughput overhead</td>
 100B</td>
 <td style="text-align: left;">remote-storage checkpointing</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" data-title="Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints">Wang et al. 2023 (GEMINI)</a>)</td>
+style="text-align: left;"><label id="note-127" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" data-title="Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints">Wang et al. 2023 (GEMINI)</a>, <em>Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">ByteRobust (checkpointing)</td>
@@ -2311,11 +2269,11 @@ FLOPs utilisation) loss 0.71%; under 0.9% overhead</td>
 <td style="text-align: left;">benchmarks on its training cluster, MoE
 70B and 256B, ZeRO-1, <span class="claim" src="2509.16293v4#S8.p2">up to
 1,024 × 16 L20
-GPUs</span><label id="note-123" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.p2" target="_blank" rel="noopener" title="paragraph S8.p2">Wan et al. 2025, 8. Evaluation</a></span></span></td>
+GPUs</span><label id="note-128" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.p2" target="_blank" rel="noopener" title="paragraph S8.p2">Wan et al. 2025, 8. Evaluation</a></span></span></td>
 <td style="text-align: left;">Megatron save; GEMINI-style memory
 save</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>)</td>
+style="text-align: left;"><label id="note-129" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>, <em>Robust LLM Training Infrastructure at ByteDance</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">TierCheck</td>
@@ -2324,7 +2282,7 @@ snapshots; 52.3–82.7% better than baselines</td>
 <td style="text-align: left;">16 GPUs, 40B (one 2026 preprint)</td>
 <td style="text-align: left;">GEMINI, DataStates-LLM, CheckFreq</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2605.17821" target="_blank" rel="noopener" data-title="TierCheck: Tiered Checkpointing for Fault Tolerance in Large Language Model Training" data-authors="Shujie Han, Feng Jiang, Patrick P. C. Lee, and 5 others">Han et al. 2026</a>)</td>
+style="text-align: left;"><label id="note-130" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.17821" target="_blank" rel="noopener" data-title="TierCheck: Tiered Checkpointing for Fault Tolerance in Large Language Model Training" data-authors="Shujie Han, Feng Jiang, Patrick P. C. Lee, and 5 others">Han et al. 2026</a>, <em>TierCheck: Tiered Checkpointing for Fault Tolerance in Large Language Model Training</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Checkmate</td>
@@ -2336,7 +2294,7 @@ simulation at 16K GPUs</td>
 <td style="text-align: left;">PyTorch asynchronous checkpoint,
 CheckFreq, GEMINI, all to in-memory storage</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" data-title="Checkmate: Zero Performance Overhead Model Checkpointing via Network Gradient Replication">Bhardwaj et al. (Checkmate)</a>)</td>
+style="text-align: left;"><label id="note-131" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" data-title="Checkmate: Zero Performance Overhead Model Checkpointing via Network Gradient Replication">Bhardwaj et al. (Checkmate)</a>, <em>Checkmate: Zero Performance Overhead Model Checkpointing via Network Gradient Replication</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">MoEvement</td>
@@ -2347,7 +2305,7 @@ recovery up to 31× faster; ETTR ≥ 0.94 at 10-min MTBF on the testbeds,
 simulator to 16,384 GPUs</td>
 <td style="text-align: left;">MoC-System; CheckFreq, GEMINI</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2412.15411" target="_blank" rel="noopener" data-title="Sparse Checkpointing for Fast and Reliable MoE Training" data-authors="Swapnil Gandhi, Christos Kozyrakis">Gandhi and Kozyrakis 2024</a>)</td>
+style="text-align: left;"><label id="note-132" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.15411" target="_blank" rel="noopener" data-title="Sparse Checkpointing for Fast and Reliable MoE Training" data-authors="Swapnil Gandhi, Christos Kozyrakis">Gandhi and Kozyrakis 2024</a>, <em>Sparse Checkpointing for Fast and Reliable MoE Training</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">CPSR</td>
@@ -2355,7 +2313,7 @@ style="text-align: left;">(<a class="cite" href="https://arxiv.org/abs/2412.1541
 <td style="text-align: left;">A30 and H100 servers</td>
 <td style="text-align: left;">recomputation-based recovery</td>
 <td
-style="text-align: left;">(<a class="cite" href="https://cis.temple.edu/~wu/research/publications/Publication_files/CPSR.pdf" target="_blank" rel="noopener" data-title="Rehabilitating over Recomputing: A Novel Failure Recovery Method for Large Model Training">Wang et al. (CPSR)</a>)</td>
+style="text-align: left;"><label id="note-133" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cis.temple.edu/~wu/research/publications/Publication_files/CPSR.pdf" target="_blank" rel="noopener" data-title="Rehabilitating over Recomputing: A Novel Failure Recovery Method for Large Model Training">Wang et al. (CPSR)</a>, <em>Rehabilitating over Recomputing: A Novel Failure Recovery Method for Large Model Training</em></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2604,30 +2562,30 @@ already contain the error.</li>
 <section id="further-reading" class="core">
 <h2>12. Further reading</h2>
 <ul>
-<li>Benoit et al., “Checkpointing à la Young/Daly: an overview”
-(<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>):
+<li>Benoit et al., “Checkpointing à la Young/Daly: an
+overview”<sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>:
 the derivation of §1, its accuracy for non-exponential failures, I/O
 contention and the silent-error formulas of §7, in nine pages.</li>
 <li>Kokolis et al., “Revisiting reliability in large-scale machine
-learning research clusters”
-(<a class="cite" href="https://arxiv.org/abs/2410.21680" target="_blank" rel="noopener" data-title="Revisiting Reliability in Large-Scale Machine Learning Research Clusters" data-authors="Apostolos Kokolis, Michael Kuchnik, John Hoffman, and 7 others">Kokolis et al. 2024</a>),
+learning research
+clusters”<sup class="sn-ref"><a href="#note-124" title="Same source as note 124">124</a></sup>,
 §3 and Appendix A: the expected ETTR with queueing and its comparison
 with Meta’s job data.</li>
 <li>Wang et al., “Gemini: fast failure recovery in distributed training
-with in-memory checkpoints”
-(<a class="cite" href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" data-title="Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints">Wang et al. 2023 (GEMINI)</a>),
+with in-memory
+checkpoints”<sup class="sn-ref"><a href="#note-127" title="Same source as note 127">127</a></sup>,
 §4–§5: placement of in-memory copies and the scheduling of checkpoint
 traffic (§4 here).</li>
-<li>Wan et al., “ByteCheckpoint”
-(<a class="cite" href="https://arxiv.org/abs/2407.20143" target="_blank" rel="noopener" data-title="ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development" data-authors="Borui Wan, Mingji Han, Yiyao Sheng, and 9 others">Wan et al. 2024</a>):
+<li>Wan et al.,
+“ByteCheckpoint”<sup class="sn-ref"><a href="#note-126" title="Same source as note 126">126</a></sup>:
 a production checkpointing system with load-time resharding, and the
 measured stall, save, and load times of a 405B model on 8,960 GPUs (§3,
 §6).</li>
-<li>Bhardwaj et al., “Checkmate”
-(<a class="cite" href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" data-title="Checkmate: Zero Performance Overhead Model Checkpointing via Network Gradient Replication">Bhardwaj et al. (Checkmate)</a>)
+<li>Bhardwaj et al.,
+“Checkmate”<sup class="sn-ref"><a href="#note-131" title="Same source as note 131">131</a></sup>
 and Gandhi and Kozyrakis, “Sparse checkpointing for fast and reliable
-MoE training”
-(<a class="cite" href="https://arxiv.org/abs/2412.15411" target="_blank" rel="noopener" data-title="Sparse Checkpointing for Fast and Reliable MoE Training" data-authors="Swapnil Gandhi, Christos Kozyrakis">Gandhi and Kozyrakis 2024</a>):
+MoE
+training”<sup class="sn-ref"><a href="#note-132" title="Same source as note 132">132</a></sup>:
 two different ways to make per-step checkpoints cheap (§5).</li>
 </ul>
 </section>
@@ -2735,6 +2693,6 @@ two different ways to make per-step checkpoints cheap (§5).</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.4 · 2026-12-07 · 168 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.5 · 2026-12-08 · 168 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

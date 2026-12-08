@@ -86,11 +86,14 @@ hr { border: 0; border-top: 1px solid var(--rule); }
 .sidenote, .marginnote { float: right; clear: right; width: var(--margin); margin-right: calc(-1 * (var(--margin) + var(--gap)));
   margin-top: 0.15rem; margin-bottom: 0.8rem; font: 0.78rem/1.38 var(--sans); color: var(--ink-3); position: relative; }
 .sidenote-number { counter-increment: sidenote; }
+/* two notes in a row (a bracket citing two papers): a comma keeps the counter numbers apart */
+.sidenote + label.sidenote-number::before { content: ","; font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); }
 .sidenote-number::after { content: counter(sidenote); font: 0.68rem var(--sans); vertical-align: super; line-height: 0; color: var(--ink-3); padding-left: 0.08em; }
 .sidenote::before { content: counter(sidenote) " "; font-weight: 600; color: var(--ink-2); }
 .sidenote .q { color: var(--ink-2); }
 .sidenote .src { display: block; margin-top: 0.15rem; }
-.sidenote .src a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .src a, .sidenote .cites a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.sidenote .cites em { color: var(--ink-2); }
 input.margin-toggle { display: none; }
 label.margin-toggle:not(.sidenote-number) { display: none; }
 label.sidenote-number { display: inline; }
@@ -196,10 +199,8 @@ svg .series { font: 600 11px var(--sans); }
 /* ---- iteration 2: glossary terms, background section, new figures */
 .term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--read); }
-
 .term-pop { position: absolute; z-index: 20; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); padding: 0.55rem 0.7rem; font: 0.82rem/1.42 var(--sans); border-radius: 3px; }
-
 .primer > h2 + p em { color: var(--ink-3); }
 .scene { display: block; width: 100%; max-width: 336px; cursor: pointer; image-rendering: pixelated; }
 .toplist { display: grid; gap: 0.3rem; max-width: 420px; margin-bottom: 1.2rem; }
@@ -264,7 +265,7 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 body { font: 400 var(--size)/1.65 var(--serif); font-variant-numeric: lining-nums proportional-nums; font-optical-sizing: auto; transition: background-color .25s, color .25s; }
 a { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-decoration-thickness: 1px; }
 a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
-.cite, .sidenote .src a { color: inherit; }
+.cite, .sidenote .src a, .sidenote .cites a { color: inherit; }
 :focus-visible { outline-color: var(--accent); }
 p, li { text-wrap: pretty; }
 h1 { font: 700 clamp(2rem, 4vw, 2.8rem)/1.06 var(--sans); letter-spacing: -0.045em; margin: 0 0 0.25em; }
@@ -393,6 +394,10 @@ table.comparability { font: 0.78rem/1.35 var(--sans); }
 table.comparability td, table.comparability th { vertical-align: top; }
 /* P1.3: wide figures start below any floated sidenotes of the preceding paragraph, so notes never overlap a plot. */
 .figure[data-widget] { clear: right; }
+
+/* A cell with several notes (a bracket citing two papers, or two claims): hovering a number shows that note only, so the popups do not stack on each other. */
+.content table td:has(.sidenote ~ .sidenote):hover .sidenote { display: none; }
+.content table td:has(.sidenote ~ .sidenote) label.sidenote-number:hover + input + .sidenote { display: block; }
 </style>
 <style>body{margin:0}</style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
@@ -431,7 +436,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Comparing CT encoders</h1>
 <p class="subtitle">benchmarks, evaluation protocols and reported metrics</p>
-<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds
@@ -455,26 +460,22 @@ data-def="Area under the receiver operating characteristic curve: the probabilit
 tabindex="0">AUROC</span> on CT-RATE’s 18 findings. The same released
 checkpoint is reported <span class="claim" src="2604.04133v1#S2.T1">at
 0.574 when another group trains a probe on its frozen
-features</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Moreno-Aguado et al. 2026, Table 1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>),
+features</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Moreno-Aguado et al. 2026, Table 1</a></span></span>,
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p8">at 0.7308 by
 its authors in zero-shot
 mode</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p8" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p8">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>
 and <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p9">0.7328
 when re-evaluated by another
-group</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p9" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p9">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>),
+group</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p9" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p9">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>,
 and <span class="claim" src="2606.24570v2#S4.T1">at 76.28 under a third
 group’s linear
-probe</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24570v2#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Khlaut et al. 2026a, Table 1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>).
+probe</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24570v2#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Khlaut et al. 2026a, Table 1</a></span></span>.
 Its F1 is reported <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p8">as 0.7069 by its
 authors</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2">2</a></sup>,
 and <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p9">as 0.3976
 when another group re-runs the same zero-shot
-classifier</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+classifier</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>.
 Merlin, an abdominal encoder, is reported on the same chest benchmark at
 <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p11">0.5931</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p11" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p11">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>
@@ -482,8 +483,7 @@ or <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p10">0.6617
 AUROC</span><label id="note-6" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p10" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p10">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>
 depending only on the wording of the prompts and at <span class="claim"
 src="2510.15042v3#S5.T1">0.8262 under COLIPRI’s
-multi-probe</span><label id="note-7" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Wald et al. 2025b, Table 1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>).
+multi-probe</span><label id="note-7" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Wald et al. 2025b, Table 1</a></span></span>.
 <a class="figref" href="#fig-spread">Figure 1</a> collects these
 values.</p>
 <div id="fig-spread" class="figure" data-widget="spread">
@@ -556,8 +556,7 @@ findings with their prevalences in the official validation set, from
 <span class="claim" src="2611.29167v1#A3.T9">7.44% for pericardial
 effusion</span><label id="note-8" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#A3.T9" target="_blank" rel="noopener" title="paragraph A3.T9">Wang et al. 2026d, Table 9</a></span></span>
 to <span class="claim" src="2611.29167v1#A3.T9">44.78% for lung
-nodules</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2611.29167" target="_blank" rel="noopener" data-title="Decoupling Perception from Generation for Agentic 3D CT Report Generation" data-authors="Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich">Wang et al. 2026d</a>),
+nodules</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>,
 and a synthetic classifier for each finding whose scores follow two
 Gaussian distributions, one for negative and one for positive cases.
 Choosing the distance between the two Gaussians fixes the AUROC. We use
@@ -623,8 +622,7 @@ tabindex="0">Sensitivity</span>, or recall, is TP / (TP + FN): <span
 class="claim"
 src="url_en-wikipedia-org-wiki-sensitivity-and-specificity#p2">the
 probability of a positive result given that the case is truly
-positive</span><label id="note-9" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/Sensitivity_and_specificity" target="_blank" rel="noopener" title="paragraph p2">Wikipedia, Sensitivity and specificity, Sensitivity and specificity</a></span></span>
-(<a class="cite" href="https://en.wikipedia.org/wiki/Sensitivity_and_specificity" target="_blank" rel="noopener" data-title="Sensitivity and specificity">Wikipedia, Sensitivity and specificity</a>).
+positive</span><label id="note-9" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/Sensitivity_and_specificity" target="_blank" rel="noopener" title="paragraph p2">Wikipedia, Sensitivity and specificity, Sensitivity and specificity</a></span></span>.
 <span class="term"
 data-def="The fraction of truly negative cases that a test calls negative (true negative rate). One minus specificity is the false positive rate."
 tabindex="0">Specificity</span> is TN / (TN + FP). One minus specificity
@@ -634,8 +632,7 @@ tabindex="0">Precision</span>, or positive predictive value, is TP / (TP
 + FP), and unlike the other two it <span class="claim"
 src="url_en-wikipedia-org-wiki-precision-and-recall#p7">depends on how
 common the finding
-is</span><label id="note-10" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/Precision_and_recall" target="_blank" rel="noopener" title="paragraph p7">Wikipedia, Precision and recall, Precision and recall</a></span></span>
-(<a class="cite" href="https://en.wikipedia.org/wiki/Precision_and_recall" target="_blank" rel="noopener" data-title="Precision and recall">Wikipedia, Precision and recall</a>).
+is</span><label id="note-10" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/Precision_and_recall" target="_blank" rel="noopener" title="paragraph p7">Wikipedia, Precision and recall, Precision and recall</a></span></span>.
 The dependence follows from Bayes’ rule. Write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
 for the <span class="term"
@@ -665,15 +662,13 @@ characteristic</em> (ROC) curve plots sensitivity against the false
 positive rate as the threshold sweeps from high to low. A classifier
 that guesses <span class="claim" src="pmc_PMC4349800#p20">traces the
 diagonal from (0, 0) to (1,
-1)</span><label id="note-11" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" title="paragraph p20">Saito and Rehmsmeier 2015, ROC: The ROC plot provides a model-wide evaluation of binary classifiers</a></span></span>
-(<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" data-title="The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets">Saito and Rehmsmeier 2015</a>).</p>
+1)</span><label id="note-11" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" title="paragraph p20">Saito and Rehmsmeier 2015, ROC: The ROC plot provides a model-wide evaluation of binary classifiers</a></span></span>.</p>
 <p>The area under this curve, AUROC, has a direct interpretation: it
 <span class="claim"
 src="url_en-wikipedia-org-wiki-receiver-operating-characteristic#p39">is
 the probability that the classifier ranks a randomly chosen positive
 case above a randomly chosen negative
-one</span><label id="note-12" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/Receiver_operating_characteristic" target="_blank" rel="noopener" title="paragraph p39">Wikipedia, Receiver operating characteristic, Probabilistic interpretation</a></span></span>
-(<a class="cite" href="https://en.wikipedia.org/wiki/Receiver_operating_characteristic" target="_blank" rel="noopener" data-title="Receiver operating characteristic">Wikipedia, Receiver operating characteristic</a>).
+one</span><label id="note-12" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/Receiver_operating_characteristic" target="_blank" rel="noopener" title="paragraph p39">Wikipedia, Receiver operating characteristic, Probabilistic interpretation</a></span></span>.
 Equivalently, it is the Mann–Whitney statistic: over all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub><msub><mi>n</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">n_1 n_0</annotation></semantics></math>
 pairs of a positive and a negative case, the fraction in which the
@@ -695,8 +690,7 @@ data-def="Area under the precision–recall curve. A classifier that guesses at 
 tabindex="0">AUPRC</span> is the area under it. Its chance level is not
 fixed: <span class="claim" src="pmc_PMC4349800#p35">a random
 classifier’s precision equals the share of positives, P / (P +
-N)</span><label id="note-14" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" title="paragraph p35">Saito and Rehmsmeier 2015, PRC: The PRC plot shows the relationship between precision and sensitivity, and its basel…</a></span></span>
-(<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" data-title="The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets">Saito and Rehmsmeier 2015</a>).
+N)</span><label id="note-14" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" title="paragraph p35">Saito and Rehmsmeier 2015, PRC: The PRC plot shows the relationship between precision and sensitivity, and its basel…</a></span></span>.
 AUPRC values are therefore only comparable at equal prevalence, and an
 AUPRC of 0.20 can be far above chance for a rare finding. In our
 synthetic model with AUROC 0.73, AUPRC is 0.199 at a prevalence of 7.44%
@@ -705,18 +699,15 @@ synthetic model with AUROC 0.73, AUPRC is 0.199 at a prevalence of 7.44%
 Saito and Rehmsmeier argue from such cases that <span class="claim"
 src="pmc_PMC4349800#p98">the PR plot is more informative than ROC on
 imbalanced
-data</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" title="paragraph p98">Saito and Rehmsmeier 2015, Re-analysis: PRC is more intuitive than other measures when tested on T1 and T2</a></span></span>
-(<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" data-title="The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets">Saito and Rehmsmeier 2015</a>).
+data</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" title="paragraph p98">Saito and Rehmsmeier 2015, Re-analysis: PRC is more intuitive than other measures when tested on T1 and T2</a></span></span>.
 For CT-RATE finding classification, only COLIPRI among the encoder
 papers read here reports AUPRC beside AUROC. Merlin reports <span
 class="claim" src="2406.06512v2#S2.F3">AUROC and AUPRC for its phenotype
-task</span><label id="note-16" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06512v2#S2.F3" target="_blank" rel="noopener" title="paragraph S2.F3">Blankemeier et al. 2024, Figure 3</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.06512" target="_blank" rel="noopener" data-title="Merlin: A Computed Tomography Vision-Language Foundation Model and Dataset" data-authors="Louis Blankemeier, Ashwin Kumar, Joseph Paul Cohen, and 37 others">Blankemeier et al. 2024</a>),
+task</span><label id="note-16" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06512v2#S2.F3" target="_blank" rel="noopener" title="paragraph S2.F3">Blankemeier et al. 2024, Figure 3</a></span></span>,
 and RAD-ChestCT’s paper reports average precision for its own
 classifier, noting that <span class="claim" src="2002.04752v3#p60">its
 baseline equals the frequency of positives for the
-abnormality</span><label id="note-17" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2002.04752v3#p60" target="_blank" rel="noopener" title="paragraph p60">Draelos et al. 2020, Section 2.5 Performance and Statistical Analysis</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2002.04752" target="_blank" rel="noopener" data-title="Machine-Learning-Based Multiple Abnormality Prediction with Large-Scale Chest Computed Tomography Volumes" data-authors="Rachel Lea Draelos, David Dov, Maciej A. Mazurowski, and 4 others">Draelos et al. 2020</a>).</p>
+abnormality</span><label id="note-17" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2002.04752v3#p60" target="_blank" rel="noopener" title="paragraph p60">Draelos et al. 2020, Section 2.5 Performance and Statistical Analysis</a></span></span>.</p>
 <h3 id="f1-and-its-variants">F1 and its variants</h3>
 <p>The <span class="term"
 data-def="The harmonic mean of precision and recall. Macro-F1 averages F1 over classes, so rare findings count as much as common ones."
@@ -725,13 +716,11 @@ sensitivity,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">TP</mtext><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">TP</mtext><mo>+</mo><mtext mathvariant="normal">FP</mtext><mo>+</mo><mtext mathvariant="normal">FN</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F_1 = 2\,\text{TP} / (2\,\text{TP} + \text{FP} + \text{FN})</annotation></semantics></math>.
 It <span class="claim" src="url_en-wikipedia-org-wiki-f-score#p2">weighs
 precision and recall symmetrically in one
-number</span><label id="note-18" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/F-score" target="_blank" rel="noopener" title="paragraph p2">Wikipedia, F-score, F-score</a></span></span>
-(<a class="cite" href="https://en.wikipedia.org/wiki/F-score" target="_blank" rel="noopener" data-title="F-score">Wikipedia, F-score</a>),
+number</span><label id="note-18" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/F-score" target="_blank" rel="noopener" title="paragraph p2">Wikipedia, F-score, F-score</a></span></span>,
 it ignores true negatives, and it depends on the threshold. It is also
 <span class="claim" src="1402.1892v2#S1.p3">asymmetric between the
 positive and the negative
-class</span><label id="note-19" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1402.1892v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Lipton et al. 2014, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1402.1892" target="_blank" rel="noopener" data-title="Thresholding Classifiers to Maximize F1 Score" data-authors="Zachary Chase Lipton, Charles Elkan, Balakrishnan Narayanaswamy">Lipton et al. 2014</a>):
+class</span><label id="note-19" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1402.1892v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Lipton et al. 2014, Section 1 Introduction</a></span></span>:
 the F1 of the negative class,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">TN</mtext><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">TN</mtext><mo>+</mo><mtext mathvariant="normal">FN</mtext><mo>+</mo><mtext mathvariant="normal">FP</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">2\,\text{TN}/(2\,\text{TN} + \text{FN} + \text{FP})</annotation></semantics></math>,
 is a different number, and for a rare finding a much larger one.</p>
@@ -756,13 +745,11 @@ tabindex="0">weighted F1</span>).</li>
 <li><em>Micro-F1</em>: pool TP, FP, and FN over all labels and compute
 one F1. It is <span class="claim" src="1402.1892v2#S1.p3">affected less
 by performance on rare
-labels</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/1402.1892" target="_blank" rel="noopener" data-title="Thresholding Classifiers to Maximize F1 Score" data-authors="Zachary Chase Lipton, Charles Elkan, Balakrishnan Narayanaswamy">Lipton et al. 2014</a>),
+labels</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>,
 and, contrary to a common misconception, <span class="claim"
 src="url_en-wikipedia-org-wiki-f-score#p48">it is not accuracy, because
 accuracy counts true
 negatives</span><label id="note-20" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/F-score" target="_blank" rel="noopener" title="paragraph p48">Wikipedia, F-score, Micro F1</a></span></span>
-(<a class="cite" href="https://en.wikipedia.org/wiki/F-score" target="_blank" rel="noopener" data-title="F-score">Wikipedia, F-score</a>)
 (<span class="term"
 data-def="F1 computed after pooling the true positives, false positives and false negatives of all labels. Common labels dominate it."
 tabindex="0">micro F1</span>).</li>
@@ -844,8 +831,7 @@ calibrated probabilities <span class="claim"
 src="1402.1892v2#Thmcorollary1.p1">a case should be called positive
 exactly when its probability is at least half the F1 that the optimal
 rule
-achieves</span><label id="note-22" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1402.1892v2#Thmcorollary1.p1" target="_blank" rel="noopener" title="paragraph Thmcorollary1.p1">Lipton et al. 2014, Section 4 Optimal Decision Regions for F1 Maximization</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1402.1892" target="_blank" rel="noopener" data-title="Thresholding Classifiers to Maximize F1 Score" data-authors="Zachary Chase Lipton, Charles Elkan, Balakrishnan Narayanaswamy">Lipton et al. 2014</a>),
+achieves</span><label id="note-22" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1402.1892v2#Thmcorollary1.p1" target="_blank" rel="noopener" title="paragraph Thmcorollary1.p1">Lipton et al. 2014, Section 4 Optimal Decision Regions for F1 Maximization</a></span></span>,
 so the optimal probability threshold is never above 0.5, and equals it
 only for a perfect classifier. The model is a simplification: real score
 distributions are skewed, have unequal variances, and differ between
@@ -872,8 +858,7 @@ release contains <span class="claim" src="2609.27511v2#S4.SS1.p2">25,692
 non-contrast studies from 21,304 patients, which correspond to 50,188
 three-dimensional volumes because one acquisition can be reconstructed
 several
-times</span><label id="note-23" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Myronenko et al. 2026, Section 4.1 Datasets</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+times</span><label id="note-23" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Myronenko et al. 2026, Section 4.1 Datasets</a></span></span>.
 A <em>study</em> is one CT acquisition. A <em>case</em> or <span
 class="term"
 data-def="One 3D image computed from a CT acquisition. One study can be reconstructed several times, with different kernels or slice thicknesses."
@@ -897,8 +882,7 @@ src="2609.27511v2#S5.SS1.p1">one image–report pair for each of the 1,564
 studies</span><label id="note-25" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation</a></span></span>.
 Jolia’s split table lists <span class="claim"
 src="2606.24570v2#A1.T6">1,564 test examples for
-CT-RATE</span><label id="note-26" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24570v2#A1.T6" target="_blank" rel="noopener" title="paragraph A1.T6">Khlaut et al. 2026a, Table 6</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>).
+CT-RATE</span><label id="note-26" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24570v2#A1.T6" target="_blank" rel="noopener" title="paragraph A1.T6">Khlaut et al. 2026a, Table 6</a></span></span>.
 VoxelFM, Pillar-0’s probe, and CT-SSG use 3,039. NV-Reason-CT,
 ORGANIC-3D, and LightAlign use 3,002. Scoring per reconstruction counts
 a study with three reconstructions three times, so studies with more
@@ -909,8 +893,7 @@ reports, 800 for training and 200 for
 validation</span><label id="note-27" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx2.p4" target="_blank" rel="noopener" title="paragraph Sx4.SSx2.p4">Hamamci et al. 2024b, Creating the CT-RATE dataset</a></span></span>,
 <span class="claim" src="2403.17834v5#Sx4.SSx2.p4">fine-tuned a RadBERT
 model on them and applied it to the remaining 24,692
-reports</span><sup class="sn-ref"><a href="#note-27" title="Same source as note 27">27</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>).
+reports</span><sup class="sn-ref"><a href="#note-27" title="Same source as note 27">27</a></sup>.
 <span class="claim" src="2403.17834v5#Sx4.SSx2.p4">A condition not
 mentioned in either the findings or the impression is labelled
 absent</span><sup class="sn-ref"><a href="#note-27" title="Same source as note 27">27</a></sup>,
@@ -930,8 +913,7 @@ but are imbalanced. In the official validation set, prevalence ranges
 from <span class="claim" src="2611.29167v1#A3.T9">7.44% for pericardial
 effusion</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>
 to <span class="claim" src="2611.29167v1#A3.T9">44.78% for lung
-nodules</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2611.29167" target="_blank" rel="noopener" data-title="Decoupling Perception from Generation for Agentic 3D CT Report Generation" data-authors="Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich">Wang et al. 2026d</a>),
+nodules</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>,
 with a mean over the 18 labels of 19.3% (computed from the same table).
 This range is why the choice of F1 variant changes the reported number
 so much (§3).</p>
@@ -941,8 +923,7 @@ src="2002.04752v3#p10">36,316 chest CT volumes from 19,993
 patients</span><label id="note-28" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2002.04752v3#p10" target="_blank" rel="noopener" title="paragraph p10">Draelos et al. 2020, abstract</a></span></span>,
 <span class="claim" src="2002.04752v3#p23">all without intravenous
 contrast, acquired from 2012 to
-2017</span><label id="note-29" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2002.04752v3#p23" target="_blank" rel="noopener" title="paragraph p23">Draelos et al. 2020, Section 2.1 Chest CT Data Set Preparation</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2002.04752" target="_blank" rel="noopener" data-title="Machine-Learning-Based Multiple Abnormality Prediction with Large-Scale Chest Computed Tomography Volumes" data-authors="Rachel Lea Draelos, David Dov, Maciej A. Mazurowski, and 4 others">Draelos et al. 2020</a>).
+2017</span><label id="note-29" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2002.04752v3#p23" target="_blank" rel="noopener" title="paragraph p23">Draelos et al. 2020, Section 2.1 Chest CT Data Set Preparation</a></span></span>.
 Its labels come from a rule-based extractor, <span class="claim"
 src="2002.04752v3#p37">Sentence Analysis for Radiology Label Extraction
 (SARLE)</span><label id="note-30" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2002.04752v3#p37" target="_blank" rel="noopener" title="paragraph p37">Draelos et al. 2020, Section 2.2 Automated image labeling through analysis of radiology reports</a></span></span>,
@@ -968,8 +949,7 @@ one</span><sup class="sn-ref"><a href="#note-32" title="Same source as note 32">
 giving 16 targets. CT-RATE’s authors <span class="claim"
 src="2403.17834v5#Sx4.SSx3.p1">score the merged calcification target
 with the higher of the two
-probabilities</span><label id="note-33" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx3.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx3.p1">Hamamci et al. 2024b, Adding external validation datasets to CT-RATE</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>).
+probabilities</span><label id="note-33" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx3.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx3.p1">Hamamci et al. 2024b, Adding external validation datasets to CT-RATE</a></span></span>.
 HLIP’s appendix shows a related mapping that <span class="claim"
 src="2505.21862v3#A2.SS1.p2">follows fVLM’s
 setup</span><label id="note-34" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.21862v3#A2.SS1.p2" target="_blank" rel="noopener" title="paragraph A2.SS1.p2">Zhao et al. 2025a, B.1 Chest CT</a></span></span>:
@@ -978,10 +958,8 @@ lymphadenopathy), leaves <span class="claim"
 src="2505.21862v3#A2.T5">mosaic attenuation
 unmatched</span><label id="note-35" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.21862v3#A2.T5" target="_blank" rel="noopener" title="paragraph A2.T5">Zhao et al. 2025a, Table 5</a></span></span>
 and maps both calcification labels to one target, so 15 CT-RATE labels
-land on 14 RAD-ChestCT targets
-(<a class="cite" href="https://arxiv.org/abs/2505.21862" target="_blank" rel="noopener" data-title="Towards Scalable Language-Image Pre-training for 3D Medical Imaging" data-authors="Chenhui Zhao, Yiwei Lyu, Asadur Chowdury, and 6 others">Zhao et al. 2025a</a>).
-But <span class="claim" src="2609.27511v2#S5.SS3.p1">some studies use
-alternative 16-label
+land on 14 RAD-ChestCT targets. But <span class="claim"
+src="2609.27511v2#S5.SS3.p1">some studies use alternative 16-label
 mappings</span><sup class="sn-ref"><a href="#note-32" title="Same source as note 32">32</a></sup>:
 fVLM’s <span class="claim" src="2609.27511v2#S5.SS3.SSS1.p3">released
 evaluator implements an alternative mapping and needs segmentation
@@ -1005,8 +983,7 @@ src="2609.27511v2#S5.SS2.p1">15,314 / 5,055 /
 5,125</span><sup class="sn-ref"><a href="#note-38" title="Same source as note 38">38</a></sup>,
 of which <span class="claim" src="2609.27511v2#S5.SS2.p1">5,082 have
 labels for the 30
-findings</span><sup class="sn-ref"><a href="#note-38" title="Same source as note 38">38</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).</p>
+findings</span><sup class="sn-ref"><a href="#note-38" title="Same source as note 38">38</a></sup>.</p>
 <p>Merlin’s own zero-shot benchmark differs from CT-RATE’s in three
 ways. Its 30 findings were <span class="claim"
 src="2406.06512v2#S4.SS4.p1">chosen with three
@@ -1017,8 +994,7 @@ absence
 phrases</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>,
 and <span class="claim" src="2406.06512v2#S4.SS4.p2">the same phrases
 are then used as the
-prompts</span><label id="note-40" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06512v2#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.06512" target="_blank" rel="noopener" data-title="Merlin: A Computed Tomography Vision-Language Foundation Model and Dataset" data-authors="Louis Blankemeier, Ashwin Kumar, Joseph Paul Cohen, and 37 others">Blankemeier et al. 2024</a>).
+prompts</span><label id="note-40" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06512v2#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks</a></span></span>.
 The labels are <span class="claim"
 src="2609.27511v2#S5.SS2.SSS1.p1">tri-state: positive, explicitly
 negative, or
@@ -1042,16 +1018,14 @@ Engine
 a pipeline that labels findings in reports with a language model,
 together with a probing protocol, RATE-Evals. RATE <span class="claim"
 src="2511.17803v1#S2.SS3.p1">extracted 202 findings from the Merlin
-cohort</span><label id="note-44" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">Agrawal et al. 2025b, Section 2.3 Pillar-0 Outperforms Foundation Models on External Test Sets</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2511.17803" target="_blank" rel="noopener" data-title="Pillar-0: A New Frontier for Radiology Foundation Models" data-authors="Kumar Krishna Agrawal, Longchao Liu, Long Lian, and 11 others">Agrawal et al. 2025b</a>),
+cohort</span><label id="note-44" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">Agrawal et al. 2025b, Section 2.3 Pillar-0 Outperforms Foundation Models on External Test Sets</a></span></span>,
 with labels from <span class="claim" src="2511.17803v1#A1.SS1.SSS1.p2">a
 single language model,
 Qwen3-30B-A3B</span><label id="note-45" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#A1.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.SSS1.p2">Agrawal et al. 2025b, A.1 RATE: Clinically Grounded Evaluation Framework, ‘A.1.1 RATE’</a></span></span>,
 and evaluates by linear probe. ORGANIC-3D reports that <span
 class="claim" src="2611.23529v1#S4.SS1.p1">the released label file
 leaves 74% of positive findings unlabelled and re-extracts the test
-labels</span><label id="note-46" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Liu et al. 2026b, Section 4.1 Datasets</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>).
+labels</span><label id="note-46" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Liu et al. 2026b, Section 4.1 Datasets</a></span></span>.
 “Merlin AUROC” can thus refer to 30 balanced findings with the original
 labels, 30 findings with re-extracted labels, or 202 RATE findings.</p>
 <details class="deep" id="label-sources"><summary>Label sources <span class="lvl-tag">Research level</span></summary>
@@ -1067,8 +1041,7 @@ encoders and report-derived labels share a source. VoxelFM’s authors
 suggest that Merlin’s edge on its own benchmark is <span class="claim"
 src="2604.04133v1#S2.SS1.p2">likely due to Merlin’s contrastive
 pre-training with the reports from which the 30 labels were
-derived</span><label id="note-47" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Moreno-Aguado et al. 2026, Section 2.1 Classification</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>).
+derived</span><label id="note-47" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Moreno-Aguado et al. 2026, Section 2.1 Classification</a></span></span>.
 Pillar-0’s authors criticise a different family of benchmarks, 2D visual
 question-answering sets, for <span class="claim"
 src="2511.17803v1#S1.p4">sharing the limitations of the models they
@@ -1110,8 +1083,7 @@ without training, CT-CLIP <span class="claim"
 src="2403.17834v5#Sx4.SSx5.p1">scores the image against a positive
 prompt such as “Consolidation is present.” and a negative prompt such as
 “Consolidation is not present.”, and applies a softmax to the two
-logits</span><label id="note-51" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx5.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx5.p1">Hamamci et al. 2024b, CT-CLIP for zero-shot multi-abnormality detection</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>).
+logits</span><label id="note-51" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx5.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx5.p1">Hamamci et al. 2024b, CT-CLIP for zero-shot multi-abnormality detection</a></span></span>.
 A <span class="term"
 data-def="Turns a list of scores into probabilities: exponentiate each score and divide by the sum. Dividing the scores by a temperature first makes the result sharper (small temperature) or flatter (large)."
 tabindex="0">softmax</span> turns the two scores (logits) into
@@ -1130,8 +1102,7 @@ tabindex="0">temperature</span>
 the CLIP paper, <span class="claim" src="2103.00020v1#S3.F4">prompt
 engineering and ensembling raised zero-shot classification performance
 by almost 5 points on average over 36
-datasets</span><label id="note-52" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2103.00020v1#S3.F4" target="_blank" rel="noopener" title="paragraph S3.F4">Radford et al. 2021, Figure 4</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener" data-title="Learning Transferable Visual Models From Natural Language Supervision" data-authors="Alec Radford, Jong Wook Kim, Chris Hallacy, and 9 others">Radford et al. 2021</a>).
+datasets</span><label id="note-52" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2103.00020v1#S3.F4" target="_blank" rel="noopener" title="paragraph S3.F4">Radford et al. 2021, Figure 4</a></span></span>.
 Three details of the recipe change the number it produces.</p>
 <p><em>The wording of the prompt.</em> CT-RATE’s authors <span
 class="claim" src="2403.17834v5#Sx2.SSx3.p3">evaluated seven prompt
@@ -1142,8 +1113,7 @@ performance</span><sup class="sn-ref"><a href="#note-53" title="Same source as n
 Jolia’s authors measured <span class="claim"
 src="2606.24570v2#S4.SS3.p1">a best-to-worst gap of up to 24 AUROC
 points across eight
-templates</span><label id="note-54" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24570v2#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Khlaut et al. 2026a, Section 4.3 Zero-shot classification</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>),
+templates</span><label id="note-54" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24570v2#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Khlaut et al. 2026a, Section 4.3 Zero-shot classification</a></span></span>,
 largest for Merlin and Pillar-0, and conclude that <span class="claim"
 src="2606.24570v2#S3.SS3.p3">prompt wording shifts model rankings, so
 comparisons depend on prompt choice rather than representation
@@ -1154,8 +1124,7 @@ AUROC with the pair “{finding} is present.” / “No
 {finding}.”</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>
 and <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p11">0.5931
 with CT-CLIP’s
-pair</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).</p>
+pair</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>.</p>
 <p><em>Short prompts or report-like prompts.</em> Encoders trained on
 full reports see long text during training, and <span class="claim"
 src="2606.24570v2#S3.SS3.p3">short prompts lie far from that
@@ -1167,8 +1136,7 @@ averaged</span><label id="note-56" for="sn-81" class="margin-toggle sidenote-num
 from a “short” scheme with <span class="claim"
 src="2510.15042v3#Pt0.A1.SS4.p4">templates “{abnormality} present” and
 “no {abnormality}
-present”</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>).
+present”</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>.
 On COLIPRI’s validation set, <span class="claim"
 src="2510.15042v3#S5.T3">short prompts reach 81.66 AUROC with its
 opposite-sentence loss and 74.09
@@ -1178,13 +1146,11 @@ work. ORGANIC-3D’s re-evaluation of Jolia shows the same split: <span
 class="claim" src="2611.23529v1#S3.T1">75.3 with short
 prompts</span><label id="note-58" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Liu et al. 2026b, Table 1</a></span></span>,
 <span class="claim" src="2611.23529v1#S3.T1">81.0 with long
-ones</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>).</p>
+ones</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>.</p>
 <p><em>Several prompts or one.</em> Merlin <span class="claim"
 src="2406.06512v2#S4.SS4.p2">averages cosine similarities over sets of
 presence and absence
-phrases</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2406.06512" target="_blank" rel="noopener" data-title="Merlin: A Computed Tomography Vision-Language Foundation Model and Dataset" data-authors="Louis Blankemeier, Ashwin Kumar, Joseph Paul Cohen, and 37 others">Blankemeier et al. 2024</a>).
+phrases</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>.
 Jolia averages eight general prompts <span class="claim"
 src="2606.24570v2#S4.SS3.p1">to remove validation-based prompt
 selection</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>.
@@ -1203,13 +1169,11 @@ data-def="Training only a linear classifier on top of a frozen encoder’s featu
 tabindex="0">linear probe</span> is the simplest: a <span class="claim"
 src="2202.10054v1#S1.F1">linear head trained while the feature extractor
 stays
-frozen</span><label id="note-59" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2202.10054v1#S1.F1" target="_blank" rel="noopener" title="paragraph S1.F1">Kumar et al. 2022, Figure 1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2202.10054" target="_blank" rel="noopener" data-title="Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution" data-authors="Ananya Kumar, Aditi Raghunathan, Robbie Jones, and 2 others">Kumar et al. 2022</a>).
+frozen</span><label id="note-59" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2202.10054v1#S1.F1" target="_blank" rel="noopener" title="paragraph S1.F1">Kumar et al. 2022, Figure 1</a></span></span>.
 Pillar-0’s RATE-Evals, for example, <span class="claim"
 src="2511.17803v1#A1.SS1.SSS2.p2">extract frozen embeddings and train a
 lightweight linear classifier per binary
-label</span><label id="note-60" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#A1.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.SSS2.p2">Agrawal et al. 2025b, A.1 RATE: Clinically Grounded Evaluation Framework, ‘A.1.2 Using RATE to evaluate any vis…</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2511.17803" target="_blank" rel="noopener" data-title="Pillar-0: A New Frontier for Radiology Foundation Models" data-authors="Kumar Krishna Agrawal, Longchao Liu, Long Lian, and 11 others">Agrawal et al. 2025b</a>).
+label</span><label id="note-60" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#A1.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.SSS2.p2">Agrawal et al. 2025b, A.1 RATE: Clinically Grounded Evaluation Framework, ‘A.1.2 Using RATE to evaluate any vis…</a></span></span>.
 Probes come in increasing capacity:</p>
 <ul>
 <li><em>Linear probe on a pooled vector</em> (Jolia, Pillar-0’s
@@ -1224,15 +1188,13 @@ blocks use attention and are not
 linear</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.
 With this setup, <span class="claim" src="2510.15042v3#S5.SS1.p2">most
 baselines reach AUROC above 80%, against about 75% in their original
-papers</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>).</li>
+papers</span><sup class="sn-ref"><a href="#note-61" title="Same source as note 61">61</a></sup>.</li>
 <li><em>Attention probe over all tokens</em>: VoxelFM <span
 class="claim" src="2604.04133v1#S2.SS1.p1">trains a single-layer
 Q-Former that cross-attends over all spatial
 tokens</span><label id="note-62" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Moreno-Aguado et al. 2026, Section 2.1 Classification</a></span></span>,
 <span class="claim" src="2604.04133v1#S2.F3">one per
-label</span><label id="note-63" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S2.F3" target="_blank" rel="noopener" title="paragraph S2.F3">Moreno-Aguado et al. 2026, Figure 3</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>).
+label</span><label id="note-63" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S2.F3" target="_blank" rel="noopener" title="paragraph S2.F3">Moreno-Aguado et al. 2026, Figure 3</a></span></span>.
 A Q-Former is a small transformer whose learned query vectors read the
 image tokens by cross-attention.</li>
 </ul>
@@ -1262,8 +1224,7 @@ Fine-tuning usually wins in distribution and is the expensive option. It
 is not always better: Kumar and colleagues found that <span
 class="claim" src="2202.10054v1#abstract">fine-tuning can be worse than
 linear probing out of
-distribution</span><label id="note-65" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2202.10054v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kumar et al. 2022, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2202.10054" target="_blank" rel="noopener" data-title="Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution" data-authors="Ananya Kumar, Aditi Raghunathan, Robbie Jones, and 2 others">Kumar et al. 2022</a>),
+distribution</span><label id="note-65" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2202.10054v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kumar et al. 2022, abstract</a></span></span>,
 because adapting the features to the training distribution can distort
 them for other distributions. RAD-ChestCT, used as an external test for
 CT-RATE-trained models, is such a shift.</p>
@@ -1272,8 +1233,7 @@ CT-RATE-trained models, is such a shift.</p>
 NV-Reason-CT <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p5">asks each finding with a uniform
 binary prompt and parses the Yes or No after its generated
-reasoning</span><label id="note-66" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p5" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p5">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+reasoning</span><label id="note-66" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p5" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p5">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>.
 Generated answers give a decision but no score, so AUROC needs a second
 mode: for its AUROC, NV-Reason-CT <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p6">disables thinking and applies a
@@ -1292,8 +1252,7 @@ so its CT-RATE classification uses no classification head but is not
 label-free. LightAlign’s table records this correctly by placing
 NV-Reason-CT among <span class="claim" src="2611.20000v4#S1.T1">the
 models trained with CT-RATE
-labels</span><label id="note-69" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.20000v4#S1.T1" target="_blank" rel="noopener" title="paragraph S1.T1">Sun et al. 2026, Table 1</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.20000" target="_blank" rel="noopener" data-title="What Matters for Cross-Modal Alignment" data-authors="Yipeng Sun, Jiajun Wang, Siyuan Mei, and 4 others">Sun et al. 2026</a>).</p>
+labels</span><label id="note-69" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.20000v4#S1.T1" target="_blank" rel="noopener" title="paragraph S1.T1">Sun et al. 2026, Table 1</a></span></span>.</p>
 <details class="deep" id="comparison-of-the-four-protocols"><summary>Comparison of the four protocols <span class="lvl-tag">Research level</span></summary>
 <p>The four protocols answer different questions, and a fair comparison
 holds the protocol fixed.</p>
@@ -1392,8 +1351,7 @@ F1</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">7
 and <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p3">thresholds
 may be fixed, calibrated on training-derived data, or optimised on
 public validation
-labels</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+labels</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>.
 This section shows how much each choice is worth, first on real numbers
 and then on the synthetic model.</p>
 <h3 id="the-threshold-rules-in-use">The threshold rules in use</h3>
@@ -1405,14 +1363,12 @@ abnormality’s threshold at the upper-left point of the ROC curve, using
 set</span><label id="note-72" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx7.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx7.p1">Hamamci et al. 2024b, Benchmarking the CT-CLIP models for multi-abnormality detection</a></span></span>,
 for <span class="claim" src="2403.17834v5#Sx4.SSx7.p1">all three
 evaluation sets and all
-models</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>).
+models</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>.
 The “validation set” is the set the results are reported on (§1), so the
 thresholds are tuned on a tenth of the test data. LightAlign reports its
 weighted F1 <span class="claim" src="2611.20000v4#S1.T1">at CT-CLIP’s
 ROC-corner
 threshold</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2611.20000" target="_blank" rel="noopener" data-title="What Matters for Cross-Modal Alignment" data-authors="Yipeng Sun, Jiajun Wang, Siyuan Mei, and 4 others">Sun et al. 2026</a>)
 to stay comparable.</li>
 <li><em>A fixed 0.5.</em> NV-Reason-CT <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p1">thresholds every continuous score
@@ -1430,16 +1386,14 @@ scored p, a fraction p is positive), so 0.5 sits at a different point of
 each label’s ROC curve. For a probe trained with cross-entropy, 0.5 is
 close to a calibrated probability threshold. VoxelFM’s probe F1 uses
 <span class="claim" src="2604.04133v1#S2.F3">a threshold of
-0.5</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>).</li>
+0.5</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>.</li>
 <li><em>F1-maximising on training data.</em> Rad-VL-JEPA <span
 class="claim" src="2611.29167v1#A1.SS2.SSS0.Px3.p1">fits one threshold
 per finding on a training
 partition</span><label id="note-74" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#A1.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph A1.SS2.SSS0.Px3.p1">Wang et al. 2026d, A.2 Answer Banks and Finding Calibration, ‘Finding-specific threshold calibration’</a></span></span>
 and <span class="claim" src="2611.29167v1#A1.SS2.SSS0.Px3.p1">chooses
 the threshold that maximises positive-class
-F1</span><sup class="sn-ref"><a href="#note-74" title="Same source as note 74">74</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2611.29167" target="_blank" rel="noopener" data-title="Decoupling Perception from Generation for Agentic 3D CT Report Generation" data-authors="Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich">Wang et al. 2026d</a>).</li>
+F1</span><sup class="sn-ref"><a href="#note-74" title="Same source as note 74">74</a></sup>.</li>
 <li><em>Calibrated ensembles.</em> AnyMC3D, which NV-Reason-CT excludes
 from its comparison, reports <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px2.p1">macro-F1 0.646 with class-specific
@@ -1458,8 +1412,7 @@ points</span><sup class="sn-ref"><a href="#note-2" title="Same source as note 2"
 NV-Reason-CT, running the same checkpoint with the same prompt, reports
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p9">macro-F1
 0.3976 at AUROC
-0.7328</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+0.7328</span><sup class="sn-ref"><a href="#note-3" title="Same source as note 3">3</a></sup>.
 The AUROCs agree to 0.002 and the F1s differ by 0.31, yet both are
 correct.</p>
 <p>The synthetic model reproduces the gap. Give each of the 18 labels
@@ -1472,8 +1425,7 @@ two averaging conventions applied to one classifier of this quality are
 enough to explain both published numbers. Copies of the original table
 carry the same signature: fVLM lists CT-CLIP with <span class="claim"
 src="2501.14548v1#S4.T2">weighted F1 69.1 and precision
-30.6</span><label id="note-76" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.14548v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Shui et al. 2025, Table 2</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2501.14548" target="_blank" rel="noopener" data-title="Large-scale and Fine-grained Vision-language Pre-training for Enhanced CT Image Understanding" data-authors="Zhongyi Shui, Jianpeng Zhang, Weiwei Cao, and 8 others">Shui et al. 2025</a>),
+30.6</span><label id="note-76" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.14548v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Shui et al. 2025, Table 2</a></span></span>,
 and its own model with <span class="claim"
 src="2501.14548v1#S4.T2">weighted F1 75.1 and precision
 37.9</span><sup class="sn-ref"><a href="#note-76" title="Same source as note 76">76</a></sup>:
@@ -1517,8 +1469,7 @@ Lipton and colleagues show a related property for calibrated scores:
 <span class="claim" src="1402.1892v2#S1.p5">the difference between
 perfect predictions and optimally thresholded random guesses depends
 strongly on the base
-rate</span><label id="note-77" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1402.1892v2#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Lipton et al. 2014, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1402.1892" target="_blank" rel="noopener" data-title="Thresholding Classifiers to Maximize F1 Score" data-authors="Zachary Chase Lipton, Charles Elkan, Balakrishnan Narayanaswamy">Lipton et al. 2014</a>).
+rate</span><label id="note-77" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1402.1892v2#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Lipton et al. 2014, Section 1 Introduction</a></span></span>.
 Rare labels have a low floor and a wide range; common labels a high
 floor. A macro-F1 is therefore partly a statement about the prevalence
 mix of the benchmark.</p>
@@ -1538,8 +1489,7 @@ counted as test-set tuning (§6).</li>
 <p>Merlin’s zero-shot benchmark sidesteps the prevalence problem by
 <span class="claim" src="2406.06512v2#S4.SS4.p1">balancing positives and
 negatives for each
-finding</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2406.06512" target="_blank" rel="noopener" data-title="Merlin: A Computed Tomography Vision-Language Foundation Model and Dataset" data-authors="Louis Blankemeier, Ashwin Kumar, Joseph Paul Cohen, and 37 others">Blankemeier et al. 2024</a>).
+finding</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>.
 At 50% prevalence and the symmetric threshold, positive F1, negative F1,
 and weighted F1 coincide in the symmetric binormal model, and F1 has a
 common chance level across findings. The price is that precision and F1
@@ -1585,8 +1535,7 @@ smaller than it is.</p>
 <h3 id="sources-of-variation">Sources of variation</h3>
 <p><span class="claim" src="2103.03098v1#S2.p1">A benchmark result
 should be considered the realisation of a random
-variable</span><label id="note-78" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2103.03098v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Bouthillier et al. 2021, Section 2 The variance in ML benchmarks</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2103.03098" target="_blank" rel="noopener" data-title="Accounting for Variance in Machine Learning Benchmarks" data-authors="Xavier Bouthillier, Pierre Delaunay, Mirko Bronzi, and 14 others">Bouthillier et al. 2021</a>).
+variable</span><label id="note-78" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2103.03098v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Bouthillier et al. 2021, Section 2 The variance in ML benchmarks</a></span></span>.
 Its variation has two kinds of source: the <em>test sample</em>, meaning
 which patients ended up in the test set, and the <em>training run</em>,
 meaning the random seed, data order, augmentation, and hyperparameter
@@ -1604,8 +1553,7 @@ possible</span><label id="note-80" for="sn-129" class="margin-toggle sidenote-nu
 <p>The CT papers report one or the other, rarely both. Jolia reports
 <span class="claim" src="2606.24570v2#S4.SS1.p3">mean ± standard
 deviation over five seeds for Jolia and its CLIP
-baseline</span><label id="note-81" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24570v2#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">Khlaut et al. 2026a, Section 4.1 Experimental Setup</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>):
+baseline</span><label id="note-81" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24570v2#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">Khlaut et al. 2026a, Section 4.1 Experimental Setup</a></span></span>:
 its own CT-RATE linear-probe value is <span class="claim"
 src="2606.24570v2#S4.T1">86.44 ±
 0.03</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>.
@@ -1614,27 +1562,22 @@ when retrained. It says nothing about the test sample, whose 95%
 half-width is of the order of 0.5 to 1 point, more than ten times larger
 (below). COLIPRI reports <span class="claim"
 src="2510.15042v3#S5.T1">95% intervals from 100 bootstrap
-samples</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">7</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>),
+samples</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">7</a></sup>,
 Merlin <span class="claim" src="2406.06512v2#S4.SS9.p1">1,000 bootstrap
-samples</span><label id="note-82" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06512v2#S4.SS9.p1" target="_blank" rel="noopener" title="paragraph S4.SS9.p1">Blankemeier et al. 2024, Section 4.9 Statistical Analysis</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.06512" target="_blank" rel="noopener" data-title="Merlin: A Computed Tomography Vision-Language Foundation Model and Dataset" data-authors="Louis Blankemeier, Ashwin Kumar, Joseph Paul Cohen, and 37 others">Blankemeier et al. 2024</a>),
+samples</span><label id="note-82" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06512v2#S4.SS9.p1" target="_blank" rel="noopener" title="paragraph S4.SS9.p1">Blankemeier et al. 2024, Section 4.9 Statistical Analysis</a></span></span>,
 CT-RATE’s authors <span class="claim"
 src="2403.17834v5#Sx4.SSx7.p3">1,000 bootstrap iterations sampling
 volumes with
-replacement</span><label id="note-83" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx7.p3" target="_blank" rel="noopener" title="paragraph Sx4.SSx7.p3">Hamamci et al. 2024b, Benchmarking the CT-CLIP models for multi-abnormality detection</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>),
+replacement</span><label id="note-83" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx7.p3" target="_blank" rel="noopener" title="paragraph Sx4.SSx7.p3">Hamamci et al. 2024b, Benchmarking the CT-CLIP models for multi-abnormality detection</a></span></span>,
 and VoxelFM <span class="claim"
 src="2604.04133v1#S4.SS6.p1">Hanley–McNeil standard errors for
 AUROC</span><label id="note-84" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S4.SS6.p1" target="_blank" rel="noopener" title="paragraph S4.SS6.p1">Moreno-Aguado et al. 2026, Section 4.6 Statistical Methods</a></span></span>
 and <span class="claim" src="2604.04133v1#S4.SS6.p1">10,000 bootstrap
 resamples for
-F1</span><sup class="sn-ref"><a href="#note-84" title="Same source as note 84">84</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>).
+F1</span><sup class="sn-ref"><a href="#note-84" title="Same source as note 84">84</a></sup>.
 Rad-VL-JEPA is the one paper in the set that states <span class="claim"
 src="2611.29167v1#S4.SS1.SSS0.Px2.p1">paired patient-bootstrap
-intervals</span><label id="note-85" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px2.p1">Wang et al. 2026d, Section 4.1 Experimental setup, ‘Evaluation’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.29167" target="_blank" rel="noopener" data-title="Decoupling Perception from Generation for Agentic 3D CT Report Generation" data-authors="Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich">Wang et al. 2026d</a>).</p>
+intervals</span><label id="note-85" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px2.p1">Wang et al. 2026d, Section 4.1 Experimental setup, ‘Evaluation’</a></span></span>.</p>
 <h3 id="interval-width">Interval width</h3>
 <p>Hanley and McNeil’s standard error of an AUROC
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
@@ -1660,8 +1603,7 @@ calcification labels with each other), so an unlucky draw of patients
 moves several labels together. Second, and specific to CT-RATE, the
 cases are not independent: the 3,002 reconstructions come from <span
 class="claim" src="2609.27511v2#S5.SS1.p1">1,564 studies of 1,304
-patients</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+patients</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>.
 Two reconstructions of one study are nearly the same image with the same
 labels. A bootstrap that resamples volumes, as CT-RATE’s does, treats
 them as two pieces of evidence. The independent unit is the patient:
@@ -1700,10 +1642,8 @@ permutations</span><sup class="sn-ref"><a href="#note-83" title="Same source as 
 while its Results state <span class="claim"
 src="2403.17834v5#Sx2.SSx3.p5">a two-sided unpaired permutation
 test</span><label id="note-86" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx3.p5" target="_blank" rel="noopener" title="paragraph Sx2.SSx3.p5">Hamamci et al. 2024b, Surpassing supervised levels with CT-CLIP’s zero-shot multi-abnormality detection</a></span></span>
-for the same comparison
-(<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>).
-VoxelFM compares models with <span class="claim"
-src="2604.04133v1#S4.SS6.p1">a t-test
+for the same comparison. VoxelFM compares models with <span
+class="claim" src="2604.04133v1#S4.SS6.p1">a t-test
 statistic</span><sup class="sn-ref"><a href="#note-84" title="Same source as note 84">84</a></sup>,
 and Merlin’s <span class="claim" src="2406.06512v2#S4.SS9.p1">p-values
 are
@@ -1725,8 +1665,7 @@ alone. Hidden stratification adds a different caution: <span
 class="claim" src="1909.12475v2#S1.p3">aggregate measures such as AUROC
 can be dominated by larger subsets, hiding a subset in which performance
 is
-poor</span><label id="note-87" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.12475v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Oakden-Rayner et al. 2019, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1909.12475" target="_blank" rel="noopener" data-title="Hidden Stratification Causes Clinically Meaningful Failures in Machine Learning for Medical Imaging" data-authors="Luke Oakden-Rayner, Jared Dunnmon, Gustavo Carneiro, Christopher Ré">Oakden-Rayner et al. 2019</a>),
+poor</span><label id="note-87" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.12475v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Oakden-Rayner et al. 2019, Section 1 Introduction</a></span></span>,
 with <span class="claim" src="1909.12475v2#S1.p4">differences of up to
 20% on clinically important
 subsets</span><label id="note-88" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.12475v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Oakden-Rayner et al. 2019, Section 1 Introduction</a></span></span>
@@ -1754,36 +1693,30 @@ below 0.2.</p>
 penalty and <span class="claim"
 src="url_en-wikipedia-org-wiki-bleu#p2">takes no account of
 intelligibility or
-grammar</span><label id="note-89" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/BLEU" target="_blank" rel="noopener" title="paragraph p2">Wikipedia, BLEU, BLEU</a></span></span>
-(<a class="cite" href="https://en.wikipedia.org/wiki/BLEU" target="_blank" rel="noopener" data-title="BLEU">Wikipedia, BLEU</a>).
+grammar</span><label id="note-89" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/BLEU" target="_blank" rel="noopener" title="paragraph p2">Wikipedia, BLEU, BLEU</a></span></span>.
 It <span class="claim" src="1904.09675v3#S1.p1">simply counts n-gram
 overlap between candidate and
-reference</span><label id="note-90" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.09675v3#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Zhang et al. 2019, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1904.09675" target="_blank" rel="noopener" data-title="BERTScore: Evaluating Text Generation with BERT" data-authors="Tianyi Zhang, Varsha Kishore, Felix Wu, and 2 others">Zhang et al. 2019</a>).
+reference</span><label id="note-90" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.09675v3#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Zhang et al. 2019, Section 1 Introduction</a></span></span>.
 ROUGE-L measures the longest common subsequence. Exact-overlap metrics
 such as BLEU and ROUGE <span class="claim" src="2406.16845v2#S1.p2">fail
 to capture negation or
-synonyms</span><label id="note-91" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.16845v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhao et al. 2024, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2406.16845" target="_blank" rel="noopener" data-title="RaTEScore: A Metric for Radiology Report Generation" data-authors="Weike Zhao, Chaoyi Wu, Xiaoman Zhang, and 3 others">Zhao et al. 2024</a>):
+synonyms</span><label id="note-91" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.16845v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhao et al. 2024, Section 1 Introduction</a></span></span>:
 “no pleural effusion” and “pleural effusion” share most of their words.
 BERTScore replaces exact matches by <span class="claim"
 src="1904.09675v3#S1.p2">the cosine similarity of contextual token
-embeddings</span><label id="note-92" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.09675v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhang et al. 2019, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/1904.09675" target="_blank" rel="noopener" data-title="BERTScore: Evaluating Text Generation with BERT" data-authors="Tianyi Zhang, Varsha Kishore, Felix Wu, and 2 others">Zhang et al. 2019</a>),
+embeddings</span><label id="note-92" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1904.09675v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhang et al. 2019, Section 1 Introduction</a></span></span>,
 which handles synonyms but not the clinical weight of a missed finding.
 NV-Reason-CT’s authors add a CT-specific reason for caution: n-gram
 metrics are <span class="claim"
 src="2609.27511v2#S5.SS1.SSS2.p3">sensitive to clinically
 inconsequential differences in terminology, sentence order, section
 organisation and report
-length</span><label id="note-93" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS2.p3">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>),
+length</span><label id="note-93" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS2.p3">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’</a></span></span>,
 and CT-RATE’s references are free-text reports by many radiologists.
 CT-RATE’s own authors <span class="claim"
 src="2403.17834v5#Sx2.SSx7.p5">excluded language generation metrics
 because they are limited in capturing clinical
-fidelity</span><label id="note-94" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx7.p5" target="_blank" rel="noopener" title="paragraph Sx2.SSx7.p5">Hamamci et al. 2024b, Surpassing other multimodal AI assistants with CT-CHAT</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>).</p>
+fidelity</span><label id="note-94" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx7.p5" target="_blank" rel="noopener" title="paragraph Sx2.SSx7.p5">Hamamci et al. 2024b, Surpassing other multimodal AI assistants with CT-CHAT</a></span></span>.</p>
 <h3 id="labeller-based-clinical-metrics">Labeller-based clinical
 metrics</h3>
 <p>The clinical metrics run a labeller over the generated text and
@@ -1804,14 +1737,12 @@ out.</p>
 that <span class="claim" src="2611.38834v1#S4.SS4.SSS0.Px2.p1">CE-F1
 cannot separate a false negation from leaving X unmentioned either, as
 its binary labels treat both as
-negative</span><label id="note-96" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.38834v1#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px2.p1">Li et al. 2026b, Section 4.4 Analysis, ‘False negations in existing metrics’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.38834" target="_blank" rel="noopener" data-title="Positive, Negative, or Unmentioned: Constrained 3D CT Report Generation via Masked Diffusion" data-authors="Dongchen Li, Jitao Liang, Yucheng Chen, and 3 others">Li et al. 2026b</a>).
+negative</span><label id="note-96" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.38834v1#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px2.p1">Li et al. 2026b, Section 4.4 Analysis, ‘False negations in existing metrics’</a></span></span>.
 In a test on 504 reference reports in which one present finding was
 either left unmentioned or denied, <span class="claim"
 src="2611.38834v1#A4.SS0.SSS0.Px4.p1">CE-F1, RadGraph F1, and RaTEScore
 score the two edits nearly the
-same</span><label id="note-97" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.38834v1#A4.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph A4.SS0.SSS0.Px4.p1">Li et al. 2026b, Appendix D Evaluation Details, ‘Controlled edits’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.38834" target="_blank" rel="noopener" data-title="Positive, Negative, or Unmentioned: Constrained 3D CT Report Generation via Masked Diffusion" data-authors="Dongchen Li, Jitao Liang, Yucheng Chen, and 3 others">Li et al. 2026b</a>),
+same</span><label id="note-97" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.38834v1#A4.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph A4.SS0.SSS0.Px4.p1">Li et al. 2026b, Appendix D Evaluation Details, ‘Controlled edits’</a></span></span>,
 on five findings and with the CT-RATE RadBERT labeller. P3.3 §4 covers
 the generated-report side.</p>
 <p>Four details decide what these numbers mean.</p>
@@ -1821,8 +1752,7 @@ Rad-VL-JEPA states the definitions: <span class="claim"
 src="2611.29167v1#A2.SS4.p1">micro-F1 pools all volume–finding
 decisions; precision, recall and macro-F1 are unweighted means over the
 18
-findings</span><label id="note-98" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#A2.SS4.p1" target="_blank" rel="noopener" title="paragraph A2.SS4.p1">Wang et al. 2026d, B.4 Report Generation</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.29167" target="_blank" rel="noopener" data-title="Decoupling Perception from Generation for Agentic 3D CT Report Generation" data-authors="Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich">Wang et al. 2026d</a>).
+findings</span><label id="note-98" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#A2.SS4.p1" target="_blank" rel="noopener" title="paragraph A2.SS4.p1">Wang et al. 2026d, B.4 Report Generation</a></span></span>.
 The difference is large: MonteRET reports <span class="claim"
 src="2609.27511v2#S5.SS1.SSS2.p17">micro-F1 0.420, against an unweighted
 mean of its per-label F1 values of
@@ -1830,8 +1760,7 @@ mean of its per-label F1 values of
 and Astra <span class="claim"
 src="2609.27511v2#S5.SS1.SSS2.p18">micro-F1 0.5502, against about 0.484
 macro digitised from its per-label
-bars</span><label id="note-100" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p18" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS2.p18">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+bars</span><label id="note-100" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p18" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS2.p18">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’</a></span></span>.
 In Rad-VL-JEPA’s own report table, MedGemma 1.5 scores <span
 class="claim" src="2611.29167v1#S4.T2">0.221 micro and 0.192
 macro</span><label id="note-101" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Wang et al. 2026d, Table 2</a></span></span>.</p>
@@ -1849,8 +1778,7 @@ reports</span><label id="note-103" for="sn-161" class="margin-toggle sidenote-nu
 and the gap between two models stayed <span class="claim"
 src="2605.30984v2#S5.T3">about the same under every extractor (+0.287
 with
-RadBERT)</span><label id="note-104" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Maye-Lasserre et al. 2026, Table 3</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2605.30984" target="_blank" rel="noopener" data-title="Generating Reports or Repeating Templates? Measuring and Mitigating Template Collapse in 3D CT Report Generation" data-authors="Tom Maye-Lasserre, Yitong Li, Bailiang Jian, and 3 others">Maye-Lasserre et al. 2026</a>).
+RadBERT)</span><label id="note-104" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Maye-Lasserre et al. 2026, Table 3</a></span></span>.
 Agreement on reference reports does not guarantee agreement on generated
 reports, whose style differs, but the check is the kind every report
 metric should come with.</p>
@@ -1882,8 +1810,7 @@ uses a language model trained to count clinically significant errors and
 matched findings, and <span class="claim"
 src="acl_2024.findings-emnlp.21#p30">its score rewards matched findings
 and balances them against clinically significant
-errors</span><label id="note-109" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2024.findings-emnlp.21.pdf" target="_blank" rel="noopener" title="paragraph p30">Ostmeier et al. 2024 (GREEN), Section 3.2 GREEN Score</a></span></span>
-(<a class="cite" href="https://aclanthology.org/2024.findings-emnlp.21.pdf" target="_blank" rel="noopener" data-title="GREEN: Generative Radiology Report Evaluation and Error Notation">Ostmeier et al. 2024 (GREEN)</a>).
+errors</span><label id="note-109" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2024.findings-emnlp.21.pdf" target="_blank" rel="noopener" title="paragraph p30">Ostmeier et al. 2024 (GREEN), Section 3.2 GREEN Score</a></span></span>.
 Its authors tested it <span class="claim"
 src="acl_2024.findings-emnlp.21#p15">zero-shot on abdominal CT
 reports</span><label id="note-110" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2024.findings-emnlp.21.pdf" target="_blank" rel="noopener" title="paragraph p15">Ostmeier et al. 2024 (GREEN), Section 1 Introduction</a></span></span>,
@@ -1899,8 +1826,7 @@ been validated on that kind of report.</p>
 and text metrics hide: report generators <span class="claim"
 src="2605.30984v2#S1.p2">converge to a small set of generic report
 templates instead of patient-specific
-reports</span><label id="note-111" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Maye-Lasserre et al. 2026, Section 1 Introduction</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2605.30984" target="_blank" rel="noopener" data-title="Generating Reports or Repeating Templates? Measuring and Mitigating Template Collapse in 3D CT Report Generation" data-authors="Tom Maye-Lasserre, Yitong Li, Bailiang Jian, and 3 others">Maye-Lasserre et al. 2026</a>).
+reports</span><label id="note-111" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Maye-Lasserre et al. 2026, Section 1 Introduction</a></span></span>.
 Across the baselines they evaluate, <span class="claim"
 src="2605.30984v2#S5.SS1.p1">scores from natural-language-processing
 (NLP) metrics are high while macro-F1 stays below
@@ -1917,8 +1843,7 @@ replaced: <span class="claim"
 src="2607.22771v3#S5.SS5.p2">clinical-efficacy F1 (CE-F1, the
 labeller-based F1 above) drops from 0.42 with the real image to 0.20
 under noise and 0.28 under shuffled
-images</span><label id="note-114" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.SS5.p2" target="_blank" rel="noopener" title="paragraph S5.SS5.p2">Liang et al. 2026b, Section 5.5 The floor control</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2607.22771" target="_blank" rel="noopener" data-title="When Do Cheap Probes Predict Expensive Training? Probing 3D-CT Encoders for Text Generation" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026b</a>).
+images</span><label id="note-114" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.SS5.p2" target="_blank" rel="noopener" title="paragraph S5.SS5.p2">Liang et al. 2026b, Section 5.5 The floor control</a></span></span>.
 A clinical F1 of about 0.2 is therefore reachable on CT-RATE <em>without
 reading the scan</em>, from the prior over findings alone. Several
 published generators score near that floor: CT-CHAT’s macro-F1 is <span
@@ -1934,8 +1859,7 @@ on a question-answering benchmark built on CT-RATE volumes, with a
 different design: a language model that sees only the question scores
 <span class="claim" src="2612.03972v1#abstract">60.9% under a jury,
 against 49.7% for
-CT-CHAT</span><label id="note-116" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.03972v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kilicarslan 2026, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2612.03972" target="_blank" rel="noopener" data-title="The Value of the CT in the Scores: A Text-Only Baseline and a Multimodal LLM CT Reader on CT-SpatialVQA" data-authors="Burak Kilicarslan">Kilicarslan 2026</a>).
+CT-CHAT</span><label id="note-116" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.03972v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kilicarslan 2026, abstract</a></span></span>.
 It is a different task, one model and one jury, so the two floors are
 not comparable. P4.4 §6 gives the numbers and limits.</p>
 <details class="deep" id="report-scores-and-encoder-quality"><summary>Report scores and encoder quality <span class="lvl-tag">Research level</span></summary>
@@ -1945,8 +1869,7 @@ VoxelFM found that <span class="claim" src="2604.04133v1#S2.SS6.p2">for
 all models, report-generation F1 was substantially worse than the F1 of
 probe classifiers trained on the same labels, and the probes won on
 every one of the 18
-findings</span><label id="note-117" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S2.SS6.p2" target="_blank" rel="noopener" title="paragraph S2.SS6.p2">Moreno-Aguado et al. 2026, Section 2.6 Report Generation</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>).
+findings</span><label id="note-117" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S2.SS6.p2" target="_blank" rel="noopener" title="paragraph S2.SS6.p2">Moreno-Aguado et al. 2026, Section 2.6 Report Generation</a></span></span>.
 Its report F1s (<span class="claim" src="2604.04133v1#S2.SS6.p2">0.432
 for VoxelFM, 0.327 for
 Merlin</span><sup class="sn-ref"><a href="#note-117" title="Same source as note 117">117</a></sup>,
@@ -1988,8 +1911,7 @@ tabindex="0">data leakage</span> as <span class="claim"
 src="2207.07048v1#S2.SS1.p1">a spurious relationship between the inputs
 and the target that arises as an artefact of data collection, sampling
 or
-preprocessing</span><label id="note-118" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2207.07048v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Kapoor and Narayanan 2022, Section 2.1 Data leakage causes irreproducible results</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2207.07048" target="_blank" rel="noopener" data-title="Leakage and the Reproducibility Crisis in ML-based Science" data-authors="Sayash Kapoor, Arvind Narayanan">Kapoor and Narayanan 2022</a>).
+preprocessing</span><label id="note-118" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2207.07048v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Kapoor and Narayanan 2022, Section 2.1 Data leakage causes irreproducible results</a></span></span>.
 In their survey of reproducibility failures, <span class="claim"
 src="2207.07048v1#S2.SS1.p4">leakage was a pitfall in every field
 examined</span><label id="note-119" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2207.07048v1#S2.SS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS1.p4">Kapoor and Narayanan 2022, Section 2.1 Data leakage causes irreproducible results</a></span></span>.
@@ -2002,8 +1924,7 @@ is therefore selected on the test set.</p>
 <li><em>Prompts.</em> CT-RATE’s authors <span class="claim"
 src="2403.17834v5#Sx4.SSx5.p2">evaluated seven prompts by their
 classification scores and applied the most effective
-one</span><label id="note-120" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx5.p2" target="_blank" rel="noopener" title="paragraph Sx4.SSx5.p2">Hamamci et al. 2024b, CT-CLIP for zero-shot multi-abnormality detection</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2403.17834" target="_blank" rel="noopener" data-title="Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Chenyu Wang, and 27 others">Hamamci et al. 2024b</a>).
+one</span><label id="note-120" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx5.p2" target="_blank" rel="noopener" title="paragraph Sx4.SSx5.p2">Hamamci et al. 2024b, CT-CLIP for zero-shot multi-abnormality detection</a></span></span>.
 The paper names no separate split for this comparison, and the
 bootstrapped scores of its prompt comparison appear to be those of the
 validation set, which is also its test set. NV-Reason-CT is explicit
@@ -2011,12 +1932,10 @@ that its Merlin prompt <span class="claim"
 src="2609.27511v2#S5.SS2.SSS1.p1">was selected after prompt exploration
 on the same released test cohort and should be regarded as a
 test-prompt-tuned
-estimate</span><sup class="sn-ref"><a href="#note-41" title="Same source as note 41">41</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>).
+estimate</span><sup class="sn-ref"><a href="#note-41" title="Same source as note 41">41</a></sup>.
 Jolia averages over prompts <span class="claim"
 src="2606.24570v2#S4.SS3.p1">to eliminate validation-based prompt
-selection</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>).</li>
+selection</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>.</li>
 <li><em>Thresholds.</em> CT-RATE’s thresholds use <span class="claim"
 src="2403.17834v5#Sx4.SSx7.p1">10% of each validation
 set</span><sup class="sn-ref"><a href="#note-72" title="Same source as note 72">72</a></sup>
@@ -2031,24 +1950,20 @@ clean: it <span class="claim"
 src="2510.15042v3#Pt0.A1.SS1.SSSx1.p3">divides the official training
 split into a train and a validation set and uses the official validation
 split as
-test</span><label id="note-121" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#Pt0.A1.SS1.SSSx1.p3" target="_blank" rel="noopener" title="paragraph Pt0.A1.SS1.SSSx1.p3">Wald et al. 2025b, Appendix 0.A Development framework, ‘CT-RATE’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>).
+test</span><label id="note-121" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#Pt0.A1.SS1.SSSx1.p3" target="_blank" rel="noopener" title="paragraph Pt0.A1.SS1.SSSx1.p3">Wald et al. 2025b, Appendix 0.A Development framework, ‘CT-RATE’</a></span></span>.
 VoxelFM does the same, <span class="claim"
 src="2604.04133v1#S4.SS4.p1">using CT-RATE’s validation set as test and
 20% of the training set as
-validation</span><label id="note-122" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S4.SS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.p1">Moreno-Aguado et al. 2026, Section 4.4 Model Selection</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>).</li>
+validation</span><label id="note-122" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S4.SS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.p1">Moreno-Aguado et al. 2026, Section 4.4 Model Selection</a></span></span>.</li>
 <li><em>Readout and learning-rate selection.</em> Jolia 2 <span
 class="claim" src="2611.38128v1#A4.p1">tests several readouts of the
 linear probe, including the class token, the average of the patch tokens
 and their concatenation, and reports the
-best</span><label id="note-123" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.38128v1#A4.p1" target="_blank" rel="noopener" title="paragraph A4.p1">Khlaut et al. 2026b, Appendix D Finding classification</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.38128" target="_blank" rel="noopener" data-title="Jolia 2: Reconciling Vision-Language Alignment and Dense Visual Learning for 3D CT Foundation Models" data-authors="Julien Khlaut, Léo Butsanets, Baptiste Callard, and 5 others">Khlaut et al. 2026b</a>).
+best</span><label id="note-123" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.38128v1#A4.p1" target="_blank" rel="noopener" title="paragraph A4.p1">Khlaut et al. 2026b, Appendix D Finding classification</a></span></span>.
 For CT-RATE, <span class="claim" src="2611.38128v1#A1.T6">with no
 separate validation split, the learning rate of its linear probe is
 selected on this set, for every
-model</span><label id="note-124" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.38128v1#A1.T6" target="_blank" rel="noopener" title="paragraph A1.T6">Khlaut et al. 2026b, Table 6</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.38128" target="_blank" rel="noopener" data-title="Jolia 2: Reconciling Vision-Language Alignment and Dense Visual Learning for 3D CT Foundation Models" data-authors="Julien Khlaut, Léo Butsanets, Baptiste Callard, and 5 others">Khlaut et al. 2026b</a>),
+model</span><label id="note-124" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.38128v1#A1.T6" target="_blank" rel="noopener" title="paragraph A1.T6">Khlaut et al. 2026b, Table 6</a></span></span>,
 and the set is the evaluation split. The text read does not say on which
 split the best readout is chosen.</li>
 </ul>
@@ -2103,8 +2018,7 @@ retrieval-augmented systems a test query can retrieve its own patient’s
 report unless that is blocked. Template Collapse’s retrieval pipeline
 <span class="claim" src="2605.30984v2#S4.SS0.SSS0.Px1.p1">removes any
 report of the query’s patient from the retrieval pool to prevent
-leakage</span><label id="note-130" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px1.p1">Maye-Lasserre et al. 2026, Section 4 Experiments, ‘Dataset and preprocessing’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2605.30984" target="_blank" rel="noopener" data-title="Generating Reports or Repeating Templates? Measuring and Mitigating Template Collapse in 3D CT Report Generation" data-authors="Tom Maye-Lasserre, Yitong Li, Bailiang Jian, and 3 others">Maye-Lasserre et al. 2026</a>).
+leakage</span><label id="note-130" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px1.p1">Maye-Lasserre et al. 2026, Section 4 Experiments, ‘Dataset and preprocessing’</a></span></span>.
 Rad-VL-JEPA’s report-to-CT retrieval <span class="claim"
 src="2611.29167v1#A2.SS1.p2">uses the first reconstruction per
 study</span><label id="note-131" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#A2.SS1.p2" target="_blank" rel="noopener" title="paragraph A2.SS1.p2">Wang et al. 2026d, B.1 Visual Perception</a></span></span>,
@@ -2149,13 +2063,11 @@ can swap places between two careful re-evaluations.</p>
 <p>NV-Reason-CT’s own comparison table is described by its authors as
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p3">a
 protocol-aware comparison rather than an undifferentiated
-leaderboard</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>),
+leaderboard</span><sup class="sn-ref"><a href="#note-71" title="Same source as note 71">71</a></sup>,
 and LightAlign’s marks for each model <span class="claim"
 src="2611.20000v4#S1.T1">whether it was trained end to end on
 image–report pairs without finding
-labels</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2611.20000" target="_blank" rel="noopener" data-title="What Matters for Cross-Modal Alignment" data-authors="Yipeng Sun, Jiajun Wang, Siyuan Mei, and 4 others">Sun et al. 2026</a>).
+labels</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>.
 The tables below extend both. Every value is quoted in a reading card.
 The source column gives the paper the value is taken from, which is not
 always the model’s own paper.</p>
@@ -2200,8 +2112,8 @@ corner.</p>
 <td>18</td>
 <td>0.731</td>
 <td>0.707 (w at corner)</td>
-<td>CT-RATE paper, via
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td>CT-RATE paper,
+via<label id="note-133" for="sn-206" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>, <em>NV-Reason-CT: 3D Visual Language Model for CT Analysis</em></span></span></td>
 </tr>
 <tr>
 <td>CT-CLIP</td>
@@ -2211,7 +2123,7 @@ corner.</p>
 <td>18</td>
 <td>0.733</td>
 <td>0.398 (pos at 0.5)</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 <tr>
 <td>CT-CLIP</td>
@@ -2221,7 +2133,7 @@ corner.</p>
 <td>16</td>
 <td>0.704</td>
 <td>0.691 (w)</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2501.14548" target="_blank" rel="noopener" data-title="Large-scale and Fine-grained Vision-language Pre-training for Enhanced CT Image Understanding" data-authors="Zhongyi Shui, Jianpeng Zhang, Weiwei Cao, and 8 others">Shui et al. 2025</a>)</td>
+<td><label id="note-134" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.14548" target="_blank" rel="noopener" data-title="Large-scale and Fine-grained Vision-language Pre-training for Enhanced CT Image Understanding" data-authors="Zhongyi Shui, Jianpeng Zhang, Weiwei Cao, and 8 others">Shui et al. 2025</a>, <em>Large-scale and Fine-grained Vision-language Pre-training for Enhanced CT Image Understanding</em></span></span></td>
 </tr>
 <tr>
 <td>CT-CLIP</td>
@@ -2231,7 +2143,7 @@ corner.</p>
 <td>18</td>
 <td>0.732</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><label id="note-135" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>, <em>ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling</em></span></span></td>
 </tr>
 <tr>
 <td>Merlin</td>
@@ -2241,7 +2153,7 @@ corner.</p>
 <td>18</td>
 <td>0.662</td>
 <td>0.358 (pos at 0.5)</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 <tr>
 <td>Merlin</td>
@@ -2251,7 +2163,7 @@ corner.</p>
 <td>18</td>
 <td>0.589</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup></td>
 </tr>
 <tr>
 <td>COLIPRI-CRM</td>
@@ -2261,7 +2173,7 @@ corner.</p>
 <td>18</td>
 <td>0.816</td>
 <td>0.472 (pos at 0.5)</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 <tr>
 <td>COLIPRI</td>
@@ -2271,7 +2183,7 @@ corner.</p>
 <td>18</td>
 <td>0.822</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup></td>
 </tr>
 <tr>
 <td>COLIPRI-CRM</td>
@@ -2281,7 +2193,7 @@ corner.</p>
 <td>16</td>
 <td>0.798</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>)</td>
+<td><label id="note-136" for="sn-214" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>, <em>Comprehensive language-image pre-training for 3D medical image understanding</em></span></span></td>
 </tr>
 <tr>
 <td>Jolia</td>
@@ -2291,7 +2203,7 @@ corner.</p>
 <td>18</td>
 <td>0.699</td>
 <td>0.359 (pos at 0.5)</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 <tr>
 <td>Jolia</td>
@@ -2301,8 +2213,8 @@ corner.</p>
 <td>18</td>
 <td>0.735</td>
 <td>–</td>
-<td>Jolia, via
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td>Jolia,
+via<sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 <tr>
 <td>Jolia</td>
@@ -2312,7 +2224,7 @@ corner.</p>
 <td>18</td>
 <td>0.753</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup></td>
 </tr>
 <tr>
 <td>Jolia</td>
@@ -2322,7 +2234,7 @@ corner.</p>
 <td>18</td>
 <td>0.810</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup></td>
 </tr>
 <tr>
 <td>CT-CLIP</td>
@@ -2332,7 +2244,7 @@ corner.</p>
 <td>18</td>
 <td>0.574</td>
 <td>0.276 (pos at 0.5)</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>)</td>
+<td><label id="note-137" for="sn-219" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-219" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>, <em>Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks</em></span></span></td>
 </tr>
 <tr>
 <td>Merlin</td>
@@ -2342,7 +2254,7 @@ corner.</p>
 <td>18</td>
 <td>0.798</td>
 <td>0.496 (pos at 0.5)</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-137" title="Same source as note 137">137</a></sup></td>
 </tr>
 <tr>
 <td>VoxelFM</td>
@@ -2352,7 +2264,7 @@ corner.</p>
 <td>18</td>
 <td>0.870</td>
 <td>0.581 (pos at 0.5)</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-137" title="Same source as note 137">137</a></sup></td>
 </tr>
 <tr>
 <td>Pillar-0</td>
@@ -2362,8 +2274,8 @@ corner.</p>
 <td>18</td>
 <td>0.861</td>
 <td>0.544 (pos)</td>
-<td>a later probing study of Pillar-0 features, via
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td>a later probing study of Pillar-0 features,
+via<sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 <tr>
 <td>CT-CLIP</td>
@@ -2373,7 +2285,7 @@ corner.</p>
 <td>18</td>
 <td>0.763</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>)</td>
+<td><label id="note-138" for="sn-223" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>, <em>Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning</em></span></span></td>
 </tr>
 <tr>
 <td>Merlin</td>
@@ -2383,7 +2295,7 @@ corner.</p>
 <td>18</td>
 <td>0.766</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>)</td>
+<td><sup class="sn-ref"><a href="#note-138" title="Same source as note 138">138</a></sup></td>
 </tr>
 <tr>
 <td>COLIPRI</td>
@@ -2393,7 +2305,7 @@ corner.</p>
 <td>18</td>
 <td>0.832</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>)</td>
+<td><sup class="sn-ref"><a href="#note-138" title="Same source as note 138">138</a></sup></td>
 </tr>
 <tr>
 <td>Jolia</td>
@@ -2403,7 +2315,7 @@ corner.</p>
 <td>18</td>
 <td>0.864</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>)</td>
+<td><sup class="sn-ref"><a href="#note-138" title="Same source as note 138">138</a></sup></td>
 </tr>
 <tr>
 <td>CT-CLIP</td>
@@ -2413,7 +2325,7 @@ corner.</p>
 <td>18</td>
 <td>0.612</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-136" title="Same source as note 136">136</a></sup></td>
 </tr>
 <tr>
 <td>Merlin</td>
@@ -2423,7 +2335,7 @@ corner.</p>
 <td>18</td>
 <td>0.826</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-136" title="Same source as note 136">136</a></sup></td>
 </tr>
 <tr>
 <td>COLIPRI-CM</td>
@@ -2433,7 +2345,7 @@ corner.</p>
 <td>18</td>
 <td>0.862</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-136" title="Same source as note 136">136</a></sup></td>
 </tr>
 <tr>
 <td>CT-CLIP VocabFine</td>
@@ -2443,7 +2355,7 @@ corner.</p>
 <td>18</td>
 <td>0.758</td>
 <td>0.266 (pos at 0.5)</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 <tr>
 <td>COLIPRI-FT</td>
@@ -2453,7 +2365,7 @@ corner.</p>
 <td>18</td>
 <td>0.864</td>
 <td>–</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup></td>
 </tr>
 <tr>
 <td>CT-SSG</td>
@@ -2463,8 +2375,7 @@ corner.</p>
 <td>18</td>
 <td>0.836</td>
 <td>0.572 (pos)</td>
-<td>via
-(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td>via<sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 <tr>
 <td>Rad-VL-JEPA</td>
@@ -2474,7 +2385,7 @@ corner.</p>
 <td>18</td>
 <td>0.859</td>
 <td>0.583 (pos, train-fitted)</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.29167" target="_blank" rel="noopener" data-title="Decoupling Perception from Generation for Agentic 3D CT Report Generation" data-authors="Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich">Wang et al. 2026d</a>)</td>
+<td><label id="note-139" for="sn-233" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.29167" target="_blank" rel="noopener" data-title="Decoupling Perception from Generation for Agentic 3D CT Report Generation" data-authors="Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich">Wang et al. 2026d</a>, <em>Decoupling Perception from Generation for Agentic 3D CT Report Generation</em></span></span></td>
 </tr>
 <tr>
 <td>NV-Reason-CT</td>
@@ -2484,7 +2395,7 @@ corner.</p>
 <td>18</td>
 <td>0.871</td>
 <td>0.614 (pos, generated)</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2513,17 +2424,17 @@ with the “is present” / “No …”
 pair</span><sup class="sn-ref"><a href="#note-6" title="Same source as note 6">6</a></sup>,
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p12">COLIPRI-CRM’s
 contrastive
-re-evaluation</span><label id="note-133" for="sn-215" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p12" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p12">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>
+re-evaluation</span><label id="note-140" for="sn-244" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-244" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p12" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p12">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p12">with its
 short prompt
-templates</span><sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup>,
+templates</span><sup class="sn-ref"><a href="#note-140" title="Same source as note 140">140</a></sup>,
 <span class="claim" src="2510.15042v3#S5.T2">its short-prompt result on
 16
-labels</span><label id="note-134" for="sn-217" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-217" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">Wald et al. 2025b, Table 2</a></span></span>,
+labels</span><label id="note-141" for="sn-246" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-246" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">Wald et al. 2025b, Table 2</a></span></span>,
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p15">Jolia
-re-evaluated</span><label id="note-135" for="sn-218" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p15" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p15">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>,
+re-evaluated</span><label id="note-142" for="sn-247" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-247" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p15" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p15">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>,
 and <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p15">as
-reported</span><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup>.</li>
+reported</span><sup class="sn-ref"><a href="#note-142" title="Same source as note 142">142</a></sup>.</li>
 <li><span class="claim" src="2604.04133v1#S2.T1">VoxelFM’s probe
 table</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>
 with <span class="claim"
@@ -2531,10 +2442,10 @@ src="2609.27511v2#S5.SS1.SSS1.Px1.p9">CT-CLIP’s</span><sup class="sn-ref"><a h
 <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p11">Merlin’s</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>,
 and <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p16">VoxelFM’s
-F1</span><label id="note-136" for="sn-223" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p16" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p16">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>.</li>
+F1</span><label id="note-143" for="sn-252" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-252" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p16" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p16">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>.</li>
 <li><span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p14">Pillar-0’s
-probe</span><label id="note-137" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p14" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p14">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>.</li>
+probe</span><label id="note-144" for="sn-253" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-253" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p14" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p14">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>.</li>
 <li>Jolia’s linear probes of <span class="claim"
 src="2606.24570v2#S4.T1">CT-CLIP</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>,
 <span class="claim"
@@ -2554,9 +2465,9 @@ re-evaluated</span><sup class="sn-ref"><a href="#note-3" title="Same source as n
 <span class="claim"
 src="2611.23529v1#S3.T1">COLIPRI-FT</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>,
 <span class="claim"
-src="2609.27511v2#S5.SS1.SSS1.Px1.p17">CT-SSG</span><label id="note-138" for="sn-234" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-234" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p17" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p17">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>,
+src="2609.27511v2#S5.SS1.SSS1.Px1.p17">CT-SSG</span><label id="note-145" for="sn-263" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-263" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p17" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p17">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>,
 <span class="claim" src="2611.29167v1#S4.T1">Rad-VL-JEPA’s
-AUROC</span><label id="note-139" for="sn-235" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-235" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Wang et al. 2026d, Table 1</a></span></span>
+AUROC</span><label id="note-146" for="sn-264" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-264" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Wang et al. 2026d, Table 1</a></span></span>
 and <span class="claim"
 src="2611.29167v1#A3.T9">macro-F1</span><sup class="sn-ref"><a href="#note-8" title="Same source as note 8">8</a></sup>,
 and <span class="claim"
@@ -2564,11 +2475,10 @@ src="2609.27511v2#S5.SS1.SSS1.Px1.p5">NV-Reason-CT</span><sup class="sn-ref"><a 
 </ul>
 <p>The Pillar-0 row is a <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p14">supervised classifier on frozen
-features</span><sup class="sn-ref"><a href="#note-137" title="Same source as note 137">137</a></sup>.
+features</span><sup class="sn-ref"><a href="#note-144" title="Same source as note 144">144</a></sup>.
 Rad-VL-JEPA’s <span class="claim" src="2611.29167v1#A2.SS1.p3">predictor
 is trained on finding questions and
-labels</span><label id="note-140" for="sn-239" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-239" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#A2.SS1.p3" target="_blank" rel="noopener" title="paragraph A2.SS1.p3">Wang et al. 2026d, B.1 Visual Perception</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.29167" target="_blank" rel="noopener" data-title="Decoupling Perception from Generation for Agentic 3D CT Report Generation" data-authors="Chenyu Wang, Mingyu Chen, Wenchao Li, Kayhan Batmanghelich">Wang et al. 2026d</a>).</p>
+labels</span><label id="note-147" for="sn-268" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-268" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29167v1#A2.SS1.p3" target="_blank" rel="noopener" title="paragraph A2.SS1.p3">Wang et al. 2026d, B.1 Visual Perception</a></span></span>.</p>
 <h3 id="comparable-groups-in-the-ct-rate-table">Comparable groups in the
 CT-RATE table</h3>
 <p><em>Comparable groups.</em> Rows can be compared when protocol, label
@@ -2598,13 +2508,11 @@ the order and not on the size of the gap.</p>
 per-model CT-RATE AUCs are in a table that did not extract. Its protocol
 is close to the Jolia linear-probe group: it <span class="claim"
 src="2611.38128v1#S4.SS2.p1">follows the probe of
-Jolia</span><label id="note-141" for="sn-240" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-240" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.38128v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Khlaut et al. 2026b, Section 4.2 Finding classification</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.38128" target="_blank" rel="noopener" data-title="Jolia 2: Reconciling Vision-Language Alignment and Dense Visual Learning for 3D CT Foundation Models" data-authors="Julien Khlaut, Léo Butsanets, Baptiste Callard, and 5 others">Khlaut et al. 2026b</a>),
+Jolia</span><label id="note-148" for="sn-269" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-269" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.38128v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Khlaut et al. 2026b, Section 4.2 Finding classification</a></span></span>,
 evaluates on CT-RATE’s validation split, and scores CT-RATE with its
 native label taxonomy (<span class="claim"
 src="2611.38128v1#A1.T6">CT-RATE and Stanford use their native
-taxonomies</span><sup class="sn-ref"><a href="#note-124" title="Same source as note 124">124</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2611.38128" target="_blank" rel="noopener" data-title="Jolia 2: Reconciling Vision-Language Alignment and Dense Visual Learning for 3D CT Foundation Models" data-authors="Julien Khlaut, Léo Butsanets, Baptiste Callard, and 5 others">Khlaut et al. 2026b</a>)).
+taxonomies</span><sup class="sn-ref"><a href="#note-124" title="Same source as note 124">124</a></sup>).
 Its cross-centre table gives CT-RATE linear-probe AUCs of 86.89 for
 Jolia and 90.31 for Jolia 2 (AUC in percent, one table, one protocol),
 against 86.44 for Jolia in the Jolia paper. The paper takes the best of
@@ -2658,78 +2566,77 @@ measures transfer. Values are macro-AUROC on the public 3,630 volumes
 <td>ZS</td>
 <td>16 (fVLM mapping)</td>
 <td>0.632</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2501.14548" target="_blank" rel="noopener" data-title="Large-scale and Fine-grained Vision-language Pre-training for Enhanced CT Image Understanding" data-authors="Zhongyi Shui, Jianpeng Zhang, Weiwei Cao, and 8 others">Shui et al. 2025</a>)</td>
+<td><sup class="sn-ref"><a href="#note-134" title="Same source as note 134">134</a></sup></td>
 </tr>
 <tr>
 <td>CT-CLIP</td>
 <td>ZS</td>
 <td>ORGANIC mapping</td>
 <td>0.625</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup></td>
 </tr>
 <tr>
 <td>Merlin</td>
 <td>ZS</td>
 <td>ORGANIC mapping</td>
 <td>0.607</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup></td>
 </tr>
 <tr>
 <td>fVLM</td>
 <td>ZS</td>
 <td>16 (fVLM mapping)</td>
 <td>0.680</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2501.14548" target="_blank" rel="noopener" data-title="Large-scale and Fine-grained Vision-language Pre-training for Enhanced CT Image Understanding" data-authors="Zhongyi Shui, Jianpeng Zhang, Weiwei Cao, and 8 others">Shui et al. 2025</a>)</td>
+<td><sup class="sn-ref"><a href="#note-134" title="Same source as note 134">134</a></sup></td>
 </tr>
 <tr>
 <td>HLIP</td>
 <td>ZS</td>
 <td>14 targets (fVLM/HLIP mapping)</td>
 <td>0.723</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2505.21862" target="_blank" rel="noopener" data-title="Towards Scalable Language-Image Pre-training for 3D Medical Imaging" data-authors="Chenhui Zhao, Yiwei Lyu, Asadur Chowdury, and 6 others">Zhao et al. 2025a</a>)</td>
+<td><label id="note-149" for="sn-275" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-275" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.21862" target="_blank" rel="noopener" data-title="Towards Scalable Language-Image Pre-training for 3D Medical Imaging" data-authors="Chenhui Zhao, Yiwei Lyu, Asadur Chowdury, and 6 others">Zhao et al. 2025a</a>, <em>Towards Scalable Language-Image Pre-training for 3D Medical Imaging</em></span></span></td>
 </tr>
 <tr>
 <td>Jolia</td>
 <td>ZS, short / long prompts</td>
 <td>ORGANIC mapping</td>
 <td>0.666 / 0.709</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup></td>
 </tr>
 <tr>
 <td>COLIPRI</td>
 <td>ZS</td>
 <td>ORGANIC mapping</td>
 <td>0.748</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup></td>
 </tr>
 <tr>
 <td>COLIPRI-CM</td>
 <td>multi-probe (CT-RATE labels)</td>
 <td>16</td>
 <td>0.762</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-136" title="Same source as note 136">136</a></sup></td>
 </tr>
 <tr>
 <td>Pillar-0</td>
 <td>probe (CT-RATE labels)</td>
 <td>16 (harmonised)</td>
 <td>0.796</td>
-<td>via
-(<a class="cite" href="https://arxiv.org/abs/2611.20000" target="_blank" rel="noopener" data-title="What Matters for Cross-Modal Alignment" data-authors="Yipeng Sun, Jiajun Wang, Siyuan Mei, and 4 others">Sun et al. 2026</a>; <a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td>via<label id="note-150" for="sn-279" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-279" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.20000" target="_blank" rel="noopener" data-title="What Matters for Cross-Modal Alignment" data-authors="Yipeng Sun, Jiajun Wang, Siyuan Mei, and 4 others">Sun et al. 2026</a>, <em>What Matters for Cross-Modal Alignment</em></span></span><sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 <tr>
 <td>NV-Reason-CT</td>
 <td>direct Yes/No (CT-RATE labels)</td>
 <td>16 (harmonised)</td>
 <td>0.796</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 </tbody>
 </table>
 <p>Sources: <span class="claim" src="2501.14548v1#S4.T2">fVLM’s external
 row</span><sup class="sn-ref"><a href="#note-76" title="Same source as note 76">76</a></sup>,
 <span class="claim"
-src="2505.21862v3#S4.T2">HLIP’s</span><label id="note-142" for="sn-243" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-243" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.21862v3#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Zhao et al. 2025a, Table 2</a></span></span>,
+src="2505.21862v3#S4.T2">HLIP’s</span><label id="note-151" for="sn-283" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-283" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.21862v3#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Zhao et al. 2025a, Table 2</a></span></span>,
 ORGANIC-3D’s RAD column for <span class="claim"
 src="2611.23529v1#S3.T1">CT-CLIP</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>,
 <span class="claim"
@@ -2744,7 +2651,7 @@ probe</span><sup class="sn-ref"><a href="#note-7" title="Same source as note 7">
 src="2611.20000v4#S1.T1">Pillar-0</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>,
 and <span class="claim" src="2609.27511v2#S5.SS3.SSS1.p1">NV-Reason-CT’s
 direct
-classification</span><label id="note-143" for="sn-250" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS1.p1">Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’</a></span></span>.
+classification</span><label id="note-152" for="sn-290" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-290" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS1.p1">Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’</a></span></span>.
 Two cautions apply. The label mappings differ: the common one <span
 class="claim" src="2609.27511v2#S5.SS3.p1">excludes mosaic attenuation
 and merges the two calcification
@@ -2757,7 +2664,7 @@ onto 14 targets (§1), so the sources do not agree on how many targets
 fVLM’s mapping has. The “16” of the fVLM rows is fVLM’s own count.
 Pillar-0’s probe <span class="claim"
 src="2609.27511v2#S5.SS3.SSS1.p7">uses the common 16-label
-harmonisation</span><label id="note-144" for="sn-253" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-253" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p7" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS1.p7">Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’</a></span></span>.
+harmonisation</span><label id="note-153" for="sn-293" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-293" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p7" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS1.p7">Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’</a></span></span>.
 And the drop from CT-RATE to RAD-ChestCT differs by model: within
 ORGANIC-3D’s one protocol, CT-CLIP loses 10.7 points, COLIPRI 7.4, and
 Jolia 8.7 (short prompts, 10.1 with long prompts), while Merlin, low on
@@ -2794,7 +2701,7 @@ by construction.</p>
 <td>30, balanced, internal split</td>
 <td>F1</td>
 <td>0.741</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2406.06512" target="_blank" rel="noopener" data-title="Merlin: A Computed Tomography Vision-Language Foundation Model and Dataset" data-authors="Louis Blankemeier, Ashwin Kumar, Joseph Paul Cohen, and 37 others">Blankemeier et al. 2024</a>)</td>
+<td><label id="note-154" for="sn-294" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-294" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.06512" target="_blank" rel="noopener" data-title="Merlin: A Computed Tomography Vision-Language Foundation Model and Dataset" data-authors="Louis Blankemeier, Ashwin Kumar, Joseph Paul Cohen, and 37 others">Blankemeier et al. 2024</a>, <em>Merlin: A Computed Tomography Vision-Language Foundation Model and Dataset</em></span></span></td>
 </tr>
 <tr>
 <td>NV-Reason-CT</td>
@@ -2802,7 +2709,7 @@ by construction.</p>
 <td>30, balanced, released split</td>
 <td>F1</td>
 <td>0.753</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-133" title="Same source as note 133">133</a></sup></td>
 </tr>
 <tr>
 <td>Merlin</td>
@@ -2810,7 +2717,7 @@ by construction.</p>
 <td>30</td>
 <td>AUROC</td>
 <td>0.829</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>)</td>
+<td><sup class="sn-ref"><a href="#note-138" title="Same source as note 138">138</a></sup></td>
 </tr>
 <tr>
 <td>Jolia</td>
@@ -2818,7 +2725,7 @@ by construction.</p>
 <td>30</td>
 <td>AUROC</td>
 <td>0.836</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>)</td>
+<td><sup class="sn-ref"><a href="#note-138" title="Same source as note 138">138</a></sup></td>
 </tr>
 <tr>
 <td>CT-CLIP</td>
@@ -2826,7 +2733,7 @@ by construction.</p>
 <td>30</td>
 <td>AUROC</td>
 <td>0.649</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2606.24570" target="_blank" rel="noopener" data-title="Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning" data-authors="Julien Khlaut, Charles Corbière, Baptiste Callard, and 9 others">Khlaut et al. 2026a</a>)</td>
+<td><sup class="sn-ref"><a href="#note-138" title="Same source as note 138">138</a></sup></td>
 </tr>
 <tr>
 <td>Merlin</td>
@@ -2834,7 +2741,7 @@ by construction.</p>
 <td>30</td>
 <td>AUROC</td>
 <td>0.810</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-137" title="Same source as note 137">137</a></sup></td>
 </tr>
 <tr>
 <td>VoxelFM</td>
@@ -2842,7 +2749,7 @@ by construction.</p>
 <td>30</td>
 <td>AUROC</td>
 <td>0.797</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>)</td>
+<td><sup class="sn-ref"><a href="#note-137" title="Same source as note 137">137</a></sup></td>
 </tr>
 <tr>
 <td>Merlin</td>
@@ -2850,7 +2757,7 @@ by construction.</p>
 <td>202 RATE findings</td>
 <td>AUROC</td>
 <td>0.806</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2511.17803" target="_blank" rel="noopener" data-title="Pillar-0: A New Frontier for Radiology Foundation Models" data-authors="Kumar Krishna Agrawal, Longchao Liu, Long Lian, and 11 others">Agrawal et al. 2025b</a>)</td>
+<td><label id="note-155" for="sn-301" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-301" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.17803" target="_blank" rel="noopener" data-title="Pillar-0: A New Frontier for Radiology Foundation Models" data-authors="Kumar Krishna Agrawal, Longchao Liu, Long Lian, and 11 others">Agrawal et al. 2025b</a>, <em>Pillar-0: A New Frontier for Radiology Foundation Models</em></span></span></td>
 </tr>
 <tr>
 <td>Pillar-0</td>
@@ -2858,7 +2765,7 @@ by construction.</p>
 <td>202 RATE findings</td>
 <td>AUROC</td>
 <td>0.822</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2511.17803" target="_blank" rel="noopener" data-title="Pillar-0: A New Frontier for Radiology Foundation Models" data-authors="Kumar Krishna Agrawal, Longchao Liu, Long Lian, and 11 others">Agrawal et al. 2025b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-155" title="Same source as note 155">155</a></sup></td>
 </tr>
 <tr>
 <td>Merlin</td>
@@ -2866,7 +2773,7 @@ by construction.</p>
 <td>re-extracted labels / released labels</td>
 <td>AUROC</td>
 <td>0.603 / 0.643</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup></td>
 </tr>
 <tr>
 <td>Jolia</td>
@@ -2874,7 +2781,7 @@ by construction.</p>
 <td>re-extracted / released</td>
 <td>AUROC</td>
 <td>0.791 / 0.817</td>
-<td>(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>)</td>
+<td><sup class="sn-ref"><a href="#note-135" title="Same source as note 135">135</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2955,42 +2862,41 @@ probe and of report-generation training</h3>
 <span class="claim" src="2607.22771v3#abstract">made by fine-tuning
 every candidate through the full language model and comparing downstream
 scores, an enormously expensive
-search</span><label id="note-145" for="sn-264" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-264" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liang et al. 2026b, abstract</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2607.22771" target="_blank" rel="noopener" data-title="When Do Cheap Probes Predict Expensive Training? Probing 3D-CT Encoders for Text Generation" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026b</a>).
+search</span><label id="note-156" for="sn-315" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-315" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liang et al. 2026b, abstract</a></span></span>.
 CheapCT instead <span class="claim" src="2607.22771v3#S1.p3">probes nine
 encoder variants on CT-RATE, each probe trained in
-minutes</span><label id="note-146" for="sn-265" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-265" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Liang et al. 2026b, Section 1 Introduction</a></span></span>:
+minutes</span><label id="note-157" for="sn-316" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-316" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Liang et al. 2026b, Section 1 Introduction</a></span></span>:
 <span class="claim" src="2607.22771v3#S5.SS7.p1">a probe trains in 14
 seconds on one
-encoder</span><label id="note-147" for="sn-266" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-266" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.SS7.p1" target="_blank" rel="noopener" title="paragraph S5.SS7.p1">Liang et al. 2026b, Section 5.7 Cost</a></span></span>,
+encoder</span><label id="note-158" for="sn-317" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-317" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.SS7.p1" target="_blank" rel="noopener" title="paragraph S5.SS7.p1">Liang et al. 2026b, Section 5.7 Cost</a></span></span>,
 while <span class="claim" src="2607.22771v3#S5.SS7.p1">report generation
 runs 10.7 GPU-hours on the same
-encoder</span><sup class="sn-ref"><a href="#note-147" title="Same source as note 147">147</a></sup>.</p>
+encoder</span><sup class="sn-ref"><a href="#note-158" title="Same source as note 158">158</a></sup>.</p>
 <h3 id="forecast-accuracy-of-probes">Forecast accuracy of probes</h3>
 <p>CheapCT <span class="claim" src="2607.22771v3#S4.SS3.p2">correlates
 the probe’s score with the report-generation score across the
-encoders</span><label id="note-148" for="sn-268" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-268" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Liang et al. 2026b, Section 4.3 Measuring forecast agreement</a></span></span>,
+encoders</span><label id="note-159" for="sn-319" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-319" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Liang et al. 2026b, Section 4.3 Measuring forecast agreement</a></span></span>,
 using <span class="claim" src="2607.22771v3#S4.SS3.p1">CE-F1 and GREEN
 as the downstream
-scores</span><label id="note-149" for="sn-269" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-269" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Liang et al. 2026b, Section 4.3 Measuring forecast agreement</a></span></span>.
+scores</span><label id="note-160" for="sn-320" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-320" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Liang et al. 2026b, Section 4.3 Measuring forecast agreement</a></span></span>.
 The probe <span class="claim" src="2607.22771v3#S5.SS1.p2">tracks CE-F1
 at Spearman ρ = 0.90 and Pearson r =
-0.99</span><label id="note-150" for="sn-270" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-270" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Liang et al. 2026b, Section 5.1 Forecast agreement</a></span></span>
+0.99</span><label id="note-161" for="sn-321" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-321" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Liang et al. 2026b, Section 5.1 Forecast agreement</a></span></span>
 and <span class="claim" src="2607.22771v3#S5.SS1.p2">GREEN at ρ = 0.97,
 r =
-0.83</span><sup class="sn-ref"><a href="#note-150" title="Same source as note 150">150</a></sup>,
+0.83</span><sup class="sn-ref"><a href="#note-161" title="Same source as note 161">161</a></sup>,
 and the ranking holds <span class="claim"
 src="2607.22771v3#S5.SS2.p1">on all four language-model backbones, at ρ
 = 0.83 to
-0.93</span><label id="note-151" for="sn-272" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-272" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Liang et al. 2026b, Section 5.2 Across backbones</a></span></span>:
+0.93</span><label id="note-162" for="sn-323" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-323" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Liang et al. 2026b, Section 5.2 Across backbones</a></span></span>:
 <span class="claim" src="2607.22771v3#S6.p2">the absolute scores move,
 but the encoder ranking does
-not</span><label id="note-152" for="sn-273" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-273" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Liang et al. 2026b, Section 6 Discussion</a></span></span>.</p>
+not</span><label id="note-163" for="sn-324" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-324" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Liang et al. 2026b, Section 6 Discussion</a></span></span>.</p>
 <p>Two qualifications apply. The first is the paper’s own, that nine
 encoders are few: <span class="claim" src="2607.22771v3#S5.SS1.p4">a
 permutation test rejects chance at p &lt; 0.001, with a wide interval at
 nine
-encoders</span><label id="note-153" for="sn-274" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-274" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.SS1.p4" target="_blank" rel="noopener" title="paragraph S5.SS1.p4">Liang et al. 2026b, Section 5.1 Forecast agreement</a></span></span>.
+encoders</span><label id="note-164" for="sn-325" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-325" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S5.SS1.p4" target="_blank" rel="noopener" title="paragraph S5.SS1.p4">Liang et al. 2026b, Section 5.1 Forecast agreement</a></span></span>.
 For a Spearman correlation of 0.90 on nine points, a Fisher-transformed
 95% interval runs from roughly 0.6 to 0.98 (our derivation, using the
 Fisher approximation
@@ -3000,10 +2906,10 @@ correlation widen it, with a lower end near 0.5). The second comes from
 the earlier probing literature CheapCT cites, outside CT: there, <span
 class="claim" src="2607.22771v3#S2.p2">the correlation weakens for
 self-supervised models and off-distribution
-tasks</span><label id="note-154" for="sn-275" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-275" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S2.p2" target="_blank" rel="noopener" title="paragraph S2.p2">Liang et al. 2026b, Section 2 Related Work</a></span></span>.
+tasks</span><label id="note-165" for="sn-326" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-326" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S2.p2" target="_blank" rel="noopener" title="paragraph S2.p2">Liang et al. 2026b, Section 2 Related Work</a></span></span>.
 The authors’ own framing is that <span class="claim"
 src="2607.22771v3#S6.p3">the probe is a forecast, not a replacement for
-fine-tuning</span><label id="note-155" for="sn-276" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-276" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S6.p3" target="_blank" rel="noopener" title="paragraph S6.p3">Liang et al. 2026b, Section 6 Discussion</a></span></span>.</p>
+fine-tuning</span><label id="note-166" for="sn-327" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-327" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.22771v3#S6.p3" target="_blank" rel="noopener" title="paragraph S6.p3">Liang et al. 2026b, Section 6 Discussion</a></span></span>.</p>
 <h3 id="encoder-differences-under-a-fixed-report-generator">Encoder
 differences under a fixed report generator</h3>
 <p>A forecast of the <em>ranking</em> can be right while the
@@ -3015,14 +2921,12 @@ macro-F1</span><sup class="sn-ref"><a href="#note-115" title="Same source as not
 while <span class="claim" src="2605.30984v2#S5.SS4.p2">the end-to-end
 generator’s F1 stays nearly flat at 0.184–0.193, which points to the
 generation objective as the
-bottleneck</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2605.30984" target="_blank" rel="noopener" data-title="Generating Reports or Repeating Templates? Measuring and Mitigating Template Collapse in 3D CT Report Generation" data-authors="Tom Maye-Lasserre, Yitong Li, Bailiang Jian, and 3 others">Maye-Lasserre et al. 2026</a>).
+bottleneck</span><sup class="sn-ref"><a href="#note-115" title="Same source as note 115">115</a></sup>.
 VoxelFM reports the same shape in a different design: <span
 class="claim" src="2604.04133v1#S3.SS5.p1">a binary classifier on frozen
 features beat the vision-language model on every one of the 18
 abnormality
-classes</span><label id="note-156" for="sn-279" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-279" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S3.SS5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.p1">Moreno-Aguado et al. 2026, Section 3.5 Limited Evidence for Report Generation</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2604.04133" target="_blank" rel="noopener" data-title="Learning Robust Visual Features in Computed Tomography Enables Efficient Transfer Learning for Clinical Tasks" data-authors="Rubén Moreno-Aguado, Alba Magallón, Victor Moreno, and 2 others">Moreno-Aguado et al. 2026</a>).
+classes</span><label id="note-167" for="sn-330" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-330" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S3.SS5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.p1">Moreno-Aguado et al. 2026, Section 3.5 Limited Evidence for Report Generation</a></span></span>.
 In both, the encoders differ, and the report generator does not pass the
 difference through.</p>
 <details class="deep" id="the-no-image-baseline"><summary>The no-image baseline <span class="lvl-tag">Research level</span></summary>
@@ -3048,15 +2952,14 @@ change it, fine-tuning the encoder during instruction tuning. Kumar and
 colleagues’ analysis says the two can rank differently: fine-tuning
 distorts pretrained features, and <span class="claim"
 src="2202.10054v1#abstract">can do worse than linear probing out of
-distribution</span><sup class="sn-ref"><a href="#note-65" title="Same source as note 65">65</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/2202.10054" target="_blank" rel="noopener" data-title="Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution" data-authors="Ananya Kumar, Aditi Raghunathan, Robbie Jones, and 2 others">Kumar et al. 2022</a>).
+distribution</span><sup class="sn-ref"><a href="#note-65" title="Same source as note 65">65</a></sup>.
 VoxelFM acknowledges the gap from the other side: it <span class="claim"
 src="2604.04133v1#S3.SS7.p1">did not compare other baselines with full
 backbone
-fine-tuning</span><label id="note-157" for="sn-282" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-282" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S3.SS7.p1" target="_blank" rel="noopener" title="paragraph S3.SS7.p1">Moreno-Aguado et al. 2026, Section 3.7 Limitations</a></span></span>,
+fine-tuning</span><label id="note-168" for="sn-333" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-333" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S3.SS7.p1" target="_blank" rel="noopener" title="paragraph S3.SS7.p1">Moreno-Aguado et al. 2026, Section 3.7 Limitations</a></span></span>,
 which <span class="claim" src="2604.04133v1#S3.SS7.p1">means the
 reported performance of competing baselines may underestimate their
-capacity</span><sup class="sn-ref"><a href="#note-157" title="Same source as note 157">157</a></sup>.
+capacity</span><sup class="sn-ref"><a href="#note-168" title="Same source as note 168">168</a></sup>.
 A probe ranking is a ranking of frozen encoders. Whether it carries over
 to a pipeline that fine-tunes the encoder is an empirical question no
 paper in this set answers for CT.</p>
@@ -3160,12 +3063,10 @@ score presence of a finding somewhere in the scan. ORGANIC-3D’s
 laterality test finds <span class="claim"
 src="2611.23529v1#S4.SS3.SSS0.Px3.p1">COLIPRI, the second-best public
 encoder on CT-RATE, at chance for the side of a
-finding</span><label id="note-158" for="sn-284" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-284" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px3.p1">Liu et al. 2026b, Section 4.3 ORGANIC-3D Encoders, ‘Accuracy does not imply alignment’</a></span></span>
-(<a class="cite" href="https://arxiv.org/abs/2611.23529" target="_blank" rel="noopener" data-title="ORGANIC3D: Grounding 3D CT Vision Language Models in Organ Level Image Text Coupling" data-authors="Zelong Liu, Hamza Ahmed, Wynn Wingyi Lee, and 7 others">Liu et al. 2026b</a>).
+finding</span><label id="note-169" for="sn-335" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-335" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px3.p1">Liu et al. 2026b, Section 4.3 ORGANIC-3D Encoders, ‘Accuracy does not imply alignment’</a></span></span>.
 Hidden stratification <span class="claim" src="1909.12475v2#S1.p4">can
 produce differences of up to 20% on clinically important
 subsets</span><sup class="sn-ref"><a href="#note-88" title="Same source as note 88">88</a></sup>
-(<a class="cite" href="https://arxiv.org/abs/1909.12475" target="_blank" rel="noopener" data-title="Hidden Stratification Causes Clinically Meaningful Failures in Machine Learning for Medical Imaging" data-authors="Luke Oakden-Rayner, Jared Dunnmon, Gustavo Carneiro, Christopher Ré">Oakden-Rayner et al. 2019</a>)
 that a macro-AUROC hides. Grounding, size, severity, and subset
 performance (small nodules, rare findings, specific scanners) need
 benchmarks of their own.</p>
@@ -3396,6 +3297,6 @@ differences), and (viii) the number of seeds.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.10 · 2026-12-07 · 288 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.11 · 2026-12-08 · 288 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
