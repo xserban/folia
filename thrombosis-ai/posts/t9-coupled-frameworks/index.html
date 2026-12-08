@@ -196,10 +196,8 @@ svg .series { font: 600 11px var(--sans); }
 /* ---- iteration 2: glossary terms, background section, new figures */
 .term { border-bottom: 1px dotted var(--ink-3); cursor: help; }
 .term:focus-visible { outline: 2px solid var(--read); }
-
 .term-pop { position: absolute; z-index: 20; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); padding: 0.55rem 0.7rem; font: 0.82rem/1.42 var(--sans); border-radius: 3px; }
-
 .primer > h2 + p em { color: var(--ink-3); }
 .scene { display: block; width: 100%; max-width: 336px; cursor: pointer; image-rendering: pixelated; }
 .toplist { display: grid; gap: 0.3rem; max-width: 420px; margin-bottom: 1.2rem; }
@@ -403,17 +401,17 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
   </div>
 </div></header>
 <main class="page"><article class="content">
-<h1>Coupled frameworks</h1>
-<p class="subtitle">where AI joins the layers</p>
-<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<h1>Coupled frameworks and the place of learned models between layers</h1>
+<p class="subtitle"></p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <p><em>Reading time about 40 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
-default, with equations and worked numbers) or Research (adds notes on
+default, with equations and worked numbers), or Research (adds notes on
 how the map was built and on the scope of the gap statements). Terms
 with a dotted underline have a short definition on hover. Sentences with
-a coloured underline are claims taken from a paper; hover to see the
-passage they rest on. This lecture builds on lectures 1 to 7, mainly
-lecture 1 (§4), lecture 2 (§9), lecture 3 (§5), and lecture 5
+a coloured underline are claims taken from a paper, and hovering over
+one shows the passage it rests on. This lecture builds on lectures 1 to
+8, mainly lecture 1 (§4), lecture 2 (§9), lecture 3 (§5), and lecture 5
 (§6).</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>Lecture 1 (§4) divided thrombosis models into five layers: 1
@@ -495,9 +493,9 @@ tabindex="0">polynomial chaos expansion</span>, a <span class="term"
 data-def="A classifier that models the log-odds of a yes/no outcome as a weighted sum of the inputs; the weights can be read as the effect of each input."
 tabindex="0">logistic regression</span>, a <span class="term"
 data-def="A classifier that separates two classes by the boundary with the largest margin to the nearest training points, possibly after a nonlinear map of the inputs (for example a Gaussian kernel)."
-tabindex="0">support vector machine</span>. The distinction that matters
-below is not neural against classical, but whether the fitted model sits
-inside the simulation, beside it, or after it.</p>
+tabindex="0">support vector machine</span>. The distinction used below
+is where the fitted model sits: inside the simulation, beside it, or
+after it.</p>
 <p>A <span class="term"
 data-def="A fast model (often a neural network) trained to reproduce the outputs of an expensive simulator over a range of inputs."
 tabindex="0">surrogate model</span> is a learned component trained to
@@ -601,8 +599,8 @@ that one uncertain input explains. A polynomial chaos expansion gives
 these indices directly from its coefficients, which is one reason it is
 used to propagate parameter uncertainty through a slow model.</p>
 </section>
-<section id="what-coupling-means" class="core">
-<h2>1. What coupling means</h2>
+<section id="definition-of-coupling" class="core">
+<h2>1. Definition of coupling</h2>
 <div class="l1">
 <p><strong>In short.</strong> A framework couples layers when quantities
 computed in one layer are inputs to another. A fast model of one layer,
@@ -637,7 +635,7 @@ coupled solver. Its <em>role</em> is what it does there (§2). The
 <p><strong>Runtime coupling.</strong> The models of two or more layers
 run together and exchange information while the simulation advances. The
 exchange can be two-way at every step, or the slower layer can be
-updated at intervals; Shankar and colleagues update the flow
+updated at intervals. Shankar and colleagues update the flow
 quasi-statically as the aggregate grows (§3). A learned component inside
 such a loop is called many times with inputs set by the other models, so
 its errors feed back into the next step.</p>
@@ -655,8 +653,8 @@ three pipelines, one of them without a learned stage.</p>
 <p>Two cases sit at the edges of these definitions. A learned model can
 bridge two scales of the <em>same</em> layer: Leng and colleagues
 replace a fibre-network simulation of fibrin by a network called inside
-a finite-element model of the gel (§3). Both sides are layer 3. And a
-single physics-informed network can carry the equations of two layers at
+a finite-element model of the gel (§3). Both sides are layer 3. A single
+physics-informed network can also carry the equations of two layers at
 once: Yin and colleagues fit one network to the flow equations and the
 phase-field equations of a deforming clot (§3). There is no exchange
 between separate models, but the network’s loss joins layers 3 and 4.
@@ -809,17 +807,17 @@ and images are the data. Cells and clot material are thin: their learned
 models are either parts of coupled frameworks (the platelet networks,
 the fibrin network) or the constitutive laws of lecture 4, most of which
 were fitted to tissues other than clot and are therefore not placed.</p>
-<p>The coupled frameworks change this picture less than they seem to.
-Thirteen are drawn, ten of them with a learned component. Only two run
-with their learned component inside a loop that crosses layers during
-the run (frameworks 1 and 2), and one of those, AI-MTS, joins cells to
-plasma flow in a channel 21 µm high, not to vessel-scale flow. Most of
-the others with a learned component are offline surrogates of coupled
-solvers, pipelines, or proposals, plus one embedded network within a
-single layer (framework 4) and one joint physics-informed network
-(framework 5). The joints view makes the same point by pair: of the ten
-pairs of layers, three are joined at runtime by a framework with a
-learned part (1–2, 1–4, and 2–4), all three by framework 1, in which
+<p>The coupled frameworks change this picture less than their number
+suggests. Thirteen are drawn, ten of them with a learned component. Only
+two run with their learned component inside a loop that crosses layers
+during the run (frameworks 1 and 2), and one of those, AI-MTS, joins
+cells to plasma flow in a channel 21 µm high, not to vessel-scale flow.
+Most of the others with a learned component are offline surrogates of
+coupled solvers, pipelines, or proposals, plus one embedded network
+within a single layer (framework 4) and one joint physics-informed
+network (framework 5). The joints view makes the same point by pair: of
+the ten pairs of layers, three are joined at runtime by a framework with
+a learned part (1–2, 1–4, and 2–4), all three by framework 1, in which
 biochemistry enters only as agonist transport and a reduced thrombin
 model. The pair 3–4 is joined inside one physics-informed network
 (framework 5), and the joint between clot material and the patient (3–5)
@@ -886,7 +884,7 @@ src="url_journals-plos-org-ploscompbiol-article#p15">simultaneous
 solutions of the instantaneous velocity field over a complex and
 evolving platelet boundary by
 LB</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" title="paragraph p15">Shankar et al. 2022, Materials and methods, ¶2</a></span></span>.</p>
-<p>The 2025 study makes the learned component personal. <span
+<p>The 2025 study fits the learned component to individual donors. <span
 class="claim" src="pmc_PMC12080932#p9">10 donor-specific Neural Networks
 (NN) were trained on Pairwise Agonist Scanning (PAS)
 data</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p9">Shankar, Sinno and Diamond 2025, Methods, ¶4</a></span></span>,
@@ -973,30 +971,43 @@ At that rate one second of physical time would take
 days of computing (our arithmetic). <span class="claim"
 src="2205.14121v1#p22">The entire system contains 102,300,840
 particles</span><label id="note-17" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p22" target="_blank" rel="noopener" title="paragraph p22">Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 3.1. The blood clotting problem</a></span></span>
-in a channel about 21 µm high. AI-MTS joins cells and the plasma around
-them at the scale of a capillary; it does not reach vessel flow in the
-sense of layer 4.</p>
+in a channel about 21 µm high: <span class="claim"
+src="2205.14121v1#p20">a microchannel is simulated by a rectangular
+cross-section with dimensions of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>×</mo><mi>y</mi><mo>×</mo><mi>z</mi><mo>=</mo><mn>302.3</mn><mo>×</mo><mn>21.3</mn><mo>×</mo><mn>19.9</mn></mrow><annotation encoding="application/x-tex">x \times y \times z = 302.3 \times 21.3 \times 19.9</annotation></semantics></math>
+in μm with periodic boundary conditions in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>-dimensions</span><label id="note-18" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p20" target="_blank" rel="noopener" title="paragraph p20">Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 3.1. The blood clotting problem</a></span></span>,
+and <span class="claim" src="2205.14121v1#p20">the blood vessel walls
+are modeled at top and bottom
+boundaries</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>,
+so the 21.3 µm in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+is the distance between the walls. AI-MTS joins cells and the plasma
+around them at the scale of a capillary. It does not reach vessel flow
+in the sense of layer 4.</p>
 <h3 id="a-platelet-operator-built-for-coupling">A platelet operator
 built for coupling</h3>
 <p>The platelet DeepONet of Laudato and colleagues (lecture 2, §6)
 replaces a particle model of one deforming platelet. <span class="claim"
 src="2506.20341v1#abstract">The network takes in input the wall shear
 stress, bond stiffness, time, and initial particle
-coordinates</span><label id="note-18" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Laudato 2025 (capillary numbers), abstract</a></span></span>
+coordinates</span><label id="note-19" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Laudato 2025 (capillary numbers), abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2506.20341" target="_blank" rel="noopener" data-title="A Neural-Operator Surrogate for Platelet Deformation Across Capillary Numbers" data-authors="Marco Laudato">Laudato 2025 (capillary numbers)</a>),
 which is the interface a flow solver would supply. Within its training
 range it <span class="claim" src="2506.20341v1#abstract">yields a median
 displacement error below 1%, a 90th percentile below 3%, and a worst
 case below 4% over the entire calibrated
-range</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>.
+range</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>.
 The coupling is a stated aim: the results <span class="claim"
 src="2506.20341v1#abstract">position it for seamless coupling with
 continuum
-CFD</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>,
+CFD</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>,
 and <span class="claim" src="2506.20341v1#S5.p3">forthcoming work will
 resolve clot initiation and growth in patient-specific geometries under
 physiologic
-shear</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S5.p3" target="_blank" rel="noopener" title="paragraph S5.p3">Laudato 2025 (capillary numbers), Section 5 Conclusions</a></span></span>.
+shear</span><label id="note-20" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.20341v1#S5.p3" target="_blank" rel="noopener" title="paragraph S5.p3">Laudato 2025 (capillary numbers), Section 5 Conclusions</a></span></span>.
 It is drawn on <a class="figref" href="#fig-map">Figure 1</a> as a
 proposal between layers 2 and 4.</p>
 <h3 id="a-fibre-network-inside-a-finite-element-material">A fibre
@@ -1009,7 +1020,7 @@ tabindex="0">representative volume element</span> of the network
 captures this, but <span class="claim" src="2101.11712v2#abstract">these
 RVE models, however, cannot be efficiently used to model the macroscale
 due to the challenges and computational demands of multiscale
-coupling.</span><label id="note-20" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Leng et al. 2021 (neural network for fibrin gel mechanics), abstract</a></span></span>
+coupling.</span><label id="note-21" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Leng et al. 2021 (neural network for fibrin gel mechanics), abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2101.11712" target="_blank" rel="noopener" data-title="Predicting the Mechanical Properties of Biopolymer Gels Using Neural Networks Trained on Discrete Fiber Network Data" data-authors="Yue Leng, Vahidullah Tac, Sarah Calve, Adrian Buganza Tepole">Leng et al. 2021 (neural network for fibrin gel mechanics)</a>)
 Running one representative volume element (RVE) at every integration
 point of a finite-element model, a nested scheme, would multiply the
@@ -1017,42 +1028,72 @@ cost by the number of points and iterations.</p>
 <p>Leng and colleagues replace the nested RVE by a network. <span
 class="claim" src="2101.11712v2#abstract">The FCNN was trained on 1100
 fiber networks subjected to 121 biaxial
-deformations.</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>
+deformations.</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>
 That is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>100</mn><mo>×</mo><mn>121</mn><mo>=</mo><mn>133</mn><mo>,</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">1{,}100 \times 121 = 133{,}100</annotation></semantics></math>
 network simulations (our arithmetic). The network was then <span
 class="claim" src="2101.11712v2#abstract">coded into a user material
 subroutine (UMAT) in the software
-Abaqus</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>,
+Abaqus</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>,
 which the solver calls with the local deformation: <span class="claim"
 src="2101.11712v2#Sx2.SSx4.SSSx1.p1">the deformation gradient
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑭</mi><annotation encoding="application/x-tex">\mathbf{F}</annotation></semantics></math>
 at an integration point is passed as one of the arguments of the
-UMAT.</span><label id="note-21" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx2.SSx4.SSSx1.p1" target="_blank" rel="noopener" title="paragraph Sx2.SSx4.SSSx1.p1">Leng et al. 2021 (neural network for fibrin gel mechanics), Fully connected neural network, ‘Finite element implementation’</a></span></span>
+UMAT.</span><label id="note-22" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx2.SSx4.SSSx1.p1" target="_blank" rel="noopener" title="paragraph Sx2.SSx4.SSSx1.p1">Leng et al. 2021 (neural network for fibrin gel mechanics), Fully connected neural network, ‘Finite element implementation’</a></span></span>
 Each call is cheap: <span class="claim" src="2101.11712v2#Sx4.p1">while
 the microscale model takes approximately 1 min to solve for equilibrium
 of a DFN, the prediction from the FCNN is obtained in less than 1
-msec</span><label id="note-22" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx4.p1" target="_blank" rel="noopener" title="paragraph Sx4.p1">Leng et al. 2021 (neural network for fibrin gel mechanics), Discussion</a></span></span>.
+msec</span><label id="note-23" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx4.p1" target="_blank" rel="noopener" title="paragraph Sx4.p1">Leng et al. 2021 (neural network for fibrin gel mechanics), Discussion</a></span></span>.
 <span class="claim" src="2101.11712v2#Sx4.p4">The finite element
 implementation showed that the FCNN led to stably convergent
-simulations.</span><label id="note-23" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx4.p4" target="_blank" rel="noopener" title="paragraph Sx4.p4">Leng et al. 2021 (neural network for fibrin gel mechanics), Discussion</a></span></span></p>
+simulations.</span><label id="note-24" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx4.p4" target="_blank" rel="noopener" title="paragraph Sx4.p4">Leng et al. 2021 (neural network for fibrin gel mechanics), Discussion</a></span></span></p>
 <p>The accuracy is uneven. <span class="claim"
 src="2101.11712v2#Sx4.p2">Relative errors for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\Psi_{1}</annotation></semantics></math>
 were 13% on average, while for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\Psi_{2}</annotation></semantics></math>
 they were approximately
-170%.</span><label id="note-24" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx4.p2" target="_blank" rel="noopener" title="paragraph Sx4.p2">Leng et al. 2021 (neural network for fibrin gel mechanics), Discussion</a></span></span>
+170%.</span><label id="note-25" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx4.p2" target="_blank" rel="noopener" title="paragraph Sx4.p2">Leng et al. 2021 (neural network for fibrin gel mechanics), Discussion</a></span></span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\Psi_1</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\Psi_2</annotation></semantics></math>
-are the derivatives of the <span class="term"
+are not the energy itself. The paper splits the <span class="term"
 data-def="The energy stored per unit volume as a function of the deformation, written psi; differentiating it gives the stress."
-tabindex="0">strain energy function</span> with respect to its first two
-<span class="term"
+tabindex="0">strain energy function</span> into an isochoric
+(shape-changing) part and a volumetric part,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ψ</mi><mo>=</mo><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">iso</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>I</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>,</mo><msub><mover><mi>I</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">vol</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>J</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Psi = \Psi_{\text{iso}}(\bar I_1, \bar I_2) + \Psi_{\text{vol}}(J)</annotation></semantics></math>
+(its Eq. 5), and defines
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Ψ</mi><mn>1</mn></msub><mo>=</mo><mi>∂</mi><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">iso</mtext></msub><mi>/</mi><mi>∂</mi><msub><mover><mi>I</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\Psi_1 = \partial\Psi_{\text{iso}}/\partial\bar I_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Ψ</mi><mn>2</mn></msub><mo>=</mo><mi>∂</mi><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">iso</mtext></msub><mi>/</mi><mi>∂</mi><msub><mover><mi>I</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\Psi_2 = \partial\Psi_{\text{iso}}/\partial\bar I_2</annotation></semantics></math>,
+the derivatives of the isochoric part with respect to the first two
+isochoric <span class="term"
 data-def="A scalar function of a tensor that does not change when the coordinate frame is rotated; for C, I1 = trace C, I2 and I3 = det C."
-tabindex="0">invariants</span>. The authors attribute the larger
-relative error in
+tabindex="0">invariants</span> of the deformation: <span class="claim"
+src="2101.11712v2#Sx2.SSx2.p10">like the strain energy, these
+derivatives are also functions of the isochoric
+invariants</span><label id="note-26" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx2.SSx2.p10" target="_blank" rel="noopener" title="paragraph Sx2.SSx2.p10">Leng et al. 2021 (neural network for fibrin gel mechanics), Hyperelastic material behavior at the macroscale</a></span></span>.
+The network predicts these two derivatives. For the volumetric part,
+<span class="claim" src="2101.11712v2#Sx2.SSx4.SSSx1.p10">a volumetric
+strain energy is required, which is not part of the FCNN
+prediction</span><label id="note-27" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx2.SSx4.SSSx1.p10" target="_blank" rel="noopener" title="paragraph Sx2.SSx4.SSSx1.p10">Leng et al. 2021 (neural network for fibrin gel mechanics), Fully connected neural network, ‘Finite element implementation’</a></span></span>,
+and the authors use the classical
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">vol</mtext></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mi>K</mi><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><mi>J</mi><mo>−</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\Psi_{\text{vol}} = \tfrac{K}{2}(J-1)^2</annotation></semantics></math>
+(their Eq. 26), <span class="claim"
+src="2101.11712v2#Sx2.SSx4.SSSx1.p12">where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+is the bulk modulus and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑭</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J=\mathrm{det}(\mathbf{F})</annotation></semantics></math>
+is the volume
+change</span><label id="note-28" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx2.SSx4.SSSx1.p12" target="_blank" rel="noopener" title="paragraph Sx2.SSx4.SSSx1.p12">Leng et al. 2021 (neural network for fibrin gel mechanics), Fully connected neural network, ‘Finite element implementation’</a></span></span>.
+In absolute terms <span class="claim" src="2101.11712v2#Sx4.p2">the FCNN
+achieved low errors against the validation data, with an average error
+of 0.27kPa for the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\Psi_{1}</annotation></semantics></math>
+output and 0.18 kPa for the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\Psi_{2}</annotation></semantics></math>
+output</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>.
+The authors attribute the larger relative error in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\Psi_2</annotation></semantics></math>
 to its low absolute values, which in many cases were close to zero, so
 the 170% means less than it seems. The 13% is the error of the main
@@ -1061,16 +1102,15 @@ networks themselves. The scope is also narrow: <span class="claim"
 src="2101.11712v2#Sx4.p5">the proposed methodology is currently
 restricted to fully incompressible isotropic hyperelasticity, and the
 data for training is restricted to plane stress
-tests</span><label id="note-25" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx4.p5" target="_blank" rel="noopener" title="paragraph Sx4.p5">Leng et al. 2021 (neural network for fibrin gel mechanics), Discussion</a></span></span>.
+tests</span><label id="note-29" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx4.p5" target="_blank" rel="noopener" title="paragraph Sx4.p5">Leng et al. 2021 (neural network for fibrin gel mechanics), Discussion</a></span></span>.
 The authors’ heterogeneous example, a softer inclusion in a stiffer
 surrounding material, <span class="claim"
 src="2101.11712v2#Sx3.SSx5.p2">could represent a wound or a
 heterogeneous thrombus depending on the relative material
-properties.</span><label id="note-26" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx3.SSx5.p2" target="_blank" rel="noopener" title="paragraph Sx3.SSx5.p2">Leng et al. 2021 (neural network for fibrin gel mechanics), Finite element simulation</a></span></span></p>
+properties.</span><label id="note-30" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.11712v2#Sx3.SSx5.p2" target="_blank" rel="noopener" title="paragraph Sx3.SSx5.p2">Leng et al. 2021 (neural network for fibrin gel mechanics), Finite element simulation</a></span></span></p>
 <p>This is a learned component inside a running solver (role 3), but
-both sides of the joint belong to layer 3. It bridges scales, not
-layers. No flow acts on the gel, so it does not join clot material to
-vessel flow.</p>
+both sides of the joint belong to layer 3. No flow acts on the gel, so
+it does not join clot material to vessel flow.</p>
 <h3 id="one-network-for-flow-and-clot">One network for flow and
 clot</h3>
 <p>Yin and colleagues (lecture 3, §2) fit a single physics-informed
@@ -1079,7 +1119,7 @@ class="claim" src="2005.11380v1#abstract">infer the thrombus
 permeability and visco-elastic modulus from thrombus deformation data,
 which can be described by the fourth-order Cahn-Hilliard and
 Navier-Stokes
-Equations</span><label id="note-27" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2005.11380v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yin et al. 2020 (thrombus material properties with PINNs), abstract</a></span></span>
+Equations</span><label id="note-31" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2005.11380v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yin et al. 2020 (thrombus material properties with PINNs), abstract</a></span></span>
 (<a class="cite" href="https://arxiv.org/abs/2005.11380" target="_blank" rel="noopener" data-title="Non-invasive Inference of Thrombus Material Properties with Physics-informed Neural Networks" data-authors="Minglang Yin, Xiaoning Zheng, Jay D. Humphrey, George Em Karniadakis">Yin et al. 2020 (thrombus material properties with PINNs)</a>).
 The <span class="term"
 data-def="A fourth-order phase-field equation in which an interface between two phases moves so as to lower a free energy; used for thrombus–blood interfaces."
@@ -1091,7 +1131,7 @@ flow equations. Layers 3 and 4 are joined in the loss of one network,
 not by exchange between two models. The study is a demonstration: <span
 class="claim" src="2005.11380v1#S2.SS1.p2">we only consider
 two-dimensional (2D) physical domain in this
-paper</span><label id="note-28" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2005.11380v1#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Yin et al. 2020 (thrombus material properties with PINNs), Section 2.1 Cahn-Hilliard and Navier-Stokes Equations</a></span></span>,
+paper</span><label id="note-32" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2005.11380v1#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Yin et al. 2020 (thrombus material properties with PINNs), Section 2.1 Cahn-Hilliard and Navier-Stokes Equations</a></span></span>,
 and the data are synthetic.</p>
 <h3 id="in-practice">In practice</h3>
 <ul>
@@ -1135,83 +1175,92 @@ factors, and the clot slows the flow through its permeability: <span
 class="claim" src="doi_10.3390_axioms12090873#p24">the influence of the
 clot is captured through the third term on the right-hand side of the
 equation, where Kf is the hydraulic permeability of the
-clot</span><label id="note-29" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p24">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 2.1.2. Blood Plasma and Its Interplay with the Clot, ¶2</a></span></span>.
+clot</span><label id="note-33" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p24">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 2.1.2. Blood Plasma and Its Interplay with the Clot, ¶2</a></span></span>.
 In the simulations, <span class="claim"
 src="doi_10.3390_axioms12090873#p28">when coagulation is initiated, the
 clot first expands horizontally, leading to a decrease in flow velocity
 because of the constant pressure difference
-condition</span><label id="note-30" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p28">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 2.2. The Artificial Neural Network for the Fast Prediction of the Coagulation Response, ¶1</a></span></span>.
+condition</span><label id="note-34" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p28">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 2.2. The Artificial Neural Network for the Fast Prediction of the Coagulation Response, ¶1</a></span></span>.
 The solver therefore joins layers 1, 3, and 4, with the clot represented
 only by its permeability.</p>
 <p>The learned model sits outside. The authors <span class="claim"
 src="doi_10.3390_axioms12090873#p28">used a workstation to run 7675 CFD
 simulations and generate the necessary data to train neural network
-models</span><sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>,
+models</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>,
 each costing <span class="claim" src="doi_10.3390_axioms12090873#p27">8
 min 34 s on a workstation with 16 cores and 64 GB of
-RAM</span><label id="note-31" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p27">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 2.1.2. Blood Plasma and Its Interplay with the Clot, ¶5</a></span></span>
-for 1,200 s of physical time, at most about 1,100 hours of computing in
-all (our arithmetic, assuming that every run reached 1,200 s, although
-runs that occluded the vessel were stopped early). The inputs are the
-four summary values of the assay curve, to which <span class="claim"
-src="doi_10.3390_axioms12090873#p31">we added the injury size and the
-flow intensity as inputs for the
-NN.</span><label id="note-32" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p31">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 2.2. The Artificial Neural Network for the Fast Prediction of the Coagulation Response, ¶5</a></span></span>
+RAM</span><label id="note-35" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p27">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 2.1.2. Blood Plasma and Its Interplay with the Clot, ¶5</a></span></span>
+for 1,200 s of physical time. Summed over the runs, that is at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>,</mo><mn>675</mn><mo>×</mo><mn>514</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">s</mtext><mo>≈</mo><mn>1</mn><mo>,</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">7{,}675 \times 514\ \text{s} \approx 1{,}100</annotation></semantics></math>
+hours (our arithmetic, assuming that every run reached 1,200 s),
+although runs in which the clot started to grow were cut short: <span
+class="claim" src="doi_10.3390_axioms12090873#p28">we stopped the
+simulation at this point to minimize the time of
+calculation</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>.
+The elapsed time was shorter again, because <span class="claim"
+src="doi_10.3390_axioms12090873#p28">to speed up the process, we ran
+eight simulations in
+parallel</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>.
+The break-even count below is in solver runs, so it does not depend on
+either. The inputs are the four summary values of the assay curve, to
+which <span class="claim" src="doi_10.3390_axioms12090873#p31">we added
+the injury size and the flow intensity as inputs for the
+NN.</span><label id="note-36" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p31">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 2.2. The Artificial Neural Network for the Fast Prediction of the Coagulation Response, ¶5</a></span></span>
 The output is binary: <span class="claim"
 src="doi_10.3390_axioms12090873#p28">we labeled each simulation with a 1
 if coagulation was initiated and with a 0
-otherwise.</span><sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>
+otherwise.</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>
 The network <span class="claim"
 src="doi_10.3390_axioms12090873#p4">approximates the results of the 2D
 simulations, reaching an accuracy of 94% on the test
-dataset.</span><label id="note-33" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p4">Bouchnita et al. 2023 (thrombin generation thresholds under flow), Thrombin Generation Thresholds for Coagulation Initiation under Flow</a></span></span>
+dataset.</span><label id="note-37" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p4">Bouchnita et al. 2023 (thrombin generation thresholds under flow), Thrombin Generation Thresholds for Coagulation Initiation under Flow</a></span></span>
 Simpler classifiers do as well. A decision tree <span class="claim"
 src="doi_10.3390_axioms12090873#p63">exceeded 90% when the depth of the
 division tree was set to three
-levels</span><label id="note-34" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p63">Bouchnita et al. 2023 (thrombin generation thresholds under flow), References, ¶4</a></span></span>,
+levels</span><label id="note-38" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p63">Bouchnita et al. 2023 (thrombin generation thresholds under flow), References, ¶4</a></span></span>,
 and two boosted-tree methods <span class="claim"
 src="doi_10.3390_axioms12090873#p64">yielded accuracies that were above
-95%.</span><label id="note-35" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p64">Bouchnita et al. 2023 (thrombin generation thresholds under flow), References, ¶5</a></span></span>
+95%.</span><label id="note-39" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p64">Bouchnita et al. 2023 (thrombin generation thresholds under flow), References, ¶5</a></span></span>
 A boundary that a three-level tree can approximate this well is close to
 a few thresholds on the inputs, which is what the title of the paper
 promises.</p>
 <p>The surrogate’s use is speed: it can <span class="claim"
 src="doi_10.3390_axioms12090873#p45">predict the outcome of coagulation
 initiation under a large number of conditions in a few
-seconds</span><label id="note-36" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p45">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 4. Discussion, ¶2</a></span></span>.
+seconds</span><label id="note-40" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p45">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 4. Discussion, ¶2</a></span></span>.
 Its limits are those of the solver: <span class="claim"
 src="doi_10.3390_axioms12090873#p46">the simulations that were used to
 calibrate the model were performed in in vitro
-settings</span><label id="note-37" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p46">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 4. Discussion, ¶3</a></span></span>,
+settings</span><label id="note-41" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2075-1680/12/9/873/pdf?version=1694507550" target="_blank" rel="noopener" title="paragraph p46">Bouchnita et al. 2023 (thrombin generation thresholds under flow), 4. Discussion, ¶3</a></span></span>,
 <span class="claim" src="doi_10.3390_axioms12090873#p46">our study does
 not consider the effect of platelets on
-coagulation</span><sup class="sn-ref"><a href="#note-37" title="Same source as note 37">37</a></sup>,
+coagulation</span><sup class="sn-ref"><a href="#note-41" title="Same source as note 41">41</a></sup>,
 and <span class="claim" src="doi_10.3390_axioms12090873#p28">it is
 impossible to achieve a partial occlusion with the current model due to
 the absence of activated protein
-C.</span><sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>
+C.</span><sup class="sn-ref"><a href="#note-34" title="Same source as note 34">34</a></sup>
 The 94% is agreement with the 2D model, not with patients.</p>
 <p>A companion study by the same group uses a simpler solver. It takes
 <span class="claim" src="url_mdpi-com-2227-7390-11-2-289#p1">a
 simplified 1D version of the clot growth model to generate a dataset
 containing the hemostatic responses of virtual COVID-19 patients and
 healthy
-subjects</span><label id="note-38" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2227-7390/11/2/289" target="_blank" rel="noopener" title="paragraph p1">Bouchnita et al. 2023 (COVID-19 thromboembolism risk), abstract</a></span></span>
+subjects</span><label id="note-42" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2227-7390/11/2/289" target="_blank" rel="noopener" title="paragraph p1">Bouchnita et al. 2023 (COVID-19 thromboembolism risk), abstract</a></span></span>
 (<a class="cite" href="https://www.mdpi.com/2227-7390/11/2/289" target="_blank" rel="noopener" data-title="Combining Computational Modelling and Machine Learning to Identify COVID-19 Patients with a High Thromboembolism Risk">Bouchnita et al. 2023 (COVID-19 thromboembolism risk)</a>),
 generates <span class="claim"
 src="url_mdpi-com-2227-7390-11-2-289#p31">a cohort of 3000 virtual
-patients</span><label id="note-39" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2227-7390/11/2/289" target="_blank" rel="noopener" title="paragraph p31">Bouchnita et al. 2023 (COVID-19 thromboembolism risk), 2.4. Machine Learning for Fast Identification of Patients with a Hypercoagulable State Du…</a></span></span>,
+patients</span><label id="note-43" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2227-7390/11/2/289" target="_blank" rel="noopener" title="paragraph p31">Bouchnita et al. 2023 (COVID-19 thromboembolism risk), 2.4. Machine Learning for Fast Identification of Patients with a Hypercoagulable State Du…</a></span></span>,
 and notes that <span class="claim"
 src="url_mdpi-com-2227-7390-11-2-289#p31">numerical simulations using
 this model take only 53
-s.</span><sup class="sn-ref"><a href="#note-39" title="Same source as note 39">39</a></sup>
+s.</span><sup class="sn-ref"><a href="#note-43" title="Same source as note 43">43</a></sup>
 A support vector machine <span class="claim"
 src="url_mdpi-com-2227-7390-11-2-289#p53">yields an accuracy equal to
-94%</span><label id="note-40" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2227-7390/11/2/289" target="_blank" rel="noopener" title="paragraph p53">Bouchnita et al. 2023 (COVID-19 thromboembolism risk), 3.3. Machine Learning Algorithm Predicts the Risk of Thrombosis in COVID-19 Patient</a></span></span>
+94%</span><label id="note-44" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2227-7390/11/2/289" target="_blank" rel="noopener" title="paragraph p53">Bouchnita et al. 2023 (COVID-19 thromboembolism risk), 3.3. Machine Learning Algorithm Predicts the Risk of Thrombosis in COVID-19 Patient</a></span></span>
 and a network <span class="claim"
 src="url_mdpi-com-2227-7390-11-2-289#p53">predicts the risk of
 thrombo-embolism with an accuracy of
-95%</span><sup class="sn-ref"><a href="#note-40" title="Same source as note 40">40</a></sup>,
+95%</span><sup class="sn-ref"><a href="#note-44" title="Same source as note 44">44</a></sup>,
 again against the model’s own risk classes. In the 1D model the flow
 enters only as a removal rate fitted to the 2D model, so on
 <a class="figref" href="#fig-map">Figure 1</a> this study joins
@@ -1219,11 +1268,11 @@ biochemistry to the patient, with the patient represented by model
 parameters. The authors <span class="claim"
 src="url_mdpi-com-2227-7390-11-2-289#p57">have used experimental data
 obtained using a thrombosis mouse model to validate the
-model</span><label id="note-41" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2227-7390/11/2/289" target="_blank" rel="noopener" title="paragraph p57">Bouchnita et al. 2023 (COVID-19 thromboembolism risk), 4. Discussion</a></span></span>
+model</span><label id="note-45" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2227-7390/11/2/289" target="_blank" rel="noopener" title="paragraph p57">Bouchnita et al. 2023 (COVID-19 thromboembolism risk), 4. Discussion</a></span></span>
 and state: <span class="claim"
 src="url_mdpi-com-2227-7390-11-2-289#p57">we do not promote in any way
 its immediate use in clinical
-settings.</span><sup class="sn-ref"><a href="#note-41" title="Same source as note 41">41</a></sup></p>
+settings.</span><sup class="sn-ref"><a href="#note-45" title="Same source as note 45">45</a></sup></p>
 <h3 id="polynomial-chaos-over-a-platelet-deposition-model">Polynomial
 chaos over a platelet deposition model</h3>
 <p>Méndez Rojano and colleagues model the <span class="term"
@@ -1234,73 +1283,85 @@ aperture until a platelet plug closes it
 <span class="claim" src="2107.00578v1#S2.SS3.p1">An axisymmetric
 thrombosis simulation of the PFA-100® assay is the baseline case for the
 uncertainty quantification
-analysis.</span><label id="note-42" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">Méndez Rojano et al. 2021, Section 2.3 Baseline Thrombosis Simulation</a></span></span>
+analysis.</span><label id="note-46" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">Méndez Rojano et al. 2021, Section 2.3 Baseline Thrombosis Simulation</a></span></span>
 The solver couples flow, the transport and binding of <span class="term"
 data-def="Von Willebrand factor: a very long plasma protein made of repeated units. It is coiled at low shear and unrolls at high shear, exposing A1 domains that capture platelets through GPIbα."
 tabindex="0">von Willebrand factor</span>, and platelets as
 concentrations. Deposited platelets form the clot: a variable <span
 class="claim" src="2107.00578v1#S2.SS1.SSS2.p6">is introduced to
 represent the volume fraction of deposited platelets
-(thrombus)</span><label id="note-43" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S2.SS1.SSS2.p6" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.p6">Méndez Rojano et al. 2021, Section 2.1 Baseline Thrombosis Model, ‘2.1.2 Flow dynamics’</a></span></span>,
+(thrombus)</span><label id="note-47" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S2.SS1.SSS2.p6" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.p6">Méndez Rojano et al. 2021, Section 2.1 Baseline Thrombosis Model, ‘2.1.2 Flow dynamics’</a></span></span>,
 and this fraction slows the flow as a porous medium. On
 <a class="figref" href="#fig-map">Figure 1</a> the framework joins
 layers 1 to 4, with cells and clot material represented only partly.</p>
 <p>The learned component is not a network. <span class="claim"
 src="2107.00578v1#abstract">The analysis is performed using a polynomial
 chaos expansion as a parametric surrogate for the thrombosis
-model.</span><label id="note-44" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Méndez Rojano et al. 2021, abstract</a></span></span>
+model.</span><label id="note-48" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Méndez Rojano et al. 2021, abstract</a></span></span>
 It is <span class="claim" src="2107.00578v1#S2.SS4.SSS2.p1">constructed
 from a finite set of the thrombosis model predictions for selected
 parameter
-values</span><label id="note-45" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p1">Méndez Rojano et al. 2021, Section 2.4 Uncertainty Quantification, ‘2.4.2 Polynomial chaos surrogate modeling framew…</a></span></span>.
+values</span><label id="note-49" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p1">Méndez Rojano et al. 2021, Section 2.4 Uncertainty Quantification, ‘2.4.2 Polynomial chaos surrogate modeling framew…</a></span></span>.
 <span class="claim" src="2107.00578v1#S2.SS4.SSS1.p1">The model involves
 a total of 68
-parameters</span><label id="note-46" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S2.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS1.p1">Méndez Rojano et al. 2021, Section 2.4 Uncertainty Quantification, ‘2.4.1 Identification and modeling of random sour…</a></span></span>,
+parameters</span><label id="note-50" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S2.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS1.p1">Méndez Rojano et al. 2021, Section 2.4 Uncertainty Quantification, ‘2.4.1 Identification and modeling of random sour…</a></span></span>,
 of which fifteen were varied, and the authors <span class="claim"
 src="2107.00578v1#S2.SS4.SSS1.p1">focus only on parametric
-uncertainty</span><sup class="sn-ref"><a href="#note-46" title="Same source as note 46">46</a></sup>.
+uncertainty</span><sup class="sn-ref"><a href="#note-50" title="Same source as note 50">50</a></sup>.
 A pilot study showed <span class="claim"
 src="2107.00578v1#S3.SS2.p1">that 120 simulations were sufficient when
 combined with an adaptive polynomial
-approach</span><label id="note-47" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Méndez Rojano et al. 2021, Section 3.2 PCE surrogate model training and validation</a></span></span>.
+approach</span><label id="note-51" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Méndez Rojano et al. 2021, Section 3.2 PCE surrogate model training and validation</a></span></span>.
 The leave-one-out error, computed by refitting without each run in turn,
 <span class="claim" src="2107.00578v1#S3.SS2.p3">remained for the
 occlusion percentage output under 20% for most cases with only one time
 step at 30%
-error</span><label id="note-48" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Méndez Rojano et al. 2021, Section 3.2 PCE surrogate model training and validation</a></span></span>,
+error</span><label id="note-52" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Méndez Rojano et al. 2021, Section 3.2 PCE surrogate model training and validation</a></span></span>,
 and <span class="claim" src="2107.00578v1#S3.SS2.p3">in the case of the
 thrombus volume output the LOO error remained under
-10%</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>.</p>
+10%</span><sup class="sn-ref"><a href="#note-52" title="Same source as note 52">52</a></sup>.</p>
 <p>From the expansion the authors compute Sobol indices: <span
 class="claim" src="2107.00578v1#abstract">six out of fifteen parameters
 were found to be influential in the simulation variability considering
 only individual
-effects.</span><sup class="sn-ref"><a href="#note-44" title="Same source as note 44">44</a></sup>
+effects.</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>
 Then they use it as a fast model of a population: <span class="claim"
 src="2107.00578v1#S3.SS4.p1">the full set of thrombosis simulations
 (125) were used to compute the PCE
-coefficients</span><label id="note-49" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Méndez Rojano et al. 2021, Section 3.4 Clinical Application: PFA-100® Closure Time</a></span></span>,
+coefficients</span><label id="note-53" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Méndez Rojano et al. 2021, Section 3.4 Clinical Application: PFA-100® Closure Time</a></span></span>,
 and <span class="claim" src="2107.00578v1#abstract">the surrogate model
 was used to compute the PFA-100® closure times of 300,000 virtual cases
 that align well with clinical
-data</span><sup class="sn-ref"><a href="#note-44" title="Same source as note 44">44</a></sup>,
-<span class="claim" src="2107.00578v1#S3.SS4.p2">superimposed with
-clinical data derived from 77
-patients</span><label id="note-50" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Méndez Rojano et al. 2021, Section 3.4 Clinical Application: PFA-100® Closure Time</a></span></span>.
+data</span><sup class="sn-ref"><a href="#note-48" title="Same source as note 48">48</a></sup>,
+drawn as <span class="claim" src="2107.00578v1#S3.SS4.p1">three sets of
+100,000 points
+(parameters)</span><sup class="sn-ref"><a href="#note-53" title="Same source as note 53">53</a></sup>,
+one for each of <span class="claim" src="2107.00578v1#S3.SS4.p1">three
+clinical scenarios: normal blood, thrombocytopenia, and vWF
+disease</span><sup class="sn-ref"><a href="#note-53" title="Same source as note 53">53</a></sup>.
+In each set only the resting platelet count or the von Willebrand factor
+concentration is random (their Table 3), and <span class="claim"
+src="2107.00578v1#S3.SS4.p1">the 13 supplementary model parameters that
+do not appear in Table 3 were held
+constant</span><sup class="sn-ref"><a href="#note-53" title="Same source as note 53">53</a></sup>.
+The virtual cases were <span class="claim"
+src="2107.00578v1#S3.SS4.p2">superimposed with clinical data derived
+from 77
+patients</span><label id="note-54" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Méndez Rojano et al. 2021, Section 3.4 Clinical Application: PFA-100® Closure Time</a></span></span>.
 The authors are clear about why: <span class="claim"
 src="2107.00578v1#S4.p3">it would have been very prohibitive to simulate
 all 300,000 sets of parameters with the full thrombosis
-model</span><label id="note-51" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Méndez Rojano et al. 2021, Section 4 Discussion</a></span></span>.
+model</span><label id="note-55" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Méndez Rojano et al. 2021, Section 4 Discussion</a></span></span>.
 They are equally clear about what the model leaves out: <span
 class="claim" src="2107.00578v1#S4.p2">the roles of red blood cells and
 fibrin formation are not explicitly
-considered</span><label id="note-52" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Méndez Rojano et al. 2021, Section 4 Discussion</a></span></span>.</p>
+considered</span><label id="note-56" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2107.00578v1#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Méndez Rojano et al. 2021, Section 4 Discussion</a></span></span>.</p>
 <p>This is the only study read in which uncertainty is propagated
 through a model that couples layers. The coupling is inside the solver,
 and the expansion carries the parameter uncertainty to the closure
 time.</p>
-<h3 id="when-an-offline-surrogate-pays-off">When an offline surrogate
-pays off</h3>
+<h3 id="break-even-point-of-an-offline-surrogate">Break-even point of an
+offline surrogate</h3>
 <p>Lecture 2 (§9) gave the speed-up of a surrogate after
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 predictions,</p>
@@ -1315,8 +1376,8 @@ the time of one surrogate prediction,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mtext mathvariant="normal">offline</mtext></msub><annotation encoding="application/x-tex">C_{\text{offline}}</annotation></semantics></math>
 the cost of the training data and the fitting, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>N</mi><mo>*</mo></msup><annotation encoding="application/x-tex">N^*</annotation></semantics></math>
-the break-even number of predictions. One consequence is easy to
-overlook (ours). If the surrogate is trained on
+the break-even number of predictions. A lower bound on the break-even
+number follows (ours). If the surrogate is trained on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 runs of the solver it replaces, then
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">offline</mtext></msub><mo>≥</mo><mi>n</mi><mspace width="0.167em"></mspace><msub><mi>t</mi><mtext mathvariant="normal">ref</mtext></msub></mrow><annotation encoding="application/x-tex">C_{\text{offline}} \ge n\, t_{\text{ref}}</annotation></semantics></math>,
@@ -1343,23 +1404,38 @@ inside a solver. The aneurysm flow network In-PI-MGN (lecture 4, §7)
 <span class="claim" src="pmc_PMC12987941#p36">can simulate 80 timesteps
 in under a minute, whereas traditional CFD methods require approximately
 1 h for the same
-task</span><label id="note-53" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p36">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Discussion</a></span></span>
+task</span><label id="note-57" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p36">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Discussion</a></span></span>
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" data-title="Physics constrained graph neural network for real time prediction of intracranial aneurysm hemodynamics">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics)</a>).
 The authors’ break-even counts training only: <span class="claim"
 src="pmc_PMC12987941#p36">even accounting for the 20-h training time,
 the proposed approach becomes more efficient after just 20
-simulations.</span><sup class="sn-ref"><a href="#note-53" title="Same source as note 53">53</a></sup>
+simulations.</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>
 With the data, <span class="claim" src="pmc_PMC12987941#p36">the total
 model development time amounts to approximately 70
-h</span><sup class="sn-ref"><a href="#note-53" title="Same source as note 53">53</a></sup>,
+h</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>,
 and the same formula, taking one minute per prediction, gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>N</mi><mo>*</mo></msup><mo>≈</mo><mn>71</mn></mrow><annotation encoding="application/x-tex">N^* \approx 71</annotation></semantics></math>
-(our arithmetic). The fibrin network of §3 was trained on 133,100
-network simulations of about a minute each, so it is repaid after about
-133,100 calls. A finite-element model with thousands of integration
-points, each called at every load step and iteration, reaches that
-within a few simulations, which is why surrogates inside a solver repay
-their cost faster than surrogates of a whole solver.</p>
+(our arithmetic). That figure sits below the bound above, and the reason
+is in the data: <span class="claim" src="pmc_PMC12987941#p15">with 105
+simulations, each spanning 80 timesteps, we trained on 95 simulations
+and randomly selected 10 for
+testing</span><label id="note-58" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p15">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Training</a></span></span>.
+At about an hour per simulation, 105 runs alone take about 105 h of
+solver time, more than the 70 h stated, so the 70 h is probably elapsed
+time with runs in parallel or with shorter runs than the 1 h quoted (the
+paper does not say). Counted as solver time,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">offline</mtext></msub><mo>≈</mo><mn>105</mn><mo>+</mo><mn>20</mn><mo>=</mo><mn>125</mn></mrow><annotation encoding="application/x-tex">C_{\text{offline}} \approx 105 + 20 = 125</annotation></semantics></math>
+h and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>N</mi><mo>*</mo></msup><mo>≈</mo><mn>125</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>60</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>127</mn></mrow><annotation encoding="application/x-tex">N^* \approx 125/(1 - 1/60) \approx 127</annotation></semantics></math>,
+above the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>95</mn></mrow><annotation encoding="application/x-tex">n = 95</annotation></semantics></math>
+training runs, as the bound requires (our arithmetic). The fibrin
+network of §3 was trained on 133,100 network simulations of about a
+minute each, so it is repaid after about 133,100 calls. A finite-element
+model with thousands of integration points, each called at every load
+step and iteration, reaches that within a few simulations, which is why
+surrogates inside a solver repay their cost faster than surrogates of a
+whole solver.</p>
 <div id="fig-breakeven" class="figure" data-widget="breakeven">
 <p><strong>Figure 2.</strong> Speed-up against the number of predictions
 for five surrogates, on logarithmic axes. Each curve rises in proportion
@@ -1378,7 +1454,8 @@ a toy surrogate trained on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 runs whose predictions cost a thousandth of a run. <em>Try:</em> switch
 the In-PI-MGN cost between training only and training with data
-generation, and move
+generation (the paper’s 20 h and 70 h, whereas its 105 runs at an hour
+each would come to about 125 h, see the text), and move
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 to see that the break-even point never falls below it. Simplified and
 ours: where a paper gives no fitting or prediction time, the curve
@@ -1389,8 +1466,8 @@ training case (lecture 2, §9).</p>
 <h3 id="in-practice-1">In practice</h3>
 <ul>
 <li>Before building an offline surrogate of a coupled model, count the
-predictions it will serve. The number of training runs is a floor for
-that count, not a detail of the method.</li>
+predictions it will serve. The number of training runs is a lower bound
+on that count.</li>
 <li>State whose accuracy is reported. In both studies of Bouchnita and
 colleagues the reference is the solver, and the solver is calibrated in
 vitro or in mice.</li>
@@ -1407,8 +1484,8 @@ class="core">
 the physics is a chain: image, simulated device, simulated flow, a few
 numbers computed from the flow, and a prediction of the outcome. The
 learned part, when there is one, is usually the last step. Some chains
-have no learned part at all, and the ones that do are only as good as
-their small test sets and their simulated labels allow.</p>
+have no learned part at all, and in those that do, the evidence is
+limited by small test sets and simulated labels.</p>
 </div>
 <h3 id="flow-diverter-outcome-classifiers">Flow-diverter outcome
 classifiers</h3>
@@ -1425,14 +1502,14 @@ not close
 (<a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" data-title="Outcome prediction of intracranial aneurysm treatment by flow diverters using machine learning">Paliwal et al. 2018</a>).
 <span class="claim" src="pmc_PMC6421840#p2">Eighty-four FD-treated
 sidewall aneurysms in 80 patients were retrospectively
-collected.</span><label id="note-54" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p2">Paliwal et al. 2018, Methods</a></span></span>
+collected.</span><label id="note-59" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p2">Paliwal et al. 2018, Methods</a></span></span>
 For each, <span class="claim" src="pmc_PMC6421840#p2">we modeled FD
 deployment using a fast virtual stenting algorithm and hemodynamics
 using image-based
-CFD</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>,
+CFD</span><sup class="sn-ref"><a href="#note-59" title="Same source as note 59">59</a></sup>,
 and <span class="claim" src="pmc_PMC6421840#p2">sixteen morphological,
 hemodynamic and FD-based parameters were calculated for each
-aneurysm.</span><sup class="sn-ref"><a href="#note-54" title="Same source as note 54">54</a></sup>
+aneurysm.</span><sup class="sn-ref"><a href="#note-59" title="Same source as note 59">59</a></sup>
 The pipeline runs from the patient’s images (layer 5) through <span
 class="term"
 data-def="Placing a computer model of a stent or flow diverter in an image-based vessel geometry, so that the flow after treatment can be simulated."
@@ -1444,31 +1521,31 @@ the outcome is learned from the flow features directly.</p>
 The best-known figure is an AUC from training: <span class="claim"
 src="pmc_PMC6421840#p3">among all-parameter models, NN (AUC=0.967)
 performed the best during
-training</span><label id="note-55" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p3">Paliwal et al. 2018, Results</a></span></span>.
+training</span><label id="note-60" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p3">Paliwal et al. 2018, Results</a></span></span>.
 The test set was small: <span class="claim"
 src="pmc_PMC6421840#p3">testing cohort (n=20) consisted of 15 occluded
 and 5 residual
-aneurysms</span><sup class="sn-ref"><a href="#note-55" title="Same source as note 55">55</a></sup>.
+aneurysms</span><sup class="sn-ref"><a href="#note-60" title="Same source as note 60">60</a></sup>.
 On it the classifiers reached test accuracies <span class="claim"
 src="pmc_PMC6421840#p29">with LR, L-SVM, and K-NN having 85% and G-SVM
 and NN having 90% prediction
-accuracies</span><label id="note-56" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p29">Paliwal et al. 2018, Model Accuracy on the Testing Cohort</a></span></span>.
+accuracies</span><label id="note-61" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p29">Paliwal et al. 2018, Model Accuracy on the Testing Cohort</a></span></span>.
 The majority-class baseline is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>20</mn><mo>=</mo><mn>75</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">15/20 = 75\%</annotation></semantics></math>.
 The network’s 90% is two errors: <span class="claim"
 src="pmc_PMC6421840#p30">the most accurate NN model had 2 incorrect
 predictions, where 1 residual IA was predicted as occluded and 1
 occluded IA predicted as
-residual.</span><label id="note-57" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p30">Paliwal et al. 2018, Model Accuracy on the Testing Cohort, ‘Table 3’</a></span></span>
+residual.</span><label id="note-62" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p30">Paliwal et al. 2018, Model Accuracy on the Testing Cohort, ‘Table 3’</a></span></span>
 So the best classifier found four of the five residual aneurysms. With
 five such cases, one more or one fewer changes that rate by 20
 percentage points. The authors name the limits: they used an <span
 class="claim" src="pmc_PMC6421840#p38">assumed inlet flow waveform
 because patient-specific waveforms were not
-available</span><label id="note-58" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p38">Paliwal et al. 2018, Limitations</a></span></span>,
+available</span><label id="note-63" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p38">Paliwal et al. 2018, Limitations</a></span></span>,
 and <span class="claim" src="pmc_PMC6421840#p38">our sample-size is
 small and limited to a single
-center</span><sup class="sn-ref"><a href="#note-58" title="Same source as note 58">58</a></sup>.</p>
+center</span><sup class="sn-ref"><a href="#note-63" title="Same source as note 63">63</a></sup>.</p>
 <h3
 id="fd-pass-a-coupled-pipeline-without-a-learned-classifier">FD-PASS: a
 coupled pipeline without a learned classifier</h3>
@@ -1478,7 +1555,7 @@ rule, not a classifier. It <span class="claim"
 src="doi_10.1038_s41467-021-23998-w#p4">models the treatment of
 intracranial aneurysms in 164 virtual patients with 82 distinct
 anatomies with a
-flow-diverting</span><label id="note-59" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p4">Sarrami-Foroushani et al. 2021 (FD-PASS), In-silico trial of intracranial flow diverters replicates and expands insights from conve…</a></span></span>
+flow-diverting</span><label id="note-64" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p4">Sarrami-Foroushani et al. 2021 (FD-PASS), In-silico trial of intracranial flow diverters replicates and expands insights from conve…</a></span></span>
 stent
 (<a class="cite" href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" data-title="In-silico trial of intracranial flow diverters replicates and expands insights from conventional clinical trials">Sarrami-Foroushani et al. 2021 (FD-PASS)</a>),
 and counts a virtual patient as treated when the aneurysm’s mean
@@ -1487,15 +1564,15 @@ upstream, in the boundary conditions: <span class="claim"
 src="doi_10.1038_s41467-021-23998-w#p56">normotensive ICA flow waveforms
 were taken as the mean of a virtual population of waveforms generated by
 a Gaussian process model
-(GPM)</span><label id="note-60" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p56">Sarrami-Foroushani et al. 2021 (FD-PASS), Methods</a></span></span>.
+(GPM)</span><label id="note-65" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p56">Sarrami-Foroushani et al. 2021 (FD-PASS), Methods</a></span></span>.
 In a few virtual patients the trial also ran a clot model: <span
 class="claim" src="doi_10.1038_s41467-021-23998-w#p25">we simulated
 post-flow diversion clot formation in our virtual patients with ICA
-aneurysms</span><label id="note-61" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p25">Sarrami-Foroushani et al. 2021 (FD-PASS), PED failure in large/giant and high aspect ratio aneurysms</a></span></span>,
+aneurysms</span><label id="note-66" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p25">Sarrami-Foroushani et al. 2021 (FD-PASS), PED failure in large/giant and high aspect ratio aneurysms</a></span></span>,
 which adds layer 3 to the chain. The authors are explicit that <span
 class="claim" src="doi_10.1038_s41467-021-23998-w#p40">FD-PASS did not
 aim to devise or validate a predictive surrogate
-endpoint</span><label id="note-62" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p40">Sarrami-Foroushani et al. 2021 (FD-PASS), Discussion</a></span></span>.
+endpoint</span><label id="note-67" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p40">Sarrami-Foroushani et al. 2021 (FD-PASS), Discussion</a></span></span>.
 On <a class="figref" href="#fig-map">Figure 1</a> FD-PASS sits in the
 row of frameworks without a learned component, because the Gaussian
 process supplies an input and plays no part in the coupling.</p>
@@ -1508,23 +1585,23 @@ Its parent is a coupled model: <span class="claim"
 src="2512.15761v1#p25">the model couples steady-state CFD with several
 scalar transport equations that describe the mechanical and biochemical
 activation of
-platelets.</span><label id="note-63" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p25" target="_blank" rel="noopener" title="paragraph p25">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), Section 2.1 Reference thrombosis model</a></span></span>
+platelets.</span><label id="note-68" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p25" target="_blank" rel="noopener" title="paragraph p25">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), Section 2.1 Reference thrombosis model</a></span></span>
 That coupling is one-way. The parent paper <span class="claim"
 src="url_doi-org-10-1007-s13239-021-00606-y#p21">uses an uncoupled
 approach by first determining the velocity
-field</span><label id="note-64" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p21">Blum et al. 2022, Accelerated Thrombosis Model</a></span></span>,
+field</span><label id="note-69" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p21">Blum et al. 2022, Accelerated Thrombosis Model</a></span></span>,
 and <span class="claim"
 src="url_doi-org-10-1007-s13239-021-00606-y#p40">the formation of a clot
 and its influence on the velocity field is
-excluded</span><label id="note-65" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p40">Blum et al. 2022, Discussion</a></span></span>
+excluded</span><label id="note-70" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" title="paragraph p40">Blum et al. 2022, Discussion</a></span></span>
 (<a class="cite" href="https://doi.org/10.1007/s13239-021-00606-y" target="_blank" rel="noopener" data-title="An Accelerated Thrombosis Model for Computational Fluid Dynamics Simulations in Rotary Blood Pumps">Blum et al. 2022</a>).
 The classifier is <span class="claim" src="2512.15761v1#p19">a logistic
 regression (LR) model combined with a structured feature-selection
-pipeline</span><label id="note-66" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p19" target="_blank" rel="noopener" title="paragraph p19">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), abstract</a></span></span>,
+pipeline</span><label id="note-71" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p19" target="_blank" rel="noopener" title="paragraph p19">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), abstract</a></span></span>,
 and its labels come from the parent model: <span class="claim"
 src="2512.15761v1#p26">the thrombosis-model outputs were used as
 ground-truth labels for the machine-learning
-framework</span><label id="note-67" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p26" target="_blank" rel="noopener" title="paragraph p26">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), Section 2.1 Reference thrombosis model</a></span></span>.
+framework</span><label id="note-72" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p26" target="_blank" rel="noopener" title="paragraph p26">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), Section 2.1 Reference thrombosis model</a></span></span>.
 So the classifier learns which flow features predict a simulated
 platelet-activation threshold. It is an offline surrogate of part of a
 one-way pipeline, joining flow features (layer 4) to platelet activation
@@ -1532,24 +1609,25 @@ one-way pipeline, joining flow features (layer 4) to platelet activation
 <p>The authors report that <span class="claim"
 src="2512.15761v1#p20">despite training on a single axial pump operating
 point, the model predicts plausible thrombosis-prone
-regions</span><label id="note-68" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p20" target="_blank" rel="noopener" title="paragraph p20">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), abstract</a></span></span>
+regions</span><label id="note-73" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p20" target="_blank" rel="noopener" title="paragraph p20">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), abstract</a></span></span>
 in a second pump, and describe this as <span class="claim"
 src="2512.15761v1#p60">preliminary transferability when applied to a
 centrifugal
-pump</span><label id="note-69" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p60" target="_blank" rel="noopener" title="paragraph p60">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), 4. Discussion</a></span></span>.
+pump</span><label id="note-74" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p60" target="_blank" rel="noopener" title="paragraph p60">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), 4. Discussion</a></span></span>.
 “Plausible” is the right word: the second pump has no labels, and in the
 first <span class="claim" src="2512.15761v1#p61">an important limitation
 of the present analysis is the reliance on threshold-based training
 labels, which do not represent experimentally verified thrombus
-locations</span><label id="note-70" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p61" target="_blank" rel="noopener" title="paragraph p61">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), 4. Discussion</a></span></span>.</p>
-<h3 id="coupling-without-learning">Coupling without learning</h3>
+locations</span><label id="note-75" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.15761v1#p61" target="_blank" rel="noopener" title="paragraph p61">Blum and Neidlin 2025 (thrombosis risk in rotary blood pumps), 4. Discussion</a></span></span>.</p>
+<h3 id="couplings-without-a-learned-component">Couplings without a
+learned component</h3>
 <p>Not every framework that joins layers uses a learned model, and
 several of the best-documented do not. MuFi (lecture 5, §2) joins vessel
 flow to the coagulation cascade by a reduction: it <span class="claim"
 src="doi_10.1371_journal.pcbi.1011583#p14">replaces a high-fidelity
 system of N PDEs representing the coagulation cascade of N chemical
 species by N ODEs and p PDEs governing the residence time statistical
-moments.</span><label id="note-71" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="paragraph p14">Guerrero-Hurtado et al. 2023, abstract</a></span></span>
+moments.</span><label id="note-76" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="paragraph p14">Guerrero-Hurtado et al. 2023, abstract</a></span></span>
 (<a class="cite" href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&amp;type=printable" target="_blank" rel="noopener" data-title="Efficient multi-fidelity computation of blood coagulation under flow">Guerrero-Hurtado et al. 2023</a>)
 The pump model above joins flow and platelet activation with transport
 equations. FD-PASS joins imaging, device, flow, and clot with a velocity
@@ -1586,43 +1664,43 @@ someone needs.</p>
 shows, for each pair of layers, the strongest kind of coupling with a
 learned part found in the papers read. Five gaps stand out. Each is
 stated for this reading only.</p>
-<p><strong>No framework joins all five layers.</strong> The widest is
-the PFA-100 model of §4, which spans biochemistry, platelets, clot, and
-flow inside one solver, with a polynomial surrogate outside it. The
-patient enters only through parameter distributions compared with a
-clinical cohort. Pipelines that start from patient images (§5) reach
-flow and, in the FD-PASS in silico trial, a clot model, but not
-biochemistry or individual cells.</p>
-<p><strong>One learned component in a two-way runtime loop.</strong>
-Shankar and colleagues’ donor networks (§3) are the only learned models
-read that compute physics inside a simulation where the layers change
-each other during the run. AI-aided multiple time stepping (AI-MTS) has
-a learned controller in a coupled run but computes no physical quantity
+<p><strong>Joining all five layers.</strong> No framework read joins all
+five. The widest is the PFA-100 model of §4, which spans biochemistry,
+platelets, clot, and flow inside one solver, with a polynomial surrogate
+outside it. The patient enters only through parameter distributions
+compared with a clinical cohort. Pipelines that start from patient
+images (§5) reach flow and, in the FD-PASS in silico trial, a clot
+model, but not biochemistry or individual cells.</p>
+<p><strong>Learned components in two-way runtime loops.</strong> Shankar
+and colleagues’ donor networks (§3) are the only learned models read
+that compute physics inside a simulation where the layers change each
+other during the run. AI-aided multiple time stepping (AI-MTS) has a
+learned controller in a coupled run but computes no physical quantity
 with it. The platelet DeepONet is designed for this place but has not
 been put in it. The donor networks are also the only link read from
 individual measured data to layer 2. That link runs through in vitro
 platelet assays, not clinical outcomes.</p>
-<p><strong>No learned clot material law exchanged with flow.</strong>
-Clot material enters every coupled flow model read as a permeability or
-a deposited volume fraction that slows the flow (§4), and in one 2D
-physics-informed network as a phase field with an inferred permeability
-and modulus (§3). The learned constitutive laws of lecture 4 and the
-fibrin network of §3 describe stiffness, but none of them is called by a
-flow solver, and none describes contraction or embolisation. A clot that
-deforms, stiffens, or breaks under the flow it obstructs is therefore
-not modelled with a learned law in any framework read.</p>
-<p><strong>Clot material to patient only without a learned
-part.</strong> The pair 3–5 is joined only by FD-PASS, through a
-rule-based clot model in a few virtual patients. No learned model read
-predicts a clinical outcome from simulated clot properties.</p>
-<p><strong>Uncertainty across layers in one study.</strong> The PFA-100
+<p><strong>Learned clot material laws and flow.</strong> Clot material
+enters every coupled flow model read as a permeability or a deposited
+volume fraction that slows the flow (§4), and in one 2D physics-informed
+network as a phase field with an inferred permeability and modulus (§3).
+The learned constitutive laws of lecture 4 and the fibrin network of §3
+describe stiffness, but none of them is called by a flow solver, and
+none describes contraction or embolisation. A clot that deforms,
+stiffens, or breaks under the flow it obstructs is therefore not
+modelled with a learned law in any framework read.</p>
+<p><strong>The joint between clot material and patient.</strong> The
+pair 3–5 is joined only by FD-PASS, through a rule-based clot model in a
+few virtual patients. No learned model read predicts a clinical outcome
+from simulated clot properties.</p>
+<p><strong>Uncertainty propagation across layers.</strong> The PFA-100
 study propagates parameter uncertainty through a coupled solver with a
 polynomial expansion (§4). No study read reports how the error of a
 learned component propagates through a coupled run, at runtime or
 offline. Lecture 5 (§6) noted the same absence in the coupling papers it
 read.</p>
-<h3 id="where-no-learned-model-is-needed">Where no learned model is
-needed</h3>
+<h3 id="joints-that-need-no-learned-model">Joints that need no learned
+model</h3>
 <p>A gap in <a class="figref" href="#fig-map">Figure 1</a> is not by
 itself a reason to fill it with a learned model. Several joins in the
 series work well with physics or simple statistics: the residence-time
@@ -1809,7 +1887,8 @@ inflow</td>
 </tr>
 <tr>
 <td style="text-align: left;">Break-even bound
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>N</mi><mo>*</mo></msup><mo>&gt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">N^* &gt; n</annotation></semantics></math></td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>N</mi><mo>*</mo></msup><mo>≥</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">N^* \ge n</annotation></semantics></math>
+(strict when predictions cost time)</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: left;">—</td>
@@ -1818,12 +1897,14 @@ inflow</td>
 stated</td>
 </tr>
 <tr>
-<td style="text-align: left;">In-PI-MGN break-even 20 or about 71</td>
+<td style="text-align: left;">In-PI-MGN break-even 20, about 71, or
+about 127</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: left;">20 stated by the authors (training only);
-71 ours with 70 h</td>
+71 ours with their 70 h; 127 ours with 105 one-hour runs plus 20 h
+training (the 70 h is below 105 runs of about 1 h)</td>
 <td style="text-align: left;">single-layer flow surrogate</td>
 </tr>
 </tbody>
@@ -1843,11 +1924,12 @@ across layers.</p>
 <p>The lecture’s findings, in the order of its sections:</p>
 <ol type="1">
 <li><strong>Coupling and acceleration.</strong> A surrogate of one layer
-is fast, not coupled. Three kinds of coupling recur: runtime (models
-exchange during the run), offline (a learned model fitted to a coupled
-solver), and sequential pipeline (each stage runs once). Two edge cases
-are a network that bridges two scales of one layer and a single network
-carrying the equations of two layers.</li>
+speeds that layer up without coupling it to another. Three kinds of
+coupling recur: runtime (models exchange during the run), offline (a
+learned model fitted to a coupled solver), and sequential pipeline (each
+stage runs once). Two edge cases are a network that bridges two scales
+of one layer and a single network carrying the equations of two
+layers.</li>
 <li><strong>Roles and the map.</strong> Nine roles describe what a
 learned component does. In the series’ reading, single-layer learned
 models cluster at vessel flow (15 of 23 placed) and the patient (5),
@@ -1865,9 +1947,11 @@ on 3,000 runs of a 1D model. Méndez Rojano and colleagues fit a
 polynomial expansion to 125 runs and use it for 300,000 virtual
 patients. An offline surrogate trained on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-solver runs breaks even only after more than
+solver runs breaks even only after at least
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-predictions (ours).</li>
+predictions, and after more than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+if each prediction costs any time (ours).</li>
 <li><strong>Pipelines.</strong> Paliwal and colleagues’ classifiers
 reach 85% to 90% on 20 test aneurysms against a 75% baseline. The
 FD-PASS in silico trial joins imaging, device, flow, and clot without a
@@ -1916,7 +2000,7 @@ device-scale simulation?</li>
 read that propagates uncertainty through a coupled model uses a
 polynomial expansion. How should uncertainty be carried through a
 coupled framework whose joints are themselves learned?</li>
-<li><strong>When is a gap worth filling?</strong> For which clinical or
+<li><strong>Value of filling a gap.</strong> For which clinical or
 device questions would joining two layers that are now joined only by a
 rule, or not at all, change the decision?</li>
 </ul>
@@ -1965,7 +2049,8 @@ simulator.</li>
 <li>Both sides of the joint are layer 3: the fibre network and the
 continuum gel are two scales of the clot material. No flow acts on the
 gel.</li>
-<li>More than 125, since
+<li>At least 125, and more than 125 if each prediction takes any time,
+since
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>N</mi><mo>*</mo></msup><mo>≥</mo><mi>n</mi><mspace width="0.167em"></mspace><msub><mi>t</mi><mtext mathvariant="normal">ref</mtext></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mtext mathvariant="normal">ref</mtext></msub><mo>−</mo><msub><mi>t</mi><mtext mathvariant="normal">sur</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N^* \ge n\, t_{\text{ref}}/(t_{\text{ref}} - t_{\text{sur}})</annotation></semantics></math>.
 At most
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>300</mn><mo>,</mo><mn>000</mn><mi>/</mi><mn>125</mn><mo>=</mo><mn>2</mn><mo>,</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">300{,}000/125 = 2{,}400</annotation></semantics></math>.</li>
@@ -2081,6 +2166,6 @@ through its clot model in a few virtual patients.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.5 · 2026-12-08 · 94 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-08 · 106 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
