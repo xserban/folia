@@ -352,6 +352,11 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="1"] .core[data-open]>:not(h2):not(.l1):not(.figure):not([data-min-level="3"]){display:block!important}
 [data-level="1"] .core[data-open]>table{display:table!important}
 [data-level="1"] .core[data-open] [data-min-level="2"]{display:revert!important}
+/* Research depth: the Background section is shown collapsed; its heading opens it (as the Mechanism depth would show it) */
+[data-level="3"] .primer.core>:not(h2){display:none}
+[data-level="3"] .primer.core>h2{cursor:pointer}
+[data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
+[data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
 /* P1.1 additions to kit/css/module.css. Role colours (figure-roles.yaml): window = --read, lesion = --erase,
    patch grid = --decay, kept tokens = --write. */
 canvas.ct { width: 100%; display: block; background: #000; border-radius: 2px; }
@@ -3737,7 +3742,7 @@ Nothing in the pixels shows a mirror.`}l(),H(l)}var he={};X(he,{mount:()=>qe});f
     b.type = "button"; b.className = "sec-toggle"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Show this section");
     h.insertBefore(b, h.firstChild);
     h.addEventListener("click", function (e) {
-      if (root.dataset.level !== "1" || e.target.closest("a")) return;
+      if ((root.dataset.level !== "1" && !(root.dataset.level === "3" && sec.classList.contains("primer"))) || e.target.closest("a")) return;
       setOpen(sec, !sec.hasAttribute("data-open"));
     });
   });

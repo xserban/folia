@@ -352,6 +352,11 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="1"] .core[data-open]>:not(h2):not(.l1):not(.figure):not([data-min-level="3"]){display:block!important}
 [data-level="1"] .core[data-open]>table{display:table!important}
 [data-level="1"] .core[data-open] [data-min-level="2"]{display:revert!important}
+/* Research depth: the Background section is shown collapsed; its heading opens it (as the Mechanism depth would show it) */
+[data-level="3"] .primer.core>:not(h2){display:none}
+[data-level="3"] .primer.core>h2{cursor:pointer}
+[data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
+[data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
 /* 8.6 additions to kit/css/module.css (as 6.3 and 8.3). Role colours: ochre --read = the reader's current operating
    point and curve; muted grey = the single-model baselines and other boundaries.    claude-opus-5-5, site-build@0, 2026-12-07 */
 canvas.hist { width: 100%; display: block; }
@@ -2676,7 +2681,7 @@ electricity diverge
     b.type = "button"; b.className = "sec-toggle"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Show this section");
     h.insertBefore(b, h.firstChild);
     h.addEventListener("click", function (e) {
-      if (root.dataset.level !== "1" || e.target.closest("a")) return;
+      if ((root.dataset.level !== "1" && !(root.dataset.level === "3" && sec.classList.contains("primer"))) || e.target.closest("a")) return;
       setOpen(sec, !sec.hasAttribute("data-open"));
     });
   });

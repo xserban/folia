@@ -352,6 +352,11 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="1"] .core[data-open]>:not(h2):not(.l1):not(.figure):not([data-min-level="3"]){display:block!important}
 [data-level="1"] .core[data-open]>table{display:table!important}
 [data-level="1"] .core[data-open] [data-min-level="2"]{display:revert!important}
+/* Research depth: the Background section is shown collapsed; its heading opens it (as the Mechanism depth would show it) */
+[data-level="3"] .primer.core>:not(h2){display:none}
+[data-level="3"] .primer.core>h2{cursor:pointer}
+[data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
+[data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
 /* 1.1 additions to kit/css/module.css. Role colours: ochre --read = the operation or setting the reader controls;
    slate --decay = memory/bandwidth (slanted roof, bandwidth terms, weights); teal --write = compute (flat roof, latency-free
    transfer); magenta --erase = a limit being exceeded (capacity line, latency term). */
@@ -2879,7 +2884,7 @@ training at scale, with measurements.</li>
     b.type = "button"; b.className = "sec-toggle"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Show this section");
     h.insertBefore(b, h.firstChild);
     h.addEventListener("click", function (e) {
-      if (root.dataset.level !== "1" || e.target.closest("a")) return;
+      if ((root.dataset.level !== "1" && !(root.dataset.level === "3" && sec.classList.contains("primer"))) || e.target.closest("a")) return;
       setOpen(sec, !sec.hasAttribute("data-open"));
     });
   });

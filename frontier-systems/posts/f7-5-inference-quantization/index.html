@@ -352,6 +352,11 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="1"] .core[data-open]>:not(h2):not(.l1):not(.figure):not([data-min-level="3"]){display:block!important}
 [data-level="1"] .core[data-open]>table{display:table!important}
 [data-level="1"] .core[data-open] [data-min-level="2"]{display:revert!important}
+/* Research depth: the Background section is shown collapsed; its heading opens it (as the Mechanism depth would show it) */
+[data-level="3"] .primer.core>:not(h2){display:none}
+[data-level="3"] .primer.core>h2{cursor:pointer}
+[data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
+[data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
 /* 7.5 additions to kit/css/module.css (as 7.2). Colours (figure-roles.yaml roles where they apply): fig-regimes: ink-3 =
    BF16 baseline; slate --decay = FP8 W8A8; teal --write = INT4 W4A16 (the weight-only bound reached at small batch);
    ink = NVFP4 W4A4; ochre --read = the selected batch (marker); dashed = KV caches do not fit. fig-outliers: magenta
@@ -2967,7 +2972,7 @@ and output-length results.</li>
     b.type = "button"; b.className = "sec-toggle"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Show this section");
     h.insertBefore(b, h.firstChild);
     h.addEventListener("click", function (e) {
-      if (root.dataset.level !== "1" || e.target.closest("a")) return;
+      if ((root.dataset.level !== "1" && !(root.dataset.level === "3" && sec.classList.contains("primer"))) || e.target.closest("a")) return;
       setOpen(sec, !sec.hasAttribute("data-open"));
     });
   });
