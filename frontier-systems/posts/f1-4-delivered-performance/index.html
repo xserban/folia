@@ -1023,16 +1023,16 @@ tokens of each sequence. The slides define model bandwidth utilisation,
 <span class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p47">MBU
 = achieved bytes/s ÷ peak HBM
-bandwidth</span><label id="note-38" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p47">Harvard CS2680 2026, lecture 10 slides, Model bandwidth utilization</a></span></span>,
+bandwidth</span><label id="note-38" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p47">Harvard CS2680 2026, lecture 10 slides, Model bandwidth utilization, ¶1</a></span></span>,
 with <span class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p48">all
 weights plus the KV cache
-read</span><label id="note-39" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p48">Harvard CS2680 2026, lecture 10 slides, Model bandwidth utilization</a></span></span>
+read</span><label id="note-39" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p48">Harvard CS2680 2026, lecture 10 slides, Model bandwidth utilization, ¶2</a></span></span>
 per step, and the example <span class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p49">Llama
 3 8B, BF16, batch 1, H200: 16 GB read per token, at 200 tokens/s 3.2
 TB/s ÷ 4.8 TB/s ≈
-67%</span><label id="note-40" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p49">Harvard CS2680 2026, lecture 10 slides, Model bandwidth utilization</a></span></span>.
+67%</span><label id="note-40" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p49">Harvard CS2680 2026, lecture 10 slides, Model bandwidth utilization, ¶3</a></span></span>.
 The same form as MFU, with bytes in place of FLOPs:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">U</mi></mrow><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>Q</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub></mrow><mi>B</mi></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \mathrm{MBU} \;=\; \frac{R_{\mathrm{step}}\,Q_{\mathrm{step}}}{B},
@@ -1052,7 +1052,7 @@ and
 as in 1.1). The rule the slides give is <span class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p50">report
 MFU for prefill and training, MBU for
-decode</span><label id="note-41" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p50">Harvard CS2680 2026, lecture 10 slides, Model bandwidth utilization</a></span></span>.
+decode</span><label id="note-41" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p50">Harvard CS2680 2026, lecture 10 slides, Model bandwidth utilization, ¶4</a></span></span>.
 For a serving system the headline is usually neither: it is <span
 class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p51">throughput
@@ -1082,11 +1082,11 @@ which is the MFU cost of small batches above.</p>
 <details class="deep" id="reported-values-and-how-they-were-measured"><summary>Reported values and how they were measured <span class="lvl-tag">Research level</span></summary>
 <p>The course slides give rules of thumb of <span class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p40">training
-35–45%</span><label id="note-47" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p40">Harvard CS2680 2026, lecture 10 slides, Rule of thumb</a></span></span>
+35–45%</span><label id="note-47" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p40">Harvard CS2680 2026, lecture 10 slides, Rule of thumb, ¶1</a></span></span>
 and <span class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p41">inference
 prefill 40–60%, decode
-10–40%</span><label id="note-48" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p41">Harvard CS2680 2026, lecture 10 slides, Rule of thumb</a></span></span>.
+10–40%</span><label id="note-48" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p41">Harvard CS2680 2026, lecture 10 slides, Rule of thumb, ¶2</a></span></span>.
 The published runs above (38–43% for Llama 3, 46.2% for PaLM, 55.2% for
 MegaScale’s 175B run, 76% for PaLM prefill) fit them only in part: Llama
 3 falls inside the training range, PaLM and MegaScale’s run are above
@@ -1332,7 +1332,7 @@ job</span><label id="note-66" for="sn-89" class="margin-toggle sidenote-number">
 with <span class="claim"
 src="url_i-cs-hku-hk-cwu-papers-brwan-sosp25-pdf#p90">unproductive
 training time within a maximum of 50
-minutes</span><label id="note-67" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://i.cs.hku.hk/~cwu/papers/brwan-sosp25.pdf" target="_blank" rel="noopener" title="paragraph p90">Wan et al. 2025 (ByteRobust), Section 8.1 Robustness in Real Production</a></span></span>
+minutes</span><label id="note-67" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://i.cs.hku.hk/~cwu/papers/brwan-sosp25.pdf" target="_blank" rel="noopener" title="paragraph p90">Wan et al. 2025 (ByteRobust), Section 8.1 Robustness in Real Production, ¶10</a></span></span>
 for both production jobs it describes
 (<a class="cite" href="https://i.cs.hku.hk/~cwu/papers/brwan-sosp25.pdf" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance">Wan et al. 2025 (ByteRobust)</a>).</p>
 <h3 id="failures-that-do-not-stop-the-job">Failures that do not stop the
@@ -1386,7 +1386,7 @@ ETTR and adds <span class="claim"
 src="url_i-cs-hku-hk-cwu-papers-brwan-sosp25-pdf#p87">sliding-window
 ETTR, computed over a one-hour window, which more accurately re%ects the
 impact of intermittent
-failures</span><label id="note-75" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://i.cs.hku.hk/~cwu/papers/brwan-sosp25.pdf" target="_blank" rel="noopener" title="paragraph p87">Wan et al. 2025 (ByteRobust), Section 8.1 Robustness in Real Production</a></span></span>
+failures</span><label id="note-75" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://i.cs.hku.hk/~cwu/papers/brwan-sosp25.pdf" target="_blank" rel="noopener" title="paragraph p87">Wan et al. 2025 (ByteRobust), Section 8.1 Robustness in Real Production, ¶7</a></span></span>
 (the “%” is an extraction artefact for “fl”). A cumulative figure over
 months can hide hours in which little was trained.</p>
 <details class="deep" id="time-to-train"><summary>Time to train <span class="lvl-tag">Research level</span></summary>
@@ -1481,11 +1481,11 @@ traces small and the perturbation limited.</p>
 each stream. Nsight Systems <span class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p55">shows
 one timeline of CPU threads, CUDA API calls, copies, kernels and
-streams</span><label id="note-83" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p55">Harvard CS2680 2026, lecture 10 slides, Nsight Systems (nsys)</a></span></span>
+streams</span><label id="note-83" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p55">Harvard CS2680 2026, lecture 10 slides, Nsight Systems (nsys), ¶2</a></span></span>
 and <span class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p56">finds
 idle gaps, serialized streams and launch
-overhead</span><label id="note-84" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p56">Harvard CS2680 2026, lecture 10 slides, Nsight Systems (nsys)</a></span></span>
+overhead</span><label id="note-84" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p56">Harvard CS2680 2026, lecture 10 slides, Nsight Systems (nsys), ¶3</a></span></span>
 (<a class="cite" href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" data-title="Modern AI Systems: Agents and System Optimizations">Harvard CS2680 2026, lecture 10 slides</a>).
 The PyTorch profiler records the same kind of trace (in the Kineto
 format) and answers <span class="claim"
@@ -1547,7 +1547,7 @@ explains them. Nsight Compute <span class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p58">replays
 each kernel for counters: speed of light, memory traffic, warp stalls,
 hot
-lines</span><label id="note-88" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p58">Harvard CS2680 2026, lecture 10 slides, Nsight Compute (ncu)</a></span></span>.
+lines</span><label id="note-88" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p58">Harvard CS2680 2026, lecture 10 slides, Nsight Compute (ncu), ¶2</a></span></span>.
 The replay is the source of both its power and its main limitation. Not
 all counters can be read at once, so <span class="claim"
 src="url_docs-nvidia-com-nsight-compute-profilingguide-index-html#p16">kernels
@@ -1560,7 +1560,7 @@ Kernels are therefore measured one at a time, in isolation: <span
 class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p59">replay
 timings are for comparison
-only</span><label id="note-90" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p59">Harvard CS2680 2026, lecture 10 slides, Nsight Compute (ncu)</a></span></span>,
+only</span><label id="note-90" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p59">Harvard CS2680 2026, lecture 10 slides, Nsight Compute (ncu), ¶3</a></span></span>,
 and overlap between kernels on different streams cannot be read from a
 kernel-replay profile. Overlap is a property of the timeline (step 1).
 The guide’s range replay modes exist for the opposite case: they <span
@@ -1588,12 +1588,12 @@ counters say which.</p>
 <p>The slides summarise the workflow in one line: <span class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p60">nsys:
 find the slow region; ncu: explain one kernel; change one thing; measure
-again</span><label id="note-94" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p60">Harvard CS2680 2026, lecture 10 slides, Nsight Compute (ncu)</a></span></span>,
+again</span><label id="note-94" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p60">Harvard CS2680 2026, lecture 10 slides, Nsight Compute (ncu), ¶4</a></span></span>,
 or, as their intuition puts it, <span class="claim"
 src="url_cs2680-seas-harvard-edu-slides-10-llm-serving-basics-2b-pdf#p61">scan
 the whole body (timeline) to find where time goes, then zoom in (kernel)
 to see
-why</span><label id="note-95" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p61">Harvard CS2680 2026, lecture 10 slides, Nsight Compute (ncu)</a></span></span>
+why</span><label id="note-95" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" title="paragraph p61">Harvard CS2680 2026, lecture 10 slides, Nsight Compute (ncu), ¶5</a></span></span>
 (<a class="cite" href="https://cs2680.seas.harvard.edu/slides/10_llm_serving_basics_2b.pdf" target="_blank" rel="noopener" data-title="Modern AI Systems: Agents and System Optimizations">Harvard CS2680 2026, lecture 10 slides</a>).
 “Measure again” needs the end-to-end metric (step time, MFU), because a
 faster kernel does not always give a faster step: it may be off the
@@ -1666,7 +1666,7 @@ comparing.</p>
 src="url_usenix-org-system-files-osdi26-lei-pdf#p11">An SDC occurs when
 hardware produces incorrect results without triggering any hardware or
 software
-alarms.</span><label id="note-100" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p11">Lei et al. 2026 (AEGIS), Section 1 Introduction</a></span></span>
+alarms.</span><label id="note-100" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p11">Lei et al. 2026 (AEGIS), Section 1 Introduction, ¶2</a></span></span>
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>).
 In Llama 3’s interruption table, <span class="claim"
 src="2407.21783v3#S3.T5">silent data corruption accounts for 6
@@ -1679,7 +1679,7 @@ class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p19">identified 18 SDC
 incidents and 13 faulty GPUs while incurring only 0.86% performance
 overhead on training tasks of around 10,000
-GPUs</span><label id="note-102" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p19">Lei et al. 2026 (AEGIS), Section 1 Introduction</a></span></span>,
+GPUs</span><label id="note-102" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p19">Lei et al. 2026 (AEGIS), Section 1 Introduction, ¶10</a></span></span>,
 over 35 million GPU-hours
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>).</p>
 <p><strong>Worked example.</strong> 18 incidents in
@@ -1695,7 +1695,7 @@ tests</h3>
 src="url_usenix-org-system-files-osdi26-lei-pdf#p20">the majority of SDC
 incidents silently corrupted training correctness and escaped alarms in
 training frameworks (e.g., NaN and inf
-detection)</span><label id="note-103" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p20">Lei et al. 2026 (AEGIS), Section 1 Introduction</a></span></span>,
+detection)</span><label id="note-103" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p20">Lei et al. 2026 (AEGIS), Section 1 Introduction, ¶11</a></span></span>,
 that all occurred non-deterministically on the same program, and that
 all came from permanent GPU faults that recur on the same devices
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" data-title="Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours">Lei et al. 2026 (AEGIS)</a>).
@@ -1718,7 +1718,7 @@ unreliable</span><label id="note-105" for="sn-139" class="margin-toggle sidenote
 src="url_usenix-org-system-files-osdi26-lei-pdf#p26">often miss
 non-deterministic SDCs, yielding low recall (about 70% in production),
 and are costly and slow, taking over 8
-hours</span><label id="note-106" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p26">Lei et al. 2026 (AEGIS), Section 2.2 Existing Approaches to Detect SDCs</a></span></span>
+hours</span><label id="note-106" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p26">Lei et al. 2026 (AEGIS), Section 2.2 Existing Approaches to Detect SDCs, ¶1</a></span></span>
 to identify one faulty GPU (AEGIS, citing another study). A second
 ByteDance study puts it more strongly: synthetic micro-benchmarks <span
 class="claim" src="url_usenix-org-system-files-osdi26-zheng-pdf#p9">miss
@@ -1740,7 +1740,7 @@ cases above. The classical check for a matrix product
 compares <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p28">two equivalent
 computation paths, e.g., C1 = (AB)1 = A(B1), where 1 = [1, 1, . . . ,
-1]T</span><label id="note-108" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p28">Lei et al. 2026 (AEGIS), Section 2.2 Existing Approaches to Detect SDCs</a></span></span>:</p>
+1]T</span><label id="note-108" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p28">Lei et al. 2026 (AEGIS), Section 2.2 Existing Approaches to Detect SDCs, ¶3</a></span></span>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn mathvariant="bold">𝟏</mn><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>A</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mn mathvariant="bold">𝟏</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
 C\mathbf 1 \;=\; A\,(B\mathbf 1),
 </annotation></semantics></math></p>
@@ -1777,27 +1777,27 @@ so a naive check raises false alarms. AEGIS relies on the fact that
 <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p17">the tensor
 processing units in modern GPUs feature high-precision
-accumulation</span><label id="note-109" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p17">Lei et al. 2026 (AEGIS), Section 1 Introduction</a></span></span>,
+accumulation</span><label id="note-109" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p17">Lei et al. 2026 (AEGIS), Section 1 Introduction, ¶8</a></span></span>,
 and adds checks on work that training already does twice, <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p18">FlashAttention
 recomputing forward intermediates in backward and activation
-recomputation</span><label id="note-110" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p18">Lei et al. 2026 (AEGIS), Section 1 Introduction</a></span></span>.
+recomputation</span><label id="note-110" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p18">Lei et al. 2026 (AEGIS), Section 1 Introduction, ¶9</a></span></span>.
 It splits the work so that <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p15">suspicious
 computations must be sensed immediately on the critical path, yet
 definitive confirmation must remain off the critical
-path</span><label id="note-111" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p15">Lei et al. 2026 (AEGIS), Section 1 Introduction</a></span></span>.</p>
+path</span><label id="note-111" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p15">Lei et al. 2026 (AEGIS), Section 1 Introduction, ¶6</a></span></span>.</p>
 <p>To find which GPU is wrong, ByteDance’s SDCHunter splits the
 data-parallel replicas into two groups that process the same batch and
 compares them, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p19">hashing tensors
 only at the Pipeline Parallel boundaries, incurring only 3% runtime
-overhead</span><label id="note-112" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p19">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction</a></span></span>.
+overhead</span><label id="note-112" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p19">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction, ¶10</a></span></span>.
 It has <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p24">mitigated 40 SDC
 incidents to
-date</span><label id="note-113" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p24">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction</a></span></span>
+date</span><label id="note-113" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p24">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction, ¶15</a></span></span>
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>).
 The comparison only works if healthy replicas give bit-identical
 results, which is the subject of §6.</p>
@@ -1885,17 +1885,17 @@ class="claim"
 src="url_thinkingmachines-ai-blog-defeating-nondeterminism-in-llm-inf#p78">we
 generate <em>80</em> unique completions, with the most common of these
 occuring 78
-times</span><label id="note-120" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p78">He 2025, Thinking Machines blog, How nondeterministic are completions?</a></span></span>.
+times</span><label id="note-120" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p78">He 2025, Thinking Machines blog, How nondeterministic are completions?, ¶1</a></span></span>.
 <span class="claim"
 src="url_thinkingmachines-ai-blog-defeating-nondeterminism-in-llm-inf#p79">The
 completions are identical for the first 102 tokens; the first divergence
 occurs at the 103rd
-token</span><label id="note-121" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p79">He 2025, Thinking Machines blog, How nondeterministic are completions?</a></span></span>.
+token</span><label id="note-121" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p79">He 2025, Thinking Machines blog, How nondeterministic are completions?, ¶2</a></span></span>.
 With kernels whose reduction order does not depend on the batch, <span
 class="claim"
 src="url_thinkingmachines-ai-blog-defeating-nondeterminism-in-llm-inf#p80">all
 of our 1000 completions are
-identical</span><label id="note-122" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p80">He 2025, Thinking Machines blog, How nondeterministic are completions?</a></span></span>.</p>
+identical</span><label id="note-122" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p80">He 2025, Thinking Machines blog, How nondeterministic are completions?, ¶3</a></span></span>.</p>
 <p>Batch invariance is lost only <span class="claim"
 src="url_thinkingmachines-ai-blog-defeating-nondeterminism-in-llm-inf#p53">when
 our batch-size affects the reduction
@@ -1914,7 +1914,7 @@ The authors measured the cost on one GPU serving Qwen-3-8B, with <span
 class="claim"
 src="url_thinkingmachines-ai-blog-defeating-nondeterminism-in-llm-inf#p82">1000
 sequences with an output length of between 90 and
-110</span><label id="note-126" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p82">He 2025, Thinking Machines blog, Performance</a></span></span>:
+110</span><label id="note-126" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p82">He 2025, Thinking Machines blog, Performance, ¶2</a></span></span>:
 <span class="claim"
 src="url_thinkingmachines-ai-blog-defeating-nondeterminism-in-llm-inf#t1">26
 s with vLLM’s defaults, 55 s with unoptimised deterministic kernels and
@@ -1925,7 +1925,7 @@ slowdown comes from an attention integration that has not yet been
 optimised, and they conclude that <span class="claim"
 src="url_thinkingmachines-ai-blog-defeating-nondeterminism-in-llm-inf#p83">performance
 is not
-<em>disastrous</em></span><label id="note-128" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p83">He 2025, Thinking Machines blog, Performance</a></span></span>.
+<em>disastrous</em></span><label id="note-128" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p83">He 2025, Thinking Machines blog, Performance, ¶4</a></span></span>.
 In their reinforcement-learning experiment, bit-identical sampling and
 training made the run fully on-policy: <span class="claim"
 src="url_thinkingmachines-ai-blog-defeating-nondeterminism-in-llm-inf#p88">our
@@ -1937,7 +1937,7 @@ tool</h3>
 comparison (§5) fails when <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p16">non-deterministic
 reduction orders in AllReduce or random
-operators</span><label id="note-130" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p16">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction</a></span></span>
+operators</span><label id="note-130" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p16">Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction, ¶7</a></span></span>
 make a hardware fault look like noise. In ByteDance’s production
 measurements, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p16">deterministic
@@ -1983,19 +1983,19 @@ An approximate top-k operation <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p28">sometimes
 returned completely wrong results, but only for certain batch sizes and
 model
-configurations</span><label id="note-136" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p28">Anthropic 2025, postmortem, A closer look at the XLA compiler bug</a></span></span>
+configurations</span><label id="note-136" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p28">Anthropic 2025, postmortem, A closer look at the XLA compiler bug, ¶7</a></span></span>
 (<a class="cite" href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" data-title="A postmortem of three recent issues">Anthropic 2025, postmortem</a>).
 The last bug’s behaviour <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p29">changed
 depending on unrelated factors such as what operations ran before or
 after it, and whether debugging tools were
-enabled</span><label id="note-137" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p29">Anthropic 2025, postmortem, A closer look at the XLA compiler bug</a></span></span>,
+enabled</span><label id="note-137" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p29">Anthropic 2025, postmortem, A closer look at the XLA compiler bug, ¶8</a></span></span>,
 the same property that makes SDCs hard to reproduce. The fix <span
 class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p30">switched
 from approximate to exact top-k and standardized some additional
 operations on fp32
-precision</span><label id="note-138" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p30">Anthropic 2025, postmortem, A closer look at the XLA compiler bug</a></span></span>,
+precision</span><label id="note-138" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p30">Anthropic 2025, postmortem, A closer look at the XLA compiler bug, ¶9</a></span></span>,
 and <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p30">we
 accepted the minor efficiency
@@ -2282,12 +2282,12 @@ Berkeley National Laboratory) estimates that data centres <span
 class="claim"
 src="url_eta-publications-lbl-gov-sites-default-files-2024-12-lbnl-20#p14">consumed
 about 76 TWh, representing 1.9% of total annual U.S. electricity
-consumption</span><label id="note-161" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf" target="_blank" rel="noopener" title="paragraph p14">LBNL 2024, US data center energy report, Executive Summary</a></span></span>
+consumption</span><label id="note-161" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf" target="_blank" rel="noopener" title="paragraph p14">LBNL 2024, US data center energy report, Executive Summary, ¶3</a></span></span>
 in 2018 and 176 TWh (4.4%) in 2023, and gives scenarios with <span
 class="claim"
 src="url_eta-publications-lbl-gov-sites-default-files-2024-12-lbnl-20#p15">a
 low end of about 325 TWh and a high end of about 580 TWh in
-2028</span><label id="note-162" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf" target="_blank" rel="noopener" title="paragraph p15">LBNL 2024, US data center energy report, Executive Summary</a></span></span>,
+2028</span><label id="note-162" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf" target="_blank" rel="noopener" title="paragraph p15">LBNL 2024, US data center energy report, Executive Summary, ¶4</a></span></span>,
 or <span class="claim"
 src="url_eta-publications-lbl-gov-sites-default-files-2024-12-lbnl-20#p15">6.7%
 to 12.0% of total U.S. electricity consumption forecasted for

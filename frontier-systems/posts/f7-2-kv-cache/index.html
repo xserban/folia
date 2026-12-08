@@ -573,7 +573,7 @@ in tokens, differs between engines and kernels. NVIDIA’s lab describes
 vLLM-style paging as <span class="claim"
 src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p23">fixed-size
 physical blocks, each holding KV data for about 16
-tokens</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p23">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems</a></span></span>
+tokens</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p23">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶13</a></span></span>
 (<a class="cite" href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" data-title="KV Cache Compression and Its Infra Problems">NVIDIA Efficient AI lab, KV cache compression blog</a>);
 DeepSeek’s FlashMLA kernel uses a <span class="claim"
 src="github_deepseek-ai_open-infra-index#p9">paged KV cache (block size
@@ -827,7 +827,7 @@ and 96 heads of dimension 128 which, <span class="claim"
 src="url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p37 url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p40">serving
 a 128K-token context in FP16, would require ~825 GB of KV cache memory,
 already exceeding the HBM of a single high-end
-GPU</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p37">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context</a>; <a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p40">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context</a></span></span>
+GPU</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p37">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context, ¶5</a>; <a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p40">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context, ¶8</a></span></span>
 (<a class="cite" href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" data-title="AI Fabric Specialization for Agentic AI">OCP 2026, AI fabric for agentic AI</a>);
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>96</mn><mo>×</mo><mn>128</mn><mo>×</mo><mn>128</mn><mo>×</mo><mn>2</mn><mo>×</mo><mn>131</mn><mo>,</mo><mn>072</mn><mo>=</mo><mn>825</mn></mrow><annotation encoding="application/x-tex">2 \times 96 \times 128 \times 128 \times 2 \times 131{,}072 = 825</annotation></semantics></math>
 GB checks it (our arithmetic).</p>
@@ -948,13 +948,13 @@ must also hold these states, and must do so in the same memory pool.
 vLLM’s handling of Qwen3-Next is one example: it <span class="claim"
 src="url_vllm-ai-blog-2025-09-11-qwen3-next#p11">adopts a hybrid KV
 cache
-manager</span><label id="note-22" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-09-11-qwen3-next" target="_blank" rel="noopener" title="paragraph p11">vLLM 2025, Qwen3-Next blog post, Hybrid Attention: Efficient Context Modeling</a></span></span>
+manager</span><label id="note-22" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-09-11-qwen3-next" target="_blank" rel="noopener" title="paragraph p11">vLLM 2025, Qwen3-Next blog post, Hybrid Attention: Efficient Context Modeling, ¶4</a></span></span>
 and <span class="claim"
 src="url_vllm-ai-blog-2025-09-11-qwen3-next#p12">automatically tunes the
 “logical” block size of the full attention layers to ensure that the
 state for the full attention layers and linear attention layers occupy
 the same amount of “physical” GPU
-memory</span><label id="note-23" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-09-11-qwen3-next" target="_blank" rel="noopener" title="paragraph p12">vLLM 2025, Qwen3-Next blog post, Hybrid Attention: Efficient Context Modeling</a></span></span>
+memory</span><label id="note-23" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-09-11-qwen3-next" target="_blank" rel="noopener" title="paragraph p12">vLLM 2025, Qwen3-Next blog post, Hybrid Attention: Efficient Context Modeling, ¶5</a></span></span>
 (<a class="cite" href="https://vllm.ai/blog/2025-09-11-qwen3-next" target="_blank" rel="noopener" data-title="vLLM Now Supports Qwen3-Next: Hybrid Architecture with Extreme Efficiency">vLLM 2025, Qwen3-Next blog post</a>).
 The figure’s hybrid option keeps the cache of 32 of the 126 layers,
 about a quarter, as a 3:1 ratio would, and ignores the states. At 128K
@@ -999,21 +999,21 @@ deployment guide for TensorRT-LLM, the team reports that <span
 class="claim"
 src="url_nvidia-github-io-tensorrt-llm-1-1-0rc5-blogs-best-perf-pract#p27">FP8
 KV cache does not introduce obvious accuracy drop compared to BF16 KV
-cache</span><label id="note-25" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvidia.github.io/TensorRT-LLM/1.1.0rc5/blogs/Best_perf_practice_on_DeepSeek-R1_in_TensorRT-LLM.html" target="_blank" rel="noopener" title="paragraph p27">NVIDIA 2025, TensorRT-LLM DeepSeek-R1 performance blog, B200 max-throughput for R1-0528 with FP8 KV cache</a></span></span>
+cache</span><label id="note-25" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvidia.github.io/TensorRT-LLM/1.1.0rc5/blogs/Best_perf_practice_on_DeepSeek-R1_in_TensorRT-LLM.html" target="_blank" rel="noopener" title="paragraph p27">NVIDIA 2025, TensorRT-LLM DeepSeek-R1 performance blog, B200 max-throughput for R1-0528 with FP8 KV cache, ¶1</a></span></span>
 and that <span class="claim"
 src="url_nvidia-github-io-tensorrt-llm-1-1-0rc5-blogs-best-perf-pract#p28">we
 are seeing meaningful speedup using FP8 KV
-cache</span><label id="note-26" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvidia.github.io/TensorRT-LLM/1.1.0rc5/blogs/Best_perf_practice_on_DeepSeek-R1_in_TensorRT-LLM.html" target="_blank" rel="noopener" title="paragraph p28">NVIDIA 2025, TensorRT-LLM DeepSeek-R1 performance blog, B200 max-throughput for R1-0528 with FP8 KV cache</a></span></span>
+cache</span><label id="note-26" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvidia.github.io/TensorRT-LLM/1.1.0rc5/blogs/Best_perf_practice_on_DeepSeek-R1_in_TensorRT-LLM.html" target="_blank" rel="noopener" title="paragraph p28">NVIDIA 2025, TensorRT-LLM DeepSeek-R1 performance blog, B200 max-throughput for R1-0528 with FP8 KV cache, ¶2</a></span></span>
 (<a class="cite" href="https://nvidia.github.io/TensorRT-LLM/1.1.0rc5/blogs/Best_perf_practice_on_DeepSeek-R1_in_TensorRT-LLM.html" target="_blank" rel="noopener" data-title="How to get best performance on DeepSeek-R1 in TensorRT LLM#">NVIDIA 2025, TensorRT-LLM DeepSeek-R1 performance blog</a>).
 The passage cited gives no accuracy table. In vLLM, FP8 is <span
 class="claim"
 src="url_spheron-network-blog-kv-cache-quantization-with-kivi-int2-se#p12">a
 dtype flag inside the engine you’re already
-running</span><label id="note-27" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/kv-cache-quantization-with-kivi-int2-setup-guide-2026/" target="_blank" rel="noopener" title="paragraph p12">Spheron 2026, KIVI in vLLM guide, Where vLLM’s Native FP8 KV Cache Stops Short of INT2</a></span></span>,
+running</span><label id="note-27" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/kv-cache-quantization-with-kivi-int2-setup-guide-2026/" target="_blank" rel="noopener" title="paragraph p12">Spheron 2026, KIVI in vLLM guide, Where vLLM’s Native FP8 KV Cache Stops Short of INT2, ¶1</a></span></span>,
 and a secondary guide quotes vLLM’s benchmarks as <span class="claim"
 src="url_spheron-network-blog-kv-cache-quantization-with-kivi-int2-se#p13">reducing
 per-token cache cost to as low as 54% of the BF16 baseline in the best
-cases</span><label id="note-28" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/kv-cache-quantization-with-kivi-int2-setup-guide-2026/" target="_blank" rel="noopener" title="paragraph p13">Spheron 2026, KIVI in vLLM guide, Where vLLM’s Native FP8 KV Cache Stops Short of INT2</a></span></span>
+cases</span><label id="note-28" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/kv-cache-quantization-with-kivi-int2-setup-guide-2026/" target="_blank" rel="noopener" title="paragraph p13">Spheron 2026, KIVI in vLLM guide, Where vLLM’s Native FP8 KV Cache Stops Short of INT2, ¶2</a></span></span>
 (<a class="cite" href="https://www.spheron.network/blog/kv-cache-quantization-with-kivi-int2-setup-guide-2026/" target="_blank" rel="noopener" data-title="KV Cache Quantization vLLM Setup: KIVI’s INT2 Method (2026)">Spheron 2026, KIVI in vLLM guide</a>).
 The share above one half is the scales and other metadata. FP8 formats
 and their scaling are defined in 1.2 §3 and 3.4. Below eight bits, the
@@ -1234,9 +1234,9 @@ according to a secondary guide
 (<a class="cite" href="https://www.spheron.network/blog/kv-cache-quantization-with-kivi-int2-setup-guide-2026/" target="_blank" rel="noopener" data-title="KV Cache Quantization vLLM Setup: KIVI’s INT2 Method (2026)">Spheron 2026, KIVI in vLLM guide</a>).
 vLLM’s own blog index lists recent model launches with <span
 class="claim" src="url_vllm-ai-blog#p3">an NVFP4 KV
-cache</span><label id="note-51" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p3">vLLM blog (index), Blog</a></span></span>
+cache</span><label id="note-51" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p3">vLLM blog (index), Blog, ¶2</a></span></span>
 or a <span class="claim" src="url_vllm-ai-blog#p5">selective FP8 KV
-cache</span><label id="note-52" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p5">vLLM blog (index), Blog</a></span></span>
+cache</span><label id="note-52" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p5">vLLM blog (index), Blog, ¶4</a></span></span>
 (<a class="cite" href="https://vllm.ai/blog" target="_blank" rel="noopener" data-title="vLLM Blog">vLLM blog (index)</a>).
 These are project and vendor statements with dates, not evaluations;
 4-bit floating-point formats and their kernels are treated in 3.4 and
@@ -1488,11 +1488,11 @@ because unquantised weights take a larger share of each step. As
 NVIDIA’s lab notes, this means <span class="claim"
 src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p30">keeping
 the full
-cache</span><label id="note-75" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p30">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems</a></span></span>,
+cache</span><label id="note-75" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p30">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶20</a></span></span>,
 so <span class="claim"
 src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p31">KV
 memory still grows with context
-length</span><label id="note-76" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p31">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems</a></span></span>
+length</span><label id="note-76" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p31">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶21</a></span></span>
 (<a class="cite" href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" data-title="KV Cache Compression and Its Infra Problems">NVIDIA Efficient AI lab, KV cache compression blog</a>).
 Selection of this kind, like DeepSeek-V3.2’s trained indexer (§1), saves
 bandwidth; eviction saves capacity.</p>
@@ -1543,15 +1543,15 @@ lab’s example: <span class="claim"
 src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p24">evicting
 14,400 of 16,000 tokens leaves 1,600 survivors spread over the roughly
 1,000 blocks originally
-allocated</span><label id="note-78" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p24">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems</a></span></span>,
+allocated</span><label id="note-78" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p24">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶14</a></span></span>,
 and <span class="claim"
 src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p25">almost
 every block keeps at least one
-survivor</span><label id="note-79" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p25">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems</a></span></span>,
+survivor</span><label id="note-79" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p25">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶15</a></span></span>,
 so the <span class="claim"
 src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p26">allocator
 reclaims almost
-nothing</span><label id="note-80" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p26">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems</a></span></span>
+nothing</span><label id="note-80" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p26">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶16</a></span></span>
 (<a class="cite" href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" data-title="KV Cache Compression and Its Infra Problems">NVIDIA Efficient AI lab, KV cache compression blog</a>).</p>
 <p>How much is “almost nothing” depends on where the survivors fall. If
 a share
@@ -1641,7 +1641,7 @@ example is R-KV, whose reported 90% memory savings were measured with
 <span class="claim"
 src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p27 url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p28">pre-allocated
 contiguous tensors, not in
-vLLM</span><label id="note-82" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p27">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems</a>; <a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p28">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems</a></span></span>.
+vLLM</span><label id="note-82" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p27">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶17</a>; <a href="https://research.nvidia.com/labs/eai/blogs/kv-cache-compression-and-its-infra-problems/" target="_blank" rel="noopener" title="paragraph p28">NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems, ¶18</a></span></span>.
 The conclusion it draws applies to the whole family: <span class="claim"
 src="url_research-nvidia-com-labs-eai-blogs-kv-cache-compression-and#p42">eviction
 frees no GPU memory when the allocator works in whole blocks and the
@@ -1926,7 +1926,7 @@ src="url_vllm-ai-blog#p39">bi-directional KV transfer lets vLLM prefill
 nodes reuse previously computed KV from decode nodes on later
 conversation turns, cutting redundant prefill recompute and reducing
 TTFT by up to 3.3x on long multi-turn
-prompts</span><label id="note-110" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p39">vLLM blog (index), Blog</a></span></span>
+prompts</span><label id="note-110" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p39">vLLM blog (index), Blog, ¶38</a></span></span>
 (<a class="cite" href="https://vllm.ai/blog" target="_blank" rel="noopener" data-title="vLLM Blog">vLLM blog (index)</a>),
 a project’s summary of its own post.</p>
 <details class="deep" id="limits-of-reuse"><summary>Limits of reuse <span class="lvl-tag">Research level</span></summary>
@@ -1945,7 +1945,7 @@ prefix and cannot be cut at an arbitrary token, so prefix reuse requires
 saved states at reuse points; vLLM’s blog index lists <span
 class="claim" src="url_vllm-ai-blog#p51">KDA prefix caching, ReplaySSM
 state recovery, PD disaggregation and state
-offload</span><label id="note-112" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p51">vLLM blog (index), Blog</a></span></span>
+offload</span><label id="note-112" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p51">vLLM blog (index), Blog, ¶50</a></span></span>
 among its optimisations for one such model
 (<a class="cite" href="https://vllm.ai/blog" target="_blank" rel="noopener" data-title="vLLM Blog">vLLM blog (index)</a>),
 without details in the index entry. A third concern, that shared
@@ -2246,7 +2246,7 @@ vLLM’s blog index reports that on AMD MI355X GPUs <span class="claim"
 src="url_vllm-ai-blog#p10">a MoRI UMBP KV pool on NVMe matched a DRAM
 pool of the same size within 1% for Kimi-K3 on vLLM, and drives that
 hold a day of agent KV cost less than DRAM that holds 31
-minutes</span><label id="note-131" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p10">vLLM blog (index), Blog</a></span></span>
+minutes</span><label id="note-131" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog" target="_blank" rel="noopener" title="paragraph p10">vLLM blog (index), Blog, ¶9</a></span></span>
 (<a class="cite" href="https://vllm.ai/blog" target="_blank" rel="noopener" data-title="vLLM Blog">vLLM blog (index)</a>),
 a single project report. At the scale of a cluster, the OCP whitepaper
 argues that per-session compression does not remove the need for shared
@@ -2254,7 +2254,7 @@ tiers, since many concurrent long sessions exceed any single scale-up
 domain’s memory: <span class="claim"
 src="url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p41">Compression
 changes the per-session arithmetic; the aggregate conclusion
-stands</span><label id="note-132" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p41">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context</a></span></span>
+stands</span><label id="note-132" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" title="paragraph p41">OCP 2026, AI fabric for agentic AI, Section 3.1 Problem Statement and Industry Context, ¶9</a></span></span>
 (<a class="cite" href="https://www.opencompute.org/wp-content/uploads/2026/10/AI-Fabric-for-Agentic-AI-Whitepaper-2026-v1.0-Final.pdf" target="_blank" rel="noopener" data-title="AI Fabric Specialization for Agentic AI">OCP 2026, AI fabric for agentic AI</a>).
 Its proposed cluster-wide DRAM tier would create <span class="claim"
 src="url_opencompute-org-wp-content-uploads-2026-10-ai-fabric-for-age#p75">a

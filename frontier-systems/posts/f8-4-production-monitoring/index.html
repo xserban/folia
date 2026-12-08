@@ -799,7 +799,7 @@ was used. The provider is a label, not proof: <span class="claim"
 src="url_safeguard-sh-resources-blog-opentelemetry-genai-semantic-con#p19">the
 specification says <code>gen_ai.provider.name</code> should be set from
 the instrumentation’s best knowledge and may differ from the real
-upstream</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" target="_blank" rel="noopener" title="paragraph p19">safeguard.sh 2026, GenAI conventions explainer, The attributes, grouped by purpose</a></span></span>.
+upstream</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" target="_blank" rel="noopener" title="paragraph p19">safeguard.sh 2026, GenAI conventions explainer, The attributes, grouped by purpose, ¶4</a></span></span>.
 And the finish reason is the one attribute that says something about the
 output itself, with <span class="claim"
 src="url_safeguard-sh-resources-blog-opentelemetry-genai-semantic-con#t3">well
@@ -817,7 +817,7 @@ specification lists <code>gen_ai.operation.name</code>,
 <code>server.address</code> and <code>server.port</code> as attributes
 that should be set at span creation time, because head samplers only see
 what exists when the span
-starts</span><label id="note-10" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" target="_blank" rel="noopener" title="paragraph p18">safeguard.sh 2026, GenAI conventions explainer, The attributes, grouped by purpose</a></span></span>
+starts</span><label id="note-10" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" target="_blank" rel="noopener" title="paragraph p18">safeguard.sh 2026, GenAI conventions explainer, The attributes, grouped by purpose, ¶3</a></span></span>
 (<a class="cite" href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" target="_blank" rel="noopener" data-title="OpenTelemetry GenAI Semantic Conventions: Tracing LLM Calls and Agents">safeguard.sh 2026, GenAI conventions explainer</a>).
 A rule such as “keep every trace of calls to the large model” works only
 if the model’s name is on the span before the call returns.</p>
@@ -859,12 +859,12 @@ src="url_opentelemetry-io-blog-2026-agent-harness-genai-instrumentati#p40"><code
 and <code>gen_ai.tool.call.id</code> come from the tool-call object,
 while <code>gen_ai.usage.input_tokens</code> and
 <code>gen_ai.usage.output_tokens</code> come from the provider’s usage
-data</span><label id="note-12" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/" target="_blank" rel="noopener" title="paragraph p40">OpenTelemetry 2026, agent harness and Weaver post, Where human review matters</a></span></span>,
+data</span><label id="note-12" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/" target="_blank" rel="noopener" title="paragraph p40">OpenTelemetry 2026, agent harness and Weaver post, Where human review matters, ¶2</a></span></span>,
 but that <span class="claim"
 src="url_opentelemetry-io-blog-2026-agent-harness-genai-instrumentati#p39">semantic
 conventions define attribute names and span kinds, but mapping a
 framework’s operations to them still requires
-judgment</span><label id="note-13" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/" target="_blank" rel="noopener" title="paragraph p39">OpenTelemetry 2026, agent harness and Weaver post, Where human review matters</a></span></span>
+judgment</span><label id="note-13" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/" target="_blank" rel="noopener" title="paragraph p39">OpenTelemetry 2026, agent harness and Weaver post, Where human review matters, ¶1</a></span></span>
 (<a class="cite" href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/" target="_blank" rel="noopener" data-title="Building an Agent Harness for OTel Instrumentation with GenAI Semantic Conventions and Weaver">OpenTelemetry 2026, agent harness and Weaver post</a>):
 which of a framework’s objects counts as an agent invocation is a
 decision, and two frameworks may decide differently.</p>
@@ -873,20 +873,20 @@ decision, and two frameworks may decide differently.</p>
 The two basic ones are a histogram of call latency, <span class="claim"
 src="url_opentelemetry-io-blog-2026-genai-observability#p21"><code>gen_ai.client.operation.duration</code>
 — histogram of LLM call
-latencies</span><label id="note-14" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/genai-observability/" target="_blank" rel="noopener" title="paragraph p21">OpenTelemetry 2026, GenAI observability post, Explore metrics</a></span></span>,
+latencies</span><label id="note-14" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/genai-observability/" target="_blank" rel="noopener" title="paragraph p21">OpenTelemetry 2026, GenAI observability post, Explore metrics, ¶2</a></span></span>,
 and a histogram of token counts by type, and the project names their
 uses: <span class="claim"
 src="url_opentelemetry-io-blog-2026-genai-observability#p22">these
 metrics let you estimate per-request cost, catch token-hungry prompts
 before they hit production, detect latency regressions, and monitor
 usage patterns across models and
-agents</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/genai-observability/" target="_blank" rel="noopener" title="paragraph p22">OpenTelemetry 2026, GenAI observability post, Explore metrics</a></span></span>
+agents</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/genai-observability/" target="_blank" rel="noopener" title="paragraph p22">OpenTelemetry 2026, GenAI observability post, Explore metrics, ¶3</a></span></span>
 (<a class="cite" href="https://opentelemetry.io/blog/2026/genai-observability/" target="_blank" rel="noopener" data-title="Inside the LLM Call: GenAI Observability with OpenTelemetry">OpenTelemetry 2026, GenAI observability post</a>).
 The buckets are chosen for model calls: <span class="claim"
 src="url_safeguard-sh-resources-blog-opentelemetry-genai-semantic-con#p25">duration
 histograms use explicit bucket boundaries from 0.01 seconds doubling up
 to 81.92
-seconds</span><label id="note-16" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" target="_blank" rel="noopener" title="paragraph p25">safeguard.sh 2026, GenAI conventions explainer, Metrics and events for model calls</a></span></span>,
+seconds</span><label id="note-16" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" target="_blank" rel="noopener" title="paragraph p25">safeguard.sh 2026, GenAI conventions explainer, Metrics and events for model calls, ¶3</a></span></span>,
 that is, 14 boundaries,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.01</mn><mo>×</mo><msup><mn>2</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">0.01 \times 2^k</annotation></semantics></math>
 for
@@ -1005,7 +1005,7 @@ first version had no Weaver check: a reviewing model judged whether the
 telemetry followed the specification but sometimes approved output that
 violated the conventions, so the team replaced that judgement with a
 registry comparison and a non-zero exit code for
-violations</span><label id="note-28" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/" target="_blank" rel="noopener" title="paragraph p36">OpenTelemetry 2026, agent harness and Weaver post, What didn’t work</a></span></span>.
+violations</span><label id="note-28" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/" target="_blank" rel="noopener" title="paragraph p36">OpenTelemetry 2026, agent harness and Weaver post, What didn’t work, ¶1</a></span></span>.
 A typical violation the registry check caught: <span class="claim"
 src="url_opentelemetry-io-blog-2026-agent-harness-genai-instrumentati#p28">Span
 ‘execute_tool ping’ has status.code=‘ok’; instrumentations must leave
@@ -1018,7 +1018,7 @@ class="claim"
 src="url_opentelemetry-io-blog-2026-agent-harness-genai-instrumentati#p37">the
 plugin can report what crosses the process boundary, but cannot capture
 details inside the
-CLI</span><label id="note-30" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/" target="_blank" rel="noopener" title="paragraph p37">OpenTelemetry 2026, agent harness and Weaver post, What didn’t work</a></span></span>.</p>
+CLI</span><label id="note-30" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/" target="_blank" rel="noopener" title="paragraph p37">OpenTelemetry 2026, agent harness and Weaver post, What didn’t work, ¶2</a></span></span>.</p>
 </details>
 </section>
 <section id="what-a-trace-cannot-see" class="core">
@@ -1083,7 +1083,7 @@ attach</h3>
 is <span class="claim"
 src="url_safeguard-sh-resources-blog-opentelemetry-genai-semantic-con#p26"><code>gen_ai.evaluation.result</code>
 for quality scores from an evaluator, parented to the span being
-evaluated</span><label id="note-32" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" target="_blank" rel="noopener" title="paragraph p26">safeguard.sh 2026, GenAI conventions explainer, Metrics and events for model calls</a></span></span>
+evaluated</span><label id="note-32" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" target="_blank" rel="noopener" title="paragraph p26">safeguard.sh 2026, GenAI conventions explainer, Metrics and events for model calls, ¶4</a></span></span>
 (<a class="cite" href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" target="_blank" rel="noopener" data-title="OpenTelemetry GenAI Semantic Conventions: Tracing LLM Calls and Agents">safeguard.sh 2026, GenAI conventions explainer</a>).
 A score computed from the model’s uncertainty (§3–§4), a judge’s verdict
 (8.2), a guard classifier’s flag (8.5), or a user’s thumbs-down can each
@@ -1128,13 +1128,13 @@ For free-form answers this conflates two things. The authors of semantic
 entropy put it plainly: an entropy over outputs <span class="claim"
 src="url_oatml-cs-ox-ac-uk-blog-2024-06-19-detecting-hallucinations-2#p14">has
 been tried and doesn’t work that
-well</span><label id="note-33" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" title="paragraph p14">Farquhar et al. 2024, OATML blog post, What does Semantic Uncertainty do?</a></span></span>,
+well</span><label id="note-33" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" title="paragraph p14">Farquhar et al. 2024, OATML blog post, What does Semantic Uncertainty do?, ¶2</a></span></span>,
 because <span class="claim"
 src="url_oatml-cs-ox-ac-uk-blog-2024-06-19-detecting-hallucinations-2#p15">it
 doesn’t distinguish between cases where the LLM has lots of different
 ways to say the same thing, and cases where the LLM has lots of
 different things to
-say</span><label id="note-34" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" title="paragraph p15">Farquhar et al. 2024, OATML blog post, What does Semantic Uncertainty do?</a></span></span>
+say</span><label id="note-34" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" title="paragraph p15">Farquhar et al. 2024, OATML blog post, What does Semantic Uncertainty do?, ¶3</a></span></span>
 (<a class="cite" href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" data-title="Detecting hallucinations in large language models using semantic entropy">Farquhar et al. 2024, OATML blog post</a>).
 Kossen et al. give the example: <span class="claim"
 src="2406.15927v1#S1.p3">the answers “Paris”, “It’s Paris”, and “The
@@ -1250,7 +1250,7 @@ kinds of error that semantic entropy will not catch: <span class="claim"
 src="url_oatml-cs-ox-ac-uk-blog-2024-06-19-detecting-hallucinations-2#p38">cases
 where the model has been trained into an incorrect style of reasoning or
 set of
-facts</span><label id="note-40" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" title="paragraph p38">Farquhar et al. 2024, OATML blog post, What does all this mean?</a></span></span>,
+facts</span><label id="note-40" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" title="paragraph p38">Farquhar et al. 2024, OATML blog post, What does all this mean?, ¶3</a></span></span>,
 cases where training does not carry over to a new setting, and <span
 class="claim"
 src="url_oatml-cs-ox-ac-uk-blog-2024-06-19-detecting-hallucinations-2#p38">cases
@@ -1260,7 +1260,7 @@ deception</span><sup class="sn-ref"><a href="#note-40" title="Same source as not
 What it can do, in their words, is let a user <span class="claim"
 src="url_oatml-cs-ox-ac-uk-blog-2024-06-19-detecting-hallucinations-2#p36">be
 moderately confident that you can rule out a ‘careless error’ from your
-model</span><label id="note-41" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" title="paragraph p36">Farquhar et al. 2024, OATML blog post, What does all this mean?</a></span></span>.</p>
+model</span><label id="note-41" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" title="paragraph p36">Farquhar et al. 2024, OATML blog post, What does all this mean?, ¶1</a></span></span>.</p>
 <div id="fig-entropy" class="figure" data-widget="entropy">
 <p><strong>Figure 1.</strong> Semantic entropy of ten sampled answers to
 one question, computed from the formula above with the greedy
@@ -1294,7 +1294,7 @@ class="claim"
 src="url_oatml-cs-ox-ac-uk-blog-2024-06-19-detecting-hallucinations-2#p41">computing
 semantic entropy requires something in the ballpark of 10x as much
 compute as a raw
-question-answer</span><label id="note-43" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" title="paragraph p41">Farquhar et al. 2024, OATML blog post, What does all this mean?</a></span></span>
+question-answer</span><label id="note-43" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" title="paragraph p41">Farquhar et al. 2024, OATML blog post, What does all this mean?, ¶6</a></span></span>
 (<a class="cite" href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" data-title="Detecting hallucinations in large language models using semantic entropy">Farquhar et al. 2024, OATML blog post</a>).
 The clustering cost depends on the answers. Greedy clustering compares
 each new sample with one member of each existing cluster until it finds
@@ -2070,7 +2070,7 @@ src="url_tinda-cloud-en-production-debugging-osdi26#p45">inference is
 latency-sensitive, so a single sporadic anomaly is a violation of a
 service-level objective (SLO), yet existing profilers cost 10–20%
 overhead, too much to leave
-on</span><label id="note-101" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p45">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Bonus. Shallow by default, deep only when something is wrong</a></span></span>,
+on</span><label id="note-101" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p45">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Bonus. Shallow by default, deep only when something is wrong, ¶1</a></span></span>,
 and the system’s rules are to <span class="claim"
 src="url_tinda-cloud-en-production-debugging-osdi26#p46">trace only
 synchronization points (cutting CPU instrumentation sites from around a
@@ -2078,7 +2078,7 @@ thousand functions to about ten), trace only the critical path, and
 trace in detail only during anomalies. The result was a 97.8% reduction
 in tracing overhead while diagnosing hundreds of anomalies across 19
 distinct root
-causes</span><label id="note-102" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p46">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Bonus. Shallow by default, deep only when something is wrong</a></span></span>
+causes</span><label id="note-102" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p46">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Bonus. Shallow by default, deep only when something is wrong, ¶2</a></span></span>
 (<a class="cite" href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" data-title="The Code Was Fine and the Result Was Wrong: Five Papers That Changed Troubleshooting in 2026">tinda.cloud 2026, OSDI 2026 troubleshooting papers</a>).
 The 97.8% is relative to the system’s own always-on baseline, in
 Alibaba’s environment, as reported by a third party. It should be read
@@ -2104,7 +2104,7 @@ attributions</span><label id="note-103" for="sn-131" class="margin-toggle sideno
 The background noise is permanent: <span class="claim"
 src="url_tinda-cloud-en-production-debugging-osdi26#p36">a large cloud
 network is always broken
-somewhere</span><label id="note-104" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p36">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Scene 5. The right to say “I don’t know” — RCA that abstains</a></span></span>,
+somewhere</span><label id="note-104" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p36">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Scene 5. The right to say “I don’t know” — RCA that abstains, ¶2</a></span></span>,
 and most faults are <span class="term"
 data-def="A component that keeps working but worse than it should (a slow GPU, a link that retries, a degraded cable), so that it passes simple checks while slowing or destabilising a job (5.1)."
 tabindex="0">gray failures</span> that degrade without stopping
@@ -2126,11 +2126,11 @@ optional. The secondary article explains the flags as follows: CoreSec
 src="url_tinda-cloud-en-production-debugging-osdi26#p41">tags each
 telemetry agent requisite / required / sufficient / optional. And
 crucially, it admits a third outcome alongside healthy and
-unhealthy</span><label id="note-106" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p41">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Scene 5. The right to say “I don’t know” — RCA that abstains</a></span></span>,
+unhealthy</span><label id="note-106" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p41">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Scene 5. The right to say “I don’t know” — RCA that abstains, ¶7</a></span></span>,
 and <span class="claim"
 src="url_tinda-cloud-en-production-debugging-osdi26#p42">when evidence
 is missing or conflicting, the system
-abstains</span><label id="note-107" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p42">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Scene 5. The right to say “I don’t know” — RCA that abstains</a></span></span>
+abstains</span><label id="note-107" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p42">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Scene 5. The right to say “I don’t know” — RCA that abstains, ¶8</a></span></span>
 (<a class="cite" href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" data-title="The Code Was Fine and the Result Was Wrong: Five Papers That Changed Troubleshooting in 2026">tinda.cloud 2026, OSDI 2026 troubleshooting papers</a>).</p>
 <p>The reported effect, from the same secondary article (the paper’s own
 numbers were not retrieved): <span class="claim"
@@ -2139,7 +2139,7 @@ years and more than 700,000 incidents at Azure, the false positive rate
 fell from 18–22% to under 1%. The team did not treat abstention as free
 — they counted it as an explicit false negative, and that rate too fell
 from 10% initially to 1.5% over the most recent six
-months</span><label id="note-108" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p43">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Scene 5. The right to say “I don’t know” — RCA that abstains</a></span></span>
+months</span><label id="note-108" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" title="paragraph p43">tinda.cloud 2026, OSDI 2026 troubleshooting papers, Scene 5. The right to say “I don’t know” — RCA that abstains, ¶9</a></span></span>
 (<a class="cite" href="https://tinda.cloud/en/production-debugging-osdi26/" target="_blank" rel="noopener" data-title="The Code Was Fine and the Result Was Wrong: Five Papers That Changed Troubleshooting in 2026">tinda.cloud 2026, OSDI 2026 troubleshooting papers</a>).
 The scoring convention is the part to copy. An abstention that is not
 counted is free, and a system rewarded for few false positives will

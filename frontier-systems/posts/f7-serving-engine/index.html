@@ -1955,13 +1955,13 @@ announcement reports that <span class="claim"
 src="url_vllm-ai-blog-2025-01-27-v1-alpha-release#p10">V1’s prefix
 caching lowers throughput by less than 1% even when the cache hit rate
 is
-0%</span><label id="note-86" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p10">vLLM team 2025, V1 announcement, 3. Zero-Overhead Prefix Caching</a></span></span>
+0%</span><label id="note-86" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p10">vLLM team 2025, V1 announcement, 3. Zero-Overhead Prefix Caching, ¶2</a></span></span>
 and that it is therefore on by default, whereas in V0 <span
 class="claim"
 src="url_vllm-ai-blog-2025-01-27-v1-alpha-release#p9">enabling prefix
 caching sometimes causes significant CPU overhead, leading to rather
 decreased performance when the cache hit rate is
-low</span><label id="note-87" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p9">vLLM team 2025, V1 announcement, 3. Zero-Overhead Prefix Caching</a></span></span>
+low</span><label id="note-87" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p9">vLLM team 2025, V1 announcement, 3. Zero-Overhead Prefix Caching, ¶1</a></span></span>
 (<a class="cite" href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" data-title="vLLM V1: A Major Upgrade to vLLM’s Core Architecture">vLLM team 2025, V1 announcement</a>).
 These are the project’s own measurements of an alpha release. How much
 cache a deployment should keep, at what precision, and on which tier of
@@ -2025,7 +2025,7 @@ preparing inputs, de-tokenizing outputs, and streaming responses to
 users becomes increasingly pronounced. This issue is particularly
 noticeable with smaller models like Llama-8B running on NVIDIA H100
 GPUs, where execution time on the GPU is as low as
-~5ms</span><label id="note-91" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p6">vLLM team 2025, V1 announcement, 1. Optimized Execution Loop &amp; API Server</a></span></span>
+~5ms</span><label id="note-91" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p6">vLLM team 2025, V1 announcement, 1. Optimized Execution Loop &amp; API Server, ¶1</a></span></span>
 (<a class="cite" href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" data-title="vLLM V1: A Major Upgrade to vLLM’s Core Architecture">vLLM team 2025, V1 announcement</a>).
 The fix was structural: <span class="claim"
 src="url_vllm-ai-blog-2025-01-27-v1-alpha-release#p7">an isolated
@@ -2033,7 +2033,7 @@ src="url_vllm-ai-blog-2025-01-27-v1-alpha-release#p7">an isolated
 scheduler and model executor. This design allows for greater overlap of
 CPU-intensive tasks—such as tokenization, multimodal input processing,
 de-tokenization, and request streaming—with the core execution
-loop</span><label id="note-92" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p7">vLLM team 2025, V1 announcement, 1. Optimized Execution Loop &amp; API Server</a></span></span>
+loop</span><label id="note-92" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p7">vLLM team 2025, V1 announcement, 1. Optimized Execution Loop &amp; API Server, ¶2</a></span></span>
 (<a class="cite" href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" data-title="vLLM V1: A Major Upgrade to vLLM’s Core Architecture">vLLM team 2025, V1 announcement</a>).
 The scheduler’s output became one structure for every policy of §3: it
 <span class="claim"
@@ -2057,11 +2057,11 @@ The reported effect, on Llama 3.1 8B and Llama 3.3 70B with the ShareGPT
 dataset, is <span class="claim"
 src="url_vllm-ai-blog-2025-01-27-v1-alpha-release#p18">up to 1.7× higher
 throughput than V0 run without multi-step
-scheduling</span><label id="note-95" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p18">vLLM team 2025, V1 announcement, Performance</a></span></span>.
+scheduling</span><label id="note-95" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p18">vLLM team 2025, V1 announcement, Performance, ¶1</a></span></span>.
 The authors attribute it to the CPU side, since <span class="claim"
 src="url_vllm-ai-blog-2025-01-27-v1-alpha-release#p20">the kernels used
 for V0 and V1 are almost
-identical</span><label id="note-96" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p20">vLLM team 2025, V1 announcement, Performance</a></span></span>
+identical</span><label id="note-96" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" title="paragraph p20">vLLM team 2025, V1 announcement, Performance, ¶3</a></span></span>
 (<a class="cite" href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" target="_blank" rel="noopener" data-title="vLLM V1: A Major Upgrade to vLLM’s Core Architecture">vLLM team 2025, V1 announcement</a>).
 The figure is the project’s own, from an alpha release. It shows the
 size of the CPU share in that engine at that time, not a property of
@@ -2135,17 +2135,17 @@ execution</span><label id="note-104" for="sn-127" class="margin-toggle sidenote-
 src="url_lmsys-org-blog-2026-08-17-advanced-cuda-graph#p40">padded
 tokens become actual rows of the captured batch and pass through the
 dense projections inside the same matrix
-multiplications</span><label id="note-105" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p40">LMSYS 2026, CUDA graphs in SGLang, What does the padding cost?</a></span></span>,
+multiplications</span><label id="note-105" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p40">LMSYS 2026, CUDA graphs in SGLang, What does the padding cost?, ¶2</a></span></span>,
 whereas an empty request slot <span class="claim"
 src="url_lmsys-org-blog-2026-08-17-advanced-cuda-graph#p41">contributes
 essentially no attention work and mainly adds metadata and a little
 scheduling
-overhead</span><label id="note-106" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p41">LMSYS 2026, CUDA graphs in SGLang, What does the padding cost?</a></span></span>,
+overhead</span><label id="note-106" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p41">LMSYS 2026, CUDA graphs in SGLang, What does the padding cost?, ¶3</a></span></span>,
 so that <span class="claim"
 src="url_lmsys-org-blog-2026-08-17-advanced-cuda-graph#p42">token
 padding is the expensive dimension, while request-slot padding is
 comparatively
-cheap</span><label id="note-107" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p42">LMSYS 2026, CUDA graphs in SGLang, What does the padding cost?</a></span></span>
+cheap</span><label id="note-107" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p42">LMSYS 2026, CUDA graphs in SGLang, What does the padding cost?, ¶4</a></span></span>
 (<a class="cite" href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" data-title="Advanced CUDA Graph Techniques in SGLang">LMSYS 2026, CUDA graphs in SGLang</a>).</p>
 <p><strong>Worked example: the price of a bucket.</strong> Suppose
 decode graphs are captured for
@@ -2235,11 +2235,11 @@ src="url_lmsys-org-blog-2026-08-17-advanced-cuda-graph#p36">fixes the
 token dimension with token buckets. A live batch is padded to the
 nearest captured token count, much like decode pads batch size to a
 captured
-bucket</span><label id="note-115" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p36">LMSYS 2026, CUDA graphs in SGLang, Making prefill static</a></span></span>,
+bucket</span><label id="note-115" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p36">LMSYS 2026, CUDA graphs in SGLang, Making prefill static, ¶1</a></span></span>,
 and a batch with too many requests <span class="claim"
 src="url_lmsys-org-blog-2026-08-17-advanced-cuda-graph#p37">falls back
 to eager
-execution</span><label id="note-116" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p37">LMSYS 2026, CUDA graphs in SGLang, Making prefill static</a></span></span>
+execution</span><label id="note-116" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p37">LMSYS 2026, CUDA graphs in SGLang, Making prefill static, ¶2</a></span></span>
 (<a class="cite" href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" data-title="Advanced CUDA Graph Techniques in SGLang">LMSYS 2026, CUDA graphs in SGLang</a>).
 Its breakable CUDA graph (BCG) <span class="claim"
 src="url_lmsys-org-blog-2026-08-17-advanced-cuda-graph#p11">captures
@@ -2254,7 +2254,7 @@ src="url_lmsys-org-blog-2026-08-17-advanced-cuda-graph#p23"><code>torch.compile<
 takes 78–86% of the time spent preparing prefill graphs, a share that
 grows with model complexity, reaching 90 seconds on a 235B MoE and 158
 seconds on
-GLM-5.2</span><label id="note-118" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p23">LMSYS 2026, CUDA graphs in SGLang, Benefits</a></span></span>.
+GLM-5.2</span><label id="note-118" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p23">LMSYS 2026, CUDA graphs in SGLang, Benefits, ¶1</a></span></span>.
 On prefill alone, for gpt-oss-120b on four GB300s, one request at a time
 with a fixed input length and a single output token, so that launch
 overhead is a large share of each forward pass, <span class="claim"
@@ -2278,14 +2278,14 @@ The token budget that bounds TBT also bounds the shapes a graph must
 cover. <span class="claim"
 src="url_lmsys-org-blog-2026-08-17-advanced-cuda-graph#p43">Full prefill
 capture is still an experimental
-feature</span><label id="note-122" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p43">LMSYS 2026, CUDA graphs in SGLang, What does the padding cost?</a></span></span>
+feature</span><label id="note-122" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p43">LMSYS 2026, CUDA graphs in SGLang, What does the padding cost?, ¶5</a></span></span>
 (<a class="cite" href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" data-title="Advanced CUDA Graph Techniques in SGLang">LMSYS 2026, CUDA graphs in SGLang</a>),
 and these figures describe one engine in August 2026. Graphs have a
 debugging cost as well: a captured graph <span class="claim"
 src="url_lmsys-org-blog-2026-08-17-advanced-cuda-graph#p28">replays as
 an opaque unit in which ordinary Python does not run, so prints,
 assertions, and step-by-step inspection are
-difficult</span><label id="note-123" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p28">LMSYS 2026, CUDA graphs in SGLang, Benefits</a></span></span>
+difficult</span><label id="note-123" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" title="paragraph p28">LMSYS 2026, CUDA graphs in SGLang, Benefits, ¶6</a></span></span>
 (<a class="cite" href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" target="_blank" rel="noopener" data-title="Advanced CUDA Graph Techniques in SGLang">LMSYS 2026, CUDA graphs in SGLang</a>).</p>
 </details>
 </section>
@@ -2441,7 +2441,7 @@ shows a significant performance drop with guided decoding compared to
 its baseline, especially at a batch size of 8 or greater. Its
 sequential, non-overlapped mask generation introduces overhead that
 directly harms
-performance</span><label id="note-136" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p39">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Repetitive Schemas’</a></span></span>
+performance</span><label id="note-136" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p39">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Repetitive Schemas’, ¶4</a></span></span>
 (<a class="cite" href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" data-title="Guided Decoding Performance on vLLM and SGLang">SqueezeBits 2025, guided-decoding benchmark</a>).
 The worked example above shows why the batch size matters: a mask
 computed per sequence grows with the batch, while the GPU step barely
@@ -2459,13 +2459,13 @@ With one fixed schema, <span class="claim"
 src="url_blog-squeezebits-com-guided-decoding-performance-vllm-sglang#p37">the
 correct rate never exceeded 72% without guided decoding and was 100%
 with either guided
-backend</span><label id="note-138" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p37">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Repetitive Schemas’</a></span></span>
+backend</span><label id="note-138" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p37">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Repetitive Schemas’, ¶2</a></span></span>
 (<a class="cite" href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" data-title="Guided Decoding Performance on vLLM and SGLang">SqueezeBits 2025, guided-decoding benchmark</a>).
 With a different simple schema per request, the unconstrained rate was
 90–94%, and guidance <span class="claim"
 src="url_blog-squeezebits-com-guided-decoding-performance-vllm-sglang#p45">raised
 the correct rate to over 96%, at most
-98.2%</span><label id="note-139" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p45">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Dynamic Schemas’</a></span></span>.
+98.2%</span><label id="note-139" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p45">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Dynamic Schemas’, ¶6</a></span></span>.
 The remaining failures were mostly degenerate repetition, and excluding
 those, <span class="claim"
 src="url_blog-squeezebits-com-guided-decoding-performance-vllm-sglang#p45">the
@@ -2479,7 +2479,7 @@ medium-complexity schemas, unconstrained correctness fell <span
 class="claim"
 src="url_blog-squeezebits-com-guided-decoding-performance-vllm-sglang#p49">to
 as low as
-61.1%</span><label id="note-140" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p49">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Dynamic Schemas’</a></span></span>,
+61.1%</span><label id="note-140" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p49">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Dynamic Schemas’, ¶10</a></span></span>,
 and guidance improved it <span class="claim"
 src="url_blog-squeezebits-com-guided-decoding-performance-vllm-sglang#p49">by
 20-25% absolute in most
@@ -2490,12 +2490,12 @@ class="claim"
 src="url_blog-squeezebits-com-guided-decoding-performance-vllm-sglang#p38">XGrammar
 consistently outperforms LLGuidance in both throughput and TPOT across
 both serving
-frameworks</span><label id="note-141" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p38">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Repetitive Schemas’</a></span></span>.
+frameworks</span><label id="note-141" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p38">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Repetitive Schemas’, ¶3</a></span></span>.
 With a new schema per request, <span class="claim"
 src="url_blog-squeezebits-com-guided-decoding-performance-vllm-sglang#p46">LLGuidance
 was consistently faster in both serving frameworks, because a new schema
 per request neutralises XGrammar’s caching and
-precomputation</span><label id="note-142" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p46">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Dynamic Schemas’</a></span></span>
+precomputation</span><label id="note-142" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" title="paragraph p46">SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Dynamic Schemas’, ¶7</a></span></span>
 (<a class="cite" href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener" data-title="Guided Decoding Performance on vLLM and SGLang">SqueezeBits 2025, guided-decoding benchmark</a>).
 The two designs explain it: XGrammar <span class="claim"
 src="url_blog-squeezebits-com-guided-decoding-performance-vllm-sglang#p20">pre-computes

@@ -1642,13 +1642,13 @@ Its code describes the path: on the trainer’s rank 0 a weight-update
 manager <span class="claim"
 src="github_servicenow_pipelinerl#p54">gathers parameters, sends an HTTP
 update
-request</span><label id="note-76" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ServiceNow/pipelinerl" target="_blank" rel="noopener" title="paragraph p54">ServiceNow, PipelineRL repository, Architecture and pipeline stages</a></span></span>
+request</span><label id="note-76" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ServiceNow/pipelinerl" target="_blank" rel="noopener" title="paragraph p54">ServiceNow, PipelineRL repository, Architecture and pipeline stages, ¶7</a></span></span>
 to the generators and broadcasts the tensors over <span class="term"
 data-def="NVIDIA’s library of collective communication operations (all-reduce, all-gather and others) between GPUs; a rank that waits too long for a peer raises an NCCL timeout (5.1)."
 tabindex="0">NCCL</span>, and on the generator side, a handler is called
 <span class="claim" src="github_servicenow_pipelinerl#p51">to pause
 inference, broadcast new
-weights</span><label id="note-77" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ServiceNow/pipelinerl" target="_blank" rel="noopener" title="paragraph p51">ServiceNow, PipelineRL repository, Architecture and pipeline stages</a></span></span>
+weights</span><label id="note-77" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ServiceNow/pipelinerl" target="_blank" rel="noopener" title="paragraph p51">ServiceNow, PipelineRL repository, Architecture and pipeline stages, ¶4</a></span></span>
 and reload them
 (<a class="cite" href="https://github.com/ServiceNow/pipelinerl" target="_blank" rel="noopener" data-title="ServiceNow/pipelinerl">ServiceNow, PipelineRL repository</a>).
 The same README’s summary says the weights arrive <span class="claim"
@@ -1714,7 +1714,7 @@ unexplained. RobustRL replaces collective communication with
 point-to-point transfers, because <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p19">collective
 communication over NCCL needs a fixed communication
-group</span><label id="note-87" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p19">Chen et al. 2026 (RobustRL), Section 1 Introduction</a></span></span>
+group</span><label id="note-87" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p19">Chen et al. 2026 (RobustRL), Section 1 Introduction, ¶9</a></span></span>
 built before any transfer and cannot admit a replaced machine (§5)
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" data-title="RobustRL: Role-based Fault Tolerance System for RL Post-Training">Chen et al. 2026 (RobustRL)</a>).
 Its numbers fit the arithmetic: <span class="claim"
@@ -1728,7 +1728,7 @@ measured transfer took about 6 s
 <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p35">the
 rollout which finishes the weight update can be the relay server
-for</span><label id="note-89" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p35">Chen et al. 2026 (RobustRL), Section 2.3 Opportunity and Challenge</a></span></span>
+for</span><label id="note-89" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p35">Chen et al. 2026 (RobustRL), Section 2.3 Opportunity and Challenge, ¶5</a></span></span>
 the others, so the trainer’s links are not the only source
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" data-title="RobustRL: Role-based Fault Tolerance System for RL Post-Training">Chen et al. 2026 (RobustRL)</a>).
 A pipelined chain or tree broadcast delivers a large message to every
@@ -1948,7 +1948,7 @@ the assumption. RobustRL’s authors point out that <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p18">rollouts
 can idle their GPUs while awaiting external tool responses, causing
 false
-positives</span><label id="note-96" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p18">Chen et al. 2026 (RobustRL), Section 1 Introduction</a></span></span>
+positives</span><label id="note-96" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p18">Chen et al. 2026 (RobustRL), Section 1 Introduction, ¶8</a></span></span>
 in detectors that compare ranks, while a detector that waits for the
 whole job can miss a fault for long: <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p18">a trainer
@@ -1966,7 +1966,7 @@ environments
 <p>RobustRL recovers each role separately. <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p31">The task
 can continue to run, which guarantees that the current
-rollout</span><label id="note-98" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p31">Chen et al. 2026 (RobustRL), Section 2.3 Opportunity and Challenge</a></span></span>
+rollout</span><label id="note-98" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p31">Chen et al. 2026 (RobustRL), Section 2.3 Opportunity and Challenge, ¶1</a></span></span>
 state is kept, and <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p31">in the
 case of async training, the failure of a rollout does not
@@ -1977,13 +1977,13 @@ The weight version is the constraint that ties the roles together: <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p32">if
 weights are not saved each step, a weight inconsistency between
-the</span><label id="note-99" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p32">Chen et al. 2026 (RobustRL), Section 2.3 Opportunity and Challenge</a></span></span>
+the</span><label id="note-99" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p32">Chen et al. 2026 (RobustRL), Section 2.3 Opportunity and Challenge, ¶2</a></span></span>
 recovered trainer and the running rollouts appears, so RobustRL
 checkpoints the weights at every step, which is affordable because an RL
 step takes minutes and <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p33">the
 blocking time for saving weights is mainly the GPU to memory
-time</span><label id="note-100" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p33">Chen et al. 2026 (RobustRL), Section 2.3 Opportunity and Challenge</a></span></span>,
+time</span><label id="note-100" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p33">Chen et al. 2026 (RobustRL), Section 2.3 Opportunity and Challenge, ¶3</a></span></span>,
 within 5 seconds
 (<a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" data-title="RobustRL: Role-based Fault Tolerance System for RL Post-Training">Chen et al. 2026 (RobustRL)</a>).
 Recovered generators fetch weights from a peer that already has them
@@ -2042,11 +2042,11 @@ non-finite values before a step
 Their statistics show where lag bites: <span class="claim"
 src="url_cs224r-stanford-edu-projects-pdfs-henry-20bosch-20shurui-20l#p54">the
 p95 max ratio at lag 50-199 is 1.72 and the maximum observed
-value</span><label id="note-106" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs224r.stanford.edu/projects/pdfs/Henry%20Bosch%20Shurui%20Liu%20submission_416282587/cs224r_proposal_1.pdf" target="_blank" rel="noopener" title="paragraph p54">Bosch and Liu, CS224R student project, Section 7.3 Trace Staleness in Ratio Tails and KL</a></span></span>
+value</span><label id="note-106" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs224r.stanford.edu/projects/pdfs/Henry%20Bosch%20Shurui%20Liu%20submission_416282587/cs224r_proposal_1.pdf" target="_blank" rel="noopener" title="paragraph p54">Bosch and Liu, CS224R student project, Section 7.3 Trace Staleness in Ratio Tails and KL, ¶1</a></span></span>
 was 7.16, while the mean ratio stayed near one, so <span class="claim"
 src="url_cs224r-stanford-edu-projects-pdfs-henry-20bosch-20shurui-20l#p56">the
 effect is not a large mean shift in ρ; it is tail risk and KL
-drift</span><label id="note-107" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs224r.stanford.edu/projects/pdfs/Henry%20Bosch%20Shurui%20Liu%20submission_416282587/cs224r_proposal_1.pdf" target="_blank" rel="noopener" title="paragraph p56">Bosch and Liu, CS224R student project, Section 7.3 Trace Staleness in Ratio Tails and KL</a></span></span>
+drift</span><label id="note-107" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs224r.stanford.edu/projects/pdfs/Henry%20Bosch%20Shurui%20Liu%20submission_416282587/cs224r_proposal_1.pdf" target="_blank" rel="noopener" title="paragraph p56">Bosch and Liu, CS224R student project, Section 7.3 Trace Staleness in Ratio Tails and KL, ¶3</a></span></span>
 (<a class="cite" href="https://cs224r.stanford.edu/projects/pdfs/Henry%20Bosch%20Shurui%20Liu%20submission_416282587/cs224r_proposal_1.pdf" target="_blank" rel="noopener" data-title="PipelineRL: Limits of Asynchronous Reinforcement Learning for Long-Horizon Trajectories">Bosch and Liu, CS224R student project</a>).
 At their scale, larger lag cost no reward over 500 steps. The authors
 themselves warn that larger models may behave differently. The general

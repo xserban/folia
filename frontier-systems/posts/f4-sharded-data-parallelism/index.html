@@ -1740,18 +1740,18 @@ FlexShard</h3>
 the problem with row shards: <span class="claim"
 src="url_pytorch-org-blog-torchtitan-update-new-sota-models-performan#p24">since
 the sharding boundaries may not necessarily align with quantization
-blocks</span><label id="note-112" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" title="paragraph p24">PyTorch 2026, TorchTitan and TitanRL post, FlexShard</a></span></span>,
+blocks</span><label id="note-112" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" title="paragraph p24">PyTorch 2026, TorchTitan and TitanRL post, FlexShard, ¶3</a></span></span>,
 the gathers must either run in BF16 or send the scales in separate
 collectives. FlexShard, their sharding layer, adds <span class="claim"
 src="url_pytorch-org-blog-torchtitan-update-new-sota-models-performan#p22">an
 Owned placement, in which one rank holds a whole parameter, and
 BlockShard, 2D tile-aligned
-sharding</span><label id="note-113" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" title="paragraph p22">PyTorch 2026, TorchTitan and TitanRL post, FlexShard</a></span></span>
+sharding</span><label id="note-113" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" title="paragraph p22">PyTorch 2026, TorchTitan and TitanRL post, FlexShard, ¶1</a></span></span>
 (<a class="cite" href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" data-title="TorchTitan Update: New SOTA Models, Performance at Scale, TitanRL">PyTorch 2026, TorchTitan and TitanRL post</a>).
 Their reported gains are from a blog post: for Muon, <span class="claim"
 src="url_pytorch-org-blog-torchtitan-update-new-sota-models-performan#p23">optimizer
 time drops by up to 79% versus FSDP only on DeepSeek-V3 with 256
-H100s</span><label id="note-114" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" title="paragraph p23">PyTorch 2026, TorchTitan and TitanRL post, FlexShard</a></span></span>,
+H100s</span><label id="note-114" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" title="paragraph p23">PyTorch 2026, TorchTitan and TitanRL post, FlexShard, ¶2</a></span></span>,
 and for FP8 weights, <span class="claim"
 src="url_pytorch-org-blog-torchtitan-update-new-sota-models-performan#p24">block-aligned
 FP8 parameter all-gathers improve step time by up to 20% on Llama 3 405B

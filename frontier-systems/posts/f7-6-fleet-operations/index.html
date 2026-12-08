@@ -776,7 +776,7 @@ src="url_alvislu-com-blog-sglang-rust-router-request-placement#p33">A
 would prefill only 1,024 new tokens, but 10,000 tokens of work are
 already queued ahead of it, so the request may reach its first token
 sooner on B even though B recomputes the whole
-prompt</span><label id="note-9" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" title="paragraph p33">Lu 2026, SGLang router post, 5. How cached prefixes change the decision</a></span></span>
+prompt</span><label id="note-9" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" title="paragraph p33">Lu 2026, SGLang router post, 5. How cached prefixes change the decision, ¶9</a></span></span>
 (<a class="cite" href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" data-title="Tracing Request Placement in SGLang’s Rust Router">Lu 2026, SGLang router post</a>).
 For the running example, one eight-GPU H100 replica of the 70B model
 prefilling at an assumed MFU of 0.5 processes
@@ -810,7 +810,7 @@ mode the router <span class="claim"
 src="url_alvislu-com-blog-sglang-rust-router-request-placement#p31">switches
 only when the owner’s effective load exceeds both a multiplicative
 threshold and an absolute
-gap</span><label id="note-11" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" title="paragraph p31">Lu 2026, SGLang router post, 5. How cached prefixes change the decision</a></span></span>,
+gap</span><label id="note-11" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" title="paragraph p31">Lu 2026, SGLang router post, 5. How cached prefixes change the decision, ¶6</a></span></span>,
 by default a <span class="claim"
 src="url_alvislu-com-blog-sglang-rust-router-request-placement#p33">factor
 of 2 and gap of 1,024
@@ -820,17 +820,17 @@ The index is only eventually consistent: <span class="claim"
 src="url_alvislu-com-blog-sglang-rust-router-request-placement#p39">If
 Engine A evicts a cached prefix before its <code>BlockRemoved</code>
 event arrives, the router may still believe A has
-it</span><label id="note-12" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" title="paragraph p39">Lu 2026, SGLang router post, 6. Why can the router’s prefix index lag behind the engine?</a></span></span>,
+it</span><label id="note-12" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" title="paragraph p39">Lu 2026, SGLang router post, 6. Why can the router’s prefix index lag behind the engine?, ¶4</a></span></span>,
 and a restarted router begins cold, since <span class="claim"
 src="url_alvislu-com-blog-sglang-rust-router-request-placement#p42">even
 when the engines’ caches are still warm, a new router’s index starts
-empty</span><label id="note-13" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" title="paragraph p42">Lu 2026, SGLang router post, 6. Why can the router’s prefix index lag behind the engine?</a></span></span>
+empty</span><label id="note-13" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" title="paragraph p42">Lu 2026, SGLang router post, 6. Why can the router’s prefix index lag behind the engine?, ¶7</a></span></span>
 (<a class="cite" href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" data-title="Tracing Request Placement in SGLang’s Rust Router">Lu 2026, SGLang router post</a>).</p>
 <p><em>Dynamo’s KV router</em> <span class="claim"
 src="url_docs-dynamo-nvidia-com-dynamo-v-0-7-0-design-docs-overall-ar#p9">directs
 requests to the worker with the highest cache hit rate while maintaining
 load
-balance</span><label id="note-14" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" title="paragraph p9">NVIDIA, Dynamo v0.7 architecture docs, Key benefits</a></span></span>,
+balance</span><label id="note-14" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" title="paragraph p9">NVIDIA, Dynamo v0.7 architecture docs, Key benefits, ¶2</a></span></span>,
 computing hit rates from <span class="claim"
 src="url_docs-dynamo-nvidia-com-dynamo-v-0-7-0-design-docs-overall-ar#p9">a
 global radix tree
@@ -888,22 +888,22 @@ Dynamo’s documentation reports, on <span class="claim"
 src="url_docs-dynamo-nvidia-com-dynamo-v-0-7-0-design-docs-overall-ar#p17">100,000
 real R1 user queries, achieving a 3x improvement in TTFT and a 2x
 reduction in average request
-latency</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" title="paragraph p17">NVIDIA, Dynamo v0.7 architecture docs, KV aware routing</a></span></span>,
+latency</span><label id="note-19" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" title="paragraph p17">NVIDIA, Dynamo v0.7 architecture docs, KV aware routing, ¶2</a></span></span>,
 against load-based routing, for an <span class="claim"
 src="url_docs-dynamo-nvidia-com-dynamo-v-0-7-0-design-docs-overall-ar#p16">R1
 Distilled Llama 70B FP8 on 2 nodes of H100s. Avg 4K ISL / 800
-OSL</span><label id="note-20" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" title="paragraph p16">NVIDIA, Dynamo v0.7 architecture docs, KV aware routing</a></span></span>
+OSL</span><label id="note-20" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" title="paragraph p16">NVIDIA, Dynamo v0.7 architecture docs, KV aware routing, ¶1</a></span></span>
 (ISL and OSL are the input and output sequence lengths)
 (<a class="cite" href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" data-title="High Level Architecture">NVIDIA, Dynamo v0.7 architecture docs</a>).
 A Red Hat benchmark reviewed by a consultancy, with <span class="claim"
 src="url_effloow-com-articles-llm-d-v1-kubernetes-inference-gateway-p#p40">eight
 vLLM replicas on sixteen H100 GPUs, TP=2, and
-<code>Qwen/Qwen3-32B</code></span><label id="note-21" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.effloow.com/articles/llm-d-v1-kubernetes-inference-gateway-production-benchmark-2026" target="_blank" rel="noopener" title="paragraph p40">Effloow, llm-d v1.0 review, Scale, Latency &amp; Cost vs. Alternatives[#](https://www.effloow.com/articles/llm-d-v1-kuber…</a></span></span>
+<code>Qwen/Qwen3-32B</code></span><label id="note-21" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.effloow.com/articles/llm-d-v1-kubernetes-inference-gateway-production-benchmark-2026" target="_blank" rel="noopener" title="paragraph p40">Effloow, llm-d v1.0 review, Scale, Latency &amp; Cost vs. Alternatives[#](https://www.effloow.com/articles/llm-d-v1-kuber…, ¶3</a></span></span>
 and a synthetic workload of shared-prefix groups, reported <span
 class="claim"
 src="url_effloow-com-articles-llm-d-v1-kubernetes-inference-gateway-p#p41">TTFT
 falling from 35 seconds to 120 milliseconds, throughput increasing
-151%</span><label id="note-22" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.effloow.com/articles/llm-d-v1-kubernetes-inference-gateway-production-benchmark-2026" target="_blank" rel="noopener" title="paragraph p41">Effloow, llm-d v1.0 review, Scale, Latency &amp; Cost vs. Alternatives[#](https://www.effloow.com/articles/llm-d-v1-kuber…</a></span></span>
+151%</span><label id="note-22" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.effloow.com/articles/llm-d-v1-kubernetes-inference-gateway-production-benchmark-2026" target="_blank" rel="noopener" title="paragraph p41">Effloow, llm-d v1.0 review, Scale, Latency &amp; Cost vs. Alternatives[#](https://www.effloow.com/articles/llm-d-v1-kuber…, ¶4</a></span></span>
 (<a class="cite" href="https://www.effloow.com/articles/llm-d-v1-kubernetes-inference-gateway-production-benchmark-2026" target="_blank" rel="noopener" data-title="llm-d v1.0: Kubernetes Routing and Production Readiness">Effloow, llm-d v1.0 review</a>);
 the reviewers note that “<span class="claim"
 src="url_effloow-com-articles-llm-d-v1-kubernetes-inference-gateway-p#p58">The
@@ -940,7 +940,7 @@ one misrouted turn affect the later turns of the same conversation:
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p13">once
 a request was served by the incorrect server, subsequent follow-ups were
 likely to be served by the same incorrect
-server</span><label id="note-26" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p13">Anthropic 2025, postmortem, 1. Context window routing error</a></span></span>
+server</span><label id="note-26" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p13">Anthropic 2025, postmortem, 1. Context window routing error, ¶3</a></span></span>
 (<a class="cite" href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" data-title="A postmortem of three recent issues">Anthropic 2025, postmortem</a>).
 Routing policies therefore need the same release checks as engine
 changes (§7).</p>
@@ -984,7 +984,7 @@ Its planner acts per pool: <span class="claim"
 src="url_docs-dynamo-nvidia-com-dynamo-v-0-7-0-design-docs-overall-ar#p10">if
 Dynamo detects an increase in requests with long input sequences, the
 Planner automatically scales up prefill workers to meet the heightened
-demand</span><label id="note-27" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" title="paragraph p10">NVIDIA, Dynamo v0.7 architecture docs, Key benefits</a></span></span>,
+demand</span><label id="note-27" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" title="paragraph p10">NVIDIA, Dynamo v0.7 architecture docs, Key benefits, ¶3</a></span></span>,
 since the two pools <span class="claim"
 src="url_docs-dynamo-nvidia-com-dynamo-v-0-7-0-design-docs-overall-ar#p15">directly
 correlate with time-to-first-token (TTFT) and inter-token latency (ITL)
@@ -1177,11 +1177,11 @@ and “<span class="claim"
 src="url_spheron-network-blog-nvidia-grove-kubernetes-disaggregated-i#p56">If
 your cluster is near capacity, a large PodCliqueSet may hold its gang
 pending while smaller, already-schedulable workloads
-wait</span><label id="note-50" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/nvidia-grove-kubernetes-disaggregated-inference-guide/" target="_blank" rel="noopener" title="paragraph p56">Spheron, Grove guide, What to Watch Out For</a></span></span>”.
+wait</span><label id="note-50" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/nvidia-grove-kubernetes-disaggregated-inference-guide/" target="_blank" rel="noopener" title="paragraph p56">Spheron, Grove guide, What to Watch Out For, ¶4</a></span></span>”.
 It also records that <span class="claim"
 src="url_spheron-network-blog-nvidia-grove-kubernetes-disaggregated-i#p53">Grove
 is alpha (v0.1.0-alpha.x at time of
-writing)</span><label id="note-51" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/nvidia-grove-kubernetes-disaggregated-inference-guide/" target="_blank" rel="noopener" title="paragraph p53">Spheron, Grove guide, What to Watch Out For</a></span></span>
+writing)</span><label id="note-51" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/nvidia-grove-kubernetes-disaggregated-inference-guide/" target="_blank" rel="noopener" title="paragraph p53">Spheron, Grove guide, What to Watch Out For, ¶1</a></span></span>
 (<a class="cite" href="https://www.spheron.network/blog/nvidia-grove-kubernetes-disaggregated-inference-guide/" target="_blank" rel="noopener" data-title="NVIDIA Grove on GPU Cloud: Kubernetes-Native Orchestration for Disaggregated LLM Inference (2026)">Spheron, Grove guide</a>).
 Neither source reports measurements. Gang scheduling itself is older
 than serving: training jobs need it for the same reason (5.1, background
@@ -1233,7 +1233,7 @@ engine stage as one in which <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#p21">communicators
 are initialized, weights are loaded, kernels are warmed up, graphs are
 compiled/captured,
-etc.</span><label id="note-54" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="paragraph p21">NVIDIA, Dynamo Snapshot post, Dynamo Snapshot: The workload</a></span></span>
+etc.</span><label id="note-54" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="paragraph p21">NVIDIA, Dynamo Snapshot post, Dynamo Snapshot: The workload, ¶2</a></span></span>
 and notes that <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#p1">cold-starting
 inference workloads on Kubernetes can take several minutes. During that
@@ -1396,7 +1396,7 @@ and restores it on a new node. The checkpoint is taken <span
 class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#p25">after
 the engine initializes but before distributed runtime
-start</span><label id="note-70" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="paragraph p25">NVIDIA, Dynamo Snapshot post, Dynamo Snapshot: The workload</a></span></span>,
+start</span><label id="note-70" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="paragraph p25">NVIDIA, Dynamo Snapshot post, Dynamo Snapshot: The workload, ¶6</a></span></span>,
 because live network connections cannot be saved
 (<a class="cite" href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" data-title="NVIDIA Dynamo Snapshot: Fast Startup for Inference Workloads on Kubernetes">NVIDIA, Dynamo Snapshot post</a>).
 The KV cache is released before the dump, which for a small model on a
@@ -1408,7 +1408,7 @@ Restoring then becomes a load of the image, and the image contains the
 weights: with unpatched CRIU, for larger models <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#p31">the
 restore time actually exceeds that of a cold
-start</span><label id="note-72" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="paragraph p31">NVIDIA, Dynamo Snapshot post, Optimization #2: Speeding up CRIU</a></span></span>.
+start</span><label id="note-72" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="paragraph p31">NVIDIA, Dynamo Snapshot post, Optimization #2: Speeding up CRIU, ¶1</a></span></span>.
 NVIDIA’s patches parallelise the reads, and for a <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#t1">129
 GiB</span><label id="note-73" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA, Dynamo Snapshot post, Results</a></span></span>
@@ -1416,7 +1416,7 @@ image restore falls from 119 s to 15 s against a bandwidth floor of 11
 s. The patches <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#p33">are
 not yet
-shipped</span><label id="note-74" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="paragraph p33">NVIDIA, Dynamo Snapshot post, Optimization #2: Speeding up CRIU</a></span></span>
+shipped</span><label id="note-74" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="paragraph p33">NVIDIA, Dynamo Snapshot post, Optimization #2: Speeding up CRIU, ¶3</a></span></span>
 (<a class="cite" href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" data-title="NVIDIA Dynamo Snapshot: Fast Startup for Inference Workloads on Kubernetes">NVIDIA, Dynamo Snapshot post</a>).</p>
 <p>The practitioner measurement above is of the released path. For a 13
 GiB model on one H200, time to first response fell from <span
@@ -1715,16 +1715,16 @@ class="claim" src="url_blog-ecitis-org-serving-many-lora-adapters#p28">A
 prefix cache keyed on tokens alone will serve one tenant’s cached
 attention state to another. This is a data-leak bug, not a quality bug,
 and it is
-silent.</span><label id="note-95" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" title="paragraph p28">Ecitis, serving many LoRA adapters, Correctness across tenants</a></span></span>.
+silent.</span><label id="note-95" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" title="paragraph p28">Ecitis, serving many LoRA adapters, Correctness across tenants, ¶2</a></span></span>.
 A cached prefix computed with one adapter is wrong under another, so the
 adapter must be part of the cache key. Likewise “<span class="claim"
 src="url_blog-ecitis-org-serving-many-lora-adapters#p31">A batched
 sampler that reads one temperature applies one tenant’s settings to
-all</span><label id="note-96" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" title="paragraph p31">Ecitis, serving many LoRA adapters, Correctness across tenants</a></span></span>”,
+all</span><label id="note-96" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" title="paragraph p31">Ecitis, serving many LoRA adapters, Correctness across tenants, ¶5</a></span></span>”,
 and an adapter <span class="claim"
 src="url_blog-ecitis-org-serving-many-lora-adapters#p29">trained against
 a specific base
-checkpoint</span><label id="note-97" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" title="paragraph p29">Ecitis, serving many LoRA adapters, Correctness across tenants</a></span></span>
+checkpoint</span><label id="note-97" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" title="paragraph p29">Ecitis, serving many LoRA adapters, Correctness across tenants, ¶3</a></span></span>
 degrades without error when served on another base revision
 (<a class="cite" href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" data-title="Serving Thousands of LoRA Adapters from One Base Model">Ecitis, serving many LoRA adapters</a>).
 These are secondary statements, but each follows from the mechanisms
@@ -1844,25 +1844,25 @@ state from host memory. During normal running, <span class="claim"
 src="url_proceedings-mlsys-org-paper-files-paper-2026-file-507b4aacef#p36">newly
 generated KVCache pages are copied to CPU memory in the background
 during normal
-execution</span><label id="note-105" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p36">RaidServe, MLSys, Section 3.2 Lightning Recovery</a></span></span>.
+execution</span><label id="note-105" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p36">RaidServe, MLSys, Section 3.2 Lightning Recovery, ¶2</a></span></span>.
 After a failure, <span class="claim"
 src="url_proceedings-mlsys-org-paper-files-paper-2026-file-507b4aacef#p37">surviving
 GPUs directly reuse their local KVCache, while only the missing portion
 is restored from host
-memory</span><label id="note-106" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p37">RaidServe, MLSys, Section 3.2 Lightning Recovery</a></span></span>,
+memory</span><label id="note-106" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p37">RaidServe, MLSys, Section 3.2 Lightning Recovery, ¶3</a></span></span>,
 and the lost weight shards are reloaded likewise
 (<a class="cite" href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="RAIDSERVE: HIGH-PERFORMANCE RESILIENT SERVING">RaidServe, MLSys</a>).
 Two mechanisms balance the seven GPUs. Cyclic placement <span
 class="claim"
 src="url_proceedings-mlsys-org-paper-files-paper-2026-file-507b4aacef#p20">rotates
 attention-head assignments layer by
-layer</span><label id="note-107" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p20">RaidServe, MLSys, Section 3.1 Memory and Computation Balancer</a></span></span>,
+layer</span><label id="note-107" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p20">RaidServe, MLSys, Section 3.1 Memory and Computation Balancer, ¶2</a></span></span>,
 which balances cache memory over the layers, and Hybrid Attention
 balances the computation within a layer by <span class="claim"
 src="url_proceedings-mlsys-org-paper-files-paper-2026-file-507b4aacef#p21">assigning
 each the same number of attention heads and leveraging data parallelism
 (DP) to handle the remaining
-heads</span><label id="note-108" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p21">RaidServe, MLSys, Section 3.1 Memory and Computation Balancer</a></span></span>
+heads</span><label id="note-108" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p21">RaidServe, MLSys, Section 3.1 Memory and Computation Balancer, ¶3</a></span></span>
 (<a class="cite" href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="RAIDSERVE: HIGH-PERFORMANCE RESILIENT SERVING">RaidServe, MLSys</a>).
 The paper’s own example gives the size of a recovery: with 35 GB of
 cache and 17.5 GB of weights per GPU, each of the seven survivors
@@ -1871,7 +1871,7 @@ reloads
 GB of the lost GPU’s state from host memory, <span class="claim"
 src="url_proceedings-mlsys-org-paper-files-paper-2026-file-507b4aacef#p45">leading
 to a recovery time of less than 0.2
-s</span><label id="note-109" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p45">RaidServe, MLSys, Section 3.2 Lightning Recovery</a></span></span>
+s</span><label id="note-109" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p45">RaidServe, MLSys, Section 3.2 Lightning Recovery, ¶11</a></span></span>
 (<a class="cite" href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="RAIDSERVE: HIGH-PERFORMANCE RESILIENT SERVING">RaidServe, MLSys</a>).
 Measured on one 8×H100 server with Llama-3.1-70B, recovery took <span
 class="claim"
@@ -1992,7 +1992,7 @@ The SGLang team calls each instance <span class="claim"
 src="url_lmsys-org-blog-2026-10-26-cf-security#p21">a distributed
 use-after-free, where the dangling pointer is a write request sitting in
 a NIC queue on another
-machine</span><label id="note-122" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="paragraph p21">LMSYS 2026, SGLang request isolation, The Problem: When Is a KVCache Slot Actually Free?</a></span></span>
+machine</span><label id="note-122" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="paragraph p21">LMSYS 2026, SGLang request isolation, The Problem: When Is a KVCache Slot Actually Free?, ¶5</a></span></span>
 (the <span class="term"
 data-def="Network interface card: the adapter that connects an accelerator or server to the data-centre network; in AI clusters usually one per accelerator."
 tabindex="0">NIC</span> is the network interface card), and it was
@@ -2005,7 +2005,7 @@ The bug cannot be fixed by cancelling the write, since “<span
 class="claim" src="url_lmsys-org-blog-2026-10-26-cf-security#p22">The
 RDMA API has no call that cancels an individual work request already
 posted to the NIC’s queue
-pair</span><label id="note-124" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="paragraph p22">LMSYS 2026, SGLang request isolation, The Problem: When Is a KVCache Slot Actually Free?</a></span></span>”
+pair</span><label id="note-124" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="paragraph p22">LMSYS 2026, SGLang request isolation, The Problem: When Is a KVCache Slot Actually Free?, ¶6</a></span></span>”
 (<a class="cite" href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" data-title="SGLang security update: improving request isolation">LMSYS 2026, SGLang request isolation</a>).
 The fix holds the slots instead: <span class="claim"
 src="url_lmsys-org-blog-2026-10-26-cf-security#p37">Decode releases only
@@ -2121,7 +2121,7 @@ On Qwen3-8B on one H200, <span class="claim"
 src="url_lmsys-org-blog-2025-09-22-sglang-deterministic#p23">most
 slowdowns ranging from 25% to 45%, and average slowdown of FlashInfer
 and FlashAttention 3 backends being
-34.35%</span><label id="note-133" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2025-09-22-sglang-deterministic/" target="_blank" rel="noopener" title="paragraph p23">LMSYS 2025, SGLang deterministic inference, Measuring Offline Inference Performance</a></span></span>
+34.35%</span><label id="note-133" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2025-09-22-sglang-deterministic/" target="_blank" rel="noopener" title="paragraph p23">LMSYS 2025, SGLang deterministic inference, Measuring Offline Inference Performance, ¶2</a></span></span>
 (<a class="cite" href="https://www.lmsys.org/blog/2025-09-22-sglang-deterministic/" target="_blank" rel="noopener" data-title="Towards Deterministic Inference in SGLang and Reproducible RL Training">LMSYS 2025, SGLang deterministic inference</a>).
 The scope is stated: “<span class="claim"
 src="url_lmsys-org-blog-2025-09-22-sglang-deterministic#p44">Currently
@@ -2137,7 +2137,7 @@ determinism</span><sup class="sn-ref"><a href="#note-134" title="Same source as 
 The developers recommend it <span class="claim"
 src="url_lmsys-org-blog-2025-09-22-sglang-deterministic#p26">primarily
 for debugging and
-reproducibility</span><label id="note-135" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2025-09-22-sglang-deterministic/" target="_blank" rel="noopener" title="paragraph p26">LMSYS 2025, SGLang deterministic inference, Measuring Offline Inference Performance</a></span></span>
+reproducibility</span><label id="note-135" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2025-09-22-sglang-deterministic/" target="_blank" rel="noopener" title="paragraph p26">LMSYS 2025, SGLang deterministic inference, Measuring Offline Inference Performance, ¶6</a></span></span>
 (<a class="cite" href="https://www.lmsys.org/blog/2025-09-22-sglang-deterministic/" target="_blank" rel="noopener" data-title="Towards Deterministic Inference in SGLang and Reproducible RL Training">LMSYS 2025, SGLang deterministic inference</a>).
 vLLM has a comparable switch, and a secondary account records that it
 <span class="claim"
@@ -2404,7 +2404,7 @@ figures. Here we take only what it says about release checks. The first
 bug, the routing error of §1, <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p11">initially
 affected 0.8% of
-requests</span><label id="note-164" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p11">Anthropic 2025, postmortem, 1. Context window routing error</a></span></span>,
+requests</span><label id="note-164" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p11">Anthropic 2025, postmortem, 1. Context window routing error, ¶1</a></span></span>,
 and after a later load-balancing change, “<span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p11">At
 the worst impacted hour on August 31, 16% of Sonnet 4 requests were
@@ -2413,13 +2413,13 @@ affected</span><sup class="sn-ref"><a href="#note-164" title="Same source as not
 The release process had the usual stages: <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p31">Engineering
 teams perform spot checks and deploy to small “canary” groups
-first</span><label id="note-165" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p31">Anthropic 2025, postmortem, Why detection was difficult</a></span></span>
+first</span><label id="note-165" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p31">Anthropic 2025, postmortem, Why detection was difficult, ¶1</a></span></span>
 (<a class="cite" href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" data-title="A postmortem of three recent issues">Anthropic 2025, postmortem</a>).
 They did not detect the bugs because “<span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p32">The
 evaluations we ran simply didn’t capture the degradation users were
 reporting, in part because Claude often recovers well from isolated
-mistakes</span><label id="note-166" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p32">Anthropic 2025, postmortem, Why detection was difficult</a></span></span>”,
+mistakes</span><label id="note-166" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p32">Anthropic 2025, postmortem, Why detection was difficult, ¶2</a></span></span>”,
 because user reports <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p2">were
 difficult to distinguish from normal variation in user
@@ -2427,7 +2427,7 @@ feedback</span><label id="note-167" for="sn-195" class="margin-toggle sidenote-n
 and because the bugs overlapped: <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p33">Each
 bug produced different symptoms on different platforms at different
-rates</span><label id="note-168" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p33">Anthropic 2025, postmortem, Why detection was difficult</a></span></span>
+rates</span><label id="note-168" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p33">Anthropic 2025, postmortem, Why detection was difficult, ¶3</a></span></span>
 (<a class="cite" href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" data-title="A postmortem of three recent issues">Anthropic 2025, postmortem</a>).
 The changes it lists include “<span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p17">detection

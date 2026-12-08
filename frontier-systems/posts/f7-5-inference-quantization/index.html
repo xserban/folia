@@ -920,7 +920,7 @@ model. Each token reads only a few experts, so by the roofline the
 expert layers stay memory bound to larger batches than a dense model’s
 (our reasoning). The lab reports <span class="claim"
 src="hf_moonshotai_Kimi-K2-Thinking#p19">a roughly 2x generation speed
-improvement</span><label id="note-19" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/moonshotai/Kimi-K2-Thinking/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p19">Moonshot AI, Kimi K2 Thinking model card, 4. Native INT4 Quantization</a></span></span>
+improvement</span><label id="note-19" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/moonshotai/Kimi-K2-Thinking/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p19">Moonshot AI, Kimi K2 Thinking model card, 4. Native INT4 Quantization, ¶2</a></span></span>
 (<a class="cite" href="https://huggingface.co/moonshotai/Kimi-K2-Thinking/raw/main/README.md" target="_blank" rel="noopener" data-title="moonshotai/Kimi-K2-Thinking">Moonshot AI, Kimi K2 Thinking model card</a>),
 without a published comparison table (§5).</p>
 </details>
@@ -1187,7 +1187,7 @@ than 405 GB, but by our arithmetic still well under the 640 GB of one 8
 further: trained in FP8, it is released in it, and <span class="claim"
 src="github_deepseek-ai_deepseek-v3#p35">since FP8 training is natively
 adopted in our framework, we only provide FP8
-weights</span><label id="note-40" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" title="paragraph p35">DeepSeek-V3 README, 6. How to Run Locally</a></span></span>
+weights</span><label id="note-40" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" title="paragraph p35">DeepSeek-V3 README, 6. How to Run Locally, ¶3</a></span></span>
 (<a class="cite" href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" data-title="deepseek-ai/deepseek-v3">DeepSeek-V3 README</a>).
 Its training recipe is 3.4’s subject.</p>
 </section>
@@ -1989,7 +1989,7 @@ released only in it (§2). The README lists engines that serve it, for
 example vLLM, which <span class="claim"
 src="github_deepseek-ai_deepseek-v3#p34">supports DeepSeek-V3 model with
 FP8 and BF16 modes for tensor parallelism and pipeline
-parallelism</span><label id="note-107" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" title="paragraph p34">DeepSeek-V3 README, 6. How to Run Locally</a></span></span>
+parallelism</span><label id="note-107" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" title="paragraph p34">DeepSeek-V3 README, 6. How to Run Locally, ¶2</a></span></span>
 (<a class="cite" href="https://github.com/deepseek-ai/deepseek-v3" target="_blank" rel="noopener" data-title="deepseek-ai/deepseek-v3">DeepSeek-V3 README</a>).</p>
 <p>NVIDIA’s NVFP4 version of DeepSeek-R1 quantises the linear layers
 only: <span class="claim" src="hf_nvidia_DeepSeek-R1-NVFP4#p14">only the
@@ -1997,15 +1997,15 @@ weights and activations of the linear operators within transformers
 blocks are quantized. This optimization reduces the number of bits per
 parameter from 8 to 4, reducing the disk size and GPU memory
 requirements by approximately
-1.6x</span><label id="note-108" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p14">NVIDIA, DeepSeek-R1-NVFP4 model card, Model Overview</a></span></span>
+1.6x</span><label id="note-108" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p14">NVIDIA, DeepSeek-R1-NVFP4 model card, Model Overview, ¶14</a></span></span>
 (<a class="cite" href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" data-title="nvidia/DeepSeek-R1-NVFP4">NVIDIA, DeepSeek-R1-NVFP4 model card</a>).
 The reduction is less than 2× because the block scales add half a bit
 per weight and the other parameters keep their format (our reading). The
 model card lists <span class="claim"
 src="hf_nvidia_DeepSeek-R1-NVFP4#p9">NVIDIA
-Blackwell</span><label id="note-109" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p9">NVIDIA, DeepSeek-R1-NVFP4 model card, Model Overview</a></span></span>
+Blackwell</span><label id="note-109" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p9">NVIDIA, DeepSeek-R1-NVFP4 model card, Model Overview, ¶9</a></span></span>
 as the only supported hardware and was calibrated on <span class="claim"
-src="hf_nvidia_DeepSeek-R1-NVFP4#p12">cnn_dailymail</span><label id="note-110" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p12">NVIDIA, DeepSeek-R1-NVFP4 model card, Model Overview</a></span></span>,
+src="hf_nvidia_DeepSeek-R1-NVFP4#p12">cnn_dailymail</span><label id="note-110" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p12">NVIDIA, DeepSeek-R1-NVFP4 model card, Model Overview, ¶12</a></span></span>,
 a news-summarisation dataset. Its benchmark table, FP8 against FP4:</p>
 <table>
 <thead>
@@ -2080,7 +2080,7 @@ The model card gives the reason: <span class="claim"
 src="hf_moonshotai_Kimi-K2-Thinking#p18">thinking models use excessive
 decoding lengths, and thus quantization often results in substantial
 performance
-drops</span><label id="note-114" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/moonshotai/Kimi-K2-Thinking/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p18">Moonshot AI, Kimi K2 Thinking model card, 4. Native INT4 Quantization</a></span></span>
+drops</span><label id="note-114" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/moonshotai/Kimi-K2-Thinking/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p18">Moonshot AI, Kimi K2 Thinking model card, 4. Native INT4 Quantization, ¶1</a></span></span>
 (§6). It calls the speed-up <span class="claim"
 src="hf_moonshotai_Kimi-K2-Thinking#p6">lossless</span><label id="note-115" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/moonshotai/Kimi-K2-Thinking/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p6">Moonshot AI, Kimi K2 Thinking model card, 1. Model Introduction</a></span></span>
 but reports no comparison with a 16-bit or FP8 version of the same

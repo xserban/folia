@@ -530,7 +530,7 @@ class="claim" src="url_ittc-ku-edu-sun-publications-ic322-pdf#p27">the
 application is struck by failures at a rate which is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 times higher than that of each enrolled
-processor</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p27">Benoit et al., Young/Daly overview, Section 2.1 Background</a></span></span>
+processor</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p27">Benoit et al., Young/Daly overview, Section 2.1 Background, ¶3</a></span></span>
 (<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).
 In Benoit et al.’s words, <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p42">the parallel
@@ -564,7 +564,7 @@ their costs</h3>
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p26">all participating
 nodes take a checkpoint simultaneously. This is the standard coordinated
 checkpointing
-protocol</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p26">Benoit et al., Young/Daly overview, Section 2.1 Background</a></span></span>
+protocol</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p26">Benoit et al., Young/Daly overview, Section 2.1 Background, ¶2</a></span></span>
 (<a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>).
 After a failure, <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p26">the platform is
@@ -585,14 +585,14 @@ for the loading part when it matters.</p>
 <p>Writing a checkpoint has two steps. <span class="claim"
 src="url_jzzzli-github-io-assets-papers-checkpoint-apsys25-pdf#p8">The
 D2H step snapshots the GPU memory and the H2S step realizes the final
-persistence</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jzzzli.github.io/assets/papers/checkpoint-apsys25.pdf" target="_blank" rel="noopener" title="paragraph p8">Li et al. 2025 (APSys), Section 1 Introduction</a></span></span>:
+persistence</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jzzzli.github.io/assets/papers/checkpoint-apsys25.pdf" target="_blank" rel="noopener" title="paragraph p8">Li et al. 2025 (APSys), Section 1 Introduction, ¶4</a></span></span>:
 a device-to-host copy, and a host-to-storage write
 (<a class="cite" href="https://jzzzli.github.io/assets/papers/checkpoint-apsys25.pdf" target="_blank" rel="noopener" data-title="Indispensable CPU-centric Checkpointing for GPUs">Li et al. 2025 (APSys)</a>).
 The first must see a consistent state, so <span class="claim"
 src="url_jzzzli-github-io-assets-papers-checkpoint-apsys25-pdf#p6">performing
 checkpointing necessitates a temporary halting of computing streams to
 ensure the consistency of the checkpointed model
-states</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jzzzli.github.io/assets/papers/checkpoint-apsys25.pdf" target="_blank" rel="noopener" title="paragraph p6">Li et al. 2025 (APSys), Section 1 Introduction</a></span></span>,
+states</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jzzzli.github.io/assets/papers/checkpoint-apsys25.pdf" target="_blank" rel="noopener" title="paragraph p6">Li et al. 2025 (APSys), Section 1 Introduction, ¶2</a></span></span>,
 at least until the state has been copied. We therefore separate two
 times:</p>
 <ul>
@@ -770,7 +770,7 @@ failure</span><label id="note-10" for="sn-13" class="margin-toggle sidenote-numb
 Their derivation counts <em>waste</em>, <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p29">the fraction of
 time during which the application is not performing useful
-computations</span><label id="note-11" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p29">Benoit et al., Young/Daly overview, Section 2.2 The Young/Daly Formula</a></span></span>.
+computations</span><label id="note-11" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p29">Benoit et al., Young/Daly overview, Section 2.2 The Young/Daly Formula, ¶1</a></span></span>.
 One minus the waste is the ETTR of 1.4 §3. We follow it in the series’
 notation.</p>
 <p>Take a checkpoint every
@@ -845,7 +845,7 @@ the two terms are equal,
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p30">both sources of
 waste, failure-free and failure-induced, should be balanced in the
 optimal
-solution</span><label id="note-13" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p30">Benoit et al., Young/Daly overview, Section 2.2 The Young/Daly Formula</a></span></span>.
+solution</span><label id="note-13" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p30">Benoit et al., Young/Daly overview, Section 2.2 The Young/Daly Formula, ¶2</a></span></span>.
 Their sum is the smallest loss that checkpointing alone can reach,</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">R</mi></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>τ</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≈</mo><mspace width="0.278em"></mspace><msqrt><mfrac><mrow><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mfrac></msqrt><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><mfrac><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi></mrow></msub><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
 1 - \mathrm{ETTR}(\tau^*) \;\approx\; \sqrt{\frac{2\,T_{\mathrm{ckpt}}}{T_{\mathrm{int}}}} \;+\; \frac{T_{\mathrm{rs}}}{T_{\mathrm{int}}} .
@@ -874,7 +874,7 @@ al. cite a study in which longer periods, chosen to relieve shared
 storage, showed that <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p40">a decrease in the
 I/O requirement can be achieved with only a small increase in
-waste</span><label id="note-14" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p40">Benoit et al., Young/Daly overview, Section 2.4 Extensions</a></span></span>.</p>
+waste</span><label id="note-14" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p40">Benoit et al., Young/Daly overview, Section 2.4 Extensions, ¶7</a></span></span>.</p>
 <h3 id="worked-numbers-llama-3-405b">Worked numbers: Llama 3 405B</h3>
 <p>The Llama 3 report gives neither its checkpoint interval nor its
 checkpoint and restart times. With the illustrative values of 1.4 §3, a
@@ -983,7 +983,7 @@ data-def="The distribution of the gaps between events of a Poisson process; it i
 tabindex="0">exponential distribution</span>), the job behaves as <span
 class="claim" src="url_ittc-ku-edu-sun-publications-ic322-pdf#p31">a
 single processor of fault
-rate</span><label id="note-20" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p31">Benoit et al., Young/Daly overview, Section 2.3 Accuracy</a></span></span>
+rate</span><label id="note-20" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p31">Benoit et al., Young/Daly overview, Section 2.3 Accuracy, ¶1</a></span></span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">G\lambda</annotation></semantics></math>,
 the optimal strategy is periodic, and its exact period is given by the
 <span class="term"
@@ -1001,7 +1001,7 @@ formula</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p32">The most accurate
 probability distributions modeling processor failures are LogNormal [33]
 and Weibull [52, 53, 60, 61] instead of
-Exponential</span><label id="note-21" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p32">Benoit et al., Young/Daly overview, Section 2.3 Accuracy</a></span></span>,
+Exponential</span><label id="note-21" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p32">Benoit et al., Young/Daly overview, Section 2.3 Accuracy, ¶2</a></span></span>,
 and for a <span class="term"
 data-def="A distribution of times between failures with a shape parameter; below 1 the failure rate falls with age (infant mortality), at 1 it is the exponential distribution (5.2)."
 tabindex="0">Weibull distribution</span> with decreasing hazard, <span
@@ -1015,18 +1015,18 @@ Using the Young–Daly period with the long-run MTBF remains a heuristic:
 <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p33">it is unknown how
 this approach is close to the optimal but it seems good enough in many
-scenarios</span><label id="note-22" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p33">Benoit et al., Young/Daly overview, Section 2.3 Accuracy</a></span></span>.
+scenarios</span><label id="note-22" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p33">Benoit et al., Young/Daly overview, Section 2.3 Accuracy, ¶3</a></span></span>.
 Whether accelerator fleets show infant mortality, after repairs and
 replacements, is a question for 5.1.</p>
 <p>Two further inputs are often unknown. When the MTBF is unknown, <span
 class="claim" src="url_ittc-ku-edu-sun-publications-ic322-pdf#p65">there
 is no other solution than to learn the value
-of</span><label id="note-23" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p65">Benoit et al., Young/Daly overview, Section 4.1 UnknownMTBF</a></span></span>
+of</span><label id="note-23" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p65">Benoit et al., Young/Daly overview, Section 4.1 UnknownMTBF, ¶1</a></span></span>
 it by trial and error, and one heuristic adjusts the period so that
 <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p67">the aggregate
 checkpointing cost always equals the expected rework cost after failure
-recovery</span><label id="note-24" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p67">Benoit et al., Young/Daly overview, Section 4.1 UnknownMTBF</a></span></span>,
+recovery</span><label id="note-24" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p67">Benoit et al., Young/Daly overview, Section 4.1 UnknownMTBF, ¶3</a></span></span>,
 which is the balance condition above applied online. When jobs share
 storage, the checkpoint cost changes with load: if two jobs checkpoint
 together, <span class="claim"
@@ -1083,7 +1083,7 @@ when checkpoints are blocking (no overlap), and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha = 1</annotation></semantics></math>
 when execution can progress with no penalty while a checkpoint is taken
 (full
-overlap)</span><label id="note-28" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p34">Benoit et al., Young/Daly overview, Section 2.4 Extensions</a></span></span>.
+overlap)</span><label id="note-28" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p34">Benoit et al., Young/Daly overview, Section 2.4 Extensions, ¶1</a></span></span>.
 The optimal period becomes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>2</mn><mi>μ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>C</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2\mu(1-\alpha)C}</annotation></semantics></math>.
 In our terms, only the stall
@@ -1121,11 +1121,11 @@ GEMINI measures recovery cost as <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p25">the sum of the time
 spent on the lost training process before a failure and the time for
 retrieving the latest checkpoint during a failure
-recovery</span><label id="note-31" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p25">Wang et al. 2023 (GEMINI), Section 2.1 Failure Recovery inModel Training</a></span></span>,
+recovery</span><label id="note-31" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p25">Wang et al. 2023 (GEMINI), Section 2.1 Failure Recovery inModel Training, ¶4</a></span></span>,
 and <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p27">the worst case is
 that a failure occurs right before the completion of a
-checkpoint</span><label id="note-32" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p27">Wang et al. 2023 (GEMINI), Section 2.1 Failure Recovery inModel Training</a></span></span>:
+checkpoint</span><label id="note-32" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p27">Wang et al. 2023 (GEMINI), Section 2.1 Failure Recovery inModel Training, ¶6</a></span></span>:
 the job then falls back to the previous checkpoint and loses a full
 interval plus the save in flight
 (<a class="cite" href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" data-title="Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints">Wang et al. 2023 (GEMINI)</a>).
@@ -1147,7 +1147,7 @@ src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p31">One checkpoint
 cannot start until its previous checkpoint completes, and there is no
 need to have multiple checkpoints within one iteration as the model
 states are updated once every
-iteration.</span><label id="note-34" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p31">Wang et al. 2023 (GEMINI), Section 2.1 Failure Recovery inModel Training</a></span></span>
+iteration.</span><label id="note-34" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p31">Wang et al. 2023 (GEMINI), Section 2.1 Failure Recovery inModel Training, ¶11</a></span></span>
 Kokolis et al. note the same limit: <span class="claim"
 src="2410.21680v2#A0.SS1.p14">in practice there is often a maximum
 checkpointing frequency determined by e.g. step size time (
@@ -1508,7 +1508,7 @@ In the evaluation, per-iteration checkpoints left iteration times
 unchanged because <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p106">the network idle
 time during training is adequate to accommodate the checkpoint
-traffic</span><label id="note-56" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p106">Wang et al. 2023 (GEMINI), Section 7.2 Training Efficiency</a></span></span>.
+traffic</span><label id="note-56" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p106">Wang et al. 2023 (GEMINI), Section 7.2 Training Efficiency, ¶2</a></span></span>.
 The first problem is solved by replication and placement, below. Remote
 storage keeps a role: GEMINI <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p36">only stores the
@@ -1537,7 +1537,7 @@ machines. During training, each machine broadcasts its checkpoints to
 the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m - 1</annotation></semantics></math>
 machines in the same
-group</span><label id="note-58" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p52">Wang et al. 2023 (GEMINI), Section 4 Checkpoint Placement to CPUMemory</a></span></span>.
+group</span><label id="note-58" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p52">Wang et al. 2023 (GEMINI), Section 4 Checkpoint Placement to CPUMemory, ¶7</a></span></span>.
 A group’s checkpoints are lost only if all of its machines fail
 together.</li>
 <li><strong>Ring placement.</strong> <span class="claim"
@@ -1557,7 +1557,7 @@ them.</li>
 machines fail, every checkpoint survives: <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p107">Gemini can always
 recover training from CPU
-memory.</span><label id="note-59" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p107">Wang et al. 2023 (GEMINI), Section 7.2 Training Efficiency</a></span></span>
+memory.</span><label id="note-59" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p107">Wang et al. 2023 (GEMINI), Section 7.2 Training Efficiency, ¶3</a></span></span>
 If
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi mathvariant="normal">f</mi></msub><annotation encoding="application/x-tex">k_{\mathrm{f}}</annotation></semantics></math>
 machines fail together and every set of
@@ -1581,14 +1581,14 @@ is 16, the number of replicas
 is 2, and the failure machine
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 is 2, the probability is 93.3% and it increases
-with</span><label id="note-60" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p59">Wang et al. 2023 (GEMINI), Challenge #1</a></span></span>
+with</span><label id="note-60" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p59">Wang et al. 2023 (GEMINI), Challenge #1, ¶4</a></span></span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>.
 Ring placement loses a checkpoint for each of the 16 adjacent pairs,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>16</mn><mi>/</mi><mn>120</mn><mo>=</mo><mn>86.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1 - 16/120 = 86.7\%</annotation></semantics></math>.
 GEMINI proves that <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p54">the mixed placement
 strategy (equals group placement strategy) is the optimal placement
-strategy</span><label id="note-61" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p54">Wang et al. 2023 (GEMINI), Section 4 Checkpoint Placement to CPUMemory</a></span></span>
+strategy</span><label id="note-61" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p54">Wang et al. 2023 (GEMINI), Section 4 Checkpoint Placement to CPUMemory, ¶9</a></span></span>
 when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{mach}}</annotation></semantics></math>
 is a multiple of
@@ -1598,7 +1598,7 @@ src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p58">the probability
 that training has to fetch remote persistent storage for failure
 recovery with the group placement strategy is 50% lower than that with
 the ring placement
-strategy</span><label id="note-62" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p58">Wang et al. 2023 (GEMINI), Challenge #1</a></span></span>.</p>
+strategy</span><label id="note-62" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p58">Wang et al. 2023 (GEMINI), Challenge #1, ¶3</a></span></span>.</p>
 <p>The probabilities assume independent failures. Failures are often not
 independent: a top-of-rack switch or a power feed takes several
 neighbouring machines at once. TierCheck’s authors note that <span
@@ -1698,7 +1698,7 @@ GEMINI-style checkpoints, measured on ByteRobust’s cluster.</p>
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p21">with ZeRO-3 [62] on
 various large deep learning models using both Amazon EC2 p4d.24xlarge
 (NVIDIA A100 GPUs) and p3dn.24xlarge (NVIDIA V100 GPUs)
-instances</span><label id="note-71" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p21">Wang et al. 2023 (GEMINI), Section 1 Introduction</a></span></span>,
+instances</span><label id="note-71" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p21">Wang et al. 2023 (GEMINI), Section 1 Introduction, ¶8</a></span></span>,
 mostly on 16 instances of 8 A100s. There, <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p117">the iteration time
 of GPT-2 100B with 16 p4d.24xlarge is 62 seconds, but the checkpoint
@@ -1713,11 +1713,11 @@ throughput.</span><sup class="sn-ref"><a href="#note-71" title="Same source as n
 When no machine needs replacing, as after a software failure, <span
 class="claim" src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p108">the
 checkpoints are already at the local CPU
-memory.</span><label id="note-73" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p108">Wang et al. 2023 (GEMINI), Section 7.2 Training Efficiency</a></span></span>
+memory.</span><label id="note-73" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p108">Wang et al. 2023 (GEMINI), Section 7.2 Training Efficiency, ¶4</a></span></span>
 The design <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p18">targets static and
 synchronous training with fixed computation
-resources</span><label id="note-74" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p18">Wang et al. 2023 (GEMINI), Section 1 Introduction</a></span></span>.
+resources</span><label id="note-74" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" title="paragraph p18">Wang et al. 2023 (GEMINI), Section 1 Introduction, ¶5</a></span></span>.
 A job that shrinks after a failure needs the resharding of §6.</p>
 <p>TierCheck, one 2026 preprint, makes the tiers explicit: <span
 class="claim" src="2605.17821v1#S1.p6">Tier-1 (local volatile memory),
@@ -1776,7 +1776,7 @@ gradients</span><label id="note-80" for="sn-112" class="margin-toggle sidenote-n
 It rests on determinism: <span class="claim"
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p10">model
 updates are deterministic: given a model state at
-time</span><label id="note-81" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p10">Bhardwaj et al. (Checkmate), Section 1 Introduction</a></span></span>
+time</span><label id="note-81" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p10">Bhardwaj et al. (Checkmate), Section 1 Introduction, ¶7</a></span></span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
 and its gradients, the optimiser step gives the state at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t+1</annotation></semantics></math>,
@@ -1784,7 +1784,7 @@ on GPUs or anywhere else. Checkmate therefore <span class="claim"
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p12">replicates
 reduced gradients directly at programmable switches and multicasts them
 to shadow
-nodes</span><label id="note-82" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p12">Bhardwaj et al. (Checkmate), Section 1 Introduction</a></span></span>,
+nodes</span><label id="note-82" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p12">Bhardwaj et al. (Checkmate), Section 1 Introduction, ¶9</a></span></span>,
 CPU machines that run the optimiser on their own copy of the model and
 optimiser state. The training GPUs never stop: the stall is zero and the
 checkpoint is at most one step old. In the terms of §2,
@@ -1797,7 +1797,7 @@ src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p17">a
 16-node testbed, comprising 12 training nodes equipped with NVIDIA A100
 80 GB GPUs and 4 CPU-based shadow nodes, connected by 100 Gbps network
 interface cards
-(NICs)</span><label id="note-83" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p17">Bhardwaj et al. (Checkmate), Section 1 Introduction</a></span></span>,
+(NICs)</span><label id="note-83" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p17">Bhardwaj et al. (Checkmate), Section 1 Introduction, ¶14</a></span></span>,
 Checkmate <span class="claim"
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p3">achieves
 5 to 34.5× more frequent checkpointing compared to state-of-the-art
@@ -1835,11 +1835,11 @@ value</span><sup class="sn-ref"><a href="#note-83" title="Same source as note 83
 where the rate is <span class="claim"
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p133"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>
 failures per GPU-hour (0.5% of Meta’s observed
-rate)</span><label id="note-87" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p133">Bhardwaj et al. (Checkmate), Section 6.7 GPU Savings at Scale</a></span></span>.
+rate)</span><label id="note-87" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p133">Bhardwaj et al. (Checkmate), Section 6.7 GPU Savings at Scale, ¶8</a></span></span>.
 The same paper takes Meta’s rate to be <span class="claim"
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p128"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.0</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2.0\times10^{-5}</annotation></semantics></math>
 failures per
-GPU-hour</span><label id="note-88" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p128">Bhardwaj et al. (Checkmate), Section 6.7 GPU Savings at Scale</a></span></span>,
+GPU-hour</span><label id="note-88" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p128">Bhardwaj et al. (Checkmate), Section 6.7 GPU Savings at Scale, ¶3</a></span></span>,
 of which
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>
 is 5%, not 0.5% (our arithmetic). The inconsistency is in the source.
@@ -1861,12 +1861,12 @@ src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p141">FSDP
 [58] and ZeRO [45] replace the AllReduce with a ReduceScatter for
 gradients and an AllGather for model parameters, which appears to be
 incompatible with
-Checkmate</span><label id="note-90" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p141">Bhardwaj et al. (Checkmate), Section 8 Discussion</a></span></span>.
+Checkmate</span><label id="note-90" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p141">Bhardwaj et al. (Checkmate), Section 8 Discussion, ¶2</a></span></span>.
 The authors sketch an extension and state that <span class="claim"
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p142">fully
 adapting Checkmate to support FSDP and ZeRO requires a comprehensive
 evaluation of the trade-offs, which we leave as future
-work.</span><label id="note-91" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p142">Bhardwaj et al. (Checkmate), Section 8 Discussion</a></span></span>
+work.</span><label id="note-91" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="paragraph p142">Bhardwaj et al. (Checkmate), Section 8 Discussion, ¶3</a></span></span>
 Frontier runs shard their optimiser state (4.1), so the approach is not
 yet available to them as published.</p>
 <h3
@@ -2131,7 +2131,7 @@ enforced</span><sup class="sn-ref"><a href="#note-116" title="Same source as not
 The remedy is a <em>verified</em> checkpoint: <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p78">the idea is to
 perform a verification just before taking each
-checkpoint</span><label id="note-117" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p78">Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors</a></span></span>,
+checkpoint</span><label id="note-117" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p78">Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors, ¶1</a></span></span>,
 of cost
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{ver}}</annotation></semantics></math>,
 so that every saved checkpoint is known to be correct.</p>
@@ -2143,7 +2143,7 @@ silent error strikes, it is always detected only at the end of the
 period, when the verification reveals the error; on the contrary, a
 fail-stop error strikes in the middle of the period on average and is
 detected
-immediately</span><label id="note-118" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p79">Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors</a></span></span>:
+immediately</span><label id="note-118" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p79">Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors, ¶2</a></span></span>:
 the lost work is a full interval, not half. Second, <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p79">there is no
 downtime for silent errors because the processor can continue its
@@ -2154,7 +2154,7 @@ As with failures, <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p80">the MTBE (mean time
 between silent errors) scales linearly with the size of the application,
 just as the MTBF
-does</span><label id="note-119" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p80">Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors</a></span></span>:
+does</span><label id="note-119" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p80">Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors, ¶3</a></span></span>:
 the mean time between silent errors of the job,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{sil}}</annotation></semantics></math>,
 falls as
@@ -2165,7 +2165,7 @@ and <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p82">because a silent
 error is always detected only at the end of the period, when the
 verification reveals the error, the formula will be
-different</span><label id="note-120" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p82">Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors</a></span></span>
+different</span><label id="note-120" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p82">Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors, ¶5</a></span></span>
 from Young–Daly with a verified checkpoint’s cost:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>τ</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi></mrow><mo>*</mo></msubsup><mo>=</mo><msqrt><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi></mrow></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \tau^*_{\mathrm{sil}} = \sqrt{T_{\mathrm{sil}}\,(T_{\mathrm{ver}} + T_{\mathrm{ckpt}})} ,
@@ -2182,7 +2182,7 @@ verification is free, and to the silent formula without fail-stop
 errors. <span class="claim"
 src="url_ittc-ku-edu-sun-publications-ic322-pdf#p86">The general case
 uses the harmonic mean
-of</span><label id="note-121" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p86">Benoit et al., Young/Daly overview, Section 5.3 Extensions</a></span></span>
+of</span><label id="note-121" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p86">Benoit et al., Young/Daly overview, Section 5.3 Extensions, ¶3</a></span></span>
 the two mean times between errors,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{int}}</annotation></semantics></math>
 and
@@ -2199,7 +2199,7 @@ errors. When verification is much cheaper than a checkpoint, <span
 class="claim" src="url_ittc-ku-edu-sun-publications-ic322-pdf#p87">it is
 useful to insert some intermediate verifications within the period to
 detect silent errors early
-on</span><label id="note-122" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p87">Benoit et al., Young/Daly overview, Section 5.3 Extensions</a></span></span>,
+on</span><label id="note-122" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" title="paragraph p87">Benoit et al., Young/Daly overview, Section 5.3 Extensions, ¶4</a></span></span>,
 so that an error found mid-interval costs only part of it.</p>
 <p>For training, a natural verification is a check on the step itself: a
 non-finite loss or gradient norm, or a comparison of a recomputed
