@@ -1,6 +1,6 @@
 # Measuring delivered performance and correctness
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-4-delivered-performance/ · Version 0.9 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-4-delivered-performance/ · Version 0.10 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [NVIDIA 2022, Hopper architecture post, NVIDIA H100 GPU architecture in-depth], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. This lecture builds on 1.1 (performance accounting) and 1.2 (accelerators and fabrics), and uses the tools introduced in 1.3.*

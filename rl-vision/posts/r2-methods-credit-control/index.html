@@ -418,20 +418,20 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Repairs and likelihood-free control</h1>
 <p class="subtitle">credit assignment, clipping and forward-process RL for flow models</p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
-<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Diffusion and flow models as policies">Lecture 1</a>
+<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
 (r1-diffusion-flow-policies) derives the denoising MDP, Flow-GRPO’s SDE,
 the GRPO objective, and the <span class="term"
 data-def="Kullback–Leibler divergence: a non-negative measure of how much one probability distribution differs from another, zero only when they are equal. In RL fine-tuning it measures how far the trained model has moved from a reference model."
 tabindex="0">KL</span>-regularised target distribution. This lecture
 recalls them in the Background and uses them.
-<a class="lec" href="../r3-beyond-diffusion/index.html" title="Beyond diffusion">Lecture 3</a>
+<a class="lec" href="../r3-beyond-diffusion/index.html" title="Reinforcement learning for vision models, Lecture 3">Lecture 3</a>
 (r3-beyond-diffusion) treats token-based generators and rewards that do
 not come from language, including the discriminator reward of DRL, whose
 training method appears in
 <a class="lec self" href="#reward-fine-tuning-as-stochastic-optimal-control">§5</a>.
-<a class="lec" href="../r4-what-rl-changes/index.html" title="What reinforcement learning changes">Lecture 4</a>
+<a class="lec" href="../r4-what-rl-changes/index.html" title="Reinforcement learning for vision models, Lecture 4">Lecture 4</a>
 (r4-what-rl-changes) treats reward hacking, diversity, best-of-N
 sampling, and what RL changes inside the model.</p></details>
 <p><em>Reading time about 75 minutes at the default depth. Choose a
@@ -441,11 +441,11 @@ derivations, the estimator analysis and the full comparison of the
 evidence). Terms with a dotted underline have a short definition on
 hover. Sentences with a coloured underline are claims taken from a
 paper; hover to see the passage they rest on. This lecture builds on
-<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Diffusion and flow models as policies">Lecture 1</a>
+<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
 of the series (r1-diffusion-flow-policies), whose notation and Flow-GRPO
 setup it uses.</em></p>
 <h2 id="introduction">Introduction</h2>
-<p><a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Diffusion and flow models as policies">Lecture 1</a>
+<p><a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
 of this series (r1-diffusion-flow-policies) ended with a working recipe.
 A flow-matching generator such as Stable Diffusion 3.5 Medium samples an
 image in
@@ -653,7 +653,7 @@ it is relative to and in which unit, and it does not rank the
 methods.</p>
 <p><strong>Running example.</strong> For the published numbers, the
 setting of
-<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Diffusion and flow models as policies">Lecture 1</a>:
+<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>:
 SD3.5-M with the GenEval reward, groups of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">G = 24</annotation></semantics></math>
 images per prompt,
@@ -688,7 +688,7 @@ in which noise is carried to one of two modes, and the reward is 1 for
 landing in the right-hand mode.</p>
 </div>
 <p>This section recalls the notation of
-<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Diffusion and flow models as policies">Lecture 1</a>
+<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
 and defines the toy flow. Readers who know Flow-GRPO can skip to
 <a class="lec self" href="#credit-assignment-across-denoising-steps">§1</a>.</p>
 <h3 id="flow-matching-and-the-forward-process">Flow matching and the
@@ -733,7 +733,7 @@ uses this.</p>
 <h3 id="the-stochastic-step-its-likelihood-and-the-ratio">The stochastic
 step, its likelihood, and the ratio</h3>
 <p>A deterministic sampler makes no random choice, so
-<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Diffusion and flow models as policies">Lecture 1</a>
+<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
 replaced the ODE by a <span class="term"
 data-def="A differential equation with a random term: each small step adds fresh Gaussian noise as well as a deterministic change. Repeated runs from the same start give different paths. Diffusion samplers are discretised SDEs."
 tabindex="0">stochastic differential equation</span> with the same
@@ -2500,7 +2500,7 @@ training.</p>
 </div>
 <h3 id="the-target-and-the-control-problem">The target and the control
 problem</h3>
-<p><a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Diffusion and flow models as policies">Lecture 1</a>
+<p><a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
 derived the target of KL-regularised reward maximisation: the base
 distribution tilted by the exponentiated reward,</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>Z</mi></mfrac><mspace width="0.167em"></mspace><msub><mi>p</mi><mtext mathvariant="normal">base</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>β</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -2788,7 +2788,7 @@ class="claim" src="2501.06848v5#S4.T1">0.888 against
 1.006</span><sup class="sn-ref"><a href="#note-89" title="Singhal et al. 2025, Table 1">89f</a></sup>.
 FK steering multiplies the cost of every generated image by the number
 of particles, while a fine-tuned model’s cost is paid during training.
-<a class="lec" href="../r4-what-rl-changes/index.html" title="What reinforcement learning changes">Lecture 4</a>
+<a class="lec" href="../r4-what-rl-changes/index.html" title="Reinforcement learning for vision models, Lecture 4">Lecture 4</a>
 (r4-what-rl-changes) compares RL with best-of-N sampling.</p>
 <details class="deep" id="discriminator-rewards-drl"><summary>Discriminator rewards: DRL <span class="lvl-tag">Research level</span></summary>
 <p>The control methods need only a scalar reward on clean images, which
@@ -2813,7 +2813,7 @@ class="term"
 data-def="Fréchet Inception Distance: fit a Gaussian to Inception-network features of real images and another to features of generated images, and measure the distance between the two Gaussians. Lower is better; it reflects both quality and diversity."
 tabindex="0">FID</span> falls from 9.38 to
 2.62</span><sup class="sn-ref"><a href="#note-90" title="Beltran-Velez et al. 2026, abstract">90a</a></sup>.
-<a class="lec" href="../r3-beyond-diffusion/index.html" title="Beyond diffusion">Lecture 3</a>
+<a class="lec" href="../r3-beyond-diffusion/index.html" title="Reinforcement learning for vision models, Lecture 3">Lecture 3</a>
 (r3-beyond-diffusion) treats DRL’s reward. Here it is an example of
 Adjoint Matching applied with a reward that does not come from a
 preference model.</p>
@@ -3581,6 +3581,6 @@ the control view, including why the memoryless schedule is needed.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.11 · 2026-12-09 · 297 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-09 · 297 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -418,17 +418,22 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Reinforcement learning in visual generators</h1>
 <p class="subtitle">reward hacking, sharpening and steering</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>How denoising becomes a policy,
-Flow-GRPO and DanceGRPO, and a catalogue of reward sources are in r1
+Flow-GRPO and DanceGRPO, and a catalogue of reward sources are in
+<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
 (diffusion and flow models as policies). Credit assignment over
 denoising steps, ratio clipping (including GRPO-Guard’s mechanism), and
-methods that need no per-step likelihood are in r2 (repairs and
-likelihood-free control). Discrete-token generators and rewards that use
-no language are in r3 (beyond diffusion). Reward hacking in radiology
-report generation (GREEN padding, POLAR) and stated confidence are in
-P4.2 (reinforcement learning for report generation). This lecture uses
-their results without repeating them.</p></details>
+methods that need no per-step likelihood are in
+<a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>
+(repairs and likelihood-free control). Discrete-token generators and
+rewards that use no language are in
+<a class="lec" href="../r3-beyond-diffusion/index.html" title="Reinforcement learning for vision models, Lecture 3">Lecture 3</a>
+(beyond diffusion). Reward hacking in radiology report generation (GREEN
+padding, POLAR) and stated confidence are in
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="3D chest CT vision–language models, P4.2">“RL post-training”</a>
+(reinforcement learning for report generation). This lecture uses their
+results without repeating them.</p></details>
 <p><em>Reading time about 75 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -438,17 +443,19 @@ short definition on hover. Sentences with a coloured underline are
 claims taken from a paper; hover to see the passage they rest on. This
 lecture builds on the three earlier lectures of this series (diffusion
 and flow models as policies; repairs and likelihood-free control; beyond
-diffusion), and on P4.2 (reinforcement learning for report generation)
-for reward hacking in text; a background section covers the
-reinforcement learning it needs.</em></p>
+diffusion), and on
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="3D chest CT vision–language models, P4.2">“RL post-training”</a>
+(reinforcement learning for report generation) for reward hacking in
+text; a background section covers the reinforcement learning it
+needs.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>Reinforcement learning (RL) post-training raises the score a <span
 class="term"
 data-def="A generator that draws an image from a written prompt, such as Stable Diffusion or FLUX. Each run starts from fresh random noise, so the same prompt gives different images."
 tabindex="0">text-to-image</span> generator gets from its reward, often
 by a wide margin. Flow-GRPO, the method followed through this series
-(r1), lifts Stable Diffusion 3.5 Medium (SD3.5-M) on the <span
-class="term"
+(<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>),
+lifts Stable Diffusion 3.5 Medium (SD3.5-M) on the <span class="term"
 data-def="A benchmark of compositional text-to-image prompts (object counts, colours, positions, co-occurrence) scored by an object detector; the score is the fraction of prompts rendered correctly. As a reward it gives a verdict, not a gradient."
 tabindex="0">GenEval</span> compositional benchmark <span class="claim"
 src="2505.05470v5#S5.T2">from
@@ -543,7 +550,8 @@ images and keeping the one a picker likes most.</p>
 <p>This section collects what the rest of the lecture assumes. Readers
 who know GRPO and the KL-regularised objective can skip to
 <a class="lec self" href="#reward-sources-and-their-blind-spots">§1</a>.
-r1 explains how a denoising sampler becomes a policy.</p>
+<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
+explains how a denoising sampler becomes a policy.</p>
 <h3 id="a-generator-as-a-policy">A generator as a policy</h3>
 <p>Write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
@@ -597,8 +605,9 @@ flow model,
 is the whole sampled denoising trajectory, not only the final image, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log\pi_\theta(x\mid c)</annotation></semantics></math>
 is a sum of per-step log-probabilities along it. This is how Flow-GRPO
-and DanceGRPO apply the formula (r1). The final image alone has no
-tractable likelihood.</p>
+and DanceGRPO apply the formula
+(<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>).
+The final image alone has no tractable likelihood.</p>
 <h3 id="group-relative-advantages">Group-relative advantages</h3>
 <p><span class="term"
 data-def="Proximal Policy Optimization: a policy-gradient method that reuses samples by weighting them with the ratio of new to old probability, clipped so that one update cannot move the policy far."
@@ -898,7 +907,8 @@ The authors conclude that learned rewards <span class="claim"
 src="2209.13085v2#S1.p6">are perhaps best viewed as auxiliaries to
 policy learning, rather than specifications that should be
 optimised</span><sup class="sn-ref"><a href="#note-16" title="Skalse et al. 2022, Section 1 Introduction">16b</a></sup>.
-P4.2 <a class="lec self" href="#best-of-n-as-the-baseline">§4</a>
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="3D chest CT vision–language models, P4.2">“RL post-training”</a>
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html#reward-hacking" title="RL post-training, section 4">§4</a>
 discusses both papers for radiology report generation.</p>
 <h3 id="a-toy-over-optimisation-curve">A toy over-optimisation
 curve</h3>
@@ -944,10 +954,11 @@ for the same gain.</p>
 </div>
 <h3 id="exploits-by-reward-source-an-overview">Exploits by reward
 source: an overview</h3>
-<p>r1 <a class="lec self" href="#published-evidence">§6</a> sorts
-rewards for image and video generators by source. For hacking, what
-matters is what each source cannot see. The table lists the documented
-exploits discussed in
+<p><a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
+<a class="lec" href="../r1-diffusion-flow-policies/index.html#sources-of-reward" title="Diffusion and flow models as policies, section 6">§6</a>
+sorts rewards for image and video generators by source. For hacking,
+what matters is what each source cannot see. The table lists the
+documented exploits discussed in
 <a class="lec self" href="#reward-hacking-in-image-generators">§2</a>.
 The evidence for each row is given there.</p>
 <table>
@@ -1028,8 +1039,10 @@ RL</span><label id="note-17" for="sn-33" class="margin-toggle sidenote-number"><
 and <span class="claim" src="2606.19162v1#abstract">the logit estimates
 the log-likelihood ratio between data and
 model</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>.
-r3 discusses them. Rewards in radiology report generation (GREEN,
-RaTEScore) and their padding exploit are in P4.2.</p>
+<a class="lec" href="../r3-beyond-diffusion/index.html" title="Reinforcement learning for vision models, Lecture 3">Lecture 3</a>
+discusses them. Rewards in radiology report generation (GREEN,
+RaTEScore) and their padding exploit are in
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="3D chest CT vision–language models, P4.2">“RL post-training”</a>.</p>
 </section>
 <section id="reward-hacking-in-image-generators" class="core">
 <h2>2. Reward hacking in image generators</h2>
@@ -1379,7 +1392,9 @@ and <span class="claim" src="2512.24138v1#S4.T1">GARDO: 0.95 and
 src="2611.33232v1#S2.SS0.SSS0.Px1.p1">DiffusionNFT and related methods
 instead learn on the forward
 process</span><label id="note-34" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Bhatnagar 2026, Section 2 Related work, ‘RL for diffusion and flow models’</a></span></span>,
-without per-step likelihoods, see r2): <span class="claim"
+without per-step likelihoods, see
+<a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>):
+<span class="claim"
 src="2512.24138v1#S1.T3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">\beta = 0.04</annotation></semantics></math>
 at 400 steps, 0.72 and
 11.51</span><label id="note-35" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.24138v1#S1.T3" target="_blank" rel="noopener" title="paragraph S1.T3">He et al. 2025b, Table 3</a></span></span>,
@@ -1550,8 +1565,9 @@ class="claim" src="2505.07818v4#S2.SS2.p8">assigning different noise
 vectors to samples with the same prompts always leads to reward hacking
 phenomena in video generation, including training
 instability</span><label id="note-45" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.07818v4#S2.SS2.p8" target="_blank" rel="noopener" title="paragraph S2.SS2.p8">Xue et al. 2025a, Section 2.2 DanceGRPO</a></span></span>,
-and share the initial noise within a group. r1 explains the
-mechanism.</p>
+and share the initial noise within a group.
+<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
+explains the mechanism.</p>
 <p><strong>Per-reward normalisation.</strong> With several rewards, a
 reward whose spread within a group is mostly noise still gets full-size
 advantages after normalisation. The Krea 3 technical report (a company
@@ -1564,7 +1580,8 @@ variance within a group is no larger than its own noise, that reward
 adds nothing to the group’s
 advantages</span><sup class="sn-ref"><a href="#note-24" title="Krea 3 Technical Report, Combining rewards">24b</a></sup>.
 Ratio clipping and its repair in GRPO-Guard, another route to
-over-optimisation, are covered in r2.</p>
+over-optimisation, are covered in
+<a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>.</p>
 <details class="deep" id="settings-behind-the-numbers"><summary>Settings behind the numbers <span class="lvl-tag">Research level</span></summary>
 <p>Flow-GRPO’s KL coefficient <span class="claim"
 src="2505.05470v5#A2.SS3.p1">is set to 0.04 for GenEval and Text
@@ -3377,9 +3394,10 @@ not been measured.</p>
 <p><strong>Beyond one base model.</strong> SD3.5-M dominates the
 evidence. The best-of-N check on FLUX.1-dev gives a similar exchange
 rate (6.4 against 7.5), and the steering result holds on FLUX and two
-video models. Autoregressive and discrete-token generators (r3), whose
-sampling and noise work differently, have not been analysed this way.
-The exogenous-noise argument of
+video models. Autoregressive and discrete-token generators
+(<a class="lec" href="../r3-beyond-diffusion/index.html" title="Reinforcement learning for vision models, Lecture 3">Lecture 3</a>),
+whose sampling and noise work differently, have not been analysed this
+way. The exogenous-noise argument of
 <a class="lec self" href="#sharpening-and-expansion">§3</a> does not
 apply to them as stated.</p>
 <p><strong>More training, other algorithms.</strong> The public
@@ -3389,7 +3407,8 @@ unlocking keeps spreading with more training, and whether it then
 reaches skills that sharpen now, is open. The steering result covers
 <span class="claim" src="2611.26627v1#S6.p1">policy
 gradients</span><sup class="sn-ref"><a href="#note-99" title="Meral et al. 2026, Section 6 Conclusion">99a</a></sup>
-only. Direct preference optimisation and reward backpropagation (r2)
+only. Direct preference optimisation and reward backpropagation
+(<a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>)
 change the model by other gradients and have not been tested.</p>
 <p><strong>Hacking as people see it.</strong> The hacking literature
 measures over-optimisation by held-out reward models and by examples.
@@ -3550,9 +3569,10 @@ scripts) and test whether RL unlocks them, with the confound of data
 share controlled by design.</p>
 <p><strong>Steering beyond policy gradients.</strong> Fit steering
 vectors to models trained by preference optimisation or reward
-backpropagation (r2). If the vectors fail there, those methods change
-the model in ways that policy-gradient RL, on present evidence, does
-not.</p>
+backpropagation
+(<a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>).
+If the vectors fail there, those methods change the model in ways that
+policy-gradient RL, on present evidence, does not.</p>
 </section>
 <section id="check-yourself" class="core">
 <h2>10. Check yourself</h2>
@@ -3788,6 +3808,6 @@ output.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-09 · 369 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-09 · 369 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

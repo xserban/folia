@@ -426,21 +426,21 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Constitutive and geometric learning</h1>
 <p class="subtitle">admissible material laws, sparse kinetics, symmetric mesh networks and image-to-simulation pipelines for thrombosis</p>
-<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 places the clot and vessel layers in the five-layer hierarchy and
 defines TAWSS, OSI, and ECAP.
-<a class="lec" href="../t2-surrogates-operators/index.html" title="Surrogates and neural operators">Lecture 2</a>
+<a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>
 covers surrogates and neural operators on grids, including the general
 mechanism of rollout drift (its
 <a class="lec self" href="#sparse-symbolic-discovery-of-kinetics">§4</a>)
 and LoFNO for 4D flow upsampling (its
 <a class="lec self" href="#flow-in-time-on-meshes-and-on-centrelines">§7</a>).
-<a class="lec" href="../t3-physics-in-the-loss/index.html" title="Physics in the loss">Lecture 3</a>
+<a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>
 covers physics as a loss term, with which the architectural constraints
 here are contrasted.
-<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="Fusing fidelities and bounding error">Lecture 5</a>
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>
 covers multi-fidelity training, uncertainty, and the full audit of
 failure modes. Lectures 6 and 7 cover the clinical applications (left
 atrial appendage, aortic dissection, aneurysms, coronary arteries,
@@ -453,11 +453,11 @@ for this lecture, and the list of sources). Terms with a dotted
 underline have a short definition on hover. Sentences with a coloured
 underline are claims taken from a paper, and hovering over one shows the
 passage it rests on. This lecture builds on
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (five layers, clot mechanics and wall shear stress indices),
-<a class="lec" href="../t2-surrogates-operators/index.html" title="Surrogates and neural operators">Lecture 2</a>
+<a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>
 (surrogates, neural operators and rollout drift) and
-<a class="lec" href="../t3-physics-in-the-loss/index.html" title="Physics in the loss">Lecture 3</a>
+<a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>
 (physics as a loss term), and assumes deep learning but no solid
 mechanics, fluid mechanics or coagulation biology.</em></p>
 <h2 id="introduction">Introduction</h2>
@@ -470,7 +470,7 @@ on the wall, is read. Material laws are traditionally closed-form energy
 functions with a handful of parameters fitted to a few tests. Geometries
 are segmented from CT or MRI, meshed, and handed to a flow solver that
 runs for minutes to days.
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#layer-3-the-clot-as-a-material" title="Five layers and shear regimes, section 7">§7</a>
 and
 <a class="lec" href="../t1-five-layers/index.html#layer-4-vessel-scale-haemodynamics" title="Five layers and shear regimes, section 8">§8</a>)
@@ -694,7 +694,7 @@ describe networks that make the choice from data.</p>
 <h3 id="viscoelasticity-and-dissipation">Viscoelasticity and
 dissipation</h3>
 <p>Blood clots are not purely elastic.
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#layer-3-the-clot-as-a-material" title="Five layers and shear regimes, section 7">§7</a>)
 describes them: fibrin fibres that stiffen as they are stretched,
 platelets that pull on them, and a response that depends on time. A
@@ -733,7 +733,7 @@ class="term"
 data-def="The tangential force per unit area that flowing blood exerts on a vessel wall; low or oscillating values are associated with clotting and disease."
 tabindex="0">Wall shear stress</span> (WSS) is the tangential force per
 unit area that flowing blood exerts on the vessel wall.
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#layer-4-vessel-scale-haemodynamics" title="Five layers and shear regimes, section 8">§8</a>)
 defines it and the indices computed from it over a heartbeat (TAWSS,
 OSI, ECAP). It is computed by <span class="term"
@@ -1383,7 +1383,7 @@ comes from one sample.</p>
 </div>
 <h3 id="relaxation-and-the-second-law">Relaxation and the second
 law</h3>
-<p><a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<p><a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#layer-3-the-clot-as-a-material" title="Five layers and shear regimes, section 7">§7</a>)
 describes clot mechanics: <span class="claim"
 src="pmc_PMC8979495#p5">individual fibrin fibres reveal extraordinary
@@ -1934,7 +1934,7 @@ them unmeasured in a given experiment, and terms such as
 Michaelis–Menten fractions or Hill functions that a polynomial library
 does not contain. Under 1% noise, exact recovery on the enzyme benchmark
 fell to 14 of 30 runs (conventional SINDy: Jaccard 0.31).
-<a class="lec" href="../t3-physics-in-the-loss/index.html" title="Physics in the loss">Lecture 3</a>
+<a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>
 (<a class="lec" href="../t3-physics-in-the-loss/index.html#inverse-estimation-forecasting-without-identification-and-the-choice-of-the-next-assay" title="Physics in the loss, section 6">§6</a>)
 describes a different kind of learned kinetics, a stochastic neural ODE
 for clot growth whose growth rate is built from softplus functions, so
@@ -1994,7 +1994,7 @@ three-component vector lying in the tangent plane of the wall: <span
 class="claim" src="2212.05023v2#S2.SS2.p2">the WSS is defined as the
 force exerted on the lumen wall by the blood flow in tangential
 direction</span><sup class="sn-ref"><a href="#note-39" title="Suk et al. 2022, Section 2.2 Blood-flow simulation">39b</a></sup>.
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#layer-4-vessel-scale-haemodynamics" title="Five layers and shear regimes, section 8">§8</a>)
 defines the indices derived from it over a cardiac cycle: (i) TAWSS, the
 time average of its magnitude, (ii) OSI, which measures how often it
@@ -2641,7 +2641,7 @@ criterion</span><sup class="sn-ref"><a href="#note-62" title="Rygiel et al. 202
 A different route to independence from the scanner’s frame, training
 only on local flow quantities that do not depend on coordinates, has
 been used for thrombus classifiers in blood pumps.
-<a class="lec" href="../t7-applications-2/index.html" title="Applications II: veins, valves, pumps and drugs">Lecture 7</a>
+<a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">Lecture 7</a>
 covers it.</p>
 <div class="details deep">
 <p><strong>Research note: errors on patient anatomies, symmetry groups,
@@ -2963,7 +2963,7 @@ src="2605.01542v1#S4.SS0.SSS0.Px1.p1">the flow inside a brain aneurysm
 and the In-PI-MGN geometries were built <span class="claim"
 src="pmc_PMC12987941#p10">following Goetz et
 al. methodology</span><sup class="sn-ref"><a href="#note-67" title="Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Dataset">67b</a></sup>.
-<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="Fusing fidelities and bounding error">Lecture 5</a>
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>
 collects these rollout failures with the other failure modes of learned
 surrogates.</p>
 </div>
@@ -3065,7 +3065,7 @@ manual masks, 1 for perfect agreement) and <span class="claim"
 src="url_backend-orbit-dtu-dk-ws-files-419172585-s00330-025-12116-9-p#p58">the
 segmentation time was drastically reduced (5 ± 2 min vs. 35 ± 10 min
 manually)</span><sup class="sn-ref"><a href="#note-79" title="Fournel et al. 2025 (false-lumen volumes), Segmentation model performance">79b</a></sup>.
-<a class="lec" href="../t6-applications-1/index.html" title="Applications I: chambers, vessels and aneurysms">Lecture 6</a>
+<a class="lec" href="../t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">Lecture 6</a>
 covers what its volumes predict clinically.</p>
 <p><strong>Propagation of segmentation error.</strong> The aneurysm
 study is the one read that runs CFD on both the learned and the manual
@@ -3190,7 +3190,7 @@ src="doi_10.3389_fphy.2020.00138#p76">did not attempt to model accurate
 boundary conditions, non-linear viscosity, fluid-structure interactions
 or transitions to
 turbulence</span><sup class="sn-ref"><a href="#note-81" title="Ferdian et al. 2020 (4DFlowNet, Front. Phys.), CFD as Synthetic 4D Flow MRI Dataset">81j</a></sup>.
-<a class="lec" href="../t2-surrogates-operators/index.html" title="Surrogates and neural operators">Lecture 2</a>
+<a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>
 (<a class="lec" href="../t2-surrogates-operators/index.html#fourier-neural-operators-and-irregular-domains" title="Surrogates and neural operators, section 7">§7</a>)
 covers LoFNO, a neural-operator approach to the same task that also
 predicts WSS, trained on CFD with <span class="claim"
@@ -3246,13 +3246,13 @@ segmentation step. In the AAA study, the headline correlation above 0.95
 is the average over twelve quantities, and WSS agrees less well. The
 freehand-ultrasound DVT abstract does not state whether the network is
 3D, and its patient data come from one patient.
-<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="Fusing fidelities and bounding error">Lecture 5</a>
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>
 treats error budgets across coupled models. Segmented AAA geometries can
 also feed networks that predict wall stress rather than flow, as in a
 2022 study titled “Artificial intelligence framework to predict wall
 stress in abdominal aortic aneurysm” (doi 10.1016/j.apples.2022.100104).
 We have not read it, so this is an unverified lead.
-<a class="lec" href="../t6-applications-1/index.html" title="Applications I: chambers, vessels and aneurysms">Lecture 6</a>
+<a class="lec" href="../t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">Lecture 6</a>
 (<a class="lec" href="../t6-applications-1/index.html#the-abdominal-aortic-aneurysm-and-its-intraluminal-thrombus" title="Applications I: chambers, vessels and aneurysms, section 3">§3</a>)
 covers finite-element wall stress in AAAs.</p>
 </div>
@@ -3904,6 +3904,6 @@ people.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.13 · 2026-12-09 · 279 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.14 · 2026-12-09 · 279 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

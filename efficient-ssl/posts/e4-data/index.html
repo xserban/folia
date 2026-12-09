@@ -422,17 +422,17 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Data curation, online selection, dataset distillation and synthetic images for pretraining</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 (compute and distillation) defines the units used here and the
 amortisation of a teacher’s cost.
-<a class="lec" href="../e2-objectives/index.html" title="Faster objectives">Lecture 2</a>
+<a class="lec" href="../e2-objectives/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 2">Lecture 2</a>
 (objectives) covers the self-supervised losses whose per-sample values
 serve here as selection scores.
-<a class="lec" href="../e3-tokens/index.html" title="Fewer tokens">Lecture 3</a>
+<a class="lec" href="../e3-tokens/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 3">Lecture 3</a>
 (tokens) reduces the cost per image rather than the number of images.
-<a class="lec" href="../e6-stacking/index.html" title="Stacking the levers">Lecture 6</a>
+<a class="lec" href="../e6-stacking/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 6">Lecture 6</a>
 (stacking) asks how these data savings combine with the other
 levers.</p></details>
 <p><em>Reading time about 65 minutes at the default depth. Choose a
@@ -444,7 +444,7 @@ the trail of sources). Terms with a dotted underline have a short
 definition on hover. Sentences with a coloured underline are claims
 taken from a paper; hover to see the passage they rest on. This lecture
 builds on
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 (the units of compute and the amortisation of a one-time cost) and
 assumes training with a loss and minibatch gradient descent.</em></p>
 <h2 id="introduction">Introduction</h2>
@@ -694,7 +694,7 @@ selection method that scores ten candidates for every image it trains on
 (<a class="lec self" href="#rho-loss-jest-and-flexi-jest-online-selection-with-a-reference-model">§3</a>)
 makes each step more expensive, so a saving in steps is a saving in
 FLOPs only after the scoring cost is counted.
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 defines the units and the cost of a forward and a backward pass.
 <a class="lec self" href="#the-accounting-of-a-data-saving">§2</a> turns
 them into a formula for data selection.</p>
@@ -1805,7 +1805,7 @@ the B/32 model,
 0.75</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.
 Here the reference is a stronger teacher, not a model trained on
 held-out data.
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 discusses this use.</p>
 <p>Both RHO-LOSS and JEST move the curation problem into the reference
 model. RHO-LOSS’s holdout set is a sample of the training distribution
@@ -2427,7 +2427,7 @@ the papers read for this lecture distils a dataset for a label-free
 objective, and the SL+KD regime has no direct analogue there: a
 self-supervised student trained against a teacher’s features on every
 crop is feature distillation, which
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 treats as a separate lever. One paper names <span class="claim"
 src="url_proceedings-neurips-cc-paper-files-paper-2024-file-1da9ca7e9#p18">Neural
 Architecture
@@ -2719,7 +2719,7 @@ The comparison is about adapting a pretrained model. No paper read for
 this lecture runs the same control for pretraining from scratch, the
 setting of SynCLR. The cost of the generator and the language model is
 not counted in any of these results.
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 discusses when such an upstream cost can be shared.</p>
 <h3 id="comparison-of-the-synthetic-data-families">Comparison of the
 synthetic-data families</h3>
@@ -3288,6 +3288,6 @@ for LAION-440M.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.11 · 2026-12-09 · 267 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-09 · 267 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

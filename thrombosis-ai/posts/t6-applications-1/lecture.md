@@ -1,6 +1,6 @@
 # Applications I: the left atrial appendage, aortic dissection, abdominal aortic aneurysm, coronary and carotid arteries, and cerebral aneurysms
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t6-applications-1/ · Version 0.12 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t6-applications-1/ · Version 0.13 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [de Vecchi et al. 2026, The Paradigm Shift towards Digital Twins for Stroke Risk Prediction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture opens the applications part of the series and builds on lectures 1 to 5 (the five layers, surrogates and operators, physics in the loss, constitutive and geometric learning, fidelity and uncertainty). It assumes deep learning but no cardiology, fluid mechanics, or haematology.*

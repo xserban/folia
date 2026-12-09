@@ -1,6 +1,6 @@
 # Sharded data parallelism and memory: ZeRO and FSDP, offloading and recomputation
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-sharded-data-parallelism/ · Version 0.10 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-sharded-data-parallelism/ · Version 0.11 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture builds on 1.1 (memory and communication accounting), 1.2 (fabrics) and 1.3 (the software stack).*

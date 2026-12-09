@@ -411,17 +411,25 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Hybrid solvers, applications, and open problems</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>Graph surrogates and rollouts are
-in pn2, conditioning of training in pn3, PhysCARD’s constraints in pn4
-<a class="lec self" href="#six-open-problems">§7</a>, uncertainty and
-model-form error in pn5, and cost accounting, break-even, and grid
-convergence in pn6. Pretraining is in
-<a class="lec" href="../fm1-foundation-models/index.html" title="fm1 PDE foundation models">fm1</a>,
+in
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>,
+conditioning of training in
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>,
+PhysCARD’s constraints in
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#operator-splitting-as-architecture-physcard" title="Hard constraints, conservation, and symmetry, section 7">§7</a>,
+uncertainty and model-form error in
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>,
+and cost accounting, break-even, and grid convergence in
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>.
+Pretraining is in
+<a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>,
 adaptation and forgetting in
-<a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a>,
+<a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>,
 and constrained generative sampling in
-<a class="lec" href="../fm3-generative/index.html" title="fm3 Generative physics models">fm3</a>.
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>.
 In the thrombosis series, t3
 <a class="lec self" href="#the-anchor-as-an-operator-split-hybrid">§3</a>
 differentiates through a solver in an inverse problem, t8 covers
@@ -437,10 +445,14 @@ shortening of the action potential duration (APD), graph reduced-order
 models, agentic CFD, and verifiable rewards). Terms with a dotted
 underline have a short definition on hover. Sentences with a coloured
 underline are claims taken from a paper. Hover to see the passage they
-rest on. This lecture builds on pn1 to pn6 and
-<a class="lec" href="../fm1-foundation-models/index.html" title="fm1 PDE foundation models">fm1</a>
+rest on. This lecture builds on
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>
 to
-<a class="lec" href="../fm3-generative/index.html" title="fm3 Generative physics models">fm3</a>.</em></p>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+and
+<a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
+to
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A classical solver of a reaction-diffusion equation is trusted
 because its error can be estimated and driven down, and it is slow
@@ -504,11 +516,12 @@ computed by hand.</p>
 case: a hybrid simulator of cardiac electrophysiology</h3>
 <p>The running case is
 PhysCARD<label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.39819" target="_blank" rel="noopener" data-title="PhysCARD: Physics-Grounded Reaction-Diffusion Learning for Long-Horizon Electrophysiology Simulation in Cardiac Digital Twins" data-authors="Anh Vu Tran, Ziheng Deng, Yilin Lyu, and 5 others">Tran et al. 2026</a>, <em>PhysCARD: Physics-Grounded Reaction-Diffusion Learning for Long-Horizon Electrophysiology Simulation in Cardiac Digital Twins</em></span></span>,
-whose constraints were taught in pn4
-<a class="lec self" href="#six-open-problems">§7</a>. Here it is read as
-a hybrid solver: what it keeps from the classical scheme, how the
-classical solver enters its training, and what its validation
-covers.</p>
+whose constraints were taught in
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#operator-splitting-as-architecture-physcard" title="Hard constraints, conservation, and symmetry, section 7">§7</a>.
+Here it is read as a hybrid solver: what it keeps from the classical
+scheme, how the classical solver enters its training, and what its
+validation covers.</p>
 <ul>
 <li><strong>Question.</strong> Cardiac digital twins need
 patient-specific simulations of activation and recovery, but <span
@@ -663,14 +676,17 @@ correction to the reaction step, and trains it offline and through the
 solver. All toy numbers are ours.</p>
 <p><strong>Place in the series.</strong> The pinns series asked how to
 estimate vessel stiffness and the unmeasured pressure from non-invasive
-data, for many patients, with a stated uncertainty (pn1 to pn6). The fm
-series asks whether one pretrained model can serve a new patient’s
-anatomy with few or no labels, and what that costs and risks.
-<a class="lec" href="../fm1-foundation-models/index.html" title="fm1 PDE foundation models">fm1</a>
+data, for many patients, with a stated uncertainty
+(<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>
+to
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>).
+The fm series asks whether one pretrained model can serve a new
+patient’s anatomy with few or no labels, and what that costs and risks.
+<a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
 added what pretraining on many physics gives,
-<a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a>
+<a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>
 how to adapt to a new patient or equation without forgetting, and
-<a class="lec" href="../fm3-generative/index.html" title="fm3 Generative physics models">fm3</a>
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>
 how to sample plausible fields from sparse observations. fm4 adds the
 last layer: keep a classical solver inside the model, learn only what it
 resolves badly, and check what has reached use. The anchor answers the
@@ -762,9 +778,11 @@ reaction step. Each part can then use the method that suits it: a stiff
 local ODE solver for the reaction, a linear solve for the diffusion. The
 splitting error vanishes as the step shrinks, at first order for Lie and
 second order for Strang. PhysCARD’s version, two substeps of reaction
-then diffusion per output frame, is in pn4
-<a class="lec self" href="#six-open-problems">§7</a> and
-<a class="lec self" href="#the-anchor-as-an-operator-split-hybrid">§3</a>
+then diffusion per output frame, is in
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#operator-splitting-as-architecture-physcard" title="Hard constraints, conservation, and symmetry, section 7">§7</a>
+and
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#conservation-by-construction-stream-functions-vector-potentials-and-projections" title="Hard constraints, conservation, and symmetry, section 3">§3</a>
 below.</p>
 <h3 id="the-monodomain-model-with-alievpanfilov-kinetics">The monodomain
 model with Aliev–Panfilov kinetics</h3>
@@ -834,10 +852,12 @@ accumulation</h3>
 <p>A model that predicts one step ahead is used for many steps by
 applying it to its own output, a <span class="term"
 data-def="Applying a one-step model repeatedly to its own predictions to simulate many steps. Errors made at one step are fed into the next, so they can accumulate."
-tabindex="0">rollout</span> (pn2). The anchor’s authors describe the
-problem: <span class="claim" src="2611.39819v1#S1.p3">errors in the
-predicted states are fed back into the model and accumulate over
-successive steps, altering wavefront propagation and
+tabindex="0">rollout</span>
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>).
+The anchor’s authors describe the problem: <span class="claim"
+src="2611.39819v1#S1.p3">errors in the predicted states are fed back
+into the model and accumulate over successive steps, altering wavefront
+propagation and
 recovery</span><label id="note-10" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.39819v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Tran et al. 2026, Section 1 Introduction</a></span></span>.
 A small error in front speed per step becomes a large error in
 activation time across a heart. The thrombosis series meets the same
@@ -877,8 +897,9 @@ tabindex="0">method of manufactured solutions</span> supplies them for
 any equation
 (<a class="lec self" href="#solvers-written-by-language-model-agents-and-their-verification">§5</a>).
 Calculation verification estimates the discretisation error of one
-simulation by grid refinement (pn6
-<a class="lec self" href="#evidence-across-application-domains">§6</a>).
+simulation by grid refinement
+(<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#choosing-the-classical-baseline-verification-accuracy-matching-hardware-and-reduced-physics" title="Benchmarks, baselines, and speedups, section 6">§6</a>).
 <span class="term"
 data-def="Checking that a model’s equations represent reality for the intended use, by comparing its outputs with measurements. Verification asks whether the equations are solved right, validation whether they are the right equations (fm4)."
 tabindex="0">Validation</span> compares the model’s outputs with
@@ -1044,8 +1065,12 @@ it with their own design: <span class="claim"
 src="2611.39819v1#S1.p5">while PI-GNN imposed the physics only through
 its loss, PhysCARD embeds it in the
 architecture</span><label id="note-12" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.39819v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Tran et al. 2026, Section 1 Introduction</a></span></span>.
-This is the setting of pn1 and pn3, applied to a graph network. PI-GNN
-is also trained on multi-step rollouts, and it still drifts
+This is the setting of
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>
+and
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>,
+applied to a graph network. PI-GNN is also trained on multi-step
+rollouts, and it still drifts
 (<a class="lec self" href="#online-training-through-the-solver">§2</a>,
 <a class="lec self" href="#the-anchor-as-an-operator-split-hybrid">§3</a>).</p>
 <p>The anchor keeps the splitting and the form of the diffusion update
@@ -1144,7 +1169,7 @@ architectures</span><sup class="sn-ref"><a href="#note-21" title="Same paper as 
 which infer the splitting from the input instead of fixing it. This
 removes what the anchor keeps fixed. Its results are not used here. The
 negative transfer it aims at is
-<a class="lec" href="../fm1-foundation-models/index.html" title="fm1 PDE foundation models">fm1</a>
+<a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
 <a class="lec" href="../fm1-foundation-models/index.html#negative-transfer-and-mixtures-of-experts" title="PDE foundation models, section 6">§6</a>.</p>
 <p>HAPI-EP is the one cardiac hybrid in this lecture tested on measured
 data. It was evaluated <span class="claim"
@@ -1295,9 +1320,11 @@ ms</span><sup class="sn-ref"><a href="#note-25" title="Tran et al. 2026, Sectio
 against <span class="claim" src="2611.39819v1#S4.SS5.p1">1.45 ms for the
 full model in the same
 study</span><sup class="sn-ref"><a href="#note-25" title="Tran et al. 2026, Section 4.5 Ablation Study">25c</a></sup>
-(pn4 <a class="lec self" href="#six-open-problems">§7</a> lists it with
-the other ablations). The LAT is the time at which a node’s potential
-<span class="claim" src="2611.39819v1#S4.SS2.p1">first crosses −10 mV
+(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#operator-splitting-as-architecture-physcard" title="Hard constraints, conservation, and symmetry, section 7">§7</a>
+lists it with the other ablations). The LAT is the time at which a
+node’s potential <span class="claim" src="2611.39819v1#S4.SS2.p1">first
+crosses −10 mV
 upwards</span><sup class="sn-ref"><a href="#note-25" title="Tran et al. 2026, Section 4.2 Ground Truth and Evaluation">25d</a></sup>.
 This is a middle way between the two losses above: the model sees its
 own states, as in online training, but the gradient covers one step from
@@ -1598,8 +1625,9 @@ costs
 solver steps and their backward pass, which may be one reason the anchor
 uses a teacher on its own states instead (our reading; the paper gives
 no motive). Whether the training cost is recovered depends on the number
-of simulations it replaces (pn6
-<a class="lec self" href="#solvers-written-by-language-model-agents-and-their-verification">§5</a>
+of simulations it replaces
+(<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#full-cost-accounting-and-the-break-even-number-of-queries" title="Benchmarks, baselines, and speedups, section 5">§5</a>
 for the break-even).</p>
 <details class="deep" id="details-of-the-toy-fits"><summary>Details of the toy fits <span class="lvl-tag">Research level</span></summary>
 <p>The reference for all fits is the exact front sampled at the coarse
@@ -1683,9 +1711,10 @@ diffusion tightly coupled at the wavefront, which cannot be guaranteed
 by a single direct 1-ms prediction
 step</span><sup class="sn-ref"><a href="#note-28" title="Tran et al. 2026, Section 3.1 Problem Formulation">28c</a></sup>.
 The constraints that make the two modules safe, the rest anchor and the
-flux-balanced, bounded conductances, are in pn4
-<a class="lec self" href="#six-open-problems">§7</a>, with the ablations
-that remove them.</p>
+flux-balanced, bounded conductances, are in
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#operator-splitting-as-architecture-physcard" title="Hard constraints, conservation, and symmetry, section 7">§7</a>,
+with the ablations that remove them.</p>
 <p>A graph-network baseline with a classical Crank–Nicolson diffusion
 step supports keeping that part of the scheme. PhyMPGN is a learned
 graph network, and in the anchor’s comparison it <span class="claim"
@@ -1821,13 +1850,14 @@ GPU</span><label id="note-33" for="sn-99" class="margin-toggle sidenote-number">
 simulation, PhysCARD reduced the runtime from approximately 12 min to 4
 s at 1000 µm, and from 50 min to 28 s at 500
 µm</span><sup class="sn-ref"><a href="#note-2" title="Tran et al. 2026, Section 4.8 Cross-Resolution Scalability and Computational Efficiency">2b</a></sup>.
-The comparison is hardware-matched, which pn6
-<a class="lec self" href="#evidence-across-application-domains">§6</a>
+The comparison is hardware-matched, which
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#choosing-the-classical-baseline-verification-accuracy-matching-hardware-and-reduced-physics" title="Benchmarks, baselines, and speedups, section 6">§6</a>
 asks for. The timing does not include generating the openCARP training
 trajectories or training the three stages, so the number of simulations
 after which the model pays for itself cannot be computed from the paper
-(pn6
-<a class="lec self" href="#solvers-written-by-language-model-agents-and-their-verification">§5</a>).</p>
+(<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#full-cost-accounting-and-the-break-even-number-of-queries" title="Benchmarks, baselines, and speedups, section 5">§5</a>).</p>
 <p>The errors of two graph baselines point to the front speed. They
 <span class="claim" src="2611.39819v1#S4.SS6.p1">activated the tissue
 too early, with mean LAT biases of −19.1 and −7.73 ms, and the
@@ -1921,7 +1951,8 @@ posteriori (MAP) estimate: the authors <span class="claim"
 src="2306.05321v1#S2.SS3.p1">initialize HMC based on the MAP estimation
 and build an approximation for the posterior
 distribution</span><sup class="sn-ref"><a href="#note-37" title="Salvador et al. 2023, Section 2.3 Robust parameter estimation">37e</a></sup>
-(pn5 for the Bayesian part).</p>
+(<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>
+for the Bayesian part).</p>
 <p>Latent dynamics networks generalise the idea to whole fields: they
 <span class="claim" src="2305.00094v1#abstract">automatically discover a
 low-dimensional manifold while learning the latent dynamics, without
@@ -1968,8 +1999,9 @@ src="2306.05321v1#S4.p2">the extension of the proposed method to
 incorporate different anatomies and pathological conditions would
 potentially allow for a universal whole-heart
 simulator</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>,
-which is future work. pn6
-<a class="lec self" href="#solvers-written-by-language-model-agents-and-their-verification">§5</a>
+which is future work.
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#full-cost-accounting-and-the-break-even-number-of-queries" title="Benchmarks, baselines, and speedups, section 5">§5</a>
 uses the same ledger to compute a break-even.</p>
 <h3 id="reduced-classical-physics-the-eikonal-model">Reduced classical
 physics: the eikonal model</h3>
@@ -2052,16 +2084,18 @@ paper compares with the other, so no ranking between a learned hybrid
 and a reduced classical model can be drawn from them. A learned hybrid
 that claims to make cardiac digital twins practical has to beat the
 eikonal model at matched accuracy and hardware, not only the full
-solver. pn6
-<a class="lec self" href="#evidence-across-application-domains">§6</a>
+solver.
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#choosing-the-classical-baseline-verification-accuracy-matching-hardware-and-reduced-physics" title="Benchmarks, baselines, and speedups, section 6">§6</a>
 makes the general case for hardware-matched comparisons, and the
 thrombosis series treats reduced models as one fidelity level in a chain
 (t5
 <a class="lec self" href="#frozen-and-trained-parts-of-a-hybrid-solver">§1</a>).</p>
 <details class="deep" id="graph-network-reduced-order-models"><summary>Graph-network reduced-order models <span class="lvl-tag">Research level</span></summary>
 <p>Between the two routes lie learned reduced-order models of blood flow
-on graphs, compared with one-dimensional models in pn6
-<a class="lec self" href="#evidence-across-application-domains">§6</a><label id="note-43" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10886437/" target="_blank" rel="noopener" data-title="Learning Reduced-Order Models for Cardiovascular Simulations with Graph Neural Networks">Pegolotti et al. 2024</a>, <em>Learning Reduced-Order Models for Cardiovascular Simulations with Graph Neural Networks</em></span></span>.
+on graphs, compared with one-dimensional models in
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#choosing-the-classical-baseline-verification-accuracy-matching-hardware-and-reduced-physics" title="Benchmarks, baselines, and speedups, section 6">§6</a><label id="note-43" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10886437/" target="_blank" rel="noopener" data-title="Learning Reduced-Order Models for Cardiovascular Simulations with Graph Neural Networks">Pegolotti et al. 2024</a>, <em>Learning Reduced-Order Models for Cardiovascular Simulations with Graph Neural Networks</em></span></span>.
 The eikonal model’s code is
 public<label id="note-44" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/medunigraz/PIE-Model-Experiments" target="_blank" rel="noopener" data-title="medunigraz/PIE-Model-Experiments">medunigraz/PIE-Model-Experiments</a></span></span>.
 The paper’s stated speed-up for the tachycardia run is <span
@@ -2205,8 +2239,8 @@ src="url_domtremblay-net-publications-fs-manufactured-solution-paper#p32">when
 applying a verified code to a practical case, one must also perform grid
 refinement studies to ensure that the code is used
 correctly</span><sup class="sn-ref"><a href="#note-52" title="Tremblay et al. (AIAA paper), C. Application to verification">52b</a></sup>
-(pn6
-<a class="lec self" href="#evidence-across-application-domains">§6</a>).</p>
+(<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#choosing-the-classical-baseline-verification-accuracy-matching-hardware-and-reduced-physics" title="Benchmarks, baselines, and speedups, section 6">§6</a>).</p>
 <p>Generator–Agent–Verifier (GAV) builds an experimentation environment
 on this idea. Evaluating agents’ programs <span class="claim"
 src="2610.30292v1#abstract">on new PDE problems often requires expensive
@@ -2412,7 +2446,7 @@ different and harder question has been asked.</p>
 <td style="text-align: left;">Weather</td>
 <td style="text-align: left;">GenCast</td>
 <td style="text-align: left;">nothing / whole forecast
-(<a class="lec" href="../fm3-generative/index.html" title="fm3 Generative physics models">fm3</a>)</td>
+(<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>)</td>
 <td style="text-align: left;">reanalysis, against the operational
 ensemble</td>
 <td style="text-align: left;">better on 97.2% of 1,320 targets</td>
@@ -2491,7 +2525,8 @@ policy</td>
 <tr>
 <td style="text-align: left;">Meshes and aerodynamics</td>
 <td style="text-align: left;">MeshGraphNets, Transolver</td>
-<td style="text-align: left;">nothing / whole surrogate (pn2)</td>
+<td style="text-align: left;">nothing / whole surrogate
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>)</td>
 <td style="text-align: left;">simulations, benchmarks</td>
 <td style="text-align: left;">1–2 orders faster than the simulator</td>
 <td style="text-align: left;">2</td>
@@ -2507,7 +2542,7 @@ policy</td>
 <tr>
 <td style="text-align: left;">Living tissue</td>
 <td style="text-align: left;">Walrus on embryos
-(<a class="lec" href="../fm1-foundation-models/index.html" title="fm1 PDE foundation models">fm1</a>)</td>
+(<a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>)</td>
 <td style="text-align: left;">nothing / fine-tuned model</td>
 <td style="text-align: left;">measured tissue velocity fields,
 offline</td>
@@ -2539,7 +2574,7 @@ a cloud-resolving model, and the authors note that NeuralGCM <span
 class="claim" src="2311.07222v3#Sx3.p2">runs at 8–40× coarser horizontal
 resolution</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>.
 GenCast, taught in
-<a class="lec" href="../fm3-generative/index.html" title="fm3 Generative physics models">fm3</a>,
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>,
 was compared with ENS, the operational ensemble of the European Centre
 for Medium-Range Weather Forecasts, and has <span class="claim"
 src="url_nature-com-articles-s41586-024-08252-9#p22">greater skill than
@@ -2675,9 +2710,10 @@ at 10
 kHz</span><sup class="sn-ref"><a href="#note-71" title="Degrave et al. 2022, Learning control and training architecture">71b</a></sup>.
 Here the classical simulator is the training environment, and the
 learned part runs alone on the device.</p>
-<p><strong>Meshes and aerodynamics.</strong> MeshGraphNets, pn2’s graph
-surrogate, <span class="claim" src="2010.03409v4#abstract">runs 1–2
-orders of magnitude faster than the simulation on which it is
+<p><strong>Meshes and aerodynamics.</strong> MeshGraphNets,
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>’s
+graph surrogate, <span class="claim" src="2010.03409v4#abstract">runs
+1–2 orders of magnitude faster than the simulation on which it is
 trained</span><label id="note-72" for="sn-206" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pfaff et al. 2020</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2010.03409v4#abstract" target="_blank" rel="noopener" title="Pfaff et al. 2020, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2010.03409v4#S4.p1" target="_blank" rel="noopener" title="Pfaff et al. 2020, Section 4 Experimental Domains">§4, ¶1</a></span></span>,
 with <span class="claim" src="2010.03409v4#S4.p1">training and test data
 produced by a different simulator for each
@@ -2702,10 +2738,11 @@ on parametric benchmarks. In solid mechanics, constitutive networks that
 kinematical, thermodynamical, and physical
 constraints</span><label id="note-75" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.02202v2#p2" target="_blank" rel="noopener" title="paragraph p2">Linka and Kuhl 2022, ¶2</a></span></span>
 are a hybrid at the level of the material law, and the valve operator of
-pn6 is compared with
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+is compared with
 simulations<label id="note-76" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.23826" target="_blank" rel="noopener" data-title="A Physics-Conditioned Neural Operator for Generalization of Atrioventricular Valve Mechanics across Pressure and Tissue Properties" data-authors="Shawn Koohy, Wensi Wu, Matthew A Jolley, Paris Perdikaris">Koohy et al. 2026</a>, <em>A Physics-Conditioned Neural Operator for Generalization of Atrioventricular Valve Mechanics across Pressure and Tissue Properties</em></span></span>.
 For living tissue,
-<a class="lec" href="../fm1-foundation-models/index.html" title="fm1 PDE foundation models">fm1</a>
+<a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
 <a class="lec" href="../fm1-foundation-models/index.html#the-use-case-in-full-walrus-on-embryo-tissue-flow" title="PDE foundation models, section 7">§7</a>
 fine-tunes Walrus <span class="claim" src="2610.16236v1#abstract">on
 tissue velocity fields from only 12 wild-type Drosophila blastoderm
@@ -2766,7 +2803,8 @@ would look like.</p>
 <td style="text-align: left;">in machine learning for fluid-related
 PDEs, most claims of beating a numerical method used a weak baseline,
 and the anchor’s timing omits training</td>
-<td style="text-align: left;">pn6</td>
+<td
+style="text-align: left;"><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a></td>
 <td style="text-align: left;">hybrids timed against the best classical
 and reduced solvers on the same hardware, with data and training
 cost</td>
@@ -2776,7 +2814,7 @@ cost</td>
 <td style="text-align: left;">a physics foundation model lost accuracy
 on its pretraining data after fine-tuning</td>
 <td
-style="text-align: left;"><a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a></td>
+style="text-align: left;"><a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a></td>
 <td style="text-align: left;">adaptation to a patient with a stated loss
 on earlier tasks</td>
 </tr>
@@ -2787,7 +2825,7 @@ flow matching took 4 to 13 times as long as unconstrained sampling on
 three of four problems, and the intermediate projections are not timed
 separately</td>
 <td
-style="text-align: left;"><a class="lec" href="../fm3-generative/index.html" title="fm3 Generative physics models">fm3</a></td>
+style="text-align: left;"><a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a></td>
 <td style="text-align: left;">exact nonlinear constraints at the cost of
 unconstrained sampling, in three dimensions</td>
 </tr>
@@ -2813,8 +2851,9 @@ and cell models, with its errors per group</td>
 <td style="text-align: left;">6. Certified error and credibility</td>
 <td style="text-align: left;">a posteriori bounds grow exponentially in
 time, and regulators ask for evidence on computational methods</td>
-<td style="text-align: left;">pn5 (model-form error), t8 in the
-thrombosis series (credibility)</td>
+<td
+style="text-align: left;"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>
+(model-form error), t8 in the thrombosis series (credibility)</td>
 <td style="text-align: left;">error bounds or calibrated uncertainty
 that a credibility assessment can use</td>
 </tr>
@@ -2831,7 +2870,8 @@ include generating its training data or training it
 (<a class="lec self" href="#the-anchor-as-an-operator-split-hybrid">§3</a>).
 The latent ODE’s ledger shows how large that part can be
 (<a class="lec self" href="#latent-dynamics-and-reduced-physics">§4</a>).
-pn6 treats the accounting.</p>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+treats the accounting.</p>
 <p><strong>2. Retention under adaptation.</strong> Fine-tuning a physics
 foundation model on simulated flow past a cylinder <span class="claim"
 src="2610.40857v1#abstract">rapidly degrades rollout performance on the
@@ -2844,7 +2884,7 @@ the lost simulation
 performance</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>.
 A hybrid whose learned part is adapted to each patient faces the same
 risk.
-<a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a>
+<a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>
 <a class="lec" href="../fm2-adaptation/index.html#forgetting-replay-and-joint-training" title="Adapting foundation models, section 5">§5</a>
 treats it.</p>
 <p><strong>3. Constraint cost in generative sampling.</strong>
@@ -2900,7 +2940,7 @@ src="2506.04171v2#A5.SS1.p2">struggles with nonlinear or coupled
 constraints</span><sup class="sn-ref"><a href="#note-80" title="Utkarsh et al. 2025, E.1 Runtime Analysis and Overhead">80b</a></sup>.
 The open problem is exact enforcement of nonlinear constraints at the
 cost of unconstrained sampling.
-<a class="lec" href="../fm3-generative/index.html" title="fm3 Generative physics models">fm3</a>
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>
 <a class="lec" href="../fm3-generative/index.html#where-the-physics-enters-training-sampling-projection-or-distillation" title="Generative physics models, section 5">§5</a>
 treats it.</p>
 <p><strong>4. Validation of hybrids against measurements.</strong> The
@@ -2936,12 +2976,14 @@ src="2611.39819v1#S5.p2">the autoregressive formulation requires
 sequential reaction-diffusion
 updates</span><sup class="sn-ref"><a href="#note-7" title="Same paper as note 7">7</a></sup>.</p>
 <p><strong>6. Certified error and credibility for clinical
-decisions.</strong> The a posteriori error bounds of pn1 grow as
+decisions.</strong> The a posteriori error bounds of
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>
+grow as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>ω</mi><mi>t</mi></mrow></msup><annotation encoding="application/x-tex">e^{\omega t}</annotation></semantics></math>
 over the simulated time, too fast to certify a long rollout, and
 model-form error, the error of the equation itself, is not removed by a
 better solver
-(pn5<label id="note-82" for="sn-237" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2408.07201" target="_blank" rel="noopener" data-title="Quantification of total uncertainty in the physics-informed reconstruction of CVSim-6 physiology" data-authors="Mario De Florio, Zongren Zou, Daniele E. Schiavazzi, George Em Karniadakis">De Florio et al. 2024</a>, <em>Quantification of total uncertainty in the physics-informed reconstruction of CVSim-6 physiology</em></span></span>).
+(<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a><label id="note-82" for="sn-237" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2408.07201" target="_blank" rel="noopener" data-title="Quantification of total uncertainty in the physics-informed reconstruction of CVSim-6 physiology" data-authors="Mario De Florio, Zongren Zou, Daniele E. Schiavazzi, George Em Karniadakis">De Florio et al. 2024</a>, <em>Quantification of total uncertainty in the physics-informed reconstruction of CVSim-6 physiology</em></span></span>).
 The FFR authorisation shows what a regulator asks of a simulation
 device: <span class="claim"
 src="url_accessdata-fda-gov-cdrh-docs-reviews-den130045-pdf#p70">adequate
@@ -2964,10 +3006,10 @@ For a learned hybrid each of these applies to the learned part as well.
 t8 treats the credibility framework.</p>
 <p>Two further problems are covered elsewhere. Training with
 ill-conditioned physics losses, and its remedy by preconditioning, is
-pn3’s
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>’s
 subject<label id="note-84" for="sn-242" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-242" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.36216" target="_blank" rel="noopener" data-title="Preconditioned Physics-Informed Neural Operator Training" data-authors="Shizheng Wen, Siddhartha Mishra, Marius Zeinhofer">Wen et al. 2026</a>, <em>Preconditioned Physics-Informed Neural Operator Training</em></span></span>.
 Negative transfer between equations in pretraining is
-<a class="lec" href="../fm1-foundation-models/index.html" title="fm1 PDE foundation models">fm1</a>
+<a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
 <a class="lec" href="../fm1-foundation-models/index.html#negative-transfer-and-mixtures-of-experts" title="PDE foundation models, section 6">§6</a>.</p>
 </section>
 <section id="evidence" class="core">
@@ -3589,6 +3631,6 @@ simulated data during real-data fine-tuning recovered most of the loss
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.10 · 2026-12-09 · 233 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.11 · 2026-12-09 · 233 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

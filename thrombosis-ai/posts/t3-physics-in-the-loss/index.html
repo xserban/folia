@@ -417,23 +417,23 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Physics in the loss</h1>
 <p class="subtitle">physics-informed networks, differentiable solvers, embedded networks and inverse search for thrombosis</p>
-<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 gives the five layers, the shear regimes, and the coagulation and
 platelet biology. Its
 <a class="lec self" href="#measurement-sensitivity-method-and-identifiability">§4</a>
 introduces the ways in which layers are coupled.
-<a class="lec" href="../t2-surrogates-operators/index.html" title="Surrogates and neural operators">Lecture 2</a>
+<a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>
 covers surrogates and neural operators trained on data, including
 physics-informed neural operators and physics-informed DeepONets (its
 <a class="lec self" href="#evidence-by-approach-and-setting">§7</a> and
 <a class="lec self" href="#summary-and-defaults">§8</a>). Learned
 constitutive laws with physics built into the architecture are in
-<a class="lec" href="../t4-constitutive-geometric/index.html" title="Constitutive and geometric learning">Lecture 4</a>.
+<a class="lec" href="../t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture 4</a>.
 Multi-fidelity methods, uncertainty quantification, and error budgets
 are in
-<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="Fusing fidelities and bounding error">Lecture 5</a>,
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>,
 and the clinical applications that use these methods (left atrial
 appendage, aortic dissection, and coronary arteries) are in lectures 6
 and 7.</p></details>
@@ -445,15 +445,15 @@ notes on reported results that were not checked against the papers).
 Terms with a dotted underline have a short definition on hover.
 Sentences with a coloured underline are claims taken from a paper, and
 hovering over one shows the passage it rests on. This lecture builds on
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (five layers and shear regimes) for the biology and on
-<a class="lec" href="../t2-surrogates-operators/index.html" title="Surrogates and neural operators">Lecture 2</a>
+<a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>
 (surrogates and neural operators) for learned solvers, and assumes deep
 learning but no fluid mechanics or coagulation biology.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>The quantities that decide whether and where blood clots can rarely
 be measured in a patient.
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 introduced them: the <span class="term"
 data-def="The tangential force per unit area that flowing blood exerts on a vessel wall; low or oscillating values are associated with clotting and disease."
 tabindex="0">wall shear stress</span> that flowing blood exerts on a
@@ -647,7 +647,7 @@ denotes the wall-normal
 direction</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS1.p4">Elhadidy et al. 2026, Section 2.1 Governing Equations</a></span></span>.
 It depends on the velocity gradient in the thin region next to the wall,
 the region that imaging resolves least well.
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#wall-shear-rate-in-a-stenosed-vessel" title="Five layers and shear regimes, section 2">§2</a>
 and
 <a class="lec" href="../t1-five-layers/index.html#layer-4-vessel-scale-haemodynamics" title="Five layers and shear regimes, section 8">§8</a>)
@@ -678,7 +678,7 @@ thrombosis</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-num
 numerical challenges due to large Peclet and Schmidt numbers, which
 result in thin concentration boundary
 layers</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#layer-1-coagulation-biochemistry" title="Five layers and shear regimes, section 5">§5</a>)
 gives the values for coagulation proteins.</p>
 <p><strong>The one-dimensional toy.</strong> Arzani and colleagues use a
@@ -1516,7 +1516,7 @@ theory, a linear-systems model of how a bolus of contrast washes out,
 matched CFD residence times more closely in seconds, without recovering
 3D velocities. The same pipeline is reported to pass the residence-time
 maps on to a multi-fidelity thrombin model (MuFi,
-<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="Fusing fidelities and bounding error">Lecture 5</a>).
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>).
 Unverified.</li>
 </ul>
 </div>
@@ -2234,7 +2234,7 @@ convection-diffusion-reaction equations describing agonist release and
 transport, and a Lattice Boltzmann (LB) flow solver for computing the
 blood flow field over the growing
 thrombus</span><label id="note-54" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" title="paragraph p1">Shankar et al. 2022, abstract</a></span></span>.
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#the-five-modelling-layers" title="Five layers and shear regimes, section 4">§4</a>
 and
 <a class="lec" href="../t1-five-layers/index.html#layer-2-platelets-and-red-cells" title="Five layers and shear regimes, section 6">§6</a>)
@@ -2285,7 +2285,7 @@ s⁻¹</span><sup class="sn-ref"><a href="#note-55" title="Shankar et al. 2022,
 (the function
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
 below, Eq. 9 of the paper, which
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>,
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>,
 <a class="lec" href="../t1-five-layers/index.html#three-shear-regimes" title="Five layers and shear regimes, section 3">§3</a>,
 discusses).</li>
 <li>The neural network gives each platelet’s internal <span class="term"
@@ -2413,7 +2413,7 @@ and
 factors (Eqs. 11 and 14 of the paper). As a worked example of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
 (our arithmetic), the initial throat shear rates of the stenosis runs in
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>,
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>,
 <a class="lec" href="../t1-five-layers/index.html#wall-shear-rate-in-a-stenosed-vessel" title="Five layers and shear regimes, section 2">§2</a>
 give
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">E = 1</annotation></semantics></math>
@@ -2596,7 +2596,7 @@ The aim is to predict recurrent venous thromboembolism: the network–ODE
 output feeds a recurrence classifier. It does not infer the rates from
 measurements of the cascade.</li>
 <li>The journal version of the platelet DeepONet of
-<a class="lec" href="../t2-surrogates-operators/index.html" title="Surrogates and neural operators">Lecture 2</a>
+<a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>
 (<a class="lec" href="../t2-surrogates-operators/index.html#a-deeponet-for-a-deforming-platelet" title="Surrogates and neural operators, section 6">§6</a>)
 (<em>Bioengineering</em> 2025, MDPI) describes the operator as <span
 class="claim" src="url_mdpi-com-2306-5354-12-9-958#p39">designed to
@@ -3602,7 +3602,7 @@ left-atrial-appendage stasis (Maidu, Gonzalo et al., bioRxiv 2026): six
 patients, hours of training per patient against seconds, PINNs smoothed
 and underestimated peak residence times, and the residence-time maps are
 reported to feed a multi-fidelity thrombin model (MuFi,
-<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="Fusing fidelities and bounding error">Lecture 5</a>).
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>).
 Unverified.</li>
 <li>Multi-case parametric PINNs for stenoses (<em>Computation</em>
 2026): checked against the full text
@@ -4012,6 +4012,6 @@ calculation.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.13 · 2026-12-09 · 306 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.14 · 2026-12-09 · 306 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

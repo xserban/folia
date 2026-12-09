@@ -416,17 +416,17 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Surrogates and neural operators for faster thrombosis simulation</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.17. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.18. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 gives the five layers and the shear regimes. (i) Physics-informed
 networks as such, differentiable solvers, and inverse estimation are in
-<a class="lec" href="../t3-physics-in-the-loss/index.html" title="Physics in the loss">Lecture 3</a>,
+<a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>,
 (ii) learned constitutive laws and graph networks on meshes in
-<a class="lec" href="../t4-constitutive-geometric/index.html" title="Constitutive and geometric learning">Lecture 4</a>,
+<a class="lec" href="../t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture 4</a>,
 (iii) multi-fidelity methods, uncertainty quantification, and the full
 audit of failure modes in
-<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="Fusing fidelities and bounding error">Lecture 5</a>,
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>,
 and (iv) the devices and diseases in lectures 6 and 7.</p></details>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -435,7 +435,7 @@ what each number measures and on the disagreements between sources).
 Terms with a dotted underline have a short definition on hover.
 Sentences with a coloured underline are claims taken from a paper, and
 hovering over one shows the passage it rests on. This lecture builds on
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (five layers and shear regimes) for the biology and the scales, and
 assumes deep learning but no fluid mechanics.</em></p>
 <h2 id="introduction">Introduction</h2>
@@ -497,7 +497,7 @@ between two walls that slide in opposite directions, and follows it
 through one tumble with a time step of 240 ps. A related but more
 detailed platelet appears 250 times in the 102-million-particle clot
 simulation of Zhu and colleagues, which
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#layer-2-platelets-and-red-cells" title="Five layers and shear regimes, section 6">§6</a>)
 introduced: there each platelet has 140,303 particles and models <span
 class="claim" src="2205.14121v1#p23">the platelet constituents,
@@ -570,7 +570,7 @@ data-def="Simulation of molecules by integrating Newton’s equations for every 
 tabindex="0">molecular dynamics</span> every atom is a particle and
 Newton’s equations are integrated for all of them. This is far too
 expensive for a cell:
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#layer-1-coagulation-biochemistry" title="Five layers and shear regimes, section 5">§5</a>–<a class="lec" href="../t1-five-layers/index.html#layer-2-platelets-and-red-cells" title="Five layers and shear regimes, section 6">§6</a>)
 gives the scales. Two cheaper particle methods are used for platelets.
 In <span class="term"
@@ -814,7 +814,7 @@ flow is DPD and the platelets CGMD (Background), so <span class="claim"
 src="2205.14121v1#p27">the model spans 6 orders of magnitude in space
 and 9 in
 time</span><sup class="sn-ref"><a href="#note-8" title="Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 3.2. Multiscale solution method">8c</a></sup>.
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#layer-2-platelets-and-red-cells" title="Five layers and shear regimes, section 6">§6</a>)
 describes the set-up. Here only its cost matters.</p>
 <p><span class="claim" src="2205.14121v1#p44">The number of
@@ -1836,7 +1836,7 @@ class="term"
 data-def="A lattice model in which each cell occupies a set of sites; cells move and change shape by random site copies accepted according to an energy (a Monte Carlo rule)."
 tabindex="0">Cellular Potts model</span> (CPM), a lattice model in which
 cells move by random copies of lattice sites, used in
-<a class="lec" href="../t1-five-layers/index.html" title="Five layers and shear regimes">Lecture 1</a>
+<a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#layer-3-the-clot-as-a-material" title="Five layers and shear regimes, section 7">§7</a>)
 for platelet activation, migration, and binding. The model surrogated
 here is not a thrombus model: the authors <span class="claim"
@@ -1974,7 +1974,7 @@ or <span class="claim" src="2310.05963v2#S5.SS2.p4">imposing physical
 constraints on the model, effectively rendering it
 physics-informed</span><sup class="sn-ref"><a href="#note-42" title="Luo et al. 2023, Section 5.2 Multi-Step Prediction">42d</a></sup>.
 Physics-informed losses are the subject of
-<a class="lec" href="../t3-physics-in-the-loss/index.html" title="Physics in the loss">Lecture 3</a>.</p>
+<a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>.</p>
 <p>Mesh-based graph networks show the same pattern. A study of
 intracranial aneurysms compares MeshGraphNet (MGN), a graph network that
 passes messages between neighbouring mesh nodes, with PI-MGN, the same
@@ -2001,9 +2001,9 @@ overfits the training distribution and increases all-rollout
 RMSE</span><sup class="sn-ref"><a href="#note-44" title="Garnier et al. 2026, Appendix C Additional experiments, ‘Additional Ablations’">44b</a></sup>.
 A better one-step score can mean a worse rollout. Graph networks on
 meshes are treated in
-<a class="lec" href="../t4-constitutive-geometric/index.html" title="Constitutive and geometric learning">Lecture 4</a>
+<a class="lec" href="../t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture 4</a>
 and the audit of such failures in
-<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="Fusing fidelities and bounding error">Lecture 5</a>.</p>
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>.</p>
 <h3 id="validation-over-the-rollout-horizon">Validation over the rollout
 horizon</h3>
 <p>Validate a one-step surrogate by rollout over the horizon it will be
@@ -2582,7 +2582,7 @@ and receive the platelet’s deformation or stress in return, many
 thousands of times per heartbeat, which is affordable only if the
 operator is cheap. That coupling is announced, not yet demonstrated in
 the texts read here.
-<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="Fusing fidelities and bounding error">Lecture 5</a>
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>
 discusses how errors of such embedded operators would compose with the
 solver’s.</p>
 <div class="details deep">
@@ -3049,7 +3049,7 @@ generalised</span><sup class="sn-ref"><a href="#note-83" title="Li et al. 2021,
 to another.
 <a class="lec self" href="#several-input-functions-and-physics-in-the-loss">§8</a>
 shows physics-informed training of a DeepONet in an aneurysm.
-<a class="lec" href="../t3-physics-in-the-loss/index.html" title="Physics in the loss">Lecture 3</a>
+<a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>
 treats physics-informed losses in general.</p>
 <div class="details deep">
 <p><strong>Research note: operators for arterial networks.</strong> Ryan
@@ -3097,7 +3097,7 @@ domains where FNOs often outperform other architectures on regular-grid
 PDE tasks with smooth
 outputs</span><sup class="sn-ref"><a href="#note-84" title="Ryan et al. 2026 (physics-informed neural operators, Fontan), Discussion">84d</a></sup>.
 The arterial network is not a thrombosis model.
-<a class="lec" href="../t3-physics-in-the-loss/index.html" title="Physics in the loss">Lecture 3</a>
+<a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>
 (<a class="lec" href="../t3-physics-in-the-loss/index.html#inverse-estimation-forecasting-without-identification-and-the-choice-of-the-next-assay" title="Physics in the loss, section 6">§6</a>)
 describes how the authors use the operator for Bayesian parameter
 inference in two patients. The LoFNO paper also reports temporal
@@ -3704,7 +3704,7 @@ simulator, not against measurements. The wall-shear-stress errors of
 have no stated scale and are left out of that range, and the aorta
 surrogate’s percentages are squared ratios, about 10% to 14% once the
 square root is taken.
-<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="Fusing fidelities and bounding error">Lecture 5</a>
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>
 takes up how such errors compose when a surrogate is placed inside a
 larger model.</p>
 </section>
@@ -4085,6 +4085,6 @@ from it). In a patient those inputs would have to be measured.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.17 · 2026-12-09 · 323 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.18 · 2026-12-09 · 323 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

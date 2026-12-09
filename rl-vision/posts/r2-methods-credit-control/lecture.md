@@ -1,6 +1,6 @@
 # Repairs and likelihood-free control: credit assignment, clipping and forward-process RL for flow models
 
-Source: https://xserban.github.io/folia/rl-vision/posts/r2-methods-credit-control/ · Version 0.11 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/rl-vision/posts/r2-methods-credit-control/ · Version 0.12 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2025b, Table 1], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 75 minutes at the default depth. This lecture builds on lecture 1 of the series (r1-diffusion-flow-policies), whose notation and Flow-GRPO setup it uses.*

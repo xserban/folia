@@ -411,16 +411,17 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Uncertainty for physics-informed models</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The physics-informed loss, inverse
 problems, and the non-identifiability of the pressure gradient and the
 viscosity in
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>’s
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>’s
 channel toy (only their ratio is fixed) are in
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>.
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>.
 DeepONet and neural operators are in
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>.
-Diffusion models that sample posteriors over fields are in fm3.</p></details>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>.
+Diffusion models that sample posteriors over fields are in
+<a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">“Generative physics models”</a>.</p></details>
 <p><em>Reading time about 55 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers), or Research (adds the proof
@@ -430,16 +431,16 @@ a learned model-form discrepancy). Terms with a dotted underline have a
 short definition on hover. Sentences with a coloured underline are
 claims taken from a paper. Hover to see the passage they rest on. This
 lecture builds on
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 and
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>.</em></p>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A physics-informed network fitted to a patient’s pressure trace
 returns one number for the arterial compliance and one curve for each
 pressure that was never measured. Before such a number can inform a
 decision, it needs a statement of how far from the truth it may be and
 of what that statement assumes.
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 ended with the observation that a small residual does not certify a
 small error. This lecture asks the next question: which uncertainties
 enter a physics-informed estimate, which of them more data can reduce,
@@ -662,17 +663,17 @@ and one noisy decay.</p>
 patient-specific question: estimate vessel wall stiffness and the
 unmeasured pressure from non-invasive data, for many patients, with a
 stated uncertainty.
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 set up the inverse problem, and its anchor names uncertainty
 quantification only as future work: <span class="claim"
 src="2604.06287v2#S4.p4">the authors aim to integrate their framework
 with uncertainty quantification
 techniques</span><label id="note-11" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.06287v2#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Bertaglia and Cabini 2026, Section 4 Conclusions</a></span></span>.
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>
 amortised the estimate over many patients with one operator,
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 explained why training stalls, and
-<a class="lec" href="../pn4-hard-constraints/index.html" title="pn4 Hard constraints, conservation, and symmetry">pn4</a>
+<a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>
 added constraints. This lecture adds the last part of the question: an
 interval for each patient, what it assumes, and when it fails on a new
 cohort. Arterial compliance is the inverse of a stiffness, so the anchor
@@ -685,7 +686,7 @@ an ensemble of
 networks, for example, costs up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
 trainings.
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
 follows with benchmarks, baselines, and the cost of a physics-informed
 point estimate.</p>
 <p><strong>Cuffless blood-pressure monitoring.</strong> A Windkessel
@@ -745,7 +746,7 @@ prior, posterior, and predictive distribution</h3>
 the unknown physical parameters as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒎</mi><annotation encoding="application/x-tex">\mathbf m</annotation></semantics></math>
 (as in
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>),
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>),
 and the noisy data as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>.
 The <span class="term"
@@ -1001,7 +1002,7 @@ class="claim" src="2201.07766v1#S3.SS2.p2">contains only aleatoric
 uncertainty</span><sup class="sn-ref"><a href="#note-23" title="Psaros et al. 2022, Section 3.2 Uncertainty in PINNs">23b</a></sup>,
 because one sample cannot disagree with itself. This is why the residual
 and the loss of
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 say nothing about epistemic uncertainty.</p>
 <h3 id="the-anchors-decomposition">The anchor’s decomposition</h3>
 <p>The anchor writes the data as the network’s reconstruction plus the
@@ -1251,7 +1252,7 @@ identifiability is more challenging than structural identifiability when
 it comes to modelling experimental
 data</span><label id="note-37" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2102.05100v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wieland et al. 2021, abstract</a></span></span>.</p>
 <p>A physics-informed network does not change these questions.
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 met the same problem in its channel toy, where the pressure gradient and
 the viscosity enter the velocity profile only as their ratio, so a
 measured profile fixes the ratio and neither of the two. A network
@@ -1492,7 +1493,7 @@ src="2408.07201v1#S6.p3">the independence between compartments and the
 lack of inertia seem to limit the number of parameters that can be
 estimated from a given
 dataset</span><sup class="sn-ref"><a href="#note-42" title="De Florio et al. 2024, Section 6 Discussion and conclusions">42b</a></sup>.
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>’s
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>’s
 anchor names the same open problem for neural inverse solvers: <span
 class="claim" src="2604.06287v2#S4.p4">the analysis of well-posedness
 and practical identifiability for inverse problems solved through neural
@@ -1564,7 +1565,7 @@ which the paper writes
 and this lecture
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒎</mi><annotation encoding="application/x-tex">\mathbf m</annotation></semantics></math>.
 The data are of three kinds, as in
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>:
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>:
 measurements of the solution
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>,
 of the forcing term
@@ -2033,7 +2034,7 @@ optimisation of the loss weights between PDE residuals, boundary
 conditions, and observational
 data</span><sup class="sn-ref"><a href="#note-62" title="Graczyk and Witkowski 2023, abstract">62a</a></sup>.
 The loss-balancing problem of
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 becomes a question of noise levels. The analytic evidence needs the full
 Hessian, and the authors note that <span class="claim"
 src="2308.13222v3#S3.SS1.p1">this restricts applicability to shallow or
@@ -2262,7 +2263,7 @@ shift them. All numbers are ours.</p>
 <h2>5. Uncertainty for operators</h2>
 <div class="l1">
 <p><strong>In short.</strong>
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>
 replaced one fit per patient by one operator network that serves many
 patients. Its uncertainty then has to hold for every new input, not only
 for one dataset. Three ways of attaching uncertainty to a DeepONet have
@@ -2284,7 +2285,7 @@ and that <span class="claim" src="2408.07201v1#S5.SS1.SSS1.p8">no
 offline training is required, which makes it ideal for online
 estimation</span><sup class="sn-ref"><a href="#note-7" title="De Florio et al. 2024, Section 5.1 Ablation study under combined aleatoric and epistemic uncertainty, ‘5.1.1 Sta…">7c</a></sup>.
 An operator network, introduced in
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>,
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>,
 does the opposite: it is trained offline on many input–output pairs and
 then evaluated by one forward pass for a new patient. A <span
 class="term"
@@ -3679,7 +3680,7 @@ conformal calibration of an inverse problem needs one fit per
 calibration patient. Whether calibrated uncertainty from a
 physics-informed model costs less than a classical inverse solver with
 its own error estimate is open.
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
 treats cost accounting and baselines for point estimates only.</li>
 </ul>
 </section>
@@ -3971,6 +3972,6 @@ p-value conformal predictor 2,965 of 5,000. No shift is involved, and
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-09 · 340 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-09 · 340 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

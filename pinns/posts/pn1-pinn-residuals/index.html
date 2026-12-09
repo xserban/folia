@@ -411,21 +411,23 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Physics-informed networks</h1>
 <p class="subtitle">residuals, error, and stability</p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>
 (neural operators and physics-informed operators),
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 (remedies for training failures),
-<a class="lec" href="../pn4-hard-constraints/index.html" title="pn4 Hard constraints, conservation, and symmetry">pn4</a>
+<a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>
 (hard constraints and boundary conditions built in),
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 (uncertainty and identifiability statistics),
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
-(benchmarks, baselines, and cost). In the thrombosis series, lecture t3
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
+(benchmarks, baselines, and cost). In the thrombosis series,
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture “Physics in the loss”</a>
 applies the same loss to clotting inverse problems and compares a soft
-penalty with a hard constraint, and lecture t4
-(<a class="lec self" href="#failure-modes-and-their-papers">§7</a>)
+penalty with a hard constraint, and
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+(<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#flow-in-time-on-meshes-and-on-centrelines" title="Constitutive and geometric learning, section 7">§7</a>)
 contrasts explicit and implicit time stepping for surrogates rolled out
 in time, a different notion of stability from that of
 <a class="lec self" href="#stability-estimates">§5</a>.</p></details>
@@ -481,15 +483,15 @@ vessel and its unmeasured pressure from non-invasive data, for many
 patients, with a stated uncertainty. This lecture adds the first layer,
 the inverse problem for one patient and what a small residual does not
 certify. Lecture
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>
 adds many patients with one trained operator,
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 explains why training stalls on such problems,
-<a class="lec" href="../pn4-hard-constraints/index.html" title="pn4 Hard constraints, conservation, and symmetry">pn4</a>
+<a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>
 adds constraints such as mass conservation built into the network,
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 asks how uncertain the answer is, and lecture
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
 asks what a speed-up costs and whether it beats a classical solver.</p>
 <p><strong>Running case.</strong> Bertaglia and Cabini reconstruct
 pressure and infer two wall parameters in a one-dimensional model of an
@@ -2424,7 +2426,7 @@ initial terms.</p>
 network is free to violate it, and the optimiser trades the violation
 against the other terms. Boundary and initial conditions in a basic PINN
 are soft. Lecture
-<a class="lec" href="../pn4-hard-constraints/index.html" title="pn4 Hard constraints, conservation, and symmetry">pn4</a>
+<a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>
 builds them into the network so that they hold exactly.</p>
 <h3 id="the-loss-on-the-channel-toy">The loss on the channel toy</h3>
 <p>Take a candidate profile across the vessel,
@@ -2480,7 +2482,7 @@ should be set is therefore not obvious.
 <a class="lec self" href="#error-decomposition">§4</a> and
 <a class="lec self" href="#failure-modes-and-their-papers">§7</a> return
 to this imbalance, and lecture
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 to its remedies.</p>
 <div id="fig-pinn-loss" class="figure" data-widget="pinnloss">
 <p><strong>Figure 1.</strong> The PINN loss of the channel toy, term by
@@ -2761,7 +2763,7 @@ be supplied. This is structural <span class="term"
 data-def="Whether the data determine a parameter uniquely. Structural non-identifiability means that different parameter values give exactly the same observations, whatever the noise."
 tabindex="0">non-identifiability</span>: no amount of noise-free
 velocity data fixes it. Lecture
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 treats identifiability statistically.</p>
 <div id="fig-identifiability" class="figure" data-widget="ident">
 <p><strong>Figure 2.</strong> Identifiability of the pressure gradient
@@ -2987,9 +2989,10 @@ src="1801.06637v1#S3.T1">4.78e-03, 2.64e-02, 1.09e-01, and
 for clean data and 1%, 2%, and 5% noise. Equation discovery is a pointer
 here. The rest of the lecture is about fields and parameters of a known
 equation.</p>
-<p>Lecture t3 applies the same joint training to clotting: inferring the
-permeability and stiffness of a clot, and how the placement of
-measurements limits what can be recovered.</p>
+<p><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture “Physics in the loss”</a>
+applies the same joint training to clotting: inferring the permeability
+and stiffness of a clot, and how the placement of measurements limits
+what can be recovered.</p>
 </section>
 <section id="residual-formulations-strong-weak-and-variational"
 class="core">
@@ -3562,7 +3565,7 @@ increases as
 as predicted by Theorem
 7.14</span><sup class="sn-ref"><a href="#note-87" title="De Ryck and Mishra 2024, Section 7.4 Preconditioning to improve training in physics-informed machine learning, ‘7.…">87e</a></sup>.
 Lecture
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 treats preconditioning and the other remedies.</p>
 <h3 id="the-toy-read-through-the-decomposition">The toy read through the
 decomposition</h3>
@@ -3739,8 +3742,9 @@ and the exponent
 named for each equation. This is stability of the PDE with respect to
 perturbations of its data. The stability of time-stepping schemes, which
 concerns how a numerical method propagates its own errors, is a
-different notion. Lecture t4
-(<a class="lec self" href="#failure-modes-and-their-papers">§7</a>)
+different notion.
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+(<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#flow-in-time-on-meshes-and-on-centrelines" title="Constitutive and geometric learning, section 7">§7</a>)
 touches on it for surrogates rolled out in time. The norms in which the
 residual terms are measured, and the bounded-inverse and inf-sup form of
 stability, are treated in the Background blocks ‘Function spaces and the
@@ -4520,7 +4524,7 @@ data-def="Steady flow of a Newtonian fluid in a straight rigid tube: a parabolic
 tabindex="0">Poiseuille flow</span> in a tube (background section). A
 planar profile would give 2/3. Pulsatile flow in a large artery can have
 a blunter profile than either (lecture
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>
 derives the oscillatory profile), and a blunter profile has a mean above
 half its centreline speed. If the carotid profile is blunter, the factor
 0.5 underestimates the mean velocity fed to the network (our reading,
@@ -4572,10 +4576,10 @@ optimiser wrapped around the same <span class="term"
 data-def="A classical PDE solver that divides the domain into cells and updates each cell’s average from the fluxes through its faces, so that conserved quantities are conserved exactly (pn6)."
 tabindex="0">finite-volume</span> model, so the study does not show that
 a network is needed for this inverse problem (a topic of lecture
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>).</li>
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>).</li>
 </ul>
 <p>Lecture
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 treats the missing uncertainty.</p>
 </section>
 <section id="failure-modes-and-their-papers" class="core">
@@ -4594,7 +4598,7 @@ problems were generally solved faster and at least as accurately by
 finite elements, and in noisy inverse problems a finite element solver
 with a standard optimiser was more accurate, though PINNs scaled better
 as problems grew. The remedies are the subject of lecture
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>.</p>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>.</p>
 </div>
 <h3 id="stiff-residuals-in-a-multiscale-model">Stiff residuals in a
 multiscale model</h3>
@@ -4852,10 +4856,11 @@ lower loss can be bought with a wrong parameter.
 arterial standard PINN’s relaxation time in the same way, as a
 hypothesis.</p>
 <p>The arterial study has no such classical baseline. Lecture
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
-audits benchmarks and baselines. Lecture t4 reports, for learned
-surrogates that are rolled out in time, that a physics loss alone does
-not remove the drift.</p>
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
+audits benchmarks and baselines.
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+reports, for learned surrogates that are rolled out in time, that a
+physics loss alone does not remove the drift.</p>
 </section>
 <section id="evidence-by-claim-and-setting" class="core">
 <h2>8. Evidence by claim and setting</h2>
@@ -5185,11 +5190,11 @@ right</td>
 </tbody>
 </table>
 <p>Remedies for training failures are in lecture
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>,
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>,
 hard constraints in
-<a class="lec" href="../pn4-hard-constraints/index.html" title="pn4 Hard constraints, conservation, and symmetry">pn4</a>,
+<a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>,
 and uncertainty in
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>.</p>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>.</p>
 </section>
 <section id="open-questions" class="core">
 <h2>10. Open questions</h2>
@@ -5226,7 +5231,7 @@ guarantee, and it is measured after the fact, if at all.</li>
 shows the simplest case: velocity fixes only the ratio of pressure
 gradient to viscosity. Which wall parameters one area and velocity trace
 can fix, and with what uncertainty, is open (lecture
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>).</li>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>).</li>
 </ul>
 </section>
 <section id="check-yourself" class="core">
@@ -5484,6 +5489,6 @@ the soft-constrained loss
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.11 · 2026-12-09 · 295 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-09 · 295 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

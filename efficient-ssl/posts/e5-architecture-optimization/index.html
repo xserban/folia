@@ -419,15 +419,15 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Architectures, optimizers and number formats for cheaper pretraining</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 defines how pretraining cost is counted and when a teacher’s cost can be
 written off (amortisation).
-<a class="lec" href="../e3-tokens/index.html" title="Fewer tokens">Lecture 3</a>
+<a class="lec" href="../e3-tokens/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 3">Lecture 3</a>
 treats masking and token dropping as levers in their own right; here
 MAE’s masking is only the setting.
-<a class="lec" href="../e6-stacking/index.html" title="Stacking the levers">Lecture 6</a>
+<a class="lec" href="../e6-stacking/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 6">Lecture 6</a>
 asks how the levers of this lecture combine with the others.</p></details>
 <p><em>Reading time about 90 minutes at the default depth; the lecture
 has two parts that can be read separately (Part 5a, architecture and
@@ -439,9 +439,9 @@ FP8 stability and FP4 evidence, structured layers and the full trail).
 Terms with a dotted underline have a short definition on hover.
 Sentences with a coloured underline are claims taken from a paper; hover
 to see the passage they rest on. This lecture builds on
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 (how pretraining cost is counted) and uses MAE, treated in
-<a class="lec" href="../e3-tokens/index.html" title="Fewer tokens">Lecture 3</a>,
+<a class="lec" href="../e3-tokens/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 3">Lecture 3</a>,
 as its running example.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>Masked autoencoder (MAE) pretraining of a Vision Transformer (<span
@@ -556,7 +556,7 @@ matrix is. A floating-point number has a sign, an exponent, and a
 mantissa. Fewer bits mean a smaller range and coarser steps.</p>
 </div>
 <p>This section collects what the rest of the lecture assumes.
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 has the longer treatment of cost accounting.</p>
 <h3 id="flops-of-a-matrix-product">FLOPs of a matrix product</h3>
 <p>Multiplying an
@@ -1524,7 +1524,7 @@ tokenisers</span><sup class="sn-ref"><a href="#note-24" title="Huang et al. 202
 The comparison is therefore between a distilled run and a teacher-free
 one. The cost of training CLIP, and of its forward pass at every step,
 is not part of the 300 against 1,600 epochs.
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 discusses when a teacher’s cost may be written off.</p>
 <details class="deep" id="structured-weight-matrices"><summary>Structured weight matrices <span class="lvl-tag">Research level</span></summary>
 <p>Another way to cut the
@@ -1763,7 +1763,7 @@ parameter relationships within a single
 task</span><label id="note-31" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/85de6d4171114a24a083b5cdbc49091f-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p94">RPG (NeurIPS 2025), Section 6 Discussion and Conclusion</a></span></span>.</p>
 <h3 id="relation-to-pretraining-cost">Relation to pretraining cost</h3>
 <p>Parameter generation amortises training, in the sense of
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>:
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>:
 once a generator exists for an architecture and a family of tasks, new
 weights for that family are cheap. For pretraining a new encoder it
 offers nothing yet, because it needs trained checkpoints of that encoder
@@ -4081,7 +4081,7 @@ larger, with tuned baselines and stated training lengths, (iii) FP8 for
 self-supervised ViTs measured on hardware, with a stated scaling
 granularity, and (iv) any FP4 training of a ViT beyond a single-block
 model on MNIST.
-<a class="lec" href="../e6-stacking/index.html" title="Stacking the levers">Lecture 6</a>
+<a class="lec" href="../e6-stacking/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 6">Lecture 6</a>
 asks how the levers that are measured combine.</p>
 </section>
 <section id="summary-and-defaults" class="core">
@@ -4289,6 +4289,6 @@ level.</p>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.11 · 2026-12-09 · 248 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-09 · 248 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

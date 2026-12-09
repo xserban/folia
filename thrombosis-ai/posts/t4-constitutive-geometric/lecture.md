@@ -1,6 +1,6 @@
 # Constitutive and geometric learning: admissible material laws, sparse kinetics, symmetric mesh networks and image-to-simulation pipelines for thrombosis
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t4-constitutive-geometric/ · Version 0.13 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t4-constitutive-geometric/ · Version 0.14 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Linka and Kuhl 2022, ¶2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 65 minutes at the default depth. This lecture builds on lecture 1 (five layers, clot mechanics and wall shear stress indices), lecture 2 (surrogates, neural operators and rollout drift) and lecture 3 (physics as a loss term), and assumes deep learning but no solid mechanics, fluid mechanics or coagulation biology.*

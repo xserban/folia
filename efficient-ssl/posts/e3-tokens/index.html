@@ -421,17 +421,17 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Fewer tokens per image</h1>
 <p class="subtitle">token reduction in the pretraining of vision transformers</p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 converts FLOPs into GPU-hours and treats the compute budgets of large
 pretraining runs. This lecture uses its conversion.
-<a class="lec" href="../e2-objectives/index.html" title="Faster objectives">Lecture 2</a>
+<a class="lec" href="../e2-objectives/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 2">Lecture 2</a>
 covers LeVJEPA’s objective, in which dropping 95% of the tokens raises
 ImageNet accuracy. Here only its dropping rule and its cost appear.
-<a class="lec" href="../e5-architecture-optimization/index.html" title="Architecture, optimizers, numerics">Lecture 5</a>
+<a class="lec" href="../e5-architecture-optimization/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 5">Lecture 5</a>
 treats architectures that change the cost per token.
-<a class="lec" href="../e6-stacking/index.html" title="Stacking the levers">Lecture 6</a>
+<a class="lec" href="../e6-stacking/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 6">Lecture 6</a>
 combines token reduction with the other levers and uses the
 progressive-resolution arithmetic of
 <a class="lec self" href="#progressive-resolution-in-video-pretraining">§5</a>
@@ -444,7 +444,7 @@ speedup measures, and the trail of sources). Terms with a dotted
 underline have a short definition on hover. Sentences with a coloured
 underline are claims taken from a paper; hover to see the passage they
 rest on. This lecture builds on
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 (where the compute of visual pretraining goes) and assumes transformers
 at the level of queries, keys, values and a softmax.</em></p>
 <h2 id="introduction">Introduction</h2>
@@ -705,7 +705,7 @@ Several papers quoted below (PatchDropout, AdaMerge, and ToMe in its
 appendix tables) report MACs under the name “GFLOPs”. The lecture says
 so where it quotes their numbers. A training step costs about three
 forward passes (the backward pass about twice the forward).
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 converts FLOPs into <span class="term"
 data-def="One GPU busy for one hour; a unit of training cost that can be converted to money at a cloud price per GPU-hour."
 tabindex="0">GPU-hours</span>. FLOPs do not always predict <span
@@ -738,7 +738,7 @@ With 75% of the patches masked, the encoder of a 224 × 224 ViT/16
 processes 49 tokens instead of 196, and a small decoder processes all
 196 positions. The learning objective, reconstructing the hidden pixels,
 belongs to
-<a class="lec" href="../e2-objectives/index.html" title="Faster objectives">Lecture 2</a>;
+<a class="lec" href="../e2-objectives/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 2">Lecture 2</a>;
 this lecture is about what the 49 tokens save.</p>
 </section>
 <section id="token-count-and-the-cost-of-a-vit-layer" class="core">
@@ -1996,10 +1996,10 @@ summary gives <span class="claim" src="url_abhik-ai-papers-vjepa2#p91">7
 GPU-years instead of
 60</span><label id="note-53" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.abhik.ai/papers/vjepa2" target="_blank" rel="noopener" title="paragraph p91">V-JEPA 2: Self-Supervised Video Models Enable Understanding,, Why V-JEPA 2 Matters</a></span></span>.
 It is arithmetic on the paper’s numbers, not a measured cost.
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 discusses the conversion. How progressive resolution combines with the
 other levers is the subject of
-<a class="lec" href="../e6-stacking/index.html" title="Stacking the levers">Lecture 6</a>.</p>
+<a class="lec" href="../e6-stacking/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 6">Lecture 6</a>.</p>
 <div id="fig-progres" class="figure" data-widget="progres">
 <p><strong>Figure 7.</strong> Progressive resolution for V-JEPA 2’s
 ViT-g as the forward cost per clip (TFLOPs, from
@@ -2959,7 +2959,7 @@ time with dense kernels (FLIP, MAE) and not with irregular token sets
 (GreenMIM, AFFMAE,
 <a class="lec self" href="#content-based-token-allocation">§8</a>).
 Dollar figures depend on a price per GPU-hour.
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 converts between them.</p>
 <h3 id="missing-experiments">Missing experiments</h3>
 <ul>
@@ -3034,7 +3034,7 @@ on Something-Something-v2, measured in a different configuration), and
 on the motion-sensitive Something-Something-v2 dropping more than 30% of
 the tokens lowers accuracy unless training is lengthened
 (<a class="lec self" href="#random-token-dropping-during-training">§2</a>,
-<a class="lec" href="../e2-objectives/index.html" title="Faster objectives">Lecture 2</a>).</li>
+<a class="lec" href="../e2-objectives/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 2">Lecture 2</a>).</li>
 </ul>
 </section>
 <section id="open-questions" class="core">
@@ -3048,7 +3048,7 @@ short one suffice? Neither CLIPA-v2 nor V-JEPA 2 varies its length
 systematically.</li>
 <li>Do token dropping and lower resolution remove the same redundancy,
 so that their savings do not multiply?
-<a class="lec" href="../e6-stacking/index.html" title="Stacking the levers">Lecture 6</a>
+<a class="lec" href="../e6-stacking/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 6">Lecture 6</a>
 takes this up.</li>
 <li>Can content-aware dropping keep the dense memory layout of random
 dropping, so that its FLOP savings become time savings?</li>
@@ -3255,6 +3255,6 @@ structures.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.11 · 2026-12-09 · 185 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-09 · 185 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

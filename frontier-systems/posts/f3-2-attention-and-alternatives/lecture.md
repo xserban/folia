@@ -1,6 +1,6 @@
 # Attention and its alternatives: KV cache, trainable sparse attention and linear-recurrent hybrids
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f3-2-attention-and-alternatives/ · Version 0.8 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f3-2-attention-and-alternatives/ · Version 0.9 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Pope et al. 2022, Section 3.3 Partitioning the attention layer], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture builds on 1.1 and 1.2.*

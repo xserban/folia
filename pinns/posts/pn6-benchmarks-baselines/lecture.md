@@ -1,6 +1,6 @@
 # Benchmarks, baselines, and the evidence for speedups
 
-Source: https://xserban.github.io/folia/pinns/posts/pn6-benchmarks-baselines/ · Version 0.8 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn6-benchmarks-baselines/ · Version 0.9 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Koohy et al. 2026, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on pn2 and pn3.*

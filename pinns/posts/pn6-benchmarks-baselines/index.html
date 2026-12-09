@@ -411,20 +411,21 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Benchmarks, baselines, and the evidence for speedups</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The PINN as one kind of surrogate,
 and its head-to-head comparisons with the finite element method, are in
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../pn1-pinn-residuals/index.html#failure-modes-and-their-papers" title="Physics-informed networks: residuals, error, and stability, section 7">§7</a>).
 Neural operators and what a forward pass costs are in
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>,
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>,
 the cost of training in
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>,
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>,
 and uncertainty in
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>.
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>.
 The scaling and sample-efficiency claims of PDE foundation models are in
-fm1, which links back here for the accounting rule. The thrombosis
-lectures read speedup claims the same way: t2
+<a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">“PDE foundation models”</a>,
+which links back here for the accounting rule. The thrombosis lectures
+read speedup claims the same way: t2
 (<a class="lec self" href="#summary-and-defaults">§9</a>) tabulates
 thrombosis speedups by what is timed and what is excluded, and t5
 (<a class="lec self" href="#weak-baselines-against-classical-solvers">§2</a>)
@@ -439,9 +440,9 @@ accounting, and reduced-physics baselines). Terms with a dotted
 underline have a short definition on hover. Sentences with a coloured
 underline are claims taken from a paper. Hover to see the passage they
 rest on. This lecture builds on
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>
 and
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>.</em></p>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>Papers on physics-informed networks, neural operators, and PDE
 foundation models often report that a learned model is orders of
@@ -480,7 +481,7 @@ applied to the use case of this lecture
 questions (<a class="lec self" href="#open-questions">§10</a>). The cost
 accounting is for point estimates. The cost of uncertainty is discussed
 in
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 with the methods themselves, and it enters here only as a cost item in
 the break-even of
 <a class="lec self" href="#full-cost-accounting-and-the-break-even-number-of-queries">§5</a>:
@@ -653,19 +654,19 @@ even one patient.</p>
 patient-specific question: estimate vessel wall stiffness and the
 unmeasured pressure from non-invasive data, for many patients, with a
 stated uncertainty.
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 set up the inverse problem for one patient and showed what a small
 residual does not certify,
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>
 amortised it over many patients with one trained operator,
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 explained why training stalls,
-<a class="lec" href="../pn4-hard-constraints/index.html" title="pn4 Hard constraints, conservation, and symmetry">pn4</a>
+<a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>
 added constraints such as mass conservation, and
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 asked how uncertain the answer is. This lecture adds the last layer:
 what the speedup of
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>’s
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>’s
 operator costs, and whether the whole pipeline (data, training, tuning,
 inference) beats a classical solver over the number of patients and
 calibration queries a clinic needs. The anchor is the same question for
@@ -915,9 +916,9 @@ class="claim" src="2306.08827v2#abstract">over 20 distinct
 PDEs</span><label id="note-20" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2306.08827v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Hao et al. 2023, abstract</a></span></span>
 and <span class="claim" src="2306.08827v2#abstract">about 10 PINN
 methods</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>.
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 and
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 discuss PINN accuracy, so it appears here only as a pointer.</li>
 </ul>
 <p>Only two of these suites put a classical solver into the comparison
@@ -1169,7 +1170,7 @@ because it is already well known that standard numerical methods
 outperform them on forward
 problems</span><label id="note-31" for="sn-86" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">McGreivy and Hakim 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.07218v1#S2.p4" target="_blank" rel="noopener" title="McGreivy and Hakim 2024, Section 2 Weak baselines">§2, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.07218v1#S2.p5" target="_blank" rel="noopener" title="McGreivy and Hakim 2024, Section 2 Weak baselines">§2, ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2407.07218v1#S2.p6" target="_blank" rel="noopener" title="McGreivy and Hakim 2024, Section 2 Weak baselines">§2, ¶6</a></span></span>,
 which
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../pn1-pinn-residuals/index.html#failure-modes-and-their-papers" title="Physics-informed networks: residuals, error, and stability, section 7">§7</a>)
 discusses. They found <span class="claim" src="2407.07218v1#S2.p5">82
 articles, of which 76 claim to outperform and 4 to underperform a
@@ -2041,7 +2042,7 @@ and 5 for testing, while its discussion says <span class="claim"
 src="2306.05321v1#S4.p1">starting from 400 numerical
 simulations</span><sup class="sn-ref"><a href="#note-61" title="Salvador et al. 2023, Section 4 Discussion">61b</a></sup>.</p>
 <h3 id="the-cost-of-uncertainty">The cost of uncertainty</h3>
-<p><a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>
+<p><a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 attached an interval to each estimate. Its methods change the cost items
 here. A deep ensemble <span class="claim"
 src="2201.07766v1#A2.SS3.SSS1.p1">trains the network independently
@@ -2060,7 +2061,7 @@ serially</span><sup class="sn-ref"><a href="#note-62" title="Psaros et al. 2022
 <span class="claim" src="2201.07766v1#S6.T14">359.8 s on CPU against
 60.3 s for the Laplace approximation and 31.9 s for a snapshot
 ensemble</span><sup class="sn-ref"><a href="#note-62" title="Psaros et al. 2022, Table 14">62b</a></sup>.
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>’s
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>’s
 anchor needed <span class="claim"
 src="2408.07201v1#S5.SS1.SSS1.p8">about 6 seconds per Monte Carlo
 realisation and about 10 minutes for 100
@@ -2368,8 +2369,9 @@ src="pmc_PMC12992576#p51">in a few milliseconds, against about 10 min
 for FE
 simulations</span><label id="note-73" for="sn-235" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-235" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12992576/" target="_blank" rel="noopener" title="paragraph p51">Naghavi et al. 2026, Discussion</a></span></span>.
 Whether an eikonal baseline would close much of that gap is the rule-2
-question for such work. The thrombosis lecture t5
-(<a class="lec self" href="#weak-baselines-against-classical-solvers">§2</a>)
+question for such work. The thrombosis
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture “Fusing fidelities and bounding error”</a>
+(<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#a-multi-fidelity-reduction-of-the-coagulation-cascade" title="Fusing fidelities and bounding error, section 2">§2</a>)
 gives a positive example of a reduced model inside a classical pipeline
 whose speedup was predicted and then measured.</p>
 </details>
@@ -2943,7 +2945,8 @@ a workflow that mixes both kinds of queries?</li>
 No benchmark read here includes a cardiovascular task with a verified
 classical solver and an accuracy-matched cost.</li>
 <li><strong>Pretraining.</strong> How should the pretraining cost of a
-PDE foundation model be amortised over its downstream tasks? fm1
+PDE foundation model be amortised over its downstream tasks?
+<a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">“PDE foundation models”</a>
 discusses the scaling and sample-efficiency claims that this question
 bears on.</li>
 <li><strong>Latency as a separate argument.</strong> When a surrogate is
@@ -3199,6 +3202,6 @@ measures model size, optimisation speed, and duration jointly
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-09 · 231 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-09 · 231 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

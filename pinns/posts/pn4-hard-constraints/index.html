@@ -411,29 +411,31 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Hard constraints, conservation, and symmetry</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The composite loss with soft
 boundary terms, collocation, and automatic differentiation are in
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>.
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>.
 Fourier neural operators, graph networks on meshes, and autoregressive
 rollout are in
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>.
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>.
 Balancing soft loss terms is
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 <a class="lec" href="../pn3-optimisation/index.html#balancing-the-loss-terms" title="Optimisation and conditioning, section 3">§3</a>.
-Lecture t3
-<a class="lec self" href="#boundary-and-initial-conditions-by-construction">§2</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture “Physics in the loss”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#physics-informed-neural-networks-the-law-as-a-penalty" title="Physics in the loss, section 2">§2</a>
 works through what one penalty weight does on an advection–diffusion
 problem, and t3
 <a class="lec self" href="#conservation-by-construction-stream-functions-vector-potentials-and-projections">§3</a>
 uses “hard constraint” in a second sense: the discrete equations are
 solved exactly by a solver and the unknown input is found by an adjoint.
-Here a hard constraint restricts the network’s trial space. Lecture t4
-<a class="lec self" href="#hamiltonian-and-symplectic-structure">§6</a>
+Here a hard constraint restricts the network’s trial space.
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#symmetry-invariance-equivariance-and-canonical-alignment" title="Constitutive and geometric learning, section 6">§6</a>
 teaches equivariance on vessel meshes and t4
 <a class="lec self" href="#operator-splitting-as-architecture-physcard">§7</a>
 shows that a physics loss alone does not fix rollout drift in graph
-models. Constrained generative sampling is fm3.</p></details>
+models. Constrained generative sampling is
+<a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">“Generative physics models”</a>.</p></details>
 <p><em>Reading time about 55 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers), or Research (adds Neumann
@@ -442,10 +444,10 @@ full evidence and trail). Terms with a dotted underline have a short
 definition on hover. Sentences with a coloured underline are claims
 taken from a paper. Hover to see the passage they rest on. This lecture
 builds on
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>.</em></p>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A physics-informed neural network (PINN,
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>)
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>)
 learns a velocity field by minimising a loss with one term per physical
 requirement: the momentum equation inside the vessel, mass conservation,
 the no-slip condition at the wall, and the pressure at the inlet and
@@ -609,7 +611,7 @@ src="1906.02382v2#S3.SS2.SSS4.p1">500 samples took about 10 CPU seconds,
 a 2000-fold speedup over
 CFD</span><sup class="sn-ref"><a href="#note-6" title="Sun et al. 2019, Section 3.2 Blood Flow with Standardized Geometry, ‘3.2.4 Computational Cost of Uncertain…">6d</a></sup>,
 a figure that leaves out the 3.5 hours of training
-(<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>).</li>
+(<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>).</li>
 <li><strong>Limits.</strong> Two dimensions, steady flow, idealised
 axisymmetric shapes with one shape parameter, moderate Reynolds numbers.
 The distance function that imposes the wall condition is analytic only
@@ -659,12 +661,12 @@ conservation built into its diffusion step, carries
 patient-specific question: estimate vessel wall stiffness and the
 unmeasured pressure from non-invasive data, for many patients, with a
 stated uncertainty.
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 set up the inverse problem for one patient and showed what a small
 residual does not certify.
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>
 amortised it over many patients with one trained operator, and
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 explained why training stalls. This lecture adds constraints, such as
 mass conservation and Murray’s law, that make a stiffness and pressure
 estimate physically admissible. A pressure field reconstructed from a
@@ -674,9 +676,9 @@ every weight value. Whatever is built in, however, is assumed. Mass
 conservation is a law. Murray’s law is an approximation with a stated
 range, and a hard constraint built on a wrong assumption biases the
 answer without any warning in the loss.
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 asks how uncertain the admissible answer is, and
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
 what the speedup costs. The anchor addresses the “many patients” and
 “unmeasured pressure” parts of the question, without stiffness and
 without an inverse step.</p>
@@ -908,7 +910,7 @@ a straight vessel the construction even contains the exact solution.</p>
 <h3 id="two-ways-to-impose-a-boundary-condition">Two ways to impose a
 boundary condition</h3>
 <p>With soft constraints, the loss of
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 is a weighted sum
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>λ</mi><mi>r</mi></msub><msub><mi>L</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>λ</mi><mrow><mi>b</mi><mi>c</mi></mrow></msub><msub><mi>L</mi><mrow><mi>b</mi><mi>c</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>λ</mi><mrow><mi>i</mi><mi>c</mi></mrow></msub><msub><mi>L</mi><mrow><mi>i</mi><mi>c</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
 L(\theta) = \lambda_r L_r(\theta) + \lambda_{bc} L_{bc}(\theta) + \lambda_{ic} L_{ic}(\theta),
@@ -923,7 +925,7 @@ measure the boundary and initial misfit, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mrow><mi>b</mi><mi>c</mi></mrow></msub><annotation encoding="application/x-tex">\lambda_{bc}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mrow><mi>i</mi><mi>c</mi></mrow></msub><annotation encoding="application/x-tex">\lambda_{ic}</annotation></semantics></math>
 are weights
-(<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+(<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 adds a data term
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>d</mi></msub><msub><mi>L</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">\lambda_d L_d</annotation></semantics></math>).
 The anchor names two drawbacks: <span class="claim"
@@ -962,8 +964,9 @@ src="1906.02382v2#S2.SS3.p1">Neumann conditions stay in the loss, while
 initial and Dirichlet conditions are built into the trial
 function</span><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup>.</p>
 <p>“Hard constraint” has more than one meaning in the literature. Here
-it means a restricted trial space. In lecture t3
-<a class="lec self" href="#conservation-by-construction-stream-functions-vector-potentials-and-projections">§3</a>
+it means a restricted trial space. In
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture “Physics in the loss”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#differentiable-physics-the-law-as-a-hard-constraint" title="Physics in the loss, section 3">§3</a>
 it means that the discrete equations are solved exactly by a numerical
 solver. In hPINN, Lu et al. <span class="claim"
 src="2102.04626v1#abstract">impose “hard constraints” on the PDE by the
@@ -1054,7 +1057,7 @@ pipe, soft and hard conditions both
 worked</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>,
 so the soft failure appeared only when the radius varied. The comparison
 also used fixed weights:
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 <a class="lec" href="../pn3-optimisation/index.html#balancing-the-loss-terms" title="Optimisation and conditioning, section 3">§3</a>
 covers adaptive weighting schemes, which were not tested here. The
 anchor did test adaptive activation functions: <span class="claim"
@@ -1421,13 +1424,13 @@ some cases requires a second-order
 optimiser</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>.
 The penalty parameter was fixed in their experiments, so adaptive
 weighting
-(<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+(<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 <a class="lec" href="../pn3-optimisation/index.html#balancing-the-loss-terms" title="Optimisation and conditioning, section 3">§3</a>)
 was not part of the comparison.</p>
 <h3 id="boundary-conditions-on-neural-operators">Boundary conditions on
 neural operators</h3>
 <p>The same idea applies to a trained operator
-(<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>).
+(<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>).
 <span class="claim" src="2212.07477v2#abstract">Without a structural
 change, a neural operator has no guarantee of satisfying the boundary
 condition at
@@ -1445,7 +1448,7 @@ error over the base operator, and
 on Burgers’
 equation</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.
 The cardiac case of
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 also imposes its Dirichlet conditions exactly.</p>
 <details class="deep" id="neumann-and-robin-conditions"><summary>Neumann and Robin conditions <span class="lvl-tag">Research level</span></summary>
 <p>Sukumar and Srivastava <span class="claim"
@@ -1829,7 +1832,7 @@ shock</span><sup class="sn-ref"><a href="#note-42" title="Hansen et al. 2023, 3
 A global constraint fixes the total, and the covariance decides where
 the correction goes, which need not be where the model is wrong. What
 the update does to the predictive variance is
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>’s
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>’s
 subject.</p>
 <p>Constrained generation follows the same pattern at sampling time.
 Physics-constrained flow matching <span class="claim"
@@ -1839,7 +1842,8 @@ training</span><label id="note-43" for="sn-142" class="margin-toggle sidenote-nu
 with <span class="claim" src="2506.04171v2#A5.SS1.p2">a modest overhead
 over unconstrained
 sampling</span><sup class="sn-ref"><a href="#note-43" title="Utkarsh et al. 2025, E.1 Runtime Analysis and Overhead">43b</a></sup>.
-fm3 treats it.</p>
+<a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">“Generative physics models”</a>
+treats it.</p>
 </section>
 <section id="conservation-and-murrays-law-on-a-vessel-network"
 class="core">
@@ -2051,8 +2055,9 @@ training data with rotated copies encourages the property but does not
 enforce it. Building it into the layers makes it hold for every
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.
 Vessel-mesh models that are equivariant to rotations, and their
-rotated-test numbers, are taught in lecture t4
-<a class="lec self" href="#hamiltonian-and-symplectic-structure">§6</a>.
+rotated-test numbers, are taught in
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#symmetry-invariance-equivariance-and-canonical-alignment" title="Constitutive and geometric learning, section 6">§6</a>.
 This section covers the spectral, canonicalisation, and bounded-domain
 constructions.</p>
 <h3 id="group-equivariant-fourier-layers">Group-equivariant Fourier
@@ -2373,9 +2378,11 @@ dissipation, and Murray’s own derivation is an energy-minimisation
 argument in which <span class="claim" src="pmc_PMC1590016#p1">the cost
 of pumping blood is given by Poiseuille’s
 law</span><sup class="sn-ref"><a href="#note-12" title="Painter et al. 2006, Background">12a</a></sup>,
-a dissipative flow. Lecture t4
-<a class="lec self" href="#soft-penalty-and-hard-construction">§1</a> to
-<a class="lec self" href="#conservation-by-construction-stream-functions-vector-potentials-and-projections">§3</a>
+a dissipative flow.
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#constraints-on-a-learned-material-law" title="Constitutive and geometric learning, section 1">§1</a>
+to
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#dissipation-and-viscoelastic-clots" title="Constitutive and geometric learning, section 3">§3</a>
 teaches the thermodynamic constructions that build dissipation into
 constitutive models, on a clot.</p>
 </section>
@@ -2631,7 +2638,7 @@ the bottom-left panel on the 20 in-distribution anatomies.</p>
 src="2611.39819v1#S4.SS8.p2">168, 116, and 106
 times</span><label id="note-64" for="sn-254" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-254" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tran et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.39819v1#S4.SS8.p2" target="_blank" rel="noopener" title="Tran et al. 2026, Section 4.8 Cross-Resolution Scalability and Computational Efficiency">§4.8, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.39819v1#S5.p2" target="_blank" rel="noopener" title="Tran et al. 2026, Section 5 Discussion and Conclusion">§5, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.39819v1#S4.SS6.p3" target="_blank" rel="noopener" title="Tran et al. 2026, Section 4.6 Electrophysiology Fidelity">§4.6, ¶3</a></span></span>
 on the three resolutions
-(<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
+(<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
 discusses such accounting). The authors list the limits: the model <span
 class="claim" src="2611.39819v1#S5.p2">relies on the simplified
 Aliev–Panfilov
@@ -2651,8 +2658,8 @@ what a graph surrogate of a vessel tree would need at every junction and
 along every segment: symmetric, non-negative exchange between
 neighbours, which conserves the transported quantity by construction
 (<a class="lec self" href="#conservation-and-murrays-law-on-a-vessel-network">§4</a>).
-Lecture t4
-<a class="lec self" href="#operator-splitting-as-architecture-physcard">§7</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#flow-in-time-on-meshes-and-on-centrelines" title="Constitutive and geometric learning, section 7">§7</a>
 shows the other side, a graph model whose physics loss did not stop
 rollout drift. Error growth under explicit rollout in flow surrogates is
 discussed in t5
@@ -2857,12 +2864,12 @@ sampling</span><sup class="sn-ref"><a href="#note-43" title="Utkarsh et al. 202
 and <span class="claim" src="2506.04171v2#A5.SS1.p2">a 4 to 6 times
 speedup over
 D-Flow</span><sup class="sn-ref"><a href="#note-43" title="Utkarsh et al. 2025, E.1 Runtime Analysis and Overhead">43b</a></sup>
-(fm3).</p>
+(<a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">“Generative physics models”</a>).</p>
 <p><strong>A decision rule (proposed).</strong> Build in what is a law
 of the setting: mass conservation, and boundary values where they are
 known (a wall at rest, a measured inflow). Keep as a penalty, or as a
 prior with an uncertainty
-(<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>),
+(<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>),
 what is a modelling assumption: Murray’s exponent, a symmetry that walls
 or inflow break, an energy balance in a dissipative flow. An assumption
 may be built in once its validity range has been checked for the
@@ -3216,16 +3223,16 @@ flow.</li>
 <li><strong>Hard constraints in inverse problems.</strong> Whether
 building in conservation and boundary values improves the
 identifiability of wall stiffness and pressure from imaging data
-(<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>).
+(<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>).
 No study we read tests it.</li>
 <li><strong>Modelling rules with uncertain validity.</strong> How to
 build in Murray’s law with an uncertain exponent, or a symmetry that
 holds only approximately, instead of a fixed constraint or nothing
-(<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>).</li>
+(<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>).</li>
 <li><strong>Validity metrics as a reporting standard.</strong>
 Divergence, flow balance, and net charge are reported by a few papers
 and not by most.
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
 asks what a benchmark should require.</li>
 </ul>
 </section>
@@ -3539,6 +3546,6 @@ losses.)</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-09 · 254 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-09 · 254 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

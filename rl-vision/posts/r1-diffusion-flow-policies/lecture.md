@@ -1,6 +1,6 @@
 # Diffusion and flow models as policies: reinforcement learning for image and video generators
 
-Source: https://xserban.github.io/folia/rl-vision/posts/r1-diffusion-flow-policies/ · Version 0.9 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/rl-vision/posts/r1-diffusion-flow-policies/ · Version 0.10 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2025b, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 75 minutes at the default depth. This is the first lecture of the series on reinforcement learning for vision models; it assumes supervised deep learning and no reinforcement learning. Readers of the CT series will find the language-model side in P4.2.*

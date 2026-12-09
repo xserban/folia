@@ -411,7 +411,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>PDE foundation models</h1>
 <p class="subtitle">architectures, pretraining, and scaling</p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Looks ahead to</strong> <a class="lec" href="../fm2-adaptation/index.html">Lecture 2: Adapting foundation models</a> · <a class="lec" href="../fm3-generative/index.html">Lecture 3: Generative physics models</a> · <a class="lec" href="../fm4-hybrid-open-problems/index.html">Lecture 4: Hybrid solvers, applications, and open problems</a>. <strong>Cited by</strong> <a class="lec" href="../fm2-adaptation/index.html">Lecture 2: Adapting foundation models</a> · <a class="lec" href="../fm3-generative/index.html">Lecture 3: Generative physics models</a> · <a class="lec" href="../fm4-hybrid-open-problems/index.html">Lecture 4: Hybrid solvers, applications, and open problems</a>.</p></details>
 <p><em>Reading time about 55 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -421,27 +421,33 @@ weather scaling laws, cross-dimensional transfer, and where summaries of
 this literature disagree with the papers). Terms with a dotted underline
 have a short definition on hover. Sentences with a coloured underline
 are claims taken from a paper. Hover to see the passage they rest on.
-This lecture builds on pn2 and pn3.</em></p>
+This lecture builds on
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+and
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>The series on physics-informed neural networks asked how to estimate
 the stiffness of a vessel wall and the unmeasured pressure from
-non-invasive data, for many patients, with a stated uncertainty. pn2
+non-invasive data, for many patients, with a stated uncertainty.
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
 answered “many patients” with one neural operator trained on one family
 of simulations. This series asks the next question: can one pretrained
 model serve a new patient’s anatomy with few or no labels, and what does
 that cost and risk? Its four lectures add one layer each. This lecture
 (fm1) asks what pretraining on many kinds of physics gives and what it
 costs.
-<a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a>
+<a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>
 adapts a pretrained model to a new patient or equation with few labels
 and without forgetting what it learned.
-<a class="lec" href="../fm3-generative/index.html" title="fm3 Generative physics models">fm3</a>
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>
 samples plausible fields from sparse observations.
-<a class="lec" href="../fm4-hybrid-open-problems/index.html" title="fm4 Hybrid solvers, applications, and open problems">fm4</a>
+<a class="lec" href="../fm4-hybrid-open-problems/index.html" title="Foundation models for partial differential equations, Lecture 4">Lecture 4</a>
 combines learned and classical solvers and lists what is still open.</p>
-<p>A neural operator (pn2) is trained for one family of partial
-differential equations (PDEs): one equation, one range of coefficients,
-one kind of domain. A PDE <span class="term"
+<p>A neural operator
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>)
+is trained for one family of partial differential equations (PDEs): one
+equation, one range of coefficients, one kind of domain. A PDE <span
+class="term"
 data-def="A large model pretrained once on a broad corpus (here simulations of many physical systems) and then used on new tasks, directly or after further training on a small task dataset (fm1)."
 tabindex="0">foundation model</span> is pretrained once on simulations
 of many different physical systems and then used on a system it has not
@@ -489,7 +495,7 @@ questions to check yourself
 (<a class="lec self" href="#check-yourself">§11</a>), and the papers
 read (§12).
 Adapting a pretrained model with physics losses, adapters, or replay is
-<a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a>’s
+<a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>’s
 topic and appears here only where the use case does it.</p>
 <p>Every section returns to a published study in which a pretrained
 physics model meets living tissue, and to a minimal version of it, small
@@ -762,11 +768,16 @@ suffices
 (<a class="lec self" href="#transfer-and-scaling-what-the-evidence-shows">§5</a>).
 All toy numbers are ours
 (§12).</p>
-<p>Related lectures: pn2 (neural operators), pn3 (optimisation of
-physics-informed training), pn6 (benchmarks and baselines),
-<a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a>,
-<a class="lec" href="../fm3-generative/index.html" title="fm3 Generative physics models">fm3</a>,
-<a class="lec" href="../fm4-hybrid-open-problems/index.html" title="fm4 Hybrid solvers, applications, and open problems">fm4</a>,
+<p>Related lectures:
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+(neural operators),
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
+(optimisation of physics-informed training),
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+(benchmarks and baselines),
+<a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>,
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>,
+<a class="lec" href="../fm4-hybrid-open-problems/index.html" title="Foundation models for partial differential equations, Lecture 4">Lecture 4</a>,
 and, in the thrombosis series, t4 and t5.</p>
 <section id="background-operators-transformers-rollout-and-the-embryo"
 class="primer core">
@@ -804,11 +815,14 @@ is the solution operator, written
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal S(t, a)</annotation></semantics></math>
 by Poseidon’s authors and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>G</mi><mo>†</mo></msup><annotation encoding="application/x-tex">G^\dagger</annotation></semantics></math>
-in pn2. A neural operator
+in
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>.
+A neural operator
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">G_\theta</annotation></semantics></math>
 is a network that approximates it between function spaces, so that it
-can be queried on new inputs at the cost of one forward pass. pn2 treats
-architectures (the <span class="term"
+can be queried on new inputs at the cost of one forward pass.
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+treats architectures (the <span class="term"
 data-def="A neural operator whose layers multiply a truncated set of Fourier modes of the hidden field by learned weights and add a pointwise linear map (FNO; see pn2). TFNO factorises those weights (pn6)."
 tabindex="0">Fourier neural operator</span> and its relatives) and the
 cost of training one. A neural operator is trained for one family of
@@ -890,8 +904,9 @@ prediction at the mean scores about
 1</span><sup class="sn-ref"><a href="#note-5" title="Cornelis et al. 2026, B.1 Variance-scaled RMSE (VRMSE)">5g</a></sup>.
 A VRMSE near 1 therefore means a model does no better than a constant
 prediction at the true spatial mean of each frame, a reference that
-itself uses the answer. pn6 discusses the metric and its
-alternatives.</p>
+itself uses the answer.
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+discusses the metric and its alternatives.</p>
 <h3 id="the-embryo">The embryo</h3>
 <p><span class="claim" src="2610.16236v1#S1.p1">Morphogenesis is the
 process by which a cell, tissue, or organism acquires its
@@ -977,8 +992,9 @@ approximates one solution map
 A PDE foundation model approximates a family of them with one set of
 weights. To produce the right output it needs, besides the current
 state, some information about which member of the family it faces: its
-coefficients, its forcing, even which equation. Using pn2’s notation for
-a description of the task,
+coefficients, its forcing, even which equation. Using
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>’s
+notation for a description of the task,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>,
 the model is a single map</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">state</mtext><mo>,</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">what identifies the equation</mtext><mo>,</mo><mspace width="0.222em"></mspace><mi mathvariant="normal">Δ</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>↦</mo><mrow><mtext mathvariant="normal">state at </mtext><mspace width="0.333em"></mspace></mrow><mi>t</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">G_\theta(\text{state},\ \text{what identifies the equation},\ \Delta t) \mapsto \text{state at } t + \Delta t,</annotation></semantics></math></p>
@@ -991,7 +1007,9 @@ Operators conditioned on the geometry of the domain (GINO,
 GINOT<label id="note-18" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.19452" target="_blank" rel="noopener" data-title="Geometry-Informed Neural Operator Transformer" data-authors="Qibang Liu, Weiheng Zhong, Hadi Meidani, and 3 others">Liu et al. 2025</a>, <em>Geometry-Informed Neural Operator Transformer</em></span></span>,
 Transolver,
 Transolver++<label id="note-19" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.02414" target="_blank" rel="noopener" data-title="Transolver++: An Accurate Neural Solver for PDEs on Million-Scale Geometries" data-authors="Huakun Luo, Haixu Wu, Hang Zhou, and 4 others">Luo et al. 2025</a>, <em>Transolver++: An Accurate Neural Solver for PDEs on Million-Scale Geometries</em></span></span>)
-are pn2’s topic.</p>
+are
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>’s
+topic.</p>
 <h3 id="learning-the-equation-from-a-history-of-snapshots">Learning the
 equation from a history of snapshots</h3>
 <p>The largest models see a window of past states of the target and must
@@ -1456,9 +1474,12 @@ and <span class="claim" src="2512.23056v1#S3.p1">symbolic PDEs are
 parsed into expression trees and the required derivatives are computed
 to form the residual
 losses</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.
-This is the physics-informed loss of pn1 written once for all families.
-It inherits the difficulties of pn3: the terms have different scales and
-must be weighted, and the residual can stall training.</p>
+This is the physics-informed loss of
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>
+written once for all families. It inherits the difficulties of
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>:
+the terms have different scales and must be weighted, and the residual
+can stall training.</p>
 <p>The derivatives inside the residual can be computed by finite
 differences on the output grid or by automatic differentiation through
 the network. The authors <span class="claim"
@@ -1532,7 +1553,7 @@ noise level of the data may limit
 it</span><sup class="sn-ref"><a href="#note-42" title="Zhu et al. 2025b, Section 4.5 Limitations">42f</a></sup>.</p>
 <h3 id="probabilistic-retrofitting">Probabilistic retrofitting</h3>
 <p>The anchor’s probabilistic variant uses a fifth idea, the topic of
-<a class="lec" href="../fm3-generative/index.html" title="fm3 Generative physics models">fm3</a>:
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>:
 <span class="claim" src="2603.01949v2#abstract">transforming a
 pretrained deterministic model into a probabilistic one by retrofitting
 with a proper scoring rule, the continuous ranked probability score
@@ -1846,7 +1867,7 @@ less than half a per cent of the weights, and still beat FNO trained
 with four times as much data on one task. MORPH can train small add-on
 matrices instead of the full model. The embryo study fine-tunes all 1.3
 billion weights of Walrus. Fine-tuning methods as such are
-<a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a>’s
+<a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>’s
 topic.</p>
 </div>
 <p>The answer to “what does pretraining give” depends on what is kept
@@ -1950,7 +1971,7 @@ initial or boundary conditions, without labelled solutions, reduces test
 errors to around
 1%</span><sup class="sn-ref"><a href="#note-29" title="Zhu et al. 2025a, abstract">29a</a></sup>,
 which is
-<a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a>’s
+<a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>’s
 topic.</p>
 <p><strong>MORPH.</strong> <span class="claim"
 src="2509.21670v4#abstract">Both full-model fine-tuning and
@@ -1964,7 +1985,7 @@ src="2509.21670v4#S4.SS2.SSS0.Px4.p1">only 77M of the 480M parameters
 norms) are
 fine-tuned</span><label id="note-52" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.21670v4#S4.SS2.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px4.p1">Rautela et al. 2025, Section 4.2 Main results, ‘Parameter-efficient finetuning with LoRA’</a></span></span>,
 16% (ours).
-<a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a>
+<a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>
 treats adapters.</p>
 <p><strong>SPEAR</strong>, a mixture of experts, trains all weights and
 then removes some:
@@ -2049,7 +2070,8 @@ model only overtakes it once a colder temperature or a mutation pushes
 the embryos away from the training conditions.</p>
 </div>
 <p>A claim that pretraining “helps” needs a baseline, a metric, a target
-budget, and a cost. This section collects the measurements, and pn6
+budget, and a cost. This section collects the measurements, and
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
 discusses the protocol behind any such comparison.</p>
 <h3 id="how-poseidon-measures-transfer">How Poseidon measures
 transfer</h3>
@@ -2188,7 +2210,8 @@ are counted per GPU:
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>400</mn><mo>,</mo><mn>000</mn><mo>×</mo><mn>96</mn><mo>≈</mo><mn>38.4</mn></mrow><annotation encoding="application/x-tex">400{,}000 \times 96 \approx 38.4</annotation></semantics></math>M
 (ours). Whether pretraining pays off for one user depends on how many
-targets share its cost, the break-even question of pn6.</p>
+targets share its cost, the break-even question of
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>.</p>
 <div id="fig-efficiency-gain" class="figure" data-widget="egain">
 <p><strong>Figure 5.</strong> Poseidon-L’s efficiency gain on its 15
 downstream tasks, sorted, on a log axis: how many times fewer task
@@ -2562,7 +2585,8 @@ velocity divergence of about
 on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>128</mn><mn>3</mn></msup><annotation encoding="application/x-tex">128^3</annotation></semantics></math>
 grids</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>,
-by the kind of hard constraint taught in pn4.</p>
+by the kind of hard constraint taught in
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>.</p>
 <p>SPEAR routes by frequency. It <span class="claim"
 src="2610.03265v1#abstract">decouples latent features into low- and
 high-frequency components, for shared modelling of transferable dynamics
@@ -2629,7 +2653,8 @@ residual connection gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mi mathvariant="bold-italic">𝒙</mi><mo>+</mo><msub><mi mathvariant="bold-italic">𝒚</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathbf y = \mathbf x + \mathbf y_{\mathrm{fusion}}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-72" title="Sun et al. 2026, Spectral-Disentangled Neural Operator, ‘Low-Rank Adapter-based Mixture of Experts’">72g</a></sup>,
 still within the high-frequency module. Here
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
-is SPEAR’s fusion weight, not the loss weight of pn3.</p>
+is SPEAR’s fusion weight, not the loss weight of
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>.</p>
 <p>The ablation table puts the mixture’s contribution in proportion.
 Averaged over the six ablation tasks (the main comparison has 12), <span
 class="claim" src="2610.03265v1#Sx4.T5">the full model reaches 0.0198
@@ -3028,9 +3053,9 @@ No hours are stated for either.</p>
 and more diverse than wild-type data, a regime where representations
 from diverse physical systems could be particularly
 useful</span><sup class="sn-ref"><a href="#note-7" title="Cornelis et al. 2026, Section 4 Conclusion and Discussion">7b</a></sup>.
-<a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a>
+<a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>
 takes up the fine-tuning recipe, and
-<a class="lec" href="../fm3-generative/index.html" title="fm3 Generative physics models">fm3</a>
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>
 the CRPS ensemble.</p>
 </section>
 <section id="published-evidence" class="core">
@@ -3337,7 +3362,7 @@ the model trained from scratch receives the compute of pretraining. The
 total cost to a target accuracy including pretraining. Zero-shot test
 sets larger than a handful of subjects. A test of how much of the
 pretraining accuracy is lost after fine-tuning on patients
-(<a class="lec" href="../fm2-adaptation/index.html" title="fm2 Adapting foundation models">fm2</a>).</p>
+(<a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>).</p>
 </section>
 <section id="summary-and-defaults" class="core">
 <h2>9. Summary and defaults</h2>
@@ -3752,6 +3777,6 @@ compute-matched, since the pretrained model also had its pretraining
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-09 · 309 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-09 · 309 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

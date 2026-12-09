@@ -411,23 +411,27 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Neural operators and amortised solvers</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 (the PINN, prerequisite).
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 explains why physics-informed training, including that of operators,
 often stalls.
-<a class="lec" href="../pn4-hard-constraints/index.html" title="pn4 Hard constraints, conservation, and symmetry">pn4</a>
+<a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>
 builds constraints and symmetries into architectures.
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 treats the uncertainty of operator predictions.
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
 asks what a speedup measures and whether a surrogate beats a well-tuned
-classical solver. fm1 extends operators to foundation models trained on
-many PDEs. In the thrombosis series, lecture t2 teaches DeepONet and the
-Fourier layer for a biomedical audience, and lecture t4 teaches message
-passing on vessel meshes.</p></details>
+classical solver.
+<a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">“PDE foundation models”</a>
+extends operators to foundation models trained on many PDEs. In the
+thrombosis series,
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture “Surrogates and neural operators”</a>
+teaches DeepONet and the Fourier layer for a biomedical audience, and
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+teaches message passing on vessel meshes.</p></details>
 <p><em>Reading time about 55 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers), or Research (adds
@@ -436,13 +440,13 @@ attention, and the settings behind each headline number). Terms with a
 dotted underline have a short definition on hover. Sentences with a
 coloured underline are claims taken from a paper. Hover to see the
 passage they rest on. This lecture builds on
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 (the physics-informed neural network for one problem instance).</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A <span class="term"
 data-def="Physics-informed neural network: a network of the coordinates trained so that its output satisfies a differential equation, by penalising the equation’s residual at sample points (lecture pn1)."
 tabindex="0">physics-informed neural network</span> (PINN,
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>)
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>)
 solves one instance of a <span class="term"
 data-def="Partial differential equation: an equation relating a function of several variables (space, time) to its partial derivatives."
 tabindex="0">partial differential equation</span> (PDE): one coefficient
@@ -533,7 +537,7 @@ the case’s operator, and its resolution test.</p>
 <p><strong>Place in the series.</strong> The thread of this series is
 “estimate vessel-wall stiffness and the unmeasured pressure from
 non-invasive data, for many patients, with a stated uncertainty”.
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 posed the inverse problem for one patient. This lecture adds the layer
 “many patients with one trained operator”: pay once for simulations and
 training, then answer each new patient with a forward pass, and use the
@@ -1750,11 +1754,12 @@ geometric encoding, which may limit the representation of fine local
 anatomical
 features</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup>.
 A shape enters a branch as a short vector of shape coefficients, the
-analogue of fixed sensors. Lecture t2
-(<a class="lec self" href="#physics-in-the-operator-loss-pino-and-physics-informed-deeponet">§5</a>,
-<a class="lec self" href="#amortising-pinns-across-tasks-hypernetworks-and-meta-learning">§6</a>,
+analogue of fixed sensors.
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture “Surrogates and neural operators”</a>
+(<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html#operators-and-the-deeponet" title="Surrogates and neural operators, section 5">§5</a>,
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html#a-deeponet-for-a-deforming-platelet" title="Surrogates and neural operators, section 6">§6</a>,
 and
-<a class="lec self" href="#cost-and-accuracy-against-classical-solvers">§8</a>)
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html#several-input-functions-and-physics-in-the-loss" title="Surrogates and neural operators, section 8">§8</a>)
 works through a DeepONet and a MIONet on thrombosis problems.</p>
 </section>
 <section
@@ -1771,7 +1776,7 @@ physics-informed neural operator (PINO) also uses the equation at test
 time, to polish the answer for the one input in front of it. On the toy,
 the equation alone is enough to fix every learned weight. The approach
 can inherit the training difficulties of PINNs, which
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 treats.</p>
 </div>
 <h3 id="pino-data-at-one-resolution-physics-at-another">PINO: data at
@@ -1856,7 +1861,7 @@ PINN training can carry over to them (our expectation, not tested in
 these papers). The PINO paper reports the opposite contrast on its own
 examples, an operator trained with the equation alone where PINNs
 failed, so how much of the difficulty remains depends on the problem.
-<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>
+<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 explains the mechanisms and treats a preconditioned version of the
 physics-informed operator loss.</p>
 <h3 id="the-physics-loss-on-the-toy">The physics loss on the toy</h3>
@@ -1950,7 +1955,7 @@ call the <span class="claim"
 src="url_doi-org-10-1007-s10439-026-04219-1#p100">clinical validation
 limited to two patients and intended to show
 feasibility</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>.
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 returns to the uncertainty part.</p>
 <p>The four families compare as follows.</p>
 <table>
@@ -2014,7 +2019,7 @@ meta-learning</h2>
 <div class="l1">
 <p><strong>In short.</strong> Instead of replacing the PINN by an
 operator, we can keep the PINN of
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>,
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>,
 a network of space and time, and learn how to produce or adapt it for a
 new task. Meta-learning finds a starting point from which a few training
 steps suffice. A hypernetwork goes further: another network reads a
@@ -2254,10 +2259,10 @@ layers (a heuristic, ours: about 46 for
 By the criteria of
 <a class="lec self" href="#discretisation-invariance-and-aliasing">§3</a>,
 graph networks accept any mesh but need not converge as it is refined.
-Lecture t4
-(<a class="lec self" href="#physics-in-the-operator-loss-pino-and-physics-informed-deeponet">§5</a>)
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+(<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#learning-on-vessel-meshes" title="Constitutive and geometric learning, section 5">§5</a>)
 teaches message passing on vessel meshes, and
-<a class="lec" href="../pn4-hard-constraints/index.html" title="pn4 Hard constraints, conservation, and symmetry">pn4</a>
+<a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>
 treats equivariance.</p>
 <p><strong>(d) Attention over mesh points.</strong> A transformer treats
 each mesh point as a token, which costs
@@ -2482,8 +2487,9 @@ This is the general caution of
 made concrete: the loss controls error over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="double-struck">ℙ</mi><mi>a</mi></msub><annotation encoding="application/x-tex">\mathbb{P}_a</annotation></semantics></math>,
 here the shape model of 75 ventricles, and real heart-failure ventricles
-lie partly outside it. Lecture t5
-(<a class="lec self" href="#operators-for-irregular-geometries">§7</a>)
+lie partly outside it.
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture “Fusing fidelities and bounding error”</a>
+(<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#generalisation-to-new-geometries-and-conditions" title="Fusing fidelities and bounding error, section 7">§7</a>)
 discusses generalisation across geometries for vessels.</p>
 <h3 id="domain-assumptions-by-family">Domain assumptions by family</h3>
 <table>
@@ -2602,7 +2608,7 @@ tuning), and how accurate the fast answer was. The operator is also only
 as accurate as its training data allow, and its errors grow on inputs
 unlike those data. This section reports the numbers as the papers give
 them, and
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
 does the full accounting and asks when a surrogate pays off.</p>
 </div>
 <h3 id="per-query-comparisons-as-reported">Per-query comparisons as
@@ -2673,10 +2679,12 @@ solves and a query is negligible by comparison, <span class="claim"
 src="2609.23826v2#Sx4.SSx1.p3">the one-time cost is amortised after
 roughly as many queries as there are training
 examples</span><sup class="sn-ref"><a href="#note-71" title="Koohy et al. 2026, Computational Cost">71b</a></sup>.</p>
-<p><a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
-and lecture t2 (<a class="lec self" href="#evidence">§9</a>) treat the
-accounting in full: when a surrogate breaks even, weak baselines,
-hardware, and what counts as a query.</p>
+<p><a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
+and
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture “Surrogates and neural operators”</a>
+(<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html#reference-points-of-the-reported-speed-ups" title="Surrogates and neural operators, section 9">§9</a>)
+treat the accounting in full: when a surrogate breaks even, weak
+baselines, hardware, and what counts as a query.</p>
 <h3 id="accuracy-against-the-solver">Accuracy against the solver</h3>
 <p>Speed matters only at an accuracy that serves the decision. The
 numbers of this lecture fall into three groups.</p>
@@ -3072,7 +3080,7 @@ arbitrary points.</p>
 which reduces or removes the need for solved pairs and allows
 fine-tuning on a single instance. Can inherit the optimisation problems
 of PINNs
-(<a class="lec" href="../pn3-optimisation/index.html" title="pn3 Optimisation and conditioning">pn3</a>).
+(<a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>).
 Choose them when the equation is trusted and simulations are
 expensive.</p>
 <p><strong>Hypernetwork and meta-learned PINNs.</strong> Keep a
@@ -3124,7 +3132,7 @@ would decide it for this application.</li>
 activation maps in a slab and on one ventricle mesh, and no paper read
 here compared an operator with a well-tuned eikonal solver on the same
 planning task.
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
 takes this up.</li>
 </ul>
 </section>
@@ -3369,6 +3377,6 @@ the paper does not say so explicitly
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-09 · 214 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-09 · 214 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

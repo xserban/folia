@@ -418,7 +418,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Attention and its alternatives</h1>
 <p class="subtitle">KV cache, trainable sparse attention and linear-recurrent hybrids</p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a>. <strong>Cited by</strong> <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Experts and optimizers</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence and context parallelism</a>.</p></details>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -441,7 +441,7 @@ generation the keys and values of earlier tokens are kept in memory, the
 KV cache of 1.1
 <a class="lec self" href="#weight-absorption-and-the-decoupled-rotary-key">§2</a>,
 and each new token reads all of them.
-<a class="lec" href="../f1-performance-accounting/index.html" title="Performance accounting">Lecture 1.1</a>
+<a class="lec" href="../f1-performance-accounting/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.1">Lecture 1.1</a>
 showed that, for a model with grouped-query attention, this read makes
 decoding at long context memory bound whatever the batch size, and named
 the levers: smaller caches, quantised caches, and the serving designs of
@@ -630,7 +630,7 @@ decode</h3>
 change, so they are computed once and kept: the <span class="term"
 data-def="The keys and values of previous tokens kept in memory during autoregressive decoding, so that each new token attends to them without recomputing them."
 tabindex="0">KV cache</span>.
-<a class="lec" href="../f1-performance-accounting/index.html" title="Performance accounting">Lecture 1.1</a>
+<a class="lec" href="../f1-performance-accounting/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.1">Lecture 1.1</a>
 <a class="lec" href="../f1-performance-accounting/index.html#counting-flops-and-bytes" title="Performance accounting, section 2">§2</a>
 separates the two phases of inference. <span class="term"
 data-def="The phase of inference that processes the input prompt in one pass and fills the KV cache; compute-bound at moderate batch sizes."
@@ -3132,6 +3132,6 @@ broadly<label id="note-107" for="sn-204" class="margin-toggle sidenote-number"><
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-09 · 172 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-09 · 172 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

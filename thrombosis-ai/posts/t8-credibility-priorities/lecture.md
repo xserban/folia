@@ -1,6 +1,6 @@
 # Credibility, regulation and research priorities
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t8-credibility-priorities/ · Version 0.13 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t8-credibility-priorities/ · Version 0.14 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Galappaththige et al. 2022 (credibility of patient-specific models), 1. Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture builds on lectures 1 to 7, and lecture 9, on coupled frameworks, follows it. It assumes deep learning but not regulatory science, and defines each regulatory term where it is first needed.*

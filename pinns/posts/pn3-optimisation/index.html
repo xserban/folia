@@ -411,16 +411,16 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Optimisation and conditioning of physics-informed training</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The PINN loss and why training
 error dominates the error budget are in
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>.
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>.
 PINO and physics-informed DeepONet, used in
 <a class="lec self" href="#preconditioned-physics-informed-operator-losses">§6</a>
 as baselines, are in
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>.
-Lecture t3
-<a class="lec self" href="#spectral-bias-fourier-features-and-siren">§2</a>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>.
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture “Physics in the loss”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#physics-informed-neural-networks-the-law-as-a-penalty" title="Physics in the loss, section 2">§2</a>
 of the thrombosis-ai series works through what a single loss weight does
 on a one-dimensional advection–diffusion problem. The SOAP and Shampoo
 update is derived in f3-3
@@ -434,9 +434,9 @@ method on chaotic problems, and scalable natural-gradient methods).
 Terms with a dotted underline have a short definition on hover.
 Sentences with a coloured underline are claims taken from a paper. Hover
 to see the passage they rest on. This lecture builds on
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 and
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>.</em></p>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>Take a family of discretised Poisson problems
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi mathvariant="bold-italic">𝒖</mi><mo>=</mo><mi mathvariant="bold-italic">𝒇</mi></mrow><annotation encoding="application/x-tex">A\mathbf u = \mathbf f</annotation></semantics></math>
@@ -676,20 +676,20 @@ time, the order that a space–time network must learn
 patient-specific question: estimate vessel wall stiffness and the
 unmeasured pressure from non-invasive data, for many patients, with a
 stated uncertainty.
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 set up the inverse problem and showed what a small residual does not
 certify.
-<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>
+<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>
 amortised it over many patients with one trained operator. This lecture
 explains why training stalls on such problems and what to do about it.
 The cardiac case is the same kind of problem in the heart, a
 stiffness-like tissue parameter field from imaged displacement, so its
 remedies carry over to the vessel wall.
-<a class="lec" href="../pn4-hard-constraints/index.html" title="pn4 Hard constraints, conservation, and symmetry">pn4</a>
+<a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>
 adds constraints,
-<a class="lec" href="../pn5-uncertainty/index.html" title="pn5 Uncertainty for physics-informed models">pn5</a>
+<a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 the uncertainty of the answer, and
-<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>
+<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
 what the speed costs against a classical solver.</p>
 
 <section id="background-curvature-conditioning-and-training-dynamics"
@@ -713,7 +713,7 @@ go to
 <a class="lec self" href="#ill-conditioning-from-differential-operators">§1</a>.</p>
 <h3 id="the-composite-loss">The composite loss</h3>
 <p>From
-<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>:
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>:
 a physics-informed network
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">u_\theta</annotation></semantics></math>
 is trained on a sum of terms,</p>
@@ -1200,10 +1200,12 @@ are learned) and ends in an overfitting
 regime</span><sup class="sn-ref"><a href="#note-23" title="Tancik et al. 2020, A.4 Visualizing underfitting and overfitting in 2D">23b</a></sup>.</p>
 <p>Fourier features are unrelated to the Fourier layer of the Fourier
 neural operator
-(<a class="lec" href="../pn2-neural-operators/index.html" title="pn2 Neural operators and amortised solvers">pn2</a>,
-and lecture t2 of the thrombosis-ai series): the first is a fixed map of
-the input coordinates of one network, the second a learned filter acting
-on whole functions.</p>
+(<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>,
+and
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture “Surrogates and neural operators”</a>
+of the thrombosis-ai series): the first is a fixed map of the input
+coordinates of one network, the second a learned filter acting on whole
+functions.</p>
 <p>For time-dependent problems, the scales in space and time can differ.
 Wang, Wang, and Perdikaris note that <span class="claim"
 src="2012.10047v1#S3.SS3.p9">multi-scale behaviour may exist not only
@@ -1786,7 +1788,7 @@ src="2203.07404v1#S3.SS0.SSS0.Px5.p1">limited their attention to PDEs
 with periodic boundary conditions that can be enforced
 exactly</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
 Exact boundary conditions are the subject of
-<a class="lec" href="../pn4-hard-constraints/index.html" title="pn4 Hard constraints, conservation, and symmetry">pn4</a>.
+<a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>.
 Second, in the expert’s guide’s ablation on advection at speed 80,
 removing causal weighting from an otherwise complete pipeline changed
 the error only <span class="claim" src="2308.08468v1#S7.T3">from 1.02 ×
@@ -2710,7 +2712,7 @@ with the boundary weight lower still
 before training: insert a known function, compute the source it implies,
 and confirm that the coded residual vanishes. It separates coding errors
 from training failures
-(<a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>).</li>
+(<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>).</li>
 <li><strong>Log per term</strong>: each loss
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>i</mi></msub><annotation encoding="application/x-tex">L_i</annotation></semantics></math>,
 each gradient norm
@@ -2772,7 +2774,7 @@ src="2109.01050v2#S3.SS2.SSS0.Px2.p1">at ρ = 5, ν = 5 reached 93%
 relative
 error</span><label id="note-87" for="sn-243" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-243" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2109.01050v2#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px2.p1">Krishnapriyan et al. 2021, Section 3.2 Learning reaction-diffusion, ‘Observations’</a></span></span>.
 Compare with a tuned classical solver as well
-(<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="pn6 Benchmarks, baselines, and speedups">pn6</a>).</li>
+(<a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>).</li>
 </ol>
 <table>
 <caption>Symptoms, causes, and first remedies.</caption>
@@ -2857,7 +2859,7 @@ authors pretrain on data and then use Adam followed by BFGS (item 6),
 use Fourier features on the parameter network only (item 5), balance
 terms by residual-based attention after comparing schemes (item 4), and
 impose Dirichlet conditions exactly, which removes a boundary term
-(<a class="lec" href="../pn4-hard-constraints/index.html" title="pn4 Hard constraints, conservation, and symmetry">pn4</a>).
+(<a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>).
 They <span class="claim" src="2505.03382v1#S4.p1">train an ensemble of
 networks with different initial
 weights</span><sup class="sn-ref"><a href="#note-5" title="Höfler et al. 2025, Section 4 Discussion">5c</a></sup>
@@ -3550,6 +3552,6 @@ or data are few, the second effect wins and the XPINN overfits.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-09 · 244 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-09 · 244 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

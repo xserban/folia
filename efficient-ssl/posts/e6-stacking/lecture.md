@@ -1,6 +1,6 @@
 # Stacking efficiency levers in self-supervised vision pretraining
 
-Source: https://xserban.github.io/folia/efficient-ssl/posts/e6-stacking/ · Version 0.12 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/efficient-ssl/posts/e6-stacking/ · Version 0.13 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Assran et al. 2025, Section 2.4 Pretraining Recipe, ‘Efficient Progressive-Resolution Training’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture is the last of the series and builds on Lecture 1 (compute and distillation), Lecture 2 (objectives), Lecture 3 (tokens), Lecture 4 (data) and Lecture 5 (architecture, optimizers and number formats); a background section covers the units and Amdahl’s law.*

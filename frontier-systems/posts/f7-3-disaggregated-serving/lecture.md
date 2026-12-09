@@ -1,6 +1,6 @@
 # Serving across machines: prefill–decode disaggregation, wide expert parallelism, and configuration search
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-3-disaggregated-serving/ · Version 0.8 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-3-disaggregated-serving/ · Version 0.9 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [DeepSeek-AI et al. 2024b, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 50 minutes at the default depth. The lecture uses the notation of 1.1 and 1.2 and builds on 7.1 (the serving engine on one replica) and 4.4 (dispatch and combine for mixture-of-experts models).*

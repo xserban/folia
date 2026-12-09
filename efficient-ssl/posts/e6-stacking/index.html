@@ -434,21 +434,21 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Stacking efficiency levers in self-supervised vision pretraining</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The compute ledger and the
 distillation break-even are in
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>.
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>.
 How LeJEPA, LeVJEPA, SALT, and CAPI work is in
-<a class="lec" href="../e2-objectives/index.html" title="Faster objectives">Lecture 2</a>.
+<a class="lec" href="../e2-objectives/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 2">Lecture 2</a>.
 Masking, token dropping, packing, and low-resolution curricula,
 including the V-JEPA 2 schedule, are in
-<a class="lec" href="../e3-tokens/index.html" title="Fewer tokens">Lecture 3</a>.
+<a class="lec" href="../e3-tokens/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 3">Lecture 3</a>.
 Deduplication, online selection, InfoBatch, and dataset distillation are
 in
-<a class="lec" href="../e4-data/index.html" title="Data curation and selection">Lecture 4</a>.
+<a class="lec" href="../e4-data/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 4">Lecture 4</a>.
 Muon, SOAP, FP8, FP4 (4-bit floating point), progressive growth, and
 weight generation are in
-<a class="lec" href="../e5-architecture-optimization/index.html" title="Architecture, optimizers, numerics">Lecture 5</a>.
+<a class="lec" href="../e5-architecture-optimization/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 5">Lecture 5</a>.
 This lecture uses their results and keeps only how the levers
 combine.</p></details>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
@@ -460,15 +460,15 @@ dotted underline have a short definition on hover. Sentences with a
 coloured underline are claims taken from a paper; hover to see the
 passage they rest on. This lecture is the last of the series and builds
 on
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 (compute and distillation),
-<a class="lec" href="../e2-objectives/index.html" title="Faster objectives">Lecture 2</a>
+<a class="lec" href="../e2-objectives/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 2">Lecture 2</a>
 (objectives),
-<a class="lec" href="../e3-tokens/index.html" title="Fewer tokens">Lecture 3</a>
+<a class="lec" href="../e3-tokens/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 3">Lecture 3</a>
 (tokens),
-<a class="lec" href="../e4-data/index.html" title="Data curation and selection">Lecture 4</a>
+<a class="lec" href="../e4-data/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 4">Lecture 4</a>
 (data) and
-<a class="lec" href="../e5-architecture-optimization/index.html" title="Architecture, optimizers, numerics">Lecture 5</a>
+<a class="lec" href="../e5-architecture-optimization/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 5">Lecture 5</a>
 (architecture, optimizers and number formats); a background section
 covers the units and Amdahl’s law.</em></p>
 <h2 id="introduction">Introduction</h2>
@@ -764,7 +764,7 @@ on an assumed utilisation.</p>
 GPUs, and with different scopes. This section collects the anchors that
 later sections use. The full ledger, with the multi-view and teacher
 overheads behind it, is in
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>.</p>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>.</p>
 <h3 id="the-anchors">The anchors</h3>
 <table>
 <colgroup>
@@ -1355,7 +1355,7 @@ and
 is the width, written
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
 in
-<a class="lec" href="../e3-tokens/index.html" title="Fewer tokens">Lecture 3</a>),
+<a class="lec" href="../e3-tokens/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 3">Lecture 3</a>),
 and for language models it is <span class="claim"
 src="url_kellerjordan-github-io-posts-muon#p46">below
 1%</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>.
@@ -1569,7 +1569,7 @@ dropping a subset of the
 tokens</span><sup class="sn-ref"><a href="#note-41" title="Assran et al. 2025, Figure 2">41b</a></sup>
 before the encoder: with fewer tokens per clip, the attention term,
 which grows with the square of the token count, weighs less.
-<a class="lec" href="../e1-compute-and-distillation/index.html" title="Compute and distillation">Lecture 1</a>
+<a class="lec" href="../e1-compute-and-distillation/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 1">Lecture 1</a>
 bounds the saving with the same two counts but takes the step counts of
 the paper’s text (240K + 12K) rather than the caption’s. The two
 schedules give nearly the same results
@@ -1783,7 +1783,7 @@ The 39× thus compares estimated costs of two different models on
 different data; CLIPA-v2 is also not a self-supervised vision objective
 in the sense of this series, since it learns from captions. Its cost and
 training recipe are discussed in
-<a class="lec" href="../e3-tokens/index.html" title="Fewer tokens">Lecture 3</a>.</p>
+<a class="lec" href="../e3-tokens/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 3">Lecture 3</a>.</p>
 <p><strong>The three comparisons together.</strong> The paper the range
 is attributed to, LeVJEPA, gives 5.6× to 20.8×, so the lower bound of
 10× is not supported. The 39× is from a different paper and a different
@@ -2136,7 +2136,7 @@ a team that needs a standalone backbone, the levers of
 to <a class="lec self" href="#strategies-by-resource-regime">§5</a>
 still apply. Captioning objectives, which sit between the two, are
 discussed in
-<a class="lec" href="../e2-objectives/index.html" title="Faster objectives">Lecture 2</a>.</p>
+<a class="lec" href="../e2-objectives/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 2">Lecture 2</a>.</p>
 </section>
 <section id="reported-results" class="core">
 <h2>7. Reported results</h2>
@@ -2357,7 +2357,7 @@ also serving dense and multi-task use, (ii) compressed datasets that do
 not depend on gigabytes of soft labels from a teacher, and (iii) 4-bit
 training combined with distributed versions of Muon-style optimisers on
 large ViTs. To these,
-<a class="lec" href="../e5-architecture-optimization/index.html" title="Architecture, optimizers, numerics">Lecture 5</a>
+<a class="lec" href="../e5-architecture-optimization/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 5">Lecture 5</a>
 adds generating network weights instead of training them, growing a
 network during training, and Muon at scale on SSL. The experiment that
 would settle the stacking question would combine two or three levers on
@@ -2430,7 +2430,7 @@ small model on MNIST without a speedup. Combining 4-bit arithmetic,
 large ViT is untested.</li>
 </ol>
 <p><strong>Frontiers from
-<a class="lec" href="../e5-architecture-optimization/index.html" title="Architecture, optimizers, numerics">Lecture 5</a>.</strong>
+<a class="lec" href="../e5-architecture-optimization/index.html" title="Faster and cheaper self-supervised pretraining of vision models, Lecture 5">Lecture 5</a>.</strong>
 Weight generation trains a generative model on checkpoints and samples
 new weights instead of training them. p-diff worked on <span
 class="claim" src="2402.13144v3#S3.SS2.SSS0.Px2.p1">5 small,
@@ -2804,6 +2804,6 @@ which the 8.4× was measured.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.12 · 2026-12-09 · 165 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.13 · 2026-12-09 · 165 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -416,7 +416,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Five modelling layers and three shear regimes in thrombosis</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The bottlenecks named here are
 what the methods of the later lectures target:</p></details>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
@@ -537,16 +537,24 @@ collects the evidence,
 questions.</p>
 
 <ul>
-<li>t2: surrogates and neural operators for the cost of the cellular and
-vessel layers.</li>
-<li>t3: physics-informed networks and inverse estimation for unknown
-parameters such as rate constants and clot permeability.</li>
-<li>t4: learned constitutive laws and geometric deep learning for clot
-mechanics and patient anatomy.</li>
-<li>t5: multi-fidelity methods, uncertainty quantification, and coupling
-across layers.</li>
-<li>t6 and t7: the clinical sites and devices.</li>
-<li>t8: the credibility evidence a model needs before it informs a
+<li><a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>:
+surrogates and neural operators for the cost of the cellular and vessel
+layers.</li>
+<li><a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>:
+physics-informed networks and inverse estimation for unknown parameters
+such as rate constants and clot permeability.</li>
+<li><a class="lec" href="../t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture 4</a>:
+learned constitutive laws and geometric deep learning for clot mechanics
+and patient anatomy.</li>
+<li><a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>:
+multi-fidelity methods, uncertainty quantification, and coupling across
+layers.</li>
+<li><a class="lec" href="../t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">Lecture 6</a>
+and
+<a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">Lecture 7</a>:
+the clinical sites and devices.</li>
+<li><a class="lec" href="../t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">Lecture 8</a>:
+the credibility evidence a model needs before it informs a
 decision.</li>
 </ul>
 <section id="background-blood-clots-and-flow-near-a-wall"
@@ -980,7 +988,8 @@ stress in the impeller <span class="claim"
 src="pmc_PMC9499893#p61">accumulate downstream in recirculation regions
 around the
 diffusor</span><sup class="sn-ref"><a href="#note-9" title="Blum et al. 2022 (rotary blood pumps), Discussion">9b</a></sup>,
-so high and low shear act one after the other (t7).
+so high and low shear act one after the other
+(<a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">Lecture 7</a>).
 <a class="lec self" href="#three-shear-regimes">§3</a> lists the
 low-shear sites.</p>
 <p>The geometry downstream of a narrowing also matters at high shear,
@@ -1211,7 +1220,10 @@ larger openings and multiple connecting tears, the extent of these
 regions is reduced, with a lower probability for flow recirculation,
 stasis, and a long residence
 time</span><sup class="sn-ref"><a href="#note-15" title="Menichini and Xu 2016, Section 3.2 Wall shear distribution and platelet activation">15a</a></sup>.
-t6 treats the left atrium and aortic dissection, t7 devices.</p>
+<a class="lec" href="../t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">Lecture 6</a>
+treats the left atrium and aortic dissection,
+<a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">Lecture 7</a>
+devices.</p>
 <h3 id="activated-platelets-at-arterial-shear">Activated platelets at
 arterial shear</h3>
 <p>In ordinary arterial flow, platelets that touch exposed collagen are
@@ -1272,8 +1284,9 @@ E(\dot\gamma) = \begin{cases} 1, &amp; \dot\gamma \le 3000\ \mathrm{s^{-1}}, \\ 
 <p>The attachment rate of a platelet is proportional to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
 at its local shear rate, multiplied by factors for the platelet’s
-activation (t3,
-<a class="lec self" href="#layer-1-coagulation-biochemistry">§5</a>,
+activation
+(<a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>,
+<a class="lec" href="../t3-physics-in-the-loss/index.html#embedded-neural-sub-models-in-a-mechanistic-solver" title="Physics in the loss, section 5">§5</a>,
 gives the full rule). The 3,000 s⁻¹ threshold, not the 8,000 s⁻¹ one,
 explains the running example
 (<a class="lec self" href="#wall-shear-rate-in-a-stenosed-vessel">§2</a>).
@@ -1510,8 +1523,9 @@ multiscale approach enables the seamless integration of
 individual-specific models for platelet signalling and activation
 without requiring changes to its other
 components</span><label id="note-21" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p5">Shankar, Sinno and Diamond 2025, Introduction</a></span></span>.
-The neural-operator surrogates of t2 are the learned form of this
-link.</p>
+The neural-operator surrogates of
+<a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>
+are the learned form of this link.</p>
 <p><strong>Downward coupling through flow conditions.</strong> A field
 computed at a higher layer is imposed as an input below: the local wall
 shear rate selects the adhesion rule
@@ -1547,7 +1561,7 @@ Two-way coupling is the most faithful and the most expensive, because
 the slowly evolving layer has to be advanced at the fast layer’s time
 step unless the time steps are decoupled
 (<a class="lec self" href="#layer-2-platelets-and-red-cells">§6</a>,
-t5).</p>
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>).</p>
 </section>
 <section id="layer-1-coagulation-biochemistry" class="core">
 <h2>5. Layer 1: coagulation biochemistry</h2>
@@ -1813,7 +1827,8 @@ simulations</span><sup class="sn-ref"><a href="#note-28" title="Same paper as no
 and the ratio of the two estimates gives the paper’s <span class="claim"
 src="doi_10.1371_journal.pcbi.1011583#p53">speedup of about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>φ</mi><mi>/</mi><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>/</mi><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mi>N</mi><mi>/</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">(\varphi/\theta)(N/p) &gt; N/p</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>
-(t5 treats the model and its measured speed-ups).</p>
+(<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>
+treats the model and its measured speed-ups).</p>
 <h3
 id="identifiability-of-rate-constants-and-wall-tissue-factor">Identifiability
 of rate constants and wall tissue factor</h3>
@@ -1846,8 +1861,9 @@ conclusion is that this need not prevent prediction: <span class="claim"
 src="2608.08165v2#S3.SS1.p3">ambiguous parameters can still support an
 unambiguous forecast if all compatible inputs predict the same
 future</span><sup class="sn-ref"><a href="#note-35" title="Shikhman et al. 2026, Section 3.1 Information required for a forecast">35b</a></sup>,
-within the specified model and observation tolerance. t3 treats
-inferring such inputs.</p>
+within the specified model and observation tolerance.
+<a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>
+treats inferring such inputs.</p>
 <h3 id="molecular-models-of-fibrin-and-vwf">Molecular models of fibrin
 and VWF</h3>
 <p>Below the cascade lie the molecules themselves: fibrin fibres that
@@ -1996,7 +2012,9 @@ completed run, and it is still five orders of magnitude short of the
 minutes over which a clot grows
 (<a class="lec self" href="#three-shear-regimes">§3</a>). This gap
 between the time step and the growth time of a clot motivates surrogates
-of single platelets (t2) and adaptive time stepping.</p>
+of single platelets
+(<a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>)
+and adaptive time stepping.</p>
 <h3 id="margination-bond-kinetics-and-deformable-cells">Margination,
 bond kinetics, and deformable cells</h3>
 <p>Before a platelet can stick it has to reach the wall. In flowing
@@ -2081,8 +2099,9 @@ and Yazdani et al. <span class="claim" src="2205.14121v1#p17">further
 applied the FCM method and correlated the adhesion force to local shear
 rates</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
 Red-cell deformation and haemolysis, the damage of red cells by shear in
-blood pumps, also belong to this layer. t7 treats them with the
-devices.</p>
+blood pumps, also belong to this layer.
+<a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">Lecture 7</a>
+treats them with the devices.</p>
 <h3 id="rule-based-platelet-models">Rule-based platelet models</h3>
 <p>A cheaper description drops the platelet’s shape. In Shankar and
 colleagues’ framework, a <span class="term"
@@ -2161,7 +2180,9 @@ limitations regarding correct stress accumulation in narrow gaps of the
 pump</span><sup class="sn-ref"><a href="#note-9" title="Blum et al. 2022 (rotary blood pumps), Discussion">9b</a></sup>,
 where few trajectories pass and gradients are steep. Eulerian
 alternatives solve transport equations for resting and activated
-platelets instead. t7 returns to devices.</p>
+platelets instead.
+<a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">Lecture 7</a>
+returns to devices.</p>
 <div class="details deep">
 <p><strong>Research note: qualifications to the layer-2
 figures.</strong> The 52 ps step is the finest of four adaptive platelet
@@ -2307,7 +2328,9 @@ and fitting is delicate: in the Maxwell model, <span class="claim"
 src="pmc_PMC4792371#p111">both the softening and the stiffening
 behaviours are influenced by both parameter
 sets</span><sup class="sn-ref"><a href="#note-56" title="van Kempen et al. 2016, Numerical procedures">56d</a></sup>.
-Learned constitutive laws (t4) target this bottleneck.</p>
+Learned constitutive laws
+(<a class="lec" href="../t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture 4</a>)
+target this bottleneck.</p>
 <h3 id="discrete-models-and-breakup">Discrete models and breakup</h3>
 <p>Continuum models average over the fibre network. Discrete models keep
 individual cells or fibres. The <span class="term"
@@ -2385,8 +2408,9 @@ scope: existing intraluminal-thrombus models <span class="claim"
 src="pmc_PMC4792371#p7">describe the mechanical properties of the clot
 during the long time scale of
 years</span><label id="note-63" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4792371/" target="_blank" rel="noopener" title="paragraph p7">van Kempen et al. 2016, Introduction</a></span></span>,
-whereas acute clots change within hours. t6 treats aneurysm
-thrombus.</p>
+whereas acute clots change within hours.
+<a class="lec" href="../t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">Lecture 6</a>
+treats aneurysm thrombus.</p>
 <div class="details deep">
 <p><strong>Research note: clot composition figures that could not be
 checked.</strong> Red, fibrin- and red-cell-rich clots are sometimes
@@ -2514,7 +2538,11 @@ Once trained, <span class="claim"
 src="doi_10.3389_fphys.2021.694945#p33">the prediction of ECAP maps
 pertaining to new unseen cases was
 instantaneous</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>,
-which is the trade the surrogates of t2 and t4 make.</p>
+which is the trade the surrogates of
+<a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>
+and
+<a class="lec" href="../t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture 4</a>
+make.</p>
 <p>Small devices force fine meshes. A flow diverter, a braided stent
 placed across a brain aneurysm, is <span class="claim"
 src="2106.05994v1#p3">a highly flexible, self-expanding porous tubular
@@ -2593,7 +2621,7 @@ fluid-structure interaction (FSI) modelling and was rather based only on
 CFD models, representing the worst-case scenario in terms of
 thrombogenic
 risk</span><label id="note-73" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7813235/" target="_blank" rel="noopener" title="paragraph p28">Plitman Mayo et al. 2020 (valve-in-valve leaflet thrombosis), 4. Discussion</a></span></span>
-(t7).</p>
+(<a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">Lecture 7</a>).</p>
 <h3 id="fixed-and-moving-walls-in-the-left-atrium">Fixed and moving
 walls in the left atrium</h3>
 <p>For the left atrium, García-Villalba and colleagues compared
@@ -2666,8 +2694,11 @@ flow, <span class="claim" src="2004.07035v1#p17">whereas the choice of
 outlet boundary condition affects larger regions of the flow in the
 aorta</span><label id="note-78" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2004.07035v1#p17" target="_blank" rel="noopener" title="paragraph p17">Ferdian et al. 2020, Section 2.1 Generating Training Data</a></span></span>.
 This is that paper’s summary of previous studies, not one of its own
-results. Uncertainty in these inputs propagates to every index above. t3
-and t5 treat inferring and bounding it.</p>
+results. Uncertainty in these inputs propagates to every index above.
+<a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>
+and
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>
+treat inferring and bounding it.</p>
 <p>The wall itself matters most where it moves a lot or is torn. In
 aortic dissection the false lumen
 (<a class="lec self" href="#three-shear-regimes">§3</a>) is bounded by a
@@ -2677,7 +2708,9 @@ and the compliant nature of aortic walls have an important role in
 modulating velocities and flow distribution between true and false
 lumen</span><label id="note-79" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://link.springer.com/content/pdf/10.1007/s00285-016-0986-4.pdf" target="_blank" rel="noopener" title="paragraph p67">Menichini and Xu 2016, Section 4 Discussion</a></span></span>,
 as the authors of a rigid two-dimensional study note of their own
-simplification. t6 treats dissection in detail.</p>
+simplification.
+<a class="lec" href="../t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">Lecture 6</a>
+treats dissection in detail.</p>
 <div class="details deep">
 <p><strong>Research note: numbers that could not be checked.</strong>
 Three figures often quoted for this layer come from works that were not
@@ -2802,8 +2835,11 @@ previously reported in three clinical
 trials</span><sup class="sn-ref"><a href="#note-83" title="Sarrami-Foroushani et al. 2021 (FD-PASS), In-silico trial of intracranial flow diverters replicates and expands insights from conve…">83a</a></sup>.
 The trial predicts a device outcome (aneurysm occlusion, read from a
 flow-reduction threshold) from layer-4 simulations, without modelling
-the clot itself. t6 returns to it, and t8 to the evidence such a trial
-needs before it informs a decision.</p>
+the clot itself.
+<a class="lec" href="../t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">Lecture 6</a>
+returns to it, and
+<a class="lec" href="../t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">Lecture 8</a>
+to the evidence such a trial needs before it informs a decision.</p>
 <p>Two European projects build the components of such trials for
 thrombotic disease and cardiac devices. The INSIST project on acute
 ischaemic stroke lists among its publications <span class="claim"
@@ -2821,8 +2857,11 @@ drugs</span><label id="note-85" for="sn-225" class="margin-toggle sidenote-numbe
 through <span class="claim" src="doi_10.54050_prj1921403#p41">three
 different use cases (active implants, passive implants, and
 drugs)</span><sup class="sn-ref"><a href="#note-85" title="SimCardioTest 2024, Conclusion">85b</a></sup>.
-Neither source reports trial outcomes. t7 and t8 return to both
-projects.</p>
+Neither source reports trial outcomes.
+<a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">Lecture 7</a>
+and
+<a class="lec" href="../t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">Lecture 8</a>
+return to both projects.</p>
 <p>Outcomes at this layer also include events in devices and aneurysms.
 After transcatheter aortic valve implantation, <span class="claim"
 src="pmc_PMC7813235#p3">subclinical leaflet thrombosis has been
@@ -2839,8 +2878,11 @@ rupture risk but remain underused clinically due to the high
 computational cost of traditional CFD
 methods</span><label id="note-87" for="sn-229" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="paragraph p1">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), abstract</a></span></span>
 (CFD: computational fluid dynamics). Pump thrombosis in ventricular
-assist devices belongs to the same layer. t6 treats aneurysms, t7 valves
-and pumps.</p>
+assist devices belongs to the same layer.
+<a class="lec" href="../t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">Lecture 6</a>
+treats aneurysms,
+<a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">Lecture 7</a>
+valves and pumps.</p>
 <h3 id="maturity-across-the-layers">Maturity across the layers</h3>
 <p>At layers 1 to 4, a fast model is judged against the reference solver
 it replaces or accelerates. The reported errors are a few per cent for
@@ -2860,8 +2902,9 @@ fully trained network on complete platelet
 trajectories</span><label id="note-88" for="sn-231" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-231" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Laudato 2025 (capillary numbers)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.20341v1#S4.p1" target="_blank" rel="noopener" title="Laudato 2025 (capillary numbers), Section 4 Per-capillary Number Analysis">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.20341v1#S4.p2" target="_blank" rel="noopener" title="Laudato 2025 (capillary numbers), Section 4 Per-capillary Number Analysis">§4, ¶2</a></span></span>,
 so about nine in ten of the evaluated points were also training points.
 The paper does not report the error on the held-out 10% separately, and
-these figures measure fit and interpolation together (t2
-<a class="lec self" href="#layer-2-platelets-and-red-cells">§6</a>
+these figures measure fit and interpolation together
+(<a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>
+<a class="lec" href="../t2-surrogates-operators/index.html#a-deeponet-for-a-deforming-platelet" title="Surrogates and neural operators, section 6">§6</a>
 discusses this). The authors’ reading is that <span class="claim"
 src="2506.20341v1#S4.p2">the interpolation results reported here
 therefore represent the surrogate’s expected accuracy when embedded in
@@ -2901,7 +2944,9 @@ for nine species in a two-dimensional idealised aneurysm with <span
 class="claim" src="doi_10.1371_journal.pcbi.1011583#p113">the Reynolds
 (Re = 500) and Womersley (α = 10)
 numbers</span><label id="note-90" for="sn-238" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-238" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="paragraph p113">Guerrero-Hurtado et al. 2023, Discussion</a></span></span>
-of a saccular aneurysm (t5). The <span class="term"
+of a saccular aneurysm
+(<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>).
+The <span class="term"
 data-def="Wo = R sqrt(omega/nu), the ratio of a pulsatile flow’s unsteady inertia to viscous forces (R vessel radius, omega angular frequency of the pulse, nu kinematic viscosity); large values mean a flatter, phase-lagged velocity profile."
 tabindex="0">Womersley number</span> compares the unsteady inertia of a
 pulsatile flow with its viscous forces.</li>
@@ -2986,8 +3031,11 @@ only as good as its inputs and closures
 (<a class="lec self" href="#layer-1-coagulation-biochemistry">§5</a>–<a class="lec self" href="#layer-4-vessel-scale-haemodynamics">§8</a>).
 A surrogate error also says nothing about the patient outcome. Turning
 fast models into tools for patients requires the uncertainty
-quantification and error composition of t5 and the credibility evidence
-of t8, not only faster solvers.</p>
+quantification and error composition of
+<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>
+and the credibility evidence of
+<a class="lec" href="../t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">Lecture 8</a>,
+not only faster solvers.</p>
 <div class="details deep">
 <p><strong>Research note: claims at this layer that could not be
 checked.</strong> A review of 53 machine-learning studies on
@@ -2995,7 +3043,8 @@ oral-anticoagulant dosing was not read. It is reported to find that 4 of
 the 53 studies met all essential model-building criteria and that 2 were
 validated prospectively on external data and 12 retrospectively. These
 counts were not checked and are not used. The FDA guidance on assessing
-the credibility of computational models was not read here either. t8
+the credibility of computational models was not read here either.
+<a class="lec" href="../t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">Lecture 8</a>
 treats credibility. The 35.3% sometimes quoted for the DVT review is
 6/17 computed, not a figure printed in the paper. Error ranges quoted
 together for many methods (“0.4%–3.4%, peaks 7.6%–15%”) mix metrics from
@@ -3517,6 +3566,6 @@ device.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.13 · 2026-12-09 · 247 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.14 · 2026-12-09 · 247 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -429,25 +429,30 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Diffusion and flow models as policies</h1>
 <p class="subtitle">reinforcement learning for image and video generators</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
-<details class="related"><summary>Related lectures</summary><p>P4.2 (<code>p4-2-rl</code>) treats
-RL for CT report generation with language models. Its background,
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="3D chest CT vision–language models, P4.2">“RL post-training”</a>
+(<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="“RL post-training”">RL post-training</a>)
+treats RL for CT report generation with language models. Its background,
 <a class="lec self" href="#diffusion-and-flow-generators-in-brief">§1</a>
 (PPO to GRPO and the variants DAPO, Dr. GRPO, and RLOO), and
 <a class="lec self" href="#flow-grpo-from-ode-to-sde">§3</a> (offline
 preference optimisation, DPO, and its variants) have the longer
-derivations that this lecture only summarises. In this series, r2
-(<a class="lec" href="../r2-methods-credit-control/index.html" title="Repairs and likelihood-free control">r2-methods-credit-control</a>)
+derivations that this lecture only summarises. In this series,
+<a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>
+(<a class="lec" href="../r2-methods-credit-control/index.html" title="Lecture 2">Repairs and likelihood-free control</a>)
 covers the repairs of the methods in
 <a class="lec self" href="#flow-grpo-from-ode-to-sde">§3</a> and
 <a class="lec self" href="#dancegrpo-shared-noise-fewer-steps-video">§4</a>
 (credit assignment across steps, tree-shaped rollouts, mixed
 deterministic and random sampling) and the methods that need no
-likelihood, such as DiffusionNFT and Adjoint Matching. r3
-(<a class="lec" href="../r3-beyond-diffusion/index.html" title="Beyond diffusion">r3-beyond-diffusion</a>)
+likelihood, such as DiffusionNFT and Adjoint Matching.
+<a class="lec" href="../r3-beyond-diffusion/index.html" title="Reinforcement learning for vision models, Lecture 3">Lecture 3</a>
+(<a class="lec" href="../r3-beyond-diffusion/index.html" title="Lecture 3">Beyond diffusion</a>)
 covers token-based image generators, rewards without language in more
-depth, and RL for perception models. r4
-(<a class="lec" href="../r4-what-rl-changes/index.html" title="What reinforcement learning changes">r4-what-rl-changes</a>)
+depth, and RL for perception models.
+<a class="lec" href="../r4-what-rl-changes/index.html" title="Reinforcement learning for vision models, Lecture 4">Lecture 4</a>
+(<a class="lec" href="../r4-what-rl-changes/index.html" title="Lecture 4">What reinforcement learning changes</a>)
 asks what RL changes in a generator: reward hacking, whether RL sharpens
 or adds capability, best-of-N sampling, and steering at inference
 time.</p></details>
@@ -461,7 +466,8 @@ a coloured underline are claims taken from a paper; hover to see the
 passage they rest on. This is the first lecture of the series on
 reinforcement learning for vision models; it assumes supervised deep
 learning and no reinforcement learning. Readers of the CT series will
-find the language-model side in P4.2.</em></p>
+find the language-model side in
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="3D chest CT vision–language models, P4.2">“RL post-training”</a>.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A text-to-image model trained on captioned images learns to produce
 images that look like its training data. It does not learn to put three
@@ -572,8 +578,9 @@ model to predict the expected score.
 for four images.</p>
 </div>
 <p>This section collects the RL that the rest of the lecture assumes.
-P4.2 derives the same material for language models at greater length:
-its background section for the policy gradient and the KL penalty, its
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="3D chest CT vision–language models, P4.2">“RL post-training”</a>
+derives the same material for language models at greater length: its
+background section for the policy gradient and the KL penalty, its
 <a class="lec self" href="#diffusion-and-flow-generators-in-brief">§1</a>
 for PPO, GRPO, and the variants DAPO (decoupled clip and dynamic
 sampling), Dr. GRPO, and RLOO, and its
@@ -810,8 +817,8 @@ rewards as each sample’s baseline,
 because <span class="claim" src="2402.14740v2#S2.SS3.p1">the rewards for
 each sample can serve all other samples as a
 baseline</span><label id="note-9" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.14740v2#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">Ahmadian et al. 2024, Section 2.3 REINFORCE Leave-One-Out (RLOO)</a></span></span>.
-P4.2
-<a class="lec self" href="#diffusion-and-flow-generators-in-brief">§1</a>
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="3D chest CT vision–language models, P4.2">“RL post-training”</a>
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html#from-ppo-to-grpo" title="RL post-training, section 1">§1</a>
 treats these variants and DAPO in full. Flow-GRPO and DanceGRPO use the
 original GRPO normalisation.</p>
 <h3 id="the-kl-penalty-and-the-reference-model">The KL penalty and the
@@ -875,9 +882,10 @@ algorithms</span><label id="note-13" for="sn-17" class="margin-toggle sidenote-n
 DPO needs the log-probability of whole outputs, which a diffusion model
 does not provide.
 <a class="lec self" href="#methods-that-need-no-per-step-likelihood">§5</a>
-shows how Diffusion-DPO works around this. P4.2
-<a class="lec self" href="#flow-grpo-from-ode-to-sde">§3</a> derives DPO
-and its variants.</p>
+shows how Diffusion-DPO works around this.
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="3D chest CT vision–language models, P4.2">“RL post-training”</a>
+<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html#offline-preference-optimisation" title="RL post-training, section 3">§3</a>
+derives DPO and its variants.</p>
 </section>
 <section id="diffusion-and-flow-generators-in-brief" class="core">
 <h2>1. Diffusion and flow generators in brief</h2>
@@ -1206,8 +1214,9 @@ that <span class="claim" src="2305.13301v4#A1.p3">existing solutions,
 including KL-regularisation, may be empirically equivalent to early
 stopping</span><sup class="sn-ref"><a href="#note-33" title="Black et al. 2023, Appendix A Overoptimization">33b</a></sup>
 and selected checkpoints by hand as the reference for their qualitative
-results. r4
-(<a class="lec" href="../r4-what-rl-changes/index.html" title="What reinforcement learning changes">r4-what-rl-changes</a>)
+results.
+<a class="lec" href="../r4-what-rl-changes/index.html" title="Reinforcement learning for vision models, Lecture 4">Lecture 4</a>
+(<a class="lec" href="../r4-what-rl-changes/index.html" title="Lecture 4">What reinforcement learning changes</a>)
 treats reward hacking across the field.</p>
 <h3 id="dpok-the-same-gradient-with-a-kl-bound">DPOK: the same gradient
 with a KL bound</h3>
@@ -1920,8 +1929,9 @@ for learning foundational generative
 patterns</span><sup class="sn-ref"><a href="#note-66" title="Xue et al. 2025a, Section 3.6 Ablation Study">66c</a></sup>,
 but training only on them was worse than training on the full sequence.
 Which steps to train, and how to give each step its own credit instead
-of the image’s advantage, is a main topic of r2
-(<a class="lec" href="../r2-methods-credit-control/index.html" title="Repairs and likelihood-free control">r2-methods-credit-control</a>).</p>
+of the image’s advantage, is a main topic of
+<a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>
+(<a class="lec" href="../r2-methods-credit-control/index.html" title="Lecture 2">Repairs and likelihood-free control</a>).</p>
 <p><strong>Classifier-free guidance.</strong> Many text-to-image models
 are sampled with <span class="term"
 data-def="A sampling trick for conditional generators: run the network with and without the condition (for example the prompt) and extrapolate from the unconditional towards the conditional prediction, which strengthens adherence to the condition."
@@ -2052,8 +2062,9 @@ src="2505.07818v4#S3.SS2.p2">DanceGRPO effectively adapts to this
 discretised reward
 distribution</span><sup class="sn-ref"><a href="#note-78" title="Xue et al. 2025a, Section 3.2 Text-to-Image Generation">78b</a></sup>,
 which suggests that a rule-like reward that only says pass or fail can
-drive the same algorithm. r4 compares RL with best-of-N sampling at
-inference.</p>
+drive the same algorithm.
+<a class="lec" href="../r4-what-rl-changes/index.html" title="Reinforcement learning for vision models, Lecture 4">Lecture 4</a>
+compares RL with best-of-N sampling at inference.</p>
 </details>
 </section>
 <section id="methods-that-need-no-per-step-likelihood" class="core">
@@ -2211,7 +2222,8 @@ samples, among them DiffusionNFT, which <span class="claim"
 src="2509.16117v2#abstract">optimises diffusion models directly on the
 forward process via flow
 matching</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>,
-are treated in r2.</p>
+are treated in
+<a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>.</p>
 </details>
 <h3 id="comparison-of-the-methods">Comparison of the methods</h3>
 <table>
@@ -2360,7 +2372,8 @@ we cannot simply use
 for time
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≠</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">t \neq T</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-86" title="Uehara et al. 2024, Section 4.1 Importance of KL Regularization">86d</a></sup>.
 Adjoint Matching, the algorithm built on the memoryless schedule, is
-covered in r2.</p>
+covered in
+<a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>.</p>
 </details>
 </section>
 <section id="sources-of-reward" class="core">
@@ -2473,8 +2486,8 @@ structured predictions, in <span class="claim"
 src="2302.08242v1#abstract">object detection, panoptic segmentation,
 colourisation and image
 captioning</span><label id="note-95" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2302.08242v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Pinto et al. 2023, abstract</a></span></span>.
-r3
-(<a class="lec" href="../r3-beyond-diffusion/index.html" title="Beyond diffusion">r3-beyond-diffusion</a>)
+<a class="lec" href="../r3-beyond-diffusion/index.html" title="Reinforcement learning for vision models, Lecture 3">Lecture 3</a>
+(<a class="lec" href="../r3-beyond-diffusion/index.html" title="Lecture 3">Beyond diffusion</a>)
 covers RL for perception.</p>
 <p>One case fits none of these: DRL <span class="claim"
 src="2606.19162v1#S1.p5">trains a discriminator to estimate the density
@@ -2704,7 +2717,8 @@ which in their account suppresses reward hacking. Token-based generators
 such as AR-GRPO and Mask-GRPO (the latter’s <span class="claim"
 src="2510.13418v2#S2.F2">reward is got from
 CLIP</span><label id="note-99" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.13418v2#S2.F2" target="_blank" rel="noopener" title="paragraph S2.F2">Luo et al. 2025a, Figure 2</a></span></span>)
-are the subject of r3.</p>
+are the subject of
+<a class="lec" href="../r3-beyond-diffusion/index.html" title="Reinforcement learning for vision models, Lecture 3">Lecture 3</a>.</p>
 <h3 id="image-editing">Image editing</h3>
 <p>Instruction-based editing (an input image and a text instruction,
 such as “make the sky stormy”) is a natural target for RL, since a good
@@ -2751,12 +2765,14 @@ training framework of UniWorld-V2, instead <span class="claim"
 src="2510.16888v3#abstract">employs a Multimodal Large Language Model as
 a unified, training-free reward model, leveraging its output
 logits</span><label id="note-101" for="sn-215" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.16888v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Li et al. 2025f, abstract</a></span></span>,
-and trains with DiffusionNFT (r2). Before these, Diffusion-DPO tested
-its preference-tuned SDXL on editing without editing-specific training:
-on TEdBench, a benchmark of 100 real images with editing texts, using
-SDEdit (which adds noise to the input image and denoises it under the
-new text), <span class="claim" src="2311.12908v1#S5.SS3.p1">DPO-SDXL is
-preferred 65% of the time, SDXL 24%, with 11%
+and trains with DiffusionNFT
+(<a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>).
+Before these, Diffusion-DPO tested its preference-tuned SDXL on editing
+without editing-specific training: on TEdBench, a benchmark of 100 real
+images with editing texts, using SDEdit (which adds noise to the input
+image and denoises it under the new text), <span class="claim"
+src="2311.12908v1#S5.SS3.p1">DPO-SDXL is preferred 65% of the time, SDXL
+24%, with 11%
 draws</span><label id="note-102" for="sn-216" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2311.12908v1#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Wallace et al. 2023, Section 5.3 Image-to-Image Editing</a></span></span>.
 All three condition on a text instruction. EditScore and Edit-R1 also
 use language models as rewards, and Diffusion-DPO learns from human
@@ -2821,8 +2837,10 @@ reports that <span class="claim"
 src="2509.23958v1#S5.SS1.SSS0.Px1.p1">about 1,000 training samples are
 sufficient for the model to
 converge</span><sup class="sn-ref"><a href="#note-103" title="Ye et al. 2025, Section 5.1 Setups, ‘Implementation Detail’">103d</a></sup>.
-r3 covers them in depth. r4 asks whether such rewards are harder to
-game.</p>
+<a class="lec" href="../r3-beyond-diffusion/index.html" title="Reinforcement learning for vision models, Lecture 3">Lecture 3</a>
+covers them in depth.
+<a class="lec" href="../r4-what-rl-changes/index.html" title="Reinforcement learning for vision models, Lecture 4">Lecture 4</a>
+asks whether such rewards are harder to game.</p>
 </section>
 <section id="evidence" class="core">
 <h2>7. Evidence</h2>
@@ -2983,8 +3001,10 @@ diversity collapse on PickScore
 (<a class="lec self" href="#flow-grpo-from-ode-to-sde">§3</a>).
 DanceGRPO adds a human evaluation. DDPO documents its failures
 qualitatively and selects checkpoints by hand. None of the papers read
-reports variation across training seeds. r4 treats reward hacking and
-the question of what RL changes in a generator.</p>
+reports variation across training seeds.
+<a class="lec" href="../r4-what-rl-changes/index.html" title="Reinforcement learning for vision models, Lecture 4">Lecture 4</a>
+treats reward hacking and the question of what RL changes in a
+generator.</p>
 <h3 id="comparability">Comparability</h3>
 <p>Most comparisons between methods are made across papers. A survey of
 flow matching in RL, compiling in one table results on SD3.5-M, notes
@@ -3350,6 +3370,6 @@ PickScore, removing KL collapses diversity.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-09 · 218 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-09 · 218 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
