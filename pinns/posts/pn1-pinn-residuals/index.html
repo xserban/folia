@@ -411,7 +411,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Physics-informed networks</h1>
 <p class="subtitle">residuals, error, and stability</p>
-<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>
 (neural operators and physics-informed operators),
@@ -422,11 +422,11 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
 (uncertainty and identifiability statistics),
 <a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
-(benchmarks, baselines, and cost). In the thrombosis series,
-<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture “Physics in the loss”</a>
+(benchmarks, baselines, and cost). In the thrombosis series, lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Physics in the loss”</a>
 applies the same loss to clotting inverse problems and compares a soft
-penalty with a hard constraint, and
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+penalty with a hard constraint, and lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
 (<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#flow-in-time-on-meshes-and-on-centrelines" title="Constitutive and geometric learning, section 7">§7</a>)
 contrasts explicit and implicit time stepping for surrogates rolled out
 in time, a different notion of stability from that of
@@ -460,7 +460,7 @@ what cannot (pressure and wall parameters). The question is how to use
 that model to fill in the missing quantities, and how far to trust the
 answer.</p>
 <p>A <span class="term"
-data-def="Physics-informed neural network: a network of the coordinates trained so that its output satisfies a differential equation, by penalising the equation’s residual at sample points (lecture pn1)."
+data-def="Physics-informed neural network: a network of the coordinates trained so that its output satisfies a differential equation, by adding the equation’s residual at sample points to the loss as a penalty (a soft constraint), as well as fitting data (lecture pn1)."
 tabindex="0">physics-informed neural network</span> (PINN) is one
 answer. It represents the unknown fields by a neural network of space
 and time and trains it to do two things at once: match the few
@@ -469,7 +469,7 @@ data-def="Partial differential equation: an equation relating a function of seve
 tabindex="0">partial differential equations</span> (PDEs) at many chosen
 points. The amount by which the network fails to satisfy an equation at
 a point is the <span class="term"
-data-def="What is left when a candidate solution is substituted into an equation: L[u] − f for the interior equation, B[u] − g at the boundary. It is zero for an exact solution."
+data-def="What is left when a candidate solution is substituted into an equation: L[u] − f for the interior equation, B[u] − g at the boundary; an equation written as ‘left side = 0’ has the left side as its residual. It is zero for an exact solution. Not to be confused with residual prediction or a residual connection."
 tabindex="0">residual</span>. The residual can be computed without
 knowing the solution, which is what makes the method attractive when
 boundary data are missing and when parameters or unmeasured fields are
@@ -655,7 +655,7 @@ the review of De Ryck and Mishra, a PDE is
 in a domain
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math>
 with <span class="term"
-data-def="The condition a solution must meet on the edge of the domain, for example zero velocity at a vessel wall (Dirichlet) or a prescribed flux (Neumann)."
+data-def="The condition a solution must meet on the edge of its domain: a prescribed value (Dirichlet, for example zero velocity at a vessel wall or the velocity profile at an inlet) or a prescribed flux (Neumann). Without boundary conditions a differential equation has many solutions."
 tabindex="0">boundary conditions</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℬ</mi><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">\mathcal{B}[u] = g</annotation></semantics></math>
 on its boundary, where for time-dependent problems the boundary operator
@@ -691,7 +691,7 @@ small error.</p>
 <p>A forward problem computes the solution from complete inputs
 (coefficients, source, and boundary and initial data). An <span
 class="term"
-data-def="A problem in which some inputs of a model (parameters, sources, boundary or initial data) are unknown and are inferred from measurements of its output."
+data-def="A problem in which some inputs of a model (parameters, sources, boundary or initial data, hidden fields) are unknown and are inferred from measurements of its output, as opposed to the forward problem of computing the output from known inputs."
 tabindex="0">inverse problem</span> arises when some inputs are missing:
 <span class="claim" src="2402.10926v1#S2.SS1.SSS2.p1">as a result, the
 forward problem can not be solved
@@ -747,14 +747,14 @@ that then also
 This lecture is about when that hope is justified.</p>
 <p>The residual is a function. In practice it is evaluated at a finite
 set of <span class="term"
-data-def="A point of the domain at which the residual of the differential equation is evaluated during training. The residual loss is the mean of the squared residuals over the collocation points."
+data-def="A point of the domain at which the residual of the differential equation is evaluated during training or solving. The residual loss is the mean of the squared residuals over the collocation points."
 tabindex="0">collocation points</span> and its square averaged, which is
 a <span class="term"
 data-def="Approximating an integral by a weighted sum of the integrand at chosen points, for example the mean over random points (Monte Carlo) or a fixed rule on a grid."
 tabindex="0">quadrature</span> of the integral of the squared residual.
 Evaluating it needs derivatives of the network output with respect to
 its inputs, position and time. <span class="term"
-data-def="Computing exact derivatives of a program, such as a network’s output with respect to its inputs, by applying the chain rule to each elementary operation. It has no step-size error, unlike finite differences."
+data-def="Computing exact derivatives of a program, such as a network’s output with respect to its inputs or parameters, by applying the chain rule to each elementary operation. It has no step-size error, unlike finite differences. Backpropagation is its reverse mode."
 tabindex="0">Automatic differentiation</span> provides them exactly,
 without a <span class="term"
 data-def="A subdivision of a domain into small elements (triangles, tetrahedra); the corners of the elements are its nodes. Finite-element solvers compute their solution on a mesh."
@@ -1000,7 +1000,7 @@ the characteristic time scale of blood flow in large vessels (
 s
 )</span><sup class="sn-ref"><a href="#note-13" title="Bertaglia and Cabini 2026, Section 2.1 Multiscale viscoelastic blood flow model, ‘Physiological relevance of the asy…">13c</a></sup>.
 A term divided by a number that small is <span class="term"
-data-def="Of an equation: terms acting on very different time scales, here a wall law with a relaxation time much shorter than the cardiac cycle. A stiff term can dominate a residual loss."
+data-def="Numerical sense: a system of differential equations whose terms act on time scales that differ by orders of magnitude. Explicit integrators then need steps below about twice the fastest time scale (Δt &lt; 2/k for a decay at rate k, that is Δt &lt; 2/|λ| for y′ = λy), even after the fast process has finished, and in a residual loss a stiff term can dominate. Example: a wall law with a relaxation time much shorter than the cardiac cycle (pn1). The word has two other senses: see training stiffness and mechanical stiffness."
 tabindex="0">stiff</span>, and that stiffness is the reason the anchor
 rewrites one residual
 (<a class="lec self" href="#residual-formulations-strong-weak-and-variational">§3</a>,
@@ -1518,7 +1518,7 @@ then be far from sharp (our reading of the formula).</p>
 <p>For linear equations there is a second route. Write the equation as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∂</mi><mi>t</mi></msub><mi>u</mi><mo>=</mo><mi mathvariant="script">𝒜</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\partial_t u = \mathcal{A} u</annotation></semantics></math>.
 A <span class="term"
-data-def="A family of operators S(t), t ≥ 0, with S(0) = I and S(t + s) = S(t)S(s), that advances the solution of a linear evolution equation u′ = Au by time t. The operator A is its generator."
+data-def="For an autonomous evolution, with coefficients and forcing held fixed, advancing a state u by t and then by s gives the same state as advancing it by t + s at once: S(s, S(t, u)) = S(t + s, u), with S(0, u) = u. The family of operators S(t), t ≥ 0, is a semigroup; for a linear equation u′ = Au the operator A is its generator."
 tabindex="0">semigroup</span> is a family of operators
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{S}(t)</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t \ge 0</annotation></semantics></math>,
@@ -1876,7 +1876,7 @@ whose speed is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>−</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(1/2 - 0)/(1 - 0) = 1/2</annotation></semantics></math>
 (our check).</p>
 <p>An <span class="term"
-data-def="An extra admissibility inequality that selects one weak solution of a conservation law, the one that is the limit of vanishing viscosity. Without it weak solutions are not unique."
+data-def="An extra admissibility condition that selects the physically relevant weak solution of a conservation law (for example that entropy does not decrease across a shock), because the weak form alone has several solutions."
 tabindex="0">entropy condition</span> chooses between them. The wPINN
 paper <span class="claim" src="2207.08483v1#S2.SS1.p3">considers the
 so-called Kruzkhov entropy
@@ -2008,7 +2008,7 @@ law</span><sup class="sn-ref"><a href="#note-40" title="Bertaglia and Pareschi 2
 called the <span class="term"
 data-def="The scaling in which the relaxation time goes to zero and the instantaneous modulus to infinity while the wall viscosity stays finite. The limit equation is parabolic, in contrast to the elastic, hyperbolic scaling."
 tabindex="0">diffusive scaling</span> of the <span class="term"
-data-def="A viscoelastic model of a spring and a damper in parallel, σ = Eε + η dε/dt. A sudden load is first carried by the damper, and the strain then creeps toward its elastic value."
+data-def="A viscoelastic model of a spring and a damper (dashpot) in parallel, σ = Eε + η dε/dt. A sudden load is first carried by the damper, and the strain then creeps toward its elastic value; the material deforms with a delay and returns fully when unloaded."
 tabindex="0">Kelvin–Voigt model</span>.</p>
 <p>How the equilibrium system arises can be derived in four lines, by an
 expansion of <span class="term"
@@ -2760,7 +2760,7 @@ only through
 doubling both leaves every velocity unchanged. A whole measured profile
 therefore identifies the ratio and nothing more, and one of the two must
 be supplied. This is structural <span class="term"
-data-def="Whether the data determine a parameter uniquely. Structural non-identifiability means that different parameter values give exactly the same observations, whatever the noise."
+data-def="Whether the unknown parameters of a model are determined by data. Structural: ideal, noise-free data determine them uniquely, and structurally non-identifiable parameters can be changed together without changing any output. Practical: the data actually available, with their noise, determine them to useful precision. Locally, parameters are structurally identifiable when the Fisher information matrix has full rank."
 tabindex="0">non-identifiability</span>: no amount of noise-free
 velocity data fixes it. Lecture
 <a class="lec" href="../pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">Lecture 5</a>
@@ -2989,7 +2989,8 @@ src="1801.06637v1#S3.T1">4.78e-03, 2.64e-02, 1.09e-01, and
 for clean data and 1%, 2%, and 5% noise. Equation discovery is a pointer
 here. The rest of the lecture is about fields and parameters of a known
 equation.</p>
-<p><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture “Physics in the loss”</a>
+<p>Lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Physics in the loss”</a>
 applies the same joint training to clotting: inferring the permeability
 and stiffness of a clot, and how the placement of measurements limits
 what can be recovered.</p>
@@ -3150,7 +3151,7 @@ is a solution to Laplace’s equation on
 with Dirichlet boundary conditions
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>.</span><sup class="sn-ref"><a href="#note-77" title="De Ryck and Mishra 2024, Section 2.3 Physics-informed residuals and loss functions, ‘2.3.3 Variational formulation’">77b</a></sup>
 The Deep <span class="term"
-data-def="A way to solve a boundary-value problem by minimising an energy integral over trial functions. For second-order equations the energy contains only first derivatives of the solution."
+data-def="A way to solve a boundary-value problem by minimising an energy integral over trial functions. It applies only when the equation is the minimum condition of an energy (symmetric problems such as Poisson or linear elasticity; Navier–Stokes has no such energy). For second-order equations the energy contains only first derivatives of the solution."
 tabindex="0">Ritz method</span> minimises the energy over networks,
 <span class="claim" src="1710.00211v1#p1">a deep learning based method,
 the Deep Ritz Method, for numerically solving variational problems,
@@ -3742,8 +3743,8 @@ and the exponent
 named for each equation. This is stability of the PDE with respect to
 perturbations of its data. The stability of time-stepping schemes, which
 concerns how a numerical method propagates its own errors, is a
-different notion.
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+different notion. Lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
 (<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#flow-in-time-on-meshes-and-on-centrelines" title="Constitutive and geometric learning, section 7">§7</a>)
 touches on it for surrogates rolled out in time. The norms in which the
 residual terms are measured, and the bounded-inverse and inf-sup form of
@@ -4520,7 +4521,7 @@ under the assumption of a parabolic velocity profile to estimate the
 mean cross-sectional
 velocity</span><sup class="sn-ref"><a href="#note-108" title="Bertaglia and Cabini 2026, Section 2.4 APNN implementation and validation datasets, ‘Blood flow velocity’">108c</a></sup>.
 The 0.5 is the mean-to-centreline ratio of <span class="term"
-data-def="Steady flow of a Newtonian fluid in a straight rigid tube: a parabolic velocity profile, with flow rate proportional to the fourth power of the radius."
+data-def="Steady, fully developed flow of a Newtonian fluid in a straight rigid circular tube: the velocity profile is a parabola, the flow rate is proportional to the fourth power of the radius, and the wall shear rate is 4Q/(πR³)."
 tabindex="0">Poiseuille flow</span> in a tube (background section). A
 planar profile would give 2/3. Pulsatile flow in a large artery can have
 a blunter profile than either (lecture
@@ -4764,7 +4765,7 @@ architecture, not different models. The line at 1 is our addition.</p>
 classical solvers</h3>
 <p><strong>Forward problems.</strong> Grossmann and colleagues compared
 PINNs with the <span class="term"
-data-def="A classical PDE solver that divides the domain into elements, represents the solution by piecewise polynomials, and solves the weak form for their coefficients."
+data-def="A classical PDE solver that divides the domain into small elements, represents the solution on each by simple (piecewise polynomial) functions, and solves the weak form for their coefficients. It is a general discretisation method for fluids and solids alike; the term finite element analysis is the same method."
 tabindex="0">finite element method</span> on Poisson, Allen–Cahn, and
 Schrödinger equations. Their conclusion: <span class="claim"
 src="2302.04107v1#S7.p2">considering the solution time and accuracy,
@@ -4857,8 +4858,8 @@ arterial standard PINN’s relaxation time in the same way, as a
 hypothesis.</p>
 <p>The arterial study has no such classical baseline. Lecture
 <a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
-audits benchmarks and baselines.
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+audits benchmarks and baselines. Lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
 reports, for learned surrogates that are rolled out in time, that a
 physics loss alone does not remove the drift.</p>
 </section>
@@ -4906,7 +4907,7 @@ this lecture.</p>
 points and 10,000 collocation points</td>
 <td style="text-align: left;">exact solution</td>
 <td style="text-align: left;"><span class="term"
-data-def="The root-mean-square difference between a prediction and the reference, divided by the root-mean-square size of the reference."
+data-def="The norm of the prediction error divided by the norm of the true values, ||prediction − truth|| / ||truth||, over all points. On a uniform grid this is the root-mean-square difference divided by the root-mean-square size of the reference; on an irregular mesh the integral norm weights points by area or volume, which the plain nodal version ignores. The coronary WSS papers call it approximation error ε."
 tabindex="0">relative
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mn>2</mn></msup><annotation encoding="application/x-tex">L^2</annotation></semantics></math>
 error</span>
@@ -5489,6 +5490,6 @@ the soft-constrained loss
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.12 · 2026-12-09 · 295 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.14 · 2026-12-09 · 295 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -411,7 +411,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Optimisation and conditioning of physics-informed training</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The PINN loss and why training
 error dominates the error budget are in
 <a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>.
@@ -419,7 +419,8 @@ PINO and physics-informed DeepONet, used in
 <a class="lec self" href="#preconditioned-physics-informed-operator-losses">§6</a>
 as baselines, are in
 <a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>.
-<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture “Physics in the loss”</a>
+Lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Physics in the loss”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#physics-informed-neural-networks-the-law-as-a-penalty" title="Physics in the loss, section 2">§2</a>
 of the thrombosis-ai series works through what a single loss weight does
 on a one-dimensional advection–diffusion problem. The SOAP and Shampoo
@@ -635,7 +636,10 @@ and
 <ul>
 <li>the Péclet number
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>⋅</mo><mn>2</mn><mi>π</mi><mi>/</mi><mi>D</mi><mo>≈</mo><mn>1.9</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">U\cdot 2\pi/D \approx 1.9\times10^4</annotation></semantics></math>,
-so transport dominates diffusion by four orders of magnitude,</li>
+so transport dominates diffusion by four orders of magnitude over the
+segment (over the bolus width the number is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><msub><mi>σ</mi><mrow><mi>b</mi><mo>,</mo><mn>0</mn></mrow></msub><mi>/</mi><mi>D</mi><mo>=</mo><mn>600</mn></mrow><annotation encoding="application/x-tex">U\sigma_{b,0}/D = 600</annotation></semantics></math>,
+still two to three orders),</li>
 <li>the bolus travels round the segment
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4.77</mn></mrow><annotation encoding="application/x-tex">30/(2\pi) = 4.77</annotation></semantics></math>
 times,</li>
@@ -721,7 +725,7 @@ is trained on a sum of terms,</p>
 L(\theta) = \lambda_r L_r(\theta) + \lambda_{ic} L_{ic}(\theta) + \lambda_{bc} L_{bc}(\theta) + \lambda_d L_d(\theta),
 </annotation></semantics></math></p>
 <p>the mean squared PDE residual at <span class="term"
-data-def="A point of the domain at which the residual of the differential equation is evaluated during training. The residual loss is the mean of the squared residuals over the collocation points."
+data-def="A point of the domain at which the residual of the differential equation is evaluated during training or solving. The residual loss is the mean of the squared residuals over the collocation points."
 tabindex="0">collocation points</span>, the misfit of the initial and
 boundary conditions, and the misfit to data. The weights
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\lambda_i</annotation></semantics></math>
@@ -732,7 +736,7 @@ for the gradient of term
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.</p>
 <h3 id="hessian-and-condition-number">Hessian and condition number</h3>
 <p>The <span class="term"
-data-def="The matrix of second derivatives of a loss with respect to the parameters. Its eigenvalues give the curvature of the loss along each direction."
+data-def="A matrix of second derivatives. The parameter Hessian is that of a loss with respect to the parameters; its eigenvalues give the curvature of the loss along each direction. The input Hessian is that of a network’s output with respect to its inputs."
 tabindex="0">Hessian</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><msubsup><mi>∇</mi><mi>θ</mi><mn>2</mn></msubsup><mi>L</mi></mrow><annotation encoding="application/x-tex">H = \nabla^2_\theta L</annotation></semantics></math>
 collects the second derivatives of the loss. Its eigenvalues are the
@@ -755,7 +759,7 @@ and with
 the flattest direction shrinks by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msub><mi>μ</mi><mi mathvariant="normal">min</mi></msub><mi>/</mi><msub><mi>μ</mi><mi mathvariant="normal">max</mi></msub></mrow><annotation encoding="application/x-tex">1 - \mu_{\min}/\mu_{\max}</annotation></semantics></math>
 per step. The <span class="term"
-data-def="The ratio of the largest to the smallest eigenvalue of a symmetric positive-definite matrix, such as the Hessian near a minimum. Gradient descent needs a number of steps roughly proportional to it."
+data-def="The ratio of the largest to the smallest singular value of a matrix, which equals the ratio of eigenvalues for a symmetric positive-definite matrix such as the Hessian near a minimum. It bounds how much relative errors in the data can be amplified in a solution, and gradient descent on a quadratic loss needs a number of steps roughly proportional to it. For a loss with zero or negative curvature it is only meaningful on a region near a solution, with the smallest relevant positive curvature."
 tabindex="0">condition number</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><msub><mi>μ</mi><mi mathvariant="normal">max</mi></msub><mi>/</mi><msub><mi>μ</mi><mi mathvariant="normal">min</mi></msub></mrow><annotation encoding="application/x-tex">\kappa = \mu_{\max}/\mu_{\min}</annotation></semantics></math>
 therefore sets the pace: <span class="claim"
@@ -764,11 +768,24 @@ iterations to converge to an ε_tol-suboptimal
 point</span><label id="note-12" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.01868v2#S6.SS2.p3" target="_blank" rel="noopener" title="paragraph S6.SS2.p3">Rathore et al. 2024, Section 6.2 Intuition From Optimization Theory</a></span></span>.
 Here
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mtext mathvariant="normal">tol</mtext></msub><annotation encoding="application/x-tex">\varepsilon_{\text{tol}}</annotation></semantics></math>
-is the tolerance. A worked case: with
+is the tolerance, a factor by which the loss above its minimum is
+reduced. The bound assumes a smooth loss that is strongly convex, or
+that satisfies the weaker Polyak–Łojasiewicz condition near a minimum,
+in which case
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi mathvariant="normal">min</mi></msub><annotation encoding="application/x-tex">\mu_{\min}</annotation></semantics></math>
+is replaced by the Polyak–Łojasiewicz constant. A network loss has
+directions of zero or negative curvature, so for it
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+is only meaningful in this restricted sense, on the region near a
+solution. For a matrix that is not symmetric and positive definite,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+is the ratio of the largest to the smallest singular value, which equals
+the eigenvalue ratio when the matrix is symmetric and positive definite.
+A worked case: with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">\kappa = 1{,}000</annotation></semantics></math>,
 the bound
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><msub><mi>ε</mi><mtext mathvariant="normal">tol</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\kappa\ln(1/\varepsilon_{\text{tol}})</annotation></semantics></math>
-for reducing the error by
+for reducing the loss above its minimum by the factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mtext mathvariant="normal">tol</mtext></msub><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\varepsilon_{\text{tol}} = 10^{-3}</annotation></semantics></math>
 is about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1000</mn><mo>⋅</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>1000</mn><mo>≈</mo><mn>6</mn><mo>,</mo><mn>900</mn></mrow><annotation encoding="application/x-tex">1000\cdot\ln 1000 \approx 6{,}900</annotation></semantics></math>
@@ -780,7 +797,7 @@ in every direction.</p>
 <h3 id="saddle-points-and-second-order-steps">Saddle points and
 second-order steps</h3>
 <p>A <span class="term"
-data-def="A point where the gradient vanishes but the loss curves up in some directions and down in others. Newton’s method is attracted to saddle points, while gradient descent with noise escapes them."
+data-def="A point where the gradient vanishes but the loss curves up in some directions and down in others. Newton’s method is attracted to saddle points. Gradient descent from almost every starting point does not converge to a strict saddle, although it can be slow near one, and noise helps it leave. Not to be confused with a saddle-point problem in linear algebra, an indefinite block system such as Stokes."
 tabindex="0">saddle point</span> is a stationary point that curves up in
 some directions and down in others. Newton’s method takes the step
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>∇</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">-H^{-1}\nabla L</annotation></semantics></math>,
@@ -794,7 +811,13 @@ points</span><label id="note-13" for="sn-24" class="margin-toggle sidenote-numbe
 whereas <span class="claim" src="2402.01868v2#S6.SS2.p2">first-order
 methods such as gradient descent avoid
 them</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>.
-<span class="term"
+Here “avoid” means that, for almost every starting point, gradient
+descent does not converge to a saddle point that has a direction of
+strictly negative curvature. It can still be slow near one, and noise
+helps it leave. Newton’s step
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>∇</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">-H^{-1}\nabla L</annotation></semantics></math>
+reverses direction along a negative-curvature eigenvector, so it moves
+towards the saddle instead of away. <span class="term"
 data-def="Limited-memory BFGS: a quasi-Newton method that builds an approximation of the inverse Hessian from the last few gradient differences, usually with a line search and full batches."
 tabindex="0">L-BFGS</span> is a <span class="term"
 data-def="An optimiser that approximates the Hessian, or its inverse, from successive gradients instead of computing it, and steps along the approximate Newton direction."
@@ -810,14 +833,22 @@ instead of the space of parameters
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>,
 through a Gram matrix
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
-built from
+of the functions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∂</mi><msub><mi>θ</mi><mi>i</mi></msub></msub><msub><mi>u</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\partial_{\theta_i}u_\theta</annotation></semantics></math>
+in a chosen inner product on function space. In
+<a class="lec self" href="#second-order-and-natural-gradient-optimisers">§5</a>
+that inner product is the one induced by the PDE energy, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+contains the differential operator applied to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∂</mi><mi>θ</mi></msub><msub><mi>u</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\partial_\theta u_\theta</annotation></semantics></math>,
+not
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∂</mi><mi>θ</mi></msub><msub><mi>u</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\partial_\theta u_\theta</annotation></semantics></math>
-(<a class="lec self" href="#second-order-and-natural-gradient-optimisers">§5</a>).</p>
+alone.</p>
 <h3 id="the-neural-tangent-kernel">The neural tangent kernel</h3>
-<p>During gradient descent, the network’s outputs at the training points
-change as
+<p>Under gradient flow (the small-step limit of gradient descent) on a
+squared loss, the network’s outputs at the training points change as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="bold-italic">𝒖</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>−</mi><mi>K</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒖</mi><mo>−</mo><msup><mi mathvariant="bold-italic">𝒖</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\dot{\mathbf u} = -K(\mathbf u - \mathbf u^*)</annotation></semantics></math>
-for a squared loss, where
+where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mi>J</mi><msup><mi>J</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">K = J J^\top</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>
@@ -826,8 +857,8 @@ is the Jacobian of the outputs with respect to the parameters.
 is the <span class="term"
 data-def="The kernel K(x, x’) = ∇θu(x)·∇θu(x’) of a network. For small steps it governs how training at one point changes the output at another, and in the infinite-width limit it stays fixed during training."
 tabindex="0">neural tangent kernel</span> (NTK). For very wide networks
-it stays almost constant during training, and the error along the
-kernel’s eigenvector
+in the NTK parameterisation it stays almost constant during training,
+and the error along the kernel’s eigenvector
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 decays at a rate proportional to its eigenvalue
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mu_k</annotation></semantics></math>.
@@ -842,12 +873,25 @@ Components of the target that lie along small-eigenvalue directions are
 learned slowly.
 <a class="lec self" href="#spectral-bias-fourier-features-and-siren">§2</a>
 and <a class="lec self" href="#balancing-the-loss-terms">§3</a> use this
-picture.</p>
+picture. For a physics-informed loss the vector being fitted is the
+residual, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>
+is the Jacobian of the residual vector, which contains the differential
+operator applied to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">u_\theta</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+has blocks for the residual points and for the boundary and initial
+points
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mi>r</mi><mi>r</mi></mrow></msub><annotation encoding="application/x-tex">K_{rr}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mi>u</mi><mi>u</mi></mrow></msub><annotation encoding="application/x-tex">K_{uu}</annotation></semantics></math>
+in <a class="lec self" href="#balancing-the-loss-terms">§3</a>).</p>
 <h3 id="fourier-modes">Fourier modes</h3>
 <p>A periodic function on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mi>π</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0, 2\pi)</annotation></semantics></math>
 is a sum of <span class="term"
-data-def="A periodic function written as a sum of sines and cosines whose frequencies are whole multiples of the fundamental. Each term is a harmonic; its coefficient is the harmonic’s amplitude."
+data-def="A periodic function written as a sum of sines and cosines whose frequencies are whole multiples of the fundamental. Each term is a harmonic. Its coefficients (a cosine and a sine weight, or one complex number) set its amplitude and phase."
 tabindex="0">Fourier modes</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>k</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\cos kx</annotation></semantics></math>
 and
@@ -860,14 +904,24 @@ A sharp edge needs large
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>:
 the bolus of the toy needs modes up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≈</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">k \approx 15</annotation></semantics></math>.
-A derivative multiplies mode
+A derivative multiplies the amplitude of mode
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
-and a second derivative by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>k</mi><mn>2</mn></msup><annotation encoding="application/x-tex">k^2</annotation></semantics></math>,
-which is the source of the ill-conditioning in
-<a class="lec self" href="#ill-conditioning-from-differential-operators">§1</a>.</p>
+(and turns a cosine into a sine), and a second derivative multiplies it
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>k</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">-k^2</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>d</mi><mn>2</mn></msup><mi>/</mi><mi>d</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">-d^2/dx^2</annotation></semantics></math>
+multiplies it by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>k</mi><mn>2</mn></msup><annotation encoding="application/x-tex">k^2</annotation></semantics></math>.
+This is the source of the ill-conditioning of a residual loss for the
+second-order operators of
+<a class="lec self" href="#ill-conditioning-from-differential-operators">§1</a>.
+The advection toy of
+<a class="lec self" href="#ill-conditioning-from-differential-operators">§1</a>
+is a first-order, non-symmetric operator, and its ill-conditioning has a
+related but different form, described there.</p>
 </section>
 <section id="ill-conditioning-from-differential-operators" class="core">
 <h2>1. Ill-conditioning from differential operators</h2>
@@ -1021,8 +1075,8 @@ normalised so that the largest is 1, on a log axis. At the default
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mn>659</mn></mrow><annotation encoding="application/x-tex">\kappa(A) = 1{,}659</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2.75</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">\kappa(A^\top A) = 2.75\times10^6</annotation></semantics></math>.
-To reduce the error a thousandfold, gradient descent needs one step on
-the supervised loss and, by the bound
+To reduce the loss above its minimum a thousandfold, gradient descent
+needs one step on the supervised loss and, by the bound
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><msub><mi>ε</mi><mtext mathvariant="normal">tol</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\kappa\ln(1/\varepsilon_{\text{tol}})</annotation></semantics></math>,
 about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.9</mn><mo>×</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">1.9\times10^7</annotation></semantics></math>
@@ -1071,8 +1125,26 @@ Raising
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
 at fixed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
-raises the temporal frequencies of the solution and the stiffness of the
-loss together. In the
+raises the temporal frequencies of the solution and, by the analogy with
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>k</mi><mn>2</mn></msup><annotation encoding="application/x-tex">k^2</annotation></semantics></math>
+argument above, the ill-conditioning of the loss. The analogy is not
+exact. A mode
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>i</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mi>x</mi><mo>−</mo><mi>ω</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">e^{i(kx-\omega t)}</annotation></semantics></math>
+has residual symbol
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo stretchy="false" form="prefix">(</mo><mi>U</mi><mi>k</mi><mo>−</mo><mi>ω</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>D</mi><msup><mi>k</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">i(Uk-\omega)+Dk^2</annotation></semantics></math>
+(ours), so at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D = 0</annotation></semantics></math>
+the residual vanishes for every mode with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mi>U</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">\omega = Uk</annotation></semantics></math>,
+that is, for any profile carried along the characteristics, and only the
+initial condition fixes it. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">D = 0.01</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≤</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">k \le 15</annotation></semantics></math>
+the diffusion term lifts this by at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><msup><mi>k</mi><mn>2</mn></msup><mo>=</mo><mn>2.25</mn></mrow><annotation encoding="application/x-tex">Dk^2 = 2.25</annotation></semantics></math>
+(ours). In the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D = 0</annotation></semantics></math>
 benchmark, <span class="claim" src="2109.01050v2#S3.SS1.SSS0.Px2.p1">the
 PINN achieves good solutions only for small values of the convection
@@ -1089,11 +1161,12 @@ is the reference for its
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D = 0</annotation></semantics></math>
 limit.</p>
 <h3 id="the-cardiac-case">The cardiac case</h3>
-<p>The quasi-static active-stress problem is a second-order elliptic
-system in the displacement, so the argument above applies to its
-residual. The loss weights of the single-scar case show how far the raw
-scales of the terms sit apart: <span class="claim"
-src="2505.03382v1#S3.T6">data weight 10² and PDE weight
+<p>The quasi-static active-stress problem is a second-order system in
+the displacement, elliptic when the material law is strongly elliptic,
+so the argument above applies to the residual of its linearisation. The
+loss weights of the single-scar case show how far the raw scales of the
+terms sit apart: <span class="claim" src="2505.03382v1#S3.T6">data
+weight 10² and PDE weight
 10⁻¹</span><label id="note-18" for="sn-38" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Höfler et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.03382v1#S3.T6" target="_blank" rel="noopener" title="Höfler et al. 2025, Table 6">Table 6 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.03382v1#S3.SS1.SSS2.p1" target="_blank" rel="noopener" title="Höfler et al. 2025, Section 3.1 Homogeneous test case, ‘3.1.2 Time-dependent model’">§3.1.2, ¶1</a></span></span>,
 with a boundary weight of order 10⁻⁴ to 10⁻³. In the time-dependent
 problem, where the authors note the need for <span class="claim"
@@ -1158,7 +1231,9 @@ For a plain network in a low-dimensional input space, the eigenvectors
 are close to Fourier modes and the eigenvalues fall with frequency.
 After
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-steps of size 1, a fraction
+steps of size 1 (with the kernel scaled so that its largest eigenvalue
+is at most 1, since stability needs step size times eigenvalue below 2),
+a fraction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>μ</mi><mi>k</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">1 - (1-\mu_k)^n</annotation></semantics></math>
 of mode
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
@@ -1201,8 +1276,8 @@ regime</span><sup class="sn-ref"><a href="#note-23" title="Tancik et al. 2020, 
 <p>Fourier features are unrelated to the Fourier layer of the Fourier
 neural operator
 (<a class="lec" href="../pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">Lecture 2</a>,
-and
-<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture “Surrogates and neural operators”</a>
+and lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a>
 of the thrombosis-ai series): the first is a fixed map of the input
 coordinates of one network, the second a learned filter acting on whole
 functions.</p>
@@ -1381,18 +1456,23 @@ seen from the gradients: the residual carries the operator’s
 amplification and the boundary term does not. A fixed weight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mrow><mi>b</mi><mi>c</mi></mrow></msub><annotation encoding="application/x-tex">\lambda_{bc}</annotation></semantics></math>
 can compensate, but the right value depends on the problem and changes
-during training (lecture t3
-<a class="lec self" href="#spectral-bias-fourier-features-and-siren">§2</a>
+during training (lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Physics in the loss”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#physics-informed-neural-networks-the-law-as-a-penalty" title="Physics in the loss, section 2">§2</a>
 of the thrombosis-ai series shows on an advection–diffusion example what
 one fixed weight does).</p>
 <p><strong>Learning-rate annealing.</strong> An early adaptive scheme
 sets each weight from the ratio of gradient sizes and smooths it in
 time,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>λ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><munder><mi mathvariant="normal">max</mi><mi>θ</mi></munder><mo stretchy="false" form="prefix">|</mo><msub><mi>∇</mi><mi>θ</mi></msub><msub><mi>L</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><mover><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>∇</mi><mi>θ</mi></msub><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><mo accent="true">¯</mo></mover></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>λ</mi><mi>i</mi></msub><mo>←</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>λ</mi><mi>i</mi></msub><mo>+</mo><mi>α</mi><msub><mover><mi>λ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
-\hat\lambda_i = \frac{\max_\theta |\nabla_\theta L_r|}{\overline{|\nabla_\theta L_i|}}, \qquad \lambda_i \leftarrow (1-\alpha)\lambda_i + \alpha\hat\lambda_i ,
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>λ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><munder><mi mathvariant="normal">max</mi><mi>j</mi></munder><mo stretchy="false" form="prefix">|</mo><msub><mi>∂</mi><msub><mi>θ</mi><mi>j</mi></msub></msub><msub><mi>L</mi><mi>r</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><mover><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>∂</mi><msub><mi>θ</mi><mi>j</mi></msub></msub><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><mo accent="true">¯</mo></mover></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>λ</mi><mi>i</mi></msub><mo>←</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>λ</mi><mi>i</mi></msub><mo>+</mo><mi>α</mi><msub><mover><mi>λ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\hat\lambda_i = \frac{\max_j |\partial_{\theta_j} L_r|}{\overline{|\partial_{\theta_j} L_i|}}, \qquad \lambda_i \leftarrow (1-\alpha)\lambda_i + \alpha\hat\lambda_i ,
 </annotation></semantics></math></p>
-<p>where the bar is a mean over
-parameters<label id="note-31" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2001.04536" target="_blank" rel="noopener" data-title="Understanding and mitigating gradient pathologies in physics-informed neural networks" data-authors="Sifan Wang, Yujun Teng, Paris Perdikaris">Wang et al. 2020a</a>, <em>Understanding and mitigating gradient pathologies in physics-informed neural networks</em></span></span>.
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+runs over the components of the parameter vector, so the numerator is
+the largest absolute entry of the residual gradient and the bar is the
+mean absolute entry of the gradient of term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math><label id="note-31" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2001.04536" target="_blank" rel="noopener" data-title="Understanding and mitigating gradient pathologies in physics-informed neural networks" data-authors="Sifan Wang, Yujun Teng, Paris Perdikaris">Wang et al. 2020a</a>, <em>Understanding and mitigating gradient pathologies in physics-informed neural networks</em></span></span>.
 On a Helmholtz problem the same network of <span class="claim"
 src="2001.04536v1#S2.F1">4 hidden layers and 50 neurons after 40,000
 iterations reached a relative error of 1.81 × 10⁻¹ with fixed
@@ -1905,10 +1985,14 @@ They report that <span class="claim"
 src="2402.01868v2#S1.p5">quasi-Newton methods improve the conditioning
 by 1000 times or
 more</span><sup class="sn-ref"><a href="#note-60" title="Rathore et al. 2024, Section 1 Introduction">60e</a></sup>.
-Their theory backs the switch: a method that <span class="claim"
-src="2402.01868v2#S8.p2">switches from gradient descent to damped Newton
-after a fixed number of iterations gives fast linear convergence
-independent of the condition
+The optimiser cannot change the Hessian of the loss. “Conditioning” here
+is that of the Hessian after rescaling by the quasi-Newton
+approximation,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>M</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>H</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\kappa(M^{-1}H)</annotation></semantics></math>
+in the notation of the step above. Their theory backs the switch: a
+method that <span class="claim" src="2402.01868v2#S8.p2">switches from
+gradient descent to damped Newton after a fixed number of iterations
+gives fast linear convergence independent of the condition
 number</span><sup class="sn-ref"><a href="#note-60" title="Rathore et al. 2024, Section 8 Theory">60f</a></sup>.</p>
 <table>
 <caption>Relative
@@ -2207,10 +2291,14 @@ LBFGS</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65"
 <li><em>Sample-space solves.</em> The step
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>J</mi><mi>⊤</mi></msup><mi>J</mi><mo>+</mo><mi>ζ</mi><mi>I</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>J</mi><mi>⊤</mi></msup><mi>r</mi></mrow><annotation encoding="application/x-tex">(J^\top J + \zeta I)^{-1}J^\top r</annotation></semantics></math>,
 with damping
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ζ</mi><annotation encoding="application/x-tex">\zeta</annotation></semantics></math>
-and residual vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ζ</mi><annotation encoding="application/x-tex">\zeta</annotation></semantics></math>,
+residual vector
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,
-needs an
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mi>∂</mi><mi>r</mi><mi>/</mi><mi>∂</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">J = \partial r/\partial\theta</annotation></semantics></math>
+its Jacobian (so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><msup><mi>J</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">JJ^\top</annotation></semantics></math>
+is the kernel of the residuals, not of the outputs), needs an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>θ</mi></msub><mo>×</mo><msub><mi>N</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">N_\theta\times N_\theta</annotation></semantics></math>
 solve. The push-through identity rewrites it as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>J</mi><msup><mi>J</mi><mi>⊤</mi></msup><mo>+</mo><mi>ζ</mi><mi>I</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>r</mi></mrow><annotation encoding="application/x-tex">J^\top(JJ^\top + \zeta I)^{-1}r</annotation></semantics></math>,
@@ -2274,15 +2362,17 @@ change the loss so it is well shaped to begin with. Classical solvers
 have long dealt with the same ill-conditioning: they apply an
 approximate inverse of the operator, called a preconditioner, before
 solving. Multiplying the residual by a cheap approximate inverse, such
-as one multigrid cycle, makes the physics-informed loss nearly as well
-conditioned as a supervised one. A neural operator trained this way,
-with no stored solutions at all, came close to supervised training on
-three test equations, matching it on two and trailing it on the third
-(3.2% against 2.0% error), and was, in the authors’ summary, four to
-twenty-five times more accurate than earlier physics-informed operator
-methods. The method needs a mesh and an operator a multigrid can handle,
-so it does not yet cover strongly advective flow such as the bolus
-toy.</p>
+as one <span class="term"
+data-def="An iterative linear solver that removes error components on a hierarchy of coarser grids, so that its cost grows only linearly with the number of unknowns. Standard for large elliptic problems (pn6)."
+tabindex="0">multigrid</span> cycle, makes the physics-informed loss
+nearly as well conditioned as a supervised one. A neural operator
+trained this way, with no stored solutions at all, came close to
+supervised training on three test equations, matching it on two and
+trailing it on the third (3.2% against 2.0% error), and was, in the
+authors’ summary, four to twenty-five times more accurate than earlier
+physics-informed operator methods. The method needs a mesh and an
+operator a multigrid can handle, so it does not yet cover strongly
+advective flow such as the bolus toy.</p>
 </div>
 <h3 id="the-preconditioned-residual-loss">The preconditioned residual
 loss</h3>
@@ -2309,7 +2399,9 @@ src="2609.36216v1#S1.SS1.p1">ill-conditioning reduced from O(h⁻⁴) to
 O(1) for elliptic problems and to O(h⁻²) for saddle-point
 problems</span><sup class="sn-ref"><a href="#note-75" title="Wen et al. 2026, Section 1.1 Main Contributions">75b</a></sup>,
 such as the Stokes equations, where velocity and pressure are solved
-together. Because <span class="claim"
+together. This is a saddle-point problem in the linear-algebra sense (a
+symmetric but indefinite block system), not a saddle point of a loss as
+in Background. Because <span class="claim"
 src="2609.36216v1#S1.SS0.SSS0.Px4.p1">P enters only the loss function,
 the approach works with any neural operator architecture and adds no
 extra cost at
@@ -2485,10 +2577,10 @@ at a Péclet number of
 is dominated by advection, a non-symmetric operator for which standard
 multigrid is not designed. The paper tests no such case: its
 time-dependent example, Allen–Cahn, is diffusion–reaction.</p>
-<p>The quasi-static cardiac residual is elliptic, so a preconditioned
-residual would be a natural candidate. But the cardiac paper trains a
-PINN on one geometry, with no mesh and no operator learning, so there is
-no
+<p>The quasi-static cardiac residual is elliptic for a strongly elliptic
+material law, so a preconditioned residual would be a natural candidate.
+But the cardiac paper trains a PINN on one geometry, with no mesh and no
+operator learning, so there is no
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
 to precondition. Combining the two would mean training an operator over
 tissue fields on a finite-element mesh. No paper we read does this.</p>
@@ -2653,11 +2745,20 @@ dimensions needs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
 second derivatives per point (a general second-order operator up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">d(d+1)/2</annotation></semantics></math>),
-and automatic differentiation of the full Hessian of
+and <span class="term"
+data-def="Computing exact derivatives of a program, such as a network’s output with respect to its inputs or parameters, by applying the chain rule to each elementary operation. It has no step-size error, unlike finite differences. Backpropagation is its reverse mode."
+tabindex="0">automatic differentiation</span> of the full Hessian of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">u_\theta</annotation></semantics></math>
-is costly. Hutchinson trace estimation uses
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Tr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msup><mi mathvariant="bold-italic">𝒗</mi><mi>⊤</mi></msup><mi>A</mi><mi mathvariant="bold-italic">𝒗</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\operatorname{Tr}(A) = \mathbb E[\mathbf v^\top A\mathbf v]</annotation></semantics></math>
-for random vectors
+with respect to its input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒙</mi><annotation encoding="application/x-tex">\mathbf x</annotation></semantics></math>
+(not the loss Hessian of Background) is costly. Hutchinson trace
+estimation uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Tr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msup><mi mathvariant="bold-italic">𝒗</mi><mi>⊤</mi></msup><mi>B</mi><mi mathvariant="bold-italic">𝒗</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\operatorname{Tr}(B) = \mathbb E[\mathbf v^\top B\mathbf v]</annotation></semantics></math>
+for a square matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+(here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>∇</mi><mi mathvariant="bold-italic">𝒙</mi><mn>2</mn></msubsup><msub><mi>u</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\nabla^2_{\mathbf x}u_\theta</annotation></semantics></math>,
+whose trace is the Laplacian) and random vectors
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒗</mi><annotation encoding="application/x-tex">\mathbf v</annotation></semantics></math>
 with independent zero-mean, unit-variance entries, so that <span
 class="claim" src="2312.14499v2#abstract">the calculation of the entire
@@ -3552,6 +3653,6 @@ or data are few, the second effect wins and the XPINN overfits.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-09 · 244 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.11 · 2026-12-09 · 244 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

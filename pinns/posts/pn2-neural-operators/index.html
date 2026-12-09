@@ -411,7 +411,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Neural operators and amortised solvers</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
 (the PINN, prerequisite).
@@ -427,10 +427,11 @@ asks what a speedup measures and whether a surrogate beats a well-tuned
 classical solver.
 <a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">“PDE foundation models”</a>
 extends operators to foundation models trained on many PDEs. In the
-thrombosis series,
-<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture “Surrogates and neural operators”</a>
+thrombosis series, lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a>
 teaches DeepONet and the Fourier layer for a biomedical audience, and
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
 teaches message passing on vessel meshes.</p></details>
 <p><em>Reading time about 55 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -444,7 +445,7 @@ passage they rest on. This lecture builds on
 (the physics-informed neural network for one problem instance).</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A <span class="term"
-data-def="Physics-informed neural network: a network of the coordinates trained so that its output satisfies a differential equation, by penalising the equation’s residual at sample points (lecture pn1)."
+data-def="Physics-informed neural network: a network of the coordinates trained so that its output satisfies a differential equation, by adding the equation’s residual at sample points to the loss as a penalty (a soft constraint), as well as fitting data (lecture pn1)."
 tabindex="0">physics-informed neural network</span> (PINN,
 <a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>)
 solves one instance of a <span class="term"
@@ -524,7 +525,7 @@ thousands of “what if the lead were here” questions for one patient
 within the time of a procedure.</p>
 <p><strong>Toy problem: pulsatile flow in a rigid tube.</strong> A
 second, smaller example runs alongside the case: the <span class="term"
-data-def="R times the square root of ω/ν (radius, angular frequency, kinematic viscosity): it compares the tube radius with the distance viscosity spreads momentum in one oscillation. Small values give Poiseuille-like flow, large values a lagging plug."
+data-def="Wo = R √(ω/ν) (R vessel radius, ω angular frequency of the pulse, ν kinematic viscosity). Its square is the ratio of unsteady inertia to viscous forces, and Wo compares the tube radius with the distance viscosity spreads momentum in one oscillation. Small values give Poiseuille-like flow, large values a flatter, phase-lagged (plug-like) profile. Some papers use the diameter instead of the radius; pn2 writes αR for the same number."
 tabindex="0">Womersley</span> solution for blood flow in a straight
 rigid tube driven by a periodic pressure gradient. Its operator, from
 the gradient waveform to the velocity field, is known in closed form and
@@ -621,14 +622,16 @@ depends only on the distance
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 from the axis and on time, and a pressure gradient
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">A(t)</annotation></semantics></math>
-(pressure drop per unit length) drives it:</p>
+(pressure drop per unit length) drives it. In this geometry the
+nonlinear term of the Navier–Stokes equation vanishes, and what remains
+is the <em>unsteady Stokes equation</em>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mspace width="0.167em"></mspace><mfrac><mrow><mi>∂</mi><mi>u</mi></mrow><mrow><mi>∂</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>μ</mi><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mfrac><mrow><msup><mi>∂</mi><mn>2</mn></msup><mi>u</mi></mrow><mrow><mi>∂</mi><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>r</mi></mfrac><mfrac><mrow><mi>∂</mi><mi>u</mi></mrow><mrow><mi>∂</mi><mi>r</mi></mrow></mfrac><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \rho\,\frac{\partial u}{\partial t} = A(t) + \mu\Big(\frac{\partial^2 u}{\partial r^2} + \frac{1}{r}\frac{\partial u}{\partial r}\Big), \qquad u(R,t) = 0 .
 </annotation></semantics></math></p>
 <p>For a constant gradient
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
 the solution is <span class="term"
-data-def="Steady flow of a Newtonian fluid in a straight rigid tube: a parabolic velocity profile, with flow rate proportional to the fourth power of the radius."
+data-def="Steady, fully developed flow of a Newtonian fluid in a straight rigid circular tube: the velocity profile is a parabola, the flow rate is proportional to the fourth power of the radius, and the wall shear rate is 4Q/(πR³)."
 tabindex="0">Poiseuille</span> flow: <span class="claim"
 src="pmc_PMC1590016#p9">the solution is Poiseuille’s
 equation</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>,
@@ -722,13 +725,18 @@ and discretisations</h3>
 <p>A <span class="term"
 data-def="A set of functions (for example all square-integrable profiles on an interval) with a notion of size and distance, so that functions can be treated like vectors."
 tabindex="0">function space</span> is a set of functions with a notion
-of size and distance, such as all square-integrable velocity profiles on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>R</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, R]</annotation></semantics></math>.
-An <em>operator</em> maps one function space to another. Here the input
-is a function
+of size and distance, such as all velocity profiles on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>R</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, R]</annotation></semantics></math>
+with finite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><msup><mi>u</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><mi>r</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">\int u^2\, r\,\mathrm{d}r</annotation></semantics></math>
+(the weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+is that of the circular cross-section). An <em>operator</em> maps one
+function space to another. Here the input is a function
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
 (a gradient waveform, a coefficient field, a geometry described by a
-function, a set of pacing sites) and the output a function
+function, pacing sites, encoded as an indicator on the points of the
+geometry) and the output a function
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
 (a velocity field, an activation-time map). A <em>parametric PDE</em> is
 a family of PDEs indexed by such an
@@ -755,7 +763,7 @@ This is a <em>discretisation</em>. On a uniform grid of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 points over one period, a function is represented by its <span
 class="term"
-data-def="A periodic function written as a sum of sines and cosines whose frequencies are whole multiples of the fundamental. Each term is a harmonic; its coefficient is the harmonic’s amplitude."
+data-def="A periodic function written as a sum of sines and cosines whose frequencies are whole multiples of the fundamental. Each term is a harmonic. Its coefficients (a cosine and a sine weight, or one complex number) set its amplitude and phase."
 tabindex="0">Fourier coefficients</span> up to the <em>Nyquist</em>
 wavenumber
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">N/2</annotation></semantics></math>.
@@ -764,9 +772,11 @@ A function with no content above wavenumber
 is <em>band-limited</em> to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>.
 Sampled with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>≤</mo><mn>2</mn><mi>K</mi></mrow><annotation encoding="application/x-tex">N \le 2K</annotation></semantics></math>
-points, its higher modes cannot be told apart from lower ones and fold
-onto them, which is <span class="term"
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&lt;</mo><mn>2</mn><mi>K</mi></mrow><annotation encoding="application/x-tex">N &lt; 2K</annotation></semantics></math>
+points, its modes above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">N/2</annotation></semantics></math>
+cannot be told apart from lower ones and fold onto them, which is <span
+class="term"
 data-def="On a grid of N samples per period, a frequency above N/2 gives the same samples as a lower one and is read as that lower frequency."
 tabindex="0">aliasing</span>
 (<a class="lec self" href="#discretisation-invariance-and-aliasing">§3</a>).
@@ -780,13 +790,16 @@ data-def="A model of anatomical variation built from many segmented shapes, usua
 tabindex="0">statistical shape model</span> built by principal component
 analysis of many segmented anatomies.</p>
 <p>Errors in this lecture are <span class="term"
-data-def="The root-mean-square difference between a prediction and the reference, divided by the root-mean-square size of the reference."
+data-def="The norm of the prediction error divided by the norm of the true values, ||prediction − truth|| / ||truth||, over all points. On a uniform grid this is the root-mean-square difference divided by the root-mean-square size of the reference; on an irregular mesh the integral norm weights points by area or volume, which the plain nodal version ignores. The coronary WSS papers call it approximation error ε."
 tabindex="0">relative
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mn>2</mn></msup><annotation encoding="application/x-tex">L^2</annotation></semantics></math>
 errors</span>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi>u</mi><mi>θ</mi></msub><mo>−</mo><mi>u</mi><mo stretchy="false" form="postfix">∥</mo><mi>/</mi><mo stretchy="false" form="postfix">∥</mo><mi>u</mi><mo stretchy="false" form="postfix">∥</mo></mrow><annotation encoding="application/x-tex">\|u_\theta - u\|/\|u\|</annotation></semantics></math>,
 against the solver that produced the data, unless a paper states another
-metric. We name the reference each time.</p>
+metric. On a uniform grid the plain root-mean-square ratio is the
+discrete form of this norm. On an irregular mesh the integral norm
+weights each node by the area or volume it represents, which the plain
+nodal version ignores. We name the reference each time.</p>
 <p>Four further terms from machine learning recur. A <span class="term"
 data-def="A network whose output is the set of weights of another network."
 tabindex="0">hypernetwork</span> is a network whose output is the
@@ -798,18 +811,22 @@ data-def="A layer in which each token forms a weighted sum of all tokens’ valu
 tabindex="0">Attention</span> computes, for each token, a weighted sum
 of all tokens’ values with weights from query–key similarity, and its
 cost grows with the square of the number of tokens. A <span class="term"
-data-def="A network that operates on a graph: each node holds features and is updated from the features of its neighbours along the edges."
-tabindex="0">graph neural network</span> updates each node of a mesh
-from its neighbours by <span class="term"
-data-def="The update rule of a graph neural network: each node gathers messages computed from its neighbours’ features and combines them with its own."
+data-def="A network that operates on a graph: each node holds a feature vector that is updated from the features of its neighbours along the edges through learned functions."
+tabindex="0">graph neural network</span> updates each node of a graph (a
+mesh, or a neighbour graph built on a point cloud) from its neighbours
+by <span class="term"
+data-def="The update rule of a graph neural network: each node gathers messages computed from its neighbours’ features and combines them with its own state."
 tabindex="0">message passing</span>.</p>
 <h3 id="cardiac-activation-models">Cardiac activation models</h3>
 <p>The running case and two further papers use three classical models of
 the heart’s electrical activation. The <span class="term"
 data-def="A reaction–diffusion equation for the transmembrane potential of heart tissue, with a cell model (such as Aliev–Panfilov) providing the reaction term."
 tabindex="0">monodomain model</span> is a reaction–diffusion equation
-for the transmembrane potential in the tissue. Naghavi et al. couple it
-with <span class="claim" src="pmc_PMC12992576#p65">the Aliev–Panfilov
+for the <span class="term"
+data-def="The voltage across the membrane of a heart muscle cell, about −80 mV at rest and rising to positive values during the action potential."
+tabindex="0">transmembrane potential</span> in the tissue. Naghavi et
+al. couple it with <span class="claim" src="pmc_PMC12992576#p65">the
+Aliev–Panfilov
 model</span><label id="note-7" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12992576/" target="_blank" rel="noopener" title="paragraph p65">Naghavi et al. 2026, Governing equations of cardiac electrophysiology</a></span></span>,
 a two-variable description of excitation and recovery. The <span
 class="term"
@@ -827,9 +844,11 @@ lecture learn.</p>
 <details class="deep" id="universal-approximation-for-operators"><summary>Universal approximation for operators <span class="lvl-tag">Research level</span></summary>
 <p>Two results justify trying to learn operators at all. Chen and Chen
 (1995) proved that a sum of products of two shallow networks, one
-reading the input function at fixed points and one reading the output
-location, approximates any continuous operator on a compact set.
-DeepONet restates it as its Theorem 1, in which <span class="claim"
+reading the input function at a finite set of sensor points (their
+number and positions are chosen after the accuracy and the compact set)
+and one reading the output location, approximates any continuous
+operator on a compact set. DeepONet restates it as its Theorem 1, in
+which <span class="claim"
 src="1910.03193v3#Thmtheorem1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
 is a nonlinear continuous
 operator</span><label id="note-9" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.03193v3#Thmtheorem1.p1" target="_blank" rel="noopener" title="paragraph Thmtheorem1.p1">Lu et al. 2019, Section 1 Introduction</a></span></span>
@@ -1005,8 +1024,9 @@ it, amplitudes in units of the Poiseuille flow.</p>
 case’s operator and its many-query use</h3>
 <p>In the running case
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
-is a triple: an LV geometry, one or two pacing sites, and an isotropic
-conductivity. <span class="claim" src="pmc_PMC12992576#p60">The
+is a triple: an LV geometry, one or two pacing sites, and a scalar
+conductivity (the tissue itself is anisotropic: conduction is faster
+along the fibres). <span class="claim" src="pmc_PMC12992576#p60">The
 synthetic geometries come from a statistical shape model of 75 segmented
 ventricles</span><label id="note-16" for="sn-36" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Naghavi et al. 2026</span>, <span class="pl">a</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12992576/" target="_blank" rel="noopener" title="Naghavi et al. 2026, LV geometries">LV geometries</a>; <span class="pl">b</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12992576/" target="_blank" rel="noopener" title="Naghavi et al. 2026, Geometric DL surrogate modeling">Geometric DL surrogate modeling</a></span></span>,
 the conductivity <span class="claim" src="pmc_PMC12992576#p76">is
@@ -1021,10 +1041,12 @@ src="pmc_PMC12992576#p127">split into 17,500 for training and 8,750 each
 for development and
 testing</span><sup class="sn-ref"><a href="#note-16" title="Naghavi et al. 2026, Geometric DL surrogate modeling">16b</a></sup>.</p>
 <p>The case suits amortisation because the planning workflow first
-solves an inverse problem (which intrinsic pacing site and conductivity
-reproduce the patient’s map) and then an optimisation (which lead site
-<span class="claim" src="pmc_PMC12992576#p35">minimises total activation
-time for the given activation
+solves an <span class="term"
+data-def="A problem in which some inputs of a model (parameters, sources, boundary or initial data, hidden fields) are unknown and are inferred from measurements of its output, as opposed to the forward problem of computing the output from known inputs."
+tabindex="0">inverse problem</span> (which intrinsic pacing site and
+conductivity reproduce the patient’s map) and then an optimisation
+(which lead site <span class="claim" src="pmc_PMC12992576#p35">minimises
+total activation time for the given activation
 map</span><label id="note-17" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12992576/" target="_blank" rel="noopener" title="paragraph p35">Naghavi et al. 2026, Application case: CRT patient simulation</a></span></span>).
 Both call the forward model thousands of times. The trained models <span
 class="claim" src="pmc_PMC12992576#p51">predict activation maps in a few
@@ -1108,10 +1130,10 @@ Li et al. therefore parameterise the kernel <span class="claim"
 src="2010.08895v3#S3.p4">directly in Fourier space and use the fast
 Fourier transform (FFT) to compute the
 integral</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi mathvariant="script">ℱ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>R</mi><mo>⋅</mo><mi mathvariant="script">ℱ</mi><mi>v</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>⋅</mo><mi mathvariant="script">ℱ</mi><mi>v</mi><msub><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msub><mo>=</mo><msub><mi>R</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℱ</mi><mi>v</mi><msub><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msub><mspace width="0.222em"></mspace><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> for </mtext><mspace width="0.333em"></mspace></mrow><mo stretchy="false" form="prefix">|</mo><mi>k</mi><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><msub><mi>k</mi><mi mathvariant="normal">max</mi></msub><mo>,</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mn>0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> otherwise</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
-(K v)(x) = \mathcal{F}^{-1}\big( R \cdot \mathcal{F} v \big)(x), \qquad (R\cdot\mathcal{F}v)_k = R_k\, (\mathcal{F}v)_k \ \text{ for } |k| \le k_{\max},\ \ 0 \text{ otherwise}.
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi mathvariant="script">ℱ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi mathvariant="normal">Λ</mi><mo>⋅</mo><mi mathvariant="script">ℱ</mi><mi>v</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Λ</mi><mo>⋅</mo><mi mathvariant="script">ℱ</mi><mi>v</mi><msub><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msub><mo>=</mo><msub><mi mathvariant="normal">Λ</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℱ</mi><mi>v</mi><msub><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msub><mspace width="0.222em"></mspace><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> for </mtext><mspace width="0.333em"></mspace></mrow><mo stretchy="false" form="prefix">|</mo><mi>k</mi><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><msub><mi>k</mi><mi mathvariant="normal">max</mi></msub><mo>,</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mn>0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> otherwise</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(K v)(x) = \mathcal{F}^{-1}\big( \Lambda \cdot \mathcal{F} v \big)(x), \qquad (\Lambda\cdot\mathcal{F}v)_k = \Lambda_k\, (\mathcal{F}v)_k \ \text{ for } |k| \le k_{\max},\ \ 0 \text{ otherwise}.
 </annotation></semantics></math></p>
-<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>k</mi></msub><annotation encoding="application/x-tex">R_k</annotation></semantics></math>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Λ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\Lambda_k</annotation></semantics></math>
 is a learned complex
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>v</mi></msub><mo>×</mo><msub><mi>d</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">d_v\times d_v</annotation></semantics></math>
 matrix per retained wavenumber
@@ -1126,7 +1148,7 @@ Because the kernel is real, <span class="claim"
 src="2010.08895v3#S4.p2">conjugate symmetry is
 imposed</span><sup class="sn-ref"><a href="#note-21" title="Li et al. 2020, Section 4 Fourier Neural Operator">21a</a></sup>
 on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>.
 High frequencies are not lost from the network as a whole: the pointwise
 path
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>ℓ</mi></msub><msub><mi>v</mi><mi>ℓ</mi></msub></mrow><annotation encoding="application/x-tex">W_\ell v_\ell</annotation></semantics></math>
@@ -1165,19 +1187,19 @@ with no pointwise path
 no activation,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">k_{\max} = 4</annotation></semantics></math>,
 and one complex weight
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>k</mi></msub><annotation encoding="application/x-tex">R_k</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Λ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\Lambda_k</annotation></semantics></math>
 per harmonic
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.
 If
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>k</mi></msub><annotation encoding="application/x-tex">R_k</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Λ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\Lambda_k</annotation></semantics></math>
 equals the Womersley flow gain of harmonic
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 (relative to Poiseuille flow), the layer <em>is</em> the
 gradient-to-flow operator for every waveform whose harmonics stop at 4.
 It must learn, among others,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>=</mo><mn>0.9856</mn><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mi>−</mi><mi>i</mi><mspace width="0.167em"></mspace><msup><mn>9.45</mn><mo>∘</mo></msup></mrow></msup></mrow><annotation encoding="application/x-tex">R_1 = 0.9856\,e^{-i\,9.45^\circ}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Λ</mi><mn>1</mn></msub><mo>=</mo><mn>0.9856</mn><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mi>−</mi><mi>i</mi><mspace width="0.167em"></mspace><msup><mn>9.45</mn><mo>∘</mo></msup></mrow></msup></mrow><annotation encoding="application/x-tex">\Lambda_1 = 0.9856\,e^{-i\,9.45^\circ}</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>4</mn></msub><mo>=</mo><mn>0.8249</mn><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mi>−</mi><mi>i</mi><mspace width="0.167em"></mspace><msup><mn>33.26</mn><mo>∘</mo></msup></mrow></msup></mrow><annotation encoding="application/x-tex">R_4 = 0.8249\,e^{-i\,33.26^\circ}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Λ</mi><mn>4</mn></msub><mo>=</mo><mn>0.8249</mn><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mi>−</mi><mi>i</mi><mspace width="0.167em"></mspace><msup><mn>33.26</mn><mo>∘</mo></msup></mrow></msup></mrow><annotation encoding="application/x-tex">\Lambda_4 = 0.8249\,e^{-i\,33.26^\circ}</annotation></semantics></math>
 (ours, from the table of Painter et al.).</p>
 <p>Now add a ninth harmonic to the waveform. The true operator passes it
 with gain 0.5484 and a lag of 54.30°
@@ -1234,10 +1256,12 @@ existing deep-learning
 methods</span><label id="note-23" for="sn-53" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2020</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2010.08895v3#S1.SS0.SSS0.Px6.p1" target="_blank" rel="noopener" title="Li et al. 2020, Section 1 Introduction, ‘Our Contributions’">§1 (paragraph heading 6), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2010.08895v3#S5.T1" target="_blank" rel="noopener" title="Li et al. 2020, Table 1">Table 1 (§5)</a></span></span>,
 with errors 30% lower on Burgers’ equation, 60% lower on Darcy flow, and
 30% lower on Navier–Stokes in the turbulent regime
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\nu = 10^{-4}</annotation></semantics></math>).
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ν</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\nu_{\mathrm{bench}} = 10^{-4}</annotation></semantics></math>).
 The settings differ by benchmark. Burgers’ equation is one-dimensional,
-Darcy flow is two-dimensional, and only the Navier–Stokes benchmark is
-fixed at <span class="claim"
+<span class="term"
+data-def="Slow flow through a porous medium, in which the flux is proportional to the pressure gradient, −a∇u, with a the permeability (in fm3’s nondimensional units, permeability and fluid viscosity are lumped into a). With a source s_D it gives −∇·(a∇u) = s_D (fm3)."
+tabindex="0">Darcy flow</span> is two-dimensional, and only the
+Navier–Stokes benchmark is fixed at <span class="claim"
 src="2010.08895v3#S5.T1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo>×</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">64\times 64</annotation></semantics></math>
 for both training and
 testing</span><sup class="sn-ref"><a href="#note-23" title="Li et al. 2020, Table 1">23b</a></sup>.
@@ -1249,7 +1273,7 @@ solvers available in 2020 (U-Net, TF-Net, ResNet, and graph-based
 operators), not against classical solvers.</p>
 <p>The data requirement is the other half of the result. On
 Navier–Stokes at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\nu = 10^{-4}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ν</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\nu_{\mathrm{bench}} = 10^{-4}</annotation></semantics></math>,
 <span class="claim" src="2010.08895v3#S5.T1 2010.08895v3#S5.SS3.p2">the
 three-dimensional FNO is best when there is sufficient
 data</span><label id="note-24" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2010.08895v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Li et al. 2020, Table 1</a>; <a href="https://arxiv.org/html/2010.08895v3#S5.SS3.p2" target="_blank" rel="noopener" title="paragraph S5.SS3.p2">Li et al. 2020, Section 5.3 Navier-Stokes Equation</a></span></span>:
@@ -1329,15 +1353,16 @@ challenge</span><sup class="sn-ref"><a href="#note-27" title="Ziarelli et al. 2
 <h2>3. Discretisation invariance and aliasing</h2>
 <div class="l1">
 <p><strong>In short.</strong> “Trained on one grid, used on another” is
-a property to check, not to assume. A neural operator is meant to give
-the same answer whatever points the input is sampled at, and to give it
-at any output point. Fourier weights make this nearly true, but every
-layer also applies a pointwise nonlinearity, and a nonlinearity creates
-frequencies the grid may be too coarse to hold. Those frequencies then
-fold back onto low ones and change the answer. The running case saw that
-resolution matters: errors rose when the trained models were evaluated
-on finer meshes than they were trained on, for reasons the paper does
-not separate.</p>
+a property to check, not to assume. A neural operator is meant to accept
+the input sampled at any set of points, to give an output at any point,
+and to give answers that settle on one continuum answer as the sampling
+is refined. That is a limit, not equality at every resolution. Fourier
+weights make this nearly true, but every layer also applies a pointwise
+nonlinearity, and a nonlinearity creates frequencies the grid may be too
+coarse to hold. Those frequencies then fold back onto low ones and
+change the answer. The running case saw that resolution matters: errors
+rose when the trained models were evaluated on finer meshes than they
+were trained on, for reasons the paper does not separate.</p>
 </div>
 <h3 id="three-requirements">Three requirements</h3>
 <p>Kovachki et al. make the notion precise. They <span class="claim"
@@ -1372,8 +1397,10 @@ Ziarelli et al. used on a ventricle mesh
 (<a class="lec self" href="#the-neural-operator-layer-and-the-fourier-neural-operator">§2</a>),
 or a latent grid, as in GINO
 (<a class="lec self" href="#operators-for-irregular-geometries">§7</a>).
-The demonstration is <em>zero-shot super-resolution</em>: a
-three-dimensional FNO trained on Navier–Stokes data at
+The demonstration is <em><span class="term"
+data-def="Evaluation of a model on a task or condition without any training on data from it (fm1)."
+tabindex="0">zero-shot</span> super-resolution</em>: a three-dimensional
+FNO trained on Navier–Stokes data at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo>×</mo><mn>64</mn><mo>×</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">64\times64\times20</annotation></semantics></math>
 and evaluated at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mo>×</mo><mn>256</mn><mo>×</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">256\times256\times80</annotation></semantics></math>,
@@ -1413,7 +1440,11 @@ the toy’s network carries the sixth harmonic of the heart rate,
 (the pointwise path
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">W v</annotation></semantics></math>
 passes every harmonic the grid holds). Suppose the activation squares
-it, as the quadratic part of any smooth activation does:</p>
+it, as the quadratic term of an activation such as GELU does (an odd
+activation such as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">tanh</mi><annotation encoding="application/x-tex">\tanh</annotation></semantics></math>
+has no quadratic term; its first nonlinear term is cubic, which would
+triple the band instead of doubling it):</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mn>6</mn><mi>ω</mi><mi>t</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mn>12</mn><mi>ω</mi><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \cos^2 6\omega t = \tfrac12 + \tfrac12 \cos 12\omega t .
 </annotation></semantics></math></p>
@@ -1439,7 +1470,8 @@ where the Fourier multiplication drops it (the pointwise path still
 carries it on). The same network with the same weights gives different
 answers for the same waveform sampled at 16 and at 32 points per
 cycle.</p>
-<p>The general rule (ours): squaring a signal band-limited to
+<p>The general rule for a quadratic term (ours): squaring a signal
+band-limited to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 gives one band-limited to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>K</mi></mrow><annotation encoding="application/x-tex">2K</annotation></semantics></math>,
@@ -1577,13 +1609,13 @@ read at sensors
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">x_1, \dots, x_m</annotation></semantics></math>
 and an output location
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></munderover><msub><mi>b</mi><mi>k</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>…</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.278em"></mspace><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><msub><mi>b</mi><mn>0</mn></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
-G_\theta(a)(y) = \sum_{k=1}^{p} b_k\big(a(x_1), \dots, a(x_m)\big)\; t_k(y) \;+\; b_0 ,
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></munderover><msub><mi>b</mi><mi>k</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>…</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.278em"></mspace><msub><mi>τ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><msub><mi>b</mi><mn>0</mn></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+G_\theta(a)(y) = \sum_{k=1}^{p} b_k\big(a(x_1), \dots, a(x_m)\big)\; \tau_k(y) \;+\; b_0 ,
 </annotation></semantics></math></p>
 <p>where the branch outputs the coefficients
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>b</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">b_1,\dots,b_p</annotation></semantics></math>
 and the trunk the basis functions
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>t</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">t_1(y),\dots,t_p(y)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>τ</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tau_1(y),\dots,\tau_p(y)</annotation></semantics></math>,
 and <span class="claim" src="1910.03193v3#S2.SS1.p2">the two are merged
 as in the universal approximation
 theorem</span><label id="note-37" for="sn-91" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lu et al. 2019</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1910.03193v3#S2.SS1.p2" target="_blank" rel="noopener" title="Lu et al. 2019, Section 2.1 Deep operator networks (DeepONets)">§2.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1910.03193v3#S2.SS1.p3" target="_blank" rel="noopener" title="Lu et al. 2019, Section 2.1 Deep operator networks (DeepONets)">§2.1, ¶3</a></span></span>.
@@ -1728,8 +1760,8 @@ domain</span><sup class="sn-ref"><a href="#note-42" title="Jin et al. 2022, abs
 and <span class="claim" src="2202.06137v1#S3.F1">their outputs, all of
 the same length, are merged by an element-wise product and then a
 sum</span><sup class="sn-ref"><a href="#note-42" title="Jin et al. 2022, Figure 1">42b</a></sup>:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>a</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></munderover><msubsup><mi>b</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msubsup><mi>b</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>⋯</mi><msubsup><mi>b</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-G_\theta(a_1, \dots, a_n)(y) = \sum_{k=1}^{p} b^{(1)}_k(a_1)\, b^{(2)}_k(a_2) \cdots b^{(n)}_k(a_n)\; t_k(y) .
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>a</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></munderover><msubsup><mi>b</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msubsup><mi>b</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>⋯</mi><msubsup><mi>b</mi><mi>k</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><msub><mi>τ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+G_\theta(a_1, \dots, a_n)(y) = \sum_{k=1}^{p} b^{(1)}_k(a_1)\, b^{(2)}_k(a_2) \cdots b^{(n)}_k(a_n)\; \tau_k(y) .
 </annotation></semantics></math></p>
 <p><span class="claim" src="2202.06137v1#S3.SS1.SSS0.Px3.p1">With a
 single input function MIONet reduces to
@@ -1754,8 +1786,8 @@ geometric encoding, which may limit the representation of fine local
 anatomical
 features</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup>.
 A shape enters a branch as a short vector of shape coefficients, the
-analogue of fixed sensors.
-<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture “Surrogates and neural operators”</a>
+analogue of fixed sensors. Lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a>
 (<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html#operators-and-the-deeponet" title="Surrogates and neural operators, section 5">§5</a>,
 <a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html#a-deeponet-for-a-deforming-platelet" title="Surrogates and neural operators, section 6">§6</a>,
 and
@@ -2259,7 +2291,8 @@ layers (a heuristic, ours: about 46 for
 By the criteria of
 <a class="lec self" href="#discretisation-invariance-and-aliasing">§3</a>,
 graph networks accept any mesh but need not converge as it is refined.
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+Lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
 (<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#learning-on-vessel-meshes" title="Constitutive and geometric learning, section 5">§5</a>)
 teaches message passing on vessel meshes, and
 <a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>
@@ -2487,8 +2520,8 @@ This is the general caution of
 made concrete: the loss controls error over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="double-struck">ℙ</mi><mi>a</mi></msub><annotation encoding="application/x-tex">\mathbb{P}_a</annotation></semantics></math>,
 here the shape model of 75 ventricles, and real heart-failure ventricles
-lie partly outside it.
-<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture “Fusing fidelities and bounding error”</a>
+lie partly outside it. Lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Fusing fidelities and bounding error”</a>
 (<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#generalisation-to-new-geometries-and-conditions" title="Fusing fidelities and bounding error, section 7">§7</a>)
 discusses generalisation across geometries for vessels.</p>
 <h3 id="domain-assumptions-by-family">Domain assumptions by family</h3>
@@ -2680,8 +2713,8 @@ src="2609.23826v2#Sx4.SSx1.p3">the one-time cost is amortised after
 roughly as many queries as there are training
 examples</span><sup class="sn-ref"><a href="#note-71" title="Koohy et al. 2026, Computational Cost">71b</a></sup>.</p>
 <p><a class="lec" href="../pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">Lecture 6</a>
-and
-<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture “Surrogates and neural operators”</a>
+and lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a>
 (<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html#reference-points-of-the-reported-speed-ups" title="Surrogates and neural operators, section 9">§9</a>)
 treat the accounting in full: when a surrogate breaks even, weak
 baselines, hardware, and what counts as a query.</p>
@@ -2857,7 +2890,7 @@ fixed resolution</td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">N = 1{,}000</annotation></semantics></math>.
 Navier–Stokes at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo>×</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">64\times64</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\nu = 10^{-4}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ν</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\nu_{\mathrm{bench}} = 10^{-4}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">N = 10{,}000</annotation></semantics></math></td>
 <td style="text-align: left;">U-Net, TF-Net, ResNet, graph
 operators</td>
@@ -2872,7 +2905,7 @@ style="text-align: left;"><label id="note-73" for="sn-213" class="margin-toggle 
 <td style="text-align: left;">Error falls with data</td>
 <td style="text-align: left;">FNO-3D</td>
 <td style="text-align: left;">Navier–Stokes,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\nu = 10^{-4}</annotation></semantics></math></td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ν</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\nu_{\mathrm{bench}} = 10^{-4}</annotation></semantics></math></td>
 <td style="text-align: left;">solver</td>
 <td style="text-align: left;">0.1918
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">N = 1{,}000</annotation></semantics></math>),
@@ -3164,7 +3197,7 @@ and the cycle is sampled at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">N = 16</annotation></semantics></math>
 points?</li>
 <li>In the FNO paper’s Navier–Stokes benchmark at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\nu = 10^{-4}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ν</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\nu_{\mathrm{bench}} = 10^{-4}</annotation></semantics></math>,
 how does the error of FNO-3D change between 1,000 and 10,000 training
 samples, and what do the authors say about all methods with too little
 data?</li>
@@ -3377,6 +3410,6 @@ the paper does not say so explicitly
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-09 · 214 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-09 · 214 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

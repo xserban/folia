@@ -411,7 +411,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Hard constraints, conservation, and symmetry</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The composite loss with soft
 boundary terms, collocation, and automatic differentiation are in
 <a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>.
@@ -421,18 +421,21 @@ rollout are in
 Balancing soft loss terms is
 <a class="lec" href="../pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">Lecture 3</a>
 <a class="lec" href="../pn3-optimisation/index.html#balancing-the-loss-terms" title="Optimisation and conditioning, section 3">§3</a>.
-<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture “Physics in the loss”</a>
+Lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Physics in the loss”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#physics-informed-neural-networks-the-law-as-a-penalty" title="Physics in the loss, section 2">§2</a>
 works through what one penalty weight does on an advection–diffusion
-problem, and t3
-<a class="lec self" href="#conservation-by-construction-stream-functions-vector-potentials-and-projections">§3</a>
+problem, and
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Physics in the loss”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#differentiable-physics-the-law-as-a-hard-constraint" title="Physics in the loss, section 3">§3</a>
 uses “hard constraint” in a second sense: the discrete equations are
 solved exactly by a solver and the unknown input is found by an adjoint.
-Here a hard constraint restricts the network’s trial space.
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+Here a hard constraint restricts the network’s trial space. Lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#symmetry-invariance-equivariance-and-canonical-alignment" title="Constitutive and geometric learning, section 6">§6</a>
-teaches equivariance on vessel meshes and t4
-<a class="lec self" href="#operator-splitting-as-architecture-physcard">§7</a>
+teaches equivariance on vessel meshes and
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#flow-in-time-on-meshes-and-on-centrelines" title="Constitutive and geometric learning, section 7">§7</a>
 shows that a physics loss alone does not fix rollout drift in graph
 models. Constrained generative sampling is
 <a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">“Generative physics models”</a>.</p></details>
@@ -531,7 +534,7 @@ tabindex="0">Monte Carlo</span> sampling.</p>
 <ul>
 <li><strong>Engineering question.</strong> Velocity, pressure, and <span
 class="term"
-data-def="The tangential force per unit area that flowing blood exerts on the vessel wall, proportional to the viscosity and to the velocity gradient at the wall."
+data-def="The tangential force per unit area that flowing blood exerts on the vessel wall, written τ_w throughout the series: proportional to the viscosity and to the velocity gradient at the wall (the wall shear rate). Low or oscillating values are associated with clotting and disease."
 tabindex="0">wall shear stress</span> over a family of stenosed and
 aneurysmal vessels, fast enough for Monte Carlo propagation, <span
 class="claim" src="1906.02382v2#abstract">without relying on any
@@ -650,7 +653,9 @@ so the centreline velocity rises by
 at the throat (ours, computed in <code>js/math/pn4.js</code>). The toy
 is kinematically exact everywhere and an exact Navier–Stokes solution
 only where the wall is straight. Its pressure numbers use the
-lubrication approximation and are marked as such.</p>
+lubrication approximation and are marked as such. The channel is planar,
+so its factors are not those of a circular vessel
+(<a class="lec self" href="#conservation-by-construction-stream-functions-vector-potentials-and-projections">§3</a>).</p>
 <p>The toy is the minimal version of the anchor’s stenosis case and of
 its soft-against-hard comparison: the same geometry, with the wall
 condition and mass conservation both built in. A second worked case,
@@ -734,7 +739,7 @@ to
 <h3 id="boundary-conditions-and-trial-functions">Boundary conditions and
 trial functions</h3>
 <p>A <span class="term"
-data-def="The condition a solution must meet on the edge of the domain, for example zero velocity at a vessel wall (Dirichlet) or a prescribed flux (Neumann)."
+data-def="The condition a solution must meet on the edge of its domain: a prescribed value (Dirichlet, for example zero velocity at a vessel wall or the velocity profile at an inlet) or a prescribed flux (Neumann). Without boundary conditions a differential equation has many solutions."
 tabindex="0">boundary condition</span> of Dirichlet type prescribes the
 value of the solution on part of the boundary
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">u = g</annotation></semantics></math>,
@@ -742,10 +747,14 @@ for example no slip,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒗</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf v = 0</annotation></semantics></math>
 on a wall). A Neumann condition prescribes the normal derivative
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mi>u</mi><mi>/</mi><mi>∂</mi><mi>n</mi><mo>=</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">\partial u/\partial n = h</annotation></semantics></math>,
-for example a traction-free outlet). A Robin condition prescribes a
-combination of the two. A <em>trial function</em> is the family of
-candidate solutions a method searches over. For a network, it is the set
-of functions
+for example a prescribed flux through a boundary). A traction-free
+outlet of an incompressible flow is related but not a scalar Neumann
+condition: it prescribes the stress vector,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>p</mi><mi mathvariant="bold-italic">𝑰</mi><mo>+</mo><mi>μ</mi><mo stretchy="false" form="prefix">(</mo><mi>∇</mi><mi mathvariant="bold-italic">𝒗</mi><mo>+</mo><mi>∇</mi><msup><mi mathvariant="bold-italic">𝒗</mi><mi>⊤</mi></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mi mathvariant="bold-italic">𝒏</mi><mo>=</mo><mn mathvariant="bold">𝟎</mn></mrow><annotation encoding="application/x-tex">(-p\mathbf I + \mu(\nabla\mathbf v + \nabla\mathbf v^\top))\mathbf n = \mathbf 0</annotation></semantics></math>,
+which couples the pressure and the velocity gradient. A Robin condition
+prescribes a combination of the two. A <em>trial function</em> is the
+family of candidate solutions a method searches over. For a network, it
+is the set of functions
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">u_\theta</annotation></semantics></math>
 obtained as the weights
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
@@ -772,7 +781,7 @@ mass conservation is the continuity equation
 \frac{\partial\rho}{\partial t} + \nabla\cdot(\rho\mathbf v) = 0 .
 </annotation></semantics></math> Two identities make conservation easy
 to build in. In three dimensions the divergence of a <span class="term"
-data-def="For a vector field, a vector that measures its local rotation. The curl of any smooth field has zero divergence, which is why a velocity written as a curl conserves mass automatically."
+data-def="For a vector field, a vector that measures its local rotation. The curl of any smooth field has zero divergence, which is why a velocity written as a curl is incompressible: it conserves volume, and mass when the density is constant."
 tabindex="0">curl</span> vanishes,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>∇</mi><mo>×</mo><mi mathvariant="bold">𝚽</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla\cdot(\nabla\times\boldsymbol\Phi) = 0</annotation></semantics></math>
 for any smooth vector field
@@ -813,14 +822,17 @@ the pressure gradient scales as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mrow><mi>−</mi><mn>3</mn></mrow></msup><annotation encoding="application/x-tex">R^{-3}</annotation></semantics></math>
 (ours, by integrating the profile). The <em>lubrication
 approximation</em> applies this local relation at each cross-section of
-a slowly varying channel. In a circular tube of radius
+a slowly varying channel. (The dynamic viscosity is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mi>ρ</mi><mi>ν</mi></mrow><annotation encoding="application/x-tex">\mu = \rho\nu</annotation></semantics></math>.)
+The lubrication relation and the exponent 3 are specific to the planar
+channel. In a circular tube of radius
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
 with pressure gradient
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>A</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde A</annotation></semantics></math>
 and dynamic viscosity
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>,
 <span class="term"
-data-def="Steady flow of a Newtonian fluid in a straight rigid tube: a parabolic velocity profile, with flow rate proportional to the fourth power of the radius."
+data-def="Steady, fully developed flow of a Newtonian fluid in a straight rigid circular tube: the velocity profile is a parabola, the flow rate is proportional to the fourth power of the radius, and the wall shear rate is 4Q/(πR³)."
 tabindex="0">Poiseuille flow</span> has <span class="claim"
 src="pmc_PMC1590016#p10">the velocity profile
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>u</mi><mo accent="true">̃</mo></mover><mo>=</mo><mover><mi>A</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mi>μ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tilde u = \tilde A(R^2 - r^2)/(4\mu)</annotation></semantics></math></span><label id="note-11" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1590016/" target="_blank" rel="noopener" title="paragraph p10">Painter et al. 2006, The rigid tube model</a></span></span>,
@@ -849,19 +861,27 @@ law</span><sup class="sn-ref"><a href="#note-12" title="Painter et al. 2006, Ba
 and <span class="claim" src="pmc_PMC1590016#p1">the radius that
 minimises the total cost gives the cube
 law</span><sup class="sn-ref"><a href="#note-12" title="Painter et al. 2006, Background">12a</a></sup>.
+In this form the minimisation gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>∝</mo><msup><mi>R</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">Q\propto R^3</annotation></semantics></math>
+in each vessel, and the cube law at a branch follows when flow balance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>0</mn></msub><mo>=</mo><msub><mi>Q</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Q</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">Q_0 = Q_1 + Q_2</annotation></semantics></math>
+is added
+(<a class="lec self" href="#conservation-and-murrays-law-on-a-vessel-network">§4</a>).
 <a class="lec self" href="#conservation-and-murrays-law-on-a-vessel-network">§4</a>
 gives a second derivation, from constant wall shear, and its range of
 validity.</p>
 <h3 id="groups-actions-and-symmetry">Groups, actions, and symmetry</h3>
 <p>A symmetry group
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
-is a set of transformations closed under composition, such as rotations
-by multiples of 90°. A <span class="term"
+is a set of transformations closed under composition, containing the
+identity and the inverse of each of its elements, such as rotations by
+multiples of 90°. A <span class="term"
 data-def="A rule that applies each element of a symmetry group (for example a rotation by 90°) to an object such as a point, an image or a velocity field, consistently with composition of the elements."
 tabindex="0">group action</span> says how each
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>∈</mo><mi>G</mi></mrow><annotation encoding="application/x-tex">g\in G</annotation></semantics></math>
-acts on inputs and outputs. The group p4 consists of translations and
-rotations by 90° of the plane, and p4m adds reflections. A map
+acts on inputs and outputs. On a regular grid, the group p4 consists of
+the grid translations (by whole cells) and the rotations by 90°, and p4m
+adds reflections. A map
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
 is <em>equivariant</em> if
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo>⋅</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>g</mi><mo>⋅</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(g\cdot x) = g\cdot f(x)</annotation></semantics></math>
@@ -869,7 +889,10 @@ for every
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
 (rotate the input, and the output rotates with it), and
 <em>invariant</em> if
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo>⋅</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(g\cdot x) = f(x)</annotation></semantics></math>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo>⋅</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(g\cdot x) = f(x)</annotation></semantics></math>.
+The action on the input and on the output need not be the same: rotating
+a scalar field moves its coordinates only, while rotating a velocity
+field also rotates its vector components.</p>
 <details class="deep" id="hamiltonian-systems"><summary>Hamiltonian systems <span class="lvl-tag">Research level</span></summary>
 <p>A mechanical system with positions
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒒</mi><annotation encoding="application/x-tex">\mathbf q</annotation></semantics></math>
@@ -886,12 +909,23 @@ src="1906.01563v3#S2.p4">Hamilton’s equations
 Moving along this rotated gradient <span class="claim"
 src="1906.01563v3#S2.p5">keeps the output exactly
 constant</span><sup class="sn-ref"><a href="#note-13" title="Greydanus et al. 2019, Section 2 Theory">13b</a></sup>,
-so energy is conserved. <span class="claim" src="2001.03750v3#S1.p5">The
-phase flow of a Hamiltonian system is a symplectic
+so energy is conserved along the exact flow. <span class="claim"
+src="2001.03750v3#S1.p5">The phase flow of a Hamiltonian system is a
+symplectic
 map</span><label id="note-14" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2001.03750v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Jin et al. 2020, Section 1 Introduction</a></span></span>:
-it preserves oriented areas in phase space (<span class="term"
-data-def="A map of position–momentum space that preserves the structure of Hamilton’s equations (oriented areas in phase space). The exact flow of a Hamiltonian system over a fixed time is symplectic."
-tabindex="0">symplectic map</span>).</p>
+in one degree of freedom it preserves oriented areas in phase space
+(<span class="term"
+data-def="A map of position–momentum space that preserves the structure of Hamilton’s equations: its Jacobian M satisfies MᵀJM = J, where J turns the gradient of H into the velocity in phase space (in one degree of freedom, oriented areas are preserved). The exact flow of a Hamiltonian system over a fixed time is symplectic."
+tabindex="0">symplectic map</span>). With several degrees of freedom the
+condition is stronger than preserving volume: the Jacobian
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+of the map satisfies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>M</mi><mi>⊤</mi></msup><mi>J</mi><mi>M</mi><mo>=</mo><mi>J</mi></mrow><annotation encoding="application/x-tex">M^\top J M = J</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>
+the matrix that turns the gradient of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℋ</mi><annotation encoding="application/x-tex">\mathcal H</annotation></semantics></math>
+into the velocity in phase space (ours; textbook, not read here).</p>
 </details>
 </section>
 <section id="soft-penalty-and-hard-construction" class="core">
@@ -964,8 +998,8 @@ src="1906.02382v2#S2.SS3.p1">Neumann conditions stay in the loss, while
 initial and Dirichlet conditions are built into the trial
 function</span><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup>.</p>
 <p>“Hard constraint” has more than one meaning in the literature. Here
-it means a restricted trial space. In
-<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture “Physics in the loss”</a>
+it means a restricted trial space. In lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Physics in the loss”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#differentiable-physics-the-law-as-a-hard-constraint" title="Physics in the loss, section 3">§3</a>
 it means that the discrete equations are solved exactly by a numerical
 solver. In hPINN, Lu et al. <span class="claim"
@@ -1090,9 +1124,14 @@ src="1906.02382v2#S3.SS1.p2"><math display="inline" xmlns="http://www.w3.org/199
 with <span class="claim" src="1906.02382v2#S3.SS1.p2">diameter
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">d = 0.1</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>.
 The loss is the interior residual alone, and a network that drives it to
-zero has found the solution, because the boundary condition that selects
-the solution among all solutions of the equation is already satisfied. A
-soft candidate
+zero at the collocation points, where the problem has a unique solution
+(as the straight channel does), has found that solution, because the
+boundary condition that selects the solution among all solutions of the
+equation is already satisfied. A small residual at the collocation
+points is not a small residual everywhere
+(<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>),
+and for steady Navier–Stokes uniqueness holds only for small enough
+data. A soft candidate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">z_\theta</annotation></semantics></math>
 used directly as the velocity has to learn the wall value along with
 everything else, and its wall velocity
@@ -1320,7 +1359,7 @@ are not affected, since the highest derivative in the variational
 principle is of order
 1</span><sup class="sn-ref"><a href="#note-25" title="Same paper as note 25">25</a></sup>
 (a <span class="term"
-data-def="A way to solve a boundary-value problem by minimising an energy integral over trial functions. For second-order equations the energy contains only first derivatives of the solution."
+data-def="A way to solve a boundary-value problem by minimising an energy integral over trial functions. It applies only when the equation is the minimum condition of an energy (symmetric problems such as Poisson or linear elasticity; Navier–Stokes has no such energy). For second-order equations the energy contains only first derivatives of the solution."
 tabindex="0">Ritz method</span> minimises an energy with first
 derivatives only). Their remedy is to <span class="claim"
 src="2104.08426v2#p199">place collocation points away from the
@@ -1536,8 +1575,46 @@ in the direction normal to the wall and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>
 constant along it, so that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>ψ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\nabla\psi = 0</annotation></semantics></math>
-on a curved wall such as a stenosis. Rao et al. avoid the third
-derivative with a mixed formulation: the network <span class="claim"
+on a curved wall such as a stenosis. The distance-function construction
+of
+<a class="lec self" href="#boundary-and-initial-conditions-by-construction">§2</a>
+pins a value, not a normal derivative, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>θ</mi></msub><mo>=</mo><msub><mi>ψ</mi><mtext mathvariant="normal">lift</mtext></msub><mo>+</mo><mi>φ</mi><mspace width="0.167em"></mspace><msub><mi>z</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\psi_\theta = \psi_{\text{lift}} + \varphi\,z_\theta</annotation></semantics></math>
+would fix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>
+on the wall but not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mi>ψ</mi></mrow><annotation encoding="application/x-tex">\nabla\psi</annotation></semantics></math>.
+A second power of the distance does both (ours): with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ψ</mi><mtext mathvariant="normal">lift</mtext></msub><annotation encoding="application/x-tex">\psi_{\text{lift}}</annotation></semantics></math>
+a function that already satisfies the wall conditions (the toy’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>
+below, which takes the values
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mi>Q</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\pm Q/2</annotation></semantics></math>
+on the two walls, so that the flow rate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>−</mo><msup><mi>y</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\varphi = R(x)^2 - y^2</annotation></semantics></math>
+in a channel,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>θ</mi></msub><mo>=</mo><msub><mi>ψ</mi><mtext mathvariant="normal">lift</mtext></msub><mo>+</mo><msup><mi>φ</mi><mn>2</mn></msup><msub><mi>z</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\psi_\theta = \psi_{\text{lift}} + \varphi^2 z_\theta</annotation></semantics></math>
+has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mi>θ</mi></msub><mo>=</mo><msub><mi>ψ</mi><mtext mathvariant="normal">lift</mtext></msub></mrow><annotation encoding="application/x-tex">\psi_\theta = \psi_{\text{lift}}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><msub><mi>ψ</mi><mi>θ</mi></msub><mo>=</mo><mi>∇</mi><msub><mi>ψ</mi><mtext mathvariant="normal">lift</mtext></msub></mrow><annotation encoding="application/x-tex">\nabla\psi_\theta = \nabla\psi_{\text{lift}}</annotation></semantics></math>
+on both walls for every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>,
+because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>φ</mi><mn>2</mn></msup><msub><mi>z</mi><mi>θ</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mi>φ</mi><msub><mi>z</mi><mi>θ</mi></msub><mi>∇</mi><mi>φ</mi><mo>+</mo><msup><mi>φ</mi><mn>2</mn></msup><mi>∇</mi><msub><mi>z</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\nabla(\varphi^2 z_\theta) = 2\varphi z_\theta\nabla\varphi + \varphi^2\nabla z_\theta</annotation></semantics></math>
+vanishes where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varphi = 0</annotation></semantics></math>.
+No slip, no penetration and the flow rate then hold for every weight
+value, at the price of the extra derivatives of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>φ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\varphi^2</annotation></semantics></math>
+in the loss. For a vector potential in three dimensions the potential is
+not unique
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">𝚽</mi><mo>+</mo><mi>∇</mi><mi>χ</mi></mrow><annotation encoding="application/x-tex">\boldsymbol\Phi + \nabla\chi</annotation></semantics></math>
+gives the same velocity), and no equally simple construction for hard no
+slip is given here. Rao et al. avoid the third derivative with a mixed
+formulation: the network <span class="claim"
 src="2002.10558v2#S2.p2">outputs the stream function, the pressure, and
 the
 stress</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>,
@@ -1549,8 +1626,9 @@ Their baseline, the “traditional” scheme, is also a stream-function
 network: <span class="claim" src="2002.10558v2#S3.SS1.p1">the stream
 function and pressure act as the output
 variables</span><sup class="sn-ref"><a href="#note-36" title="Rao et al. 2020, Section 3.1 Steady flow">36b</a></sup>.
-Both arms are therefore divergence-free by construction, and they differ
-in the stress outputs, which remove the third derivative of
+Both arms are therefore divergence-free by construction, with the wall
+condition imposed softly, and they differ in the stress outputs, which
+remove the third derivative of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>
 from the loss. With 40 neurons per layer, <span class="claim"
 src="2002.10558v2#S3.T1">the relative velocity errors (in units of 10⁻²)
@@ -1592,8 +1670,8 @@ Where the wall is straight,
 is the parabolic profile of Background with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
 fixed by the pressure gradient.</p>
-<p><strong>Worked numbers (ours, <code>js/math/pn4.js</code>).</strong>
-At the anchor’s stenosis
+<p><strong>Worked numbers for the planar channel (ours,
+<code>js/math/pn4.js</code>).</strong> At the anchor’s stenosis
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">A_s = 5\times10^{-3}</annotation></semantics></math>
 the throat half-width is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mn>0.05</mn><mo>−</mo><mn>0.005</mn><mi>/</mi><msqrt><mrow><mn>2</mn><mi>π</mi><mo>⋅</mo><mn>0.01</mn></mrow></msqrt><mo>≈</mo><mn>0.0301</mn></mrow><annotation encoding="application/x-tex">R_{\min} = 0.05 - 0.005/\sqrt{2\pi\cdot0.01} \approx 0.0301</annotation></semantics></math>.
@@ -1611,7 +1689,20 @@ range</span><label id="note-37" for="sn-106" class="margin-toggle sidenote-numbe
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi mathvariant="normal">min</mi></msub><mo>≈</mo><mn>0.0101</mn></mrow><annotation encoding="application/x-tex">R_{\min} \approx 0.0101</annotation></semantics></math>
 and the two factors are 4.95 and 121. The lubrication factor is an
 approximation: it ignores inertia and the curvature of the streamlines,
-both of which matter at a throat this narrow.</p>
+both of which matter at a throat this narrow. These factors belong to
+the planar channel. In a circular tube of the same throat the centreline
+velocity scales as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">R^{-2}</annotation></semantics></math>
+and the lubrication pressure gradient as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mrow><mi>−</mi><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">R^{-4}</annotation></semantics></math>,
+so the factors at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>s</mi></msub><mo>=</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">A_s = 5\times10^{-3}</annotation></semantics></math>
+are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>R</mi><mn>0</mn></msub><mi>/</mi><msub><mi>R</mi><mi mathvariant="normal">min</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>≈</mo><mn>2.77</mn></mrow><annotation encoding="application/x-tex">(R_0/R_{\min})^2 \approx 2.77</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>R</mi><mn>0</mn></msub><mi>/</mi><msub><mi>R</mi><mi mathvariant="normal">min</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>4</mn></msup><mo>≈</mo><mn>7.66</mn></mrow><annotation encoding="application/x-tex">(R_0/R_{\min})^4 \approx 7.66</annotation></semantics></math>
+(ours, <code>js/math/pn4.js</code>), and they should not be read as
+stenosis numbers for a vessel.</p>
 <p><strong>A candidate with exact wall conditions only (ours).</strong>
 Keep the inlet profile and only rescale it to the local wall:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mfrac><mrow><mn>3</mn><mi>Q</mi></mrow><mrow><mn>4</mn><msub><mi>R</mi><mn>0</mn></msub></mrow></mfrac><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mover><mi>y</mi><mo accent="true">‾</mo></mover><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u = \frac{3Q}{4R_0}(1 - \bar y^2)</annotation></semantics></math>,
@@ -1663,7 +1754,8 @@ the lubrication approximation.</p>
 </div>
 <h3 id="conservation-in-space-and-time">Conservation in space and
 time</h3>
-<p>A divergence-free velocity enforces incompressibility, not the
+<p>A divergence-free velocity enforces incompressibility (conservation
+of volume, and of mass only where the density is constant), not the
 transport of a density. Richter-Powell, Lipman, and Chen start from the
 observation that <span class="claim" src="2210.01741v3#abstract">any
 solution of the continuity equation can be represented as a
@@ -1742,10 +1834,15 @@ form</span><sup class="sn-ref"><a href="#note-40" title="Gueyffier 2026, Section
 and <span class="claim" src="2606.25075v3#S4.SS0.SSS0.Px2.p1">the
 correction enforces the no-slip
 condition</span><sup class="sn-ref"><a href="#note-40" title="Gueyffier 2026, Section 4 The rigid core and the learned boundary, ‘Bounded domain: the boundary correcti…">40b</a></sup>.
-A vessel is a bounded geometry, so the cheap periodic projection does
-not apply to it directly. A conservation-constrained Fourier neural
-operator that builds such a projection into the architecture has been
-proposed. It is not reviewed here.</p>
+This is the paper’s use of the word: the textbook Leray projector of a
+bounded domain removes the gradient part of a field and leaves a zero
+normal velocity at the wall, but not a zero tangential velocity, so the
+paper’s bounded-domain operator also carries the Stokes solution (ours;
+textbook, not read here). A vessel is a bounded geometry, so the cheap
+periodic projection does not apply to it directly. A
+conservation-constrained Fourier neural operator that builds such a
+projection into the architecture has been proposed. It is not reviewed
+here.</p>
 <h3 id="integral-conservation-by-a-probabilistic-update">Integral
 conservation by a probabilistic update</h3>
 <p>Some properties are global. ProbConserv enforces the integral form of
@@ -1867,7 +1964,14 @@ any sign in the loss.</p>
 and two daughters, conservation of mass requires
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>0</mn></msub><mo>=</mo><msub><mi>Q</mi><mn>1</mn></msub><mo>+</mo><msub><mi>Q</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">Q_0 = Q_1 + Q_2</annotation></semantics></math>.
 A model that predicts the split can satisfy this for every weight value
-(ours):
+(ours). Taking
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mn>1</mn></msub><annotation encoding="application/x-tex">Q_1</annotation></semantics></math>
+as a free output and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>2</mn></msub><mo>=</mo><msub><mi>Q</mi><mn>0</mn></msub><mo>−</mo><msub><mi>Q</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">Q_2 = Q_0 - Q_1</annotation></semantics></math>
+imposes the balance alone. The shares below also impose a stronger
+assumption, that each daughter carries between 0 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mn>0</mn></msub><annotation encoding="application/x-tex">Q_0</annotation></semantics></math>,
+which excludes reverse flow in a daughter:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>1</mn></msub><mo>=</mo><mi>s</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>Q</mi><mn>0</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>Q</mi><mn>2</mn></msub><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>s</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>Q</mi><mn>0</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>s</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>a</mi></mrow></msup></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
 Q_1 = s(a)\,Q_0, \qquad Q_2 = \bigl(1 - s(a)\bigr)\,Q_0, \qquad s(a) = \frac{1}{1 + e^{-a}},
 </annotation></semantics></math> where
@@ -1880,7 +1984,9 @@ outputs gives the shares. This is the network-level version of
 <a class="lec self" href="#conservation-by-construction-stream-functions-vector-potentials-and-projections">§3</a>:
 the free output chooses among conserving states, and no output violates
 the balance. A one-dimensional or graph surrogate of a vessel tree needs
-this at every junction.
+this at every junction. The balance treats the junction as a point that
+stores no volume: along a compliant vessel segment the inflow and
+outflow differ by the rate of change of the volume it holds.
 <a class="lec self" href="#operator-splitting-as-architecture-physcard">§7</a>
 shows the analogous construction on the edges of a mesh.</p>
 <h3 id="murrays-law-from-constant-wall-shear">Murray’s law from constant
@@ -1911,7 +2017,7 @@ the daughters’ radii. For pulsatile flow the shear and flow terms carry
 ratios of Bessel functions of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">\alpha R</annotation></semantics></math>,
 the <span class="term"
-data-def="R times the square root of ω/ν (radius, angular frequency, kinematic viscosity): it compares the tube radius with the distance viscosity spreads momentum in one oscillation. Small values give Poiseuille-like flow, large values a lagging plug."
+data-def="Wo = R √(ω/ν) (R vessel radius, ω angular frequency of the pulse, ν kinematic viscosity). Its square is the ratio of unsteady inertia to viscous forces, and Wo compares the tube radius with the distance viscosity spreads momentum in one oscillation. Small values give Poiseuille-like flow, large values a flatter, phase-lagged (plug-like) profile. Some papers use the diameter instead of the radius; pn2 writes αR for the same number."
 tabindex="0">Womersley number</span>. <span class="claim"
 src="pmc_PMC1590016#p112">These ratios are approximately equal for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">\alpha R</annotation></semantics></math>
@@ -2055,8 +2161,8 @@ training data with rotated copies encourages the property but does not
 enforce it. Building it into the layers makes it hold for every
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.
 Vessel-mesh models that are equivariant to rotations, and their
-rotated-test numbers, are taught in
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+rotated-test numbers, are taught in lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#symmetry-invariance-equivariance-and-canonical-alignment" title="Constitutive and geometric learning, section 6">§6</a>.
 This section covers the spectral, canonicalisation, and bounded-domain
 constructions.</p>
@@ -2268,10 +2374,11 @@ symmetric would also cost accuracy.</p>
 <p><strong>In short.</strong> For a frictionless mechanical system,
 total energy never changes. A Hamiltonian network learns a single
 energy-like number and moves along the direction that keeps it constant,
-so its simulations neither gain nor lose energy, however long they run.
-The same structure limits it: given data from a real pendulum that loses
-a little energy to friction, it still conserves energy. Blood flow
-dissipates energy through viscosity, so this structure does not fit
+so its exact dynamics neither gain nor lose the learned energy. A
+numerical integrator that is not itself symplectic still lets it drift
+slowly. The same structure limits it: given data from a real pendulum
+that loses a little energy to friction, it still conserves energy. Blood
+flow dissipates energy through viscosity, so this structure does not fit
 vessel flow without a separate model of the losses.</p>
 </div>
 <p>A mechanical system with positions
@@ -2378,8 +2485,8 @@ dissipation, and Murray’s own derivation is an energy-minimisation
 argument in which <span class="claim" src="pmc_PMC1590016#p1">the cost
 of pumping blood is given by Poiseuille’s
 law</span><sup class="sn-ref"><a href="#note-12" title="Painter et al. 2006, Background">12a</a></sup>,
-a dissipative flow.
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+a dissipative flow. Lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#constraints-on-a-learned-material-law" title="Constitutive and geometric learning, section 1">§1</a>
 to
 <a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#dissipation-and-viscoelastic-clots" title="Constitutive and geometric learning, section 3">§3</a>
@@ -2513,7 +2620,7 @@ class="claim" src="2611.39819v1#S4.SS4.p2">one-step errors of 0.34 to
 0.58
 mV</span><label id="note-61" for="sn-229" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tran et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.39819v1#S4.SS4.p2" target="_blank" rel="noopener" title="Tran et al. 2026, Section 4.4 Comparison Study">§4.4, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.39819v1#S4.SS6.p1" target="_blank" rel="noopener" title="Tran et al. 2026, Section 4.6 Electrophysiology Fidelity">§4.6, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.39819v1#S4.SS4.p1" target="_blank" rel="noopener" title="Tran et al. 2026, Section 4.4 Comparison Study">§4.4, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.39819v1#S4.T5" target="_blank" rel="noopener" title="Tran et al. 2026, Table 5">Table 5 (§4)</a></span></span>.
 Over a full beat of <span class="term"
-data-def="Applying a one-step model repeatedly to its own predictions to simulate many steps. Errors made at one step are fed into the next, so they can accumulate."
+data-def="Applying a one-step model repeatedly to its own predictions, each prediction becoming the input of the next, to simulate or predict many steps ahead. Errors made at one step are carried into all later ones, so they can accumulate."
 tabindex="0">rollout</span> the <span class="claim"
 src="2611.39819v1#S4.SS4.p2">errors were 4.52 mV for PhysCARD, 16.1 for
 PI-GNN, 23.3 for MeshGraphNet, and 17.6 for
@@ -2658,14 +2765,16 @@ what a graph surrogate of a vessel tree would need at every junction and
 along every segment: symmetric, non-negative exchange between
 neighbours, which conserves the transported quantity by construction
 (<a class="lec self" href="#conservation-and-murrays-law-on-a-vessel-network">§4</a>).
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture “Constitutive and geometric learning”</a>
+Lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#flow-in-time-on-meshes-and-on-centrelines" title="Constitutive and geometric learning, section 7">§7</a>
 shows the other side, a graph model whose physics loss did not stop
 rollout drift. Error growth under explicit rollout in flow surrogates is
-discussed in t5
-<a class="lec self" href="#the-cost-of-each-guarantee">§8</a>, which
-also reports a divergence penalty that lowered one-step error but raised
-rollout error.</p>
+discussed in
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Fusing fidelities and bounding error”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#documented-failure-modes" title="Fusing fidelities and bounding error, section 8">§8</a>,
+which also reports a divergence penalty that lowered one-step error but
+raised rollout error.</p>
 </section>
 <section id="the-cost-of-each-guarantee" class="core">
 <h2>8. The cost of each guarantee</h2>
@@ -2741,7 +2850,9 @@ term (ours)</td>
 of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ψ</mi><annotation encoding="application/x-tex">\psi</annotation></semantics></math>
 or
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold">𝚽</mi><annotation encoding="application/x-tex">\boldsymbol\Phi</annotation></semantics></math></td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold">𝚽</mi><annotation encoding="application/x-tex">\boldsymbol\Phi</annotation></semantics></math>;
+hard no slip needs a squared distance factor in 2D (ours,
+<a class="lec self" href="#conservation-by-construction-stream-functions-vector-potentials-and-projections">§3</a>)</td>
 <td style="text-align: left;">Rao et al., Bisbal et
 al. (qualitative)</td>
 </tr>
@@ -2769,7 +2880,8 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <td style="text-align: left;">pointwise in Fourier space on periodic
 grids</td>
 <td style="text-align: left;">bounded domains need a boundary correction
-with no closed form</td>
+with no closed form (the paper’s correction includes the no-slip
+condition)</td>
 <td style="text-align: left;">the correction must be learned or
 solved</td>
 <td style="text-align: left;">Gueyffier</td>
@@ -2791,7 +2903,8 @@ is small (Stefan problem)</td>
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>0</mn></msub><mo>=</mo><mo>∑</mo><msub><mi>Q</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Q_0 = \sum Q_i</annotation></semantics></math></td>
 <td style="text-align: left;">none</td>
 <td style="text-align: left;">any network</td>
-<td style="text-align: left;">none (ours)</td>
+<td style="text-align: left;">balance itself costs nothing (ours); the
+softmax shares also exclude reverse flow, an assumption</td>
 <td style="text-align: left;">conservation of mass</td>
 </tr>
 <tr>
@@ -2853,7 +2966,8 @@ polyconvexity)</td>
 <td style="text-align: left;">depends on the construction</td>
 <td style="text-align: left;">any</td>
 <td style="text-align: left;">not treated here</td>
-<td style="text-align: left;">t4</td>
+<td
+style="text-align: left;"><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a></td>
 </tr>
 </tbody>
 </table>
@@ -3164,11 +3278,12 @@ them with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>θ</mi></msub><mo>=</mo><mi>g</mi><mo>+</mo><mi>φ</mi><msub><mi>z</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">u_\theta = g + \varphi z_\theta</annotation></semantics></math>
 and a normalised approximate distance function. In a collocation loss,
 keep points away from the corners where boundary pieces meet, or use a
-weak (Ritz) form, since the Laplacian of a joined distance is singular
-there
+weak form, since the Laplacian of a joined distance is singular there
 (<a class="lec self" href="#boundary-and-initial-conditions-by-construction">§2</a>).
-For a patient anatomy, a distance pre-trained on the segmentation
-imposes the condition only to its fitting error.</li>
+A Ritz energy exists only for problems such as Poisson or linear
+elasticity; for Navier–Stokes use a variational (Galerkin) residual
+instead. For a patient anatomy, a distance pre-trained on the
+segmentation imposes the condition only to its fitting error.</li>
 <li><strong>Mass conservation in velocity fields from imaging or
 simulation.</strong> Build it in with a stream function in 2D, a vector
 potential in 3D, or a projection, and count the extra derivative order
@@ -3276,7 +3391,7 @@ on the bisector at distances
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">r = 0.1</annotation></semantics></math>
 from the corner, and why does this matter for a collocation loss and not
-for a Ritz loss?</li>
+for a Ritz loss of a problem that has an energy, such as Poisson?</li>
 <li>In a planar channel of half-width
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R(x)</annotation></semantics></math>,
 let
@@ -3375,7 +3490,8 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>15</mn></mrow><annotation encoding="application/x-tex">-15</annotation></semantics></math>
 (inverse length units), growing without bound at the corner. The
 Laplacian of such distance functions is singular at polygon vertices, so
-the strong-form loss near a vertex can be very large. A Ritz loss
+the strong-form loss near a vertex can be very large. A Ritz loss,
+available only where an energy exists (Poisson, not Navier–Stokes),
 contains only first derivatives, which stay bounded. (Ours, on Sukumar
 and Srivastava’s construction.)</li>
 <li>The flow is
@@ -3445,7 +3561,7 @@ losses.)</li>
 
 <nav class="lecnav"><span class="prev"><a class="lec" href="../pn3-optimisation/index.html">← Lecture 3: Optimisation and conditioning</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../pn5-uncertainty/index.html">Lecture 5: Uncertainty for physics-informed models →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol><li><span>Jens Berg, Kaj Nyström. </span>A unified deep artificial neural network approach to partial differential equations in complex geometries. <a href="https://arxiv.org/abs/1711.06464" rel="noopener">https://arxiv.org/abs/1711.06464</a></li><li><span>Berrone et al. 2023. </span>Enforcing Dirichlet boundary conditions in physics-informed neural networks and variational physics-informed neural networks. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10432987/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC10432987/</a></li><li><span>Bisbal et al. 2023 (ISMRM abstract). </span><a href="https://cds.ismrm.org/protected/23MProceedings/PDFfiles/4612_Si2JT8RFA.html" rel="noopener">https://cds.ismrm.org/protected/23MProceedings/PDFfiles/4612_Si2JT8RFA.html</a></li><li><span>Sam Greydanus, Misko Dzamba, Jason Yosinski. </span>Hamiltonian Neural Networks. <a href="https://arxiv.org/abs/1906.01563" rel="noopener">https://arxiv.org/abs/1906.01563</a></li><li><span>Denis Gueyffier. </span>Solver Exactness, Learned Flexibility: Equivariant Boundary-Correction Operators for Stokes Flow. <a href="https://arxiv.org/abs/2606.25075" rel="noopener">https://arxiv.org/abs/2606.25075</a></li><li><span>Hansen et al. 2023. </span>Learning Physical Models that Can Respect Conservation Laws. <a href="https://proceedings.mlr.press/v202/hansen23b/hansen23b.pdf" rel="noopener">https://proceedings.mlr.press/v202/hansen23b/hansen23b.pdf</a></li><li><span>Jacob Helwig, Xuan Zhang, Cong Fu, Jerry Kurtin, Stephan Wojtowytsch, Shuiwang Ji. </span>Group Equivariant Fourier Neural Operators for Partial Differential Equations. <a href="https://arxiv.org/abs/2306.05697" rel="noopener">https://arxiv.org/abs/2306.05697</a></li><li><span>Pengzhan Jin, Zhen Zhang, Aiqing Zhu, Yifa Tang, George Em Karniadakis. </span>SympNets: Intrinsic structure-preserving symplectic networks for identifying Hamiltonian systems. <a href="https://arxiv.org/abs/2001.03750" rel="noopener">https://arxiv.org/abs/2001.03750</a></li><li><span>Ling et al. 2024. </span>Physics-Guided Neural Networks for Intraventricular Vector Flow Mapping. <a href="https://imag.umontpellier.fr/~yales2bio/PDF/Ling_2024.pdf" rel="noopener">https://imag.umontpellier.fr/~yales2bio/PDF/Ling_2024.pdf</a></li><li><span>Lu Lu, Raphael Pestourie, Wenjie Yao, Zhicheng Wang, Francesc Verdugo, Steven G. Johnson. </span>Physics-informed neural networks with hard constraints for inverse design. <a href="https://arxiv.org/abs/2102.04626" rel="noopener">https://arxiv.org/abs/2102.04626</a></li><li><span>Painter et al. 2006. </span>Pulsatile blood flow, shear force, energy dissipation and Murray’s Law. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1590016/" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC1590016/</a></li><li><span>Ridham Patel. </span>Exact SO(3)-Equivariant Isotropic Kernels for Rotation-Robust Neural Dynamics. <a href="https://arxiv.org/abs/2610.10626" rel="noopener">https://arxiv.org/abs/2610.10626</a></li><li><span>Chengping Rao, Hao Sun, Yang Liu. </span>Physics-informed deep learning for incompressible laminar flows. <a href="https://arxiv.org/abs/2002.10558" rel="noopener">https://arxiv.org/abs/2002.10558</a></li><li><span>Jack Richter-Powell, Yaron Lipman, Ricky T. Q. Chen. </span>Neural Conservation Laws: A Divergence-Free Perspective. <a href="https://arxiv.org/abs/2210.01741" rel="noopener">https://arxiv.org/abs/2210.01741</a></li><li><span>Nadim Saad, Gaurav Gupta, Shima Alizadeh, Danielle C. Maddix. </span>Guiding continuous operator learning through Physics-based boundary constraints. <a href="https://arxiv.org/abs/2212.07477" rel="noopener">https://arxiv.org/abs/2212.07477</a></li><li><span>N. Sukumar, Ankit Srivastava. </span>Exact imposition of boundary conditions with distance functions in physics-informed deep neural networks. <a href="https://arxiv.org/abs/2104.08426" rel="noopener">https://arxiv.org/abs/2104.08426</a></li><li><span>Luning Sun, Han Gao, Shaowu Pan, Jian-Xun Wang. </span>Surrogate Modeling for Fluid Flows Based on Physics-Constrained Deep Learning Without Simulation Data. <a href="https://arxiv.org/abs/1906.02382" rel="noopener">https://arxiv.org/abs/1906.02382</a></li><li><span>Anh Vu Tran, Ziheng Deng, Yilin Lyu, Mengxiao Wang, Vivek Muthurangu, Mark YY Chan, Ching-Hui Sia, Lei Li. </span>PhysCARD: Physics-Grounded Reaction-Diffusion Learning for Long-Horizon Electrophysiology Simulation in Cardiac Digital Twins. <a href="https://arxiv.org/abs/2611.39819" rel="noopener">https://arxiv.org/abs/2611.39819</a></li><li><span>Utkarsh Utkarsh, Pengfei Cai, Alan Edelman, Rafael Gomez-Bombarelli, Christopher Vincent Rackauckas. </span>Physics-Constrained Flow Matching: Sampling Generative Models with Hard Constraints. <a href="https://arxiv.org/abs/2506.04171" rel="noopener">https://arxiv.org/abs/2506.04171</a></li><li><span>Jiaxiao Xu, Changhong Mou, Yeyu Zhang, Fengxiang He. </span>PACE-FNO: Physics-Aligned Canonical Equivariance for Fourier Neural Operators. <a href="https://arxiv.org/abs/2605.18606" rel="noopener">https://arxiv.org/abs/2605.18606</a></li><li><span>Zhang et al. 2024 (MICCAI). </span>Variational Field Constraint Learning for Degree of Coronary Artery Ischemia Assessment. <a href="https://papers.miccai.org/miccai-2024/paper/0134_paper.pdf" rel="noopener">https://papers.miccai.org/miccai-2024/paper/0134_paper.pdf</a></li><li><span>Weijun Zhang, Chenyu Zeng, Jitong Zhu, Daniel Zhengyu Huang, Pengzhan Jin. </span>SympNO: Intrinsic structure-preserving symplectic neural operator for Hamiltonian PDEs. <a href="https://arxiv.org/abs/2612.02462" rel="noopener">https://arxiv.org/abs/2612.02462</a></li></ol></section></article></main>
-<script>(()=>{var Ft=Object.defineProperty;var V=(e,t)=>{for(var l in t)Ft(e,l,{get:t[l],enumerable:!0})};var dt={};V(dt,{mount:()=>Dt});var I={R0:.05,xc:.5,sigma:.1};function O(e,t,l=I){return l.R0-t/Math.sqrt(2*Math.PI*l.sigma**2)*Math.exp(-((e-l.xc)**2)/(2*l.sigma**2))}function Ct(e,t,l=I){let o=Math.exp(-((e-l.xc)**2)/(2*l.sigma**2));return t/Math.sqrt(2*Math.PI*l.sigma**2)*o*((e-l.xc)/l.sigma**2)}function Z(e,t=I){return O(t.xc,e,t)}function gt(e,t,l){let o=O(e,l);return o*o-t*t}function B(e,t){return t[0]+t[1]*e+t[2]*e*e}function yt(e,t){return(1-e*e)*B(e,t)}function Tt(e){return 1-e*e}function tt(e,t,l,o=1){let r=O(e,l),s=t/r,i=Ct(e,l),n=3*o/(4*r)*(1-s*s),d=n*s*i;return{u:n,v:d}}function Q(e,t,l,o=1,r=400){let s=O(e,t),i=0;for(let n=0;n<r;n++){let d=-s+(n+.5)*2*s/r;i+=l(e,d,t,o).u}return i*2*s/r}function bt(e,t,l,o=1){let r=O(e,l),s=t/r;return{u:3*o/(4*I.R0)*(1-s*s),v:0}}function et(e){let t=I.R0/Z(e);return{Rmin:Z(e),vel:t,dp:t**3,massNoSlip:Z(e)/I.R0}}function Lt(e,t=2){return e.some(l=>l<=0)?0:1/Math.pow(e.reduce((l,o)=>l+o**-t,0),1/t)}function nt(e,t){return-3/(2*e)*Math.sin(2*t)}function vt(e,t,l=1,o=.25,r=2){return Lt([e,o-t,o+t],r)}function ot(e,t,l=3){return Math.pow(e**l+t**l,1/l)}function it(e,t,l=3){let o=Math.max(e,t)**l,r=Math.min(e,t)**l;return o/(o+r)}function Nt(e,t,l){let o=e(t),r=e(t.map((n,d)=>n+l/2*o[d])),s=e(t.map((n,d)=>n+l/2*r[d])),i=e(t.map((n,d)=>n+l*s[d]));return t.map((n,d)=>n+l/6*(o[d]+2*r[d]+2*s[d]+i[d]))}function z(e,{gamma:t=0,eps:l=.03,a:o=1.04,b:r=.97,T:s=30,dt:i=.02}={}){let n=e==="data"?([c,u])=>[u,-c-t*u]:e==="baseline"?([c,u])=>[u+l*c,-c+l*u]:([c,u])=>[r*u,-o*c],d=[1,0],f=[d];for(let c=0;c<s;c+=i)d=Nt(n,d,i),f.push(d);return f}var lt=([e,t])=>(e*e+t*t)/2;function rt(e,t,l,o=.3){let r=Math.cos(l),s=Math.sin(l),i=r*e+s*t,n=-s*e+r*t,d=Math.max(0,1-(n/o)**2);return[d*r,d*s]}function U(e,t,l,o=.3){return[Math.max(0,1-(t/o)**2),0]}function Wt(e,t=40,l=1,o=.3){let r=0,s=0,i=0,n=Math.cos(e),d=Math.sin(e);for(let f=0;f<t;f++)for(let c of[-1,1]){let u=-l+2*l*f/(t-1),m=n*u-d*c*o,h=d*u+n*c*o;r+=m*m,s+=h*h,i+=m*h}return .5*Math.atan2(2*i,r-s)}function at(e,t,l,o=.3){let r=Wt(l,40,1,o),s=Math.cos(r),i=Math.sin(r),n=s*e+i*t,d=-i*e+s*t,[f,c]=U(n,d,0,o),u=Math.cos(r-l)>=0?1:-1;return[u*(s*f-i*c),u*(i*f+s*c)]}function st(e,t,l=.3,o=25){let r=0,s=0,i=Math.cos(t),n=Math.sin(t);for(let d=0;d<o;d++)for(let f=0;f<o;f++){let c=-.8+1.6*d/(o-1),u=-l+2*l*(f+.5)/o,m=i*c-n*u,h=n*c+i*u,x=rt(m,h,t,l),M=e(m,h,t,l);r+=(x[0]-M[0])**2+(x[1]-M[1])**2,s+=x[0]**2+x[1]**2}return Math.sqrt(r/s)}var X={lambda:[1,10,100,1e3],bc:[.001,2e-4,7e-6,1e-7],mom:[1e-4,.003,.008,.01]},St=[["fixed orientation",54e-8],["free rotation",.31],["canonicalised descriptor",39e-6]],Mt=[["FNO",4.21,9.91],["G-FNO-p4",2.24,2.24]],K={rollout:[["PhysCARD",4.52],["PI-GNN (physics loss)",16.1],["PhyMPGN",17.6],["MeshGraphNet",23.3]],ablation:[["PhysCARD",4.97,-7.5],["per-edge MLP head",5.46,47.6],["unconstrained attention",5.6,42.5]]};function a(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function ct(e){e=e.replace("#",""),e.length===3&&(e=e.split("").map(l=>l+l).join(""));let t=parseInt(e,16);return[t>>16&255,t>>8&255,t&255]}var wt=(e,t,l)=>e.map((o,r)=>Math.round(o+(t[r]-o)*l));function Rt(){let e=ct(a("--seq-lo")),t=ct(a("--seq-mid")),l=ct(a("--seq-hi"));return o=>(o=Math.max(0,Math.min(1,o)),o<.5?wt(e,t,o*2):wt(t,l,(o-.5)*2))}function C(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let l;window.addEventListener("resize",()=>{clearTimeout(l),l=setTimeout(e,120)})}function b(e,t={},...l){let o=document.createElement(e);for(let[r,s]of Object.entries(t))r==="class"?o.className=s:r.startsWith("on")?o.addEventListener(r.slice(2),s):s!==!1&&s!=null&&o.setAttribute(r,s===!0?"":s);for(let r of l.flat())r!=null&&o.append(r.nodeType?r:document.createTextNode(r));return o}function q(e,t,{min:l,max:o,step:r,value:s,fmt:i=d=>d},n){let d=b("output",{for:e},i(s)),f=b("input",{type:"range",id:e,min:l,max:o,step:r,value:s});return f.addEventListener("input",()=>{d.textContent=i(+f.value),n(+f.value)}),{el:b("label",{class:"ctl",for:e},b("span",{class:"ctl-name"},t),f,d),input:f,value:()=>+f.value}}function L(e,t=.5){let l=window.devicePixelRatio||1,o=e.clientWidth||600,r=Math.round(o*t);e.style.height=r+"px",e.width=Math.round(o*l),e.height=Math.round(r*l);let s=e.getContext("2d");return s.setTransform(l,0,0,l,0,0),s.clearRect(0,0,o,r),s.font=`12px ${a("--sans")}`,s.textBaseline="top",s.textAlign="left",{ctx:s,W:o,H:r}}function _(e,t,l,o,r,s,i){let n=Math.log10(s),d=Math.log10(i),f=c=>l+r-(Math.log10(Math.max(c,s))-n)/(d-n)*r;e.strokeStyle=a("--rule"),e.fillStyle=a("--muted"),e.textAlign="right",e.textBaseline="middle";for(let c=Math.ceil(n);c<=Math.floor(d);c++){let u=f(10**c);e.beginPath(),e.moveTo(t,u),e.lineTo(t+o,u),e.stroke(),e.fillText(qt(c),t-4,u)}return e.textAlign="left",e.textBaseline="top",f}function N(e,t,l,o=1.5){e.strokeStyle=l,e.lineWidth=o,e.beginPath(),t.forEach(([r,s],i)=>i?e.lineTo(r,s):e.moveTo(r,s)),e.stroke(),e.lineWidth=1}var W=(e,t,l,o)=>r=>l+(r-e)/(t-e)*(o-l);function J(e,t,l,o,r,s,i,n,d){let f=o/s,c=r/i;for(let u=0;u<s;u++)for(let m=0;m<i;m++){let h=n(u,m);if(h==null)continue;let[x,M,v]=d(h);e.fillStyle=`rgb(${x},${M},${v})`,e.fillRect(t+u*f,l+m*c,Math.ceil(f),Math.ceil(c))}}function kt(e){e=e.replace("#",""),e.length===3&&(e=e.split("").map(l=>l+l).join(""));let t=parseInt(e,16);return[t>>16&255,t>>8&255,t&255]}function qt(e){let t={"-":"\u207B",0:"\u2070",1:"\xB9",2:"\xB2",3:"\xB3",4:"\u2074",5:"\u2075",6:"\u2076",7:"\u2077",8:"\u2078",9:"\u2079"};return"10"+String(e).split("").map(l=>t[l]).join("")}function Dt(e){let t={t:[.6,.3,.2]},l=b("canvas",{role:"img"}),o=b("div",{class:"fig-readout"}),r=(i,n)=>q(`sh-t${i}`,n,{min:-1,max:2,step:.05,value:t.t[i],fmt:d=>d.toFixed(2)},d=>{t.t[i]=d,s()});e.append(b("div",{class:"fig-panel"},l,o),b("div",{class:"controls"},r(0,"\u03B8\u2080").el,r(1,"\u03B8\u2081").el,r(2,"\u03B8\u2082").el));function s(){let{ctx:i,W:n,H:d}=L(l,.5),f=44,c=30,u=n*.42-f,m=d-c-58;i.fillStyle=a("--muted"),i.fillText("stenosis, soft wall penalty: converged loss",0,0);let h=_(i,f,c,u,m,1e-8,.1),x=u/4,M=x/3.2;X.lambda.forEach((k,E)=>{let G=f+E*x+M*.5;i.fillStyle=a("--erase"),i.fillRect(G,h(X.bc[E]),M-2,c+m-h(X.bc[E])),i.fillStyle=a("--ink-3"),i.fillRect(G+M,h(X.mom[E]),M-2,c+m-h(X.mom[E])),i.fillStyle=a("--muted"),i.fillText(String(k),G,c+m+4)}),i.textAlign="right",i.fillText("\u03BB",f-4,c+m+4),i.textAlign="left",i.fillStyle=a("--erase"),i.fillRect(f,c+m+22,8,8),i.fillText("wall (boundary) loss",f+12,c+m+20),i.fillStyle=a("--ink-3"),i.fillRect(f,c+m+38,8,8),i.fillText("momentum loss",f+12,c+m+36);let v=n*.52,g=n-v-10,w=30,R=d-w-40,T=W(-.5,2,v,v+g),y=W(-1,1,w+R,w);i.fillStyle=a("--muted"),i.fillText("straight channel: velocity across it",v,0),i.strokeStyle=a("--rule"),i.beginPath(),i.moveTo(v,y(1)),i.lineTo(v+g,y(1)),i.moveTo(v,y(-1)),i.lineTo(v+g,y(-1)),i.moveTo(T(0),w),i.lineTo(T(0),w+R),i.stroke(),i.fillStyle=a("--muted"),i.fillText("wall",v+g-28,y(1)-14),i.fillText("wall",v+g-28,y(-1)+2),i.fillText("u = 0",T(0)+3,w+R+4);let p=k=>Array.from({length:81},(E,G)=>{let $=-1+G/40;return[T(k($)),y($)]});N(i,p(Tt),a("--decay"),2),N(i,p(k=>B(k,t.t)),a("--ink-3"),1.5),N(i,p(k=>yt(k,t.t)),a("--read"),2.5);let S=B(1,t.t),P=B(-1,t.t);i.fillStyle=a("--erase");for(let[k,E]of[[1,S],[-1,P]])i.beginPath(),i.arc(T(Math.max(-.5,Math.min(2,E))),y(k),4,0,2*Math.PI),i.fill();i.fillStyle=a("--decay"),i.fillText("exact",T(1)+4,y(0)-14);let A=t.t[0]===1&&t.t[1]===0&&t.t[2]===0;o.replaceChildren(b("p",{},`Raw output used as velocity: wall values ${P.toFixed(2)} (lower) and ${S.toFixed(2)} (upper). Hard trial function (1 \u2212 \u0233\xB2)z: 0 at both walls. ${A?"\u03B8 = (1, 0, 0): the hard trial function equals the exact profile.":"The hard trial function equals the exact profile at \u03B8 = (1, 0, 0)."}`)),l.setAttribute("aria-label","Left: boundary loss 1e-3, 2e-4, 7e-6, 1e-7 and momentum loss 1e-4, 3e-3, 8e-3, 1e-2 for lambda 1, 10, 100, 1000. Right: "+o.textContent)}s(),C(s)}var ft={};V(ft,{mount:()=>Ot});var j=.5;function Ot(e){let t={m:2,probe:null},l=b("canvas",{role:"img"}),o=b("div",{class:"fig-readout"}),r=q("ds-m","normalisation order m",{min:1,max:8,step:1,value:t.m,fmt:n=>String(n)},n=>{t.m=n,i()});e.append(b("div",{class:"fig-panel"},l,o),b("div",{class:"controls"},r.el));let s=null;l.addEventListener("mousemove",n=>{if(!s)return;let d=l.getBoundingClientRect(),f=n.clientX-d.left,c=n.clientY-d.top;f<s.x0||f>s.x0+s.w||c<s.y0||c>s.y0+s.h||(t.probe=[(f-s.x0)/s.w*j,(1-(c-s.y0)/s.h)*j],i())});function i(){let{ctx:n,W:d,H:f}=L(l,.36),c=Rt(),u=14,m=(d-2*u)/3,h=f-44,x=20,M=.005;n.fillStyle=a("--muted"),n.fillText("anchor: D = R(x)\xB2 \u2212 y\xB2",0,0);let v=60,g=.05**2;J(n,0,x,m,h,v,40,($,F)=>{let D=($+.5)/v,Y=.06-.12*(F+.5)/40,H=gt(D,Y,M);return H>0?H/g:null},c);let w=W(0,1,0,m),R=W(-.06,.06,x+h,x);n.strokeStyle=a("--read"),n.lineWidth=2;for(let $ of[1,-1]){n.beginPath();for(let F=0;F<=100;F++){let D=F/100,Y=w(D),H=R($*O(D,M));F?n.lineTo(Y,H):n.moveTo(Y,H)}n.stroke()}n.lineWidth=1;let T=m+u;n.fillStyle=a("--muted"),n.fillText(`vessel segment, m = ${t.m}`,T,0);let y=($,F)=>vt(($+.5)/v,.25-.5*(F+.5)/30,1,.25,t.m),p=0;for(let $=0;$<v;$++)for(let F=0;F<30;F++)p=Math.max(p,y($,F));J(n,T,x,m,h,v,30,($,F)=>y($,F)/p,c),n.strokeStyle=a("--read"),n.lineWidth=2,n.beginPath(),n.moveTo(T+m,x),n.lineTo(T,x),n.lineTo(T,x+h),n.lineTo(T+m,x+h),n.stroke(),n.lineWidth=1,n.fillStyle=a("--read"),n.fillText("walls and inflow: \u03C6 = 0",T,x+h+4);let S=2*(m+u);s={x0:S,y0:x,w:m,h},n.fillStyle=a("--muted"),n.fillText("|\u0394\u03C6| at a corner, log scale",S,0);let P=kt(a("--erase"));J(n,S,x,m,h,v,40,($,F)=>{let D=j*($+.5)/v,Y=j*(1-(F+.5)/40),H=Math.hypot(D,Y),$t=Math.atan2(Y,D);return(Math.log10(Math.abs(nt(H,$t))+1e-9)-.3)/1.4},$=>{let F=c($);return $>.85?P:F}),n.strokeStyle=a("--read"),n.lineWidth=2,n.beginPath(),n.moveTo(S,x),n.lineTo(S,x+h),n.lineTo(S+m,x+h),n.stroke(),n.lineWidth=1,n.fillStyle=a("--read"),n.fillText("pieces x = 0, y = 0",S,x+h+4);let A=t.probe||[.1/Math.SQRT2,.1/Math.SQRT2],k=Math.hypot(A[0],A[1]),E=Math.atan2(A[1],A[0]),G=nt(k,E);n.strokeStyle=a("--ink"),n.beginPath(),n.arc(S+A[0]/j*m,x+h-A[1]/j*h,4,0,2*Math.PI),n.stroke(),o.replaceChildren(b("p",{},`Probe at (x, y) = (${A[0].toFixed(3)}, ${A[1].toFixed(3)}), r = ${k.toFixed(3)}: \u0394\u03C6 = ${G.toFixed(2)} (exact formula \u22123xy/r\xB3). On the bisector: \u22121.5 at r = 1, \u221215 at r = 0.1, \u2212150 at r = 0.01.`)),l.setAttribute("aria-label","Three heat maps: the anchor's wall distance, a joined distance for a vessel segment at order m = "+t.m+", and the magnitude of the Laplacian of the corner distance. "+o.textContent)}i(),C(i)}var mt={};V(mt,{mount:()=>Gt});function Gt(e){let t={A:.005},l=b("canvas",{role:"img"}),o=b("div",{class:"fig-readout"}),r=q("st-A","A\u209B",{min:-.01,max:.01,step:5e-4,value:t.A,fmt:i=>(i*1e3).toFixed(1)+" \xD7 10\u207B\xB3"},i=>{t.A=i,s()});e.append(b("div",{class:"fig-panel"},l,o),b("div",{class:"controls"},r.el));function s(){let{ctx:i,W:n,H:d}=L(l,.55),f=50,c=n-f-10,u=16,m=d*.5,h=.1,x=W(0,1,f,f+c),M=W(-h,h,u+m,u);i.fillStyle=a("--muted"),i.fillText("streamlines: level sets of \u03C8 (planar channel with the anchor's wall shape)",f,0);let v=Array.from({length:201},(p,S)=>S/200);N(i,v.map(p=>[x(p),M(O(p,t.A))]),a("--ink"),1.5),N(i,v.map(p=>[x(p),M(-O(p,t.A))]),a("--ink"),1.5);for(let p=-.4;p<=.401;p+=.1){let S=-1,P=1;for(let k=0;k<50;k++){let E=(S+P)/2;(3*E-E**3)/4<p?S=E:P=E}let A=(S+P)/2;N(i,v.map(k=>[x(k),M(A*O(k,t.A))]),a("--read"),1.2)}let g=u+m+30,w=d-g-22,R=W(0,2,g+w,g);i.strokeStyle=a("--rule"),i.beginPath(),i.moveTo(f,R(1)),i.lineTo(f+c,R(1)),i.moveTo(f,R(0)),i.lineTo(f+c,R(0)),i.stroke(),i.fillStyle=a("--muted"),i.textAlign="right",i.fillText("Q",f-4,R(1)-6),i.fillText("0",f-4,R(0)-6),i.textAlign="left",i.fillText("flow rate through each cross-section",f,g-16);let T=Array.from({length:61},(p,S)=>S/60);N(i,T.map(p=>[x(p),R(Math.min(2,Q(p,t.A,bt,1,80)))]),a("--erase"),2),N(i,T.map(p=>[x(p),R(Q(p,t.A,tt,1,80))]),a("--read"),2.5),i.fillStyle=a("--read"),i.fillText("stream function",f+4,R(1)-16),i.fillStyle=a("--erase"),i.fillText("no slip only",x(I.xc)+6,R(Math.min(2,et(t.A).massNoSlip))+2);let y=et(t.A);o.replaceChildren(b("p",{},`A\u209B = ${(t.A*1e3).toFixed(1)} \xD7 10\u207B\xB3: half-width at the centre of the narrowing (x = ${I.xc}) ${y.Rmin.toFixed(4)} (${t.A>0?"narrowest section":t.A<0?"widest section":"straight channel"}), centreline velocity \xD7 ${y.vel.toFixed(2)}, lubrication pressure gradient \xD7 ${y.dp.toPrecision(3)} there. Flow there: stream-function field ${Q(I.xc,t.A,tt).toFixed(3)} Q, no-slip-only candidate ${y.massNoSlip.toFixed(3)} Q.`)),l.setAttribute("aria-label",o.textContent)}s(),C(s)}var ut={};V(ut,{mount:()=>It});function It(e){let t={r1:3.5,r2:2.5},l=b("canvas",{role:"img"}),o=b("div",{class:"fig-readout"}),r=q("bf-r1","larger daughter radius (mm)",{min:1,max:5,step:.1,value:t.r1,fmt:n=>n.toFixed(1)},n=>{t.r1=n,i()}),s=q("bf-r2","smaller daughter radius (mm)",{min:.5,max:5,step:.1,value:t.r2,fmt:n=>n.toFixed(1)},n=>{t.r2=n,i()});e.append(b("div",{class:"fig-panel"},l,o),b("div",{class:"controls"},r.el,s.el));function i(){let{ctx:n,W:d,H:f}=L(l,.4),c=ot(t.r1,t.r2,3),u=3.2,m=d*.22,h=f/2,x=t.r1/c,M=t.r2/c,v=Math.min(t.r1,t.r2)/c<=.5,g=(p,S,P,A,k,E)=>{n.strokeStyle=E,n.lineWidth=2*k*u,n.lineCap="round",n.beginPath(),n.moveTo(p,S),n.lineTo(P,A),n.stroke(),n.lineWidth=1,n.lineCap="butt"};g(20,h,m,h,c,a("--write")),g(m,h,m+d*.18,h-f*.3,t.r1,a("--ink-3")),g(m,h,m+d*.18,h+f*.3,t.r2,a("--ink-3")),n.fillStyle=a("--write"),n.fillText(`parent ${c.toFixed(2)} mm`,8,h+c*u+6),n.fillText("(cube law)",8,h+c*u+20),n.fillStyle=a("--ink-2"),n.fillText(`${t.r1.toFixed(1)} mm`,m+d*.18+t.r1*u+4,h-f*.3-6),n.fillText(`${t.r2.toFixed(1)} mm`,m+d*.18+t.r2*u+4,h+f*.3-6);let w=d*.55,R=d-w-10,T=24,y=f-T-50;n.fillStyle=a("--muted"),n.fillText("larger daughter's share of Q\u2080",w,0),v&&(n.fillStyle=a("--erase"),n.fillText("smaller \u2264 half the parent: radii no longer",w,f-30),n.fillText("distinguish the exponents",w,f-16)),[2,3,4].forEach((p,S)=>{let P=it(t.r1,t.r2,p),A=T+18+S*(y/3.2),k=P*R;n.fillStyle=p===3?a("--write"):a("--ink-3"),n.fillRect(w,A,k,y/5),n.fillStyle=a("--read"),n.fillRect(w+k,A,R-k,y/5),n.fillStyle=a("--ink"),n.fillText(`M = ${p}: ${P.toFixed(3)}  (parent ${ot(t.r1,t.r2,p).toFixed(2)} mm)`,w,A+y/5+2)}),o.replaceChildren(b("p",{},`Cube-law parent radius ${c.toFixed(2)} mm. Larger daughter's share: ${[2,3,4].map(p=>`M = ${p}: ${it(t.r1,t.r2,p).toFixed(3)}`).join(", ")}. Radius ratios X = ${x.toFixed(2)}, Y = ${M.toFixed(2)}${v?" (asymmetric range of Painter et al.)":""}. Flow balance holds exactly for each M.`)),l.setAttribute("aria-label",o.textContent)}i(),C(i)}var ht={};V(ht,{mount:()=>Yt});function At(e,t,l,o,r,s){if(Math.hypot(o,r)<.5)return;e.strokeStyle=s,e.fillStyle=s,e.beginPath(),e.moveTo(t,l),e.lineTo(t+o,l+r),e.stroke();let n=Math.atan2(r,o),d=4;e.beginPath(),e.moveTo(t+o,l+r),e.lineTo(t+o-d*Math.cos(n-.5),l+r-d*Math.sin(n-.5)),e.lineTo(t+o-d*Math.cos(n+.5),l+r-d*Math.sin(n+.5)),e.fill()}function Yt(e){let t={deg:0},l=b("canvas",{role:"img"}),o=b("div",{class:"fig-readout"}),r=q("eq-phi","rotation \u03D1",{min:0,max:180,step:5,value:t.deg,fmt:n=>`${n}\xB0`},n=>{t.deg=n,i()});e.append(b("div",{class:"fig-panel"},l,o),b("div",{class:"controls"},r.el));function s(n,d,f,c,u,m,h,x){n.fillStyle=a("--muted"),n.fillText(x,d,f-16);let M=d+c/2,v=f+c/2,g=c/2.4,w=.3,R=Math.cos(u),T=Math.sin(u);n.strokeStyle=a("--ink"),n.lineWidth=1.5;for(let y of[-1,1])n.beginPath(),n.moveTo(M+g*(R*-1-T*y*w),v-g*(T*-1+R*y*w)),n.lineTo(M+g*(R*1-T*y*w),v-g*(T*1+R*y*w)),n.stroke();n.lineWidth=1;for(let y=0;y<7;y++)for(let p=0;p<5;p++){let S=-.75+1.5*y/6,P=-w+2*w*(p+.5)/5,A=R*S-T*P,k=T*S+R*P,E=rt(A,k,u,w),G=m(A,k,u,w),$=M+g*A,F=v-g*k,D=g*.22;At(n,$,F,D*E[0],-D*E[1],a("--decay")),At(n,$,F,D*G[0],-D*G[1],h)}}function i(){let{ctx:n,W:d,H:f}=L(l,.5),c=t.deg*Math.PI/180,u=Math.min(d*.29,f-30);s(n,0,24,u,c,U,a("--ink-3"),"frame-fixed (grey)"),s(n,u+16,24,u,c,at,a("--read"),"canonicalised (ochre)");let m=2*u+70,h=d-m-6,x=22,M=(f-80)/2;n.fillStyle=a("--muted"),n.fillText("Stokes, held-out ellipses",m-30,0);let v=_(n,m,x,h,M,1e-7,1);St.forEach(([p,S],P)=>{let A=m+6+P*(h/3);n.fillStyle=P===1?a("--erase"):P===2?a("--read"):a("--ink-3"),n.fillRect(A,v(S),h/3-10,x+M-v(S)),n.fillStyle=a("--muted"),n.fillText(["fixed","free","canon."][P],A,x+M+2)});let g=x+M+44,w=f-g-16;n.fillStyle=a("--muted"),n.fillText("NS-sym error (%), 0\xB0 | 90\xB0",m-30,g-18);let R=_(n,m,g,h,w,1,100);Mt.forEach(([p,S,P],A)=>{let k=m+6+A*(h/2),E=A?a("--read"):a("--ink-3");n.fillStyle=E,n.fillRect(k,R(S),h/5,g+w-R(S)),n.fillStyle=A?E:a("--erase"),n.fillRect(k+h/5+2,R(P),h/5,g+w-R(P)),n.fillStyle=a("--muted"),n.fillText(p,k,g+w+2)});let T=st(U,c),y=st(at,c);o.replaceChildren(b("p",{},`\u03D1 = ${t.deg}\xB0: relative error of the frame-fixed model ${T.toFixed(2)}, of the canonicalised model ${y.toFixed(2)}. Published: ellipses 5.4e-7 (fixed orientation), 3.1e-1 (free rotation), 3.9e-5 (canonicalised); Navier\u2013Stokes with global symmetry, FNO 4.21% to 9.91% under a 90\xB0 rotation, G-FNO-p4 2.24% in both.`)),l.setAttribute("aria-label",o.textContent)}i(),C(i)}var pt={};V(pt,{mount:()=>Ht});function Ht(e){let t={gamma:0},l=b("canvas",{role:"img"}),o=b("div",{class:"fig-readout"}),r=q("hn-g","damping in the data \u03B3",{min:0,max:.3,step:.01,value:t.gamma,fmt:i=>i.toFixed(2)},i=>{t.gamma=i,s()});e.append(b("div",{class:"fig-panel"},l,o),b("div",{class:"controls"},r.el));function s(){let{ctx:i,W:n,H:d}=L(l,.5),f=n/2,c=d/2+6,u=Math.min(n,d)/7.6;i.strokeStyle=a("--rule"),i.beginPath(),i.moveTo(f-3.3*u,c),i.lineTo(f+3.3*u,c),i.moveTo(f,10),i.lineTo(f,d-4),i.stroke(),i.fillStyle=a("--muted"),i.fillText("q",f+3.3*u+2,c-6),i.fillText("p",f+4,6);let m=g=>g.map(([w,R])=>[f+w*u,c-R*u]),h=z("data",{gamma:t.gamma}),x=z("baseline"),M=z("hnn");N(i,m(x),a("--ink-3"),1.2),N(i,m(M),a("--read"),3),i.setLineDash([5,4]),N(i,m(h),t.gamma>0?a("--erase"):a("--decay"),2),i.setLineDash([]),i.fillStyle=t.gamma>0?a("--erase"):a("--decay"),i.fillText("data (dashed)",f+.75*u,c-1*u),i.fillStyle=a("--ink-3"),i.fillText("baseline",f+2.2*u,c-2.2*u),i.fillStyle=a("--read"),i.fillText("Hamiltonian model",f-2.6*u,c+1.25*u);let v=g=>lt(g.at(-1))/lt(g[0]);o.replaceChildren(b("p",{},`Energy after 30 time units relative to the start: data ${v(h).toFixed(2)}, baseline ${v(x).toFixed(2)}, Hamiltonian model ${v(M).toFixed(2)} (its own learned H is constant along its orbit).`)),l.setAttribute("aria-label",o.textContent)}s(),C(s)}var xt={};V(xt,{mount:()=>Vt});function Vt(e){let t=b("canvas",{role:"img"});e.append(t);function l(){let{ctx:o,W:r,H:s}=L(t,.72);o.fillStyle=a("--muted"),o.fillText("one step, repeated over n substeps",0,0);let i=r*.42,n=62,d=20,f=(T,y)=>{o.strokeStyle=a("--read"),o.strokeRect(T,d,i,n),y.forEach((p,S)=>{o.fillStyle=S?a("--ink-3"):a("--ink"),o.fillText(p,T+8,d+7+16*S)})};f(0,["reaction at each node","rest anchored: R(0, 0) = (0, 0)"]),f(r-i,["diffusion along edges","\u03B1 symmetric, \u2265 0, zero at scar,","\u03A3 \u03B1 \u2264 1: flux balance, max. principle"]),o.strokeStyle=a("--ink-3"),o.beginPath(),o.moveTo(i+6,d+n/2),o.lineTo(r-i-6,d+n/2),o.stroke(),o.beginPath(),o.moveTo(r-i-12,d+n/2-4),o.lineTo(r-i-6,d+n/2),o.lineTo(r-i-12,d+n/2+4),o.stroke();let c=d+n+40,u=r/2-14,m=s-c-24;o.fillStyle=a("--muted"),o.fillText("rollout RMSE of Vm (mV)",0,c-18);let h=W(0,25,92,u),x=m/K.rollout.length;K.rollout.forEach(([T,y],p)=>{let S=c+p*x;o.fillStyle=p===0?a("--read"):a("--ink-3"),o.fillRect(h(0),S+2,h(y)-h(0),x*.6),o.fillStyle=a("--ink-2"),o.textAlign="right",o.fillText(T.replace(" (physics loss)",""),h(0)-4,S+2),o.textAlign="left",o.fillText(String(y),h(y)+3,S+2)});let M=r/2+24,v=r-M-6;o.fillStyle=a("--muted"),o.fillText("ablation: RMSE (mV) against net charge",M-24,c-18);let g=W(-20,60,M,M+v),w=W(0,8,c+m,c);o.strokeStyle=a("--rule"),o.beginPath(),o.moveTo(g(0),c),o.lineTo(g(0),c+m),o.moveTo(M,c+m),o.lineTo(M+v,c+m),o.stroke(),o.fillStyle=a("--muted"),o.fillText("0%",g(0)-6,c+m+4),o.fillText("50%",g(50)-10,c+m+4),o.textAlign="right",[0,4,8].forEach(T=>o.fillText(String(T),M-3,w(T)-6)),o.textAlign="left",o.beginPath(),o.moveTo(M,c),o.lineTo(M,c+m),o.stroke();let R=["PhysCARD","per-edge MLP","unconstrained"];K.ablation.forEach(([,T,y],p)=>{let S=p===0?a("--read"):a("--erase");o.fillStyle=S,o.beginPath(),o.arc(g(y),w(T),5,0,2*Math.PI),o.fill();let P=`${R[p]} ${T.toFixed(2)}, ${y}%`;p===0?o.fillText(P,g(y)+8,w(T)-6):(o.textAlign="right",p===1?o.fillText(P,g(y)+5,w(T)+9):o.fillText(P,g(y)-8,w(T)-20),o.textAlign="left")}),t.setAttribute("aria-label","Rollout RMSE: PhysCARD 4.52 mV, PI-GNN 16.1, PhyMPGN 17.6, MeshGraphNet 23.3. Ablation: PhysCARD 4.97 mV with net charge -7.5%, per-edge MLP head 5.46 mV with 47.6%, unconstrained attention 5.60 mV with 42.5%.")}l(),C(l)}var Xt={softhard:dt,distance:ft,stream:mt,bifurcation:ut,equivariance:ht,hnn:pt,physcard:xt},jt={1:"Intuition",2:"Mechanism",3:"Research"},Et="pinns-level";function Pt(e,t=!0){document.documentElement.dataset.level=e;for(let l of document.querySelectorAll(".depth button"))l.setAttribute("aria-pressed",String(l.dataset.level===String(e)));for(let l of document.querySelectorAll("details.deep"))l.open=e===3;if(t)try{localStorage.setItem(Et,String(e))}catch{}}function Bt(){let e=2;try{let t=+localStorage.getItem(Et);jt[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>Pt(+t.dataset.level));Pt(e,!1)}function _t(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=Xt[e.dataset.widget];if(!t)continue;let l=document.createElement("div");l.className="widget",e.prepend(l);try{t.mount(l,{variant:e.dataset.variant})}catch(o){l.textContent="This figure could not be drawn.",console.error(o)}}}function Qt(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,l=r=>{e.textContent=r.dataset.def,e.hidden=!1;let s=r.getBoundingClientRect(),i=Math.min(320,window.innerWidth-32);e.style.width=i+"px",e.style.left=Math.max(16,Math.min(s.left+window.scrollX,window.scrollX+window.innerWidth-i-16))+"px",e.style.top=s.bottom+window.scrollY+6+"px",r.setAttribute("aria-describedby","term-pop")},o=r=>{t||(e.hidden=!0,r?.removeAttribute("aria-describedby"))};for(let r of document.querySelectorAll(".term"))r.addEventListener("mouseenter",()=>l(r)),r.addEventListener("mouseleave",()=>o(r)),r.addEventListener("focus",()=>l(r)),r.addEventListener("blur",()=>{t=null,o(r)}),r.addEventListener("click",s=>{s.stopPropagation(),t=t===r?null:r,t?l(r):o(r)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",r=>{r.key==="Escape"&&(t=null,e.hidden=!0)})}Bt();Qt();_t();})();
+<script>(()=>{var Ft=Object.defineProperty;var V=(e,t)=>{for(var l in t)Ft(e,l,{get:t[l],enumerable:!0})};var dt={};V(dt,{mount:()=>Dt});var I={R0:.05,xc:.5,sigma:.1};function O(e,t,l=I){return l.R0-t/Math.sqrt(2*Math.PI*l.sigma**2)*Math.exp(-((e-l.xc)**2)/(2*l.sigma**2))}function Ct(e,t,l=I){let o=Math.exp(-((e-l.xc)**2)/(2*l.sigma**2));return t/Math.sqrt(2*Math.PI*l.sigma**2)*o*((e-l.xc)/l.sigma**2)}function Z(e,t=I){return O(t.xc,e,t)}function gt(e,t,l){let o=O(e,l);return o*o-t*t}function B(e,t){return t[0]+t[1]*e+t[2]*e*e}function yt(e,t){return(1-e*e)*B(e,t)}function bt(e){return 1-e*e}function tt(e,t,l,o=1){let r=O(e,l),s=t/r,i=Ct(e,l),n=3*o/(4*r)*(1-s*s),d=n*s*i;return{u:n,v:d}}function Q(e,t,l,o=1,r=400){let s=O(e,t),i=0;for(let n=0;n<r;n++){let d=-s+(n+.5)*2*s/r;i+=l(e,d,t,o).u}return i*2*s/r}function Tt(e,t,l,o=1){let r=O(e,l),s=t/r;return{u:3*o/(4*I.R0)*(1-s*s),v:0}}function et(e){let t=I.R0/Z(e);return{Rmin:Z(e),vel:t,dp:t**3,tubeVel:t**2,tubeDp:t**4,massNoSlip:Z(e)/I.R0}}function Lt(e,t=2){return e.some(l=>l<=0)?0:1/Math.pow(e.reduce((l,o)=>l+o**-t,0),1/t)}function nt(e,t){return-3/(2*e)*Math.sin(2*t)}function vt(e,t,l=1,o=.25,r=2){return Lt([e,o-t,o+t],r)}function ot(e,t,l=3){return Math.pow(e**l+t**l,1/l)}function it(e,t,l=3){let o=Math.max(e,t)**l,r=Math.min(e,t)**l;return o/(o+r)}function Nt(e,t,l){let o=e(t),r=e(t.map((n,d)=>n+l/2*o[d])),s=e(t.map((n,d)=>n+l/2*r[d])),i=e(t.map((n,d)=>n+l*s[d]));return t.map((n,d)=>n+l/6*(o[d]+2*r[d]+2*s[d]+i[d]))}function z(e,{gamma:t=0,eps:l=.03,a:o=1.04,b:r=.97,T:s=30,dt:i=.02}={}){let n=e==="data"?([c,u])=>[u,-c-t*u]:e==="baseline"?([c,u])=>[u+l*c,-c+l*u]:([c,u])=>[r*u,-o*c],d=[1,0],f=[d];for(let c=0;c<s;c+=i)d=Nt(n,d,i),f.push(d);return f}var lt=([e,t])=>(e*e+t*t)/2;function rt(e,t,l,o=.3){let r=Math.cos(l),s=Math.sin(l),i=r*e+s*t,n=-s*e+r*t,d=Math.max(0,1-(n/o)**2);return[d*r,d*s]}function U(e,t,l,o=.3){return[Math.max(0,1-(t/o)**2),0]}function Wt(e,t=40,l=1,o=.3){let r=0,s=0,i=0,n=Math.cos(e),d=Math.sin(e);for(let f=0;f<t;f++)for(let c of[-1,1]){let u=-l+2*l*f/(t-1),m=n*u-d*c*o,h=d*u+n*c*o;r+=m*m,s+=h*h,i+=m*h}return .5*Math.atan2(2*i,r-s)}function at(e,t,l,o=.3){let r=Wt(l,40,1,o),s=Math.cos(r),i=Math.sin(r),n=s*e+i*t,d=-i*e+s*t,[f,c]=U(n,d,0,o),u=Math.cos(r-l)>=0?1:-1;return[u*(s*f-i*c),u*(i*f+s*c)]}function st(e,t,l=.3,o=25){let r=0,s=0,i=Math.cos(t),n=Math.sin(t);for(let d=0;d<o;d++)for(let f=0;f<o;f++){let c=-.8+1.6*d/(o-1),u=-l+2*l*(f+.5)/o,m=i*c-n*u,h=n*c+i*u,x=rt(m,h,t,l),M=e(m,h,t,l);r+=(x[0]-M[0])**2+(x[1]-M[1])**2,s+=x[0]**2+x[1]**2}return Math.sqrt(r/s)}var X={lambda:[1,10,100,1e3],bc:[.001,2e-4,7e-6,1e-7],mom:[1e-4,.003,.008,.01]},St=[["fixed orientation",54e-8],["free rotation",.31],["canonicalised descriptor",39e-6]],Mt=[["FNO",4.21,9.91],["G-FNO-p4",2.24,2.24]],K={rollout:[["PhysCARD",4.52],["PI-GNN (physics loss)",16.1],["PhyMPGN",17.6],["MeshGraphNet",23.3]],ablation:[["PhysCARD",4.97,-7.5],["per-edge MLP head",5.46,47.6],["unconstrained attention",5.6,42.5]]};function a(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function ct(e){e=e.replace("#",""),e.length===3&&(e=e.split("").map(l=>l+l).join(""));let t=parseInt(e,16);return[t>>16&255,t>>8&255,t&255]}var wt=(e,t,l)=>e.map((o,r)=>Math.round(o+(t[r]-o)*l));function Rt(){let e=ct(a("--seq-lo")),t=ct(a("--seq-mid")),l=ct(a("--seq-hi"));return o=>(o=Math.max(0,Math.min(1,o)),o<.5?wt(e,t,o*2):wt(t,l,(o-.5)*2))}function C(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let l;window.addEventListener("resize",()=>{clearTimeout(l),l=setTimeout(e,120)})}function T(e,t={},...l){let o=document.createElement(e);for(let[r,s]of Object.entries(t))r==="class"?o.className=s:r.startsWith("on")?o.addEventListener(r.slice(2),s):s!==!1&&s!=null&&o.setAttribute(r,s===!0?"":s);for(let r of l.flat())r!=null&&o.append(r.nodeType?r:document.createTextNode(r));return o}function q(e,t,{min:l,max:o,step:r,value:s,fmt:i=d=>d},n){let d=T("output",{for:e},i(s)),f=T("input",{type:"range",id:e,min:l,max:o,step:r,value:s});return f.addEventListener("input",()=>{d.textContent=i(+f.value),n(+f.value)}),{el:T("label",{class:"ctl",for:e},T("span",{class:"ctl-name"},t),f,d),input:f,value:()=>+f.value}}function L(e,t=.5){let l=window.devicePixelRatio||1,o=e.clientWidth||600,r=Math.round(o*t);e.style.height=r+"px",e.width=Math.round(o*l),e.height=Math.round(r*l);let s=e.getContext("2d");return s.setTransform(l,0,0,l,0,0),s.clearRect(0,0,o,r),s.font=`12px ${a("--sans")}`,s.textBaseline="top",s.textAlign="left",{ctx:s,W:o,H:r}}function _(e,t,l,o,r,s,i){let n=Math.log10(s),d=Math.log10(i),f=c=>l+r-(Math.log10(Math.max(c,s))-n)/(d-n)*r;e.strokeStyle=a("--rule"),e.fillStyle=a("--muted"),e.textAlign="right",e.textBaseline="middle";for(let c=Math.ceil(n);c<=Math.floor(d);c++){let u=f(10**c);e.beginPath(),e.moveTo(t,u),e.lineTo(t+o,u),e.stroke(),e.fillText(qt(c),t-4,u)}return e.textAlign="left",e.textBaseline="top",f}function N(e,t,l,o=1.5){e.strokeStyle=l,e.lineWidth=o,e.beginPath(),t.forEach(([r,s],i)=>i?e.lineTo(r,s):e.moveTo(r,s)),e.stroke(),e.lineWidth=1}var W=(e,t,l,o)=>r=>l+(r-e)/(t-e)*(o-l);function J(e,t,l,o,r,s,i,n,d){let f=o/s,c=r/i;for(let u=0;u<s;u++)for(let m=0;m<i;m++){let h=n(u,m);if(h==null)continue;let[x,M,v]=d(h);e.fillStyle=`rgb(${x},${M},${v})`,e.fillRect(t+u*f,l+m*c,Math.ceil(f),Math.ceil(c))}}function kt(e){e=e.replace("#",""),e.length===3&&(e=e.split("").map(l=>l+l).join(""));let t=parseInt(e,16);return[t>>16&255,t>>8&255,t&255]}function qt(e){let t={"-":"\u207B",0:"\u2070",1:"\xB9",2:"\xB2",3:"\xB3",4:"\u2074",5:"\u2075",6:"\u2076",7:"\u2077",8:"\u2078",9:"\u2079"};return"10"+String(e).split("").map(l=>t[l]).join("")}function Dt(e){let t={t:[.6,.3,.2]},l=T("canvas",{role:"img"}),o=T("div",{class:"fig-readout"}),r=(i,n)=>q(`sh-t${i}`,n,{min:-1,max:2,step:.05,value:t.t[i],fmt:d=>d.toFixed(2)},d=>{t.t[i]=d,s()});e.append(T("div",{class:"fig-panel"},l,o),T("div",{class:"controls"},r(0,"\u03B8\u2080").el,r(1,"\u03B8\u2081").el,r(2,"\u03B8\u2082").el));function s(){let{ctx:i,W:n,H:d}=L(l,.5),f=44,c=30,u=n*.42-f,m=d-c-58;i.fillStyle=a("--muted"),i.fillText("stenosis, soft wall penalty: converged loss",0,0);let h=_(i,f,c,u,m,1e-8,.1),x=u/4,M=x/3.2;X.lambda.forEach((k,E)=>{let G=f+E*x+M*.5;i.fillStyle=a("--erase"),i.fillRect(G,h(X.bc[E]),M-2,c+m-h(X.bc[E])),i.fillStyle=a("--ink-3"),i.fillRect(G+M,h(X.mom[E]),M-2,c+m-h(X.mom[E])),i.fillStyle=a("--muted"),i.fillText(String(k),G,c+m+4)}),i.textAlign="right",i.fillText("\u03BB",f-4,c+m+4),i.textAlign="left",i.fillStyle=a("--erase"),i.fillRect(f,c+m+22,8,8),i.fillText("wall (boundary) loss",f+12,c+m+20),i.fillStyle=a("--ink-3"),i.fillRect(f,c+m+38,8,8),i.fillText("momentum loss",f+12,c+m+36);let v=n*.52,g=n-v-10,w=30,R=d-w-40,b=W(-.5,2,v,v+g),y=W(-1,1,w+R,w);i.fillStyle=a("--muted"),i.fillText("straight channel: velocity across it",v,0),i.strokeStyle=a("--rule"),i.beginPath(),i.moveTo(v,y(1)),i.lineTo(v+g,y(1)),i.moveTo(v,y(-1)),i.lineTo(v+g,y(-1)),i.moveTo(b(0),w),i.lineTo(b(0),w+R),i.stroke(),i.fillStyle=a("--muted"),i.fillText("wall",v+g-28,y(1)-14),i.fillText("wall",v+g-28,y(-1)+2),i.fillText("u = 0",b(0)+3,w+R+4);let p=k=>Array.from({length:81},(E,G)=>{let $=-1+G/40;return[b(k($)),y($)]});N(i,p(bt),a("--decay"),2),N(i,p(k=>B(k,t.t)),a("--ink-3"),1.5),N(i,p(k=>yt(k,t.t)),a("--read"),2.5);let S=B(1,t.t),P=B(-1,t.t);i.fillStyle=a("--erase");for(let[k,E]of[[1,S],[-1,P]])i.beginPath(),i.arc(b(Math.max(-.5,Math.min(2,E))),y(k),4,0,2*Math.PI),i.fill();i.fillStyle=a("--decay"),i.fillText("exact",b(1)+4,y(0)-14);let A=t.t[0]===1&&t.t[1]===0&&t.t[2]===0;o.replaceChildren(T("p",{},`Raw output used as velocity: wall values ${P.toFixed(2)} (lower) and ${S.toFixed(2)} (upper). Hard trial function (1 \u2212 \u0233\xB2)z: 0 at both walls. ${A?"\u03B8 = (1, 0, 0): the hard trial function equals the exact profile.":"The hard trial function equals the exact profile at \u03B8 = (1, 0, 0)."}`)),l.setAttribute("aria-label","Left: boundary loss 1e-3, 2e-4, 7e-6, 1e-7 and momentum loss 1e-4, 3e-3, 8e-3, 1e-2 for lambda 1, 10, 100, 1000. Right: "+o.textContent)}s(),C(s)}var ft={};V(ft,{mount:()=>Ot});var j=.5;function Ot(e){let t={m:2,probe:null},l=T("canvas",{role:"img"}),o=T("div",{class:"fig-readout"}),r=q("ds-m","normalisation order m",{min:1,max:8,step:1,value:t.m,fmt:n=>String(n)},n=>{t.m=n,i()});e.append(T("div",{class:"fig-panel"},l,o),T("div",{class:"controls"},r.el));let s=null;l.addEventListener("mousemove",n=>{if(!s)return;let d=l.getBoundingClientRect(),f=n.clientX-d.left,c=n.clientY-d.top;f<s.x0||f>s.x0+s.w||c<s.y0||c>s.y0+s.h||(t.probe=[(f-s.x0)/s.w*j,(1-(c-s.y0)/s.h)*j],i())});function i(){let{ctx:n,W:d,H:f}=L(l,.36),c=Rt(),u=14,m=(d-2*u)/3,h=f-44,x=20,M=.005;n.fillStyle=a("--muted"),n.fillText("anchor: D = R(x)\xB2 \u2212 y\xB2",0,0);let v=60,g=.05**2;J(n,0,x,m,h,v,40,($,F)=>{let D=($+.5)/v,Y=.06-.12*(F+.5)/40,H=gt(D,Y,M);return H>0?H/g:null},c);let w=W(0,1,0,m),R=W(-.06,.06,x+h,x);n.strokeStyle=a("--read"),n.lineWidth=2;for(let $ of[1,-1]){n.beginPath();for(let F=0;F<=100;F++){let D=F/100,Y=w(D),H=R($*O(D,M));F?n.lineTo(Y,H):n.moveTo(Y,H)}n.stroke()}n.lineWidth=1;let b=m+u;n.fillStyle=a("--muted"),n.fillText(`vessel segment, m = ${t.m}`,b,0);let y=($,F)=>vt(($+.5)/v,.25-.5*(F+.5)/30,1,.25,t.m),p=0;for(let $=0;$<v;$++)for(let F=0;F<30;F++)p=Math.max(p,y($,F));J(n,b,x,m,h,v,30,($,F)=>y($,F)/p,c),n.strokeStyle=a("--read"),n.lineWidth=2,n.beginPath(),n.moveTo(b+m,x),n.lineTo(b,x),n.lineTo(b,x+h),n.lineTo(b+m,x+h),n.stroke(),n.lineWidth=1,n.fillStyle=a("--read"),n.fillText("walls and inflow: \u03C6 = 0",b,x+h+4);let S=2*(m+u);s={x0:S,y0:x,w:m,h},n.fillStyle=a("--muted"),n.fillText("|\u0394\u03C6| at a corner, log scale",S,0);let P=kt(a("--erase"));J(n,S,x,m,h,v,40,($,F)=>{let D=j*($+.5)/v,Y=j*(1-(F+.5)/40),H=Math.hypot(D,Y),$t=Math.atan2(Y,D);return(Math.log10(Math.abs(nt(H,$t))+1e-9)-.3)/1.4},$=>{let F=c($);return $>.85?P:F}),n.strokeStyle=a("--read"),n.lineWidth=2,n.beginPath(),n.moveTo(S,x),n.lineTo(S,x+h),n.lineTo(S+m,x+h),n.stroke(),n.lineWidth=1,n.fillStyle=a("--read"),n.fillText("pieces x = 0, y = 0",S,x+h+4);let A=t.probe||[.1/Math.SQRT2,.1/Math.SQRT2],k=Math.hypot(A[0],A[1]),E=Math.atan2(A[1],A[0]),G=nt(k,E);n.strokeStyle=a("--ink"),n.beginPath(),n.arc(S+A[0]/j*m,x+h-A[1]/j*h,4,0,2*Math.PI),n.stroke(),o.replaceChildren(T("p",{},`Probe at (x, y) = (${A[0].toFixed(3)}, ${A[1].toFixed(3)}), r = ${k.toFixed(3)}: \u0394\u03C6 = ${G.toFixed(2)} (exact formula \u22123xy/r\xB3). On the bisector: \u22121.5 at r = 1, \u221215 at r = 0.1, \u2212150 at r = 0.01.`)),l.setAttribute("aria-label","Three heat maps: the anchor's wall distance, a joined distance for a vessel segment at order m = "+t.m+", and the magnitude of the Laplacian of the corner distance. "+o.textContent)}i(),C(i)}var mt={};V(mt,{mount:()=>Gt});function Gt(e){let t={A:.005},l=T("canvas",{role:"img"}),o=T("div",{class:"fig-readout"}),r=q("st-A","A\u209B",{min:-.01,max:.01,step:5e-4,value:t.A,fmt:i=>(i*1e3).toFixed(1)+" \xD7 10\u207B\xB3"},i=>{t.A=i,s()});e.append(T("div",{class:"fig-panel"},l,o),T("div",{class:"controls"},r.el));function s(){let{ctx:i,W:n,H:d}=L(l,.55),f=50,c=n-f-10,u=16,m=d*.5,h=.1,x=W(0,1,f,f+c),M=W(-h,h,u+m,u);i.fillStyle=a("--muted"),i.fillText("streamlines: level sets of \u03C8 (planar channel with the anchor's wall shape)",f,0);let v=Array.from({length:201},(p,S)=>S/200);N(i,v.map(p=>[x(p),M(O(p,t.A))]),a("--ink"),1.5),N(i,v.map(p=>[x(p),M(-O(p,t.A))]),a("--ink"),1.5);for(let p=-.4;p<=.401;p+=.1){let S=-1,P=1;for(let k=0;k<50;k++){let E=(S+P)/2;(3*E-E**3)/4<p?S=E:P=E}let A=(S+P)/2;N(i,v.map(k=>[x(k),M(A*O(k,t.A))]),a("--read"),1.2)}let g=u+m+30,w=d-g-22,R=W(0,2,g+w,g);i.strokeStyle=a("--rule"),i.beginPath(),i.moveTo(f,R(1)),i.lineTo(f+c,R(1)),i.moveTo(f,R(0)),i.lineTo(f+c,R(0)),i.stroke(),i.fillStyle=a("--muted"),i.textAlign="right",i.fillText("Q",f-4,R(1)-6),i.fillText("0",f-4,R(0)-6),i.textAlign="left",i.fillText("flow rate through each cross-section",f,g-16);let b=Array.from({length:61},(p,S)=>S/60);N(i,b.map(p=>[x(p),R(Math.min(2,Q(p,t.A,Tt,1,80)))]),a("--erase"),2),N(i,b.map(p=>[x(p),R(Q(p,t.A,tt,1,80))]),a("--read"),2.5),i.fillStyle=a("--read"),i.fillText("stream function",f+4,R(1)-16),i.fillStyle=a("--erase"),i.fillText("no slip only",x(I.xc)+6,R(Math.min(2,et(t.A).massNoSlip))+2);let y=et(t.A);o.replaceChildren(T("p",{},`A\u209B = ${(t.A*1e3).toFixed(1)} \xD7 10\u207B\xB3: half-width at the centre of the narrowing (x = ${I.xc}) ${y.Rmin.toFixed(4)} (${t.A>0?"narrowest section":t.A<0?"widest section":"straight channel"}), centreline velocity \xD7 ${y.vel.toFixed(2)}, lubrication pressure gradient \xD7 ${y.dp.toPrecision(3)} there. Flow there: stream-function field ${Q(I.xc,t.A,tt).toFixed(3)} Q, no-slip-only candidate ${y.massNoSlip.toFixed(3)} Q.`)),l.setAttribute("aria-label",o.textContent)}s(),C(s)}var ut={};V(ut,{mount:()=>It});function It(e){let t={r1:3.5,r2:2.5},l=T("canvas",{role:"img"}),o=T("div",{class:"fig-readout"}),r=q("bf-r1","larger daughter radius (mm)",{min:1,max:5,step:.1,value:t.r1,fmt:n=>n.toFixed(1)},n=>{t.r1=n,i()}),s=q("bf-r2","smaller daughter radius (mm)",{min:.5,max:5,step:.1,value:t.r2,fmt:n=>n.toFixed(1)},n=>{t.r2=n,i()});e.append(T("div",{class:"fig-panel"},l,o),T("div",{class:"controls"},r.el,s.el));function i(){let{ctx:n,W:d,H:f}=L(l,.4),c=ot(t.r1,t.r2,3),u=3.2,m=d*.22,h=f/2,x=t.r1/c,M=t.r2/c,v=Math.min(t.r1,t.r2)/c<=.5,g=(p,S,P,A,k,E)=>{n.strokeStyle=E,n.lineWidth=2*k*u,n.lineCap="round",n.beginPath(),n.moveTo(p,S),n.lineTo(P,A),n.stroke(),n.lineWidth=1,n.lineCap="butt"};g(20,h,m,h,c,a("--write")),g(m,h,m+d*.18,h-f*.3,t.r1,a("--ink-3")),g(m,h,m+d*.18,h+f*.3,t.r2,a("--ink-3")),n.fillStyle=a("--write"),n.fillText(`parent ${c.toFixed(2)} mm`,8,h+c*u+6),n.fillText("(cube law)",8,h+c*u+20),n.fillStyle=a("--ink-2"),n.fillText(`${t.r1.toFixed(1)} mm`,m+d*.18+t.r1*u+4,h-f*.3-6),n.fillText(`${t.r2.toFixed(1)} mm`,m+d*.18+t.r2*u+4,h+f*.3-6);let w=d*.55,R=d-w-10,b=24,y=f-b-50;n.fillStyle=a("--muted"),n.fillText("larger daughter's share of Q\u2080",w,0),v&&(n.fillStyle=a("--erase"),n.fillText("smaller \u2264 half the parent: radii no longer",w,f-30),n.fillText("distinguish the exponents",w,f-16)),[2,3,4].forEach((p,S)=>{let P=it(t.r1,t.r2,p),A=b+18+S*(y/3.2),k=P*R;n.fillStyle=p===3?a("--write"):a("--ink-3"),n.fillRect(w,A,k,y/5),n.fillStyle=a("--read"),n.fillRect(w+k,A,R-k,y/5),n.fillStyle=a("--ink"),n.fillText(`M = ${p}: ${P.toFixed(3)}  (parent ${ot(t.r1,t.r2,p).toFixed(2)} mm)`,w,A+y/5+2)}),o.replaceChildren(T("p",{},`Cube-law parent radius ${c.toFixed(2)} mm. Larger daughter's share: ${[2,3,4].map(p=>`M = ${p}: ${it(t.r1,t.r2,p).toFixed(3)}`).join(", ")}. Radius ratios X = ${x.toFixed(2)}, Y = ${M.toFixed(2)}${v?" (asymmetric range of Painter et al.)":""}. Flow balance holds exactly for each M.`)),l.setAttribute("aria-label",o.textContent)}i(),C(i)}var ht={};V(ht,{mount:()=>Yt});function At(e,t,l,o,r,s){if(Math.hypot(o,r)<.5)return;e.strokeStyle=s,e.fillStyle=s,e.beginPath(),e.moveTo(t,l),e.lineTo(t+o,l+r),e.stroke();let n=Math.atan2(r,o),d=4;e.beginPath(),e.moveTo(t+o,l+r),e.lineTo(t+o-d*Math.cos(n-.5),l+r-d*Math.sin(n-.5)),e.lineTo(t+o-d*Math.cos(n+.5),l+r-d*Math.sin(n+.5)),e.fill()}function Yt(e){let t={deg:0},l=T("canvas",{role:"img"}),o=T("div",{class:"fig-readout"}),r=q("eq-phi","rotation \u03D1",{min:0,max:180,step:5,value:t.deg,fmt:n=>`${n}\xB0`},n=>{t.deg=n,i()});e.append(T("div",{class:"fig-panel"},l,o),T("div",{class:"controls"},r.el));function s(n,d,f,c,u,m,h,x){n.fillStyle=a("--muted"),n.fillText(x,d,f-16);let M=d+c/2,v=f+c/2,g=c/2.4,w=.3,R=Math.cos(u),b=Math.sin(u);n.strokeStyle=a("--ink"),n.lineWidth=1.5;for(let y of[-1,1])n.beginPath(),n.moveTo(M+g*(R*-1-b*y*w),v-g*(b*-1+R*y*w)),n.lineTo(M+g*(R*1-b*y*w),v-g*(b*1+R*y*w)),n.stroke();n.lineWidth=1;for(let y=0;y<7;y++)for(let p=0;p<5;p++){let S=-.75+1.5*y/6,P=-w+2*w*(p+.5)/5,A=R*S-b*P,k=b*S+R*P,E=rt(A,k,u,w),G=m(A,k,u,w),$=M+g*A,F=v-g*k,D=g*.22;At(n,$,F,D*E[0],-D*E[1],a("--decay")),At(n,$,F,D*G[0],-D*G[1],h)}}function i(){let{ctx:n,W:d,H:f}=L(l,.5),c=t.deg*Math.PI/180,u=Math.min(d*.29,f-30);s(n,0,24,u,c,U,a("--ink-3"),"frame-fixed (grey)"),s(n,u+16,24,u,c,at,a("--read"),"canonicalised (ochre)");let m=2*u+70,h=d-m-6,x=22,M=(f-80)/2;n.fillStyle=a("--muted"),n.fillText("Stokes, held-out ellipses",m-30,0);let v=_(n,m,x,h,M,1e-7,1);St.forEach(([p,S],P)=>{let A=m+6+P*(h/3);n.fillStyle=P===1?a("--erase"):P===2?a("--read"):a("--ink-3"),n.fillRect(A,v(S),h/3-10,x+M-v(S)),n.fillStyle=a("--muted"),n.fillText(["fixed","free","canon."][P],A,x+M+2)});let g=x+M+44,w=f-g-16;n.fillStyle=a("--muted"),n.fillText("NS-sym error (%), 0\xB0 | 90\xB0",m-30,g-18);let R=_(n,m,g,h,w,1,100);Mt.forEach(([p,S,P],A)=>{let k=m+6+A*(h/2),E=A?a("--read"):a("--ink-3");n.fillStyle=E,n.fillRect(k,R(S),h/5,g+w-R(S)),n.fillStyle=A?E:a("--erase"),n.fillRect(k+h/5+2,R(P),h/5,g+w-R(P)),n.fillStyle=a("--muted"),n.fillText(p,k,g+w+2)});let b=st(U,c),y=st(at,c);o.replaceChildren(T("p",{},`\u03D1 = ${t.deg}\xB0: relative error of the frame-fixed model ${b.toFixed(2)}, of the canonicalised model ${y.toFixed(2)}. Published: ellipses 5.4e-7 (fixed orientation), 3.1e-1 (free rotation), 3.9e-5 (canonicalised); Navier\u2013Stokes with global symmetry, FNO 4.21% to 9.91% under a 90\xB0 rotation, G-FNO-p4 2.24% in both.`)),l.setAttribute("aria-label",o.textContent)}i(),C(i)}var pt={};V(pt,{mount:()=>Ht});function Ht(e){let t={gamma:0},l=T("canvas",{role:"img"}),o=T("div",{class:"fig-readout"}),r=q("hn-g","damping in the data \u03B3",{min:0,max:.3,step:.01,value:t.gamma,fmt:i=>i.toFixed(2)},i=>{t.gamma=i,s()});e.append(T("div",{class:"fig-panel"},l,o),T("div",{class:"controls"},r.el));function s(){let{ctx:i,W:n,H:d}=L(l,.5),f=n/2,c=d/2+6,u=Math.min(n,d)/7.6;i.strokeStyle=a("--rule"),i.beginPath(),i.moveTo(f-3.3*u,c),i.lineTo(f+3.3*u,c),i.moveTo(f,10),i.lineTo(f,d-4),i.stroke(),i.fillStyle=a("--muted"),i.fillText("q",f+3.3*u+2,c-6),i.fillText("p",f+4,6);let m=g=>g.map(([w,R])=>[f+w*u,c-R*u]),h=z("data",{gamma:t.gamma}),x=z("baseline"),M=z("hnn");N(i,m(x),a("--ink-3"),1.2),N(i,m(M),a("--read"),3),i.setLineDash([5,4]),N(i,m(h),t.gamma>0?a("--erase"):a("--decay"),2),i.setLineDash([]),i.fillStyle=t.gamma>0?a("--erase"):a("--decay"),i.fillText("data (dashed)",f+.75*u,c-1*u),i.fillStyle=a("--ink-3"),i.fillText("baseline",f+2.2*u,c-2.2*u),i.fillStyle=a("--read"),i.fillText("Hamiltonian model",f-2.6*u,c+1.25*u);let v=g=>lt(g.at(-1))/lt(g[0]);o.replaceChildren(T("p",{},`Energy after 30 time units relative to the start: data ${v(h).toFixed(2)}, baseline ${v(x).toFixed(2)}, Hamiltonian model ${v(M).toFixed(2)} (its own learned H is constant along its orbit).`)),l.setAttribute("aria-label",o.textContent)}s(),C(s)}var xt={};V(xt,{mount:()=>Vt});function Vt(e){let t=T("canvas",{role:"img"});e.append(t);function l(){let{ctx:o,W:r,H:s}=L(t,.72);o.fillStyle=a("--muted"),o.fillText("one step, repeated over n substeps",0,0);let i=r*.42,n=62,d=20,f=(b,y)=>{o.strokeStyle=a("--read"),o.strokeRect(b,d,i,n),y.forEach((p,S)=>{o.fillStyle=S?a("--ink-3"):a("--ink"),o.fillText(p,b+8,d+7+16*S)})};f(0,["reaction at each node","rest anchored: R(0, 0) = (0, 0)"]),f(r-i,["diffusion along edges","\u03B1 symmetric, \u2265 0, zero at scar,","\u03A3 \u03B1 \u2264 1: flux balance, max. principle"]),o.strokeStyle=a("--ink-3"),o.beginPath(),o.moveTo(i+6,d+n/2),o.lineTo(r-i-6,d+n/2),o.stroke(),o.beginPath(),o.moveTo(r-i-12,d+n/2-4),o.lineTo(r-i-6,d+n/2),o.lineTo(r-i-12,d+n/2+4),o.stroke();let c=d+n+40,u=r/2-14,m=s-c-24;o.fillStyle=a("--muted"),o.fillText("rollout RMSE of Vm (mV)",0,c-18);let h=W(0,25,92,u),x=m/K.rollout.length;K.rollout.forEach(([b,y],p)=>{let S=c+p*x;o.fillStyle=p===0?a("--read"):a("--ink-3"),o.fillRect(h(0),S+2,h(y)-h(0),x*.6),o.fillStyle=a("--ink-2"),o.textAlign="right",o.fillText(b.replace(" (physics loss)",""),h(0)-4,S+2),o.textAlign="left",o.fillText(String(y),h(y)+3,S+2)});let M=r/2+24,v=r-M-6;o.fillStyle=a("--muted"),o.fillText("ablation: RMSE (mV) against net charge",M-24,c-18);let g=W(-20,60,M,M+v),w=W(0,8,c+m,c);o.strokeStyle=a("--rule"),o.beginPath(),o.moveTo(g(0),c),o.lineTo(g(0),c+m),o.moveTo(M,c+m),o.lineTo(M+v,c+m),o.stroke(),o.fillStyle=a("--muted"),o.fillText("0%",g(0)-6,c+m+4),o.fillText("50%",g(50)-10,c+m+4),o.textAlign="right",[0,4,8].forEach(b=>o.fillText(String(b),M-3,w(b)-6)),o.textAlign="left",o.beginPath(),o.moveTo(M,c),o.lineTo(M,c+m),o.stroke();let R=["PhysCARD","per-edge MLP","unconstrained"];K.ablation.forEach(([,b,y],p)=>{let S=p===0?a("--read"):a("--erase");o.fillStyle=S,o.beginPath(),o.arc(g(y),w(b),5,0,2*Math.PI),o.fill();let P=`${R[p]} ${b.toFixed(2)}, ${y}%`;p===0?o.fillText(P,g(y)+8,w(b)-6):(o.textAlign="right",p===1?o.fillText(P,g(y)+5,w(b)+9):o.fillText(P,g(y)-8,w(b)-20),o.textAlign="left")}),t.setAttribute("aria-label","Rollout RMSE: PhysCARD 4.52 mV, PI-GNN 16.1, PhyMPGN 17.6, MeshGraphNet 23.3. Ablation: PhysCARD 4.97 mV with net charge -7.5%, per-edge MLP head 5.46 mV with 47.6%, unconstrained attention 5.60 mV with 42.5%.")}l(),C(l)}var Xt={softhard:dt,distance:ft,stream:mt,bifurcation:ut,equivariance:ht,hnn:pt,physcard:xt},jt={1:"Intuition",2:"Mechanism",3:"Research"},Et="pinns-level";function Pt(e,t=!0){document.documentElement.dataset.level=e;for(let l of document.querySelectorAll(".depth button"))l.setAttribute("aria-pressed",String(l.dataset.level===String(e)));for(let l of document.querySelectorAll("details.deep"))l.open=e===3;if(t)try{localStorage.setItem(Et,String(e))}catch{}}function Bt(){let e=2;try{let t=+localStorage.getItem(Et);jt[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>Pt(+t.dataset.level));Pt(e,!1)}function _t(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=Xt[e.dataset.widget];if(!t)continue;let l=document.createElement("div");l.className="widget",e.prepend(l);try{t.mount(l,{variant:e.dataset.variant})}catch(o){l.textContent="This figure could not be drawn.",console.error(o)}}}function Qt(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,l=r=>{e.textContent=r.dataset.def,e.hidden=!1;let s=r.getBoundingClientRect(),i=Math.min(320,window.innerWidth-32);e.style.width=i+"px",e.style.left=Math.max(16,Math.min(s.left+window.scrollX,window.scrollX+window.innerWidth-i-16))+"px",e.style.top=s.bottom+window.scrollY+6+"px",r.setAttribute("aria-describedby","term-pop")},o=r=>{t||(e.hidden=!0,r?.removeAttribute("aria-describedby"))};for(let r of document.querySelectorAll(".term"))r.addEventListener("mouseenter",()=>l(r)),r.addEventListener("mouseleave",()=>o(r)),r.addEventListener("focus",()=>l(r)),r.addEventListener("blur",()=>{t=null,o(r)}),r.addEventListener("click",s=>{s.stopPropagation(),t=t===r?null:r,t?l(r):o(r)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",r=>{r.key==="Escape"&&(t=null,e.hidden=!0)})}Bt();Qt();_t();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
    Inlined by build.py after the page script. Always set data-tone BEFORE data-theme: the figure scripts redraw on
@@ -3546,6 +3662,6 @@ losses.)</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-09 · 254 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-09 · 254 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

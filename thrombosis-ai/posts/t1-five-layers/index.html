@@ -416,7 +416,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Five modelling layers and three shear regimes in thrombosis</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.17. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The bottlenecks named here are
 what the methods of the later lectures target:</p></details>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
@@ -472,7 +472,9 @@ of these regimes leaves out what governs another.</p>
 class="term"
 data-def="A local narrowing of a blood vessel, for example by an atherosclerotic plaque. At equal flow, the blood speeds up and the wall shear rate rises steeply in the narrowing."
 tabindex="0">stenosis</span>, a local narrowing such as an
-atherosclerotic plaque produces. Shankar and colleagues simulated
+atherosclerotic <span class="term"
+data-def="A local lesion of atherosclerosis in the artery wall: a lipid-rich core covered by a fibrous cap."
+tabindex="0">plaque</span> produces. Shankar and colleagues simulated
 thrombus growth in <span class="claim"
 src="url_journals-plos-org-ploscompbiol-article#p49">a cylindrical
 domain that is 500 µm long and has an inlet diameter of 60
@@ -575,8 +577,8 @@ the shear rate at the wall.</p>
 <h3 id="blood-and-clot-composition">Blood and clot composition</h3>
 <p>Blood is <span class="term"
 data-def="The liquid part of blood: water with dissolved proteins (including clotting factors, fibrinogen and VWF), salts and nutrients."
-tabindex="0">plasma</span>, a protein solution, carrying three kinds of
-cells. <span class="term"
+tabindex="0">plasma</span>, a protein solution, carrying red cells,
+white cells and platelets. <span class="term"
 data-def="Erythrocyte: the oxygen-carrying, disc-shaped cell that makes up most of the cell volume of blood. Red cells push platelets towards the wall and are trapped in fibrin-rich clots."
 tabindex="0">Red blood cells</span> (erythrocytes) carry oxygen and
 occupy a large share of the volume, the <span class="term"
@@ -584,9 +586,9 @@ data-def="The fraction of blood volume occupied by red blood cells."
 tabindex="0">haematocrit</span>. White blood cells play little part in
 what follows. <span class="term"
 data-def="A small, nucleus-free cell fragment (a few µm across, disc-shaped at rest) that sticks to damaged walls and to other platelets and forms the bulk of clots in fast flow."
-tabindex="0">Platelets</span> are small discs without a nucleus. At rest
-they are <span class="claim" src="pmc_PMC11083691#p15">usually modelled
-as oblate
+tabindex="0">Platelets</span> are not whole cells but small discs
+without a nucleus, fragments of larger cells. At rest they are <span
+class="claim" src="pmc_PMC11083691#p15">usually modelled as oblate
 spheroids</span><label id="note-3" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11083691/" target="_blank" rel="noopener" title="paragraph p15">Tuna et al. 2024 (platelet biorheology review), 4.2. Resting and Activated Platelet Morphology under Flow Conditions</a></span></span>,
 and the platelet models of
 <a class="lec self" href="#layer-2-platelets-and-red-cells">§6</a>
@@ -606,13 +608,14 @@ data-def="Von Willebrand factor: a very long plasma protein made of repeated uni
 tabindex="0">von Willebrand factor</span> (VWF), a long chain of
 repeated protein units. The second material is <span class="term"
 data-def="The insoluble protein fibres formed when thrombin cleaves fibrinogen; they polymerise into a mesh that stabilises the clot."
-tabindex="0">fibrin</span>, a network of fibres formed when fibrinogen
-is cut by the enzyme <span class="term"
+tabindex="0">fibrin</span>, a network of fibres formed when the enzyme
+<span class="term"
 data-def="The enzyme at the end of the coagulation cascade. It converts fibrinogen to fibrin, activates platelets and accelerates its own production."
-tabindex="0">thrombin</span> and the pieces polymerise. Red cells caught
-in the fibrin mesh give some clots their colour: clots rich in platelets
-are pale (“white”), and clots rich in fibrin and red cells are dark
-(“red”).</p>
+tabindex="0">thrombin</span> cuts small peptides off fibrinogen and the
+remaining fibrin molecules polymerise into fibres, which a further
+enzyme, factor XIIIa, later cross-links. Red cells caught in the fibrin
+mesh give some clots their colour: clots rich in platelets are pale
+(“white”), and clots rich in fibrin and red cells are dark (“red”).</p>
 <h3 id="the-coagulation-cascade">The coagulation cascade</h3>
 <p>Thrombin is the end product of the <span class="term"
 data-def="The chain of plasma enzymes (clotting factors), each activating the next, that ends in thrombin. Positive feedback makes it switch-like; inhibitors hold it off."
@@ -629,8 +632,9 @@ Factor Xa then makes thrombin, and thrombin, besides making fibrin,
 activates platelets and accelerates its own production. This positive
 feedback makes the cascade behave like a switch: below a threshold of
 stimulus little happens, and above it thrombin bursts. Inhibitors in
-plasma and on healthy walls hold the switch off. The cascade is the
-subject of the first modelling layer
+plasma and on healthy walls hold the switch off, and in flowing blood
+the washout of activated factors raises the threshold further. The
+cascade is the subject of the first modelling layer
 (<a class="lec self" href="#layer-1-coagulation-biochemistry">§5</a>).</p>
 <p>Platelets are activated by contact with <span class="term"
 data-def="A structural protein of the vessel wall beneath the endothelium. When exposed by injury, it binds VWF and activates platelets (through the receptor GPVI)."
@@ -649,14 +653,15 @@ into a state that binds fibrinogen, and becomes sticky.</p>
 <h3 id="viscosity-shear-rate-and-shear-stress">Viscosity, shear rate and
 shear stress</h3>
 <p>Blood flowing in a vessel moves fastest in the centre and not at all
-at the wall. The rate at which the velocity changes with distance from
-the wall is the <span class="term"
+at the wall. The rate at which the velocity changes with distance across
+the flow is the <span class="term"
 data-def="How fast the velocity of a fluid changes with distance across the flow, in s⁻¹ (1/second)."
 tabindex="0">shear rate</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>γ</mi><mo accent="true">̇</mo></mover><annotation encoding="application/x-tex">\dot\gamma</annotation></semantics></math>,
-measured in s⁻¹: a shear rate of 1,000 s⁻¹ means that the speed changes
-by 1 mm/s over each micrometre. The force per unit area this exerts on
-the wall, and on any cell or molecule attached to it, is the <span
+measured in s⁻¹. It is zero at the centre of a tube and largest at the
+wall, where it is the wall shear rate. For example, a shear rate of
+1,000 s⁻¹ means that the speed changes by 1 mm/s over each micrometre.
+The force per unit area that the flow exerts along the wall is the <span
 class="term"
 data-def="The force per unit area that a flowing fluid exerts along a surface; for a Newtonian fluid, viscosity times shear rate. Measured in Pa (1 Pa = 10 dyn/cm²)."
 tabindex="0">shear stress</span>
@@ -665,20 +670,27 @@ where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
 is the <span class="term"
 data-def="A fluid’s resistance to shearing, in Pa·s. Blood’s viscosity falls as the shear rate rises (shear thinning); simulations often use a constant 3.5 mPa·s."
-tabindex="0">viscosity</span>. Blood’s viscosity depends on the shear
-rate and the haematocrit, but vessel-scale simulations often treat it as
-constant. A typical choice: <span class="claim"
-src="2106.05994v1#p22">blood was assumed to be an incompressible
-Newtonian fluid with density of 1060 kg/m³ and viscosity of 0.0035
+tabindex="0">viscosity</span>. A cell or molecule attached to the wall
+feels a force of the order of this stress times the area it presents to
+the flow, larger where it protrudes into faster fluid. Blood’s viscosity
+depends on the shear rate and the haematocrit, but vessel-scale
+simulations often treat it as constant. A typical choice: <span
+class="claim" src="2106.05994v1#p22">blood was assumed to be an
+incompressible Newtonian fluid with density of 1060 kg/m³ and viscosity
+of 0.0035
 Pa·s</span><label id="note-6" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.05994v1#p22" target="_blank" rel="noopener" title="paragraph p22">Abdehkakha et al. 2021, iPM CFD Method Workflow</a></span></span>.
-At that viscosity a wall shear rate of 1,000 s⁻¹ gives a wall shear
-stress of 3.5 Pa, or 35 dyn/cm² (our arithmetic, 1 Pa = 10 dyn/cm²).</p>
-<p>For steady flow in a straight rigid tube of radius
+At that viscosity a wall shear rate of 1,000 s⁻¹ gives a <span
+class="term"
+data-def="The tangential force per unit area that flowing blood exerts on the vessel wall, written τ_w throughout the series: proportional to the viscosity and to the velocity gradient at the wall (the wall shear rate). Low or oscillating values are associated with clotting and disease."
+tabindex="0">wall shear stress</span> of 3.5 Pa, or 35 dyn/cm² (our
+arithmetic, 1 Pa = 10 dyn/cm²).</p>
+<p>For steady, fully developed flow of a Newtonian fluid in a straight
+rigid circular tube of radius
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
 carrying a volume flow rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
 (<span class="term"
-data-def="Steady flow of a Newtonian fluid in a straight rigid circular tube: the velocity profile is a parabola and the wall shear rate is 4Q/(πR³)."
+data-def="Steady, fully developed flow of a Newtonian fluid in a straight rigid circular tube: the velocity profile is a parabola, the flow rate is proportional to the fourth power of the radius, and the wall shear rate is 4Q/(πR³)."
 tabindex="0">Poiseuille flow</span>) the velocity profile is a parabola
 and the wall shear rate is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>γ</mi><mo accent="true">̇</mo></mover><mi>w</mi></msub><mo>=</mo><mfrac><mrow><mn>4</mn><mi>Q</mi></mrow><mrow><mi>π</mi><msup><mi>R</mi><mn>3</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -695,7 +707,7 @@ models of
 solve the full flow equations.</p>
 <p>Whether a flow stays smooth and follows the wall, or separates from
 it and forms eddies, depends on the <span class="term"
-data-def="Re = UL/ν, the ratio of inertial to viscous forces in a flow; low values mean smooth (laminar) flow."
+data-def="Re = UL/ν, the ratio of inertial to viscous forces in a flow. Low values mean viscous forces dominate: the flow is smooth and follows smooth walls. Laminar flow can still separate behind a narrowing at moderate Re, and turbulence sets in at much higher Re."
 tabindex="0">Reynolds number</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow><mo>=</mo><mi>U</mi><mi>D</mi><mi>/</mi><mi>ν</mi></mrow><annotation encoding="application/x-tex">\mathrm{Re} = UD/\nu</annotation></semantics></math>,
 where
@@ -715,10 +727,12 @@ so at a fixed wall shear rate
 grows with the square of the diameter. When
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow><annotation encoding="application/x-tex">\mathrm{Re}</annotation></semantics></math>
 is much smaller than 1, viscous forces dominate, and the flow through a
-smooth narrowing follows the wall and leaves it without separating. An
-eddy, a region of slow recirculating flow, forms behind a narrowing only
-when inertia is large, that is at Reynolds numbers well above 1. This is
-standard fluid mechanics, used here without a citation.
+smooth, gradual narrowing follows the wall and leaves it without
+separating. An eddy, a region of slow recirculating flow, forms behind a
+smooth narrowing only when inertia is large, that is at Reynolds numbers
+well above 1. Sharp corners and abrupt expansions are an exception: they
+can hold small viscous eddies at any Reynolds number. This is standard
+fluid mechanics, used here without a citation.
 <a class="lec self" href="#wall-shear-rate-in-a-stenosed-vessel">§2</a>
 applies it to the running example.</p>
 </section>
@@ -756,8 +770,10 @@ data-def="The single layer of cells lining blood vessels; when healthy it keeps 
 tabindex="0">endothelium</span>, the cell layer lining healthy vessels,
 keeps blood from clotting. Once it is damaged, collagen and tissue
 factor are exposed. A foreign surface, such as the metal or polymer of a
-device, plays the same role. A model needs a reactive boundary
-condition: where the wall triggers clotting, and how strongly.</li>
+device, plays the same role. A model needs a reactive <span class="term"
+data-def="The condition a solution must meet on the edge of its domain: a prescribed value (Dirichlet, for example zero velocity at a vessel wall or the velocity profile at an inlet) or a prescribed flux (Neumann). Without boundary conditions a differential equation has many solutions."
+tabindex="0">boundary condition</span>: where the wall triggers
+clotting, and how strongly.</li>
 <li><strong>Hypercoagulability</strong> is a property of the blood.
 Inherited or acquired changes in clotting factors, inhibitors, or
 platelets shift the threshold of the cascade. A model needs
@@ -966,14 +982,15 @@ mm/s, and
 four times larger and the diameter half as large, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow><mo>≈</mo><mn>0.27</mn></mrow><annotation encoding="application/x-tex">\mathrm{Re} \approx 0.27</annotation></semantics></math>.
 Even the 85% narrowing stays below 0.4. At these values viscous forces
-dominate: the flow follows the wall out of the narrowing and no
+dominate: the flow follows the wall out of this smooth narrowing and no
 recirculating region forms behind it. The same wall shear rate in a
 vessel 3 mm across, a size of our choosing for comparison, gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow><mo>=</mo><msub><mover><mi>γ</mi><mo accent="true">̇</mo></mover><mi>w</mi></msub><msup><mi>D</mi><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mi>ν</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>340</mn></mrow><annotation encoding="application/x-tex">\mathrm{Re} = \dot\gamma_w D^2/(8\nu) \approx 340</annotation></semantics></math>,
 because at fixed wall shear rate the Reynolds number grows with the
-square of the diameter. A narrowing produces the slow recirculating flow
-of the low-shear regime only in vessels of millimetre size or in
-devices.</p>
+square of the diameter. A smooth narrowing produces the large
+recirculating regions of the low-shear regime only in vessels of
+millimetre size or in devices. Sharp corners and abrupt expansions can
+hold small viscous eddies even at low Reynolds number.</p>
 <h3 id="flow-downstream-of-the-throat">Flow downstream of the
 throat</h3>
 <p>The throat estimate says nothing about the flow downstream. In wider
@@ -1193,14 +1210,19 @@ src="url_sites-google-com-view-aaronfogelsonutahmath-research-blood-c#p14">a
 coagulation burst typically occurs hours rather than minutes (as in
 arterial thrombosis) after the initiation events
 occur</span><sup class="sn-ref"><a href="#note-14" title="Fogelson group, Earlier modeling of blood clotting (web page), ¶14">14b</a></sup>.
-Other low-shear sites are (i) the left atrial appendage of a
-fibrillating heart, where
+Other low-shear sites are (i) the <span class="term"
+data-def="A small pouch of the left atrium where blood can stagnate in atrial fibrillation; the commonest site of clots that cause AF-related stroke. It can be closed with an occluder device."
+tabindex="0">left atrial appendage</span> of a fibrillating heart, where
 <a class="lec self" href="#layer-4-vessel-scale-haemodynamics">§8</a>
-shows that patients with a clot or a transient ischaemic attack had
-longer blood residence times, (ii) recirculation regions in
-millimetre-sized arteries and devices
+shows that patients with a clot or a <span class="term"
+data-def="A short episode of stroke symptoms that resolves within hours, usually from a small clot that dissolves or moves on; a warning sign for stroke (TIA)."
+tabindex="0">transient ischaemic attack</span> had longer blood
+residence times, (ii) recirculation regions in millimetre-sized arteries
+and devices
 (<a class="lec self" href="#wall-shear-rate-in-a-stenosed-vessel">§2</a>),
-and (iii) the false lumen of an <span class="term"
+and (iii) the <span class="term"
+data-def="In an aortic dissection, the channel that blood opens inside the aortic wall, between its layers; the original channel is the true lumen."
+tabindex="0">false lumen</span> of an <span class="term"
 data-def="A tear in the inner layer of the aortic wall that lets blood flow into a new channel (the false lumen) inside the wall; thrombus in the false lumen affects prognosis."
 tabindex="0">aortic dissection</span>, the channel that blood opens
 inside a torn aortic wall. In two-dimensional idealised models of
@@ -1585,7 +1607,7 @@ models: ordinary differential equations</h3>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>i</mi></msub><annotation encoding="application/x-tex">c_i</annotation></semantics></math>
 (a clotting factor, an enzyme complex, an inhibitor) obeys an <span
 class="term"
-data-def="Ordinary differential equation: an equation for how quantities change in time only, with no spatial dependence (here, concentrations in well-mixed blood)."
+data-def="Ordinary differential equation: an equation with one independent variable, usually time (here, concentrations in well-mixed blood) but sometimes position, as in the one-dimensional toy of the primer."
 tabindex="0">ordinary differential equation</span> built from
 mass-action kinetics,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">d</mi><msub><mi>c</mi><mi>i</mi></msub><mi>/</mi><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><msub><mo>∑</mo><mi>r</mi></msub><msub><mi>ν</mi><mrow><mi>i</mi><mi>r</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>k</mi><mi>r</mi></msub><msub><mo>∏</mo><mi>j</mi></msub><msubsup><mi>c</mi><mi>j</mi><msub><mi>m</mi><mrow><mi>j</mi><mi>r</mi></mrow></msub></msubsup></mrow><annotation encoding="application/x-tex">\mathrm{d}c_i/\mathrm{d}t = \sum_r \nu_{ir}\, k_r \prod_j c_j^{m_{jr}}</annotation></semantics></math>,
@@ -1636,7 +1658,7 @@ model</span><sup class="sn-ref"><a href="#note-25" title="Link, Janiga and Thév
 complexes form and dissolve in fractions of a second, while thrombin
 builds up over minutes. A system of ODEs with time scales this far apart
 is <span class="term"
-data-def="A property of a system of differential equations whose time scales differ by orders of magnitude; explicit integrators then need steps shorter than the fastest time scale."
+data-def="Numerical sense: a system of differential equations whose terms act on time scales that differ by orders of magnitude. Explicit integrators then need steps below about twice the fastest time scale (Δt &lt; 2/k for a decay at rate k, that is Δt &lt; 2/|λ| for y′ = λy), even after the fast process has finished, and in a residual loss a stiff term can dominate. Example: a wall law with a relaxation time much shorter than the cardiac cycle (pn1). The word has two other senses: see training stiffness and mechanical stiffness."
 tabindex="0">stiff</span>. With an explicit integrator, such as explicit
 Euler
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><msup><mi>c</mi><mi>n</mi></msup><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>t</mi><mspace width="0.167em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>c</mi><mi>n</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c^{n+1} = c^n + \Delta t\, f(c^n)</annotation></semantics></math>,
@@ -1725,7 +1747,7 @@ clots in slow flow, platelet-rich clots in fast flow.</p>
 <h3 id="thin-layers-at-high-péclet-number">Thin layers at high Péclet
 number</h3>
 <p>The second obstacle is spatial. The <span class="term"
-data-def="Pe = UL/D, the ratio of transport by the flow to transport by diffusion. A large Péclet number produces thin concentration layers."
+data-def="Pe = UL/D_i (D_i the diffusivity of the species): the ratio of transport by the flow to transport by diffusion. A large Péclet number produces thin concentration layers."
 tabindex="0">Péclet number</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">e</mi></mrow><mo>=</mo><msub><mi>U</mi><mi>c</mi></msub><msub><mi>L</mi><mi>c</mi></msub><mi>/</mi><msub><mi>D</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathrm{Pe} = U_c L_c/D_i</annotation></semantics></math>
 compares transport by the flow with transport by diffusion, for a
@@ -1775,9 +1797,9 @@ from the platelet
 deposit</span><label id="note-31" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" title="paragraph p37">Shankar et al. 2022, Thrombus growth in a microfluidic device</a></span></span>.</p>
 <p>The cost grows with the number of species. The same paper estimates
 the cost of a high-fidelity model in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
 dimensions as <span class="claim"
-src="doi_10.1371_journal.pcbi.1011583#p52"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mi>N</mi><msup><mi>n</mi><mrow><mi>D</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\varphi N n^{D+1}</annotation></semantics></math>
+src="doi_10.1371_journal.pcbi.1011583#p52"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mi>N</mi><msup><mi>n</mi><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\varphi N n^{d+1}</annotation></semantics></math>
 floating point operations (FLOPs), where N is the number of
 species</span><label id="note-32" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="paragraph p52">Guerrero-Hurtado et al. 2023, Computational cost estimates</a></span></span>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
@@ -1792,9 +1814,9 @@ The cost is linear in
 and steep in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.
 The exponent is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">D + 1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d + 1</annotation></semantics></math>,
 not
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>,
 because <span class="claim"
 src="doi_10.1371_journal.pcbi.1011583#p52">the temporal resolution is
 linked to the spatial resolution by the CFL
@@ -1812,7 +1834,7 @@ ordinary differential equations for the reactions and
 transport equations for moments of the residence time of blood, and
 <span class="claim" src="doi_10.1371_journal.pcbi.1011583#p52">is
 estimated to require
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mi>N</mi><mi>n</mi><mo>+</mo><mi>θ</mi><mi>p</mi><msup><mi>n</mi><mrow><mi>D</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\beta N n + \theta p n^{D+1}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mi>N</mi><mi>n</mi><mo>+</mo><mi>θ</mi><mi>p</mi><msup><mi>n</mi><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\beta N n + \theta p n^{d+1}</annotation></semantics></math>
 FLOPs</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>,
 with <span class="claim" src="doi_10.1371_journal.pcbi.1011583#p52">θ
 &lt; φ because the forcing terms in the residence time
@@ -1832,7 +1854,9 @@ treats the model and its measured speed-ups).</p>
 <h3
 id="identifiability-of-rate-constants-and-wall-tissue-factor">Identifiability
 of rate constants and wall tissue factor</h3>
-<p>The third obstacle is identifiability. Published rate constants <span
+<p>The third obstacle is <span class="term"
+data-def="Whether the unknown parameters of a model are determined by data. Structural: ideal, noise-free data determine them uniquely, and structurally non-identifiable parameters can be changed together without changing any output. Practical: the data actually available, with their noise, determine them to useful precision. Locally, parameters are structurally identifiable when the Fisher information matrix has full rank."
+tabindex="0">identifiability</span>. Published rate constants <span
 class="claim" src="pmc_PMC12562087#p43">exhibit significant variability
 and are associated with large
 uncertainties</span><label id="note-33" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p43">Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization</a></span></span>,
@@ -1937,10 +1961,12 @@ and random forces, so that together they behave like a fluid. A platelet
 is a network of <span class="term"
 data-def="Describing a molecule or cell with fewer, larger particles than atoms, to reach longer lengths and times at lower cost."
 tabindex="0">coarse-grained</span> particles connected by springs. In
-the DeepONet study of Laudato and colleagues, <span class="claim"
-src="2506.20341v1#S2.SS2.p1">the platelet is initialised as a hollow
-ellipsoid 4 × 4 × 1 µm discretised into ≈ 18,000 particles by 3-D
-Delaunay
+the <span class="term"
+data-def="Deep operator network: a branch network encodes the input function from its values at a finite set of sensor points, a trunk network encodes the query location, and the output is the dot product of the two. It maps whole functions to functions (a neural operator; lecture pn2)."
+tabindex="0">DeepONet</span> study of Laudato and colleagues, <span
+class="claim" src="2506.20341v1#S2.SS2.p1">the platelet is initialised
+as a hollow ellipsoid 4 × 4 × 1 µm discretised into ≈ 18,000 particles
+by 3-D Delaunay
 triangulation</span><label id="note-38" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Laudato 2025 (capillary numbers)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.20341v1#S2.SS2.p1" target="_blank" rel="noopener" title="Laudato 2025 (capillary numbers), Section 2.2 Platelet membrane model">§2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.20341v1#S2.SS1.p3" target="_blank" rel="noopener" title="Laudato 2025 (capillary numbers), Section 2.1 Simulation domain and boundary conditions">§2.1, ¶3</a></span></span>,
 sheared at 50 Pa in a 16 × 16 × 8 µm box with <span class="claim"
 src="2506.20341v1#S2.SS1.p3">the time step Δt = 2.4 × 10⁻¹⁰
@@ -1969,10 +1995,12 @@ single-cell model above. <span class="claim" src="2205.14121v1#p44">The
 number of floating-point operations (FLOPs) per time step is 135
 GFLOPs</span><sup class="sn-ref"><a href="#note-40" title="Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 4.2. Performance Analysis">40c</a></sup>.</p>
 <p>The time step is the bottleneck. The fluid advances at a static step
-of 1.664 ns, and with their AI-aided multiple time stepping (AI-MTS)
-<span class="claim" src="2205.14121v1#p43">the platelet Δt varies among
-52/104/208/416 ps, where the highest resolution is required to capture
-inter-platelet interactions in the
+of 1.664 ns, and with their AI-aided <span class="term"
+data-def="Advancing different parts of a simulation with different time steps, fast and stiff parts with small steps and slow parts with large ones, synchronised at the largest step."
+tabindex="0">multiple time stepping</span> (AI-MTS) <span class="claim"
+src="2205.14121v1#p43">the platelet Δt varies among 52/104/208/416 ps,
+where the highest resolution is required to capture inter-platelet
+interactions in the
 aggregation</span><label id="note-41" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p43" target="_blank" rel="noopener" title="paragraph p43">Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 4.1. Implementation</a></span></span>.
 A trained network picks the step from the current platelet dynamics.
 With conventional single time stepping, the finest step is applied
@@ -2098,7 +2126,9 @@ thrombi</span><label id="note-47" for="sn-132" class="margin-toggle sidenote-num
 and Yazdani et al. <span class="claim" src="2205.14121v1#p17">further
 applied the FCM method and correlated the adhesion force to local shear
 rates</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
-Red-cell deformation and haemolysis, the damage of red cells by shear in
+Red-cell deformation and <span class="term"
+data-def="Damage to red blood cells that releases haemoglobin into the plasma; in devices it is caused mainly by high shear stress acting over time."
+tabindex="0">haemolysis</span>, the damage of red cells by shear in
 blood pumps, also belong to this layer.
 <a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">Lecture 7</a>
 treats them with the devices.</p>
@@ -2229,7 +2259,7 @@ in vivo mouse models that have shown the existence of a core/shell
 architecture</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>.</p>
 <h3 id="permeability">Permeability</h3>
 <p>Blood still seeps through a clot, and the <span class="term"
-data-def="How easily fluid flows through a porous material; in Darcy’s law the flow is proportional to permeability times the pressure gradient divided by viscosity."
+data-def="How easily fluid passes through a porous material: in Darcy’s law the flux is proportional to the permeability times the pressure gradient divided by the viscosity. In nondimensional examples one coefficient may lump permeability and viscosity."
 tabindex="0">permeability</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
 sets how much: in Darcy’s law the flow rate through a porous medium is
@@ -2312,7 +2342,7 @@ behaviour</span><label id="note-57" for="sn-159" class="margin-toggle sidenote-n
 plus a dashpot, with an elastic modulus
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>e</mi></msub><annotation encoding="application/x-tex">\lambda_e</annotation></semantics></math>
 that depends on the local clot fraction. A <span class="term"
-data-def="A viscoelastic model with a spring and a dashpot (viscous damper) in parallel: the material deforms with a delay but returns fully when unloaded."
+data-def="A viscoelastic model of a spring and a damper (dashpot) in parallel, σ = Eε + η dε/dt. A sudden load is first carried by the damper, and the strain then creeps toward its elastic value; the material deforms with a delay and returns fully when unloaded."
 tabindex="0">Kelvin–Voigt</span> model puts a spring and a dashpot in
 parallel, so the material deforms with a delay and recovers fully. A
 <span class="term"
@@ -2400,17 +2430,21 @@ src="pmc_PMC8979495#p21">development and calibration of multiscale
 models coupling submodels … the main
 challenge</span><label id="note-62" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8979495/" target="_blank" rel="noopener" title="paragraph p21">Pancaldi et al. 2022 (fibrin network modelling review), 3. Open Problems</a></span></span>.</p>
 <h3 id="long-lived-thrombus">Long-lived thrombus</h3>
-<p>Some thrombi persist for years. The intraluminal thrombus that lines
-many abdominal aortic aneurysms is layered and remodels over time.
-Models of it use growth-and-remodelling frameworks from tissue
-mechanics. The constitutive study above contrasts these with its own
-scope: existing intraluminal-thrombus models <span class="claim"
+<p>Some thrombi persist for years. The <span class="term"
+data-def="A layered clot that lines the inside of most large abdominal aortic aneurysms, attached to the wall while blood still flows through the centre (ILT)."
+tabindex="0">intraluminal thrombus</span> that lines many abdominal
+aortic aneurysms is layered and remodels over time. Models of it use
+growth-and-remodelling frameworks from tissue mechanics. The
+constitutive study above contrasts these with its own scope: existing
+intraluminal-thrombus models <span class="claim"
 src="pmc_PMC4792371#p7">describe the mechanical properties of the clot
 during the long time scale of
 years</span><label id="note-63" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4792371/" target="_blank" rel="noopener" title="paragraph p7">van Kempen et al. 2016, Introduction</a></span></span>,
 whereas acute clots change within hours.
 <a class="lec" href="../t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">Lecture 6</a>
-treats aneurysm thrombus.</p>
+treats <span class="term"
+data-def="A local balloon-like dilation of an artery wall, for example in the brain (cerebral or intracranial aneurysm) or in the abdominal aorta (AAA)."
+tabindex="0">aneurysm</span> thrombus.</p>
 <div class="details deep">
 <p><strong>Research note: clot composition figures that could not be
 checked.</strong> Red, fibrin- and red-cell-rich clots are sometimes
@@ -2471,11 +2505,15 @@ definitions are</p>
 \text{ECAP} = \frac{\text{OSI}}{\text{TAWSS}}, \qquad
 \text{RRT} = \frac{1}{(1 - 2\,\text{OSI})\,\text{TAWSS}}.
 </annotation></semantics></math></p>
-<p>TAWSS (time-averaged wall shear stress) measures how hard the flow
-pulls on average. OSI (oscillatory shear index) runs from 0, when the
+<p><span class="term"
+data-def="Time-averaged wall shear stress: the magnitude of the wall shear stress vector averaged over one cardiac cycle; low values mean a small velocity gradient at the wall, that is, slow flow close to it."
+tabindex="0">TAWSS</span> (time-averaged wall shear stress) measures how
+hard the flow pulls on average. <span class="term"
+data-def="Oscillatory shear index: a number from 0 (the wall shear stress keeps one direction through the cycle) to 0.5 (its direction reverses so that it averages to zero)."
+tabindex="0">OSI</span> (oscillatory shear index) runs from 0, when the
 pull keeps one direction, to 0.5, when it reverses half the time. RRT,
 the <span class="term"
-data-def="RRT: a wall index computed from the wall shear stress over a cardiac cycle, 1/[(1 − 2·OSI)·TAWSS]; large where the flow pulls weakly and changes direction. Some papers use the same name for a residence time normalised by the cycle length."
+data-def="RRT: a wall index computed from the wall shear stress over a cardiac cycle, 1/[(1 − 2·OSI)·TAWSS]; large where the flow pulls weakly and changes direction. Some papers use the same name for a residence time normalised by the cycle length; this series uses it only for the wall index."
 tabindex="0">relative residence time</span>, is large where the pull is
 weak and reverses often, and is a wall-based stand-in for how long blood
 lingers near the wall. The TAWSS, OSI, and RRT formulas are the standard
@@ -2508,7 +2546,7 @@ src="doi_10.3389_fphys.2021.694945#p53">its validity has yet to be
 proven on the
 LAA</span><sup class="sn-ref"><a href="#note-68" title="Morales Ferez et al. 2021, 4.3. Limitations and Future Work">68b</a></sup>.
 A volume index is the <span class="term"
-data-def="How long the blood at a point has been inside the simulated domain; high values mark stagnant regions."
+data-def="The age of the blood at a point: how long, on average, the fluid there has been inside the simulated domain, with the clock started at entry (it depends on the region chosen). It obeys a transport equation with a source of one second per second; high values mark stagnant regions."
 tabindex="0">residence time</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>R</mi></msub><annotation encoding="application/x-tex">T_R</annotation></semantics></math>,
 the time blood has spent in the domain, obtained from a transport
@@ -2520,7 +2558,9 @@ equation</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 
 In these terms, the wall shear rate of
 <a class="lec self" href="#wall-shear-rate-in-a-stenosed-vessel">§2</a>
 and <a class="lec self" href="#three-shear-regimes">§3</a> is the local
-quantity that selects mechanisms, and TAWSS, OSI, ECAP, RRT, and
+quantity that selects mechanisms, and TAWSS, OSI, <span class="term"
+data-def="Endothelial cell activation potential: OSI divided by TAWSS, a wall index that is large where flow is both slow and changes direction. It grows without limit as TAWSS approaches 0 and is 0 where OSI is 0; proposed as a marker of clot-prone wall regions."
+tabindex="0">ECAP</span>, RRT, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>R</mi></msub><annotation encoding="application/x-tex">T_R</annotation></semantics></math>
 are the cycle-level summaries the clinical studies correlate with
 clots.</p>
@@ -2543,10 +2583,12 @@ which is the trade the surrogates of
 and
 <a class="lec" href="../t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture 4</a>
 make.</p>
-<p>Small devices force fine meshes. A flow diverter, a braided stent
-placed across a brain aneurysm, is <span class="claim"
-src="2106.05994v1#p3">a highly flexible, self-expanding porous tubular
-mesh of individual wires (30-50 µm
+<p>Small devices force fine meshes. A <span class="term"
+data-def="A fine-meshed braided stent placed in the parent artery across an aneurysm neck; it slows flow into the aneurysm so that the sac clots and the neck is overgrown by vessel lining."
+tabindex="0">flow diverter</span>, a braided stent placed across a brain
+aneurysm, is <span class="claim" src="2106.05994v1#p3">a highly
+flexible, self-expanding porous tubular mesh of individual wires (30-50
+µm
 diameter)</span><label id="note-70" for="sn-186" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Abdehkakha et al. 2021</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2106.05994v1#p3" target="_blank" rel="noopener" title="Abdehkakha et al. 2021, INTRODUCTION">¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2106.05994v1#p27" target="_blank" rel="noopener" title="Abdehkakha et al. 2021, Comparison against Fully-Resolved CFD with Explicit Device">¶27</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2106.05994v1#p2" target="_blank" rel="noopener" title="Abdehkakha et al. 2021, abstract">¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2106.05994v1#p34" target="_blank" rel="noopener" title="Abdehkakha et al. 2021, Improvement in Computational Efficiency by Inhomogeneous PM">¶34</a></span></span>.
 Resolving the wires explicitly needed a mesh size of 0.01 mm near them
 and <span class="claim" src="2106.05994v1#p27">an average of 4.5 times
@@ -2615,11 +2657,12 @@ The cost of FSI is thus set largely by the linear solver, and the choice
 of preconditioner has to match the wall formulation. Heart valves add
 leaflets that open and close within each beat, and valve-thrombosis
 simulations do not always resolve that motion: a comparison of
-thrombosis-risk measures after valve-in-valve implantation, for example,
-<span class="claim" src="pmc_PMC7813235#p28">did not include
-fluid-structure interaction (FSI) modelling and was rather based only on
-CFD models, representing the worst-case scenario in terms of
-thrombogenic
+thrombosis-risk measures after <span class="term"
+data-def="Implantation of a transcatheter valve inside a degenerated surgical bioprosthetic valve."
+tabindex="0">valve-in-valve</span> implantation, for example, <span
+class="claim" src="pmc_PMC7813235#p28">did not include fluid-structure
+interaction (FSI) modelling and was rather based only on CFD models,
+representing the worst-case scenario in terms of thrombogenic
 risk</span><label id="note-73" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7813235/" target="_blank" rel="noopener" title="paragraph p28">Plitman Mayo et al. 2020 (valve-in-valve leaflet thrombosis), 4. Discussion</a></span></span>
 (<a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">Lecture 7</a>).</p>
 <h3 id="fixed-and-moving-walls-in-the-left-atrium">Fixed and moving
@@ -2670,7 +2713,7 @@ lumped-parameter network models) the cardiovascular system is analogous
 to an electric
 circuit</span><label id="note-76" for="sn-207" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pegolotti et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2303.07310v1#S1.p4" target="_blank" rel="noopener" title="Pegolotti et al. 2023, Section 1 Introduction">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2303.07310v1#S1.p5" target="_blank" rel="noopener" title="Pegolotti et al. 2023, Section 1 Introduction">§1, ¶5</a></span></span>,
 of which a <span class="term"
-data-def="A lumped (zero-dimensional) model of the circulation downstream of an outlet, built from resistances and a compliance like an electric circuit; it relates the outlet pressure to the outlet flow."
+data-def="A model of the circulation as a network of compartments, each described by an ordinary differential equation for its pressure, with resistances, compliances and valves in place of spatial detail. The Windkessel model is the simplest case: a resistance and a compliance, like an electric circuit, relating the outlet pressure to the outlet flow."
 tabindex="0">Windkessel</span> model, a resistance and a compliance at
 each outlet, is the smallest. <span class="claim"
 src="2303.07310v1#S1.p5">One-dimensional models are derived by
@@ -2790,7 +2833,7 @@ many years
 later</span><sup class="sn-ref"><a href="#note-80" title="de Vecchi et al. 2026, Introduction">80a</a></sup>.
 None of the haemodynamics of layer 4 enters them.</p>
 <p>The same statement lists the time scales a <span class="term"
-data-def="A computational model personalised to one patient (or device) and updated with that patient’s data, used to predict their course or response to treatment."
+data-def="A computational model personalised to one patient (or device) and updated with that patient’s data as they arrive, used to predict their course or response to treatment. A model built once from one scan and not updated is a patient-specific model."
 tabindex="0">digital twin</span> of thrombosis must span: <span
 class="claim"
 src="url_livrepository-liverpool-ac-uk-3200530-1-1009539-pdf#p64">milliseconds
@@ -2842,9 +2885,11 @@ returns to it, and
 to the evidence such a trial needs before it informs a decision.</p>
 <p>Two European projects build the components of such trials for
 thrombotic disease and cardiac devices. The INSIST project on acute
-ischaemic stroke lists among its publications <span class="claim"
-src="url_insist-h2020-eu#p3">a porous circulation model of the human
-brain for in silico clinical trials in ischaemic
+ischaemic <span class="term"
+data-def="Sudden loss of brain function caused by a blocked artery (ischaemic stroke, for example by a clot carried from the heart) or by bleeding into the brain (haemorrhagic stroke)."
+tabindex="0">stroke</span> lists among its publications <span
+class="claim" src="url_insist-h2020-eu#p3">a porous circulation model of
+the human brain for in silico clinical trials in ischaemic
 stroke</span><label id="note-84" for="sn-223" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://insist-h2020.eu/?page_id=279" target="_blank" rel="noopener" title="paragraph p3">INSIST project, list of publications (web page), Publications</a></span></span>
 and <span class="claim" src="url_insist-h2020-eu#p3">an applicability
 analysis to evaluate credibility of an in silico thrombectomy
@@ -2888,12 +2933,15 @@ valves and pumps.</p>
 it replaces or accelerates. The reported errors are a few per cent for
 the learned models and up to 20% for a reduced coagulation model. Four
 examples, each in the setting of its paper and each of a different kind
-(t2–t5 treat them in detail):</p>
+(<a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>–<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>
+treat them in detail):</p>
 <ul>
-<li>A learned surrogate: a neural operator for a deforming platelet
-<span class="claim" src="2506.20341v1#abstract">yields a median
-displacement error below 1%, a 90th percentile below 3%, and a worst
-case below 4% over the entire calibrated
+<li>A learned surrogate: a <span class="term"
+data-def="A network that learns an operator, so that a new input function (a new waveform, stiffness or geometry) gives its output function without retraining; DeepONet and Fourier neural operators are two kinds."
+tabindex="0">neural operator</span> for a deforming platelet <span
+class="claim" src="2506.20341v1#abstract">yields a median displacement
+error below 1%, a 90th percentile below 3%, and a worst case below 4%
+over the entire calibrated
 range</span><sup class="sn-ref"><a href="#note-22" title="Laudato 2025 (capillary numbers), abstract">22a</a></sup>.
 The network was trained on a random 90% of the sampled points (initial
 position, time, stress, and stiffness) at all ten stiffnesses, and the
@@ -2947,15 +2995,19 @@ numbers</span><label id="note-90" for="sn-238" class="margin-toggle sidenote-num
 of a saccular aneurysm
 (<a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>).
 The <span class="term"
-data-def="Wo = R sqrt(omega/nu), the ratio of a pulsatile flow’s unsteady inertia to viscous forces (R vessel radius, omega angular frequency of the pulse, nu kinematic viscosity); large values mean a flatter, phase-lagged velocity profile."
+data-def="Wo = R √(ω/ν) (R vessel radius, ω angular frequency of the pulse, ν kinematic viscosity). Its square is the ratio of unsteady inertia to viscous forces, and Wo compares the tube radius with the distance viscosity spreads momentum in one oscillation. Small values give Poiseuille-like flow, large values a flatter, phase-lagged (plug-like) profile. Some papers use the diameter instead of the radius; pn2 writes αR for the same number."
 tabindex="0">Womersley number</span> compares the unsteady inertia of a
 pulsatile flow with its viscous forces.</li>
 </ul>
 <p>At layer 5 the comparison is with patient outcomes, and two
 systematic reviews give a mixed picture: good reported performance, from
-studies of which many are at high or unclear risk of bias. A review of
-machine-learning models for deep vein thrombosis in hospitalised adults
-included 17 studies and pooled 10 of them: <span class="claim"
+studies of which many are at high or unclear <span class="term"
+data-def="The chance that a study’s design, conduct or analysis makes its results systematically wrong, for example through unsuitable data sources, outcome leakage, too few events per predictor or missing external validation."
+tabindex="0">risk of bias</span>. A review of machine-learning models
+for <span class="term"
+data-def="DVT: a clot in a deep vein, usually of the leg or pelvis; it can break off and travel to the lungs."
+tabindex="0">deep vein thrombosis</span> in hospitalised adults included
+17 studies and pooled 10 of them: <span class="claim"
 src="pmc_PMC13246386#p51">the pooled AUC was 0.85 (95% CI:
 0.81–0.90)</span><label id="note-91" for="sn-239" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-239" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026 (DVT prediction review)</span>, <span class="pl">a</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="Liu et al. 2026 (DVT prediction review), Discussion">Discussion</a>; <span class="pl">b</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="Liu et al. 2026 (DVT prediction review), Conclusion">Conclusion</a>; <span class="pl">c</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="Liu et al. 2026 (DVT prediction review), Results of quality assessment">Results of quality assessment</a>; <span class="pl">d</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="Liu et al. 2026 (DVT prediction review), The general characteristics of the studies">The general characteristics of the studies</a></span></span>,
 where the <span class="term"
@@ -3324,8 +3376,8 @@ layers, which changes the chemistry the model computes.</li>
 <li>Treating rigid walls as harmless in moving chambers such as the left
 atrium.</li>
 <li>Expecting recirculation in microvessels: at Reynolds numbers below
-1, as in a 60 µm vessel, the flow does not separate behind a
-narrowing.</li>
+1, as in a 60 µm vessel, the flow does not separate behind a smooth
+narrowing (sharp corners can still hold small viscous eddies).</li>
 <li>Reading a projected run time (one millisecond at a measured speed in
 µs/day) as a simulation that was carried out.</li>
 </ul>
@@ -3452,11 +3504,11 @@ against patients in studies that report good discrimination (pooled AUC
 mm/s, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow><mo>=</mo><mi>U</mi><mi>D</mi><mi>/</mi><mi>ν</mi><mo>≈</mo><mn>7.5</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><mo>×</mo><mn>60</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><mi>/</mi><mn>3.3</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><mo>≈</mo><mn>0.14</mn></mrow><annotation encoding="application/x-tex">\mathrm{Re} = UD/\nu \approx 7.5\times10^{-3}\times 60\times10^{-6}/3.3\times10^{-6} \approx 0.14</annotation></semantics></math>
 (0.27 at the throat of a 75% narrowing). At Re far below 1 viscous
-forces dominate and the flow follows the wall out of the narrowing
-without separating. A recirculating region needs a Reynolds number well
-above 1: at the same wall shear rate Re grows with the square of the
-diameter, so a vessel of millimetre size (about 340 at 3 mm) or a
-device.</li>
+forces dominate and the flow follows the wall out of a smooth narrowing
+without separating. A large recirculating region behind a smooth
+narrowing needs a Reynolds number well above 1: at the same wall shear
+rate Re grows with the square of the diameter, so a vessel of millimetre
+size (about 340 at 3 mm) or a device.</li>
 </ol>
 </details>
 </section>
@@ -3566,6 +3618,6 @@ device.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.14 · 2026-12-09 · 247 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.17 · 2026-12-09 · 247 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

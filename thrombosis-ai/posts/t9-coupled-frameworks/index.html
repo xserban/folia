@@ -421,7 +421,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Coupled frameworks and the place of learned models between layers</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong></p></details>
 <p><em>Reading time about 40 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -537,25 +537,33 @@ class="term"
 data-def="A flow solver that evolves distributions of fictitious particles on a lattice whose averages obey the Navier–Stokes equations; well suited to complex, changing boundaries."
 tabindex="0">lattice Boltzmann method</span> or <span class="term"
 data-def="Solving conservation equations by dividing the domain into small cells and balancing what flows in and out of each cell."
-tabindex="0">finite volume method</span> code for flow, a system of
-<span class="term"
-data-def="Ordinary differential equation: an equation for how quantities change in time only, with no spatial dependence (here, concentrations in well-mixed blood)."
-tabindex="0">ODEs</span> for the cascade, a <span class="term"
+tabindex="0">finite volume method</span> code for flow, an <span
+class="term"
+data-def="Ordinary differential equation: an equation with one independent variable, usually time (here, concentrations in well-mixed blood) but sometimes position, as in the one-dimensional toy of the primer."
+tabindex="0">ODE</span> solver for the cascade, a <span class="term"
 data-def="Solving differential equations by dividing the domain into small elements on which the solution is approximated by simple functions."
 tabindex="0">finite element analysis</span> for the clot’s deformation.
-A <em>learned component</em> is any model whose parameters are fitted to
-data rather than derived from physical laws. Neural networks are the
-commonest, but this lecture counts others too: a <span class="term"
+A <em>learned component</em> is a model with a generic functional form
+whose parameters are fitted to data. Neural networks are the commonest,
+but this lecture counts others too: a <span class="term"
 data-def="A regression method that models the unknown function as a Gaussian process, giving a prediction and an uncertainty at each input; also called Kriging. It suits small data sets."
 tabindex="0">Gaussian process regression</span>, a <span class="term"
-data-def="A surrogate that writes a model output as a sum of orthogonal polynomials of the uncertain inputs; its coefficients are fitted to a set of model runs, and output statistics and Sobol indices follow from them directly."
-tabindex="0">polynomial chaos expansion</span>, a <span class="term"
+data-def="A surrogate that writes a model output as a sum of orthogonal polynomials of the uncertain inputs; its coefficients are fitted to a set of model runs, and output statistics and Sobol indices follow from them directly when the inputs are independent and the polynomials are orthonormal for their distributions."
+tabindex="0">polynomial chaos expansion</span> fitted to runs of a
+solver, a <span class="term"
 data-def="A classifier that models the log-odds of a yes/no outcome as a weighted sum of the inputs; the weights can be read as the effect of each input."
 tabindex="0">logistic regression</span>, a <span class="term"
 data-def="A classifier that separates two classes by the boundary with the largest margin to the nearest training points, possibly after a nonlinear map of the inputs (for example a Gaussian kernel)."
-tabindex="0">support vector machine</span>. The distinction used below
-is where the fitted model sits: inside the simulation, beside it, or
-after it.</p>
+tabindex="0">support vector machine</span>. A mechanistic model has a
+form derived from physical or biological laws, so it is not a learned
+component even when some of its constants are calibrated against data:
+the rate constants of a coagulation model are fitted, yet the model is a
+solver. The line is fuzzy for a fitted saturating (Hill) function and
+for a physics-informed network, whose form is generic but whose loss
+carries the equations. This lecture counts the physics-informed network
+as learned and a mechanistic model with fitted constants as not. The
+distinction used below is where the fitted model sits: inside the
+simulation, beside it, or after it.</p>
 <p>A <span class="term"
 data-def="A fast model (often a neural network) trained to reproduce the outputs of an expensive simulator over a range of inputs."
 tabindex="0">surrogate model</span> is a learned component trained to
@@ -605,8 +613,8 @@ neighbour</th>
 <tbody>
 <tr>
 <td style="text-align: left;">1 Biochemistry</td>
-<td style="text-align: left;">reaction ODEs or reaction–diffusion
-PDEs</td>
+<td style="text-align: left;">reaction ODEs, or
+advection–diffusion–reaction PDEs when flow carries the species</td>
 <td style="text-align: left;">thrombin, adenosine diphosphate (ADP),
 fibrin concentrations</td>
 </tr>
@@ -630,7 +638,7 @@ tabindex="0">permeability</span>, stiffness</td>
 <td style="text-align: left;">velocity, <span class="term"
 data-def="How fast the velocity of a fluid changes with distance across the flow, in s⁻¹ (1/second)."
 tabindex="0">shear rate</span>, <span class="term"
-data-def="How long the blood at a point has been inside the simulated domain; high values mark stagnant regions."
+data-def="The age of the blood at a point: how long, on average, the fluid there has been inside the simulated domain, with the clock started at entry (it depends on the region chosen). It obeys a transport equation with a source of one second per second; high values mark stagnant regions."
 tabindex="0">residence time</span></td>
 </tr>
 <tr>
@@ -644,8 +652,9 @@ records</td>
 <h3 id="reading-a-classifier">Reading a classifier</h3>
 <p>Several frameworks below end in a classifier: a model that assigns
 each case to a class, such as “clot forms” or “aneurysm occludes”. Its
-accuracy is the fraction of test cases it classifies correctly. That
-number needs a reference: the <span class="term"
+accuracy is the fraction of cases it classifies correctly; on held-out
+test cases it says how the classifier does on new ones. That number
+needs a reference: the <span class="term"
 data-def="The accuracy of always predicting the commonest class of a test set; a classifier’s accuracy is informative only above it."
 tabindex="0">majority-class baseline</span>, the accuracy of always
 predicting the commonest class. On a test set of 20 aneurysms of which
@@ -653,17 +662,24 @@ predicting the commonest class. On a test set of 20 aneurysms of which
 time. The <span class="term"
 data-def="Area under the receiver operating characteristic curve: the probability that a model ranks a random patient with the outcome above a random patient without it. 0.5 is chance, 1.0 perfect ranking. It measures discrimination, not calibration."
 tabindex="0">AUC</span> measures how well a model ranks positive cases
-above negative ones. It can be reported on the training data or on
-held-out test data, and only the second says how the model performs on
-new cases.</p>
+above negative ones. It can be reported on the training data, on
+held-out test data, or by cross-validation (repeatedly fitting on part
+of the data and scoring on the rest); the training value says how well
+the model fits, and the other two estimate how it performs on new
+cases.</p>
 <p>Two terms from uncertainty analysis appear in
 <a class="lec self" href="#offline-surrogates-of-coupled-solvers">§4</a>.
 A <span class="term"
 data-def="A variance-based sensitivity measure: the fraction of an output’s variance due to one input alone (first order) or to that input including its interactions with the others (total order)."
 tabindex="0">Sobol index</span> is the fraction of an output’s variance
-that one uncertain input explains. A polynomial chaos expansion gives
-these indices directly from its coefficients, which is one reason it is
-used to propagate parameter uncertainty through a slow model.</p>
+that one uncertain input explains. The first-order index counts that
+input alone (“individual effects” in
+<a class="lec self" href="#offline-surrogates-of-coupled-solvers">§4</a>),
+and the total-order index adds its interactions with the other inputs.
+When the inputs are independent and the polynomials are orthonormal for
+their distributions, a polynomial chaos expansion gives both indices
+directly from its coefficients, which is one reason it is used to
+propagate parameter uncertainty through a slow model.</p>
 </section>
 <section id="definition-of-coupling" class="core">
 <h2>1. Definition of coupling</h2>
@@ -843,8 +859,10 @@ neural-ODE viscoelastic law fitted to relaxation data from blood clots
 (lecture 4,
 <a class="lec self" href="#learned-components-inside-a-running-simulation">§3</a>).</li>
 <li><strong>Model reduction.</strong> Replaces a 3D model by a
-lower-dimensional one. A graph network that predicts pressure and flow
-on vessel centrelines (lecture 4,
+lower-dimensional one (a reduction of dimension, not a projection onto a
+few modes, which is what “reduced-order model” usually means). A graph
+network that predicts pressure and flow on vessel centrelines (lecture
+4,
 <a class="lec self" href="#evidence-for-the-claims-of-this-lecture">§7</a>).</li>
 <li><strong>Imaging and geometry.</strong> Produces the input of a
 simulation from images: segmentation, super-resolution of flow images.
@@ -1164,7 +1182,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Ψ</mi><mn>2</mn></msub><mo>=</mo><mi>∂</mi><msub><mi mathvariant="normal">Ψ</mi><mtext mathvariant="normal">iso</mtext></msub><mi>/</mi><mi>∂</mi><msub><mover><mi>I</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\Psi_2 = \partial\Psi_{\text{iso}}/\partial\bar I_2</annotation></semantics></math>,
 the derivatives of the isochoric part with respect to the first two
 isochoric <span class="term"
-data-def="A scalar function of a tensor that does not change when the coordinate frame is rotated; for C, I1 = trace C, I2 and I3 = det C."
+data-def="A scalar function of a tensor that does not change when the tensor is rotated (C becomes Q C Q^T). For the right Cauchy-Green tensor C = F^T F the principal invariants are I1 = trace C, I2 = [(trace C)^2 - trace(C^2)]/2 and I3 = det C = J^2, with J = det F. Because they do not change under rotations of the undeformed material, a law written through them is isotropic. The isochoric invariants, I1bar = J^(-2/3) I1 and I2bar = J^(-4/3) I2, are the same quantities for the volume-preserving part of the deformation, J^(-2/3) C."
 tabindex="0">invariants</span> of the deformation: <span class="claim"
 src="2101.11712v2#Sx2.SSx2.p10">like the strain energy, these
 derivatives are also functions of the isochoric
@@ -1358,7 +1376,8 @@ src="url_mdpi-com-2227-7390-11-2-289#p53">predicts the risk of
 thrombo-embolism with an accuracy of
 95%</span><sup class="sn-ref"><a href="#note-16" title="Bouchnita et al. 2023 (COVID-19 thromboembolism risk), 3.3. Machine Learning Algorithm Predicts the Risk of Thrombosis in COVID-19 Patient">16c</a></sup>,
 again against the model’s own risk classes. In the 1D model the flow
-enters only as a removal rate fitted to the 2D model, so on
+enters only as a removal rate of clotting factors, fitted to the
+thrombin propagation speed of the more complete model, so on
 <a class="figref" href="#fig-map">Figure 1</a> this study joins
 biochemistry to the patient, with the patient represented by model
 parameters. The authors <span class="claim"
@@ -1408,10 +1427,10 @@ A pilot study showed <span class="claim"
 src="2107.00578v1#S3.SS2.p1">that 120 simulations were sufficient when
 combined with an adaptive polynomial
 approach</span><sup class="sn-ref"><a href="#note-19" title="Méndez Rojano et al. 2021, Section 3.2 PCE surrogate model training and validation">19d</a></sup>.
-The leave-one-out error, computed by refitting without each run in turn,
-<span class="claim" src="2107.00578v1#S3.SS2.p3">remained for the
-occlusion percentage output under 20% for most cases with only one time
-step at 30%
+The leave-one-out error, which scores the expansion on runs left out of
+the fit, <span class="claim" src="2107.00578v1#S3.SS2.p3">remained for
+the occlusion percentage output under 20% for most cases with only one
+time step at 30%
 error</span><sup class="sn-ref"><a href="#note-19" title="Méndez Rojano et al. 2021, Section 3.2 PCE surrogate model training and validation">19e</a></sup>,
 and <span class="claim" src="2107.00578v1#S3.SS2.p3">in the case of the
 thrombus volume output the LOO error remained under
@@ -2295,6 +2314,6 @@ through its clot model in a few virtual patients.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.11 · 2026-12-09 · 106 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-09 · 106 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

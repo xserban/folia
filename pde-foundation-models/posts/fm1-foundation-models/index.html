@@ -411,7 +411,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>PDE foundation models</h1>
 <p class="subtitle">architectures, pretraining, and scaling</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Looks ahead to</strong> <a class="lec" href="../fm2-adaptation/index.html">Lecture 2: Adapting foundation models</a> · <a class="lec" href="../fm3-generative/index.html">Lecture 3: Generative physics models</a> · <a class="lec" href="../fm4-hybrid-open-problems/index.html">Lecture 4: Hybrid solvers, applications, and open problems</a>. <strong>Cited by</strong> <a class="lec" href="../fm2-adaptation/index.html">Lecture 2: Adapting foundation models</a> · <a class="lec" href="../fm3-generative/index.html">Lecture 3: Generative physics models</a> · <a class="lec" href="../fm4-hybrid-open-problems/index.html">Lecture 4: Hybrid solvers, applications, and open problems</a>.</p></details>
 <p><em>Reading time about 55 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -434,8 +434,7 @@ answered “many patients” with one neural operator trained on one family
 of simulations. This series asks the next question: can one pretrained
 model serve a new patient’s anatomy with few or no labels, and what does
 that cost and risk? Its four lectures add one layer each. This lecture
-(fm1) asks what pretraining on many kinds of physics gives and what it
-costs.
+asks what pretraining on many kinds of physics gives and what it costs.
 <a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>
 adapts a pretrained model to a new patient or equation with few labels
 and without forgetting what it learned.
@@ -530,7 +529,7 @@ mutants</span><label id="note-3" for="sn-5" class="margin-toggle sidenote-number
 passed quality
 control</span><sup class="sn-ref"><a href="#note-3" title="Cornelis et al. 2026, Section 2.1 Data Processing">3b</a></sup>.
 Velocity fields were computed by <span class="term"
-data-def="Estimating a velocity field from a pair of images by cross-correlating small windows to find how far the pattern in each window moved (fm1)."
+data-def="A method that measures a velocity field from two images of a fluid seeded with small particles (in the laboratory, lit by a laser sheet): the displacement of the pattern in each small window, found by cross-correlation, gives the velocity there."
 tabindex="0">particle image velocimetry</span> (<span class="claim"
 src="2610.16236v1#S2.SS1.p1">PIV, with the software
 PIVlab</span><sup class="sn-ref"><a href="#note-3" title="Cornelis et al. 2026, Section 2.1 Data Processing">3b</a></sup>)
@@ -778,7 +777,10 @@ All toy numbers are ours
 <a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>,
 <a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>,
 <a class="lec" href="../fm4-hybrid-open-problems/index.html" title="Foundation models for partial differential equations, Lecture 4">Lecture 4</a>,
-and, in the thrombosis series, t4 and t5.</p>
+and, in the thrombosis series,
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
+and
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Fusing fidelities and bounding error”</a>.</p>
 <section id="background-operators-transformers-rollout-and-the-embryo"
 class="primer core">
 <h2 class="primer">Background: operators, transformers, rollout, and the
@@ -788,15 +790,15 @@ embryo</h2>
 state. The map that does this is the solution operator, and a neural
 operator is a network that learns it for one family of equations. A
 foundation model learns one network for many families. Most current
-models are transformers: they cut a field into patches and let every
-patch exchange information with every other. They predict one step ahead
-and are applied repeatedly to predict further, which feeds their own
-errors back as input. “Pretraining” means training on many families
-before the target is known, “fine-tuning” further training on the
-target, “zero-shot” use on the target without any training on it, and
-“from scratch” the same network trained on the target only, from random
-weights. The use case concerns tissue flows in the fruit-fly embryo,
-which run faster when it is warmer.</p>
+models are transformers: they cut a field into patches and let patches
+exchange information, all with all or within windows. Most predict one
+step ahead and are applied repeatedly to predict further, which feeds
+their own errors back as input. “Pretraining” means training on many
+families before the target is known, “fine-tuning” further training on
+the target, “zero-shot” use on the target without any training on it,
+and “from scratch” the same network trained on the target only, from
+random weights. The use case concerns tissue flows in the fruit-fly
+embryo, which run faster when it is warmer.</p>
 </div>
 <p>This section collects the terms the rest of the lecture uses. Readers
 who know neural operators and transformers can go to
@@ -807,7 +809,10 @@ neural operators</h3>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
 (initial state, coefficients, forcing) has a solution
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u(t)</annotation></semantics></math>
-at every later time. The map from
+at later times (up to a final time, and for nonlinear flows with shocks
+only in the weak, entropy sense, see
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>).
+The map from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u(t)</annotation></semantics></math>
@@ -823,12 +828,14 @@ is a network that approximates it between function spaces, so that it
 can be queried on new inputs at the cost of one forward pass.
 <a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
 treats architectures (the <span class="term"
-data-def="A neural operator whose layers multiply a truncated set of Fourier modes of the hidden field by learned weights and add a pointwise linear map (FNO; see pn2). TFNO factorises those weights (pn6)."
+data-def="A neural operator whose layers each take the Fourier transform of the hidden field, multiply a truncated set of modes by learned weights and discard the rest (a learned global convolution, computed with the FFT on a regular grid), transform back, add a pointwise linear map, and apply a nonlinear activation (FNO; see pn2). TFNO factorises those weights (pn6)."
 tabindex="0">Fourier neural operator</span> and its relatives) and the
 cost of training one. A neural operator is trained for one family of
-equations, so the information about which equation it faces is in its
-weights. A foundation model must get that information from its
-input.</p>
+equations, so the information about which family it faces is in its
+weights, and which member of the family (its coefficients, initial
+state, forcing) is given by its input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>.
+A foundation model must get the family from its input as well.</p>
 <h3 id="transformers-on-fields">Transformers on fields</h3>
 <p>A <span class="term"
 data-def="A network built from blocks of attention and pointwise layers acting on a sequence of tokens; for fields the tokens are usually patches of the grid (fm1)."
@@ -857,10 +864,11 @@ ahead from the current state or from a window of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
 past states. To predict further, the prediction is appended to the
 window and the model is applied again. This <span class="term"
-data-def="Applying a one-step model repeatedly to its own predictions to simulate many steps. Errors made at one step are fed into the next, so they can accumulate."
+data-def="Applying a one-step model repeatedly to its own predictions, each prediction becoming the input of the next, to simulate or predict many steps ahead. Errors made at one step are carried into all later ones, so they can accumulate."
 tabindex="0">rollout</span> feeds the model’s own errors back as input,
-so small errors can grow. t4
-<a class="lec self" href="#the-use-case-in-full-walrus-on-embryo-tissue-flow">§7</a>
+so small errors can grow.
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#flow-in-time-on-meshes-and-on-centrelines" title="Constitutive and geometric learning, section 7">§7</a>
 shows this drift in graph models of thrombosis. Two remedies appear in
 <a class="lec self" href="#pretraining-objectives">§2</a>: training on
 noisy inputs, and training on pairs at many lead times at once.</p>
@@ -872,10 +880,26 @@ and then by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>*</mo></msup><mo>−</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">t^* - t</annotation></semantics></math>
 gives the same state as advancing by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mo>*</mo></msup><annotation encoding="application/x-tex">t^*</annotation></semantics></math>
-at once. Poseidon’s authors write this <span class="term"
-data-def="For an autonomous evolution, advancing by t and then by s gives the same state as advancing by t + s at once: S(s, S(t, a)) = S(t + s, a) (fm1)."
+at once. Here the state is the set of fields that, with the coefficients
+and forcing held fixed, determines the future of the system, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">\mathcal S(0, u) = u</annotation></semantics></math>.
+Poseidon’s authors write this <span class="term"
+data-def="For an autonomous evolution, with coefficients and forcing held fixed, advancing a state u by t and then by s gives the same state as advancing it by t + s at once: S(s, S(t, u)) = S(t + s, u), with S(0, u) = u. The family of operators S(t), t ≥ 0, is a semigroup; for a linear equation u′ = Au the operator A is its generator."
 tabindex="0">semigroup property</span> as</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo>−</mo><mi>t</mi><mo>,</mo><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>*</mo></msup><mo>−</mo><mi>t</mi><mo>,</mo><mi mathvariant="script">𝒮</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><mi>t</mi><mo>≤</mo><msup><mi>t</mi><mo>*</mo></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">u(t^*) = \mathcal S(t^*, a) = \mathcal S(t^* - t, u(t)) = \mathcal S(t^* - t, \mathcal S(t, a)),\quad t \le t^*.</annotation></semantics></math></p>
+<p>The first argument of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒮</mi><annotation encoding="application/x-tex">\mathcal S</annotation></semantics></math>
+is a lead time and the second the input. In the middle terms
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u(t)</annotation></semantics></math>
+takes the place of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>,
+which is legitimate only while the coefficients and forcing in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+stay the same for the whole interval. If a coefficient is hidden from
+the model,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u(t)</annotation></semantics></math>
+alone does not fix the future
+(<a class="lec self" href="#inferring-the-equation-from-context">§3</a>).</p>
 <p><span class="claim" src="2405.19101v2#S2.p10">The solution operator
 possesses a semi-group
 property</span><label id="note-16" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.19101v2#S2.p10" target="_blank" rel="noopener" title="paragraph S2.p10">Herde et al. 2024, Section 2 Approach</a></span></span>,
@@ -904,7 +928,9 @@ prediction at the mean scores about
 1</span><sup class="sn-ref"><a href="#note-5" title="Cornelis et al. 2026, B.1 Variance-scaled RMSE (VRMSE)">5g</a></sup>.
 A VRMSE near 1 therefore means a model does no better than a constant
 prediction at the true spatial mean of each frame, a reference that
-itself uses the answer.
+itself uses the answer. For a single frame and channel the constant mean
+scores exactly 1 apart from the small constant the paper adds to the
+denominator, so “about 1” refers to averages over frames and channels.
 <a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
 discusses the metric and its alternatives.</p>
 <h3 id="the-embryo">The embryo</h3>
@@ -956,9 +982,11 @@ the residual of this solution at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ξ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0.1</mn><mo>,</mo><mn>0.2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\xi = (1, 0.1, 0.2)</annotation></semantics></math>
 with step
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math>
-gives at most about
+in double precision gives at most about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2 \times 10^{-8}</annotation></semantics></math>
-(ours). At this step the truncation error (about
+(ours). The truncation error is the error of replacing the derivative by
+a difference, and the round-off is the error from rounding the function
+values to finite precision. At this step the truncation error (about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2 \times 10^{-8}</annotation></semantics></math>)
 and the round-off (of order
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><annotation encoding="application/x-tex">10^{-8}</annotation></semantics></math>)
@@ -969,7 +997,11 @@ truncation raises it to about
 and with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><annotation encoding="application/x-tex">10^{-5}</annotation></semantics></math>
 round-off raises it to about
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>.
+In single precision the round-off is far larger, so the best step is
+larger and these figures do not apply
+(<a class="lec self" href="#pretraining-objectives">§2</a> describes the
+float32 and float64 comparison in PI-MFM).</p>
 </section>
 <section id="pde-foundation-models-and-their-inputs" class="core">
 <h2>1. PDE foundation models and their inputs</h2>
@@ -1417,7 +1449,10 @@ recovered from the time-dependent form by taking the long-time
 limit</span><sup class="sn-ref"><a href="#note-39" title="Herde et al. 2024, Section 2 Approach">39b</a></sup>,
 and Poseidon fine-tunes on them <span class="claim"
 src="2405.19101v2#S3.p2">with a normalised lead time of
-1</span><sup class="sn-ref"><a href="#note-39" title="Herde et al. 2024, Section 3 Experiments">39c</a></sup>.</p>
+1</span><sup class="sn-ref"><a href="#note-39" title="Herde et al. 2024, Section 3 Experiments">39c</a></sup>.
+The limit exists only for evolutions that relax to a steady state, for
+example by diffusion or damping, and not for undamped waves or Euler
+flows (ours).</p>
 <p>The assumption is that the evolution is autonomous and that the
 snapshots are close to exact. If the forcing changes with time, or if
 the stored snapshots carry solver errors that do not compose, some of
@@ -1508,9 +1543,10 @@ robust to precision, with forward mode markedly more efficient than
 reverse mode, so they suggest FDM with float32 and a proper step or
 forward AD with
 float16</span><sup class="sn-ref"><a href="#note-41" title="Zhu et al. 2025a, Section 4.4 Accuracy and efficiency of differentiation methods">41d</a></sup>.
-In the thrombosis series, t3
-<a class="lec self" href="#pretraining-objectives">§2</a> shows the same
-loss for one problem.</p>
+In the thrombosis series,
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Physics in the loss”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#physics-informed-neural-networks-the-law-as-a-penalty" title="Physics in the loss, section 2">§2</a>
+shows the same loss for one problem.</p>
 <h3 id="equations-discovered-from-the-data">Equations discovered from
 the data</h3>
 <p>A fourth idea is a loss added when a pretrained autoregressive model
@@ -1572,9 +1608,18 @@ src="2610.16236v1#S2.SS2.SSS0.Px1.p2">models predict residuals to the
 next state rather than full field values, unless
 noted</span><sup class="sn-ref"><a href="#note-3" title="Cornelis et al. 2026, Section 2.2 Models and Training, ‘Training Setup’">3d</a></sup>.
 Poseidon-L is the exception and predicts the absolute state at its
-native one-frame context. <span class="claim"
-src="2610.16236v1#S2.SS2.SSS0.Px1.p3">Training uses an L1 loss with
-AdamW (learning rate
+native one-frame context. In this sentence <span class="term"
+data-def="Predicting the increment u(t + Δt) − u(t), which is added to the last frame, instead of the next state itself. It is a choice of network output and has nothing to do with the PDE residual, which measures how far a candidate solution is from satisfying an equation (fm1)."
+tabindex="0">predicting the residual</span> means that the network
+outputs the increment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>u</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">u_{j+1} - u_j</annotation></semantics></math>,
+which is added to the last frame, whereas an absolute model outputs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">u_{j+1}</annotation></semantics></math>
+itself. The anchor’s Table 1 defines the target as the residual relative
+to the last frame. This is not the PDE residual of the previous
+subsection: the anchor imposes no equation, and its loss is a data loss.
+<span class="claim" src="2610.16236v1#S2.SS2.SSS0.Px1.p3">Training uses
+an L1 loss with AdamW (learning rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math>,
 weight decay
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math>)</span><label id="note-44" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16236v1#S2.SS2.SSS0.Px1.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS0.Px1.p3">Cornelis et al. 2026, Section 2.2 Models and Training, ‘Training Setup’</a></span></span>.
@@ -1978,7 +2023,7 @@ src="2509.21670v4#abstract">Both full-model fine-tuning and
 parameter-efficient low-rank adapters outperform training from
 scratch</span><sup class="sn-ref"><a href="#note-24" title="Rautela et al. 2025, abstract">24a</a></sup>.
 With <span class="term"
-data-def="A small trainable update W + BA added to a frozen weight matrix W, with B and A of low rank, so that only a small fraction of the parameters is trained (fm1)."
+data-def="A small trainable update W + BA added to a frozen weight matrix W, where B and A are thin matrices (r columns and r rows), so that the product BA has rank at most r and only a small fraction of the parameters is trained (fm1)."
 tabindex="0">low-rank adapters</span> on MORPH-L, <span class="claim"
 src="2509.21670v4#S4.SS2.SSS0.Px4.p1">only 77M of the 480M parameters
 (adapters on attention and MLP blocks, positional encodings, and layer
@@ -2839,6 +2884,10 @@ contexts as in the use-case card and
 </tr>
 </tbody>
 </table>
+<p>“Residual” in the last column is the increment added to the last
+frame, as defined in
+<a class="lec self" href="#pretraining-objectives">§2</a>, and not a PDE
+residual.</p>
 <p>Between the extremes, <span class="claim"
 src="2610.16236v1#S2.T1">SineNet has 68M parameters and a context of
 10</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>.
@@ -3777,6 +3826,6 @@ compute-matched, since the pretrained model also had its pretraining
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-09 · 309 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-09 · 309 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

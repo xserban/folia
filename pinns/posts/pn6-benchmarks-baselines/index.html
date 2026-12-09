@@ -411,7 +411,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Benchmarks, baselines, and the evidence for speedups</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The PINN as one kind of surrogate,
 and its head-to-head comparisons with the finite element method, are in
 <a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
@@ -425,10 +425,12 @@ and uncertainty in
 The scaling and sample-efficiency claims of PDE foundation models are in
 <a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">“PDE foundation models”</a>,
 which links back here for the accounting rule. The thrombosis lectures
-read speedup claims the same way: t2
-(<a class="lec self" href="#summary-and-defaults">§9</a>) tabulates
-thrombosis speedups by what is timed and what is excluded, and t5
-(<a class="lec self" href="#weak-baselines-against-classical-solvers">§2</a>)
+read speedup claims the same way:
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a>
+(<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html#reference-points-of-the-reported-speed-ups" title="Surrogates and neural operators, section 9">§9</a>)
+tabulates thrombosis speedups by what is timed and what is excluded, and
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Fusing fidelities and bounding error”</a>
+(<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#a-multi-fidelity-reduction-of-the-coagulation-cascade" title="Fusing fidelities and bounding error, section 2">§2</a>)
 predicts and measures the speedup of a reduced model inside a classical
 pipeline.</p></details>
 <p><em>Reading time about 55 minutes at the default depth. Choose a
@@ -537,7 +539,7 @@ src="2609.23826v2#Sx5.SSx1.p1">Valve closure was simulated as a dynamic
 problem in the open-source FE software
 FEBio</span><label id="note-5" for="sn-11" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Koohy et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.23826v2#Sx5.SSx1.p1" target="_blank" rel="noopener" title="Koohy et al. 2026, Atrioventricular Valve Datasets">unnumbered section 5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.23826v2#Sx3.SSx1.p7" target="_blank" rel="noopener" title="Koohy et al. 2026, Problem Setup and Evaluation Framework">unnumbered section 3.1, ¶7</a></span></span>,
 with the leaflets as an isotropic <span class="term"
-data-def="A solid whose stress follows from a strain-energy function of the deformation alone, as used for soft tissue under large deformations; the energy’s parameters set the stiffness (pn6)."
+data-def="A solid whose stress follows from a strain-energy function of the deformation alone, as used for soft tissue under large deformations: the stress is the derivative of the stored energy with respect to the deformation, and the energy’s parameters set the stiffness (hyperelasticity)."
 tabindex="0">hyperelastic material</span> whose Lee–Sacks parameters set
 the stiffness. In a patient <span class="claim"
 src="2609.23826v2#Sx3.SSx1.p7">the Lee–Sacks parameters are obtained by
@@ -719,10 +721,11 @@ one is compared with. In this lecture it is either a classical solver (a
 <em>classical baseline</em>) or another learned model (a <em>learned
 baseline</em>). A <em>surrogate</em> is a learned map from the inputs of
 a simulation (parameters, boundary conditions, a geometry) to its
-output, trained on solutions computed by a solver. A <em>query</em> is
-one evaluation for one set of inputs. A <em>many-query workload</em>
-needs many evaluations of the same model: calibration of parameters to a
-patient, <span class="term"
+output, trained on solutions computed by a solver, on the residual of
+the governing equation (a physics-informed surrogate), or on both. A
+<em>query</em> is one evaluation for one set of inputs. A <em>many-query
+workload</em> needs many evaluations of the same model: calibration of
+parameters to a patient, <span class="term"
 data-def="Measuring how much each input parameter of a model contributes to the variation of an output; global sensitivity analysis samples all parameters over their ranges at once and needs many model runs (pn6)."
 tabindex="0">sensitivity analysis</span>, design optimisation, or
 propagation of uncertainty.</p>
@@ -743,22 +746,32 @@ tabindex="0">order of convergence</span>
 the error behaves like
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><msup><mi>h</mi><mi>p</mi></msup></mrow><annotation encoding="application/x-tex">C h^p</annotation></semantics></math>
 for small
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+(in the asymptotic range) when the exact solution is smooth enough:
 halving
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
 divides the error by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>p</mi></msup><annotation encoding="application/x-tex">2^p</annotation></semantics></math>.
-The cost grows as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>p</mi></msup><annotation encoding="application/x-tex">2^p</annotation></semantics></math>,
+while kinks, contact, or shocks can lower the observed order. The cost
+grows as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
 shrinks, roughly as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mrow><mi>−</mi><mi>d</mi></mrow></msup><annotation encoding="application/x-tex">h^{-d}</annotation></semantics></math>
 when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
-counts the dimensions that are refined, including time steps tied to the
-mesh. McGreivy and Hakim put the consequence plainly: <span
-class="claim" src="2407.07218v1#S1.p4">standard numerical methods have a
-basic trade-off between accuracy and efficiency; computing a more
-accurate approximation takes more
+counts the dimensions that are refined, including the time steps. For an
+explicit time-stepping scheme the step must be shorter than about the
+mesh size divided by the fastest wave or transport speed (the Courant
+condition), so refining the mesh in space also refines it in time. The
+exponent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+also assumes a constant cost per unknown, as for explicit schemes and
+multigrid. Implicit solvers with direct sparse factorisation, nonlinear
+iterations, or contact cost more per unknown as the problem grows, and
+the exponent is then larger. McGreivy and Hakim put the consequence
+plainly: <span class="claim" src="2407.07218v1#S1.p4">standard numerical
+methods have a basic trade-off between accuracy and efficiency;
+computing a more accurate approximation takes more
 time</span><label id="note-12" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.07218v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">McGreivy and Hakim 2024, Section 1 Introduction</a></span></span>.
 A statement that a surrogate is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
@@ -793,14 +806,18 @@ uses his grid convergence index.</p>
 and out-of-distribution queries</h3>
 <p>A query is <em>in distribution</em> if its inputs lie in the range
 covered by the training data, and <em>out of distribution</em>
-otherwise. A classical solver has no training range. Its discretisation
-error depends on the mesh and on the solution, so it can change with the
-parameters (a higher pressure may give larger deformations and steeper
-gradients), but it can be checked again at any parameter value by
-refining the mesh. A surrogate’s error usually grows outside the
-training range, and it can be checked only by running the solver. In the
-anchor, the displacement error rises from <span class="claim"
-src="2609.23826v2#Sx3.T1">0.93% in
+otherwise. Lying within the range of each input separately is necessary
+but not sufficient: in several dimensions, combinations of values never
+seen together can behave like extrapolation. A classical solver has no
+training range. Its discretisation error depends on the mesh and on the
+solution, so it can change with the parameters (a higher pressure may
+give larger deformations and steeper gradients), but it can be checked
+again at any parameter value by refining the mesh. It does have
+operating limits of its own, since nonlinear iterations can fail to
+converge at extreme loads, and a failed run still costs time. A
+surrogate’s error usually grows outside the training range, and it can
+be checked only by running the solver. In the anchor, the displacement
+error rises from <span class="claim" src="2609.23826v2#Sx3.T1">0.93% in
 distribution</span><sup class="sn-ref"><a href="#note-7" title="Koohy et al. 2026, Table 1">7b</a></sup>
 to <span class="claim"
 src="2609.23826v2#Sx3.T1">4.48%</span><sup class="sn-ref"><a href="#note-7" title="Koohy et al. 2026, Table 1">7b</a></sup>
@@ -810,19 +827,21 @@ holds.</p>
 <h3 id="the-classical-solvers-in-this-lecture">The classical solvers in
 this lecture</h3>
 <p>FEBio is an open-source <span class="term"
-data-def="A classical PDE solver that divides the domain into elements, represents the solution by piecewise polynomials, and solves the weak form for their coefficients."
+data-def="A classical PDE solver that divides the domain into small elements, represents the solution on each by simple (piecewise polynomial) functions, and solves the weak form for their coefficients. It is a general discretisation method for fluids and solids alike; the term finite element analysis is the same method."
 tabindex="0">finite element method</span> code for biomechanics, used by
 the anchor for valve closure. openCARP is an open-source simulator of
 cardiac electrophysiology, used here with the <span class="term"
 data-def="A reaction–diffusion equation for the transmembrane potential of heart tissue, with a cell model (such as Aliev–Panfilov) providing the reaction term."
 tabindex="0">monodomain model</span>. One-dimensional and lumped
 (zero-dimensional) blood-flow models are <span class="term"
-data-def="A cheaper model that keeps only the quantities of interest of a full simulation, for example a one-dimensional or lumped (zero-dimensional) model of blood flow in place of the three-dimensional flow field (pn6)."
-tabindex="0">reduced-order models</span> that keep pressure and flow
-along the vessel tree and drop the three-dimensional flow field. These
-solvers are defined here only as far as the comparisons need. Their
-methods belong to a separate series on classical cardiovascular
-modelling.</p>
+data-def="A cheaper model of a full simulation that describes its state by a few variables, usually by projecting the equations onto a few dominant modes (for example proper orthogonal decomposition), so that the state is a few coefficients. Some papers, and pn6, also use the term for reduced-physics models and for learned replacements of such models; the one-dimensional or lumped description of the same physics is called a reduced-dimensional model here."
+tabindex="0">reduced-order models</span> in the sense used here, models
+of reduced physics that drop the three-dimensional flow field. The
+one-dimensional model keeps pressure and flow along the vessel tree as
+functions of distance and time. The lumped model keeps one pressure and
+flow per compartment, as functions of time only. These solvers are
+defined here only as far as the comparisons need. Their methods belong
+to a separate series on classical cardiovascular modelling.</p>
 </section>
 <section id="benchmark-suites-and-their-metrics" class="core">
 <h2>1. Benchmark suites and their metrics</h2>
@@ -955,7 +974,7 @@ CFDBench’s NMSE is the square of the same ratio, and <span class="claim"
 src="2310.05963v2#S4.SS4.p1">it is used as the training loss as
 well</span><label id="note-23" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.05963v2#S4.SS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.p1">Luo et al. 2023, Section 4.4 Loss Functions</a></span></span>.
 The anchor’s <span class="term"
-data-def="The root-mean-square difference between a prediction and the reference, divided by the root-mean-square size of the reference."
+data-def="The norm of the prediction error divided by the norm of the true values, ||prediction − truth|| / ||truth||, over all points. On a uniform grid this is the root-mean-square difference divided by the root-mean-square size of the reference; on an irregular mesh the integral norm weights points by area or volume, which the plain nodal version ignores. The coronary WSS papers call it approximation error ε."
 tabindex="0">relative
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mn>2</mn></msup><annotation encoding="application/x-tex">L^2</annotation></semantics></math>
 error</span> is the same quantity, <span class="claim"
@@ -991,7 +1010,7 @@ the spatially varying
 target</span><sup class="sn-ref"><a href="#note-25" title="Ohana et al. 2024, E.4 Results">25c</a></sup>.</p>
 <p>The third family measures time. A one-step error scores a single
 prediction from the true previous state. A <span class="term"
-data-def="Applying a one-step model repeatedly to its own predictions to simulate many steps. Errors made at one step are fed into the next, so they can accumulate."
+data-def="Applying a one-step model repeatedly to its own predictions, each prediction becoming the input of the next, to simulate or predict many steps ahead. Errors made at one step are carried into all later ones, so they can accumulate."
 tabindex="0">rollout</span> error feeds the model its own predictions
 and scores the result after several steps, where errors accumulate.</p>
 <h3 id="a-worked-example-the-flat-pressure-trace">A worked example: the
@@ -1277,7 +1296,7 @@ and <span class="claim" src="2609.23826v2#Sx4.SSx1.p1">the operator was
 timed on a single RTX A6000 GPU at batch size
 one</span><sup class="sn-ref"><a href="#note-7" title="Koohy et al. 2026, Computational Cost">7c</a></sup>
 (see <span class="term"
-data-def="Graphics processing unit: a processor with thousands of simple cores that runs the same operation on many numbers at once. Neural networks run much faster on it than on a CPU; many classical solvers gain less (pn6)."
+data-def="Graphics processing unit: a processor with thousands of simple cores that runs the same operation on many numbers at once. Neural networks run much faster on it than on a CPU; explicit stencil and FFT-based solvers also gain a lot, implicit solvers with direct sparse factorisation or contact gain less (pn6)."
 tabindex="0">GPU</span>). Closure is computed as a dynamic problem.
 Whether a quasi-static solve, a coarser mesh, or a GPU solver would be
 faster at the same accuracy is not assessed. The authors say so and
@@ -1289,9 +1308,10 @@ and they decline to read a scaling law into the difference between
 meshes (<a class="lec self" href="#reporting-bias">§3</a>).</p>
 <p>The toy shows the size of the correction. At the surrogate’s 1%
 displacement error, it costs 0.05 s against 800 s for the fine FE mesh,
-a speedup of 16,000. A coarse mesh that reaches the same 1% takes 80 s,
-so the speedup at equal accuracy is 1,600, ten times less. Both numbers
-are ours and illustrative.
+a speedup of 16,000. A coarse mesh that reaches the same 1% displacement
+error takes 80 s (matching on displacement; matching on stress could
+need a finer mesh), so the speedup at equal accuracy is 1,600, ten times
+less. Both numbers are ours and illustrative.
 <a class="lec self" href="#choosing-the-classical-baseline-verification-accuracy-matching-hardware-and-reduced-physics">§6</a>
 shows how the 80 s is read off a cost-against-accuracy curve.</p>
 </section>
@@ -1489,7 +1509,7 @@ only a single input time step instead of the history of up to four used
 by the published
 baselines</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>
 (see <span class="term"
-data-def="A neural operator whose layers multiply a truncated set of Fourier modes of the hidden field by learned weights and add a pointwise linear map (FNO; see pn2). TFNO factorises those weights (pn6)."
+data-def="A neural operator whose layers each take the Fourier transform of the hidden field, multiply a truncated set of modes by learned weights and discard the rest (a learned global convolution, computed with the FFT on a regular grid), transform back, add a pointwise linear map, and apply a nonlinear activation (FNO; see pn2). TFNO factorises those weights (pn6)."
 tabindex="0">Fourier neural operator</span> and <span class="term"
 data-def="A setting chosen before training rather than learned by it, such as the learning rate, the batch size, the number of layers, or the number of retained Fourier modes. Choosing them is a search over many training runs (pn6)."
 tabindex="0">hyperparameter</span>). They <span class="claim"
@@ -1650,7 +1670,7 @@ input</span><sup class="sn-ref"><a href="#note-53" title="Luo et al. 2023, Sect
 <h3 id="graph-baselines-in-the-valve-paper">Graph baselines in the valve
 paper</h3>
 <p>The valve paper compares its operator with a <span class="term"
-data-def="A network that operates on a graph: each node holds features and is updated from the features of its neighbours along the edges."
+data-def="A network that operates on a graph: each node holds a feature vector that is updated from the features of its neighbours along the edges through learned functions."
 tabindex="0">graph neural network</span> (GNN) and a graph neural
 operator (GNO). <span class="claim" src="2609.23826v2#Sx4.SSx3.p1">All
 models are trained on the same splits and receive the same nodal
@@ -1809,7 +1829,12 @@ training and search expressed in solver runs. Each training solve is a
 query the workflow could have answered directly, so a surrogate cannot
 pay back before it has been queried about as often as it was trained.
 The derivation is ours, and it is the reasoning behind the anchor’s own
-statement below.</p>
+statement below. The special case does not apply to a surrogate trained
+on the equation’s residual without solver data: there
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mtext mathvariant="normal">data</mtext></msub><annotation encoding="application/x-tex">C_{\text{data}}</annotation></semantics></math>
+is small and the training and search dominate, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Q</mi><mo>*</mo></msup><mo>≈</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mtext mathvariant="normal">train</mtext></msub><mo>+</mo><msub><mi>C</mi><mtext mathvariant="normal">hpo</mtext></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>t</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">Q^* \approx (C_{\text{train}} + C_{\text{hpo}})/t_B</annotation></semantics></math>
+(ours).</p>
 <h3 id="the-toy-worked-through">The toy, worked through</h3>
 <p>With the toy’s numbers
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>B</mi></msub><mo>=</mo><msub><mi>t</mi><mtext mathvariant="normal">gen</mtext></msub><mo>=</mo><mn>800</mn></mrow><annotation encoding="application/x-tex">t_B = t_{\text{gen}} = 800</annotation></semantics></math>
@@ -2150,7 +2175,32 @@ the GCI of the fine grid is</p>
 \mathrm{GCI}_{\text{fine}} = \frac{F_s\, |\varepsilon|}{r^p - 1} .
 </annotation></semantics></math></p>
 <p>The equations are the standard form of Roache’s index, written out by
-us. Roache incorporates <span class="claim"
+us. They follow from one assumption (ours): if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>k</mi></msub><mo>=</mo><msub><mi>f</mi><mtext mathvariant="normal">exact</mtext></msub><mo>+</mo><mi>C</mi><msubsup><mi>h</mi><mi>k</mi><mi>p</mi></msubsup></mrow><annotation encoding="application/x-tex">f_k = f_{\text{exact}} + C h_k^p</annotation></semantics></math>
+(Richardson’s model of the error), then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>2</mn></msub><mo>−</mo><msub><mi>f</mi><mn>1</mn></msub><mo>=</mo><mi>C</mi><msubsup><mi>h</mi><mn>1</mn><mi>p</mi></msubsup><mo stretchy="false" form="prefix">(</mo><msup><mi>r</mi><mi>p</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f_2 - f_1 = C h_1^p (r^p - 1)</annotation></semantics></math>,
+so the fine-grid error
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><msubsup><mi>h</mi><mn>1</mn><mi>p</mi></msubsup></mrow><annotation encoding="application/x-tex">C h_1^p</annotation></semantics></math>
+is about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>f</mi><mn>2</mn></msub><mo>−</mo><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">|</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>r</mi><mi>p</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">|f_2 - f_1|/(r^p - 1)</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mn>3</mn></msub><mo>−</mo><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mn>2</mn></msub><mo>−</mo><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>r</mi><mi>p</mi></msup></mrow><annotation encoding="application/x-tex">(f_3 - f_2)/(f_2 - f_1) = r^p</annotation></semantics></math>,
+which gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.
+Dividing the error estimate by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>1</mn></msub><annotation encoding="application/x-tex">f_1</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>ε</mi><mo stretchy="false" form="prefix">|</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>r</mi><mi>p</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">|\varepsilon|/(r^p - 1)</annotation></semantics></math>,
+and the GCI multiplies it by the safety factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>s</mi></msub><annotation encoding="application/x-tex">F_s</annotation></semantics></math>.
+The model holds only if the grids are in the asymptotic range and the
+sequence converges monotonically (the two differences have the same
+sign, otherwise the logarithm is undefined). It is applied to a scalar
+quantity of interest, such as a peak displacement, and for a
+non-constant ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+the order has to be found iteratively. Roache incorporates <span
+class="claim"
 src="url_ftp-demec-ufpr-br-cfd-bibliografia-erros-numericos-roache-19#p58">a
 safety factor into the Richardson-based error estimators, and the GCI is
 defined for fine and coarse
@@ -2252,8 +2302,13 @@ faster as the mesh is coarsened, so less coarsening reaches 1%: at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">p = 3</annotation></semantics></math>
 the fair classical cost is 172 s, at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p = 1</annotation></semantics></math>
-only 8 s (ours). <a class="figref" href="#fig-pareto">Figure 7</a> draws
-the curve and both readings.</p>
+only 8 s (ours). The exponent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">d = 3</annotation></semantics></math>
+is an assumption (ours): two refined space dimensions and a time step
+tied to the mesh by the Courant condition. A solver whose cost per
+unknown rises with the problem size would have a larger exponent.
+<a class="figref" href="#fig-pareto">Figure 7</a> draws the curve and
+both readings.</p>
 <div id="fig-pareto" class="figure" data-widget="pareto">
 <p><strong>Figure 7.</strong> Error against cost for a classical solver
 refined on a ladder of meshes (slate, with grid points), and a surrogate
@@ -2276,9 +2331,11 @@ comparisons will usually be most fair, but in some contexts CPU–CPU or
 CPU–GPU comparisons can be considered
 fair</span><sup class="sn-ref"><a href="#note-30" title="McGreivy and Hakim 2024, Section 6.1 Systematic review, ‘6.1.4 Criteria for evaluating baselines’">30c</a></sup>.
 Networks gain far more from a <span class="term"
-data-def="Graphics processing unit: a processor with thousands of simple cores that runs the same operation on many numbers at once. Neural networks run much faster on it than on a CPU; many classical solvers gain less (pn6)."
-tabindex="0">GPU</span> than many classical solvers, so a
-CPU-against-GPU speedup partly measures the hardware.</p>
+data-def="Graphics processing unit: a processor with thousands of simple cores that runs the same operation on many numbers at once. Neural networks run much faster on it than on a CPU; explicit stencil and FFT-based solvers also gain a lot, implicit solvers with direct sparse factorisation or contact gain less (pn6)."
+tabindex="0">GPU</span> than some classical solvers (ours: explicit
+stencil and FFT-based solvers port well, implicit solvers with direct
+sparse factorisation or contact much less), so a CPU-against-GPU speedup
+partly measures the hardware.</p>
 <p>PhysCARD, a surrogate for cardiac electrophysiology, shows the
 matched
 alternative<label id="note-68" for="sn-216" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.39819" target="_blank" rel="noopener" data-title="PhysCARD: Physics-Grounded Reaction-Diffusion Learning for Long-Horizon Electrophysiology Simulation in Cardiac Digital Twins" data-authors="Anh Vu Tran, Ziheng Deng, Yilin Lyu, and 5 others">Tran et al. 2026</a>, <em>PhysCARD: Physics-Grounded Reaction-Diffusion Learning for Long-Horizon Electrophysiology Simulation in Cardiac Digital Twins</em></span></span>.
@@ -2317,7 +2374,7 @@ deployed.</p>
 <p>A surrogate of a 3D model competes not only with the 3D model but
 also with cheaper classical models of reduced physics. In blood flow,
 Pfaller et al. built one-dimensional and lumped <span class="term"
-data-def="A cheaper model that keeps only the quantities of interest of a full simulation, for example a one-dimensional or lumped (zero-dimensional) model of blood flow in place of the three-dimensional flow field (pn6)."
+data-def="A cheaper model of a full simulation that describes its state by a few variables, usually by projecting the equations onto a few dominant modes (for example proper orthogonal decomposition), so that the state is a few coefficients. Some papers, and pn6, also use the term for reduced-physics models and for learned replacements of such models; the one-dimensional or lumped description of the same physics is called a reduced-dimensional model here."
 tabindex="0">reduced-order models</span> automatically for 72 models
 from a public
 repository<label id="note-70" for="sn-223" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2111.04878" target="_blank" rel="noopener" data-title="Automated generation of 0D and 1D reduced-order models of patient-specific blood flow" data-authors="Martin R. Pfaller, Jonathan Pham, Aekaansh Verma, and 5 others">Pfaller et al. 2021</a>, <em>Automated generation of 0D and 1D reduced-order models of patient-specific blood flow</em></span></span>.
@@ -2369,8 +2426,8 @@ src="pmc_PMC12992576#p51">in a few milliseconds, against about 10 min
 for FE
 simulations</span><label id="note-73" for="sn-235" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-235" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12992576/" target="_blank" rel="noopener" title="paragraph p51">Naghavi et al. 2026, Discussion</a></span></span>.
 Whether an eikonal baseline would close much of that gap is the rule-2
-question for such work. The thrombosis
-<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture “Fusing fidelities and bounding error”</a>
+question for such work. The thrombosis lecture
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Fusing fidelities and bounding error”</a>
 (<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#a-multi-fidelity-reduction-of-the-coagulation-cascade" title="Fusing fidelities and bounding error, section 2">§2</a>)
 gives a positive example of a reduced model inside a classical pipeline
 whose speedup was predicted and then measured.</p>
@@ -2380,9 +2437,17 @@ accuracy-matched FE baseline</h3>
 <p>For the valve operator the fair classical baseline would be an FE
 solve, possibly coarser or quasi-static, that reaches the operator’s
 error: about 1% displacement in distribution or 4.48% under joint shift.
-The paper’s two mesh groups cannot serve as this ladder, because <span
-class="claim" src="2609.23826v2#Sx4.SSx1.p2">they also differ in
-geometry and boundary
+The match depends on the field. The operator’s strain and stress errors
+(10.11% and 11.56% under joint shift) are larger than its displacement
+error, and for standard finite elements strain and stress, being
+derivatives of displacement, converge more slowly than displacement (a
+general result, not taken from a held text). A mesh that matches the
+operator on displacement may therefore be too coarse to match it on
+stress. The conservative baseline matches on the quantity the workflow
+needs, and both errors are measured against the same reference, whose
+own GCI must be well below the error matched. The paper’s two mesh
+groups cannot serve as this ladder, because <span class="claim"
+src="2609.23826v2#Sx4.SSx1.p2">they also differ in geometry and boundary
 conditions</span><sup class="sn-ref"><a href="#note-43" title="Koohy et al. 2026, Computational Cost">43b</a></sup>.
 A refinement study on one geometry would give both the GCI of the
 reference and the cost of FE at the operator’s accuracy. Under joint
@@ -3202,6 +3267,6 @@ measures model size, optimisation speed, and duration jointly
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-09 · 231 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-09 · 231 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

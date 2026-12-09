@@ -417,7 +417,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Physics in the loss</h1>
 <p class="subtitle">physics-informed networks, differentiable solvers, embedded networks and inverse search for thrombosis</p>
-<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.17. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 gives the five layers, the shear regimes, and the coagulation and
@@ -455,10 +455,10 @@ learning but no fluid mechanics or coagulation biology.</em></p>
 be measured in a patient.
 <a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 introduced them: the <span class="term"
-data-def="The tangential force per unit area that flowing blood exerts on a vessel wall; low or oscillating values are associated with clotting and disease."
+data-def="The tangential force per unit area that flowing blood exerts on the vessel wall, written τ_w throughout the series: proportional to the viscosity and to the velocity gradient at the wall (the wall shear rate). Low or oscillating values are associated with clotting and disease."
 tabindex="0">wall shear stress</span> that flowing blood exerts on a
 vessel wall, the <span class="term"
-data-def="How easily fluid flows through a porous material; in Darcy’s law the flow is proportional to permeability times the pressure gradient divided by viscosity."
+data-def="How easily fluid passes through a porous material: in Darcy’s law the flux is proportional to the permeability times the pressure gradient divided by the viscosity. In nondimensional examples one coefficient may lump permeability and viscosity."
 tabindex="0">permeability</span> and stiffness of a clot, the density of
 <span class="term"
 data-def="A membrane protein exposed when a vessel wall is damaged or a plaque ruptures; with factor VIIa it starts the extrinsic coagulation cascade."
@@ -476,7 +476,7 @@ associated model parameters are not directly measurable, and their
 inference requires solving ill-posed inverse
 problems</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" title="paragraph p22">de Vecchi et al. 2026, The Paradigm Shift towards Digital Twins for Stroke Risk Prediction</a></span></span>.
 An <span class="term"
-data-def="Inferring the unknown causes of a system (parameters, boundary values, hidden fields) from measurements of its effects, as opposed to the forward problem of computing effects from known causes."
+data-def="A problem in which some inputs of a model (parameters, sources, boundary or initial data, hidden fields) are unknown and are inferred from measurements of its output, as opposed to the forward problem of computing the output from known inputs."
 tabindex="0">inverse problem</span> asks for causes (parameters,
 boundary values, hidden fields) from their effects. It is ill-posed when
 the data allow many answers or when small errors in the data change the
@@ -490,12 +490,12 @@ such a law to work next to a neural network.</p>
 <li><strong>The law as a penalty.</strong> A physics-informed neural
 network (PINN) represents the unknown field by a network and adds the
 <span class="term"
-data-def="What is left when a candidate solution is substituted into an equation written as ‘left side = 0’; zero everywhere means the equation is satisfied."
+data-def="What is left when a candidate solution is substituted into an equation: L[u] − f for the interior equation, B[u] − g at the boundary; an equation written as ‘left side = 0’ has the left side as its residual. It is zero for an exact solution. Not to be confused with residual prediction or a residual connection."
 tabindex="0">residual</span> of the governing equation to the training
 loss, beside the misfit to the data. The law is a soft constraint: it is
 satisfied only as well as the optimiser and the weights allow.</li>
 <li><strong>The law as a constraint.</strong> In <span class="term"
-data-def="Optimising unknown inputs of a numerical solver by computing gradients through the solver itself (for example with a discrete adjoint), so that the equations hold exactly (a hard constraint)."
+data-def="Optimising unknown inputs of a numerical solver by computing gradients through the solver itself (for example with a discrete adjoint). The solver enforces the equations to discretisation accuracy (a hard constraint); the gradients only serve to update the inputs."
 tabindex="0">differentiable physics</span>, a numerical solver computes
 the field exactly (to discretisation accuracy) from a small set of
 unknown inputs, such as the inflow profile, and gradients of the data
@@ -581,9 +581,10 @@ inside such a layer.</p>
 <p>A forward problem computes effects from causes: from an inlet
 velocity profile and the vessel geometry, the velocity everywhere, and
 from the initial concentrations of clotting factors and the rate
-constants, the thrombin curve. It has one answer, and a numerical solver
-finds it. An <span class="term"
-data-def="Inferring the unknown causes of a system (parameters, boundary values, hidden fields) from measurements of its effects, as opposed to the forward problem of computing effects from known causes."
+constants, the thrombin curve. When every boundary and initial condition
+is given, it has one answer, which a numerical solver approximates. An
+<span class="term"
+data-def="A problem in which some inputs of a model (parameters, sources, boundary or initial data, hidden fields) are unknown and are inferred from measurements of its output, as opposed to the forward problem of computing the output from known inputs."
 tabindex="0">inverse problem</span> runs the other way, and three things
 can go wrong: (i) the data may not determine the causes at all (several
 inputs produce the same measurements), (ii) they may determine them in
@@ -606,7 +607,7 @@ the differential operator (for the toy below,
 For any candidate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>u</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat u</annotation></semantics></math>,
 the <span class="term"
-data-def="What is left when a candidate solution is substituted into an equation written as ‘left side = 0’; zero everywhere means the equation is satisfied."
+data-def="What is left when a candidate solution is substituted into an equation: L[u] − f for the interior equation, B[u] − g at the boundary; an equation written as ‘left side = 0’ has the left side as its residual. It is zero for an exact solution. Not to be confused with residual prediction or a residual connection."
 tabindex="0">residual</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">[</mo><mover><mi>u</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">r = \mathcal{N}[\hat u]</annotation></semantics></math>
 measures how far it is from obeying the law at each point. The true
@@ -615,11 +616,11 @@ solution has
 everywhere. Physics-informed networks evaluate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 at many <span class="term"
-data-def="A point at which an equation’s residual is evaluated during training or solving; physics-informed networks sample many such points in the domain."
+data-def="A point of the domain at which the residual of the differential equation is evaluated during training or solving. The residual loss is the mean of the squared residuals over the collocation points."
 tabindex="0">collocation points</span> and penalise its square. This
 needs derivatives of the network output with respect to its inputs
 (position and time), which <span class="term"
-data-def="Computing exact derivatives of a program’s output with respect to its inputs or parameters by applying the chain rule to each operation; backpropagation is its reverse mode."
+data-def="Computing exact derivatives of a program, such as a network’s output with respect to its inputs or parameters, by applying the chain rule to each elementary operation. It has no step-size error, unlike finite differences. Backpropagation is its reverse mode."
 tabindex="0">automatic differentiation</span> provides exactly: in the
 words of the original paper, the residual network <span class="claim"
 src="1711.10561v1#S2.p1">can be derived by applying the chain rule for
@@ -629,13 +630,16 @@ In a review of PINNs for fluid mechanics, <span class="claim"
 src="2105.09506v1#S2.SS1.p5">AD calculates the derivatives of the
 outputs with respect to the network inputs directly in the computational
 graph</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.09506v1#S2.SS1.p5" target="_blank" rel="noopener" title="paragraph S2.SS1.p5">Cai et al. 2021, Section 2.1 PINNs: Basic Concepts</a></span></span>.
-No mesh is needed, because the collocation points can be anywhere.</p>
+No solver mesh is needed, because the collocation points can be anywhere
+in the domain (the domain and its boundary must still be described well
+enough to place them).</p>
 <h3 id="wall-shear-stress-and-transport-near-a-wall">Wall shear stress
 and transport near a wall</h3>
 <p><span class="term"
-data-def="The tangential force per unit area that flowing blood exerts on a vessel wall; low or oscillating values are associated with clotting and disease."
+data-def="The tangential force per unit area that flowing blood exerts on the vessel wall, written τ_w throughout the series: proportional to the viscosity and to the velocity gradient at the wall (the wall shear rate). Low or oscillating values are associated with clotting and disease."
 tabindex="0">Wall shear stress</span> (WSS) is the tangential force per
-unit area that flowing blood exerts on the wall. In two dimensions it is
+unit area that flowing blood exerts on the wall. For a fluid of constant
+viscosity in two dimensions it is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>w</mi></msub><mo>=</mo><mi>μ</mi><mspace width="0.167em"></mspace><mi>∂</mi><msub><mi>u</mi><mi>t</mi></msub><mi>/</mi><mi>∂</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\tau_w = \mu\,\partial u_t/\partial n</annotation></semantics></math>
 at the wall, <span class="claim" src="2606.06313v2#S2.SS1.p4">where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
@@ -645,8 +649,10 @@ is the tangential component of the velocity, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 denotes the wall-normal
 direction</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.06313v2#S2.SS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS1.p4">Elhadidy et al. 2026, Section 2.1 Governing Equations</a></span></span>.
-It depends on the velocity gradient in the thin region next to the wall,
-the region that imaging resolves least well.
+(In three dimensions WSS is a vector, the tangential part of the force
+per unit area on the wall.) It depends on the velocity gradient in the
+thin region next to the wall, the region that imaging resolves least
+well.
 <a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
 (<a class="lec" href="../t1-five-layers/index.html#wall-shear-rate-in-a-stenosed-vessel" title="Five layers and shear regimes, section 2">§2</a>
 and
@@ -657,14 +663,16 @@ without affecting the flow, is a <span class="term"
 data-def="A transported quantity, such as a dye or contrast-agent concentration, that is carried by the flow and diffuses but does not affect the flow."
 tabindex="0">passive scalar</span>. Its concentration
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
-obeys the advection–diffusion equation
+obeys, for an incompressible flow and a constant diffusivity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>,
+the advection–diffusion equation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∂</mi><mi>t</mi></msub><mi>C</mi><mo>+</mo><mi mathvariant="bold-italic">𝒖</mi><mo>⋅</mo><mi>∇</mi><mi>C</mi><mo>=</mo><mi>D</mi><mspace width="0.167em"></mspace><msup><mi>∇</mi><mn>2</mn></msup><mi>C</mi></mrow><annotation encoding="application/x-tex">\partial_t C + \mathbf{u}\cdot\nabla C = D\,\nabla^2 C</annotation></semantics></math>,
 so the velocity
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒖</mi><annotation encoding="application/x-tex">\mathbf{u}</annotation></semantics></math>
 is written into how
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
 moves. The <span class="term"
-data-def="Pe = UL/D, the ratio of transport by the flow to transport by diffusion. A large Péclet number produces thin concentration layers."
+data-def="Pe = UL/D_i (D_i the diffusivity of the species): the ratio of transport by the flow to transport by diffusion. A large Péclet number produces thin concentration layers."
 tabindex="0">Péclet number</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">e</mi></mrow><mo>=</mo><mi>U</mi><mi>L</mi><mi>/</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">\mathrm{Pe} = UL/D</annotation></semantics></math>
 compares transport by the flow with transport by diffusion. In blood it
@@ -757,14 +765,21 @@ and
 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">x = 0.3</annotation></semantics></math>:
 in this toy the flow runs towards the wall, so the wall value influences
-the concentration only inside the layer.
+the concentration only inside the layer. The toy’s “wall” is a boundary
+that the flow runs into, with the velocity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+not zero there, which is why its layer has thickness
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mi>/</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">\nu/a</annotation></semantics></math>.
+At a vessel wall the velocity is zero and the layer forms where the flow
+runs along the wall, so the toy shows how steep and how local such a
+layer can be, not the geometry of a vessel-wall layer.
 <a class="lec self" href="#physics-informed-neural-networks-the-law-as-a-penalty">§2</a>
 and
 <a class="lec self" href="#measurement-sensitivity-method-and-identifiability">§4</a>
 return to these numbers.</p>
 <h3 id="identifiability">Identifiability</h3>
 <p>A parameter is structurally <span class="term"
-data-def="Whether the unknown parameters of a model are uniquely determined by ideal data; structurally non-identifiable parameters can be changed together without changing any output."
+data-def="Whether the unknown parameters of a model are determined by data. Structural: ideal, noise-free data determine them uniquely, and structurally non-identifiable parameters can be changed together without changing any output. Practical: the data actually available, with their noise, determine them to useful precision. Locally, parameters are structurally identifiable when the Fisher information matrix has full rank."
 tabindex="0">identifiable</span> if ideal, noise-free data determine it
 uniquely, and practically identifiable if the data actually available
 determine it to useful precision. A simple example comes from an
@@ -774,7 +789,11 @@ in which a decaying contribution starts at an amplitude
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mn>0</mn></msub><annotation encoding="application/x-tex">z_0</annotation></semantics></math>.
 If that amplitude is a product
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>0</mn></msub><mo>=</mo><mi>κ</mi><msub><mi>a</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">z_0 = \kappa a_0</annotation></semantics></math>
-of two causes, then <span class="claim"
+of two causes (here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+is a factor of the growth law, not the clot permeability of
+<a class="lec self" href="#physics-informed-neural-networks-the-law-as-a-penalty">§2</a>),
+then <span class="claim"
 src="2608.08165v2#S3.SS3.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>κ</mi><mo>,</mo><msub><mi>a</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\kappa, a_0)</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mi>κ</mi><mo>,</mo><msub><mi>a</mi><mn>0</mn></msub><mi>/</mi><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(c\kappa, a_0/c)</annotation></semantics></math>
@@ -797,7 +816,7 @@ tabindex="0">thrombin</span>, which converts <span class="term"
 data-def="A soluble plasma protein. It bridges activated platelets by binding their αIIbβ3 integrins, and thrombin converts it into fibrin."
 tabindex="0">fibrinogen</span> into the fibrin mesh of a clot. Models of
 it are systems of <span class="term"
-data-def="Ordinary differential equation: an equation for how quantities change in time only, with no spatial dependence (here, concentrations in well-mixed blood)."
+data-def="Ordinary differential equation: an equation with one independent variable, usually time (here, concentrations in well-mixed blood) but sometimes position, as in the one-dimensional toy of the primer."
 tabindex="0">ordinary differential equations</span> with tens of species
 and rate constants, or reaction–diffusion equations when the clot’s
 spatial growth matters (lecture 1,
@@ -808,8 +827,9 @@ in a shell of loosely packed platelets (lecture 1,
 <a class="lec self" href="#evidence-by-approach-and-setting">§7</a>). A
 <span class="term"
 data-def="A modelling approach in which a smooth field (for example between −1 and 1) marks which material occupies each point, so that interfaces need no explicit tracking."
-tabindex="0">phase field</span> marks which points are clot and which
-are blood.</p>
+tabindex="0">phase field</span> is a smooth field that takes one value
+in clot and another in blood and changes continuously across a thin
+interface.</p>
 </section>
 <section id="the-shared-objective-and-four-ways-of-imposing-a-law"
 class="core">
@@ -828,13 +848,13 @@ conditions.</p>
 <p>Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
 be the measurements,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒎</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math>
 the unknowns, and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>ξ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat y(\xi)</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒎</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat y(\mathbf{m})</annotation></semantics></math>
 what a model predicts for them. Every method in this lecture estimates
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒎</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math>
 by making the data misfit
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>ξ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>ξ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>y</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">D(\xi) = \lVert \hat y(\xi) - y\rVert^2</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒎</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒎</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>y</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">D(\mathbf{m}) = \lVert \hat y(\mathbf{m}) - y\rVert^2</annotation></semantics></math>
 small while respecting a law
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathcal{N}[u] = 0</annotation></semantics></math>.
 The four forms:</p>
@@ -844,8 +864,8 @@ The four forms:</p>
 \min_{\theta}\; \mathcal{L}_{\text{data}}(\theta) + \lambda\, \mathcal{L}_{\text{phys}}(\theta), \qquad \mathcal{L}_{\text{phys}} = \tfrac{1}{N_r}\textstyle\sum_i \mathcal{N}[u_\theta](z_i)^2 ;
 </annotation></semantics></math></li>
 <li>constraint (differentiable physics):
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">min</mi><mi>ξ</mi></munder><mspace width="0.278em"></mspace><mi>D</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>ξ</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>+</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>ξ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">subject to </mtext><mspace width="0.333em"></mspace></mrow><msub><mi mathvariant="script">𝒩</mi><mi>h</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0</mn><mo>;</mo></mrow><annotation encoding="application/x-tex">
-\min_{\xi}\; D\big(u(\xi)\big) + R(\xi) \quad \text{subject to } \mathcal{N}_h[u] = 0 ;
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">min</mi><mi mathvariant="bold-italic">𝒎</mi></munder><mspace width="0.278em"></mspace><mi>D</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒎</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>+</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒎</mi><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">subject to </mtext><mspace width="0.333em"></mspace></mrow><msub><mi mathvariant="script">𝒩</mi><mi>h</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0</mn><mo>;</mo></mrow><annotation encoding="application/x-tex">
+\min_{\mathbf{m}}\; D\big(u(\mathbf{m})\big) + R(\mathbf{m}) \quad \text{subject to } \mathcal{N}_h[u] = 0 ;
 </annotation></semantics></math></li>
 <li>embedded network, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>ϕ</mi></msub><annotation encoding="application/x-tex">g_\phi</annotation></semantics></math>
@@ -854,8 +874,8 @@ trained beforehand on other data:
 u_{n+1} = \Phi\big(u_n;\, g_\phi(\cdot)\big) ;
 </annotation></semantics></math></li>
 <li>candidate search:
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">future</mtext></msub><mo>=</mo><munder><mo>∑</mo><mi>b</mi></munder><msub><mi>w</mi><mi>b</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">future</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>ξ</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>w</mi><mi>b</mi></msub><mo>∝</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo>−</mo><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>ξ</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn><msup><mi>s</mi><mn>2</mn></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\hat y_{\text{future}} = \textstyle\sum_b w_b\, \hat y_{\text{future}}(\xi_b), \qquad w_b \propto \exp\!\big(-D(\xi_b)/2s^2\big).
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">future</mtext></msub><mo>=</mo><munder><mo>∑</mo><mi>b</mi></munder><msub><mi>w</mi><mi>b</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">future</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒎</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>w</mi><mi>b</mi></msub><mo>∝</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo>−</mo><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒎</mi><mi>b</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn><msup><mi>s</mi><mn>2</mn></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\hat y_{\text{future}} = \textstyle\sum_b w_b\, \hat y_{\text{future}}(\mathbf{m}_b), \qquad w_b \propto \exp\!\big(-D(\mathbf{m}_b)/2s^2\big).
 </annotation></semantics></math></li>
 </ul>
 <p>In the penalty form, a network
@@ -874,20 +894,20 @@ the weight that sets how much the law counts against the data. In the
 constraint form,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">𝒩</mi><mi>h</mi></msub><annotation encoding="application/x-tex">\mathcal{N}_h</annotation></semantics></math>
 is the discretised equation solved by a numerical solver for the input
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒎</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math>
 (for example, an inlet velocity profile),
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>ξ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u(\xi)</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒎</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u(\mathbf{m})</annotation></semantics></math>
 its solution, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
 a regulariser on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒎</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math>.
 The equations hold at every iterate. In the embedded form,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
 is one step of a mechanistic solver and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>ϕ</mi></msub><annotation encoding="application/x-tex">g_\phi</annotation></semantics></math>
 a network that supplies one missing relation. Nothing is fitted to the
 patient’s flow data at run time. In candidate search,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ξ</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\xi_b</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒎</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\mathbf{m}_b</annotation></semantics></math>
 are drawn from a prior range, a fast surrogate predicts the outcome for
 each, and the weights
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>b</mi></msub><annotation encoding="application/x-tex">w_b</annotation></semantics></math>
@@ -1008,8 +1028,10 @@ measurements are noisy, the weight given to the law decides whether the
 network follows the noise or the equation. In thrombosis, PINNs have
 inferred the permeability of a simulated clot, near-wall flow from
 sparse velocities with unknown inflow, aortic velocity and pressure
-fields fitted to simulation data, and flow in the false lumen of
-dissected mouse aortas, all on synthetic or simulated data.</p>
+fields fitted to simulation data, and flow in the <span class="term"
+data-def="In an aortic dissection, the channel that blood opens inside the aortic wall, between its layers; the original channel is the true lumen."
+tabindex="0">false lumen</span> of dissected mouse aortas, all on
+synthetic or simulated data.</p>
 </div>
 <h3 id="the-pinn-loss">The PINN loss</h3>
 <p>A PINN represents the unknown field by a network
@@ -1297,9 +1319,13 @@ unknown</span><label id="note-28" for="sn-52" class="margin-toggle sidenote-numb
 using <span class="claim" src="2104.08249v2#S2.SS2.p1">the Navier–Stokes
 equations as the physics
 loss</span><sup class="sn-ref"><a href="#note-28" title="Arzani et al. 2021, Section 2.2 Physics-informed neural networks (PINN)">28b</a></sup>.
-The reference data come from a computational fluid dynamics (CFD)
-simulation, a conventional numerical solution of the flow equations on a
-mesh. In a 2D stenosis, <span class="claim"
+The reference data come from a <span class="term"
+data-def="Computational fluid dynamics: solving the equations of fluid flow (here the Navier–Stokes equations for blood) numerically on a mesh of the vessel or chamber."
+tabindex="0">computational fluid dynamics (CFD)</span> simulation, a
+conventional numerical solution of the flow equations on a mesh. In a 2D
+<span class="term"
+data-def="A local narrowing of a blood vessel, for example by an atherosclerotic plaque. At equal flow, the blood speeds up and the wall shear rate rises steeply in the narrowing."
+tabindex="0">stenosis</span>, <span class="claim"
 src="2104.08249v2#S3.SS2.p1">the PINN was unable to identify the correct
 inlet boundary condition, but the velocity in the stenosed region where
 sensors were placed matched the CFD
@@ -1660,7 +1686,7 @@ a channel that widens suddenly, with <span class="claim"
 src="2606.06313v2#S2.SS4.SSS1.p1">Re = 71 and Pe =
 2667</span><label id="note-39" for="sn-108" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Elhadidy et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.06313v2#S2.SS4.SSS1.p1" target="_blank" rel="noopener" title="Elhadidy et al. 2026, Section 2.4 Benchmark Flow Problems, ‘2.4.1 2D Backward-Facing Step’">§2.4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.06313v2#S2.SS4.SSS1.p3" target="_blank" rel="noopener" title="Elhadidy et al. 2026, Section 2.4 Benchmark Flow Problems, ‘2.4.1 2D Backward-Facing Step’">§2.4.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2606.06313v2#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="Elhadidy et al. 2026, Section 2.4 Benchmark Flow Problems, ‘2.4.2 3D Coronary Artery’">§2.4.2, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2606.06313v2#S2.SS4.SSS2.p2" target="_blank" rel="noopener" title="Elhadidy et al. 2026, Section 2.4 Benchmark Flow Problems, ‘2.4.2 3D Coronary Artery’">§2.4.2, ¶2</a></span></span>
 (<span class="term"
-data-def="Re = UL/ν, the ratio of inertial to viscous forces in a flow; low values mean smooth (laminar) flow."
+data-def="Re = UL/ν, the ratio of inertial to viscous forces in a flow. Low values mean viscous forces dominate: the flow is smooth and follows smooth walls. Laminar flow can still separate behind a narrowing at moderate Re, and turbulence sets in at much higher Re."
 tabindex="0">Reynolds number</span> and Péclet number) and three
 observation regions: <span class="claim"
 src="2606.06313v2#S2.SS4.SSS1.p3">data only near the bottom wall, in a
@@ -2246,7 +2272,7 @@ data-def="A flow solver that evolves distributions of fictitious particles on a 
 tabindex="0">lattice Boltzmann method</span> computes the flow around
 the growing clot, whose shape changes as platelets attach.</li>
 <li>The <span class="term"
-data-def="Solving conservation equations by dividing the domain into small cells and balancing what flows in and out of each cell."
+data-def="A classical PDE solver that divides the domain into cells and updates each cell’s average from the fluxes through its faces, so that conserved quantities are conserved exactly (pn6)."
 tabindex="0">finite volume method</span> transports the soluble <span
 class="term"
 data-def="A molecule that activates a receptor; for platelets, ADP, thrombin, thromboxane A₂ and collagen are activating agonists, while nitric oxide and prostacyclin inhibit activation."
@@ -2592,9 +2618,11 @@ variables</span><sup class="sn-ref"><a href="#note-63" title="A Hybrid Mechanist
 and the test partition has few recurrences (<span class="claim"
 src="url_mdpi-com-2571-8800-9-4-31#p143">15/70 in the test
 partition</span><sup class="sn-ref"><a href="#note-63" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.1. Metaheuristic Optimization and Model Performance">63d</a></sup>).
-The aim is to predict recurrent venous thromboembolism: the network–ODE
-output feeds a recurrence classifier. It does not infer the rates from
-measurements of the cascade.</li>
+The aim is to predict recurrent <span class="term"
+data-def="VTE: blood clots in the veins, comprising deep vein thrombosis and pulmonary embolism."
+tabindex="0">venous thromboembolism</span>: the network–ODE output feeds
+a recurrence classifier. It does not infer the rates from measurements
+of the cascade.</li>
 <li>The journal version of the platelet DeepONet of
 <a class="lec" href="../t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">Lecture 2</a>
 (<a class="lec" href="../t2-surrogates-operators/index.html#a-deeponet-for-a-deforming-platelet" title="Surrogates and neural operators, section 6">§6</a>)
@@ -2825,7 +2853,7 @@ is the standard deviation of the observation noise. So
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">s = 0.02</annotation></semantics></math>
 is the value for exact observations, not a fixed constant. The <span
 class="term"
-data-def="For weights w_b summing to one, ESS = 1/Σ w_b²: the number of equally weighted samples that would carry the same information. It equals B for equal weights and 1 when one sample has all the weight."
+data-def="For weights w_b summing to one, ESS = 1/Σ w_b²: the number of equally weighted samples whose mean would have the same variance as the weighted mean (Kish; independent samples). It equals B for equal weights and 1 when one sample has all the weight. It describes how concentrated the weights are, not how accurate the estimate is."
 tabindex="0">effective sample size</span> summarises how concentrated
 the weights are: <span class="claim" src="2608.08165v2#S4.SS2.p3">a
 small value means that a few candidates carry most of the
@@ -2841,7 +2869,7 @@ which with 10 values per input is
 for five unknowns (our arithmetic).</p>
 <p>Three forward surrogates were tried. One is SNODE, a stochastic <span
 class="term"
-data-def="A model in which a neural network gives the time derivative of a state, dz/dt = f_θ(z, t), and predictions are obtained by integrating it with an ODE solver."
+data-def="A model in which a neural network gives the time derivative of a state, dz/dt = f_θ(z, t), and predictions are obtained by integrating it with an ODE solver. It can also be used as a function: the input is the initial state and the output the state at a fixed time. A latent neural ODE does this for a few state variables of a reduced model (fm4)."
 tabindex="0">neural ODE</span> (the abstract calls it a latent neural
 ODE, and we take that name to refer to its latent vector): it <span
 class="claim" src="2608.08165v2#S4.SS1.p1">learns a nonnegative growth
@@ -2859,10 +2887,13 @@ residuals</span><sup class="sn-ref"><a href="#note-74" title="Shikhman et al. 2
 and <span class="claim" src="2608.08165v2#S7.SS1.p2">the monotonicity
 constraint cannot represent sustained clot regression or
 lysis</span><sup class="sn-ref"><a href="#note-74" title="Shikhman et al. 2026, Section 7.1 Scope and limitations">74c</a></sup>.
-The others are a monotone MLP and POD–RBF, which combines proper
-orthogonal decomposition with radial-basis-function interpolation. Each
-split has <span class="claim" src="2608.08165v2#S5.SS1.p1">800 fitting
-cases, 100 model-selection cases, and 100 held-out
+The others are a monotone MLP and POD–RBF, which combines <span
+class="term"
+data-def="Finding the few spatial patterns (modes) that capture most of the variation in a set of solution snapshots; the principal component analysis of fields."
+tabindex="0">proper orthogonal decomposition</span> with
+radial-basis-function interpolation. Each split has <span class="claim"
+src="2608.08165v2#S5.SS1.p1">800 fitting cases, 100 model-selection
+cases, and 100 held-out
 cases</span><sup class="sn-ref"><a href="#note-74" title="Shikhman et al. 2026, Section 5.1 Fitting, selection, calibration and evaluation">74d</a></sup>.</p>
 <h3 id="forecast-error-by-set-of-unknown-inputs">Forecast error by set
 of unknown inputs</h3>
@@ -3282,7 +3313,7 @@ id="bayesian-inference-with-a-physics-informed-operator-surrogate">Bayesian
 inference with a physics-informed operator surrogate</h3>
 <p>Candidate weighting is one way to use a fast surrogate for inference.
 <span class="term"
-data-def="Markov chain Monte Carlo: algorithms that draw samples from a posterior distribution by a random walk that needs only the unnormalised posterior density."
+data-def="A family of methods that draw samples from a distribution known only up to a constant, by running a Markov chain whose long-run (stationary) distribution is the target. Only ratios of the target density are needed, so the normalising constant is not. Random-walk proposals are the simplest chain; Hamiltonian Monte Carlo uses gradients to avoid random-walk behaviour (pn5)."
 tabindex="0">Markov chain Monte Carlo</span> is another, when a full
 posterior distribution is wanted (<span class="term"
 data-def="Treating unknowns as random, combining a prior distribution with the likelihood of the data to obtain a posterior distribution that expresses what remains uncertain."
@@ -4012,6 +4043,6 @@ calculation.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.14 · 2026-12-09 · 306 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.17 · 2026-12-09 · 306 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

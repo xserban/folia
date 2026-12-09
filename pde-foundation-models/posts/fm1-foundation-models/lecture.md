@@ -1,13 +1,13 @@
 # PDE foundation models: architectures, pretraining, and scaling
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm1-foundation-models/ · Version 0.9 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm1-foundation-models/ · Version 0.12 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Cornelis et al. 2026, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on pn2 and pn3.*
 
 ## Introduction
 
-The series on physics-informed neural networks asked how to estimate the stiffness of a vessel wall and the unmeasured pressure from non-invasive data, for many patients, with a stated uncertainty. pn2 answered “many patients” with one neural operator trained on one family of simulations. This series asks the next question: can one pretrained model serve a new patient’s anatomy with few or no labels, and what does that cost and risk? Its four lectures add one layer each. This lecture (fm1) asks what pretraining on many kinds of physics gives and what it costs. fm2 adapts a pretrained model to a new patient or equation with few labels and without forgetting what it learned. fm3 samples plausible fields from sparse observations. fm4 combines learned and classical solvers and lists what is still open.
+The series on physics-informed neural networks asked how to estimate the stiffness of a vessel wall and the unmeasured pressure from non-invasive data, for many patients, with a stated uncertainty. pn2 answered “many patients” with one neural operator trained on one family of simulations. This series asks the next question: can one pretrained model serve a new patient’s anatomy with few or no labels, and what does that cost and risk? Its four lectures add one layer each. This lecture asks what pretraining on many kinds of physics gives and what it costs. fm2 adapts a pretrained model to a new patient or equation with few labels and without forgetting what it learned. fm3 samples plausible fields from sparse observations. fm4 combines learned and classical solvers and lists what is still open.
 
 A neural operator (pn2) is trained for one family of partial differential equations (PDEs): one equation, one range of coefficients, one kind of domain. A PDE foundation model is pretrained once on simulations of many different physical systems and then used on a system it has not seen, either directly (zero-shot) or after fine-tuning on a few examples. The hope is that what the model learns about transport, diffusion, shocks, and mixing in the pretraining corpus carries over, so that the new system needs far fewer simulations or measurements. This lecture asks what pretraining on many kinds of physics gives, under which conditions, and at what cost.
 
@@ -65,13 +65,13 @@ Related lectures: pn2 (neural operators), pn3 (optimisation of physics-informed 
 
 ## Background: operators, transformers, rollout, and the embryo
 
-**In short.** A PDE turns an initial state into a later state. The map that does this is the solution operator, and a neural operator is a network that learns it for one family of equations. A foundation model learns one network for many families. Most current models are transformers: they cut a field into patches and let every patch exchange information with every other. They predict one step ahead and are applied repeatedly to predict further, which feeds their own errors back as input. “Pretraining” means training on many families before the target is known, “fine-tuning” further training on the target, “zero-shot” use on the target without any training on it, and “from scratch” the same network trained on the target only, from random weights. The use case concerns tissue flows in the fruit-fly embryo, which run faster when it is warmer.
+**In short.** A PDE turns an initial state into a later state. The map that does this is the solution operator, and a neural operator is a network that learns it for one family of equations. A foundation model learns one network for many families. Most current models are transformers: they cut a field into patches and let patches exchange information, all with all or within windows. Most predict one step ahead and are applied repeatedly to predict further, which feeds their own errors back as input. “Pretraining” means training on many families before the target is known, “fine-tuning” further training on the target, “zero-shot” use on the target without any training on it, and “from scratch” the same network trained on the target only, from random weights. The use case concerns tissue flows in the fruit-fly embryo, which run faster when it is warmer.
 
 This section collects the terms the rest of the lecture uses. Readers who know neural operators and transformers can go to §1.
 
 ### Solution operators and neural operators
 
-A time-dependent PDE with input $a$ (initial state, coefficients, forcing) has a solution $u(t)$ at every later time. The map from $a$ to $u(t)$ is the solution operator, written $\mathcal S(t, a)$ by Poseidon’s authors and $G^\dagger$ in pn2. A neural operator $G_\theta$ is a network that approximates it between function spaces, so that it can be queried on new inputs at the cost of one forward pass. pn2 treats architectures (the Fourier neural operator and its relatives) and the cost of training one. A neural operator is trained for one family of equations, so the information about which equation it faces is in its weights. A foundation model must get that information from its input.
+A time-dependent PDE with input $a$ (initial state, coefficients, forcing) has a solution $u(t)$ at later times (up to a final time, and for nonlinear flows with shocks only in the weak, entropy sense, see pn1). The map from $a$ to $u(t)$ is the solution operator, written $\mathcal S(t, a)$ by Poseidon’s authors and $G^\dagger$ in pn2. A neural operator $G_\theta$ is a network that approximates it between function spaces, so that it can be queried on new inputs at the cost of one forward pass. pn2 treats architectures (the Fourier neural operator and its relatives) and the cost of training one. A neural operator is trained for one family of equations, so the information about which family it faces is in its weights, and which member of the family (its coefficients, initial state, forcing) is given by its input $a$. A foundation model must get the family from its input as well.
 
 ### Transformers on fields
 
@@ -83,11 +83,13 @@ Most models predict the state one step $\Delta t$ ahead from the current state o
 
 ### The semigroup property
 
-For an autonomous evolution (no explicit time dependence in the equation), advancing by $t$ and then by $t^* - t$ gives the same state as advancing by $t^*$ at once. Poseidon’s authors write this semigroup property as
+For an autonomous evolution (no explicit time dependence in the equation), advancing by $t$ and then by $t^* - t$ gives the same state as advancing by $t^*$ at once. Here the state is the set of fields that, with the coefficients and forcing held fixed, determines the future of the system, and $\mathcal S(0, u) = u$. Poseidon’s authors write this semigroup property as
 
 $$
 u(t^*) = \mathcal S(t^*, a) = \mathcal S(t^* - t, u(t)) = \mathcal S(t^* - t, \mathcal S(t, a)),\quad t \le t^*.
 $$
+
+The first argument of $\mathcal S$ is a lead time and the second the input. In the middle terms $u(t)$ takes the place of $a$, which is legitimate only while the coefficients and forcing in $a$ stay the same for the whole interval. If a coefficient is hidden from the model, $u(t)$ alone does not fix the future (§3).
 
 The solution operator possesses a semi-group property [Herde et al. 2024, Section 2 Approach], and §2 shows how it multiplies the training data.
 
@@ -97,7 +99,7 @@ Pretraining is training on a corpus of many PDE families before the target is kn
 
 ### VRMSE
 
-The anchor scores predictions by VRMSE, a spatially averaged RMSE scaled by the spatial standard deviation of the ground truth, so that a constant prediction at the mean scores about 1 [Cornelis et al. 2026, B.1 Variance-scaled RMSE (VRMSE)]. A VRMSE near 1 therefore means a model does no better than a constant prediction at the true spatial mean of each frame, a reference that itself uses the answer. pn6 discusses the metric and its alternatives.
+The anchor scores predictions by VRMSE, a spatially averaged RMSE scaled by the spatial standard deviation of the ground truth, so that a constant prediction at the mean scores about 1 [Cornelis et al. 2026, B.1 Variance-scaled RMSE (VRMSE)]. A VRMSE near 1 therefore means a model does no better than a constant prediction at the true spatial mean of each frame, a reference that itself uses the answer. For a single frame and channel the constant mean scores exactly 1 apart from the small constant the paper adds to the denominator, so “about 1” refers to averages over frames and channels. pn6 discusses the metric and its alternatives.
 
 ### The embryo
 
@@ -117,7 +119,7 @@ $$
 u(x, t) = e^{-(\nu + \gamma)t}\sin(x - ct) + 0.5\,e^{-(9\nu + \gamma)t}\cos 3(x - ct).
 $$
 
-The check by substitution is ours. A central-difference evaluation of the residual of this solution at $\xi = (1, 0.1, 0.2)$ with step $10^{-4}$ gives at most about $2 \times 10^{-8}$ (ours). At this step the truncation error (about $2 \times 10^{-8}$) and the round-off (of order $10^{-8}$) are of similar size, near the smallest value over the step. With $10^{-3}$ truncation raises it to about $2 \times 10^{-6}$, and with $10^{-5}$ round-off raises it to about $10^{-6}$.
+The check by substitution is ours. A central-difference evaluation of the residual of this solution at $\xi = (1, 0.1, 0.2)$ with step $10^{-4}$ in double precision gives at most about $2 \times 10^{-8}$ (ours). The truncation error is the error of replacing the derivative by a difference, and the round-off is the error from rounding the function values to finite precision. At this step the truncation error (about $2 \times 10^{-8}$) and the round-off (of order $10^{-8}$) are of similar size, near the smallest value over the step. With $10^{-3}$ truncation raises it to about $2 \times 10^{-6}$, and with $10^{-5}$ round-off raises it to about $10^{-6}$. In single precision the round-off is far larger, so the best step is larger and these figures do not apply (§2 describes the float32 and float64 comparison in PI-MFM).
 
 ## 1. PDE foundation models and their inputs
 
@@ -189,7 +191,7 @@ Poseidon does not predict the next step. Its model takes the lead time as input,
 
 For Poseidon’s corpus, the pretraining dataset contains 9,640 trajectories for each Euler operator and 19,640 for each Navier–Stokes operator, a total of 77,840, each sampled at 11 time snapshots, which gives 66 input–output pairs per trajectory and approx 5.11M training examples [Herde et al. 2024, Section 3 Experiments]. The counts are per operator, as the total shows: $4 \times 9{,}640 + 2 \times 19{,}640 = 77{,}840$ for the 4 Euler and 2 Navier–Stokes operators (ours). With $K = 10$, $\widehat K = 11 \cdot 12 / 2 = 66$. Of these, 11 pair a snapshot with itself (lead time zero) and 55 have a positive lead time, while next-step training would use only the 10 pairs of neighbouring snapshots (ours). The product $77{,}840 \times 66$ is $5{,}137{,}440$ (ours), which differs from the paper’s “approx 5.11M” (§12).
 
-At inference the trained model can be applied for any initial condition and any $t$ directly, giving continuous-in-time evaluation of the entire trajectory, although it might be advantageous to infer using autoregressive rollouts [Herde et al. 2024, Section 2 Approach]. The lead-time input also lets one model cover steady problems: even time-independent PDEs can be recovered from the time-dependent form by taking the long-time limit [Herde et al. 2024, Section 2 Approach], and Poseidon fine-tunes on them with a normalised lead time of 1 [Herde et al. 2024, Section 3 Experiments].
+At inference the trained model can be applied for any initial condition and any $t$ directly, giving continuous-in-time evaluation of the entire trajectory, although it might be advantageous to infer using autoregressive rollouts [Herde et al. 2024, Section 2 Approach]. The lead-time input also lets one model cover steady problems: even time-independent PDEs can be recovered from the time-dependent form by taking the long-time limit [Herde et al. 2024, Section 2 Approach], and Poseidon fine-tunes on them with a normalised lead time of 1 [Herde et al. 2024, Section 3 Experiments]. The limit exists only for evolutions that relax to a steady state, for example by diffusion or damping, and not for undamped waves or Euler flows (ours).
 
 The assumption is that the evolution is autonomous and that the snapshots are close to exact. If the forcing changes with time, or if the stored snapshots carry solver errors that do not compose, some of the 66 pairs are inconsistent with each other.
 
@@ -224,7 +226,7 @@ The anchor’s probabilistic variant uses a fifth idea, the topic of fm3: transf
 
 ### What the anchor uses
 
-In the anchor, models predict residuals to the next state rather than full field values, unless noted [Cornelis et al. 2026, Section 2.2 Models and Training, ‘Training Setup’]. Poseidon-L is the exception and predicts the absolute state at its native one-frame context. Training uses an L1 loss with AdamW (learning rate $10^{-4}$, weight decay $10^{-4}$) [Cornelis et al. 2026, Section 2.2 Models and Training, ‘Training Setup’]. So the anchor’s fine-tuning is next-step prediction with history for every model except Poseidon-L, and the CRPS stage is retrofitting on top of it.
+In the anchor, models predict residuals to the next state rather than full field values, unless noted [Cornelis et al. 2026, Section 2.2 Models and Training, ‘Training Setup’]. Poseidon-L is the exception and predicts the absolute state at its native one-frame context. In this sentence predicting the residual means that the network outputs the increment $u_{j+1} - u_j$, which is added to the last frame, whereas an absolute model outputs $u_{j+1}$ itself. The anchor’s Table 1 defines the target as the residual relative to the last frame. This is not the PDE residual of the previous subsection: the anchor imposes no equation, and its loss is a data loss. Training uses an L1 loss with AdamW (learning rate $10^{-4}$, weight decay $10^{-4}$) [Cornelis et al. 2026, Section 2.2 Models and Training, ‘Training Setup’]. So the anchor’s fine-tuning is next-step prediction with history for every model except Poseidon-L, and the CRPS stage is retrofitting on top of it.
 
 ## 3. Inferring the equation from context
 
@@ -423,6 +425,8 @@ The data are the velocity fields of the use-case card, aligned to a common devel
 | Poseidon-L | 629M | 1 | pretrained | absolute |
 | SineNet | 68M | 10 | scratch | residual |
 | FFNO | 1.1M | 10 | scratch | residual |
+
+“Residual” in the last column is the increment added to the last frame, as defined in §2, and not a PDE residual.
 
 Between the extremes, SineNet has 68M parameters and a context of 10 [Cornelis et al. 2026, Table 1]. The ratio of parameters between Walrus and FFNO is about 1,200 (ours). Because trajectories are short (50 to 90 frames), rollouts start immediately after the context window [Cornelis et al. 2026, Section 2.2 Models and Training, ‘Checkpoint selection and Evaluation’], and each model’s checkpoint is the one with the lowest validation VRMSE [Cornelis et al. 2026, Section 2.2 Models and Training, ‘Checkpoint selection and Evaluation’]. For the probabilistic model, the ensemble mean is evaluated [Cornelis et al. 2026, Appendix B Evaluation Metrics]. Besides VRMSE, the study reports a spectral error restricted to low wavenumbers, since low frequency corresponds to large-scale, smooth structure [Cornelis et al. 2026, B.2 Binned spectral error] and higher frequencies are omitted because system complexity and noise affect all models there [Cornelis et al. 2026, B.2 Binned spectral error].
 

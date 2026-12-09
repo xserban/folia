@@ -411,7 +411,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Hybrid solvers, applications, and open problems</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>Graph surrogates and rollouts are
 in
 <a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>,
@@ -430,11 +430,16 @@ adaptation and forgetting in
 <a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>,
 and constrained generative sampling in
 <a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>.
-In the thrombosis series, t3
-<a class="lec self" href="#the-anchor-as-an-operator-split-hybrid">§3</a>
-differentiates through a solver in an inverse problem, t8 covers
-credibility and lifecycle governance, and t9
-<a class="lec self" href="#online-training-through-the-solver">§2</a>
+In the thrombosis series,
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Physics in the loss”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#differentiable-physics-the-law-as-a-hard-constraint" title="Physics in the loss, section 3">§3</a>
+differentiates through a solver in an <span class="term"
+data-def="A problem in which some inputs of a model (parameters, sources, boundary or initial data, hidden fields) are unknown and are inferred from measurements of its output, as opposed to the forward problem of computing the output from known inputs."
+tabindex="0">inverse problem</span>,
+<a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“Credibility and research priorities”</a>
+covers credibility and lifecycle governance, and
+<a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 9">“Coupled frameworks”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html#roles-of-a-learned-component-and-the-map-of-layers" title="Coupled frameworks, section 2">§2</a>
 sorts learned components by role.</p></details>
 <p><em>Reading time about 50 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -456,11 +461,12 @@ to
 <h2 id="introduction">Introduction</h2>
 <p>A classical solver of a reaction-diffusion equation is trusted
 because its error can be estimated and driven down, and it is slow
-because driving the error down needs fine meshes and small time steps. A
-neural surrogate is fast, but it has to learn everything, including the
-parts of the physics that the classical method already handles well, and
-its errors grow as it is applied to its own outputs. A <span
-class="term"
+because driving the error down needs fine <span class="term"
+data-def="A subdivision of a domain into small elements (triangles, tetrahedra); the corners of the elements are its nodes. Finite-element solvers compute their solution on a mesh."
+tabindex="0">meshes</span> and small time steps. A neural surrogate is
+fast, but it has to learn everything, including the parts of the physics
+that the classical method already handles well, and its errors grow as
+it is applied to its own outputs. A <span class="term"
 data-def="A simulator that keeps part of a classical numerical method, such as its time-stepping scheme or its diffusion solve, and learns another part, such as a closure or a reaction operator (fm4)."
 tabindex="0">hybrid solver</span> keeps part of the classical method,
 such as the time-stepping scheme or the diffusion solve, and learns only
@@ -615,7 +621,7 @@ depolarisation front</h3>
 variable frozen at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v = 0</annotation></semantics></math>.
 The potential then obeys the <span class="term"
-data-def="The reaction-diffusion equation u_t = nu u_xx + k u(u - u_th)(1 - u), also called the Nagumo equation. Its reaction term has two stable states, rest (0) and excited (1), and a threshold u_th between them (fm4)."
+data-def="The reaction-diffusion equation u_t = nu u_xx + k u(u - u_th)(1 - u), also called the Nagumo equation. Its reaction term has two stable states, rest (0) and excited (1), and a threshold u_th between them, an unstable equilibrium that separates the basins of rest and excitation (fm4)."
 tabindex="0">bistable equation</span></p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>t</mi></msub><mo>=</mo><mi>ν</mi><mspace width="0.167em"></mspace><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>+</mo><mi>k</mi><mspace width="0.167em"></mspace><mi>u</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>−</mo><msub><mi>u</mi><mtext mathvariant="normal">th</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>x</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>20</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">]</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">mm</mtext><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>u</mi><mi>x</mi></msub><mo>=</mo><mn>0</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">at both ends</mtext><mo>,</mo></mrow><annotation encoding="application/x-tex">
 u_t = \nu\, u_{xx} + k\, u\,(u - u_{\text{th}})(1 - u), \qquad x \in [-20, 20]\ \text{mm}, \quad u_x = 0 \ \text{at both ends},
@@ -687,16 +693,16 @@ added what pretraining on many physics gives,
 <a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>
 how to adapt to a new patient or equation without forgetting, and
 <a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>
-how to sample plausible fields from sparse observations. fm4 adds the
-last layer: keep a classical solver inside the model, learn only what it
-resolves badly, and check what has reached use. The anchor answers the
-fm question for one organ and one cell model. It serves unseen patients
-and an unseen mesh resolution with no labels and no retraining, because
-its learned parts are local operators inside a fixed scheme, and its
-risk is a validation that stops at simulations. It concerns cardiac
-activation, not vessel stiffness, and relates to the thread by
-structure: a patient-specific forward model fast enough for the many
-evaluations of a calibration.</p>
+how to sample plausible fields from sparse observations. This lecture
+adds the last layer: keep a classical solver inside the model, learn
+only what it resolves badly, and check what has reached use. The anchor
+answers the fm question for one organ and one cell model. It serves
+unseen patients and an unseen mesh resolution with no labels and no
+retraining, because its learned parts are local operators inside a fixed
+scheme, and its risk is a validation that stops at simulations. It
+concerns cardiac activation, not vessel stiffness, and relates to the
+thread by structure: a patient-specific forward model fast enough for
+the many evaluations of a calibration.</p>
 <p><strong>Simulation-derived FFR.</strong> The regulatory record held
 for this lecture concerns one device, FFRCT. <span class="term"
 data-def="The ratio of the mean pressure distal to a coronary stenosis to the aortic pressure under maximal blood flow. A value of 0.80 or below is the usual threshold for a haemodynamically significant narrowing (fm4)."
@@ -769,16 +775,16 @@ difference between verification and validation can go to
 <p>Many models of tissue have a right-hand side that is a sum of two
 terms: a reaction that acts at each point separately, and a diffusion
 that couples neighbouring points. <span class="term"
-data-def="Advancing an equation whose right-hand side is a sum of two parts by solving each part in turn over a time step: Lie splitting applies A then B, Strang splitting half A, then B, then half A. The splitting error vanishes as the step shrinks (fm4)."
+data-def="Advancing an equation whose right-hand side is a sum of two parts by solving each part in turn over a time step: Lie splitting applies A then B, Strang splitting half A, then B, then half A. The global splitting error over a fixed time span vanishes as the step shrinks (fm4)."
 tabindex="0">Operator splitting</span> advances such an equation over
 one time step by solving each part in turn. Lie splitting applies the
 reaction over the full step and then the diffusion, and Strang splitting
 applies half a reaction step, a full diffusion step, and another half
 reaction step. Each part can then use the method that suits it: a stiff
 local ODE solver for the reaction, a linear solve for the diffusion. The
-splitting error vanishes as the step shrinks, at first order for Lie and
-second order for Strang. PhysCARD’s version, two substeps of reaction
-then diffusion per output frame, is in
+global splitting error, over a fixed time span, vanishes as the step
+shrinks, at first order for Lie and second order for Strang. PhysCARD’s
+version, two substeps of reaction then diffusion per output frame, is in
 <a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
 <a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#operator-splitting-as-architecture-physcard" title="Hard constraints, conservation, and symmetry, section 7">§7</a>
 and
@@ -815,26 +821,44 @@ as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mtext mathvariant="normal">th</mtext></msub><annotation encoding="application/x-tex">u_{\text{th}}</annotation></semantics></math>,
 which gives its cubic
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mspace width="0.167em"></mspace><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>−</mo><msub><mi>u</mi><mtext mathvariant="normal">th</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">k\,u(u - u_{\text{th}})(1 - u)</annotation></semantics></math>.
-The model reproduces the shape of the action potential, not the ion
-currents behind it.</p>
+Only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mtext mathvariant="normal">th</mtext></msub><mo>=</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">u_{\text{th}} = 0.15</annotation></semantics></math>
+is the anchor’s value. The toy’s diffusivity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+and rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+were chosen (ours) to give a front width scale of 1 mm and a speed of
+0.70 mm/ms. With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+held at zero the toy has a front but no recovery, so it speaks to
+activation and front speed, not to the action potential duration. The
+model reproduces the shape of the action potential, not the ion currents
+behind it.</p>
 <h3 id="cranknicolson-diffusion">Crank–Nicolson diffusion</h3>
 <p>The <span class="term"
-data-def="A time-stepping scheme for diffusion that averages the explicit and implicit updates. It is second-order accurate in time and, for linear diffusion, stable for any step size, at the cost of a linear solve per step (fm4)."
+data-def="A time-stepping scheme for diffusion that averages the explicit and implicit updates. It is second-order accurate in time and, for linear diffusion, stable for any step size, though a very large step can make the solution oscillate in sign, at the cost of a linear solve per step (fm4)."
 tabindex="0">Crank–Nicolson scheme</span> advances diffusion by
 averaging the explicit and implicit updates. On a grid of spacing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\Delta x</annotation></semantics></math>
-with the discrete Laplacian
+with the unscaled second difference
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Λ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><mn>2</mn><msub><mi>u</mi><mi>i</mi></msub><mo>+</mo><msub><mi>u</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\Lambda_i = u_{i-1} - 2u_i + u_{i+1}</annotation></semantics></math>
 at node
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+(the discrete Laplacian is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Λ</mi><mi>i</mi></msub><mi>/</mi><mi mathvariant="normal">Δ</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\Lambda_i/\Delta x^2</annotation></semantics></math>,
+which the factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi mathvariant="normal">Δ</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1/\Delta x^2</annotation></semantics></math>
+in front supplies),</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>u</mi><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>−</mo><msubsup><mi>u</mi><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mfrac><mrow><mi>ν</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mrow><mn>2</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi mathvariant="normal">Λ</mi><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo>+</mo><msubsup><mi mathvariant="normal">Λ</mi><mi>i</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
 u_i^{(j+1)} - u_i^{(j)} = \frac{\nu\,\Delta t}{2\,\Delta x^2}\bigl(\Lambda_i^{(j)} + \Lambda_i^{(j+1)}\bigr),
 </annotation></semantics></math></p>
 <p>which is a tridiagonal linear system for the new state. It is
 second-order accurate in time and space and, for linear diffusion,
-stable for any step size. A stable scheme need not be accurate: on a
-grid too coarse to resolve a front, a stable scheme can still move the
-front at the wrong speed
+stable for any step size, although with a very large step the solution
+can oscillate in sign. The toy’s Lie-split step as a whole is first
+order in time, because the splitting error is first order. A stable
+scheme need not be accurate: on a grid too coarse to resolve a front, a
+stable scheme can still move the front at the wrong speed
 (<a class="lec self" href="#online-training-through-the-solver">§2</a>).</p>
 <h3 id="closures">Closures</h3>
 <p>A coarse model cannot represent processes smaller than its cells. In
@@ -851,7 +875,7 @@ reproduces a finer one.</p>
 accumulation</h3>
 <p>A model that predicts one step ahead is used for many steps by
 applying it to its own output, a <span class="term"
-data-def="Applying a one-step model repeatedly to its own predictions to simulate many steps. Errors made at one step are fed into the next, so they can accumulate."
+data-def="Applying a one-step model repeatedly to its own predictions, each prediction becoming the input of the next, to simulate or predict many steps ahead. Errors made at one step are carried into all later ones, so they can accumulate."
 tabindex="0">rollout</span>
 (<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>).
 The anchor’s authors describe the problem: <span class="claim"
@@ -859,26 +883,29 @@ src="2611.39819v1#S1.p3">errors in the predicted states are fed back
 into the model and accumulate over successive steps, altering wavefront
 propagation and
 recovery</span><label id="note-10" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.39819v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Tran et al. 2026, Section 1 Introduction</a></span></span>.
-A small error in front speed per step becomes a large error in
-activation time across a heart. The thrombosis series meets the same
-drift in mesh surrogates (t4
-<a class="lec self" href="#six-open-problems">§7</a>).</p>
+A small error in front speed per step becomes a large error in <span
+class="term"
+data-def="The time at which the electrical wavefront reaches a point of the heart muscle, measured from the start of the beat. An activation-time map gives it for every point of the ventricle."
+tabindex="0">activation time</span> across a heart. The thrombosis
+series meets the same drift in mesh surrogates
+(<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#flow-in-time-on-meshes-and-on-centrelines" title="Constitutive and geometric learning, section 7">§7</a>).</p>
 <h3 id="reduced-order-models-and-latent-states">Reduced-order models and
 latent states</h3>
 <p>A <span class="term"
-data-def="A cheaper model that keeps only the quantities of interest of a full simulation, for example a one-dimensional or lumped (zero-dimensional) model of blood flow in place of the three-dimensional flow field (pn6)."
+data-def="A cheaper model of a full simulation that describes its state by a few variables, usually by projecting the equations onto a few dominant modes (for example proper orthogonal decomposition), so that the state is a few coefficients. Some papers, and pn6, also use the term for reduced-physics models and for learned replacements of such models; the one-dimensional or lumped description of the same physics is called a reduced-dimensional model here."
 tabindex="0">reduced-order model</span> keeps only a few quantities of a
 full simulation, such as chamber pressures and volumes, and evolves them
 with cheap equations. When a network supplies the right-hand side of the
 reduced ODE, the model is a <span class="term"
-data-def="A reduced model in which a neural network gives the right-hand side of an ordinary differential equation for a few state variables, integrated by a standard ODE solver (fm4)."
+data-def="A model in which a neural network gives the time derivative of a state, dz/dt = f_θ(z, t), and predictions are obtained by integrating it with an ODE solver. It can also be used as a function: the input is the initial state and the output the state at a fixed time. A latent neural ODE does this for a few state variables of a reduced model (fm4)."
 tabindex="0">latent neural ODE</span>. Its state may consist of physical
 quantities only, or include extra latent variables with no physical
 meaning
 (<a class="lec self" href="#latent-dynamics-and-reduced-physics">§4</a>).</p>
 <h3 id="verification-and-validation">Verification and validation</h3>
 <p><span class="term"
-data-def="Checking that a computer model solves its equations correctly. Code verification checks the implementation, for example with manufactured solutions; calculation verification estimates the discretisation error of one simulation, for example by grid refinement (fm4)."
+data-def="Checking that a computational model is implemented and solved correctly: code verification (the software solves the equations as intended, for example against manufactured solutions) and calculation verification (the numerical error of a given simulation is estimated: discretisation error, for example by grid refinement, numerical solver error and use error)."
 tabindex="0">Verification</span> asks whether a computer model solves
 its equations correctly. Tremblay et al. separate it into <span
 class="claim"
@@ -901,7 +928,7 @@ simulation by grid refinement
 (<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
 <a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#choosing-the-classical-baseline-verification-accuracy-matching-hardware-and-reduced-physics" title="Benchmarks, baselines, and speedups, section 6">§6</a>).
 <span class="term"
-data-def="Checking that a model’s equations represent reality for the intended use, by comparing its outputs with measurements. Verification asks whether the equations are solved right, validation whether they are the right equations (fm4)."
+data-def="Comparing a model’s predictions with independent real-world data (bench, animal or clinical) for the intended use: verification asks whether the equations are solved right, validation whether they are the right equations. In V&amp;V 40 the acceptance criteria are credibility goals set before the comparison. The word has other senses in the same documents (validation set; design validation of a device); the lecture says which is meant."
 tabindex="0">Validation</span> compares the model’s outputs with
 measurements. A model can be verified perfectly and still be invalid for
 a patient.</p>
@@ -1153,12 +1180,15 @@ set, and back to a mesh. The anchor and the eikonal model both need only
 a mesh, for opposite reasons: the anchor because its learned parts are
 local operators trained across patients, the eikonal model because it
 learns nothing. The thrombosis series sorts learned components by role
-(surrogate, embedded sub-model, controller) in t9
-<a class="lec self" href="#online-training-through-the-solver">§2</a>,
+(surrogate, embedded sub-model, controller) in
+<a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 9">“Coupled frameworks”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html#roles-of-a-learned-component-and-the-map-of-layers" title="Coupled frameworks, section 2">§2</a>,
 the counterpart of this table for clot models.</p>
 <details class="deep" id="operator-splitting-inside-a-foundation-model"><summary>Operator splitting inside a foundation model <span class="lvl-tag">Research level</span></summary>
-<p>Origo, a multi-physics PDE foundation model, learns the splitting
-itself. It <span class="claim"
+<p>Origo, a multi-physics PDE <span class="term"
+data-def="A large model pretrained once on a broad corpus (here simulations of many physical systems) and then used on new tasks, directly or after further training on a small task dataset (fm1)."
+tabindex="0">foundation model</span>, learns the splitting itself. It
+<span class="claim"
 src="url_raw-githubusercontent-com-mlresearch-v306-main-assets-sun26a#p11">draws
 inspiration from classical operator splitting theory in numerical
 analysis</span><label id="note-21" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/sun26aa/sun26aa.pdf" target="_blank" rel="noopener" title="paragraph p11">Sun et al. 2026 (ICML), 1. Introduction</a></span></span>
@@ -1168,7 +1198,9 @@ static schemes into learnable, context-adaptive
 architectures</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>,
 which infer the splitting from the input instead of fixing it. This
 removes what the anchor keeps fixed. Its results are not used here. The
-negative transfer it aims at is
+<span class="term"
+data-def="Loss of accuracy on a task caused by training on other tasks together with it, for example when their gradients conflict (fm1)."
+tabindex="0">negative transfer</span> it aims at is
 <a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
 <a class="lec" href="../fm1-foundation-models/index.html#negative-transfer-and-mixtures-of-experts" title="PDE foundation models, section 6">§6</a>.</p>
 <p>HAPI-EP is the one cardiac hybrid in this lecture tested on measured
@@ -1211,14 +1243,17 @@ harder to excite, so that a stimulus the true model answers with a wave
 now dies out. No closure in the toy was right at both ends.</p>
 </div>
 <h3 id="offline-and-online-losses">Offline and online losses</h3>
-<p>The learned operator of a hybrid can be fitted in two ways. Offline
-training fits it on single steps from reference states
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>u</mi><mrow><mi>*</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">u^{*(j)}</annotation></semantics></math>:</p>
+<p>The learned operator of a hybrid can be fitted in two ways. In this
+lecture, offline training fits it on single steps from reference states
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>u</mi><mrow><mi>*</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">u^{*(j)}</annotation></semantics></math>,
+with the classical step
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒯</mi><annotation encoding="application/x-tex">\mathcal T</annotation></semantics></math>
+inside the loss:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">off</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mi mathvariant="script">𝒯</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi mathvariant="script">𝒜</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>u</mi><mrow><mi>*</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>−</mo><msup><mi>u</mi><mrow><mi>*</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \mathcal L_{\text{off}}(\theta) = \mathbb E_j\, \bigl\| \mathcal T\bigl(\mathcal A_\theta(u^{*(j)})\bigr) - u^{*(j+1)} \bigr\|^2 .
 </annotation></semantics></math></p>
 <p><span class="term"
-data-def="Training a learned component of a solver by running the coupled solver for several steps and fitting the whole trajectory, with gradients through the solver. Offline training fits the component on single steps from reference states instead (fm4)."
+data-def="Training a learned component of a solver by running the coupled solver for several steps and fitting the whole trajectory, with gradients through the solver. Offline training, as used in this lecture, fits it on single steps from reference states with the solver step inside the loss; in some weather literature “offline” means fitting without the solver at all (fm4)."
 tabindex="0">Online training</span> unrolls
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mtext mathvariant="normal">roll</mtext></msub><annotation encoding="application/x-tex">K_{\text{roll}}</annotation></semantics></math>
 steps of the coupled solver from a reference state and fits the
@@ -1230,7 +1265,10 @@ trajectory,</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒯</mi><annotation encoding="application/x-tex">\mathcal T</annotation></semantics></math>.
 With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mtext mathvariant="normal">roll</mtext></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K_{\text{roll}} = 1</annotation></semantics></math>
-the two losses coincide. For
+the two losses coincide. This is a narrower use of “offline” than in the
+weather literature below, where it means fitting the learned part
+without the solver at all, for instance to the tendencies a finer model
+computes. For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mtext mathvariant="normal">roll</mtext></msub><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K_{\text{roll}} &gt; 1</annotation></semantics></math>
 the learned part is evaluated on states produced by the hybrid itself,
 errors included, and its effect on later steps counts in the loss. The
@@ -1339,8 +1377,9 @@ and it still drifts, with a rollout error of 16.1 mV against PhysCARD’s
 What the learned part is, and what is kept fixed around it, matters as
 much as how it is trained. Differentiating through a classical solver to
 solve an inverse problem, with a discrete adjoint, is in the thrombosis
-series (t3
-<a class="lec self" href="#the-anchor-as-an-operator-split-hybrid">§3</a>).</p>
+series
+(<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Physics in the loss”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#differentiable-physics-the-law-as-a-hard-constraint" title="Physics in the loss, section 3">§3</a>).</p>
 <h3 id="the-toy-a-front-on-a-coarse-grid">The toy: a front on a coarse
 grid</h3>
 <p>The classical solver for the toy uses Lie splitting with
@@ -1425,11 +1464,13 @@ is the accurate reaction substep over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Φ</mi><mi>R</mi></msub><annotation encoding="application/x-tex">\Phi_R</annotation></semantics></math>
 for the classical reaction step that labels its reaction module) and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Λ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\Lambda_i</annotation></semantics></math>
-the discrete Laplacian. The correction depends on a node and its two
-neighbours, and it vanishes on any uniform state at rest or fully
-excited, the toy form of the anchor’s rest anchor. It has five
-coefficients. Each fit uses the exact front sampled at the coarse nodes
-as the reference, on a training front that starts at
+the unscaled second difference of the primer, without the factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi mathvariant="normal">Δ</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1/\Delta x^2</annotation></semantics></math>
+(so the closure does not rescale with the grid spacing). The correction
+depends on a node and its two neighbours, and it vanishes on any uniform
+state at rest or fully excited, the toy form of the anchor’s rest
+anchor. It has five coefficients. Each fit uses the exact front sampled
+at the coarse nodes as the reference, on a training front that starts at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mi>−</mi><mn>15</mn></mrow><annotation encoding="application/x-tex">x_0 = -15</annotation></semantics></math>
 mm and runs for 20 ms. The test front starts at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_0 = 0</annotation></semantics></math>,
@@ -1493,7 +1534,7 @@ mm, test front</th>
 </tr>
 <tr>
 <td style="text-align: left;">growth rate of a small uniform
-perturbation of rest (ms⁻¹)</td>
+perturbation of rest, vector field (ms⁻¹)</td>
 <td style="text-align: right;">−0.30</td>
 <td style="text-align: right;">+0.43</td>
 <td style="text-align: right;">+0.15</td>
@@ -1548,7 +1589,16 @@ gives the growth rate of a small uniform perturbation of rest,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>k</mi><mspace width="0.167em"></mspace><msub><mi>u</mi><mtext mathvariant="normal">th</mtext></msub><mo>+</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>θ</mi><mn>2</mn></msub><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-k\,u_{\text{th}} + \theta_1 - \theta_2/2</annotation></semantics></math>:
 the reaction’s own
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.30</mn></mrow><annotation encoding="application/x-tex">-0.30</annotation></semantics></math>
-ms⁻¹ plus the closure’s linear part (ours).</p>
+ms⁻¹ plus the closure’s linear part (ours). These are values for the
+vector field. The discrete step actually run has a rate of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.30</mn></mrow><annotation encoding="application/x-tex">-0.30</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.43</mn></mrow><annotation encoding="application/x-tex">+0.43</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.15</mn></mrow><annotation encoding="application/x-tex">+0.15</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4.73</mn></mrow><annotation encoding="application/x-tex">-4.73</annotation></semantics></math>
+ms⁻¹ for the four columns and a threshold of 0.418 for the 20-step
+closure (ours, from the stored coefficients), so no sign changes but the
+20-step rate is about 25% larger in magnitude.</p>
 <ul>
 <li><em>Offline and five-step fits.</em> The growth rate is positive and
 there is no threshold left. A sub-threshold bump that the classical
@@ -1723,10 +1773,12 @@ anisotropic three-dimensional
 mesh</span><sup class="sn-ref"><a href="#note-25" title="Tran et al. 2026, Section 4.4 Comparison Study">25e</a></sup>.
 The comparison uses three timing markers per node: the local activation
 time (LAT), the repolarisation time (RT) at 90% repolarisation, and the
-action potential duration, APD = RT − LAT. <span class="claim"
-src="2611.39819v1#S4.SS4.p2">With its Crank–Nicolson diffusion step,
-PhyMPGN achieved a LAT error of 1.38 ms, close to the 1.23 ms observed
-with
+<span class="term"
+data-def="The time a cardiac cell stays depolarised in one beat, from activation to repolarisation; the repolarisation time minus the activation time at a point (fm4)."
+tabindex="0">action potential duration</span>, APD = RT − LAT. <span
+class="claim" src="2611.39819v1#S4.SS4.p2">With its Crank–Nicolson
+diffusion step, PhyMPGN achieved a LAT error of 1.38 ms, close to the
+1.23 ms observed with
 PhysCARD</span><sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6</a></sup>,
 a difference that was <span class="claim"
 src="2611.39819v1#S4.SS4.p2">not
@@ -1945,9 +1997,11 @@ so the reduced state is the eight physical pressures and volumes. Test
 errors <span class="claim" src="2306.05321v1#S3.SS1.p2">approximately
 range from 2% to 5% for all time-dependent quantities of interest
 (QoIs)</span><sup class="sn-ref"><a href="#note-37" title="Salvador et al. 2023, Section 3.1 Learning atrial and ventricular pressure-volume loops">37d</a></sup>.
-The surrogate is then used for global sensitivity analysis (GSA) and for
-calibration by Hamiltonian Monte Carlo (HMC) started from the maximum a
-posteriori (MAP) estimate: the authors <span class="claim"
+The surrogate is then used for global <span class="term"
+data-def="Measuring how much each input parameter of a model contributes to the variation of an output; global sensitivity analysis samples all parameters over their ranges at once and needs many model runs (pn6)."
+tabindex="0">sensitivity analysis</span> (GSA) and for calibration by
+Hamiltonian Monte Carlo (HMC) started from the maximum a posteriori
+(MAP) estimate: the authors <span class="claim"
 src="2306.05321v1#S2.SS3.p1">initialize HMC based on the MAP estimation
 and build an approximation for the posterior
 distribution</span><sup class="sn-ref"><a href="#note-37" title="Salvador et al. 2023, Section 2.3 Robust parameter estimation">37e</a></sup>
@@ -2089,8 +2143,8 @@ solver.
 <a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#choosing-the-classical-baseline-verification-accuracy-matching-hardware-and-reduced-physics" title="Benchmarks, baselines, and speedups, section 6">§6</a>
 makes the general case for hardware-matched comparisons, and the
 thrombosis series treats reduced models as one fidelity level in a chain
-(t5
-<a class="lec self" href="#frozen-and-trained-parts-of-a-hybrid-solver">§1</a>).</p>
+(<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Fusing fidelities and bounding error”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#multi-fidelity-learning-from-simulations" title="Fusing fidelities and bounding error, section 1">§1</a>).</p>
 <details class="deep" id="graph-network-reduced-order-models"><summary>Graph-network reduced-order models <span class="lvl-tag">Research level</span></summary>
 <p>Between the two routes lie learned reduced-order models of blood flow
 on graphs, compared with one-dimensional models in
@@ -2547,7 +2601,9 @@ policy</td>
 <td style="text-align: left;">measured tissue velocity fields,
 offline</td>
 <td style="text-align: left;">strongest model under the most severe
-shift, zero-shot</td>
+shift, <span class="term"
+data-def="Evaluation of a model on a task or condition without any training on data from it (fm1)."
+tabindex="0">zero-shot</span></td>
 <td style="text-align: left;">3</td>
 </tr>
 </tbody>
@@ -2659,7 +2715,7 @@ src="url_accessdata-fda-gov-cdrh-docs-pdf25-k250902-pdf#p6">also
 included the review and clearance of a Predetermined Change Control Plan
 (PCCP)</span><sup class="sn-ref"><a href="#note-67" title="FDA 510(k) K250902 (Heartflow Analysis, 2025), ¶6">67c</a></sup>
 (<span class="term"
-data-def="A plan, reviewed with a device’s marketing submission, that describes modifications the manufacturer intends to make, such as retraining a model, and how each will be validated, so that they need no new submission (fm4)."
+data-def="A plan, authorised by the FDA together with a device, that describes the modifications the manufacturer intends to make later (for example retraining a model), how each will be developed, validated and implemented, and how its impact will be assessed; changes made according to the plan need no new marketing submission."
 tabindex="0">predetermined change control plan</span>). Within the
 modifications that the cleared plan describes, <span class="claim"
 src="url_accessdata-fda-gov-cdrh-docs-pdf25-k250902-pdf#p67">three
@@ -2673,10 +2729,12 @@ src="url_accessdata-fda-gov-cdrh-docs-pdf25-k250902-pdf#p51">against
 clinician
 annotations</span><sup class="sn-ref"><a href="#note-67" title="FDA 510(k) K250902 (Heartflow Analysis, 2025), 7. Summary of Performance Data">67e</a></sup>,
 not for FFRCT. The thrombosis series treats this kind of pipeline,
-segmentation then solver then risk, and its error accounting (t8
-<a class="lec self" href="#latent-dynamics-and-reduced-physics">§4</a>).
-Lifecycle governance and PCCPs are in t8
-<a class="lec self" href="#the-anchor-as-an-operator-split-hybrid">§3</a><label id="note-68" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12577744/" target="_blank" rel="noopener" data-title="Predetermined Change Control Plans: Guiding Principles for Advancing Safe, Effective, and High-Quality AI-ML Technologies">Carvalho et al. 2025</a>, <em>Predetermined Change Control Plans: Guiding Principles for Advancing Safe, Effective, and High-Quality AI-ML Technologies</em></span></span>.</p>
+segmentation then solver then risk, and its error accounting
+(<a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“Credibility and research priorities”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html#error-accounting-for-hybrid-pipelines" title="Credibility and research priorities, section 4">§4</a>).
+Lifecycle governance and PCCPs are in
+<a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“Credibility and research priorities”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html#lifecycle-governance-of-ai-enabled-software" title="Credibility and research priorities, section 3">§3</a><label id="note-68" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12577744/" target="_blank" rel="noopener" data-title="Predetermined Change Control Plans: Guiding Principles for Advancing Safe, Effective, and High-Quality AI-ML Technologies">Carvalho et al. 2025</a>, <em>Predetermined Change Control Plans: Guiding Principles for Advancing Safe, Effective, and High-Quality AI-ML Technologies</em></span></span>.</p>
 <p><strong>Fusion.</strong> Learned models of tokamak plasmas are
 trained and tested on measurements from experiments on the MAST tokamak,
 offline. TokaMind is <span class="claim"
@@ -2747,9 +2805,13 @@ For living tissue,
 fine-tunes Walrus <span class="claim" src="2610.16236v1#abstract">on
 tissue velocity fields from only 12 wild-type Drosophila blastoderm
 videos</span><label id="note-77" for="sn-213" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-213" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.16236v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Cornelis et al. 2026, abstract</a></span></span>.
-In distribution a Fourier neural operator trained from scratch did best,
-but the probabilistic variant trained with the continuous ranked
-probability score (CRPS) <span class="claim"
+In distribution a Fourier neural opera<span class="term"
+data-def="A neural operator whose layers each take the Fourier transform of the hidden field, multiply a truncated set of modes by learned weights and discard the rest (a learned global convolution, computed with the FFT on a regular grid), transform back, add a pointwise linear map, and apply a nonlinear activation (FNO; see pn2). TFNO factorises those weights (pn6)."
+tabindex="0">tor trained from scratc</span>h did best, but the
+probabilistic variant trained with the continuous ranked probability
+score (<span class="term"
+data-def="Continuous ranked probability score: the integrated squared difference between a forecast’s cumulative distribution function and the step function at the observed value. Lower is better, and for a point forecast it equals the absolute error (fm3)."
+tabindex="0">CRPS</span>) <span class="claim"
 src="2610.16236v1#abstract">Walrus (CRPS) is the strongest model under
 the most severe distribution shift of unseen samples of mutated embryos
 and temperature
@@ -2821,9 +2883,11 @@ on earlier tasks</td>
 <tr>
 <td style="text-align: left;">3. Constraint cost in sampling</td>
 <td style="text-align: left;">per sample on one V100 GPU, constrained
-flow matching took 4 to 13 times as long as unconstrained sampling on
-three of four problems, and the intermediate projections are not timed
-separately</td>
+<span class="term"
+data-def="Graphics processing unit: a processor with thousands of simple cores that runs the same operation on many numbers at once. Neural networks run much faster on it than on a CPU; explicit stencil and FFT-based solvers also gain a lot, implicit solvers with direct sparse factorisation or contact gain less (pn6)."
+tabindex="0">flow matchi[ng]</span>{.term key=“flow matching”} took 4 to
+13 times as long as unconstrained sampling on three of four problems,
+and the intermediate projections are not timed separately</td>
 <td
 style="text-align: left;"><a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a></td>
 <td style="text-align: left;">exact nonlinear constraints at the cost of
@@ -2853,7 +2917,9 @@ and cell models, with its errors per group</td>
 time, and regulators ask for evidence on computational methods</td>
 <td
 style="text-align: left;"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>
-(model-form error), t8 in the thrombosis series (credibility)</td>
+(model-form error),
+<a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“Credibility and research priorities”</a>
+in the thrombosis series (credibility)</td>
 <td style="text-align: left;">error bounds or calibrated uncertainty
 that a credibility assessment can use</td>
 </tr>
@@ -3003,7 +3069,8 @@ src="url_accessdata-fda-gov-cdrh-docs-reviews-den130045-pdf#p73">key
 assumptions made in the calculation and determination of simulated
 measurements</span><sup class="sn-ref"><a href="#note-83" title="Same paper as note 83">83</a></sup>.
 For a learned hybrid each of these applies to the learned part as well.
-t8 treats the credibility framework.</p>
+<a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“Credibility and research priorities”</a>
+treats the credibility framework.</p>
 <p>Two further problems are covered elsewhere. Training with
 ill-conditioned physics losses, and its remedy by preconditioning, is
 <a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>’s
@@ -3428,9 +3495,10 @@ Answers
 <li>A differentiable solver with global spectral methods integrates the
 large-scale dynamics, and fully connected networks acting on single
 vertical columns represent small-scale processes. Earlier hybrids
-trained the learned parameterisations offline, independently of the
-dynamics, which can cause instability and climate drift. NeuralGCM
-trains online, through the solver, over rollouts of up to 5 days
+trained the learned parameterisations offline in Kochkov et al.’s sense,
+independently of the dynamics, which can cause instability and climate
+drift. NeuralGCM trains online, through the solver, over rollouts of up
+to 5 days
 (<a class="lec self" href="#frozen-and-trained-parts-of-a-hybrid-solver">§1</a>,
 <a class="lec self" href="#online-training-through-the-solver">§2</a>).</li>
 <li>41% ran in a single shot and 84% after up to four rounds of
@@ -3631,6 +3699,6 @@ simulated data during real-data fine-tuning recovered most of the loss
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.11 · 2026-12-09 · 233 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.14 · 2026-12-09 · 233 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
