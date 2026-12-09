@@ -1,6 +1,6 @@
 # Allocating the token budget: repetition, mixing, synthetic data and annealing curricula
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f2-3-token-budget/ · Version 0.6 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f2-3-token-budget/ · Version 0.7 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 75 minutes at the default depth. This lecture builds on 1.1 (performance accounting) and 1.4 §7 (statistics of evaluations), and on 2.1 and 2.2 of this part.*

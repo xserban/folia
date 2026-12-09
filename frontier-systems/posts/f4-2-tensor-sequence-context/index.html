@@ -417,7 +417,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Splitting the layer and the sequence</h1>
 <p class="subtitle">tensor, sequence and context parallelism</p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../f1-performance-accounting/index.html" title="Performance accounting">Lecture 1.1</a>
 gives the cost of ring collectives, the activation-memory formula, and
@@ -2286,7 +2286,7 @@ and
 <a class="lec self" href="#head-parallel-and-two-dimensional-context-parallelism">§4</a>
 remain necessary, and Kimi K3’s pre-training combines <span
 class="claim" src="2607.24653v2#S5.SS2.p1">Context Parallelism (CP,
-<a class="lec self" href="#context-parallelism-for-latent-sparse-and-linear-attention">§5</a>.1.2)</span><label id="note-61" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Team et al. 2026b, Section 5.2 Infra for 3T-class Pre-Training</a></span></span>
+§5.1.2)</span><label id="note-61" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Team et al. 2026b, Section 5.2 Infra for 3T-class Pre-Training</a></span></span>
 with pipeline, expert and data parallelism.</p>
 </section>
 <section id="evidence" class="core">
@@ -2826,8 +2826,7 @@ keeping it inside a server. Also the reference for pipeline schedules
 (4.3).</li>
 <li>Grattafiori et al., “The Llama 3 herd of
 models”<label id="note-66" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>,
-<a class="lec self" href="#context-parallelism-for-softmax-attention">§3</a>.3.2:
-the production layout, the mirrored chunks, and the reasons for
+§3.3.2: the production layout, the mirrored chunks, and the reasons for
 all-gather context parallelism.</li>
 <li>Gu et al.,
 “LoongTrain”<label id="note-67" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.18485" target="_blank" rel="noopener" data-title="LoongTrain: Efficient Training of Long-Sequence LLMs with Head-Context Parallelism" data-authors="Diandian Gu, Peng Sun, Qinghao Hu, and 11 others">Gu et al. 2024a</a>, <em>LoongTrain: Efficient Training of Long-Sequence LLMs with Head-Context Parallelism</em></span></span>
@@ -2844,8 +2843,7 @@ long contexts.</li>
 “LAGA”<label id="note-70" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.17644" target="_blank" rel="noopener" data-title="A Training-Memory Regression in MLA Sequence Parallelism: Why Megatron-Core Forbids Absorption, and LAGA – a Communication-Efficient Fix" data-authors="Changzheng Ma">Ma 2026</a>, <em>A Training-Memory Regression in MLA Sequence Parallelism: Why Megatron-Core Forbids Absorption, and LAGA – a Communication-Efficient Fix</em></span></span>,
 Kimi
 K3<label id="note-71" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener" data-title="Kimi K3: Open Frontier Intelligence" data-authors="Kimi Team, Tongtong Bai, Yifan Bai, and 399 others">Team et al. 2026b</a>, <em>Kimi K3: Open Frontier Intelligence</em></span></span>
-<a class="lec self" href="#context-parallelism-for-latent-sparse-and-linear-attention">§5</a>.1
-and Lin et al.,
+§5.1 and Lin et al.,
 “FlashQLA”<label id="note-72" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.32039" target="_blank" rel="noopener" data-title="FlashQLA: Efficient Context Parallelism for Gated DeltaNet" data-authors="Xi Lin, Chengruidong Zhang, Huiqiang Jiang, and 12 others">Lin et al. 2026a</a>, <em>FlashQLA: Efficient Context Parallelism for Gated DeltaNet</em></span></span>:
 context parallelism for latent attention and for linear-recurrent
 layers.</li>
@@ -2956,6 +2954,6 @@ layers.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-09 · 179 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-09 · 179 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -418,7 +418,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Low-precision training and kernels for asymmetric hardware</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>Formats, bytes per element and
 tensor-core rates as machine parameters are in 1.2
 <a class="lec self" href="#training-recipes">§3</a>. The kernel-language
@@ -3262,15 +3262,15 @@ languages. A different Triton kernel could be faster or slower.</li>
 <ul>
 <li><strong>For block scaling and the NVFP4 recipe:</strong> NVIDIA’s
 NVFP4 pretraining report,
-<a class="lec self" href="#training-recipes">§3</a>–<a class="lec self" href="#attention-kernels-from-flashattention-to-flashattention-4">§4</a>
+§3–<a class="lec self" href="#attention-kernels-from-flashattention-to-flashattention-4">§4</a>
 and appendix B, for the two-level scales, the 16×16 weight blocks, the
 Hadamard size, and the stochastic-rounding
 ablations<label id="note-75" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.25149" target="_blank" rel="noopener" data-title="Pretraining Large Language Models with NVFP4" data-authors="NVIDIA, Felix Abecassis, Anjulie Agrusa, and 87 others">NVIDIA et al. 2025b</a>, <em>Pretraining Large Language Models with NVFP4</em></span></span>.
 The Microscaling paper for the MX formats it starts
 from<label id="note-76" for="sn-246" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-246" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noopener" data-title="Microscaling Data Formats for Deep Learning" data-authors="Bita Darvish Rouhani, Ritchie Zhao, Ankit More, and 30 others">Rouhani et al. 2023</a>, <em>Microscaling Data Formats for Deep Learning</em></span></span>.</li>
 <li><strong>For FP8 at scale and the accumulator:</strong> DeepSeek-V3’s
-report, <a class="lec self" href="#training-recipes">§3</a>.3 and
-appendix B, for the 1×128 / 128×128 recipe, promotion to FP32 and the
+report, §3.3 and appendix B, for the 1×128 / 128×128 recipe, promotion
+to FP32 and the
 ablations<label id="note-77" for="sn-247" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-247" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>, <em>DeepSeek-V3 Technical Report</em></span></span>,
 read with the Insights paper’s account of the hardware it was designed
 around<label id="note-78" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener" data-title="Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures" data-authors="Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others">Zhao et al. 2025a</a>, <em>Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures</em></span></span>.</li>
@@ -3398,6 +3398,6 @@ gradient<sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63<
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.8 · 2026-12-09 · 242 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-09 · 242 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

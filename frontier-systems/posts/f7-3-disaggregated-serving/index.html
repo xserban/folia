@@ -416,7 +416,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Serving across machines</h1>
 <p class="subtitle">prefill–decode disaggregation, wide expert parallelism, and configuration search</p>
-<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>Other lectures own several topics
 that this one only points to:</p></details>
 <p><em>Reading time about 50 minutes at the default depth. Choose a
@@ -551,8 +551,7 @@ tabindex="0">decode</span> then runs one forward pass per output token,
 for every running request at once (7.1). The two have opposite limits.
 DistServe puts it in one example: <span class="claim"
 src="2401.09670v3#S2.SS1.p2">for a 13B LLM, computing the prefill of a
-512-token sequence makes an A100 near compute-bound (see
-<a class="lec self" href="#pool-sizing-and-placement">§3</a>.1). In
+512-token sequence makes an A100 near compute-bound (see §3.1). In
 contrast, despite processing only one new token per step, the decoding
 phase incurs a similar level of I/O to the prefill phase, making it
 constrained by the GPU’s memory
@@ -801,7 +800,7 @@ with numbers: <span class="claim" src="2401.11181v1#S1.p3">mixing
 prefill requests could result in a 10x slowdown, combining prefill and
 decode requests could lead to a 5x slowdown, and mixing decode requests
 with different lengths could take a 16% throughput hit (see
-<a class="lec self" href="#the-kv-transfer">§2</a>.2)</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.11181v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Hu et al. 2024d, Section 1 Introduction</a></span></span>.
+§2.2)</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.11181v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Hu et al. 2024d, Section 1 Introduction</a></span></span>.
 These measurements were on V100s with OPT-13B. The magnitudes depend on
 hardware and request lengths, the direction does not.</p>
 <p>Scheduling inside the engine does not fix it. <span class="claim"
@@ -1296,8 +1295,7 @@ data-def="A routing rule that sends each new request to the server with the leas
 tabindex="0">join the shortest queue</span>). When the workload drifts,
 the plan is recomputed: <span class="claim"
 src="2401.09670v3#S4.SS3.p4">the proposed algorithm runs in seconds
-(<a class="lec self" href="#configuration-search">§6</a>.5) and
-reloading LLM weights can be completed within
+(§6.5) and reloading LLM weights can be completed within
 minutes</span><sup class="sn-ref"><a href="#note-29" title="Zhong et al. 2024, Section 4.3 Online scheduling">29g</a></sup>.</p>
 <p>DistServe’s results depend on the baseline. Against vLLM on the
 chatbot workload it <span class="claim" src="2401.09670v3#S6.SS2.p3">can
@@ -2808,9 +2806,7 @@ AIConfigurator <a class="lec self" href="#the-kv-transfer">§2</a></td>
 Over 25 Gb/s Ethernet, keep each prefill–decode pair inside a node.</td>
 <td
 style="text-align: left;"><a class="lec self" href="#the-kv-transfer">§2</a>
-arithmetic, DistServe
-<a class="lec self" href="#limits-of-disaggregation">§4</a>.2, Splitwise
-§VI-A</td>
+arithmetic, DistServe §4.2, Splitwise §VI-A</td>
 </tr>
 <tr>
 <td style="text-align: left;">How to send</td>
@@ -2829,8 +2825,7 @@ TTFT, pipeline stages near capacity</td>
 <td style="text-align: left;">Decode parallelism</td>
 <td style="text-align: left;">Tensor parallelism to meet TPOT, pipeline
 or replicas beyond</td>
-<td style="text-align: left;">DistServe
-<a class="lec self" href="#pool-sizing-and-placement">§3</a>.2</td>
+<td style="text-align: left;">DistServe §3.2</td>
 </tr>
 <tr>
 <td style="text-align: left;">Pool sizes</td>
@@ -2850,8 +2845,7 @@ admission</td>
 parallelism (EP) as wide as the scale-up domain, one expert per GPU when
 the deployment allows, and two micro-batches to overlap the all-to-all
 where the network binds</td>
-<td style="text-align: left;">DeepSeek-V3
-<a class="lec self" href="#pool-sizing-and-placement">§3</a>.4, SGLang,
+<td style="text-align: left;">DeepSeek-V3 §3.4, SGLang,
 CloudMatrix384</td>
 </tr>
 <tr>
@@ -3035,16 +3029,14 @@ chunked pipeline parallelism for long prompts, and the overload
 behaviour of a production disaggregated service.</li>
 <li>DeepSeek-AI, “DeepSeek-V3 Technical
 Report”<label id="note-83" for="sn-263" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-263" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>, <em>DeepSeek-V3 Technical Report</em></span></span>,
-<a class="lec self" href="#pool-sizing-and-placement">§3</a>.4: the
-prefill and decode deployment of a wide-EP model, in two paragraphs
-each. Read with Zhao et
+§3.4: the prefill and decode deployment of a wide-EP model, in two
+paragraphs each. Read with Zhao et
 al.<label id="note-84" for="sn-264" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-264" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener" data-title="Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures" data-authors="Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others">Zhao et al. 2025a</a>, <em>Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures</em></span></span>,
-<a class="lec self" href="#the-kv-transfer">§2</a>.3 and
-<a class="lec self" href="#limits-of-disaggregation">§4</a>, for the
-bound on decode speed that the all-to-all sets.</li>
+§2.3 and <a class="lec self" href="#limits-of-disaggregation">§4</a>,
+for the bound on decode speed that the all-to-all sets.</li>
 <li>Zuo et al., “Serving Large Language Models on Huawei
 CloudMatrix384”<sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>,
-<a class="lec self" href="#pool-sizing-and-placement">§3</a>.5,
+§3.5,
 <a class="lec self" href="#limits-of-disaggregation">§4</a>–<a class="lec self" href="#wide-expert-parallelism-with-data-parallel-attention">§5</a>,
 and Table 6: a second wide-EP deployment, on a supernode, with ablations
 of the micro-batch pipeline and measured dispatch and combine times of
@@ -3056,9 +3048,8 @@ DeepEP on H800.</li>
 operator-level serving simulator and what the search finds. Then
 Guhathakurta et al.,
 “BLIS”<sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>,
-<a class="lec self" href="#the-kv-transfer">§2</a>.3 and
-<a class="lec self" href="#limits-of-disaggregation">§4</a>, for a
-comparison of the tools and their failure modes.</li>
+§2.3 and <a class="lec self" href="#limits-of-disaggregation">§4</a>,
+for a comparison of the tools and their failure modes.</li>
 </ul>
 </section>
 
@@ -3166,6 +3157,6 @@ comparison of the tools and their failure modes.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.6 · 2026-12-09 · 237 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-09 · 237 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

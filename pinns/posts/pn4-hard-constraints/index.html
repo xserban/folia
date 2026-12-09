@@ -411,7 +411,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Hard constraints, conservation, and symmetry</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The composite loss with soft
 boundary terms, collocation, and automatic differentiation are in
 <a class="lec" href="../pn1-pinn-residuals/index.html" title="pn1 Physics-informed networks: residuals, error, and stability">pn1</a>.
@@ -3326,14 +3326,12 @@ the boundary loss reached
 while the momentum loss stayed at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">10^{-2}</annotation></semantics></math>.
 None of the four values gave a physical stenotic flow, while the hard
-construction agreed with CFD. (Sun et al., Table 2 and
-<a class="lec self" href="#conservation-and-murrays-law-on-a-vessel-network">§4</a>.1.)</li>
+construction agreed with CFD. (Sun et al., Table 2 and §4.1.)</li>
 <li>It roughly conserved total energy although the measured data did
 not, because the real pendulum had a small amount of friction. The
 network assumes that a conserved quantity exists and cannot represent
 effects that violate it, so friction must be modelled separately.
-(Greydanus et al.,
-<a class="lec self" href="#conservation-by-construction-stream-functions-vector-potentials-and-projections">§3</a>.)</li>
+(Greydanus et al., §3.)</li>
 <li>It is a good approximation while two ratios of Bessel-function terms
 stay close to each other, which holds for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">\alpha R</annotation></semantics></math>
@@ -3412,20 +3410,14 @@ so that each node’s total conductance is at most 1. The update
 then exchanges potential pairwise. The reaction module subtracts its own
 output at the resting state, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℛ</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal R_\theta(0, 0) = (0, 0)</annotation></semantics></math>
-by construction. (Tran et al.,
-<a class="lec self" href="#conservation-by-construction-stream-functions-vector-potentials-and-projections">§3</a>.2
-and
-<a class="lec self" href="#conservation-by-construction-stream-functions-vector-potentials-and-projections">§3</a>.3.)</li>
+by construction. (Tran et al., §3.2 and §3.3.)</li>
 <li>Rollout errors 4.52, 16.1, and 23.3 mV, with one-step errors similar
 at 0.34 to 0.58 mV. In the ablation, replacing the constrained
 conductance head by a per-edge MLP or removing its constraints raised
 the rollout error only from 4.97 to 5.46 and 5.60 mV, but the net-charge
 imbalance reached 47.6% and 42.5% against −7.5% for PhysCARD: accurate
 trajectories can come from a physically invalid diffusion operator.
-(Tran et al.,
-<a class="lec self" href="#conservation-and-murrays-law-on-a-vessel-network">§4</a>.4
-and
-<a class="lec self" href="#conservation-and-murrays-law-on-a-vessel-network">§4</a>.5.)</li>
+(Tran et al., §4.4 and §4.5.)</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.4</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup></mrow><annotation encoding="application/x-tex">5.4\times10^{-7}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.1</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3.1\times10^{-1}</annotation></semantics></math>,
 and
@@ -3437,9 +3429,8 @@ inputs. Capacity was not the cause. (Gueyffier,
 <li>The curl model failed to advect the density accurately, while the
 Neural Conservation Law evolved it correctly. Both reached training
 losses of a similar order of magnitude, so the loss did not reveal the
-difference. (Richter-Powell et al.,
-<a class="lec self" href="#symmetry-equivariance-and-canonicalisation">§5</a>.2
-and the appendix on training losses.)</li>
+difference. (Richter-Powell et al., §5.2 and the appendix on training
+losses.)</li>
 </ol>
 </details>
 </section>
@@ -3548,6 +3539,6 @@ and the appendix on training losses.)</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-09 · 254 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-09 · 254 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

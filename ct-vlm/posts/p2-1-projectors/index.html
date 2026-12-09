@@ -454,7 +454,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Projectors and token compression</h1>
 <p class="subtitle">from 3D encoder features to language-model tokens</p>
-<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-preprocessing/index.html">P1.1 Preprocessing</a> · <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a>. <strong>Looks ahead to</strong> <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a> · <a class="lec" href="../p2-3-region-tokens/index.html">P2.3 Region tokens</a> · <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a>. <strong>Cited by</strong> <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a> · <a class="lec" href="../p2-3-region-tokens/index.html">P2.3 Region tokens</a> · <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a> · <a class="lec" href="../p3-1-backbones/index.html">P3.1 Backbones</a> · <a class="lec" href="../p3-2-adaptation/index.html">P3.2 Adaptation</a> · <a class="lec" href="../p3-3-failure-modes/index.html">P3.3 Failure modes</a> · <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a> · <a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a>.</p></details>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -866,8 +866,7 @@ src="2608.08713v1#S2.T1">640</span><sup class="sn-ref"><a href="#note-17" title=
 <td>8 × 16 × 16</td>
 <td><span class="claim"
 src="2404.00578v1#S6.SS1.p1">2,048</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup></td>
-<td>M3D
-<a class="lec self" href="#evidence-on-projector-choice">§6</a>.1</td>
+<td>M3D §6.1</td>
 </tr>
 <tr>
 <td>Merlin as released</td>
@@ -878,8 +877,7 @@ mm</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18
 <td>7 × 7 × 10</td>
 <td><span class="claim"
 src="2406.06512v2#S4.SS5.p4">490</span><label id="note-19" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06512v2#S4.SS5.p4" target="_blank" rel="noopener" title="paragraph S4.SS5.p4">Blankemeier et al. 2024, Section 4.5 Adapted Tasks</a></span></span></td>
-<td>Merlin
-<a class="lec self" href="#query-based-compression">§4</a>.5</td>
+<td>Merlin §4.5</td>
 </tr>
 </tbody>
 </table>
@@ -2431,12 +2429,11 @@ attributed to M3D comes from another group’s study, and (iv) BTB3D’s
 score in the controlled study is its own published number, not a
 re-test.</p>
 </div>
-<p>The table lists, for each system of the briefing’s
-<a class="lec self" href="#token-preserving-projectors">§2</a>.1 matrix
-that this lecture covers, the projector and the number of visual tokens
-the language model receives, as stated in its paper, and what the
-briefing says where the two differ. Token counts marked “derived” are
-our arithmetic from stated shapes.</p>
+<p>The table lists, for each system of the briefing’s §2.1 matrix that
+this lecture covers, the projector and the number of visual tokens the
+language model receives, as stated in its paper, and what the briefing
+says where the two differ. Token counts marked “derived” are our
+arithmetic from stated shapes.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -2567,9 +2564,8 @@ class="claim" src="2608.08713v1#S4.T7">41.4 macro F1 on
 CT-RATE</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>,
 a published value.</p>
 <details class="deep" id="the-briefings-four-operational-laws"><summary>The briefing’s four “operational laws” <span class="lvl-tag">Research level</span></summary>
-<p>The briefing’s
-<a class="lec self" href="#token-preserving-projectors">§2</a>.2
-condenses the evidence into four laws. Checked against the sources:</p>
+<p>The briefing’s §2.2 condenses the evidence into four laws. Checked
+against the sources:</p>
 <ol type="1">
 <li><em>“Moderate compression (8×) is nearly lossless under local
 spatial pooling.”</em> True for the two convolutional (CNN) encoders in
@@ -2895,6 +2891,6 @@ checks presence, size, and location.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.12 · 2026-12-09 · 241 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.13 · 2026-12-09 · 241 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

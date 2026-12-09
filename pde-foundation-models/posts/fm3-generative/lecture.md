@@ -1,6 +1,6 @@
 # Generative physics models: diffusion, flow matching, and constraints
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm3-generative/ · Version 0.8 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm3-generative/ · Version 0.9 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Huang et al. 2024, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on pn2, pn4, and pn5.*

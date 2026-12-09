@@ -1,6 +1,6 @@
 # Hybrid solvers, applications, and open problems
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm4-hybrid-open-problems/ · Version 0.8 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm4-hybrid-open-problems/ · Version 0.10 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Tran et al. 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 50 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on pn1 to pn6 and fm1 to fm3.*

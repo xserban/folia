@@ -1,6 +1,6 @@
 # Mid-training and long-context extension: recipes and effective context
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-midtraining-context/ · Version 0.8 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-midtraining-context/ · Version 0.10 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Mo et al. 2025, I Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 35 minutes at the default depth. This lecture builds on 2.3 §5–§6 (schedules and staged curricula), 3.1 §4 (rotary position embeddings and their extension) and 1.1 §2 (counting FLOPs).*
