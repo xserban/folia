@@ -238,6 +238,10 @@ nav.lecnav .next { text-align: right; }
 a.lec, a.ext { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a.lec:hover, a.ext:hover { text-decoration-thickness: 2px; }
 nav.lecnav a.lec { text-decoration: none; }
+/* a note that lists several places of one paper: each place has a letter, shown on its marker in the text */
+.sidenote-number.merged::after { content: counter(sidenote) "a"; }
+.sidenote .pl { font: 600 0.7rem var(--sans); color: var(--accent); margin-left: 0.15em; }
+sup.sn-ref a { text-decoration: none; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -425,7 +429,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Production systems for 3D CT vision–language models</h1>
 <p class="subtitle">data loading, distributed training, hospital serving, quantization audits and regulation</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-preprocessing/index.html">P1.1 Preprocessing</a> · <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a> · <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a> · <a class="lec" href="../p3-2-adaptation/index.html">P3.2 Adaptation</a> · <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-2-rl/index.html">P4.2 RL post-training</a> · <a class="lec" href="../p4-3-agents/index.html">P4.3 Agents</a> · <a class="lec" href="../p4-4-evaluation/index.html">P4.4 Evaluation</a>. <strong>Cited by</strong> <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-2-rl/index.html">P4.2 RL post-training</a> · <a class="lec" href="../p4-3-agents/index.html">P4.3 Agents</a> · <a class="lec" href="../p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>.</p></details>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -538,10 +542,10 @@ tabindex="0">mixed-precision training</span> with <span class="term"
 data-def="A gradient-based optimizer that keeps, for every trained parameter, a running average of its gradients (momentum) and of their squares (variance), and scales each update by them. AdamW adds weight decay applied separately from the gradient."
 tabindex="0">Adam</span>, <span class="claim"
 src="1910.02054v3#S3.SS1.p1">Adam requires storing two optimiser
-states</span><label id="note-2" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajbhandari et al. 2019</span>, <a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p1" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters">§3.1, ¶1</a>; <a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p2" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters">§3.1, ¶2</a></span></span>,
+states</span><label id="note-2" for="sn-3" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajbhandari et al. 2019</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p1" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p2" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters">§3.1, ¶2</a></span></span>,
 and <span class="claim" src="1910.02054v3#S3.SS1.p2">the mixed-precision
 optimiser keeps an fp32 copy of the
-parameters</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
+parameters</span><sup class="sn-ref"><a href="#note-2" title="Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters">2b</a></sup>,
 so each trained parameter costs 2 + 2 + 4 + 4 + 4 = 16 bytes.
 Llama-3.1-8B has 8.03 billion parameters
 (<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>),
@@ -809,21 +813,21 @@ intensity mapping) are done once and stored, and only the random steps
 dataset classes. <span class="claim"
 src="2211.02701v1#S2.SS7.SSS2.p3">CacheDataset provides the ability to
 cache deterministic operations in a pre-processing
-pipeline</span><label id="note-9" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cardoso et al. 2022</span>, <a href="https://arxiv.org/html/2211.02701v1#S2.SS7.SSS2.p3" target="_blank" rel="noopener" title="Cardoso et al. 2022, Section 2.7 Datasets and IO, ‘2.7.2 Extended dataset functionality’">§2.7.2, ¶3</a>; <a href="https://arxiv.org/html/2211.02701v1#S2.SS7.SSS2.p4" target="_blank" rel="noopener" title="Cardoso et al. 2022, Section 2.7 Datasets and IO, ‘2.7.2 Extended dataset functionality’">§2.7.2, ¶4</a></span></span>
+pipeline</span><label id="note-9" for="sn-12" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cardoso et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2211.02701v1#S2.SS7.SSS2.p3" target="_blank" rel="noopener" title="Cardoso et al. 2022, Section 2.7 Datasets and IO, ‘2.7.2 Extended dataset functionality’">§2.7.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2211.02701v1#S2.SS7.SSS2.p4" target="_blank" rel="noopener" title="Cardoso et al. 2022, Section 2.7 Datasets and IO, ‘2.7.2 Extended dataset functionality’">§2.7.2, ¶4</a></span></span>
 in RAM, and <span class="claim" src="2211.02701v1#S2.SS7.SSS2.p4">the
 use of PersistentDataset is recommended for 3D datasets or where the
 overall dataset size is much larger than
-RAM</span><sup class="sn-ref"><a href="#note-9" title="Same paper as note 9">9</a></sup>.
+RAM</span><sup class="sn-ref"><a href="#note-9" title="Cardoso et al. 2022, Section 2.7 Datasets and IO, ‘2.7.2 Extended dataset functionality’">9b</a></sup>.
 <span class="claim"
 src="url_monai-readthedocs-io-en-1-0-0-data-html#p8">LMDBDataset is
 PersistentDataset with an LMDB
-database</span><label id="note-10" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MONAI 1.0.0 documentation</span>, <a href="https://monai.readthedocs.io/en/1.0.0/data.html" target="_blank" rel="noopener" title="MONAI 1.0.0 documentation, Data, LMDBDataset">Data, LMDBDataset</a>; <a href="https://monai.readthedocs.io/en/1.0.0/data.html" target="_blank" rel="noopener" title="MONAI 1.0.0 documentation, Data, SmartCacheDataset">Data, SmartCacheDataset</a></span></span>
+database</span><label id="note-10" for="sn-14" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MONAI 1.0.0 documentation</span>, <span class="pl">a</span> <a href="https://monai.readthedocs.io/en/1.0.0/data.html" target="_blank" rel="noopener" title="MONAI 1.0.0 documentation, Data, LMDBDataset">Data, LMDBDataset</a>; <span class="pl">b</span> <a href="https://monai.readthedocs.io/en/1.0.0/data.html" target="_blank" rel="noopener" title="MONAI 1.0.0 documentation, Data, SmartCacheDataset">Data, SmartCacheDataset</a></span></span>
 as storage (LMDB, the Lightning Memory-Mapped Database, is an embedded
 key–value store), and SmartCacheDataset keeps a rotating subset in
 memory: <span class="claim"
 src="url_monai-readthedocs-io-en-1-0-0-data-html#p10">another thread is
 preparing replacement
-items</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.
+items</span><sup class="sn-ref"><a href="#note-10" title="MONAI 1.0.0 documentation, Data, SmartCacheDataset">10b</a></sup>.
 A MONAI workshop notebook states, of multi-thread versions of
 CacheDataset and LMDBDataset, that <span class="claim"
 src="url_02-monai-datasets-and-caching-ipynb#p66">enabling this could
@@ -993,7 +997,7 @@ bytes, 13.1 GiB per layer: in total 482 GiB for the 32 layers, of which
 <p>Korthikanti et al. derived the same quantity for a GPT layer: <span
 class="claim" src="2205.05198v1#S4.SS1.p5">the memory required to store
 the activations for a single layer of a transformer network is sbh(34 +
-5as/h)</span><label id="note-21" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Korthikanti et al. 2022</span>, <a href="https://arxiv.org/html/2205.05198v1#S4.SS1.p5" target="_blank" rel="noopener" title="Korthikanti et al. 2022, Section 4.1 Activations Memory Per Transformer Layer">§4.1, ¶5</a>; <a href="https://arxiv.org/html/2205.05198v1#S5.p4" target="_blank" rel="noopener" title="Korthikanti et al. 2022, Section 5 Selective Activation Recomputation">§5, ¶4</a></span></span>,
+5as/h)</span><label id="note-21" for="sn-27" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Korthikanti et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2205.05198v1#S4.SS1.p5" target="_blank" rel="noopener" title="Korthikanti et al. 2022, Section 4.1 Activations Memory Per Transformer Layer">§4.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2205.05198v1#S5.p4" target="_blank" rel="noopener" title="Korthikanti et al. 2022, Section 5 Selective Activation Recomputation">§5, ¶4</a></span></span>,
 where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
 is the sequence length,
@@ -1011,7 +1015,7 @@ src="2205.05198v1#S5.p4"><math display="inline" xmlns="http://www.w3.org/1998/Ma
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>12288</mn></mrow><annotation encoding="application/x-tex">h=12288</annotation></semantics></math>
 and as a result
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>a</mi><mi>s</mi><mi>/</mi><mi>h</mi><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">5as/h=80</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>a</mi><mi>s</mi><mi>/</mi><mi>h</mi><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">5as/h=80</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-21" title="Korthikanti et al. 2022, Section 5 Selective Activation Recomputation">21b</a></sup>,
 against 34 for the rest of the layer. For a CT sequence on Llama-3.1-8B,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>a</mi><mi>s</mi><mi>/</mi><mi>h</mi><mo>=</mo><mn>5</mn><mo>⋅</mo><mn>32</mn><mo>⋅</mo><mn>14</mn><mo>,</mo><mn>848</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>096</mn><mo>=</mo><mn>580</mn></mrow><annotation encoding="application/x-tex">5as/h = 5 \cdot 32 \cdot 14{,}848 / 4{,}096 = 580</annotation></semantics></math>:
 the attention term is 94% of the total, so a CT VLM’s training sequence
@@ -1041,12 +1045,12 @@ block in fast on-chip memory. <span class="claim"
 src="2205.14135v2#S3.SS1.p4">One of our goals is to not store
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^{2})</annotation></semantics></math>
 intermediate values for the backward
-pass.</span><label id="note-22" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dao et al. 2022</span>, <a href="https://arxiv.org/html/2205.14135v2#S3.SS1.p4" target="_blank" rel="noopener" title="Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation">§3.1, ¶4</a>; <a href="https://arxiv.org/html/2205.14135v2#S1.p4" target="_blank" rel="noopener" title="Dao et al. 2022, Section 1 Introduction">§1, ¶4</a></span></span>
+pass.</span><label id="note-22" for="sn-29" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dao et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2205.14135v2#S3.SS1.p4" target="_blank" rel="noopener" title="Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation">§3.1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2205.14135v2#S1.p4" target="_blank" rel="noopener" title="Dao et al. 2022, Section 1 Introduction">§1, ¶4</a></span></span>
 Instead, <span class="claim" src="2205.14135v2#S1.p4">we store the
 softmax normalisation factor from the forward pass to quickly recompute
 attention on-chip in the backward pass, which is faster than the
 standard approach of reading the intermediate attention matrix from
-HBM</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note 22">22</a></sup>
+HBM</span><sup class="sn-ref"><a href="#note-22" title="Dao et al. 2022, Section 1 Introduction">22b</a></sup>
 (HBM, high-bandwidth memory, is the GPU’s main memory). FlashAttention-2
 keeps one statistic per row where the first version kept two: it uses
 <span class="claim" src="2307.08691v1#S3.SS1.SSS2.p1">only the row-wise
@@ -1203,11 +1207,11 @@ activations.</p>
 <p>QLoRA stores the frozen weights in 4 bits and <span class="claim"
 src="2305.14314v1#abstract">backpropagates gradients through a frozen,
 4-bit quantised pretrained language model into Low Rank Adapters
-(LoRA)</span><label id="note-30" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dettmers et al. 2023</span>, <a href="https://arxiv.org/html/2305.14314v1#abstract" target="_blank" rel="noopener" title="Dettmers et al. 2023, abstract">abstract</a>; <a href="https://arxiv.org/html/2305.14314v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="Dettmers et al. 2023, Section 3 QLoRA Finetuning, ‘Double Quantization’">§3 (paragraph heading 2), ¶2</a></span></span>.
+(LoRA)</span><label id="note-30" for="sn-38" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dettmers et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2305.14314v1#abstract" target="_blank" rel="noopener" title="Dettmers et al. 2023, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2305.14314v1#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="Dettmers et al. 2023, Section 3 QLoRA Finetuning, ‘Double Quantization’">§3 (paragraph heading 2), ¶2</a></span></span>.
 With its double quantisation the quantisation constants cost <span
 class="claim"
 src="2305.14314v1#S3.SS0.SSS0.Px2.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><mn>64</mn><mo>+</mo><mn>32</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>64</mn><mo>⋅</mo><mn>256</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.127</mn></mrow><annotation encoding="application/x-tex">8/64+32/(64\cdot 256)=0.127</annotation></semantics></math>
-bits</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>
+bits</span><sup class="sn-ref"><a href="#note-30" title="Dettmers et al. 2023, Section 3 QLoRA Finetuning, ‘Double Quantization’">30b</a></sup>
 per parameter, so a 4-bit weight costs 4.127 bits. With the linear
 layers at 4.127 bits and the embeddings kept in BF16, the 8B model’s
 states fall to 5.9 GiB, and the activations again stay as they were.</p>
@@ -1295,10 +1299,10 @@ tokens it attends to. Two designs exist.</p>
 GPUs while each GPU computes attention for its own queries, <span
 class="claim" src="2310.01889v4#abstract">fully overlapping the
 communication of key-value blocks with the computation of blockwise
-attention</span><label id="note-34" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2023d</span>, <a href="https://arxiv.org/html/2310.01889v4#abstract" target="_blank" rel="noopener" title="Liu et al. 2023d, abstract">abstract</a>; <a href="https://arxiv.org/html/2310.01889v4#S1.p6" target="_blank" rel="noopener" title="Liu et al. 2023d, Section 1 Introduction">§1, ¶6</a></span></span>.
+attention</span><label id="note-34" for="sn-43" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2023d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2310.01889v4#abstract" target="_blank" rel="noopener" title="Liu et al. 2023d, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2310.01889v4#S1.p6" target="_blank" rel="noopener" title="Liu et al. 2023d, Section 1 Introduction">§1, ¶6</a></span></span>.
 This <span class="claim" src="2310.01889v4#S1.p6">allows the context
 length to scale linearly with the number of
-devices</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.</li>
+devices</span><sup class="sn-ref"><a href="#note-34" title="Liu et al. 2023d, Section 1 Introduction">34b</a></sup>.</li>
 <li><em>DeepSpeed-Ulysses</em> redistributes before attention: <span
 class="claim" src="2309.14509v2#S1.p4">it employs all-to-all
 communication collective on the partitioned queries, keys and values
@@ -1507,13 +1511,13 @@ GPUs</span><label id="note-48" for="sn-62" class="margin-toggle sidenote-number"
 reports the most: <span class="claim"
 src="2608.08713v1#S1.SS0.SSS2.p1">approximately 60,000 A100 and 6,000
 H100 GPU-hours in
-total</span><label id="note-49" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <a href="https://arxiv.org/html/2608.08713v1#S1.SS0.SSS2.p1" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 1 Introduction, ‘1.0.2 Encoder, Projector, and Language Model’">§1.2, ¶1</a>; <a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p2" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 3.3 Training Setup">§3.3, ¶2</a></span></span>
+total</span><label id="note-49" for="sn-63" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.08713v1#S1.SS0.SSS2.p1" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 1 Introduction, ‘1.0.2 Encoder, Projector, and Language Model’">§1.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p2" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 3.3 Training Setup">§3.3, ¶2</a></span></span>
 for its sweep, <span class="claim"
 src="2608.08713v1#S3.SS3.p2">individual runs using between 4 and 12
-GPUs</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>,
+GPUs</span><sup class="sn-ref"><a href="#note-49" title="Suprijadi et al. 2026, Section 3.3 Training Setup">49b</a></sup>,
 and <span class="claim" src="2608.08713v1#S3.SS3.p2">the single longest
 training run was the Primus MLP baseline, requiring roughly 240 H100
-GPU-hours</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.</p>
+GPU-hours</span><sup class="sn-ref"><a href="#note-49" title="Suprijadi et al. 2026, Section 3.3 Training Setup">49b</a></sup>.</p>
 <p>For comparison, one epoch over NV-Reason-CT’s <span class="claim"
 src="2609.27511v2#S4.SS2.p1">approximately 550,000 structured multimodal
 instruction
@@ -1547,17 +1551,17 @@ systems handle by moving the model between them.</p>
 <p>Group relative policy optimisation (GRPO) <span class="claim"
 src="2402.03300v3#S4.F4">foregoes the value model, instead estimating
 the baseline from group
-scores</span><label id="note-51" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shao et al. 2024</span>, <a href="https://arxiv.org/html/2402.03300v3#S4.F4" target="_blank" rel="noopener" title="Shao et al. 2024, Figure 4">Figure 4 (§4)</a>; <a href="https://arxiv.org/html/2402.03300v3#S4.SS1.SSS1.p2" target="_blank" rel="noopener" title="Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’">§4.1.1, ¶2</a>; <a href="https://arxiv.org/html/2402.03300v3#S4.SS1.SSS2.p1" target="_blank" rel="noopener" title="Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.2 Outcome Supervision RL with GRPO’">§4.1.2, ¶1</a></span></span>:
+scores</span><label id="note-51" for="sn-67" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shao et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2402.03300v3#S4.F4" target="_blank" rel="noopener" title="Shao et al. 2024, Figure 4">Figure 4 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2402.03300v3#S4.SS1.SSS1.p2" target="_blank" rel="noopener" title="Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’">§4.1.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2402.03300v3#S4.SS1.SSS2.p1" target="_blank" rel="noopener" title="Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.2 Outcome Supervision RL with GRPO’">§4.1.2, ¶1</a></span></span>:
 <span class="claim" src="2402.03300v3#S4.SS1.SSS1.p2">for each question
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
 GRPO samples a group of outputs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>o</mi><mn>1</mn></msub><mo>,</mo><msub><mi>o</mi><mn>2</mn></msub><mo>,</mo><mi>⋯</mi><mo>,</mo><msub><mi>o</mi><mi>G</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{o_{1},o_{2},\cdots,o_{G}\}</annotation></semantics></math>
 from the old
-policy</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>,
+policy</span><sup class="sn-ref"><a href="#note-51" title="Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’">51b</a></sup>,
 and <span class="claim" src="2402.03300v3#S4.SS1.SSS2.p1">these rewards
 are normalised by subtracting the group average and dividing by the
 group standard
-deviation</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.
+deviation</span><sup class="sn-ref"><a href="#note-51" title="Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.2 Outcome Supervision RL with GRPO’">51c</a></sup>.
 <a class="lec" href="../p4-2-rl/index.html" title="P4.2 RL post-training">P4.2</a>
 covers the objective and the rewards used for radiology reports. Here we
 count what generating the group costs.</p>
@@ -1649,20 +1653,20 @@ training it. HybridFlow describes the dataflow as <span class="claim"
 src="2409.19256v2#S2.SS1.p7">training (one forward pass, one backward
 pass and model update), inference (one forward pass) and generation
 (auto-regressive generation with multiple forward
-passes)</span><label id="note-55" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sheng et al. 2024</span>, <a href="https://arxiv.org/html/2409.19256v2#S2.SS1.p7" target="_blank" rel="noopener" title="Sheng et al. 2024, 2.1. Reinforcement Learning from Human Feedback">§2.1, ¶7</a>; <a href="https://arxiv.org/html/2409.19256v2#S2.SS3.p2" target="_blank" rel="noopener" title="Sheng et al. 2024, 2.3. RLHF Characteristics">§2.3, ¶2</a>; <a href="https://arxiv.org/html/2409.19256v2#abstract" target="_blank" rel="noopener" title="Sheng et al. 2024, abstract">abstract</a></span></span>.
+passes)</span><label id="note-55" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sheng et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.19256v2#S2.SS1.p7" target="_blank" rel="noopener" title="Sheng et al. 2024, 2.1. Reinforcement Learning from Human Feedback">§2.1, ¶7</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.19256v2#S2.SS3.p2" target="_blank" rel="noopener" title="Sheng et al. 2024, 2.3. RLHF Characteristics">§2.3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2409.19256v2#abstract" target="_blank" rel="noopener" title="Sheng et al. 2024, abstract">abstract</a></span></span>.
 The two phases favour different layouts: <span class="claim"
 src="2409.19256v2#S2.SS3.p2">using the same parallelism strategy (e.g.,
 the same MP size) for generation can lead to underutilisation of GPU
 computation resources due to its memory-bound
-nature</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>
+nature</span><sup class="sn-ref"><a href="#note-55" title="Sheng et al. 2024, 2.3. RLHF Characteristics">55b</a></sup>
 (MP: model parallelism), so HybridFlow adds <span class="claim"
 src="2409.19256v2#abstract">a 3D-HybridEngine for efficient actor model
 resharding between training and generation
-phases</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
+phases</span><sup class="sn-ref"><a href="#note-55" title="Sheng et al. 2024, abstract">55c</a></sup>.
 GRPO removes the value model that PPO trains, but it <span class="claim"
 src="2402.03300v3#S4.SS1.SSS1.p2">regularises by directly adding the KL
 divergence between the trained policy and the reference policy to the
-loss</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>,
+loss</span><sup class="sn-ref"><a href="#note-51" title="Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’">51b</a></sup>,
 which requires a frozen reference copy of the weights: for Llama-3.1-8B
 another 16 GB in BF16, or a share of it under sharding (our derivation).
 The penalty is optional: NV-Reason-CT’s <span class="claim"
@@ -1760,41 +1764,41 @@ src="url_ihe-net-uploadedfiles-documents-radiology-ihe-rad-suppl-air#p42">addres
 the capture, distribution, and display of medical imaging analysis
 results. The central use case involves results generated by artificial
 intelligence (AI Model)
-algorithms.</span><label id="note-57" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Integrating the Healthcare Enterprise</span>, <a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="Integrating the Healthcare Enterprise, Introduction to This Supplement 200">Introduction to This Supplement 200</a>; <a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="Integrating the Healthcare Enterprise, Foreword">Foreword</a>; <a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="Integrating the Healthcare Enterprise, Section 49.4.1.1 Result Primitives 480">Section 49.4.1.1 Result Primitives 480</a>; <a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="Integrating the Healthcare Enterprise, Section 49.4.2.2.1 Auxiliary Usage Use Case Description 815">Section 49.4.2.2.1 Auxiliary Usage Use Case Description 815</a>; <a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="Integrating the Healthcare Enterprise, Closed Issues 270">Closed Issues 270</a></span></span>
+algorithms.</span><label id="note-57" for="sn-80" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Integrating the Healthcare Enterprise</span>, <span class="pl">a</span> <a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="Integrating the Healthcare Enterprise, Introduction to This Supplement 200">Introduction to This Supplement 200</a>; <span class="pl">b</span> <a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="Integrating the Healthcare Enterprise, Foreword">Foreword</a>; <span class="pl">c</span> <a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="Integrating the Healthcare Enterprise, Section 49.4.1.1 Result Primitives 480">Section 49.4.1.1 Result Primitives 480</a>; <span class="pl">d</span> <a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="Integrating the Healthcare Enterprise, Section 49.4.2.2.1 Auxiliary Usage Use Case Description 815">Section 49.4.2.2.1 Auxiliary Usage Use Case Description 815</a>; <span class="pl">e</span> <a href="https://www.ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_AIR.pdf" target="_blank" rel="noopener" title="Integrating the Healthcare Enterprise, Closed Issues 270">Closed Issues 270</a></span></span>
 Among its design considerations, <span class="claim"
 src="url_ihe-net-uploadedfiles-documents-radiology-ihe-rad-suppl-air#p44">the
 results need to be presented to radiologists in their reading
-environment</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>,
+environment</span><sup class="sn-ref"><a href="#note-57" title="Integrating the Healthcare Enterprise, Introduction to This Supplement 200">57a</a></sup>,
 and radiologists <span class="claim"
 src="url_ihe-net-uploadedfiles-documents-radiology-ihe-rad-suppl-air#p46">expect
 them to supplement (rather than replace) traditional image analysis
-results</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+results</span><sup class="sn-ref"><a href="#note-57" title="Integrating the Healthcare Enterprise, Introduction to This Supplement 200">57a</a></sup>.
 The current revision <span class="claim"
 src="url_ihe-net-uploadedfiles-documents-radiology-ihe-rad-suppl-air#p14">is
 published on August 8, 2025 for trial
-implementation</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>,
+implementation</span><sup class="sn-ref"><a href="#note-57" title="Integrating the Healthcare Enterprise, Foreword">57b</a></sup>,
 a status that precedes final text. The profile stores results as DICOM
 objects in the existing archive, composed from a fixed set of
 primitives: <span class="claim"
 src="url_ihe-net-uploadedfiles-documents-radiology-ihe-rad-suppl-air#p225">the
 primitives include things like measurements, qualitative findings,
 locations, and segmented
-regions</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+regions</span><sup class="sn-ref"><a href="#note-57" title="Integrating the Healthcare Enterprise, Section 49.4.1.1 Result Primitives 480">57c</a></sup>.
 Among the consumers of these results it names <span class="claim"
 src="url_ihe-net-uploadedfiles-documents-radiology-ihe-rad-suppl-air#p340">report
 creation systems that use result contents to populate fields in a draft
 imaging
-report</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+report</span><sup class="sn-ref"><a href="#note-57" title="Integrating the Healthcare Enterprise, Section 49.4.2.2.1 Auxiliary Usage Use Case Description 815">57d</a></sup>.
 The profile leaves the report text itself outside its scope. Asked
 whether to include report snippets, a <span class="claim"
 src="url_ihe-net-uploadedfiles-documents-radiology-ihe-rad-suppl-air#t5">text
 rendering of a result for inclusion in a
-report</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>,
+report</span><sup class="sn-ref"><a href="#note-57" title="Integrating the Healthcare Enterprise, Closed Issues 270">57e</a></sup>,
 its authors answered that this is out of scope, and <span class="claim"
 src="url_ihe-net-uploadedfiles-documents-radiology-ihe-rad-suppl-air#p63">this
 profile introduces no changes to current practices for encoding findings
 into reports and medical
-records</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+records</span><sup class="sn-ref"><a href="#note-57" title="Integrating the Healthcare Enterprise, Introduction to This Supplement 200">57a</a></sup>.
 The standard therefore covers structured findings, measurements, and
 segmentations, but not the drafted text, which is one more argument for
 generating structured findings alongside the text
@@ -1803,11 +1807,11 @@ generating structured findings alongside the text
 review states that <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p3">no
 deployed system generates complete radiology reports from raw imaging
-volumes</span><label id="note-58" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">5C Network report 2026</span>, <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="5C Network report 2026, abstract">abstract</a>; <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="5C Network report 2026, Section 5.1 Characterizing the Gap">Section 5.1 Characterizing the Gap</a></span></span>
+volumes</span><label id="note-58" for="sn-88" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">5C Network report 2026</span>, <span class="pl">a</span> <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="5C Network report 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="5C Network report 2026, Section 5.1 Characterizing the Gap">Section 5.1 Characterizing the Gap</a></span></span>
 and that <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p35">no
 FDA-cleared system generates complete radiology reports
-autonomously</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
+autonomously</span><sup class="sn-ref"><a href="#note-58" title="5C Network report 2026, Section 5.1 Characterizing the Gap">58b</a></sup>.
 A 3D CT report generator is therefore engineered today as a drafting aid
 with a person at stage 7.</p>
 <h3 id="latency">Latency</h3>
@@ -1915,16 +1919,16 @@ clinical evidence, in brief: in a study of five 7–8B text models, <span
 class="claim" src="2609.22216v1#Sx5.SSx1.p1">across all five models and
 the three MCQ-style benchmarks (MedQA, MedMCQA, Med-HALT), INT8 GPTQ
 degradation never exceeds −1.9% relative to the FP16
-baseline</span><label id="note-66" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Twagirayezu and Mitra 2026</span>, <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx1.p1" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, INT8 GPTQ Preserves Performance on MCQ Benchmarks">unnumbered section 5.1, ¶1</a>; <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx2.p1" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal">unnumbered section 5.2, ¶1</a>; <a href="https://arxiv.org/html/2609.22216v1#Sx7.p2" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, Conclusion">unnumbered section 7, ¶2</a></span></span>,
+baseline</span><label id="note-66" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Twagirayezu and Mitra 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx1.p1" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, INT8 GPTQ Preserves Performance on MCQ Benchmarks">unnumbered section 5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx2.p1" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal">unnumbered section 5.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.22216v1#Sx7.p2" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, Conclusion">unnumbered section 7, ¶2</a></span></span>,
 while under INT4 <span class="claim" src="2609.22216v1#Sx5.SSx2.p1">on
 MedMCQA, degradation ranges from −19.7% (BioMistral-7B) to +0.0%
-(Meditron-7B)</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>.
+(Meditron-7B)</span><sup class="sn-ref"><a href="#note-66" title="Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal">66b</a></sup>.
 The authors conclude that <span class="claim"
 src="2609.22216v1#Sx7.p2">INT8 GPTQ can be broadly recommended; INT4
 deployment and any attempt to recover its losses require empirical
 validation against every clinical task and evaluation format the model
 will encounter, not just multiple-choice
-accuracy</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>.
+accuracy</span><sup class="sn-ref"><a href="#note-66" title="Twagirayezu and Mitra 2026, Conclusion">66c</a></sup>.
 This section turns that conclusion into a list of measurements.</p>
 <h3 id="audit-items">Audit items</h3>
 <p>Each row names a measurement and the evidence that it can move when
@@ -1999,28 +2003,28 @@ most 0.006 (below)</td>
 <p>The sources of the rows, in order. On HealthBench, <span
 class="claim" src="2609.22216v1#Sx5.SSx2.p3">Llama-3.1-8B loses −23.0%
 overall (from 0.494 to
-0.380)</span><label id="note-67" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Twagirayezu and Mitra 2026</span>, <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx2.p3" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal">unnumbered section 5.2, ¶3</a>; <a href="https://arxiv.org/html/2609.22216v1#Sx5.T1" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, Table 1">Table 1 (unnumbered section 5)</a>; <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx1.p2" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, INT8 GPTQ Preserves Performance on MCQ Benchmarks">unnumbered section 5.1, ¶2</a>; <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx4.p2" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, HealthBench: Open-Ended Generation and Risk Stratification">unnumbered section 5.4, ¶2</a>; <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx5.p4" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, MedSafetyBench: Harmful Request Refusal">unnumbered section 5.5, ¶4</a></span></span>,
+0.380)</span><label id="note-67" for="sn-102" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Twagirayezu and Mitra 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx2.p3" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal">unnumbered section 5.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.22216v1#Sx5.T1" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, Table 1">Table 1 (unnumbered section 5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx1.p2" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, INT8 GPTQ Preserves Performance on MCQ Benchmarks">unnumbered section 5.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx4.p2" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, HealthBench: Open-Ended Generation and Risk Stratification">unnumbered section 5.4, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx5.p4" target="_blank" rel="noopener" title="Twagirayezu and Mitra 2026, MedSafetyBench: Harmful Request Refusal">unnumbered section 5.5, ¶4</a></span></span>,
 and its INT4 MedMCQA change is in <span class="claim"
 src="2609.22216v1#Sx5.T1">Table 1: 0.178 → 0.158,
-−11.2%</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.
+−11.2%</span><sup class="sn-ref"><a href="#note-67" title="Twagirayezu and Mitra 2026, Table 1">67b</a></sup>.
 <span class="claim" src="2609.22216v1#Sx5.SSx2.p3">Qwen2.5-7B shows a
 smaller overall drop (−3.0%) but its emergency subgroup degrades by
 −26.8% under INT4 (from 0.289 to
-0.212)</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>,
+0.212)</span><sup class="sn-ref"><a href="#note-67" title="Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal">67a</a></sup>,
 and even under INT8 <span class="claim"
 src="2609.22216v1#Sx5.SSx1.p2">Qwen2.5-7B shows −9.4% INT8 degradation
 on emergency
-scenarios</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.
+scenarios</span><sup class="sn-ref"><a href="#note-67" title="Twagirayezu and Mitra 2026, INT8 GPTQ Preserves Performance on MCQ Benchmarks">67c</a></sup>.
 The authors <span class="claim" src="2609.22216v1#Sx5.SSx4.p2">treat
 this finding as a preliminary signal warranting targeted follow-up
 rather than a definitive
-result</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>
+result</span><sup class="sn-ref"><a href="#note-67" title="Twagirayezu and Mitra 2026, HealthBench: Open-Ended Generation and Risk Stratification">67d</a></sup>
 because the subgroup has 19 items. On safety, <span class="claim"
 src="2609.22216v1#Sx5.SSx5.p4">Qwen2.5-7B loses 17.8% of its refusal
 rate under INT4 (0.373 → 0.307), notable because Qwen2.5-7B was also the
 most accuracy-robust model on MCQ benchmarks, demonstrating that
 accuracy robustness does not predict safety
-robustness</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.</p>
+robustness</span><sup class="sn-ref"><a href="#note-67" title="Twagirayezu and Mitra 2026, MedSafetyBench: Harmful Request Refusal">67e</a></sup>.</p>
 <p>On rationales, an explanation-aware study quantised weights,
 activations, and KV cache to 4 bits (W4A4KV4) with OSTQuant, a
 post-training method that learns transformations of the weights during
@@ -2028,21 +2032,21 @@ calibration. It found, for four 7–8B models, that <span class="claim"
 src="acl_2026.emnlp-main.1828#p4">while a same-calibration OSTQuant
 baseline preserves task accuracy, it can substantially weaken
 answer-supporting
-rationales</span><label id="note-68" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">When Quantization Preserves Accuracy but Not Evidence: Expla</span>, <a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="When Quantization Preserves Accuracy but Not Evidence: Expla, abstract">abstract</a>; <a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="When Quantization Preserves Accuracy but Not Evidence: Expla, Section 6.1 Answer Preservation and Rationale Reconstruction">Section 6.1 Answer Preservation and Rationale Reconstruction</a></span></span>:
+rationales</span><label id="note-68" for="sn-108" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">When Quantization Preserves Accuracy but Not Evidence: Expla</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="When Quantization Preserves Accuracy but Not Evidence: Expla, abstract">abstract</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2026.emnlp-main.1828.pdf" target="_blank" rel="noopener" title="When Quantization Preserves Accuracy but Not Evidence: Expla, Section 6.1 Answer Preservation and Rationale Reconstruction">Section 6.1 Answer Preservation and Rationale Reconstruction</a></span></span>:
 <span class="claim" src="acl_2026.emnlp-main.1828#p60">on MedExpQA,
 OSTQuant raises average accuracy from 31.80 to 36.80 but reduces
 full-precision agreement to
-48.66</span><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>,
+48.66</span><sup class="sn-ref"><a href="#note-68" title="When Quantization Preserves Accuracy but Not Evidence: Expla, Section 6.1 Answer Preservation and Rationale Reconstruction">68b</a></sup>,
 and on predicted-answer reconstruction (PredRec: the share of the
 model’s rationales, stripped of answer labels, from which the model
 recovers its own answer), its <span class="claim"
 src="acl_2026.emnlp-main.1828#p61">average PredRec drops from the
 full-precision value of 90.40 to 56.54, even though its accuracy
-increases</span><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>.
+increases</span><sup class="sn-ref"><a href="#note-68" title="When Quantization Preserves Accuracy but Not Evidence: Expla, Section 6.1 Answer Preservation and Rationale Reconstruction">68b</a></sup>.
 These are averages over the four models on MedExpQA, the most affected
 of the study’s three benchmarks. On the other two, <span class="claim"
 src="acl_2026.emnlp-main.1828#p61">OSTQuant causes less severe rationale
-degradation</span><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>.
+degradation</span><sup class="sn-ref"><a href="#note-68" title="When Quantization Preserves Accuracy but Not Evidence: Expla, Section 6.1 Answer Preservation and Rationale Reconstruction">68b</a></sup>.
 That setting is more aggressive than weight-only INT4
 (<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).</p>
 <p>On calibration, a study of three 7B Mistral variants (a base model,
@@ -2075,40 +2079,40 @@ networks, not report-generation encoders. It separates simulated from
 real quantisation: with simulated (“fake”) quantisation <span
 class="claim" src="2501.17343v1#S1.p4">there are no actual reductions in
 model size or meaningful improvements in real-world inference
-speed</span><label id="note-72" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qu et al. 2025</span>, <a href="https://arxiv.org/html/2501.17343v1#S1.p4" target="_blank" rel="noopener" title="Qu et al. 2025, Section 1 Introduction">§1, ¶4</a>; <a href="https://arxiv.org/html/2501.17343v1#S4.SS1.p3" target="_blank" rel="noopener" title="Qu et al. 2025, Section 4.1 Dataset">§4.1, ¶3</a>; <a href="https://arxiv.org/html/2501.17343v1#S3.T1" target="_blank" rel="noopener" title="Qu et al. 2025, Table 1">Table 1 (§3)</a>; <a href="https://arxiv.org/html/2501.17343v1#S1.p7" target="_blank" rel="noopener" title="Qu et al. 2025, Section 1 Introduction">§1, ¶7</a>; <a href="https://arxiv.org/html/2501.17343v1#S0.F1" target="_blank" rel="noopener" title="Qu et al. 2025, Figure 1">Figure 1</a>; <a href="https://arxiv.org/html/2501.17343v1#S4.SS2.p1" target="_blank" rel="noopener" title="Qu et al. 2025, Section 4.2 Implementation Details">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2501.17343v1#S5.p4" target="_blank" rel="noopener" title="Qu et al. 2025, Section 5 Discussion">§5, ¶4</a></span></span>,
+speed</span><label id="note-72" for="sn-115" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qu et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.17343v1#S1.p4" target="_blank" rel="noopener" title="Qu et al. 2025, Section 1 Introduction">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.17343v1#S4.SS1.p3" target="_blank" rel="noopener" title="Qu et al. 2025, Section 4.1 Dataset">§4.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.17343v1#S3.T1" target="_blank" rel="noopener" title="Qu et al. 2025, Table 1">Table 1 (§3)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2501.17343v1#S1.p7" target="_blank" rel="noopener" title="Qu et al. 2025, Section 1 Introduction">§1, ¶7</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2501.17343v1#S0.F1" target="_blank" rel="noopener" title="Qu et al. 2025, Figure 1">Figure 1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2501.17343v1#S4.SS2.p1" target="_blank" rel="noopener" title="Qu et al. 2025, Section 4.2 Implementation Details">§4.2, ¶1</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2501.17343v1#S5.p4" target="_blank" rel="noopener" title="Qu et al. 2025, Section 5 Discussion">§5, ¶4</a></span></span>,
 whereas real INT8 engines built with TensorRT for seven 3D segmentation
 models (six on CT, one on brain MRI, since <span class="claim"
 src="2501.17343v1#S4.SS1.p3">the Whole Brain Segmentation Dataset
 combines 4,859 T1-weighted (T1w) MRI
-volumes</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>)
+volumes</span><sup class="sn-ref"><a href="#note-72" title="Qu et al. 2025, Section 4.1 Dataset">72b</a></sup>)
 gave, <span class="claim" src="2501.17343v1#S3.T1">compared with their
 FP32
-counterparts</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>,
+counterparts</span><sup class="sn-ref"><a href="#note-72" title="Qu et al. 2025, Table 1">72c</a></sup>,
 a <span class="claim" src="2501.17343v1#S1.p7">measurable reduction in
 model size (2.42× to 3.85×) and inference latency (2.05× to 2.66×),
 without compromising
-performance</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.
+performance</span><sup class="sn-ref"><a href="#note-72" title="Qu et al. 2025, Section 1 Introduction">72d</a></sup>.
 For example, <span class="claim" src="2501.17343v1#S0.F1">U-Net’s model
 size shrinks from 23.11 MB to 6.61 MB, and its inference latency drops
 from 2.62 ms to 1.05 ms, while maintaining the same mean Dice Score
 (mDSC) of
-0.822</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.
+0.822</span><sup class="sn-ref"><a href="#note-72" title="Qu et al. 2025, Figure 1">72e</a></sup>.
 Mean Dice fell in five of the seven models, by at most 0.006, for
 nnU-Net: <span class="claim" src="2501.17343v1#S3.T1">0.901 to
-0.895</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.
+0.895</span><sup class="sn-ref"><a href="#note-72" title="Qu et al. 2025, Table 1">72c</a></sup>.
 All but nnU-Net were <span class="claim"
 src="2501.17343v1#S4.SS2.p1">trained on a single NVIDIA RTX 4090 GPU
 with an input volume size of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>96</mn><mo>×</mo><mn>96</mn><mo>×</mo><mn>96</mn></mrow><annotation encoding="application/x-tex">96\times 96\times 96</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>96</mn><mo>×</mo><mn>96</mn><mo>×</mo><mn>96</mn></mrow><annotation encoding="application/x-tex">96\times 96\times 96</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-72" title="Qu et al. 2025, Section 4.2 Implementation Details">72f</a></sup>,
 one eighth of the voxels of a 192³ input. Quantisation and evaluation
 ran on a single RTX 4090, and the engines kept <span class="claim"
 src="2501.17343v1#S4.SS2.p1">FP32 for input and
-output</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.
+output</span><sup class="sn-ref"><a href="#note-72" title="Qu et al. 2025, Section 4.2 Implementation Details">72f</a></sup>.
 The authors note that <span class="claim"
 src="2501.17343v1#S5.p4">TensorRT may not fully support models with
 dynamic blocks or layers that require runtime flexibility, such as those
 involving variable input
-sizes</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.
+sizes</span><sup class="sn-ref"><a href="#note-72" title="Qu et al. 2025, Section 5 Discussion">72g</a></sup>.
 A CT encoder with a fixed 192³ input fits that restriction; one that
 accepts variable volume sizes may not.</p>
 <p>Two limits apply. Segmentation Dice measures something different from
@@ -2257,27 +2261,27 @@ Google’s Health AI Developer Foundations (HAI-DEF) terms, which define
 src="url_developers-google-com-health-ai-developer-foundations-terms#p3">Clinical
 Use as any use in diagnosis or treatment of patients (including as part
 of a research
-study)</span><label id="note-81" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Health AI Developer Foundations Terms of Use</span>, <a href="https://developers.google.com/health-ai-developer-foundations/terms" target="_blank" rel="noopener" title="Health AI Developer Foundations Terms of Use, Section 1.1 Definitions">Section 1.1 Definitions</a>; <a href="https://developers.google.com/health-ai-developer-foundations/terms" target="_blank" rel="noopener" title="Health AI Developer Foundations Terms of Use, Section 3.1 Distribution and Redistribution">Section 3.1 Distribution and Redistribution</a>; <a href="https://developers.google.com/health-ai-developer-foundations/terms" target="_blank" rel="noopener" title="Health AI Developer Foundations Terms of Use">Health AI Developer Foundations Terms of Use</a></span></span>
+study)</span><label id="note-81" for="sn-137" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Health AI Developer Foundations Terms of Use</span>, <span class="pl">a</span> <a href="https://developers.google.com/health-ai-developer-foundations/terms" target="_blank" rel="noopener" title="Health AI Developer Foundations Terms of Use, Section 1.1 Definitions">Section 1.1 Definitions</a>; <span class="pl">b</span> <a href="https://developers.google.com/health-ai-developer-foundations/terms" target="_blank" rel="noopener" title="Health AI Developer Foundations Terms of Use, Section 3.1 Distribution and Redistribution">Section 3.1 Distribution and Redistribution</a>; <span class="pl">c</span> <a href="https://developers.google.com/health-ai-developer-foundations/terms" target="_blank" rel="noopener" title="Health AI Developer Foundations Terms of Use">Health AI Developer Foundations Terms of Use</a></span></span>
 and require, when the models or their derivatives are distributed, which
 the terms define to include <span class="claim"
 src="url_developers-google-com-health-ai-developer-foundations-terms#p4">providing
 or making HAI-DEF or its functionality available as a hosted service via
 API, web access, or any other electronic or remote
-means</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>,
+means</span><sup class="sn-ref"><a href="#note-81" title="Health AI Developer Foundations Terms of Use, Section 1.1 Definitions">81a</a></sup>,
 that <span class="claim"
 src="url_developers-google-com-health-ai-developer-foundations-terms#p16">you
 must, when applicable, seek Health Regulatory Authorization from the
 relevant Health Regulatory
-Authority</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>
+Authority</span><sup class="sn-ref"><a href="#note-81" title="Health AI Developer Foundations Terms of Use, Section 3.1 Distribution and Redistribution">81b</a></sup>
 and that <span class="claim"
 src="url_developers-google-com-health-ai-developer-foundations-terms#p16">you
 must include the use restrictions in Section 3.2 as an enforceable
 provision in any
-agreement</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>.
+agreement</span><sup class="sn-ref"><a href="#note-81" title="Health AI Developer Foundations Terms of Use, Section 3.1 Distribution and Redistribution">81b</a></sup>.
 Section 3.2 forbids uses under Google’s prohibited-use policy, any use
 that could make a regulator deem Google a medical-device manufacturer,
 and unlawful
-use<sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>.</li>
+use<sup class="sn-ref"><a href="#note-81" title="Health AI Developer Foundations Terms of Use">81c</a></sup>.</li>
 </ul>
 <p>For a production system, licence review belongs at the start, with
 the choice of encoder, language model, and training data, because a
@@ -2614,6 +2618,6 @@ obligations apply from 2 August 2028
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-09 · 141 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-09 · 141 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -238,6 +238,10 @@ nav.lecnav .next { text-align: right; }
 a.lec, a.ext { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a.lec:hover, a.ext:hover { text-decoration-thickness: 2px; }
 nav.lecnav a.lec { text-decoration: none; }
+/* a note that lists several places of one paper: each place has a letter, shown on its marker in the text */
+.sidenote-number.merged::after { content: counter(sidenote) "a"; }
+.sidenote .pl { font: 600 0.7rem var(--sans); color: var(--accent); margin-left: 0.15em; }
+sup.sn-ref a { text-decoration: none; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -425,7 +429,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Clinical failure modes on the language side of 3D CT VLMs, and their remedies</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a> · <a class="lec" href="../p2-1-projectors/index.html">P2.1 Projectors</a> · <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a> · <a class="lec" href="../p2-3-region-tokens/index.html">P2.3 Region tokens</a> · <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a> · <a class="lec" href="../p3-1-backbones/index.html">P3.1 Backbones</a> · <a class="lec" href="../p3-2-adaptation/index.html">P3.2 Adaptation</a>. <strong>Looks ahead to</strong> <a class="lec" href="../p4-4-evaluation/index.html">P4.4 Evaluation</a>. <strong>Cited by</strong> <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a> · <a class="lec" href="../p3-1-backbones/index.html">P3.1 Backbones</a> · <a class="lec" href="../p3-2-adaptation/index.html">P3.2 Adaptation</a> · <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-2-rl/index.html">P4.2 RL post-training</a> · <a class="lec" href="../p4-3-agents/index.html">P4.3 Agents</a> · <a class="lec" href="../p4-4-evaluation/index.html">P4.4 Evaluation</a> · <a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>.</p></details>
 <p><em>Reading time about 75 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -477,13 +481,13 @@ report, even when the visual evidence has reached it.</p>
 <p>CLarGen’s authors give the clinical reason: <span class="claim"
 src="2605.30984v2#S1.p1">a fluent report that omits a lung nodule or
 hallucinates a non-existent effusion is potentially
-harmful</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <a href="https://arxiv.org/html/2605.30984v2#S1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 1 Introduction">§1, ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#S5.SS4.p2" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.4 Impact of Visual Encoder Quality">§5.4, ¶2</a></span></span>.
+harmful</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30984v2#S1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 1 Introduction">§1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30984v2#S5.SS4.p2" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.4 Impact of Visual Encoder Quality">§5.4, ¶2</a></span></span>.
 Their measurements and those of SelfCue’s authors point to the same
 place. On CT-RATE, <span class="claim"
 src="2605.30984v2#S5.SS4.p2">classifiers on three encoders of increasing
 quality reach F1 0.385 to 0.512, while an end-to-end VLM built on the
 same encoders stays at
-0.184–0.193</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>,
+0.184–0.193</span><sup class="sn-ref"><a href="#note-1" title="Maye-Lasserre et al. 2026, Section 5.4 Impact of Visual Encoder Quality">1b</a></sup>,
 and in SelfCue’s generators <span class="claim"
 src="2609.31788v1#abstract">macro AUROC over the 18 abnormalities drops
 from 0.848 in the hidden states to 0.739 in the generated
@@ -725,11 +729,11 @@ colleagues define the problem as <span class="claim"
 src="1706.04599v2#abstract">predicting probability estimates
 representative of the true correctness likelihood, and found that modern
 neural networks are poorly
-calibrated</span><label id="note-16" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Guo et al. 2017</span>, <a href="https://arxiv.org/html/1706.04599v2#abstract" target="_blank" rel="noopener" title="Guo et al. 2017, abstract">abstract</a>; <a href="https://arxiv.org/html/1706.04599v2#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Guo et al. 2017, Section 2 Definitions, ‘Expected Calibration Error (ECE)’">§2 (paragraph heading 2), ¶1</a></span></span>,
+calibrated</span><label id="note-16" for="sn-22" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Guo et al. 2017</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1706.04599v2#abstract" target="_blank" rel="noopener" title="Guo et al. 2017, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1706.04599v2#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Guo et al. 2017, Section 2 Definitions, ‘Expected Calibration Error (ECE)’">§2 (paragraph heading 2), ¶1</a></span></span>,
 measured by the expected calibration error, <span class="claim"
 src="1706.04599v2#S2.SS0.SSS0.Px2.p1">the difference in expectation
 between confidence and
-accuracy</span><sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a></sup>.</p>
+accuracy</span><sup class="sn-ref"><a href="#note-16" title="Guo et al. 2017, Section 2 Definitions, ‘Expected Calibration Error (ECE)’">16b</a></sup>.</p>
 <p>A probe is a small classifier trained on frozen internal
 representations (visual embeddings, or the hidden states of the language
 model) to predict labels. The simplest is a <span class="term"
@@ -926,30 +930,30 @@ prevalence<label id="note-22" for="sn-31" class="margin-toggle sidenote-number">
 Their summary is that <span class="claim"
 src="2605.30984v2#S5.SS1.p1">all VLM baselines achieve high NLP scores
 and radiology formalism, while their macro-F1 stays below
-0.20</span><label id="note-23" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <a href="https://arxiv.org/html/2605.30984v2#S5.SS1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse">§5.1, ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#S5.T1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table 1">Table 1 (§5)</a></span></span>.
+0.20</span><label id="note-23" for="sn-32" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30984v2#S5.SS1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30984v2#S5.T1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table 1">Table 1 (§5)</a></span></span>.
 CT-CHAT, for example, has <span class="claim"
 src="2605.30984v2#S5.T1">ROUGE-L 0.382 and METEOR 0.399 with macro F1
 0.189, precision 0.493 and recall
-0.164</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
+0.164</span><sup class="sn-ref"><a href="#note-23" title="Maye-Lasserre et al. 2026, Table 1">23b</a></sup>.
 The authors interpret the combination: <span class="claim"
 src="2605.30984v2#S5.SS1.p1">low recall with comparatively higher
 precision suggests a bias towards predicting normal findings while
 failing to report present
-abnormalities</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.</p>
+abnormalities</span><sup class="sn-ref"><a href="#note-23" title="Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse">23a</a></sup>.</p>
 <p>On CT-RATE, word-overlap metrics are negatively related to label F1:
 across the models, <span class="claim"
 src="2605.30984v2#A1.SS5.SSS2.p1">all four correlations between overlap
 metrics and macro F1 are
-negative</span><label id="note-24" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <a href="https://arxiv.org/html/2605.30984v2#A1.SS5.SSS2.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.2 NLP and clinical score…">Appendix 1.5.2, ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#A1.T2" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Templ…">Table 2 (Appendix 1)</a>; <a href="https://arxiv.org/html/2605.30984v2#S5.SS3.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.3 CLarGen Mitigates Collapse and Improves Clinical Accuracy">§5.3, ¶1</a></span></span>,
+negative</span><label id="note-24" for="sn-35" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30984v2#A1.SS5.SSS2.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.2 NLP and clinical score…">Appendix 1.5.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30984v2#A1.T2" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Templ…">Table 2 (Appendix 1)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.30984v2#S5.SS3.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.3 CLarGen Mitigates Collapse and Improves Clinical Accuracy">§5.3, ¶1</a></span></span>,
 METEOR’s most strongly (<span class="claim"
 src="2605.30984v2#A1.T2">Pearson
-−0.914</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>).
+−0.914</span><sup class="sn-ref"><a href="#note-24" title="Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Templ…">24b</a></sup>).
 A normal report is a good textual match for most CT-RATE references,
 because most reference sentences describe normal anatomy. In the same
 paper, an LLM judge found that <span class="claim"
 src="2605.30984v2#S5.SS3.p1">baselines score highly on radiology style
 but drop sharply on factual accuracy, medical coherence and clinical
-safety</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>.</p>
+safety</span><sup class="sn-ref"><a href="#note-24" title="Maye-Lasserre et al. 2026, Section 5.3 CLarGen Mitigates Collapse and Improves Clinical Accuracy">24c</a></sup>.</p>
 <h3 id="diversity-and-the-dominant-template">Diversity and the dominant
 template</h3>
 <p>The authors measure diversity with
@@ -973,10 +977,10 @@ large</span><label id="note-25" for="sn-38" class="margin-toggle sidenote-number
 <p>In bigrams, <span class="claim" src="2605.30984v2#S5.SS1.p1">VLM
 baselines occupy 271–1393 effective bigrams against 2402 for the
 ground-truth
-reports</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>,
+reports</span><sup class="sn-ref"><a href="#note-23" title="Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse">23a</a></sup>,
 while <span class="claim" src="2605.30984v2#S5.SS1.p1">CLarGen reaches
 76% of the ground-truth effective bigram
-repertoire</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
+repertoire</span><sup class="sn-ref"><a href="#note-23" title="Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse">23a</a></sup>.
 A second measure, normal-bias similarity (NBS), is <span class="claim"
 src="2605.30984v2#S4.SS0.SSS0.Px3.p4">the cosine similarity between each
 generated report and an embedding of normal reference
@@ -988,16 +992,16 @@ the 1,564-scan subset, <span class="claim"
 src="2605.30984v2#A1.SS5.SSS1.p1">the ground truth’s most common report
 appears 13 times (0.8%); CT-CHAT emits its most frequent template 452
 times (28.9%) and SAMF 325 times
-(20.8%)</span><label id="note-26" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <a href="https://arxiv.org/html/2605.30984v2#A1.SS5.SSS1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Template Analy…">Appendix 1.5.1, ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#A1.T1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Templ…">Table 1 (Appendix 1)</a></span></span>,
+(20.8%)</span><label id="note-26" for="sn-42" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30984v2#A1.SS5.SSS1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Template Analy…">Appendix 1.5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30984v2#A1.T1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Templ…">Table 1 (Appendix 1)</a></span></span>,
 and <span class="claim" src="2605.30984v2#A1.SS5.SSS1.p1">both templates
 describe an entirely normal
-chest</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>.
+chest</span><sup class="sn-ref"><a href="#note-26" title="Maye-Lasserre et al. 2026, A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Template Analy…">26a</a></sup>.
 The fourth sentence of CT-CHAT’s template denies the running example’s
 rarest finding: <span class="claim" src="2605.30984v2#A1.T1">“Findings:
 Trachea, both main bronchi are open. Mediastinal main vascular
 structures, heart contour, size are normal. Thoracic aorta diameter is
 normal. Pericardial effusion-thickening was not
-observed.”</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>.
+observed.”</span><sup class="sn-ref"><a href="#note-26" title="Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Templ…">26b</a></sup>.
 For the running example, a model that writes this template makes a
 negation error about the pericardial effusion. The paper prints only the
 start of the template, and the rest of this entirely normal report
@@ -1018,11 +1022,11 @@ abnormalities</span><sup class="sn-ref"><a href="#note-27" title="Same paper as 
 loss most clearly. It is <span class="claim"
 src="2605.30984v2#A1.T4">present in 112 scans of the subset; CT-CHAT
 mentions it in 0.009 of them, Reg2RG and SAMF in none, CLarGen in
-0.714</span><label id="note-28" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <a href="https://arxiv.org/html/2605.30984v2#A1.T4" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.2 NLP and clinic…">Table 4 (Appendix 1)</a>; <a href="https://arxiv.org/html/2605.30984v2#A1.SS5.SSS3.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.3 Rare-finding survival’">Appendix 1.5.3, ¶1</a></span></span>.
+0.714</span><label id="note-28" for="sn-47" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30984v2#A1.T4" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.2 NLP and clinic…">Table 4 (Appendix 1)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30984v2#A1.SS5.SSS3.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.3 Rare-finding survival’">Appendix 1.5.3, ¶1</a></span></span>.
 The authors note that <span class="claim"
 src="2605.30984v2#A1.SS5.SSS3.p1">neither SAMF nor Reg2RG mentions
 pericardial effusion in a single case across the entire test
-set</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.</p>
+set</span><sup class="sn-ref"><a href="#note-28" title="Maye-Lasserre et al. 2026, A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.3 Rare-finding survival’">28b</a></sup>.</p>
 <p>Two earlier CT papers had named the same cause. Dia-LLaMA’s authors
 wrote that <span class="claim" src="2403.16386v1#abstract">the imbalance
 of normal and abnormal cases may bias models towards normal samples, and
@@ -1041,7 +1045,7 @@ LLaVA-style VLM, and their own decoupled pipeline
 class="claim" src="2605.30984v2#S5.SS4.p2">The classifier rises from F1
 0.385 to 0.512 with encoder quality; the end-to-end VLM stays nearly
 flat (0.184–0.193); CLarGen rises from 0.342 to
-0.486</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>.</p>
+0.486</span><sup class="sn-ref"><a href="#note-1" title="Maye-Lasserre et al. 2026, Section 5.4 Impact of Visual Encoder Quality">1b</a></sup>.</p>
 <table>
 <thead>
 <tr>
@@ -1080,7 +1084,7 @@ against the classifier on the same encoder, and the loss grows with
 encoder quality (our arithmetic). The authors’ reading is that <span
 class="claim" src="2605.30984v2#S5.SS4.p2">the generation objective
 itself becomes the
-bottleneck</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>.</p>
+bottleneck</span><sup class="sn-ref"><a href="#note-1" title="Maye-Lasserre et al. 2026, Section 5.4 Impact of Visual Encoder Quality">1b</a></sup>.</p>
 <p>A further ablation feeds HLIP’s features directly to two current VLM
 backbones and fine-tunes them. These <span class="claim"
 src="2605.30984v2#A1.SS6.p2">generate only 1.51 and 1.97 positive
@@ -1109,7 +1113,7 @@ training data and decoding settings differ. The authors attribute the
 collapse to <span class="claim" src="2605.30984v2#S5.SS1.p1">extreme
 class imbalance and noisy 3D signals, under which next-token prediction
 incentivises the model to ignore weak visual
-evidence</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
+evidence</span><sup class="sn-ref"><a href="#note-23" title="Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse">23a</a></sup>.
 They label it a hypothesis.
 <a class="lec self" href="#the-gap-between-hidden-state-and-report">§3</a>
 gives a quantitative version of it that the reader can check.</p>
@@ -1272,18 +1276,18 @@ threshold
 for writing a finding, and the cut on the labeller’s probability that
 turns the written report into labels. <span class="claim"
 src="2609.31788v1#A2.SS2.p1">F1@0.5 and F1max differ only in the
-second</span><label id="note-37" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <a href="https://arxiv.org/html/2609.31788v1#A2.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, B.2 Thresholds and F1 max mathrmF1max">Appendix 2.2, ¶1</a>; <a href="https://arxiv.org/html/2609.31788v1#A3.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, C.2 Training curves">Appendix 3.2, ¶1</a></span></span>,
+second</span><label id="note-37" for="sn-65" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.31788v1#A2.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, B.2 Thresholds and F1 max mathrmF1max">Appendix 2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.31788v1#A3.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, C.2 Training curves">Appendix 3.2, ¶1</a></span></span>,
 and <span class="claim" src="2609.31788v1#A2.SS2.p1">F1max gains its
 extra 0.03 to 0.05 at cuts that differ between abnormalities and mostly
 sit far below
-0.5</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>.
+0.5</span><sup class="sn-ref"><a href="#note-37" title="Liang et al. 2026d, B.2 Thresholds and F1 max mathrmF1max">37a</a></sup>.
 Because real reports hedge and the labeller’s probabilities are graded,
 a per-finding cut can absorb part of a change in how often a checkpoint
 writes a finding; a fixed cut cannot. SelfCue’s authors found that <span
 class="claim" src="2609.31788v1#A3.SS2.p1">across checkpoints of the
 baseline, F1@0.5 varies three to four times as much as F1max, with a
 standard deviation of 0.037 against
-0.011</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>.
+0.011</span><sup class="sn-ref"><a href="#note-37" title="Liang et al. 2026d, C.2 Training curves">37b</a></sup>.
 F1@0.5 measures ranking and the writing threshold together; part of a
 reported F1@0.5 gain can be a change of threshold.</p>
 <p><em>A pure threshold shift costs precision.</em> Under the model,
@@ -1326,7 +1330,7 @@ threshold</h3>
 class="claim" src="2611.36668v1#S2.SS2.p1">the threshold that maximises
 finding F1 can differ substantially from one half, particularly for less
 prevalent
-findings</span><label id="note-39" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lee et al. 2026</span>, <a href="https://arxiv.org/html/2611.36668v1#S2.SS2.p1" target="_blank" rel="noopener" title="Lee et al. 2026, Section 2.2 Cost-sensitive supervision at the decision tokens">§2.2, ¶1</a>; <a href="https://arxiv.org/html/2611.36668v1#S4.SS3.p3" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting">§4.3, ¶3</a></span></span>.
+findings</span><label id="note-39" for="sn-71" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lee et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.36668v1#S2.SS2.p1" target="_blank" rel="noopener" title="Lee et al. 2026, Section 2.2 Cost-sensitive supervision at the decision tokens">§2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.36668v1#S4.SS3.p3" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting">§4.3, ¶3</a></span></span>.
 They test it on a decoder that answers yes or no for each of the 18
 CT-RATE findings before it writes the report
 (<a class="lec self" href="#training-time-remedies">§7</a>). In a
@@ -1334,44 +1338,44 @@ component experiment that continues from a shared state-first
 checkpoint, two decision prefixes, one trained with positive-answer
 weights and one without, have <span class="claim"
 src="2611.36668v1#S4.SS3.p3">similar ranking
-performance</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
+performance</span><sup class="sn-ref"><a href="#note-39" title="Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting">39b</a></sup>.
 Their answers differ at the default boundary: <span class="claim"
 src="2611.36668v1#S4.SS3.p3">decision macro-F1 is 0.508 and 0.609 there,
 and cross-fitted thresholds recover 0.610 and
-0.614</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
+0.614</span><sup class="sn-ref"><a href="#note-39" title="Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting">39b</a></sup>.
 The paper notes that <span class="claim"
 src="2611.36668v1#S4.SS3.p3">much of the information absent from the
 unweighted model’s answers at the default boundary remains in its
-probabilities</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>,
+probabilities</span><sup class="sn-ref"><a href="#note-39" title="Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting">39b</a></sup>,
 which fits a cut set too high for the prevalence. It does not make the
 effect a threshold shift alone: <span class="claim"
 src="2611.36668v1#S4.SS3.p3">hiatal hernia also benefits in
-ranking</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.</p>
+ranking</span><sup class="sn-ref"><a href="#note-39" title="Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting">39b</a></sup>.</p>
 <p>Lee and colleagues also compare reports with a classifier fitted to
 the model’s own visual tokens. For the direct-report model, <span
 class="claim" src="2611.36668v1#S4.SS2.p1">useful finding information is
 recoverable without appearing in its
-text</span><label id="note-40" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lee et al. 2026</span>, <a href="https://arxiv.org/html/2611.36668v1#S4.SS2.p1" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.2 Closing the perception–report gap">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2611.36668v1#S4.T3" target="_blank" rel="noopener" title="Lee et al. 2026, Table 3">Table 3 (§4)</a></span></span>:
+text</span><label id="note-40" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lee et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.36668v1#S4.SS2.p1" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.2 Closing the perception–report gap">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.36668v1#S4.T3" target="_blank" rel="noopener" title="Lee et al. 2026, Table 3">Table 3 (§4)</a></span></span>:
 <span class="claim" src="2611.36668v1#S4.T3">a readout fitted to the
 visual tokens reaches F1 0.603 against 0.393 for the report, whose
 recall is
-0.324</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.
+0.324</span><sup class="sn-ref"><a href="#note-40" title="Lee et al. 2026, Table 3">40b</a></sup>.
 Decompose and Describe measures the same gap by asking five models the
 same questions two ways: <span class="claim"
 src="2611.30458v1#S2.SS2.p1">VQA gives a higher macro-F1 than direct
 reporting for all five models on CT-RATE, with gaps of 6.9 to 25.0
-points</span><label id="note-41" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026h</span>, <a href="https://arxiv.org/html/2611.30458v1#S2.SS2.p1" target="_blank" rel="noopener" title="Wang et al. 2026h, Section 2.2 The Diagnosis-to-Report Gap in MedVLMs">§2.2, ¶1</a>; <a href="https://arxiv.org/html/2611.30458v1#S2.SS2.p2" target="_blank" rel="noopener" title="Wang et al. 2026h, Section 2.2 The Diagnosis-to-Report Gap in MedVLMs">§2.2, ¶2</a>; <a href="https://arxiv.org/html/2611.30458v1#S2.SS3.p2" target="_blank" rel="noopener" title="Wang et al. 2026h, Section 2.3 Is Report Adaptation Alone Enough?">§2.3, ¶2</a></span></span>.
+points</span><label id="note-41" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026h</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.30458v1#S2.SS2.p1" target="_blank" rel="noopener" title="Wang et al. 2026h, Section 2.2 The Diagnosis-to-Report Gap in MedVLMs">§2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.30458v1#S2.SS2.p2" target="_blank" rel="noopener" title="Wang et al. 2026h, Section 2.2 The Diagnosis-to-Report Gap in MedVLMs">§2.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.30458v1#S2.SS3.p2" target="_blank" rel="noopener" title="Wang et al. 2026h, Section 2.3 Is Report Adaptation Alone Enough?">§2.3, ¶2</a></span></span>.
 For one model, <span class="claim" src="2611.30458v1#S2.SS2.p1">recall
 falls from 87.2% to
-15.4%</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>.
+15.4%</span><sup class="sn-ref"><a href="#note-41" title="Wang et al. 2026h, Section 2.2 The Diagnosis-to-Report Gap in MedVLMs">41a</a></sup>.
 The pattern is not specific to the chest: <span class="claim"
 src="2611.30458v1#S2.SS2.p2">on Merlin, the abdominal CT benchmark, the
 same model scores 17.3% under VQA against 3.8% under direct
-reporting</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>.
+reporting</span><sup class="sn-ref"><a href="#note-41" title="Wang et al. 2026h, Section 2.2 The Diagnosis-to-Report Gap in MedVLMs">41b</a></sup>.
 Fine-tuning on reports narrows the gap but does not close it: <span
 class="claim" src="2611.30458v1#S2.SS3.p2">direct report supervision
 narrows but does not close the diagnosis-to-report
-gap</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>.
+gap</span><sup class="sn-ref"><a href="#note-41" title="Wang et al. 2026h, Section 2.3 Is Report Adaptation Alone Enough?">41c</a></sup>.
 Both papers are arXiv v1 preprints with their own models and
 protocols.</p>
 <details class="deep" id="limits-of-the-argument"><summary>Limits of the argument <span class="lvl-tag">Research level</span></summary>
@@ -1442,15 +1446,15 @@ put it this way: <span class="claim" src="1712.05898v2#p3">negative and
 uncertain medical findings are frequent in radiology reports, but
 discriminating them from positive findings remains challenging for
 information
-extraction</span><label id="note-45" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Peng et al. 2017</span>, <a href="https://arxiv.org/html/1712.05898v2#p3" target="_blank" rel="noopener" title="Peng et al. 2017, ¶3">¶3</a>; <a href="https://arxiv.org/html/1712.05898v2#Sx1.p1" target="_blank" rel="noopener" title="Peng et al. 2017, Introduction">unnumbered section 1, ¶1</a></span></span>.
+extraction</span><label id="note-45" for="sn-86" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Peng et al. 2017</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1712.05898v2#p3" target="_blank" rel="noopener" title="Peng et al. 2017, ¶3">¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1712.05898v2#Sx1.p1" target="_blank" rel="noopener" title="Peng et al. 2017, Introduction">unnumbered section 1, ¶1</a></span></span>.
 They <span class="claim" src="1712.05898v2#Sx1.p1">call a finding
 negative if it is negated, and uncertain if in an equivocal or
 hypothetical
-statement</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>,
+statement</span><sup class="sn-ref"><a href="#note-45" title="Peng et al. 2017, Introduction">45b</a></sup>,
 and their labeller <span class="claim" src="1712.05898v2#p3">uses
 patterns on universal dependencies to identify the scope of negation and
 uncertainty
-triggers</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.
+triggers</span><sup class="sn-ref"><a href="#note-45" title="Peng et al. 2017, ¶3">45a</a></sup>.
 CheXpert’s labeller similarly <span class="claim"
 src="1901.07031v1#Sx1.p2">captures uncertainties present in the reports
 by using an uncertainty
@@ -1486,7 +1490,7 @@ paper does: ConDiff counts false negations apart from omissions, because
 on generated reports <span class="claim"
 src="2611.38834v1#S4.SS4.SSS0.Px2.p1">denying a present finding scores
 higher than leaving it
-unmentioned</span><label id="note-48" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026b</span>, <a href="https://arxiv.org/html/2611.38834v1#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Section 4.4 Analysis, ‘False negations in existing metrics’">§4.4 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2611.38834v1#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Section 4.1 Experimental Settings, ‘Datasets’">§4.1 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2611.38834v1#S4.SS2.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Section 4.2 Comparison with State-of-the-Art Methods">§4.2, ¶1</a></span></span>
+unmentioned</span><label id="note-48" for="sn-93" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.38834v1#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Section 4.4 Analysis, ‘False negations in existing metrics’">§4.4 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.38834v1#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Section 4.1 Experimental Settings, ‘Datasets’">§4.1 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.38834v1#S4.SS2.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Section 4.2 Comparison with State-of-the-Art Methods">§4.2, ¶1</a></span></span>
 under GREEN, in a regression over five systems. In controlled edits of
 reference reports, GREEN does penalise the denial, so the result
 concerns generated reports, not GREEN’s ability to see a contradiction
@@ -1494,11 +1498,11 @@ concerns generated reports, not GREEN’s ability to see a contradiction
 gives the numbers). It evaluates on <span class="claim"
 src="2611.38834v1#S4.SS1.SSS0.Px1.p1">RadGenome-ChestCT, which pairs
 CT-RATE volumes with region-level
-reports</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>,
+reports</span><sup class="sn-ref"><a href="#note-48" title="Li et al. 2026b, Section 4.1 Experimental Settings, ‘Datasets’">48b</a></sup>,
 under a protocol different from the lecture’s tables, and there <span
 class="claim" src="2611.38834v1#S4.SS2.p1">it cuts false negations from
 64.2 to 20.5 per 100 reports against
-Reg2RG</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.
+Reg2RG</span><sup class="sn-ref"><a href="#note-48" title="Li et al. 2026b, Section 4.2 Comparison with State-of-the-Art Methods">48c</a></sup>.
 None of the remedies in this lecture has been measured this way, which
 <a class="lec self" href="#open-problems">§11</a> lists as an open
 problem.</p>
@@ -1529,19 +1533,19 @@ src="2604.10437v1#abstract">a hierarchical, location-aware question-set
 protocol (presence → laterality → lobe) to assess pathology-location
 grounding, showing that fine-grained spatial localisation remains
 challenging even for models that score highly on current
-benchmarks</span><label id="note-50" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026a</span>, <a href="https://arxiv.org/html/2604.10437v1#abstract" target="_blank" rel="noopener" title="Wang et al. 2026a, abstract">abstract</a>; <a href="https://arxiv.org/html/2604.10437v1#S3.SS3.p1" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 3.3 Discriminative Modules">§3.3, ¶1</a>; <a href="https://arxiv.org/html/2604.10437v1#S4.SS2.p5" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.2 Main Results">§4.2, ¶5</a></span></span>.
+benchmarks</span><label id="note-50" for="sn-98" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.10437v1#abstract" target="_blank" rel="noopener" title="Wang et al. 2026a, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.10437v1#S3.SS3.p1" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 3.3 Discriminative Modules">§3.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.10437v1#S4.SS2.p5" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.2 Main Results">§4.2, ¶5</a></span></span>.
 <span class="claim" src="2604.10437v1#S3.SS3.p1">QAS1 probes presence or
 absence, QAS2 laterality, and QAS3 the lung
-lobe</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>.
+lobe</span><sup class="sn-ref"><a href="#note-50" title="Wang et al. 2026a, Section 3.3 Discriminative Modules">50b</a></sup>.
 On these questions, DCP-PD’s authors report results on the two location
 question sets, laterality and lobe: <span class="claim"
 src="2604.10437v1#S4.SS2.p5">DCP-PD improves F1 over the base VLM across
 both question sets and in most cases approaches the standalone
-classifier</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>,
+classifier</span><sup class="sn-ref"><a href="#note-50" title="Wang et al. 2026a, Section 4.2 Main Results">50c</a></sup>,
 with <span class="claim" src="2604.10437v1#S4.SS2.p5">one exception,
 consolidation in the right middle lobe, where the classifier was weaker
 than the base
-VLM</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>.
+VLM</span><sup class="sn-ref"><a href="#note-50" title="Wang et al. 2026a, Section 4.2 Main Results">50c</a></sup>.
 The exception suggests that when the cue is weak on location, the report
 tends to follow it
 (<a class="lec self" href="#training-time-remedies">§7</a>).</p>
@@ -1641,11 +1645,11 @@ how much they disagree.</p>
 <p>Guo and colleagues found that <span class="claim"
 src="1706.04599v2#abstract">modern neural networks, unlike those from a
 decade ago, are poorly
-calibrated</span><sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a></sup>,
+calibrated</span><sup class="sn-ref"><a href="#note-16" title="Guo et al. 2017, abstract">16a</a></sup>,
 and that <span class="claim" src="1706.04599v2#abstract">temperature
 scaling, a single-parameter variant of Platt scaling, is surprisingly
 effective at calibrating
-predictions</span><sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a></sup>.
+predictions</span><sup class="sn-ref"><a href="#note-16" title="Guo et al. 2017, abstract">16a</a></sup>.
 For language models, Kadavath and colleagues found larger models <span
 class="claim" src="2207.05221v4#abstract">well calibrated on
 multiple-choice and true/false questions provided in the right
@@ -1837,16 +1841,16 @@ decoding<label id="note-60" for="sn-117" class="margin-toggle sidenote-number"><
 src="2210.15097v2#abstract">returns the difference between the
 likelihood under a large LM (the expert) and a small LM (the amateur),
 with a constraint that ensures the outputs are
-plausible</span><label id="note-61" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2022b</span>, <a href="https://arxiv.org/html/2210.15097v2#abstract" target="_blank" rel="noopener" title="Li et al. 2022b, abstract">abstract</a>; <a href="https://arxiv.org/html/2210.15097v2#S3.SS1.p3" target="_blank" rel="noopener" title="Li et al. 2022b, Section 3.1 Contrastive Objective">§3.1, ¶3</a>; <a href="https://arxiv.org/html/2210.15097v2#S3.SS2.p1" target="_blank" rel="noopener" title="Li et al. 2022b, Section 3.2 𝒱 head mathcalVtexthead : Adaptive Plausibility Constraint">§3.2, ¶1</a></span></span>.
+plausible</span><label id="note-61" for="sn-119" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2022b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2210.15097v2#abstract" target="_blank" rel="noopener" title="Li et al. 2022b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2210.15097v2#S3.SS1.p3" target="_blank" rel="noopener" title="Li et al. 2022b, Section 3.1 Contrastive Objective">§3.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2210.15097v2#S3.SS2.p1" target="_blank" rel="noopener" title="Li et al. 2022b, Section 3.2 𝒱 head mathcalVtexthead : Adaptive Plausibility Constraint">§3.2, ¶1</a></span></span>.
 The constraint matters because <span class="claim"
 src="2210.15097v2#S3.SS1.p3">amateur LMs are not always mistaken: small
 language models still capture many simple aspects of grammar and common
-sense</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>,
+sense</span><sup class="sn-ref"><a href="#note-61" title="Li et al. 2022b, Section 3.1 Contrastive Objective">61b</a></sup>,
 so penalising everything the amateur likes would reward implausible
 tokens. The constraint <span class="claim"
 src="2210.15097v2#S3.SS2.p1">exploits the confidence of the expert to
 restrict the effect of the contrast when the expert is highly
-confident</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>.
+confident</span><sup class="sn-ref"><a href="#note-61" title="Li et al. 2022b, Section 3.2 𝒱 head mathcalVtexthead : Adaptive Plausibility Constraint">61c</a></sup>.
 In classifier-free guidance, the strength is written
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>:
 <span class="claim"
@@ -1897,49 +1901,49 @@ A probe reads the hidden state of
 this abnormality readout and render the predicted abnormalities as a
 short sentence, the abnormality condition, which carries noisy
 information rather than ground
-truth</span><label id="note-67" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <a href="https://arxiv.org/html/2609.31788v1#S4.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 4.1 Self-cued decoding">§4.1, ¶1</a>; <a href="https://arxiv.org/html/2609.31788v1#S5.SS1.p6" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.1 Setup">§5.1, ¶6</a></span></span>.
+truth</span><label id="note-67" for="sn-130" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.31788v1#S4.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 4.1 Self-cued decoding">§4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.31788v1#S5.SS1.p6" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.1 Setup">§5.1, ¶6</a></span></span>.
 For the running example the condition might read “Findings to report:
 Lung nodule, Coronary artery wall calcification, Pericardial effusion.”
 The plain baseline cannot use a condition, because <span class="claim"
 src="2609.31788v1#S4.SS1.p1">it has never seen a conditional prompt, so
 feeding it one would be out of
-distribution</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.
+distribution</span><sup class="sn-ref"><a href="#note-67" title="Liang et al. 2026d, Section 4.1 Self-cued decoding">67a</a></sup>.
 The authors therefore train a second model,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">M_{\mathrm{cond}}</annotation></semantics></math>,
 whose <span class="claim" src="2609.31788v1#S4.SS1.p1">training set
 comes in three kinds of prompt: no condition, the ground-truth
 abnormalities, and the same labels degraded to the probe’s measured
-accuracy</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>,
+accuracy</span><sup class="sn-ref"><a href="#note-67" title="Liang et al. 2026d, Section 4.1 Self-cued decoding">67a</a></sup>,
 mixed <span class="claim" src="2609.31788v1#S5.SS1.p6">30% plain, 35%
 ground truth and 35% ground truth with the probe’s own error
-rates</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.</p>
+rates</span><sup class="sn-ref"><a href="#note-67" title="Liang et al. 2026d, Section 5.1 Setup">67b</a></sup>.</p>
 <p>At inference, both branches of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">M_{\mathrm{cond}}</annotation></semantics></math>
 see the same partial report, and decoding uses</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="bold-italic">ℓ</mi><mo accent="true">̃</mo></mover><mo>=</mo><msup><mi mathvariant="bold-italic">ℓ</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msup><mo>+</mo><mi>α</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msup><mi mathvariant="bold-italic">ℓ</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msup><mo>−</mo><msup><mi mathvariant="bold-italic">ℓ</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msup><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\widetilde{\boldsymbol{\ell}} = \boldsymbol{\ell}^{\mathrm{cond}} + \alpha\,(\boldsymbol{\ell}^{\mathrm{cond}} - \boldsymbol{\ell}^{\mathrm{plain}}),</annotation></semantics></math></p>
 <p><span class="claim" src="2609.31788v1#S4.SS1.p2">where α controls the
 contrast strength and is set to 0 on volumes whose condition mentions no
-abnormality</span><label id="note-68" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <a href="https://arxiv.org/html/2609.31788v1#S4.SS1.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 4.1 Self-cued decoding">§4.1, ¶2</a>; <a href="https://arxiv.org/html/2609.31788v1#S5.SS3.SSS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.2 Gate on empty conditions’">§5.3.2, ¶1</a></span></span>.
+abnormality</span><label id="note-68" for="sn-134" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.31788v1#S4.SS1.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 4.1 Self-cued decoding">§4.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.31788v1#S5.SS3.SSS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.2 Gate on empty conditions’">§5.3.2, ¶1</a></span></span>.
 <span class="claim" src="2609.31788v1#S4.SS1.p2">The combination
 promotes tokens the conditional branch favours more strongly and demotes
 those the plain branch favours more
-strongly</span><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>,
+strongly</span><sup class="sn-ref"><a href="#note-68" title="Liang et al. 2026d, Section 4.1 Self-cued decoding">68a</a></sup>,
 and <span class="claim" src="2609.31788v1#S4.SS1.p2">the next token is
 selected greedily and appended to both branches, so the two always
 continue from the same
-text</span><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>.
+text</span><sup class="sn-ref"><a href="#note-68" title="Liang et al. 2026d, Section 4.1 Self-cued decoding">68a</a></sup>.
 The gate at an empty condition has a reason: <span class="claim"
 src="2609.31788v1#S5.SS3.SSS2.p1">without it the contrast would amplify
 the sentence “no significant abnormality” against a plain branch that
 carries no condition at
-all</span><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>,
+all</span><sup class="sn-ref"><a href="#note-68" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.2 Gate on empty conditions’">68b</a></sup>,
 and an empty condition <span class="claim"
 src="2609.31788v1#S4.SS1.p2">means the readout found none, not that the
 volume is
-normal</span><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>.
+normal</span><sup class="sn-ref"><a href="#note-68" title="Liang et al. 2026d, Section 4.1 Self-cued decoding">68a</a></sup>.
 Both settings, <span class="claim" src="2609.31788v1#S5.SS1.p6">α = 1.0
 and the threshold τ = 0.75, were chosen on the validation
-split</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.</p>
+split</span><sup class="sn-ref"><a href="#note-67" title="Liang et al. 2026d, Section 5.1 Setup">67b</a></sup>.</p>
 <div id="fig-contrast" class="figure" data-widget="contrast">
 <p><strong>Figure 2.</strong> <strong>One decoding step of the contrast
 rule.</strong> Bars show the probability of four candidate next
@@ -1960,12 +1964,12 @@ conditioning moves probability towards the effusion sentence but not
 past the template, which matches the authors’ case study, where <span
 class="claim" src="2609.31788v1#A3.SS1.p1">consolidation is present in
 both the reference and the condition and the baseline omits
-it</span><label id="note-69" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <a href="https://arxiv.org/html/2609.31788v1#A3.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, C.1 Case study">Appendix 3.1, ¶1</a>; <a href="https://arxiv.org/html/2609.31788v1#S5.SS3.SSS4.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.4 Sequence-level distillation’">§5.3.4, ¶2</a></span></span>,
+it</span><label id="note-69" for="sn-140" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.31788v1#A3.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, C.1 Case study">Appendix 3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.31788v1#S5.SS3.SSS4.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.4 Sequence-level distillation’">§5.3.4, ¶2</a></span></span>,
 and <span class="claim"
 src="2609.31788v1#A3.SS1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">M_{\mathrm{cond}}</annotation></semantics></math>
 makes the description longer but still omits it, so the condition alone
 is not
-enough</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>.
+enough</span><sup class="sn-ref"><a href="#note-69" title="Liang et al. 2026d, C.1 Case study">69a</a></sup>.
 The contrast doubles the shift. In the wrong case, it doubles the shift
 just as readily. In the authors’ words, <span class="claim"
 src="2609.31788v1#S5.SS3.SSS4.p2">given the condition,
@@ -1973,7 +1977,7 @@ src="2609.31788v1#S5.SS3.SSS4.p2">given the condition,
 mentions 0.70 of the listed abnormalities that are present, and SelfCue
 raises this to 0.90; it pushes the listed abnormalities that are absent
 almost as far, from 0.61 to 0.86, so the probe’s errors pass into the
-reports</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>.</p>
+reports</span><sup class="sn-ref"><a href="#note-69" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.4 Sequence-level distillation’">69b</a></sup>.</p>
 <h3 id="results-on-ct-rate">Results on CT-RATE</h3>
 <table>
 <colgroup>
@@ -2019,23 +2023,23 @@ reports</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 6
 </table>
 <p><span class="claim" src="2609.31788v1#S4.T1">The rows are from
 SelfCue’s Table
-1</span><label id="note-70" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <a href="https://arxiv.org/html/2609.31788v1#S4.T1" target="_blank" rel="noopener" title="Liang et al. 2026d, Table 1">Table 1 (§4)</a>; <a href="https://arxiv.org/html/2609.31788v1#S5.SS2.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.2 Main results">§5.2, ¶2</a>; <a href="https://arxiv.org/html/2609.31788v1#S5.SS2.p3" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.2 Main results">§5.2, ¶3</a></span></span>:
+1</span><label id="note-70" for="sn-143" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.31788v1#S4.T1" target="_blank" rel="noopener" title="Liang et al. 2026d, Table 1">Table 1 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.31788v1#S5.SS2.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.2 Main results">§5.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.31788v1#S5.SS2.p3" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.2 Main results">§5.2, ¶3</a></span></span>:
 <span class="claim"
-src="2609.31788v1#S4.T1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">M_{\mathrm{cond}}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>
+src="2609.31788v1#S4.T1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">M_{\mathrm{cond}}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-70" title="Liang et al. 2026d, Table 1">70a</a></sup>
 and <span class="claim"
-src="2609.31788v1#S4.T1">SelfCue</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>.
+src="2609.31788v1#S4.T1">SelfCue</span><sup class="sn-ref"><a href="#note-70" title="Liang et al. 2026d, Table 1">70a</a></sup>.
 Because <span class="claim"
 src="2609.31788v1#S5.SS2.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">M_{\mathrm{cond}}</annotation></semantics></math>
 and SelfCue use the same model and the same condition and differ only in
 how they decode, the gain from the one to the other comes from the
 decoding
-rule</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>.
+rule</span><sup class="sn-ref"><a href="#note-70" title="Liang et al. 2026d, Section 5.2 Main results">70b</a></sup>.
 That gain is 0.051 F1@0.5 and 0.028 F1max here. The condition itself,
 against the baseline, contributes 0.035 and 0.032 (our arithmetic from
 the table). The decoding gain is mostly recall: <span class="claim"
 src="2609.31788v1#S5.SS2.p3">on COLIPRI recall rises from 0.365 to 0.452
 while precision moves from 0.590 to
-0.577</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>,
+0.577</span><sup class="sn-ref"><a href="#note-70" title="Liang et al. 2026d, Section 5.2 Main results">70c</a></sup>,
 from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">M_{\mathrm{cond}}</annotation></semantics></math>
 to SelfCue. GREEN does not move between them.</p>
@@ -2049,7 +2053,7 @@ their appendix makes the same point at the scale of one scan: <span
 class="claim" src="2609.31788v1#A3.SS1.p1">hiatal hernia is present in
 the reference but absent from the condition and from all four generated
 reports; the correction stops where the readout
-does</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>.</p>
+does</span><sup class="sn-ref"><a href="#note-69" title="Liang et al. 2026d, C.1 Case study">69a</a></sup>.</p>
 <details class="deep" id="choosing-α-and-τ"><summary>Choosing α and τ <span class="lvl-tag">Research level</span></summary>
 <p>The two hyperparameters move the threshold of
 <a class="lec self" href="#the-gap-between-hidden-state-and-report">§3</a>
@@ -2057,12 +2061,12 @@ in opposite directions. A lower τ puts more findings into the condition
 (more recall, more false conditions); <span class="claim"
 src="2609.31788v1#S5.SS3.SSS1.p1">at τ = 0.90 the condition mentions
 none on 55% of
-volumes</span><label id="note-72" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <a href="https://arxiv.org/html/2609.31788v1#S5.SS3.SSS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.1 Contrast strength and condition threshold’">§5.3.1, ¶1</a>; <a href="https://arxiv.org/html/2609.31788v1#S5.SS3.SSS1.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.1 Contrast strength and condition threshold’">§5.3.1, ¶2</a></span></span>,
+volumes</span><label id="note-72" for="sn-150" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.31788v1#S5.SS3.SSS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.1 Contrast strength and condition threshold’">§5.3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.31788v1#S5.SS3.SSS1.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.1 Contrast strength and condition threshold’">§5.3.1, ¶2</a></span></span>,
 and at the other end <span class="claim"
 src="2609.31788v1#S5.SS3.SSS1.p2">at τ = 0.60 the contrast costs GREEN
 rather than gaining it, 0.475 against
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">M_{\mathrm{cond}}</annotation></semantics></math>’s
-0.491</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.
+0.491</span><sup class="sn-ref"><a href="#note-72" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.1 Contrast strength and condition threshold’">72b</a></sup>.
 α scales how far a condition entry moves the output, regardless of
 whether the entry is right. The robustness claim is that <span
 class="claim" src="2609.31788v1#S5.SS3.SSS1.p1">at every one of the 28
@@ -2071,7 +2075,7 @@ cells of the α–τ grid, SelfCue exceeds both
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">M_{\mathrm{cond}}</annotation></semantics></math>
 on
-F1max</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.
+F1max</span><sup class="sn-ref"><a href="#note-72" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.1 Contrast strength and condition threshold’">72a</a></sup>.
 F1max re-chooses only the cut on the labeller’s probability
 (<a class="lec self" href="#the-gap-between-hidden-state-and-report">§3</a>),
 not the generator’s writing threshold, so the grid result says the
@@ -2111,37 +2115,37 @@ uses two stages: <span class="claim" src="2408.11965v8#S4.p1">multi-task
 classification with one head per anomaly; if an anomaly is detected, its
 representation is passed to a pre-trained GPT-2 that generates a
 description of
-it</span><label id="note-74" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Piazza et al. 2024</span>, <a href="https://arxiv.org/html/2408.11965v8#S4.p1" target="_blank" rel="noopener" title="Piazza et al. 2024, Section 4 Method">§4, ¶1</a>; <a href="https://arxiv.org/html/2408.11965v8#S4.SS3.p1" target="_blank" rel="noopener" title="Piazza et al. 2024, Section 4.3 Step 2: Abnormality-based sentence generation">§4.3, ¶1</a>; <a href="https://arxiv.org/html/2408.11965v8#S4.SS3.p5" target="_blank" rel="noopener" title="Piazza et al. 2024, Section 4.3 Step 2: Abnormality-based sentence generation">§4.3, ¶5</a></span></span>.
+it</span><label id="note-74" for="sn-154" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Piazza et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2408.11965v8#S4.p1" target="_blank" rel="noopener" title="Piazza et al. 2024, Section 4 Method">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2408.11965v8#S4.SS3.p1" target="_blank" rel="noopener" title="Piazza et al. 2024, Section 4.3 Step 2: Abnormality-based sentence generation">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2408.11965v8#S4.SS3.p5" target="_blank" rel="noopener" title="Piazza et al. 2024, Section 4.3 Step 2: Abnormality-based sentence generation">§4.3, ¶5</a></span></span>.
 Each label is called abnormal <span class="claim"
 src="2408.11965v8#S4.SS3.p1">if its score exceeds a threshold, computed
 on the validation set, that maximises
-F1</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>,
+F1</span><sup class="sn-ref"><a href="#note-74" title="Piazza et al. 2024, Section 4.3 Step 2: Abnormality-based sentence generation">74b</a></sup>,
 which is the per-finding threshold of
 <a class="lec self" href="#the-gap-between-hidden-state-and-report">§3</a>
 set explicitly, and <span class="claim" src="2408.11965v8#S4.SS3.p5">the
 final report concatenates the sentences for each predicted
-anomaly</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>.
+anomaly</span><sup class="sn-ref"><a href="#note-74" title="Piazza et al. 2024, Section 4.3 Step 2: Abnormality-based sentence generation">74c</a></sup>.
 Omission of a detected finding is impossible by construction. The report
 has no normal sentences to collapse onto, and no way to state anything
 the classifier was not trained on.</p>
 <p><em>CLarGen</em> uses a <span class="claim"
 src="2605.30984v2#S3.SS0.SSS0.Px1.p1">Latent Query Transformer with 18
 learnable pathology
-queries</span><label id="note-75" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 1: Latent query transformer for clinical perception’">§3 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 3: Frozen LLM synthesis’">§3 (paragraph heading 3), ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#A1.F1.p2" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, A.3 Prompt Templates">A.3 Prompt Templates</a></span></span>
+queries</span><label id="note-75" for="sn-157" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 1: Latent query transformer for clinical perception’">§3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 3: Frozen LLM synthesis’">§3 (paragraph heading 3), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.30984v2#A1.F1.p2" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, A.3 Prompt Templates">A.3 Prompt Templates</a></span></span>
 on a frozen encoder, trained with a <span class="term"
 data-def="A classification loss that multiplies cross-entropy by (1 − p_t)^γ, where p_t is the probability of the true class, so that examples the model already gets right contribute little and rare or hard examples dominate training."
 tabindex="0">focal loss</span> whose class weight <span class="claim"
 src="2605.30984v2#S3.SS0.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>c</mi></msub><annotation encoding="application/x-tex">\alpha_c</annotation></semantics></math>
 is the inverse class
-frequency</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup>.
+frequency</span><sup class="sn-ref"><a href="#note-75" title="Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 1: Latent query transformer for clinical perception’">75a</a></sup>.
 Focal loss <span class="claim" src="1708.02002v2#S3.SS2.p2">adds a
 modulating factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>γ</mi></msup></mrow><annotation encoding="application/x-tex">(1 - p_t)^\gamma</annotation></semantics></math>
 to the cross-entropy
-loss</span><label id="note-76" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2017</span>, <a href="https://arxiv.org/html/1708.02002v2#S3.SS2.p2" target="_blank" rel="noopener" title="Lin et al. 2017, Section 3.2 Focal Loss Definition">§3.2, ¶2</a>; <a href="https://arxiv.org/html/1708.02002v2#abstract" target="_blank" rel="noopener" title="Lin et al. 2017, abstract">abstract</a></span></span>
+loss</span><label id="note-76" for="sn-159" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2017</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1708.02002v2#S3.SS2.p2" target="_blank" rel="noopener" title="Lin et al. 2017, Section 3.2 Focal Loss Definition">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1708.02002v2#abstract" target="_blank" rel="noopener" title="Lin et al. 2017, abstract">abstract</a></span></span>
 so that it <span class="claim" src="1708.02002v2#abstract">prevents the
 vast number of easy negatives from overwhelming
-training</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup>.
+training</span><sup class="sn-ref"><a href="#note-76" title="Lin et al. 2017, abstract">76b</a></sup>.
 The inverse-frequency weight corresponds to the prevalence re-weighting
 of <a class="figref" href="#fig-surface">Figure 1</a>, and the factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>γ</mi></msup></mrow><annotation encoding="application/x-tex">(1 - p_t)^\gamma</annotation></semantics></math>
@@ -2149,15 +2153,15 @@ further down-weights examples already classified well. A frozen language
 model then receives <span class="claim"
 src="2605.30984v2#S3.SS0.SSS0.Px3.p1">the predicted pathology labels,
 retrieved exemplar reports, and available patient
-metadata</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup>,
+metadata</span><sup class="sn-ref"><a href="#note-75" title="Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 3: Frozen LLM synthesis’">75b</a></sup>,
 with the instruction <span class="claim" src="2605.30984v2#A1.F1.p2">do
 not contradict the expert labels or invent
-findings</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup>.
+findings</span><sup class="sn-ref"><a href="#note-75" title="Maye-Lasserre et al. 2026, A.3 Prompt Templates">75c</a></sup>.
 The authors explain the frozen language model: <span class="claim"
 src="2605.30984v2#S3.SS0.SSS0.Px3.p1">fine-tuning on a small, imbalanced
 dataset risks degrading medical reasoning, and a frozen LLM avoids
 learning dataset-specific shortcuts that cause template
-collapse</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup>.
+collapse</span><sup class="sn-ref"><a href="#note-75" title="Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 3: Frozen LLM synthesis’">75b</a></sup>.
 The result is a flat prevalence profile: <span class="claim"
 src="2605.30984v2#S5.SS2.p1">Surv_rare = 0.628 against Surv_common =
 0.622, recovering rare findings at essentially the same rate as common
@@ -2168,13 +2172,13 @@ ways of doing this and found that <span class="claim"
 src="2403.16386v1#S3.SS3.SSSx1.p3">the text prompt gave the most
 significant improvement over no prompt, while token and feature prompts
 appear to degrade
-performance</span><label id="note-78" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2024b</span>, <a href="https://arxiv.org/html/2403.16386v1#S3.SS3.SSSx1.p3" target="_blank" rel="noopener" title="Chen et al. 2024b, Section 3.3 Comparison and Analysis, ‘Ablation Study’">§3.3, ¶3</a>; <a href="https://arxiv.org/html/2403.16386v1#S3.SS3.SSSx1.p2" target="_blank" rel="noopener" title="Chen et al. 2024b, Section 3.3 Comparison and Analysis, ‘Ablation Study’">§3.3, ¶2</a></span></span>:
+performance</span><label id="note-78" for="sn-166" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2403.16386v1#S3.SS3.SSSx1.p3" target="_blank" rel="noopener" title="Chen et al. 2024b, Section 3.3 Comparison and Analysis, ‘Ablation Study’">§3.3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2403.16386v1#S3.SS3.SSSx1.p2" target="_blank" rel="noopener" title="Chen et al. 2024b, Section 3.3 Comparison and Analysis, ‘Ablation Study’">§3.3, ¶2</a></span></span>:
 the language model uses a finding better when it is written in words
 than when it is a vector. Its disease prototypes, a memory of
 per-disease features, are meant for imbalance. The authors report that
 the method <span class="claim" src="2403.16386v1#S3.SS3.SSSx1.p2">can
 alleviate the challenge presented by data
-imbalance</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>.</p>
+imbalance</span><sup class="sn-ref"><a href="#note-78" title="Chen et al. 2024b, Section 3.3 Comparison and Analysis, ‘Ablation Study’">78b</a></sup>.</p>
 <h3 id="dcp-pd-shortcut-and-neglect">DCP-PD: shortcut and neglect</h3>
 <p>When the findings are put into the prompt of a fine-tuned generator,
 as in DCP-PD (discriminative cue prompting with prompt
@@ -2183,11 +2187,11 @@ the training prompts decide how the generator treats them. The generator
 receives <span class="claim" src="2604.10437v1#S3.SS4.p1">projected
 image tokens, a templated prompt that summarises predicted findings, and
 an
-instruction</span><label id="note-80" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026a</span>, <a href="https://arxiv.org/html/2604.10437v1#S3.SS4.p1" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 3.4 Discriminative Cue Guided Report Generation">§3.4, ¶1</a>; <a href="https://arxiv.org/html/2604.10437v1#S3.p1" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 3 Method">§3, ¶1</a></span></span>,
+instruction</span><label id="note-80" for="sn-169" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.10437v1#S3.SS4.p1" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 3.4 Discriminative Cue Guided Report Generation">§3.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.10437v1#S3.p1" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 3 Method">§3, ¶1</a></span></span>,
 and because it is <span class="claim" src="2604.10437v1#S3.p1">trained
 on the templated format rather than on any specific model’s outputs,
 different discriminative models can be swapped in at inference without
-retraining</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>.</p>
+retraining</span><sup class="sn-ref"><a href="#note-80" title="Wang et al. 2026a, Section 3 Method">80b</a></sup>.</p>
 <p>The question is which findings to put in the training prompts. The
 authors find two failures, one at each extreme: <span class="claim"
 src="2604.10437v1#S4.SS3.p7">clean cues push the VLM close to
@@ -2199,7 +2203,7 @@ neglect</span><label id="note-81" for="sn-171" class="margin-toggle sidenote-num
 src="2604.10437v1#S3.p1">Training with ground-truth cue prompts may
 induce shortcuts, where the model copies cue text instead of grounding
 predictions in the visual
-input</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>.
+input</span><sup class="sn-ref"><a href="#note-80" title="Wang et al. 2026a, Section 3 Method">80b</a></sup>.
 With no cues at test time, such a model scores <span class="claim"
 src="2604.10437v1#S4.T2">F1 0.094 at recall
 0.071</span><label id="note-82" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Wang et al. 2026a, Table 2</a></span></span>,
@@ -2220,13 +2224,13 @@ predicted finding or attribute entity is independently dropped with
 probability
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
 and the remaining entities are converted into a text
-prompt</span><label id="note-83" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026a</span>, <a href="https://arxiv.org/html/2604.10437v1#S3.SS5.p2" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 3.5 Training and Evaluation">§3.5, ¶2</a>; <a href="https://arxiv.org/html/2604.10437v1#S4.SS2.p2" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.2 Main Results">§4.2, ¶2</a></span></span>,
+prompt</span><label id="note-83" for="sn-175" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.10437v1#S3.SS5.p2" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 3.5 Training and Evaluation">§3.5, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.10437v1#S4.SS2.p2" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.2 Main Results">§4.2, ¶2</a></span></span>,
 which <span class="claim" src="2604.10437v1#S3.p1">encourages the model
 to rely on visual inputs when cues are
-incomplete</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>.
+incomplete</span><sup class="sn-ref"><a href="#note-80" title="Wang et al. 2026a, Section 3 Method">80b</a></sup>.
 The authors use <span class="claim" src="2604.10437v1#S4.SS2.p2">a
 dropout rate of 0.3 in all main-paper
-experiments</span><sup class="sn-ref"><a href="#note-83" title="Same paper as note 83">83</a></sup>.</p>
+experiments</span><sup class="sn-ref"><a href="#note-83" title="Wang et al. 2026a, Section 4.2 Main Results">83b</a></sup>.</p>
 <div id="fig-dropout" class="figure" data-widget="dropout">
 <p><strong>Figure 3.</strong> <strong>Prompt dropout trades cue copying
 against cue use.</strong> Each line is one test-time cue source for
@@ -2244,7 +2248,7 @@ src="2604.10437v1#S4.SS3.p2">prompt dropout reliably breaks shortcut
 reliance, even at p = 0.1, and increasing p further improves robustness
 to missing cues, while very large dropout can slightly reduce
 performance under cue-guided
-inference</span><label id="note-84" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026a</span>, <a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p2" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.3 Ablation Studies">§4.3, ¶2</a>; <a href="https://arxiv.org/html/2604.10437v1#S4.T8" target="_blank" rel="noopener" title="Wang et al. 2026a, Table 8">Table 8 (§4)</a>; <a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p6" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.3 Ablation Studies">§4.3, ¶6</a>; <a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p5" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.3 Ablation Studies">§4.3, ¶5</a></span></span>.
+inference</span><label id="note-84" for="sn-178" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p2" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.3 Ablation Studies">§4.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.10437v1#S4.T8" target="_blank" rel="noopener" title="Wang et al. 2026a, Table 8">Table 8 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p6" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.3 Ablation Studies">§4.3, ¶6</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p5" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.3 Ablation Studies">§4.3, ¶5</a></span></span>.
 The line for realistic cues (DCP-2) is almost flat in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
 at 0.58 to 0.61. Dropout chiefly protects against cues going missing. It
@@ -2252,45 +2256,45 @@ does little for performance with the cues one would actually deploy. And
 the model still copies its cues: the main DCP-PD result, 0.603, is close
 to the <span class="claim" src="2604.10437v1#S4.T8">0.600 of a cue-only
 language model that sees no
-image</span><sup class="sn-ref"><a href="#note-84" title="Same paper as note 84">84</a></sup>,
+image</span><sup class="sn-ref"><a href="#note-84" title="Wang et al. 2026a, Table 8">84b</a></sup>,
 which the authors read as <span class="claim"
 src="2604.10437v1#S4.SS3.p6">cue prompts alone driving strong
 performance on standard benchmarks, suggesting that such coarse metrics
 may be partially shortcut by cue-conditioned
-generation</span><sup class="sn-ref"><a href="#note-84" title="Same paper as note 84">84</a></sup>.
+generation</span><sup class="sn-ref"><a href="#note-84" title="Wang et al. 2026a, Section 4.3 Ablation Studies">84c</a></sup>.
 Where the image does matter is location: <span class="claim"
 src="2604.10437v1#S4.SS3.p5">DCP-PD VLM consistently outperforms the
 cue-only model on lobar-level localisation
-questions</span><sup class="sn-ref"><a href="#note-84" title="Same paper as note 84">84</a></sup>.</p>
+questions</span><sup class="sn-ref"><a href="#note-84" title="Wang et al. 2026a, Section 4.3 Ablation Studies">84d</a></sup>.</p>
 <h3 id="selfcue-kd-distillation-of-the-readout">SelfCue-KD: distillation
 of the readout</h3>
 <p>SelfCue (<a class="lec self" href="#decoding-time-remedies">§6</a>)
 needs a probe and two passes at inference. Its authors remove both by
 <span class="claim" src="2609.31788v1#S4.SS2.p1">sequence-level
 knowledge distillation, with SelfCue as the
-teacher</span><label id="note-85" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <a href="https://arxiv.org/html/2609.31788v1#S4.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 4.2 SelfCue-KD">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2609.31788v1#S4.SS2.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 4.2 SelfCue-KD">§4.2, ¶2</a></span></span>.
+teacher</span><label id="note-85" for="sn-182" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.31788v1#S4.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 4.2 SelfCue-KD">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.31788v1#S4.SS2.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 4.2 SelfCue-KD">§4.2, ¶2</a></span></span>.
 Sequence-level <span class="term"
 data-def="Training a student model to reproduce the outputs of a teacher model. In sequence-level distillation the student is trained by cross-entropy on whole sequences the teacher generated."
 tabindex="0">knowledge distillation</span>, as Kim and Rush introduced
 it, <span class="claim" src="1606.07947v4#S3.SS2.p4">replaces the
 teacher distribution with its
-mode</span><label id="note-86" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kim and Rush 2016</span>, <a href="https://arxiv.org/html/1606.07947v4#S3.SS2.p4" target="_blank" rel="noopener" title="Kim and Rush 2016, Section 3.2 Sequence-Level Knowledge Distillation">§3.2, ¶4</a>; <a href="https://arxiv.org/html/1606.07947v4#abstract" target="_blank" rel="noopener" title="Kim and Rush 2016, abstract">abstract</a></span></span>:
+mode</span><label id="note-86" for="sn-183" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kim and Rush 2016</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1606.07947v4#S3.SS2.p4" target="_blank" rel="noopener" title="Kim and Rush 2016, Section 3.2 Sequence-Level Knowledge Distillation">§3.2, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1606.07947v4#abstract" target="_blank" rel="noopener" title="Kim and Rush 2016, abstract">abstract</a></span></span>:
 the student is trained by cross-entropy on the teacher’s generated
 outputs, and the approach <span class="claim"
 src="1606.07947v4#abstract">seems to eliminate the need for beam
-search</span><sup class="sn-ref"><a href="#note-86" title="Same paper as note 86">86</a></sup>.
+search</span><sup class="sn-ref"><a href="#note-86" title="Kim and Rush 2016, abstract">86b</a></sup>.
 Here the teacher’s outputs are reports written with the contrast, and
 <span class="claim" src="2609.31788v1#S4.SS2.p2">the teacher is told
 which abnormalities to mention and the student is not, so the student
 has to infer them from the
-image</span><sup class="sn-ref"><a href="#note-85" title="Same paper as note 85">85</a></sup>.</p>
+image</span><sup class="sn-ref"><a href="#note-85" title="Liang et al. 2026d, Section 4.2 SelfCue-KD">85b</a></sup>.</p>
 <p>Whether this works depends on where the teacher’s conditions come
 from. A probe applied to its own training data is too accurate, so the
 authors <span class="claim" src="2609.31788v1#S4.SS2.p1">split the
 training volumes into five folds and fit a separate probe on each set of
 four, so every training volume is paired with a report whose condition
 came from a probe that never saw
-it</span><sup class="sn-ref"><a href="#note-85" title="Same paper as note 85">85</a></sup>.
+it</span><sup class="sn-ref"><a href="#note-85" title="Liang et al. 2026d, Section 4.2 SelfCue-KD">85a</a></sup>.
 The alternative, random noise, fails: <span class="claim"
 src="2609.31788v1#S5.SS3.SSS3.p1">writing the teacher corpus under
 injected noise lowers the student’s F1max by 0.063, and the student
@@ -2311,12 +2315,12 @@ and it is <span class="claim" src="2609.31788v1#S5.SS3.SSS4.p2">more
 selective than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">M_{\mathrm{cond}}</annotation></semantics></math>,
 which reads the
-condition</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>:
+condition</span><sup class="sn-ref"><a href="#note-69" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.4 Sequence-level distillation’">69b</a></sup>:
 <span class="claim" src="2609.31788v1#S5.SS3.SSS4.p2">it mentions more
 of the listed abnormalities that are present, 0.73, fewer of those that
 are absent, 0.58, and three times as many of the present abnormalities
 the condition leaves out, 0.11 against
-0.04</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>.
+0.04</span><sup class="sn-ref"><a href="#note-69" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.4 Sequence-level distillation’">69b</a></sup>.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">M_{\mathrm{cond}}</annotation></semantics></math>’s
 figures are 0.70, 0.61, and 0.04. The teacher, SelfCue, reaches 0.90 and
 0.86 on the listed findings
@@ -2339,28 +2343,28 @@ src="2611.36668v1#S4.SS1.p2">decision-first generation improves
 report-label macro-F1 by 0.083 (on the corrected population) over
 descriptive-state supervision under the same architecture, CT inputs and
 training
-budget</span><label id="note-88" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lee et al. 2026</span>, <a href="https://arxiv.org/html/2611.36668v1#S4.SS1.p2" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.1 Benchmark performance and text agreement">§4.1, ¶2</a>; <a href="https://arxiv.org/html/2611.36668v1#S4.SS3.p2" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting">§4.3, ¶2</a>; <a href="https://arxiv.org/html/2611.36668v1#S4.SS4.p1" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.4 Decisions link visual evidence to report content">§4.4, ¶1</a>; <a href="https://arxiv.org/html/2611.36668v1#S4.SS1.p3" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.1 Benchmark performance and text agreement">§4.1, ¶3</a></span></span>.
+budget</span><label id="note-88" for="sn-192" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lee et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.36668v1#S4.SS1.p2" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.1 Benchmark performance and text agreement">§4.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.36668v1#S4.SS3.p2" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting">§4.3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.36668v1#S4.SS4.p1" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.4 Decisions link visual evidence to report content">§4.4, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.36668v1#S4.SS1.p3" target="_blank" rel="noopener" title="Lee et al. 2026, Section 4.1 Benchmark performance and text agreement">§4.1, ¶3</a></span></span>.
 In the component experiment, <span class="claim"
 src="2611.36668v1#S4.SS3.p2">neither an explicit checklist alone nor
 greater emphasis on finding-related words accounts for the combined
-improvement</span><sup class="sn-ref"><a href="#note-88" title="Same paper as note 88">88</a></sup>.
+improvement</span><sup class="sn-ref"><a href="#note-88" title="Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting">88b</a></sup>.
 The decisions steer the report: <span class="claim"
 src="2611.36668v1#S4.SS4.p1">editing one answer in the generated prefix
 gives a positive report label in 92% of no-to-yes edits, and only 5.4%
 stay positive after a yes-to-no
-edit</span><sup class="sn-ref"><a href="#note-88" title="Same paper as note 88">88</a></sup>.
+edit</span><sup class="sn-ref"><a href="#note-88" title="Lee et al. 2026, Section 4.4 Decisions link visual evidence to report content">88c</a></sup>.
 Text-overlap metrics disagree: <span class="claim"
 src="2611.36668v1#S4.SS1.p3">the direct-report model obtains higher
 text-agreement scores despite recovering far fewer reference
-abnormalities</span><sup class="sn-ref"><a href="#note-88" title="Same paper as note 88">88</a></sup>.</p>
+abnormalities</span><sup class="sn-ref"><a href="#note-88" title="Lee et al. 2026, Section 4.1 Benchmark performance and text agreement">88d</a></sup>.</p>
 <p>Decompose and Describe (DeCAD) is a related design: the model <span
 class="claim" src="2611.30458v1#abstract">identifies positive findings
 before writing a
-report</span><label id="note-89" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026h</span>, <a href="https://arxiv.org/html/2611.30458v1#abstract" target="_blank" rel="noopener" title="Wang et al. 2026h, abstract">abstract</a>; <a href="https://arxiv.org/html/2611.30458v1#S4.SS4.SSS0.Px1.p2" target="_blank" rel="noopener" title="Wang et al. 2026h, Section 4.4 How Does Diagnostic Decomposition Change Report Generation?, ‘Visual attentio…">§4.4 (paragraph heading 1), ¶2</a></span></span>,
+report</span><label id="note-89" for="sn-196" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026h</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.30458v1#abstract" target="_blank" rel="noopener" title="Wang et al. 2026h, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.30458v1#S4.SS4.SSS0.Px1.p2" target="_blank" rel="noopener" title="Wang et al. 2026h, Section 4.4 How Does Diagnostic Decomposition Change Report Generation?, ‘Visual attentio…">§4.4 (paragraph heading 1), ¶2</a></span></span>,
 and <span class="claim" src="2611.30458v1#S4.SS4.SSS0.Px1.p2">micro
 recall of reference-positive findings is 48.1% during the diagnosis step
 against 22.2% for report adaptation, and 47.3% in the subsequent
-report</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup>.
+report</span><sup class="sn-ref"><a href="#note-89" title="Wang et al. 2026h, Section 4.4 How Does Diagnostic Decomposition Change Report Generation?, ‘Visual attentio…">89b</a></sup>.
 Both are single preprints. DeCAD also reports Merlin, and neither result
 has been checked by a second group.</p>
 <details class="deep" id="encoder-alignment-during-fine-tuning"><summary>Encoder alignment during fine-tuning <span class="lvl-tag">Research level</span></summary>
@@ -2369,30 +2373,30 @@ language model reads. The Generative-InfoNCE framework, evaluated on CT
 and MRI, adds <span class="claim"
 src="miccai_miccai-2026-sat_MLMI_016#p5">a joint generative-contrastive
 objective that maintains contrastive alignment across all training
-stages</span><label id="note-90" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shukla et al. 2026 (MLMI)</span>, <a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="Shukla et al. 2026 (MLMI), A Unified 3D Vision-Language Framework for Structured Multi-Study Volumetric Report Gener…">A Unified 3D Vision-Language Framework for Structured Multi-Study Volumetric Report Gener…</a>; <a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="Shukla et al. 2026 (MLMI), Section 4 Results and Discussion">Section 4 Results and Discussion</a>; <a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="Shukla et al. 2026 (MLMI), Section 3 Experimental Setup">Section 3 Experimental Setup</a></span></span>.
+stages</span><label id="note-90" for="sn-198" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shukla et al. 2026 (MLMI)</span>, <span class="pl">a</span> <a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="Shukla et al. 2026 (MLMI), A Unified 3D Vision-Language Framework for Structured Multi-Study Volumetric Report Gener…">A Unified 3D Vision-Language Framework for Structured Multi-Study Volumetric Report Gener…</a>; <span class="pl">b</span> <a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="Shukla et al. 2026 (MLMI), Section 4 Results and Discussion">Section 4 Results and Discussion</a>; <span class="pl">c</span> <a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="Shukla et al. 2026 (MLMI), Section 3 Experimental Setup">Section 3 Experimental Setup</a></span></span>.
 On a GPT-4o judge score out of 10, <span class="claim"
 src="miccai_miccai-2026-sat_MLMI_016#p25">the purely generative
 configuration (0, 0) scores 4.78 on the validation
-set</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>,
+set</span><sup class="sn-ref"><a href="#note-90" title="Shukla et al. 2026 (MLMI), Section 4 Results and Discussion">90b</a></sup>,
 <span class="claim" src="miccai_miccai-2026-sat_MLMI_016#p27">the
 balanced (0.5, 0.5) configuration
-5.44</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>,
+5.44</span><sup class="sn-ref"><a href="#note-90" title="Shukla et al. 2026 (MLMI), Section 4 Results and Discussion">90b</a></sup>,
 <span class="claim" src="miccai_miccai-2026-sat_MLMI_016#p27">the
 maximal (0.9, 0.9) configuration
-5.16</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>,
+5.16</span><sup class="sn-ref"><a href="#note-90" title="Shukla et al. 2026 (MLMI), Section 4 Results and Discussion">90b</a></sup>,
 and <span class="claim" src="miccai_miccai-2026-sat_MLMI_016#p27">the
 chosen setting (0.7, 0.9)
-5.65</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>,
+5.65</span><sup class="sn-ref"><a href="#note-90" title="Shukla et al. 2026 (MLMI), Section 4 Results and Discussion">90b</a></sup>,
 all on the validation set. That setting scores 5.49 on the test set,
 below. The judge’s <span class="claim"
 src="miccai_miccai-2026-sat_MLMI_016#p24">four dimensions include
 critical findings (0–3) and anatomical coverage
-(0–3)</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>,
+(0–3)</span><sup class="sn-ref"><a href="#note-90" title="Shukla et al. 2026 (MLMI), Section 3 Experimental Setup">90c</a></sup>,
 so the score mixes omission with other qualities, and no label F1 is
 reported. The authors attribute the weakness of native 3D baselines to
 <span class="claim" src="miccai_miccai-2026-sat_MLMI_016#p46">pure
 generative fine-tuning that induces clinical drift and semantic
-collapse</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>.
+collapse</span><sup class="sn-ref"><a href="#note-90" title="Shukla et al. 2026 (MLMI), Section 4 Results and Discussion">90b</a></sup>.
 This is their interpretation of test-set scores of 3.09 and 4.19 against
 their 5.49, not a measurement of collapse.</p>
 </details>
@@ -2433,15 +2437,15 @@ draft-only ablation, the learning agent sees no image: it <span
 class="claim" src="2611.28281v1#A4.SS1.p1">constructs rule conditions
 from report length, abnormality counts and RadBERT scores extracted from
 the
-draft</span><label id="note-92" for="sn-206" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <a href="https://arxiv.org/html/2611.28281v1#A4.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, D.1 Rules Learned from Drafts Alone">Appendix 4.1, ¶1</a>; <a href="https://arxiv.org/html/2611.28281v1#S4.SS3.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.3 Role of Independent Evidence">§4.3, ¶1</a></span></span>,
+draft</span><label id="note-92" for="sn-206" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.28281v1#A4.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, D.1 Rules Learned from Drafts Alone">Appendix 4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.28281v1#S4.SS3.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.3 Role of Independent Evidence">§4.3, ¶1</a></span></span>,
 and gains almost nothing; <span class="claim"
 src="2611.28281v1#S4.SS3.p1">even without medical plausibility review,
 CE-F1 gains remain limited to 0.2 points for SelfCue-KD and 0.3 points
 for
-NV-Reason-CT</span><sup class="sn-ref"><a href="#note-92" title="Same paper as note 92">92</a></sup>,
+NV-Reason-CT</span><sup class="sn-ref"><a href="#note-92" title="Liang et al. 2026e, Section 4.3 Role of Independent Evidence">92b</a></sup>,
 and <span class="claim" src="2611.28281v1#S4.SS3.p1">draft-only learning
 provides insufficient information for learning effective revision
-rules</span><sup class="sn-ref"><a href="#note-92" title="Same paper as note 92">92</a></sup>.
+rules</span><sup class="sn-ref"><a href="#note-92" title="Liang et al. 2026e, Section 4.3 Role of Independent Evidence">92b</a></sup>.
 That shows that draft statistics cannot recover missing findings.
 Whether a VLM that re-asks itself with the scan in view
 (image-conditioned CoVe) can surface what its hidden state holds has not
@@ -2460,41 +2464,41 @@ model</span><sup class="sn-ref"><a href="#note-93" title="Same paper as note 93"
 <p>The evidence comes from two independent sources: <span class="claim"
 src="2611.28281v1#S3.SS2.SSS0.Px1.p1">classification models trained on
 FlexiCT, HLIP and ASAP
-features</span><label id="note-94" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <a href="https://arxiv.org/html/2611.28281v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.2 Independent Evidence, ‘Classifier predictions’">§3.2 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2611.28281v1#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.2 Independent Evidence, ‘Image measurements’">§3.2 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2611.28281v1#S3.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.1 Task and Overview">§3.1, ¶1</a></span></span>,
+features</span><label id="note-94" for="sn-211" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.28281v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.2 Independent Evidence, ‘Classifier predictions’">§3.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.28281v1#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.2 Independent Evidence, ‘Image measurements’">§3.2 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.28281v1#S3.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.1 Task and Overview">§3.1, ¶1</a></span></span>,
 and <span class="claim" src="2611.28281v1#S3.SS2.SSS0.Px2.p1">image
 measurements derived from TotalSegmentator v2 masks and CT intensities
 in Hounsfield
-units</span><sup class="sn-ref"><a href="#note-94" title="Same paper as note 94">94</a></sup>.
+units</span><sup class="sn-ref"><a href="#note-94" title="Liang et al. 2026e, Section 3.2 Independent Evidence, ‘Image measurements’">94b</a></sup>.
 A measurement is not a diagnosis, because <span class="claim"
 src="2611.28281v1#S3.SS2.SSS0.Px2.p1">diagnostic meaning also depends on
 patient-specific
-characteristics</span><sup class="sn-ref"><a href="#note-94" title="Same paper as note 94">94</a></sup>,
+characteristics</span><sup class="sn-ref"><a href="#note-94" title="Liang et al. 2026e, Section 3.2 Independent Evidence, ‘Image measurements’">94b</a></sup>,
 and the evidence can be wrong, so <span class="claim"
 src="2611.28281v1#S3.SS1.p1">a disagreement between the evidence and the
 draft does not by itself justify a
-change</span><sup class="sn-ref"><a href="#note-94" title="Same paper as note 94">94</a></sup>.</p>
+change</span><sup class="sn-ref"><a href="#note-94" title="Liang et al. 2026e, Section 3.1 Task and Overview">94c</a></sup>.</p>
 <p>Rules are learned in a loop. <span class="claim"
 src="2611.28281v1#S3.SS3.p1">The LLM proposes candidate rules by
 selecting a target finding, an edit, an evidence value and a comparison
 direction; code searches evidence thresholds on learning
-cases</span><label id="note-95" for="sn-215" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <a href="https://arxiv.org/html/2611.28281v1#S3.SS3.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.3 Learning the Rule Bank">§3.3, ¶1</a>; <a href="https://arxiv.org/html/2611.28281v1#S3.SS3.p2" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.3 Learning the Rule Bank">§3.3, ¶2</a>; <a href="https://arxiv.org/html/2611.28281v1#A1.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, A.2 Rule Admission">Appendix 1.2, ¶1</a>; <a href="https://arxiv.org/html/2611.28281v1#S3.SS4.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.4 Report Revision">§3.4, ¶1</a></span></span>,
+cases</span><label id="note-95" for="sn-215" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.28281v1#S3.SS3.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.3 Learning the Rule Bank">§3.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.28281v1#S3.SS3.p2" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.3 Learning the Rule Bank">§3.3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.28281v1#A1.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, A.2 Rule Admission">Appendix 1.2, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.28281v1#S3.SS4.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.4 Report Revision">§3.4, ¶1</a></span></span>,
 and candidates are kept on <span class="claim"
 src="2611.28281v1#S3.SS3.p2">three criteria: sufficient support across
 learning cases, report quality assessed by GREEN, and correctness of
 revisions to abnormality
-statements</span><sup class="sn-ref"><a href="#note-95" title="Same paper as note 95">95</a></sup>.
+statements</span><sup class="sn-ref"><a href="#note-95" title="Liang et al. 2026e, Section 3.3 Learning the Rule Bank">95b</a></sup>.
 In particular, <span class="claim"
 src="2611.28281v1#A1.SS2.p1">label-based additions and removals must
 improve CE-F1, with at least 50% precision against reference labels
 additionally required for
-additions</span><sup class="sn-ref"><a href="#note-95" title="Same paper as note 95">95</a></sup>.
+additions</span><sup class="sn-ref"><a href="#note-95" title="Liang et al. 2026e, A.2 Rule Admission">95c</a></sup>.
 At test time an editor applies the bank; <span class="claim"
 src="2611.28281v1#abstract">unedited sentences are preserved, and each
 change is linked to the rule that triggered
 it</span><sup class="sn-ref"><a href="#note-93" title="Same paper as note 93">93</a></sup>,
 and <span class="claim" src="2611.28281v1#S3.SS4.p1">the editor may
 abstain and leave the draft
-unchanged</span><sup class="sn-ref"><a href="#note-95" title="Same paper as note 95">95</a></sup>.</p>
+unchanged</span><sup class="sn-ref"><a href="#note-95" title="Liang et al. 2026e, Section 3.4 Report Revision">95d</a></sup>.</p>
 <p>For the running example, a rule of the form “if the
 pericardial-effusion classifier score exceeds a learned threshold and
 the draft denies or omits the effusion, replace the denial with ‘small
@@ -2562,25 +2566,25 @@ All are in points.</p>
 </table>
 <p><span class="claim" src="2611.28281v1#S3.T1">The rows are the study’s
 Table
-1</span><label id="note-99" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <a href="https://arxiv.org/html/2611.28281v1#S3.T1" target="_blank" rel="noopener" title="Liang et al. 2026e, Table 1">Table 1 (§3)</a>; <a href="https://arxiv.org/html/2611.28281v1#S4.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.2 Main Results">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2611.28281v1#S4.T6" target="_blank" rel="noopener" title="Liang et al. 2026e, Table 6">Table 6 (§4)</a></span></span>:
+1</span><label id="note-99" for="sn-224" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.28281v1#S3.T1" target="_blank" rel="noopener" title="Liang et al. 2026e, Table 1">Table 1 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.28281v1#S4.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.2 Main Results">§4.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.28281v1#S4.T6" target="_blank" rel="noopener" title="Liang et al. 2026e, Table 6">Table 6 (§4)</a></span></span>:
 <span class="claim" src="2611.28281v1#S3.T1">SelfCue-KD
-revised</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>,
+revised</span><sup class="sn-ref"><a href="#note-99" title="Liang et al. 2026e, Table 1">99a</a></sup>,
 <span class="claim" src="2611.28281v1#S3.T1">NV-Reason-CT
-draft</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>,
+draft</span><sup class="sn-ref"><a href="#note-99" title="Liang et al. 2026e, Table 1">99a</a></sup>,
 and <span class="claim"
-src="2611.28281v1#S3.T1">revised</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>.
+src="2611.28281v1#S3.T1">revised</span><sup class="sn-ref"><a href="#note-99" title="Liang et al. 2026e, Table 1">99a</a></sup>.
 For SelfCue-KD, <span class="claim"
 src="2611.28281v1#S4.SS2.p1">revision increases CE-F1 by 11.5 points (CI
-10.48–12.57)</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>.
+10.48–12.57)</span><sup class="sn-ref"><a href="#note-99" title="Liang et al. 2026e, Section 4.2 Main Results">99b</a></sup>.
 The gain holds <span class="claim" src="2611.28281v1#abstract">across
 five draft-sampling
 seeds</span><sup class="sn-ref"><a href="#note-93" title="Same paper as note 93">93</a></sup>,
 <span class="claim" src="2611.28281v1#S4.T6">+10.67 ± 0.80 for
 SelfCue-KD and +0.72 ± 0.33 for
-NV-Reason-CT</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>.
+NV-Reason-CT</span><sup class="sn-ref"><a href="#note-99" title="Liang et al. 2026e, Table 6">99c</a></sup>.
 <span class="claim" src="2611.28281v1#S4.SS2.p1">The rule bank revises
 85.0% of SelfCue-KD drafts and 25.9% of NV-Reason-CT
-drafts</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>.</p>
+drafts</span><sup class="sn-ref"><a href="#note-99" title="Liang et al. 2026e, Section 4.2 Main Results">99b</a></sup>.</p>
 <p>The asymmetry follows from
 <a class="lec self" href="#the-gap-between-hidden-state-and-report">§3</a>.
 SelfCue-KD’s draft omits much (CE-F1 46.2), so independent evidence has
@@ -2595,15 +2599,15 @@ errors</span><label id="note-100" for="sn-232" class="margin-toggle sidenote-num
 <p>On the changed reports, SelfCue-KD’s <span class="claim"
 src="2611.28281v1#S4.T2">macro recall rises from 43.4 to 60.1 and macro
 precision from 57.5 to
-58.4</span><label id="note-101" for="sn-233" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <a href="https://arxiv.org/html/2611.28281v1#S4.T2" target="_blank" rel="noopener" title="Liang et al. 2026e, Table 2">Table 2 (§4)</a>; <a href="https://arxiv.org/html/2611.28281v1#S4.SS2.p2" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.2 Main Results">§4.2, ¶2</a></span></span>,
+58.4</span><label id="note-101" for="sn-233" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.28281v1#S4.T2" target="_blank" rel="noopener" title="Liang et al. 2026e, Table 2">Table 2 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.28281v1#S4.SS2.p2" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.2 Main Results">§4.2, ¶2</a></span></span>,
 while <span class="claim" src="2611.28281v1#S4.T2">false findings per
 report rise from 1.22 to 1.71 and missing findings fall from 3.32 to
-3.01</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>.
+3.01</span><sup class="sn-ref"><a href="#note-101" title="Liang et al. 2026e, Table 2">101a</a></sup>.
 CE-F1 and GREEN disagree here: <span class="claim"
 src="2611.28281v1#S4.SS2.p2">these benefits are accompanied by more
 false findings in SelfCue-KD, helping explain the small decrease in its
 overall GREEN
-score</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>.
+score</span><sup class="sn-ref"><a href="#note-101" title="Liang et al. 2026e, Section 4.2 Main Results">101b</a></sup>.
 Macro precision over the 18 labels holds, because the added findings are
 right often enough for those labels. GREEN counts every added statement
 against the reference report, including the ones a reference radiologist
@@ -2632,30 +2636,30 @@ findings stated and more of them wrong.</p>
 <p>The authors checked edits by type, with <span class="claim"
 src="2611.28281v1#S4.SS5.p1">an LLM reviewer (Claude Sonnet 5.5)
 assessing each edit against the reference
-report</span><label id="note-103" for="sn-237" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <a href="https://arxiv.org/html/2611.28281v1#S4.SS5.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.5 Quality Analysis">§4.5, ¶1</a>; <a href="https://arxiv.org/html/2611.28281v1#S4.SS3.p2" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.3 Role of Independent Evidence">§4.3, ¶2</a></span></span>,
+report</span><label id="note-103" for="sn-237" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.28281v1#S4.SS5.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.5 Quality Analysis">§4.5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.28281v1#S4.SS3.p2" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.3 Role of Independent Evidence">§4.3, ¶2</a></span></span>,
 not a radiologist. Measurements are safe: <span class="claim"
 src="2611.28281v1#S4.SS5.p1">for measurement-based detail edits,
 contradiction rates are 0.3% for SelfCue-KD and 2.4% for
-NV-Reason-CT</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>.
+NV-Reason-CT</span><sup class="sn-ref"><a href="#note-103" title="Liang et al. 2026e, Section 4.5 Quality Analysis">103a</a></sup>.
 Removals by classifier are not: <span class="claim"
 src="2611.28281v1#S4.SS5.p1">classifier-based removals require greater
 caution: 45.6% contradict the reference for
-NV-Reason-CT</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>.
+NV-Reason-CT</span><sup class="sn-ref"><a href="#note-103" title="Liang et al. 2026e, Section 4.5 Quality Analysis">103a</a></sup>.
 A removal turns a statement of presence into absence. For a report model
 that already finds most findings, a classifier that disagrees is wrong
 nearly half the time. For specific findings, measurements can be
 decisive: <span class="claim" src="2611.28281v1#S4.SS3.p2">rules using
 liver attenuation improve reference-based F1 for hepatic steatosis from
 34.5 to 56.4 for SelfCue-KD and from 0.0 to 51.0 for
-NV-Reason-CT</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>.</p>
+NV-Reason-CT</span><sup class="sn-ref"><a href="#note-103" title="Liang et al. 2026e, Section 4.3 Role of Independent Evidence">103b</a></sup>.</p>
 <p>Two further limits are stated by the authors. The editor <span
 class="claim" src="2611.28281v1#S5.p3">receives evidence values rather
 than images and cannot visually reassess such
-cases</span><label id="note-104" for="sn-241" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-241" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <a href="https://arxiv.org/html/2611.28281v1#S5.p3" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 5 Discussion and Limitations">§5, ¶3</a>; <a href="https://arxiv.org/html/2611.28281v1#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.1 Experimental Setup, ‘Development Protocol’">§4.1 (paragraph heading 4), ¶1</a></span></span>,
+cases</span><label id="note-104" for="sn-241" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-241" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.28281v1#S5.p3" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 5 Discussion and Limitations">§5, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.28281v1#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.1 Experimental Setup, ‘Development Protocol’">§4.1 (paragraph heading 4), ¶1</a></span></span>,
 and the test set is not clean: <span class="claim"
 src="2611.28281v1#S4.SS1.SSS0.Px4.p1">the test results reflect
 evaluation on a public benchmark that was inspected during method
-development</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>.
+development</span><sup class="sn-ref"><a href="#note-104" title="Liang et al. 2026e, Section 4.1 Experimental Setup, ‘Development Protocol’">104b</a></sup>.
 The SelfCue authors make a similar disclosure: <span class="claim"
 src="2609.31788v1#S5.SS4.p1">CT-RATE has no test split, so their Table 1
 is scored on the same validation split its settings were chosen
@@ -2725,10 +2729,10 @@ report its label F1:</p>
 </table>
 <p>The values: (i) <span class="claim" src="2403.06801v2#S3.T1">CT2Rep’s
 own Table
-1</span><label id="note-107" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hamamci et al. 2024a</span>, <a href="https://arxiv.org/html/2403.06801v2#S3.T1" target="_blank" rel="noopener" title="Hamamci et al. 2024a, Table 1">Table 1 (§3)</a>; <a href="https://arxiv.org/html/2403.06801v2#S3.p1" target="_blank" rel="noopener" title="Hamamci et al. 2024a, Section 3 Experiments and Results">§3, ¶1</a></span></span>,
+1</span><label id="note-107" for="sn-245" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hamamci et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2403.06801v2#S3.T1" target="_blank" rel="noopener" title="Hamamci et al. 2024a, Table 1">Table 1 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2403.06801v2#S3.p1" target="_blank" rel="noopener" title="Hamamci et al. 2024a, Section 3 Experiments and Results">§3, ¶1</a></span></span>,
 computed with a <span class="claim" src="2403.06801v2#S3.p1">CXR-Bert
 model fine-tuned for multi-label classification of reports on 18
-abnormalities</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup>,
+abnormalities</span><sup class="sn-ref"><a href="#note-107" title="Hamamci et al. 2024a, Section 3 Experiments and Results">107b</a></sup>,
 (ii) <span class="claim" src="2408.11965v8#S4.T1">CT-AGRG’s
 reproduction</span><label id="note-108" for="sn-247" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-247" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.11965v8#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Piazza et al. 2024, Table 1</a></span></span>,
 given in per cent, and (iii) <span class="claim"
@@ -2744,13 +2748,13 @@ tables
 (<a class="lec self" href="#the-gap-between-hidden-state-and-report">§3</a>).
 CT-AGRG <span class="claim" src="2408.11965v8#S4.SS3.p1">chooses each
 label’s classifier threshold to maximise F1 on a validation
-set</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>,
+set</span><sup class="sn-ref"><a href="#note-74" title="Piazza et al. 2024, Section 4.3 Step 2: Abnormality-based sentence generation">74b</a></sup>,
 which is <span class="claim" src="2408.11965v8#S3.p1">carved from the
 training data (3,075 volumes), with testing on 3,039
-volumes</span><label id="note-110" for="sn-250" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Piazza et al. 2024</span>, <a href="https://arxiv.org/html/2408.11965v8#S3.p1" target="_blank" rel="noopener" title="Piazza et al. 2024, Section 3 Dataset">§3, ¶1</a>; <a href="https://arxiv.org/html/2408.11965v8#S6.SS1.p1" target="_blank" rel="noopener" title="Piazza et al. 2024, Section 6.1 Quantitative results">§6.1, ¶1</a></span></span>,
+volumes</span><label id="note-110" for="sn-250" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Piazza et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2408.11965v8#S3.p1" target="_blank" rel="noopener" title="Piazza et al. 2024, Section 3 Dataset">§3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2408.11965v8#S6.SS1.p1" target="_blank" rel="noopener" title="Piazza et al. 2024, Section 6.1 Quantitative results">§6.1, ¶1</a></span></span>,
 and then <span class="claim" src="2408.11965v8#S6.SS1.p1">reads the
 generated report with the RadBERT
-labeller</span><sup class="sn-ref"><a href="#note-110" title="Same paper as note 110">110</a></sup>.
+labeller</span><sup class="sn-ref"><a href="#note-110" title="Piazza et al. 2024, Section 6.1 Quantitative results">110b</a></sup>.
 That tunes the first threshold, which decides what gets written.
 SelfCue’s F1max tunes the second, the cut on the labeller’s probability,
 on the reports being scored. SelfCue’s authors nevertheless list CT-AGRG
@@ -2873,30 +2877,30 @@ supervised, no external cues; patient-cluster 95% interval 0.611 to
 <ul>
 <li>CT-CHAT <span class="claim" src="2609.31788v1#S4.T1">0.184 in
 SelfCue’s Table
-1</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>,
+1</span><sup class="sn-ref"><a href="#note-70" title="Liang et al. 2026d, Table 1">70a</a></sup>,
 <span class="claim" src="2605.30984v2#S5.T1">0.189 in
-CLarGen’s</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>,
+CLarGen’s</span><sup class="sn-ref"><a href="#note-23" title="Maye-Lasserre et al. 2026, Table 1">23b</a></sup>,
 and <span class="claim" src="2611.28281v1#S3.T1">18.4 in the rule-bank
-table</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>.</li>
+table</span><sup class="sn-ref"><a href="#note-99" title="Liang et al. 2026e, Table 1">99a</a></sup>.</li>
 <li>CLarGen <span class="claim" src="2605.30984v2#S5.T5">0.472 with
 Llama-3.1-8B and 0.486 with MedGemma-27B as
 writer</span><label id="note-113" for="sn-257" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-257" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.T5" target="_blank" rel="noopener" title="paragraph S5.T5">Maye-Lasserre et al. 2026, Table 5</a></span></span>,
 the same values SelfCue’s authors
 cite<sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.</li>
 <li>DCP-PD <span class="claim"
-src="2604.10437v1#abstract">0.603</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>.</li>
+src="2604.10437v1#abstract">0.603</span><sup class="sn-ref"><a href="#note-50" title="Wang et al. 2026a, abstract">50a</a></sup>.</li>
 <li>The rule-bank rows from
 <a class="lec self" href="#verification-and-revision">§8</a><label id="note-114" for="sn-260" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-260" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.28281" target="_blank" rel="noopener" data-title="Learning a Rule Bank to Revise 3D CT Reports with Independent Evidence" data-authors="Renjie Liang, Mengxian Lyu, Zijian Xu, and 7 others">Liang et al. 2026e</a>, <em>Learning a Rule Bank to Revise 3D CT Reports with Independent Evidence</em></span></span>.</li>
 <li>Decision-first <span class="claim" src="2611.36668v1#S4.T1">0.6250
 in Lee and colleagues’ Table
-1</span><label id="note-115" for="sn-261" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-261" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lee et al. 2026</span>, <a href="https://arxiv.org/html/2611.36668v1#S4.T1" target="_blank" rel="noopener" title="Lee et al. 2026, Table 1">Table 1 (§4)</a>; <a href="https://arxiv.org/html/2611.36668v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Lee et al. 2026, Section 3 Experimental Setup, ‘Report evaluation’">§3 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2611.36668v1#A2.p1" target="_blank" rel="noopener" title="Lee et al. 2026, Appendix B Finding-Level Results">Appendix 2, ¶1</a></span></span>,
+1</span><label id="note-115" for="sn-261" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-261" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lee et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.36668v1#S4.T1" target="_blank" rel="noopener" title="Lee et al. 2026, Table 1">Table 1 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.36668v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Lee et al. 2026, Section 3 Experimental Setup, ‘Report evaluation’">§3 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.36668v1#A2.p1" target="_blank" rel="noopener" title="Lee et al. 2026, Appendix B Finding-Level Results">Appendix 2, ¶1</a></span></span>,
 scored with <span class="claim"
 src="2611.36668v1#S3.SS0.SSS0.Px2.p1">the official CT-RATE RadBERT
 classifier at threshold
-0.5</span><sup class="sn-ref"><a href="#note-115" title="Same paper as note 115">115</a></sup>,
+0.5</span><sup class="sn-ref"><a href="#note-115" title="Lee et al. 2026, Section 3 Experimental Setup, ‘Report evaluation’">115b</a></sup>,
 with <span class="claim" src="2611.36668v1#A2.p1">a patient-cluster 95%
 interval of 0.611 to
-0.638</span><sup class="sn-ref"><a href="#note-115" title="Same paper as note 115">115</a></sup>.</li>
+0.638</span><sup class="sn-ref"><a href="#note-115" title="Lee et al. 2026, Appendix B Finding-Level Results">115c</a></sup>.</li>
 </ul>
 <p>Three comparisons in the table are sound, and a fourth lies outside
 it. SelfCue against
@@ -2951,16 +2955,16 @@ The rule-bank authors developed <span class="claim"
 src="2611.28281v1#S4.SS1.SSS0.Px4.p1">measurement definitions, edit
 operations and addition wording through exploratory analyses that
 included the public CT-RATE test
-set</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>,
+set</span><sup class="sn-ref"><a href="#note-104" title="Liang et al. 2026e, Section 4.1 Experimental Setup, ‘Development Protocol’">104b</a></sup>,
 so <span class="claim" src="2611.28281v1#S4.SS1.SSS0.Px4.p1">the test
 results reflect evaluation on a public benchmark that was inspected
 during method
-development</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>.
+development</span><sup class="sn-ref"><a href="#note-104" title="Liang et al. 2026e, Section 4.1 Experimental Setup, ‘Development Protocol’">104b</a></sup>.
 Neither disclosure invalidates the results. Both mean that only a second
 dataset would test the results independently. DCP-PD reports one: <span
 class="claim" src="2604.10437v1#abstract">on Rad-ChestCT it raises F1
 from 0.266 to
-0.503</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>,
+0.503</span><sup class="sn-ref"><a href="#note-50" title="Wang et al. 2026a, abstract">50a</a></sup>,
 the only out-of-distribution report-generation result among the remedies
 here. The 0.266 is the prior BTB3D-16 baseline. <span class="claim"
 src="2604.10437v1#S4.T5">DCP-PD’s own cue-free base model already
@@ -3315,6 +3319,6 @@ validation) and averaging, and (iii) the checkpoint or reproduction
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.13 · 2026-12-09 · 257 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.14 · 2026-12-09 · 257 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -238,6 +238,10 @@ nav.lecnav .next { text-align: right; }
 a.lec, a.ext { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a.lec:hover, a.ext:hover { text-decoration-thickness: 2px; }
 nav.lecnav a.lec { text-decoration: none; }
+/* a note that lists several places of one paper: each place has a letter, shown on its marker in the text */
+.sidenote-number.merged::after { content: counter(sidenote) "a"; }
+.sidenote .pl { font: 600 0.7rem var(--sans); color: var(--accent); margin-left: 0.15em; }
+sup.sn-ref a { text-decoration: none; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -425,7 +429,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Organ- and region-level tokens in 3D CT VLMs</h1>
 <p class="subtitle">grounding and counterfactual faithfulness</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-2-pretraining/index.html">P1.2 Pretraining</a> · <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a> · <a class="lec" href="../p2-1-projectors/index.html">P2.1 Projectors</a> · <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a>. <strong>Looks ahead to</strong> <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a>. <strong>Cited by</strong> <a class="lec" href="../p2-1-projectors/index.html">P2.1 Projectors</a> · <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a> · <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a> · <a class="lec" href="../p3-1-backbones/index.html">P3.1 Backbones</a> · <a class="lec" href="../p3-3-failure-modes/index.html">P3.3 Failure modes</a> · <a class="lec" href="../p4-3-agents/index.html">P4.3 Agents</a> · <a class="lec" href="../p4-4-evaluation/index.html">P4.4 Evaluation</a> · <a class="lec" href="../p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a> · <a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>.</p></details>
 <p><em>Reading time about 75 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -474,14 +478,14 @@ whether the language model uses them.</p>
 <p>The authors of ORGANIC-3D give the motivation: <span class="claim"
 src="2611.23529v1#S1.p1">diagnostic accuracy and text quality do not
 establish whether predictions depend on the relevant anatomical
-evidence</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#S1.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 1 Introduction">§1, ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S1.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 1 Introduction">§1, ¶2</a></span></span>,
+evidence</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23529v1#S1.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 1 Introduction">§1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23529v1#S1.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 1 Introduction">§1, ¶2</a></span></span>,
 because <span class="claim" src="2611.23529v1#S1.p2">VLMs may exploit
 language priors, co-occurring findings or acquisition
-cues</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>.
+cues</span><sup class="sn-ref"><a href="#note-1" title="Liu et al. 2026b, Section 1 Introduction">1b</a></sup>.
 They also cite earlier work finding that <span class="claim"
 src="2611.23529v1#S1.p2">in some settings, removing the image can even
 improve question
-answering</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>.
+answering</span><sup class="sn-ref"><a href="#note-1" title="Liu et al. 2026b, Section 1 Introduction">1b</a></sup>.
 A model whose answers improve without the image is answering from text
 patterns.</p>
 <h3 id="the-running-example">The running example</h3>
@@ -646,7 +650,7 @@ introduced there is, as the authors of POPE (Polling-based Object
 Probing Evaluation, introduced below) summarise it, <span class="claim"
 src="2305.10355v3#S3.SS1.p1">the proportion of objects in the caption
 that are not in the
-image</span><label id="note-5" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2023b</span>, <a href="https://arxiv.org/html/2305.10355v3#S3.SS1.p1" target="_blank" rel="noopener" title="Li et al. 2023b, Section 3.1 Evaluation Settings">§3.1, ¶1</a>; <a href="https://arxiv.org/html/2305.10355v3#abstract" target="_blank" rel="noopener" title="Li et al. 2023b, abstract">abstract</a></span></span>,
+image</span><label id="note-5" for="sn-8" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2023b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2305.10355v3#S3.SS1.p1" target="_blank" rel="noopener" title="Li et al. 2023b, Section 3.1 Evaluation Settings">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2305.10355v3#abstract" target="_blank" rel="noopener" title="Li et al. 2023b, abstract">abstract</a></span></span>,
 and its authors found that <span class="claim"
 src="1809.02156v2#abstract">models scoring best on sentence metrics do
 not always hallucinate less, and that models which hallucinate more tend
@@ -656,7 +660,7 @@ For large VLMs, the authors of POPE, a benchmark that polls the model
 with yes/no questions about objects, showed that <span class="claim"
 src="2305.10355v3#abstract">objects that appear frequently or co-occur
 with the objects in the image are prone to be
-hallucinated</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>.
+hallucinated</span><sup class="sn-ref"><a href="#note-5" title="Li et al. 2023b, abstract">5b</a></sup>.
 A CT report has the same structure as a caption with a fixed vocabulary
 of findings, so these measures transfer directly: the share of stated
 findings absent from the reference is CHAIR for reports.</p>
@@ -685,26 +689,26 @@ input</span><label id="note-7" for="sn-13" class="margin-toggle sidenote-number"
 images). In medicine, ProbMed <span class="claim"
 src="2405.20421v5#abstract">pairs each question with adversarial
 counterparts carrying negated or hallucinated
-attributes</span><label id="note-8" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2024</span>, <a href="https://arxiv.org/html/2405.20421v5#abstract" target="_blank" rel="noopener" title="Yan et al. 2024, abstract">abstract</a>; <a href="https://arxiv.org/html/2405.20421v5#S1.p4" target="_blank" rel="noopener" title="Yan et al. 2024, Section 1 Introduction">§1, ¶4</a></span></span>,
+attributes</span><label id="note-8" for="sn-14" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.20421v5#abstract" target="_blank" rel="noopener" title="Yan et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.20421v5#S1.p4" target="_blank" rel="noopener" title="Yan et al. 2024, Section 1 Introduction">§1, ¶4</a></span></span>,
 and under this probing <span class="claim"
 src="2405.20421v5#abstract">state-of-the-art models perform worse than
 random
-guessing</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.
+guessing</span><sup class="sn-ref"><a href="#note-8" title="Yan et al. 2024, abstract">8a</a></sup>.
 Even the best were <span class="claim" src="2405.20421v5#S1.p4">close to
 random on Condition/Finding and Position
-questions</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>,
+questions</span><sup class="sn-ref"><a href="#note-8" title="Yan et al. 2024, Section 1 Introduction">8b</a></sup>,
 the two categories a region-level report needs.</p>
 <h3 id="faithfulness-and-counterfactual-tests">Faithfulness and
 counterfactual tests</h3>
 <p>Faithfulness is a term from interpretability research, where <span
 class="claim" src="2004.03685v3#S1.p4">a faithful interpretation is one
 that accurately represents the reasoning process behind the model’s
-prediction</span><label id="note-9" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jacovi and Goldberg 2020</span>, <a href="https://arxiv.org/html/2004.03685v3#S1.p4" target="_blank" rel="noopener" title="Jacovi and Goldberg 2020, Section 1 Introduction">§1, ¶4</a>; <a href="https://arxiv.org/html/2004.03685v3#S2.p2" target="_blank" rel="noopener" title="Jacovi and Goldberg 2020, Section 2 Faithfulness vs. Plausibility">§2, ¶2</a></span></span>,
+prediction</span><label id="note-9" for="sn-17" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jacovi and Goldberg 2020</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2004.03685v3#S1.p4" target="_blank" rel="noopener" title="Jacovi and Goldberg 2020, Section 1 Introduction">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2004.03685v3#S2.p2" target="_blank" rel="noopener" title="Jacovi and Goldberg 2020, Section 2 Faithfulness vs. Plausibility">§2, ¶2</a></span></span>,
 as distinct from plausibility: <span class="claim"
 src="2004.03685v3#S2.p2">plausibility is how convincing an
 interpretation is to humans, faithfulness how accurately it reflects the
 model’s
-reasoning</span><sup class="sn-ref"><a href="#note-9" title="Same paper as note 9">9</a></sup>.
+reasoning</span><sup class="sn-ref"><a href="#note-9" title="Jacovi and Goldberg 2020, Section 2 Faithfulness vs. Plausibility">9b</a></sup>.
 Applied to a generated report, the sentence plays the role of the
 interpretation: it claims that the scan shows a nodule. An output is
 <span class="term"
@@ -747,10 +751,10 @@ tabindex="0">pseudo-masks</span> from an automatic segmenter. Three of
 the systems in this lecture use TotalSegmentator, which was trained on
 <span class="claim" src="2208.05868v2#p5">1204 CT examinations to
 segment 104 anatomical structures (27 organs, 59 bones, 10 muscles, 8
-vessels)</span><label id="note-12" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wasserthal et al. 2022</span>, <a href="https://arxiv.org/html/2208.05868v2#p5" target="_blank" rel="noopener" title="Wasserthal et al. 2022, Materials and Methods">¶5</a>; <a href="https://arxiv.org/html/2208.05868v2#p6" target="_blank" rel="noopener" title="Wasserthal et al. 2022, Results">¶6</a></span></span>
+vessels)</span><label id="note-12" for="sn-21" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wasserthal et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2208.05868v2#p5" target="_blank" rel="noopener" title="Wasserthal et al. 2022, Materials and Methods">¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2208.05868v2#p6" target="_blank" rel="noopener" title="Wasserthal et al. 2022, Results">¶6</a></span></span>
 and reached a <span class="claim" src="2208.05868v2#p6">Dice score of
 0.943 on its test
-set</span><sup class="sn-ref"><a href="#note-12" title="Same paper as note 12">12</a></sup>.
+set</span><sup class="sn-ref"><a href="#note-12" title="Wasserthal et al. 2022, Results">12b</a></sup>.
 Dice is an overlap index between a predicted and a reference mask: twice
 the shared volume divided by the sum of the two volumes, 1 for perfect
 overlap and 0 for none. Later versions cover more structures (OmniCT
@@ -871,11 +875,11 @@ scores a scan against a sentence and against the same sentence with its
 side swapped, and counts how often the correct side scores higher. <span
 class="claim" src="2611.23529v1#S3.SS1.SSS0.Px4.p3">The scan stays the
 same and only the sentence
-changes</span><label id="note-17" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px4.p3" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Laterality’">§3.1 (paragraph heading 4), ¶3</a>; <a href="https://arxiv.org/html/2611.23529v1#S1.p4" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 1 Introduction">§1, ¶4</a></span></span>.
+changes</span><label id="note-17" for="sn-34" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px4.p3" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Laterality’">§3.1 (paragraph heading 4), ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23529v1#S1.p4" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 1 Introduction">§1, ¶4</a></span></span>.
 Measured on encoders (the image–text models that VLMs are built on),
 <span class="claim" src="2611.23529v1#S1.p4">public encoders reach at
 most 66% laterality
-accuracy</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>,
+accuracy</span><sup class="sn-ref"><a href="#note-17" title="Liu et al. 2026b, Section 1 Introduction">17b</a></sup>,
 where 50% is chance. For the running example, an encoder at that level
 would prefer “left lower lobe” for the right-sided nodule about one time
 in three, and a VLM built on it would have to get the side from
@@ -965,10 +969,10 @@ features inside each organ’s mask. MedRegion-CT takes <span
 class="claim" src="2506.23102v3#S3.p1">pseudo-masks for six regions
 (lungs, airway, mediastinum, heart, musculoskeletal system, abdomen)
 from a universal segmentation
-model</span><label id="note-20" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <a href="https://arxiv.org/html/2506.23102v3#S3.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3 Method">§3, ¶1</a>; <a href="https://arxiv.org/html/2506.23102v3#S3.SS2.p2" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.2 Mask-Driven Visual Extractor">§3.2, ¶2</a></span></span>,
+model</span><label id="note-20" for="sn-38" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.23102v3#S3.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3 Method">§3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.23102v3#S3.SS2.p2" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.2 Mask-Driven Visual Extractor">§3.2, ¶2</a></span></span>,
 and computes <span class="claim" src="2506.23102v3#S3.SS2.p2">the mask
 token as the mask-weighted average of a layer’s
-features</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>:</p>
+features</span><sup class="sn-ref"><a href="#note-20" title="Kyung et al. 2025b, Section 3.2 Mask-Driven Visual Extractor">20b</a></sup>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>l</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></munder><msub><mi>f</mi><mi>l</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mfrac><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>,</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>i</mi><mo>′</mo></msup><mo>,</mo><msup><mi>j</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow></munder><mi>m</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>i</mi><mo>′</mo></msup><mo>,</mo><msup><mi>j</mi><mo>′</mo></msup><mo>,</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>ϵ</mi></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">k_l(o) = \sum_{(i,j)} f_l(i,j)\,\frac{m(i,j,o)}{\sum_{(i&#39;,j&#39;)} m(i&#39;,j&#39;,o) + \epsilon},</annotation></semantics></math></p>
 <p>where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>l</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f_l(i,j)</annotation></semantics></math>
@@ -986,13 +990,13 @@ is the mask of region
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math>.
 It does this at <span class="claim"
 src="2506.23102v3#S3.SS2.p2">MedSigLIP layers 6, 12, 18 and
-24</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>,
+24</span><sup class="sn-ref"><a href="#note-20" title="Kyung et al. 2025b, Section 3.2 Mask-Driven Visual Extractor">20b</a></sup>,
 combines the four, and <span class="claim"
 src="2506.23102v3#S3.SS2.p4">represents each region by a single
 condensed mask
-token</span><label id="note-21" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <a href="https://arxiv.org/html/2506.23102v3#S3.SS2.p4" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.2 Mask-Driven Visual Extractor">§3.2, ¶4</a>; <a href="https://arxiv.org/html/2506.23102v3#S3.SS1.SSSx1.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.1 Region-based SlowFast Tokenizer, ‘Fast Pathway (Global-Anatomical Context)’">§3.1, ¶1</a>; <a href="https://arxiv.org/html/2506.23102v3#S3.SS1.SSSx2.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.1 Region-based SlowFast Tokenizer, ‘Slow Pathway (Local-Detailed Context)’">§3.1, ¶1</a></span></span>.
+token</span><label id="note-21" for="sn-41" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.23102v3#S3.SS2.p4" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.2 Mask-Driven Visual Extractor">§3.2, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.23102v3#S3.SS1.SSSx1.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.1 Region-based SlowFast Tokenizer, ‘Fast Pathway (Global-Anatomical Context)’">§3.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2506.23102v3#S3.SS1.SSSx2.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.1 Region-based SlowFast Tokenizer, ‘Slow Pathway (Local-Detailed Context)’">§3.1, ¶1</a></span></span>.
 The encoder is a 2D model applied slice by slice (<span class="claim"
-src="2506.23102v3#S3.p1">MedSigLIP</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>),
+src="2506.23102v3#S3.p1">MedSigLIP</span><sup class="sn-ref"><a href="#note-20" title="Kyung et al. 2025b, Section 3 Method">20a</a></sup>),
 so “patch features” here are slice features. If the right lung were its
 own region in the running example (MedRegion-CT pools both lungs into
 one), its token would average about 671 patch tokens (2.75 L at 4.1 mL
@@ -1003,10 +1007,10 @@ organ</em>, and worse at keeping a small lesion, than a block of the
 same scan. MedRegion-CT also keeps the slice-level tokens (<span
 class="claim" src="2506.23102v3#S3.SS1.SSSx1.p1">fast tokens, one
 average per organ-bearing
-slice</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>,
+slice</span><sup class="sn-ref"><a href="#note-21" title="Kyung et al. 2025b, Section 3.1 Region-based SlowFast Tokenizer, ‘Fast Pathway (Global-Anatomical Context)’">21b</a></sup>,
 and <span class="claim" src="2506.23102v3#S3.SS1.SSSx2.p1">slow tokens
 harvested within the
-mask</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>),
+mask</span><sup class="sn-ref"><a href="#note-21" title="Kyung et al. 2025b, Section 3.1 Region-based SlowFast Tokenizer, ‘Slow Pathway (Local-Detailed Context)’">21c</a></sup>),
 so the region tokens are added to the visual input rather than replacing
 it.</p>
 <p><strong>Mask-selected token sets.</strong> Keep the tokens inside
@@ -1014,15 +1018,15 @@ each organ instead of averaging them all, and compress each organ’s set
 to a fixed number. OmniCT selects, for the organ a question is about,
 <span class="claim" src="2602.16110v2#S2.SS2.p2">the tokens inside that
 organ’s TotalSegmentator mask (the masks cover 117
-structures)</span><label id="note-22" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026a</span>, <a href="https://arxiv.org/html/2602.16110v2#S2.SS2.p2" target="_blank" rel="noopener" title="Lin et al. 2026a, Section 2.2 Organ-level Semantic Enhancement">§2.2, ¶2</a>; <a href="https://arxiv.org/html/2602.16110v2#S2.SS2.p3" target="_blank" rel="noopener" title="Lin et al. 2026a, Section 2.2 Organ-level Semantic Enhancement">§2.2, ¶3</a>; <a href="https://arxiv.org/html/2602.16110v2#S2.SS2.p4" target="_blank" rel="noopener" title="Lin et al. 2026a, Section 2.2 Organ-level Semantic Enhancement">§2.2, ¶4</a></span></span>,
+structures)</span><label id="note-22" for="sn-45" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.16110v2#S2.SS2.p2" target="_blank" rel="noopener" title="Lin et al. 2026a, Section 2.2 Organ-level Semantic Enhancement">§2.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.16110v2#S2.SS2.p3" target="_blank" rel="noopener" title="Lin et al. 2026a, Section 2.2 Organ-level Semantic Enhancement">§2.2, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.16110v2#S2.SS2.p4" target="_blank" rel="noopener" title="Lin et al. 2026a, Section 2.2 Organ-level Semantic Enhancement">§2.2, ¶4</a></span></span>,
 compresses them to a fixed count
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>c</mi></msub><annotation encoding="application/x-tex">L_c</annotation></semantics></math>,
 which the authors describe as a <span class="claim"
 src="2602.16110v2#S2.SS2.p3">magnification effect for small
-organs</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note 22">22</a></sup>,
+organs</span><sup class="sn-ref"><a href="#note-22" title="Lin et al. 2026a, Section 2.2 Organ-level Semantic Enhancement">22b</a></sup>,
 and <span class="claim" src="2602.16110v2#S2.SS2.p4">concatenates the
 organ tokens with the global visual
-tokens</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note 22">22</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-22" title="Lin et al. 2026a, Section 2.2 Organ-level Semantic Enhancement">22c</a></sup>.
 Only the target organ’s set is added, so organ identity comes from which
 organ was selected for the question rather than from an order over many
 organs. A fixed count means a small organ gets as many tokens as a large
@@ -1036,18 +1040,18 @@ tabindex="0">learned query</span> vectors each attend over all patch
 tokens and return one output. ORGANIC-3D’s encoder has <span
 class="claim" src="2611.23529v1#S3.SS2.SSS0.Px1.p1">144 anatomy queries,
 8 per organ group (16 groups) and 16
-global</span><label id="note-23" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Architecture’">§3.2 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p5" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶5</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p6" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶6</a></span></span>;
+global</span><label id="note-23" for="sn-48" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Architecture’">§3.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p5" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p6" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶6</a></span></span>;
 <span class="claim" src="2611.23529v1#S3.SS2.SSS0.Px1.p1">each extracts
 information from all patch tokens through two cross-attention
-blocks</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
+blocks</span><sup class="sn-ref"><a href="#note-23" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Architecture’">23a</a></sup>.
 Nothing forces a “right lung” query to look at the right lung, so the
 authors add a training loss that rewards attention inside the organ’s
 mask; <span class="claim" src="2611.23529v1#S3.SS2.SSS0.Px3.p5">the mask
 is not applied to the attention
-itself</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>,
+itself</span><sup class="sn-ref"><a href="#note-23" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">23b</a></sup>,
 and <span class="claim" src="2611.23529v1#S3.SS2.SSS0.Px3.p6">no masks
 or edits enter the model at test
-time</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
+time</span><sup class="sn-ref"><a href="#note-23" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">23c</a></sup>.
 The lesion’s share in such a token is set by learned attention weights,
 not by a fixed pool.
 <a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
@@ -1131,20 +1135,20 @@ organ.</p>
 marker. Its authors argue that giving the region’s name <span
 class="claim" src="2411.15539v2#S3.SS4.p2">could bias generation: the
 model might rely on the name rather than the local
-features</span><label id="note-28" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2024g</span>, <a href="https://arxiv.org/html/2411.15539v2#S3.SS4.p2" target="_blank" rel="noopener" title="Chen et al. 2024g, III-D Region-Report Alignment Training Strategy">§3.4, ¶2</a>; <a href="https://arxiv.org/html/2411.15539v2#S3.SS4.p3" target="_blank" rel="noopener" title="Chen et al. 2024g, III-D Region-Report Alignment Training Strategy">§3.4, ¶3</a>; <a href="https://arxiv.org/html/2411.15539v2#S4.T3" target="_blank" rel="noopener" title="Chen et al. 2024g, Table in IV-C Quantitative Results, ‘IV-C 3 Region Recognition Results’">Table 3 (§4)</a>; <a href="https://arxiv.org/html/2411.15539v2#S4.SS3.SSS3.p1" target="_blank" rel="noopener" title="Chen et al. 2024g, IV-C Quantitative Results, ‘IV-C 3 Region Recognition Results’">§4.3.3, ¶1</a></span></span>,
+features</span><label id="note-28" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2024g</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2411.15539v2#S3.SS4.p2" target="_blank" rel="noopener" title="Chen et al. 2024g, III-D Region-Report Alignment Training Strategy">§3.4, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2411.15539v2#S3.SS4.p3" target="_blank" rel="noopener" title="Chen et al. 2024g, III-D Region-Report Alignment Training Strategy">§3.4, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2411.15539v2#S4.T3" target="_blank" rel="noopener" title="Chen et al. 2024g, Table in IV-C Quantitative Results, ‘IV-C 3 Region Recognition Results’">Table 3 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2411.15539v2#S4.SS3.SSS3.p1" target="_blank" rel="noopener" title="Chen et al. 2024g, IV-C Quantitative Results, ‘IV-C 3 Region Recognition Results’">§4.3.3, ¶1</a></span></span>,
 so <span class="claim" src="2411.15539v2#S3.SS4.p3">the model learns to
 recognise the region by predicting the prefix “The region [i] is [area
-name]”</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+name]”</span><sup class="sn-ref"><a href="#note-28" title="Chen et al. 2024g, III-D Region-Report Alignment Training Strategy">28b</a></sup>.
 The recognition results show where identity from features fails: <span
 class="claim" src="2411.15539v2#S4.T3">lung F1 0.443 and pleura F1
 0.442, every other region 0.96 or
-above</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+above</span><sup class="sn-ref"><a href="#note-28" title="Chen et al. 2024g, Table in IV-C Quantitative Results, ‘IV-C 3 Region Recognition Results’">28c</a></sup>.
 The authors <span class="claim"
 src="2411.15539v2#S4.SS3.SSS3.p1">attribute the low lung and pleura
 results to the SAT segmentation module (a text-prompted universal
 segmentation model), which struggles to produce masks that differentiate
 these closely related
-regions</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+regions</span><sup class="sn-ref"><a href="#note-28" title="Chen et al. 2024g, IV-C Quantitative Results, ‘IV-C 3 Region Recognition Results’">28d</a></sup>.
 Identity recognised from the features therefore depends on the masks
 that cut out those features. For the running example this is the
 effusion sentence: the pleural space is where the effusion is, and a
@@ -1247,14 +1251,14 @@ LLM</span><label id="note-30" for="sn-65" class="margin-toggle sidenote-number">
 Reg2RG <span class="claim" src="2411.15539v2#abstract">uses masks from a
 universal segmentation module to capture local features for each
 referring
-region</span><label id="note-31" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2024g</span>, <a href="https://arxiv.org/html/2411.15539v2#abstract" target="_blank" rel="noopener" title="Chen et al. 2024g, abstract">abstract</a>; <a href="https://arxiv.org/html/2411.15539v2#S3.F2" target="_blank" rel="noopener" title="Chen et al. 2024g, Figure 2">Figure 2 (§3)</a>; <a href="https://arxiv.org/html/2411.15539v2#S4.SS1.p2" target="_blank" rel="noopener" title="Chen et al. 2024g, IV-A Datasets and Evaluation Metrics">§4.1, ¶2</a></span></span>
+region</span><label id="note-31" for="sn-66" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2024g</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2411.15539v2#abstract" target="_blank" rel="noopener" title="Chen et al. 2024g, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2411.15539v2#S3.F2" target="_blank" rel="noopener" title="Chen et al. 2024g, Figure 2">Figure 2 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2411.15539v2#S4.SS1.p2" target="_blank" rel="noopener" title="Chen et al. 2024g, IV-A Datasets and Evaluation Metrics">§4.1, ¶2</a></span></span>
 and <span class="claim" src="2411.15539v2#S3.F2">decouples them into
 texture, from the cropped masked volume, and geometry, from the
 uncropped
-mask</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>.
+mask</span><sup class="sn-ref"><a href="#note-31" title="Chen et al. 2024g, Figure 2">31b</a></sup>.
 Its regions are the <span class="claim" src="2411.15539v2#S4.SS1.p2">10
 chest regions of RadGenome-ChestCT’s
-reports</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>.
+reports</span><sup class="sn-ref"><a href="#note-31" title="Chen et al. 2024g, IV-A Datasets and Evaluation Metrics">31c</a></sup>.
 Here the mask is evidence in its own right: organ shape and size are
 visible to the model, which matters for findings such as cardiomegaly
 that are defined by size.</p>
@@ -1309,23 +1313,23 @@ regions and their boundaries. Three consequences have been reported.</p>
 TotalSegmentator’s lesion masks, so <span class="claim"
 src="2506.23102v3#S3.SS3.p3">the detectable lesion types are determined
 by the segmentation
-model</span><label id="note-33" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <a href="https://arxiv.org/html/2506.23102v3#S3.SS3.p3" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.3 Lesion Attribute Extractor">§3.3, ¶3</a>; <a href="https://arxiv.org/html/2506.23102v3#S5a.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 5 Performance Analysis by Lesion Size">Section 5 Performance Analysis by Lesion Size</a></span></span>.
+model</span><label id="note-33" for="sn-70" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.23102v3#S3.SS3.p3" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.3 Lesion Attribute Extractor">§3.3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.23102v3#S5a.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 5 Performance Analysis by Lesion Size">Section 5 Performance Analysis by Lesion Size</a></span></span>.
 Its authors stratified nodule detection by size: <span class="claim"
 src="2506.23102v3#S5a.p1">MedRegion-CT achieves the highest detection
 rates for mid-to-large
-nodules</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>,
+nodules</span><sup class="sn-ref"><a href="#note-33" title="Kyung et al. 2025b, Section 5 Performance Analysis by Lesion Size">33b</a></sup>,
 but <span class="claim" src="2506.23102v3#S5a.p1">a noticeable
 performance drop occurs for very small
-nodules</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>,
+nodules</span><sup class="sn-ref"><a href="#note-33" title="Kyung et al. 2025b, Section 5 Performance Analysis by Lesion Size">33b</a></sup>,
 a bin printed as “≤ 5 mm³” (the unit reads as a diameter of at most 5
 mm). In that bin TotalSegmentator <span class="claim"
 src="2506.23102v3#S5a.p1">failed to identify the target lesion in 110
 out of 160 micro-nodule
-cases</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>,
+cases</span><sup class="sn-ref"><a href="#note-33" title="Kyung et al. 2025b, Section 5 Performance Analysis by Lesion Size">33b</a></sup>,
 and the authors conclude that <span class="claim"
 src="2506.23102v3#S5a.p1">the model’s sensitivity is constrained by the
 detection limits of the upstream
-segmentor</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.
+segmentor</span><sup class="sn-ref"><a href="#note-33" title="Kyung et al. 2025b, Section 5 Performance Analysis by Lesion Size">33b</a></sup>.
 The 6 mm nodule of the running example sits just above that bin, so the
 110-of-160 rate is a warning from the next smaller size class, not a
 rate for this nodule. It would be described by measurement only if the
@@ -1336,11 +1340,11 @@ where it is diluted
 class for both kidneys gives one kidney token. ORGANIC-3D’s authors note
 that <span class="claim" src="2611.23529v1#S4.SS3.SSS0.Px4.p1">gating
 limits laterality: RADAR+ assigns left and right kidneys to one
-class</span><label id="note-34" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px4.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.3 ORGANIC-3D Encoders, ‘Learned alignment matches gating without its costs’">§4.3 (paragraph heading 4), ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S4.SS6.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.6 Qualitative analysis">§4.6, ¶1</a></span></span>,
+class</span><label id="note-34" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px4.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.3 ORGANIC-3D Encoders, ‘Learned alignment matches gating without its costs’">§4.3 (paragraph heading 4), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23529v1#S4.SS6.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.6 Qualitative analysis">§4.6, ¶1</a></span></span>,
 and their occlusion maps show the consequence: <span class="claim"
 src="2611.23529v1#S4.SS6.p1">RADAR+ detects a right kidney tumour while
 highlighting the left
-kidney</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.
+kidney</span><sup class="sn-ref"><a href="#note-34" title="Liu et al. 2026b, Section 4.6 Qualitative analysis">34b</a></sup>.
 The finding is detected; its side is not.</p>
 <p><em>Displaced or absent organs.</em> A route or a mask assumes the
 organ is where the segmenter says. FORA’s authors left <span
@@ -1357,11 +1361,11 @@ mediastinum regions has no token that is about the pleural space.</p>
 perturbed both kinds of mask and found that <span class="claim"
 src="2506.23102v3#S4.SS3.p2">organ-mask distortions affect performance
 more strongly than lesion-mask
-distortions</span><label id="note-35" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <a href="https://arxiv.org/html/2506.23102v3#S4.SS3.p2" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 4.3 Ablation Study">§4.3, ¶2</a>; <a href="https://arxiv.org/html/2506.23102v3#S7.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 7 Robustness to Segmentation Noise">§7, ¶1</a></span></span>.
+distortions</span><label id="note-35" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.23102v3#S4.SS3.p2" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 4.3 Ablation Study">§4.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.23102v3#S7.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 7 Robustness to Segmentation Noise">§7, ¶1</a></span></span>.
 The authors’ explanation is that <span class="claim"
 src="2506.23102v3#S7.p1">the organ masks guide both the slice tokeniser
 and the mask-token extractor, while the lesion masks only feed the text
-measurements</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>:
+measurements</span><sup class="sn-ref"><a href="#note-35" title="Kyung et al. 2025b, Section 7 Robustness to Segmentation Noise">35b</a></sup>:
 distorting organ masks corrupts the whole visual stream, not only the
 six region tokens.</p>
 <h3 id="measured-gains-from-masks">Measured gains from masks</h3>
@@ -1410,16 +1414,16 @@ the following differences are not a mask ablation. ORCA <span
 class="claim" src="2608.00345v1#Sx4.SSx4.SSSx2.Px3.p1">lifts disease
 AUROC by only +0.001 (COLIPRI) and +0.005 (CT-CLIP) over grid average,
 but +0.097 on
-<a class="ext" href="https://github.com/ibrahimethemhamamci/BTB3D" target="_blank" rel="noopener">BTB3D</a></span><label id="note-39" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026c</span>, <a href="https://arxiv.org/html/2608.00345v1#Sx4.SSx4.SSSx2.Px3.p1" target="_blank" rel="noopener" title="Liang et al. 2026c, Ablation study, ‘Disease saturation’">unnumbered section 4.4.2 (paragraph heading 3), ¶1</a>; <a href="https://arxiv.org/html/2608.00345v1#Sx4.SSx4.SSSx2.Px2.p1" target="_blank" rel="noopener" title="Liang et al. 2026c, Ablation study, ‘Anatomy access’">unnumbered section 4.4.2 (paragraph heading 2), ¶1</a></span></span>,
+<a class="ext" href="https://github.com/ibrahimethemhamamci/BTB3D" target="_blank" rel="noopener">BTB3D</a></span><label id="note-39" for="sn-87" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.00345v1#Sx4.SSx4.SSSx2.Px3.p1" target="_blank" rel="noopener" title="Liang et al. 2026c, Ablation study, ‘Disease saturation’">unnumbered section 4.4.2 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.00345v1#Sx4.SSx4.SSSx2.Px2.p1" target="_blank" rel="noopener" title="Liang et al. 2026c, Ablation study, ‘Anatomy access’">unnumbered section 4.4.2 (paragraph heading 2), ¶1</a></span></span>,
 an encoder trained only to reconstruct. The authors’ explanation is that
 <span class="claim" src="2608.00345v1#Sx4.SSx4.SSSx2.Px3.p1">for
 report-supervised encoders the abnormality signal is redundantly encoded
 and
-saturated</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
+saturated</span><sup class="sn-ref"><a href="#note-39" title="Liang et al. 2026c, Ablation study, ‘Disease saturation’">39a</a></sup>.
 On the mask itself, the paper’s text says only that it <span
 class="claim" src="2608.00345v1#Sx4.SSx4.SSSx2.Px2.p1">only help[s];
 adding it never meaningfully
-hurts</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
+hurts</span><sup class="sn-ref"><a href="#note-39" title="Liang et al. 2026c, Ablation study, ‘Anatomy access’">39b</a></sup>.
 It does not report the size of the mask’s own gain. The largest effect
 ORCA reports is that of position: the centroid code lifts location R²
 from about 0.25 to about 0.66 on COLIPRI
@@ -1427,16 +1431,16 @@ from about 0.25 to about 0.66 on COLIPRI
 <li><em>OmniCT.</em> Its organ module raises the 3D average from <span
 class="claim" src="2602.16110v2#S4.T1">62.17 without either module to
 65.37 with the organ module
-alone</span><label id="note-40" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026a</span>, <a href="https://arxiv.org/html/2602.16110v2#S4.T1" target="_blank" rel="noopener" title="Lin et al. 2026a, Table 1">Table 1 (§4)</a>; <a href="https://arxiv.org/html/2602.16110v2#A8.T12" target="_blank" rel="noopener" title="Lin et al. 2026a, Table 12">Table 12 (Appendix 8)</a>; <a href="https://arxiv.org/html/2602.16110v2#A8.SS2.p3" target="_blank" rel="noopener" title="Lin et al. 2026a, H.2 Supplementary Ablation">Appendix 8.2, ¶3</a></span></span>.
+alone</span><label id="note-40" for="sn-90" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.16110v2#S4.T1" target="_blank" rel="noopener" title="Lin et al. 2026a, Table 1">Table 1 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.16110v2#A8.T12" target="_blank" rel="noopener" title="Lin et al. 2026a, Table 12">Table 12 (Appendix 8)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.16110v2#A8.SS2.p3" target="_blank" rel="noopener" title="Lin et al. 2026a, H.2 Supplementary Ablation">Appendix 8.2, ¶3</a></span></span>.
 Its region-of-interest (ROI) ablation is harder to read: <span
 class="claim" src="2602.16110v2#A8.T12">no organ module 62.17, native
 ROI 62.24, random ROI 64.22, adaptive ROI
-66.15</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.
+66.15</span><sup class="sn-ref"><a href="#note-40" title="Lin et al. 2026a, Table 12">40b</a></sup>.
 Random regions recover about half of the gain (2.05 of 3.98 points). The
 authors write that <span class="claim"
 src="2602.16110v2#A8.SS2.p3">random pooling brings limited gains mainly
 due to weak alignment effects arising from repeated visual
-tokens</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>,
+tokens</span><sup class="sn-ref"><a href="#note-40" title="Lin et al. 2026a, H.2 Supplementary Ablation">40c</a></sup>,
 and the organ’s own uncompressed tokens (native ROI) bring nothing. The
 adaptive-ROI row equals the full model including the second module
 (spatial consistency enhancement, SCE, 66.15 in Table 1), whereas the
@@ -1459,41 +1463,41 @@ and side, which aggregate report metrics barely measure.</p>
 queries are tied to organs by a training loss on attention (<span
 class="claim" src="2611.23529v1#S3.SS2.SSS0.Px3.p5">the mask is not
 applied to the attention
-itself</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>),
+itself</span><sup class="sn-ref"><a href="#note-23" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">23b</a></sup>),
 and organ routing of findings uses text, not masks: <span class="claim"
 src="2611.23529v1#S3.SS2.SSS0.Px2.p1">no segmentation map is applied
 during organ
-routing</span><label id="note-41" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Organ routing’">§3.2 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S4.SS5.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.5 Ablation studies, ‘Anatomical structure adds accuracy and laterality’">§4.5 (paragraph heading 1), ¶1</a></span></span>.
+routing</span><label id="note-41" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Organ routing’">§3.2 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23529v1#S4.SS5.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.5 Ablation studies, ‘Anatomical structure adds accuracy and laterality’">§4.5 (paragraph heading 1), ¶1</a></span></span>.
 This removes the segmenter’s test-time failures (missed small lesions,
 merged classes) at the cost of learning the regions. The evidence that
 the queries learned them is indirect: the encoder ablation shows that
 <span class="claim" src="2611.23529v1#S4.SS5.SSS0.Px1.p1">anatomy
 queries and organ routing lift laterality accuracy to 74.9 on
-CT-RATE</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>,
+CT-RATE</span><sup class="sn-ref"><a href="#note-41" title="Liu et al. 2026b, Section 4.5 Ablation studies, ‘Anatomical structure adds accuracy and laterality’">41b</a></sup>,
 against at most 66% for public encoders
 (<a class="lec self" href="#global-representations-and-region-level-errors">§1</a>).</p>
 <p>The authors also note what this means for mask-gated models: <span
 class="claim" src="2611.23529v1#S4.SS2.SSS0.Px3.p1">gated encoders read
 organs inside a test-time mask, so part of their organ-erasure
 performance comes from that
-design</span><label id="note-42" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.2 Implementation details and baselines, ‘Baselines’">§4.2 (paragraph heading 3), ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.T1" target="_blank" rel="noopener" title="Liu et al. 2026b, Table 1">Table 1 (§3)</a>; <a href="https://arxiv.org/html/2611.23529v1#S5.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 5 Conclusion">§5, ¶1</a></span></span>.
+design</span><label id="note-42" for="sn-96" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23529v1#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.2 Implementation details and baselines, ‘Baselines’">§4.2 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23529v1#S3.T1" target="_blank" rel="noopener" title="Liu et al. 2026b, Table 1">Table 1 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.23529v1#S5.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 5 Conclusion">§5, ¶1</a></span></span>.
 Gating can produce organ dependence, but in the paper’s encoder table it
 mostly does not: on CT-RATE, organ-erasure ΔAUROC is <span class="claim"
 src="2611.23529v1#S3.T1">12.4 for
-fVLM</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>,
+fVLM</span><sup class="sn-ref"><a href="#note-42" title="Liu et al. 2026b, Table 1">42b</a></sup>,
 <span class="claim" src="2611.23529v1#S3.T1">9.3 for
-ViSD-Boost</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>,
+ViSD-Boost</span><sup class="sn-ref"><a href="#note-42" title="Liu et al. 2026b, Table 1">42b</a></sup>,
 and <span class="claim" src="2611.23529v1#S3.T1">4.3 for
-RADAR+</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>
+RADAR+</span><sup class="sn-ref"><a href="#note-42" title="Liu et al. 2026b, Table 1">42b</a></sup>
 (Merlin-only version), no higher than ungated encoders such as <span
 class="claim" src="2611.23529v1#S3.T1">ItemizedCLIP at
-11.8</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>
+11.8</span><sup class="sn-ref"><a href="#note-42" title="Liu et al. 2026b, Table 1">42b</a></sup>
 and far below <span class="claim" src="2611.23529v1#S3.T1">ORGANIC-3D’s
-28.5</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>.
+28.5</span><sup class="sn-ref"><a href="#note-42" title="Liu et al. 2026b, Table 1">42b</a></sup>.
 The exception is Merlin, where the authors report ORGANIC-3D best <span
 class="claim" src="2611.23529v1#S5.p1">on every test except Merlin organ
 erasure, where the mask-gated RADAR+ scores slightly
-higher</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>.
+higher</span><sup class="sn-ref"><a href="#note-42" title="Liu et al. 2026b, Section 5 Conclusion">42c</a></sup>.
 <a class="lec self" href="#measuring-dependence-on-the-image">§4</a>
 shows why the design matters for the dependence tests.</p>
 <details class="deep" id="segmenter-choice-in-practice"><summary>Segmenter choice in practice <span class="lvl-tag">Research level</span></summary>
@@ -1534,42 +1538,42 @@ Two versions appear in the CT literature.</p>
 <p><em>Image removal.</em> Run the same questions with no image or a
 blank one. ORGANIC-3D’s authors cite a report that <span class="claim"
 src="2611.23529v1#S1.p2">removing the image can even improve question
-answering</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>
+answering</span><sup class="sn-ref"><a href="#note-1" title="Liu et al. 2026b, Section 1 Introduction">1b</a></sup>
 in some settings. A VLM whose blind accuracy is close to its sighted
 accuracy is answering from the question and the language prior.</p>
 <p><em>Patient swap.</em> Score a generated report against another
 patient’s reference. Image-attributable F1 (IA-F1) is <span
 class="claim" src="2611.23529v1#S3.SS4.p2">the F1 of a report built from
 the answers minus the F1 the same report gets on another
-patient</span><label id="note-44" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#S3.SS4.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.4 Alignment metrics">§3.4, ¶2</a>; <a href="https://arxiv.org/html/2611.23529v1#S4.T3" target="_blank" rel="noopener" title="Liu et al. 2026b, Table 3">Table 3 (§4)</a></span></span>.
+patient</span><label id="note-44" for="sn-105" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS4.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.4 Alignment metrics">§3.4, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23529v1#S4.T3" target="_blank" rel="noopener" title="Liu et al. 2026b, Table 3">Table 3 (§4)</a></span></span>.
 The subtracted term is what the report earns from being a typical report
 of the dataset. On CT-RATE, <span class="claim"
 src="2611.23529v1#S4.T3">ORGANIC-3D’s finding-based F1 is 59.6 and its
 IA-F1
-37.6</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+37.6</span><sup class="sn-ref"><a href="#note-44" title="Liu et al. 2026b, Table 3">44b</a></sup>.
 <span class="claim" src="2611.23529v1#S4.T3">NV-Reason-CT’s are 60.0 and
-37.3</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+37.3</span><sup class="sn-ref"><a href="#note-44" title="Liu et al. 2026b, Table 3">44b</a></sup>.
 About 22 F1 points of each are what the report would score on a
 different patient (our arithmetic). <span class="claim"
 src="2611.23529v1#S4.T3">CT-CHAT’s IA-F1 is
-13.0</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>:
+13.0</span><sup class="sn-ref"><a href="#note-44" title="Liu et al. 2026b, Table 3">44b</a></sup>:
 most of what its reports match is shared across patients. On Merlin, the
 gap between the two leading models widens, <span class="claim"
 src="2611.23529v1#S4.T3">ORGANIC-3D
-37.4</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>
+37.4</span><sup class="sn-ref"><a href="#note-44" title="Liu et al. 2026b, Table 3">44b</a></sup>
 against <span class="claim" src="2611.23529v1#S4.T3">NV-Reason-CT
-20.2</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.</p>
+20.2</span><sup class="sn-ref"><a href="#note-44" title="Liu et al. 2026b, Table 3">44b</a></sup>.</p>
 <p>OmniCT ran both versions as stress tests on its own benchmark: <span
 class="claim" src="2602.16110v2#A8.SS2.p5">questions paired with the
 wrong CT volume, and images replaced by
-noise</span><label id="note-45" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026a</span>, <a href="https://arxiv.org/html/2602.16110v2#A8.SS2.p5" target="_blank" rel="noopener" title="Lin et al. 2026a, H.2 Supplementary Ablation">Appendix 8.2, ¶5</a>; <a href="https://arxiv.org/html/2602.16110v2#A8.T14" target="_blank" rel="noopener" title="Lin et al. 2026a, Table 14">Table 14 (Appendix 8)</a></span></span>.
+noise</span><label id="note-45" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.16110v2#A8.SS2.p5" target="_blank" rel="noopener" title="Lin et al. 2026a, H.2 Supplementary Ablation">Appendix 8.2, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.16110v2#A8.T14" target="_blank" rel="noopener" title="Lin et al. 2026a, Table 14">Table 14 (Appendix 8)</a></span></span>.
 <span class="claim" src="2602.16110v2#A8.SS2.p5">Accuracy drops towards
 random under both, while remaining high with normal
-inputs</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>,
+inputs</span><sup class="sn-ref"><a href="#note-45" title="Lin et al. 2026a, H.2 Supplementary Ablation">45a</a></sup>,
 and <span class="claim" src="2602.16110v2#A8.T14">for questions about
 the lungs, 3D accuracy goes from 67.2% to 29.4% with a mismatched volume
 and 27.3% with
-noise</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>,
+noise</span><sup class="sn-ref"><a href="#note-45" title="Lin et al. 2026a, Table 14">45b</a></sup>,
 with 25% the chance level of its 4-way multiple-choice questions.</p>
 <p>Whole-image tests say whether the model uses the image at all. They
 do not say which part. A model can depend heavily on the image and still
@@ -1599,7 +1603,7 @@ located in organ
 ORGANIC-3D replaces the organ with uniform tissue: <span class="claim"
 src="2611.23529v1#S3.SS1.SSS0.Px3.p1">they fill the dilated organ with
 fat (−100 HU) or soft tissue (40 HU) plus
-noise</span><label id="note-47" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">§3.1 (paragraph heading 3), ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px3.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">§3.1 (paragraph heading 3), ¶2</a></span></span>
+noise</span><label id="note-47" for="sn-115" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">§3.1 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px3.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">§3.1 (paragraph heading 3), ¶2</a></span></span>
 (HU, Hounsfield units, is the CT scale of radiodensity, with water at
 0). If the model reads the organ,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>f</mi></msub><annotation encoding="application/x-tex">p_f</annotation></semantics></math>
@@ -1607,20 +1611,20 @@ should drop on scans that had the finding. But any edit changes the
 scan, so <span class="claim" src="2611.23529v1#S3.SS1.SSS0.Px3.p2">each
 effect is the change after erasing the target organ minus the change
 after erasing a control
-organ</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
+organ</span><sup class="sn-ref"><a href="#note-47" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">47b</a></sup>.
 For the running example, the target edit for the nodule sentence erases
 the right lung; the control edit erases the liver.</p>
 <p>Two summary numbers are reported. The organ-erasure ΔAUROC (OE
 ΔAUROC) is <span class="claim" src="2611.23529v1#S3.SS4.p2">the AUROC
 lost after erasing the target organ minus that lost after erasing a
 control
-organ</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+organ</span><sup class="sn-ref"><a href="#note-44" title="Liu et al. 2026b, Section 3.4 Alignment metrics">44a</a></sup>.
 For a VLM’s stated yes/no answers (a finding is stated when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>f</mi></msub><mo>≥</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">p_f \ge 0.5</annotation></semantics></math>),
 the organ-erasure hit rate (OEH) is <span class="claim"
 src="2611.23529v1#S3.SS4.p2">the same difference for the share of
 correctly stated findings that the model
-withdraws</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>:
+withdraws</span><sup class="sn-ref"><a href="#note-44" title="Liu et al. 2026b, Section 3.4 Alignment metrics">44a</a></sup>:
 of the findings the model stated correctly on the original scan, what
 fraction disappear after target erasure, minus the fraction that
 disappear after control erasure.</p>
@@ -1703,7 +1707,7 @@ laterality</h3>
 class="claim" src="2611.23529v1#S3.SS1.SSS0.Px3.p2">replaces an
 annotated lesion with its organ’s normal tissue and compares it with the
 same edit of a healthy region of the same
-organ</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
+organ</span><sup class="sn-ref"><a href="#note-47" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">47b</a></sup>.
 It needs lesion annotations. ORGANIC-3D’s encoders were tested this way
 on <span class="claim" src="2611.23529v1#S4.SS3.SSS0.Px5.p1">two lesion
 erasure test sets, ReXGroundingCT and AbdomenAtlas
@@ -1716,12 +1720,12 @@ lobe-level version sits between the two: <span class="claim"
 src="2611.23529v1#S3.SS4.p2">the lung lobe erasure hit rate (LL) is the
 share of single-lobe sentences whose score drops most when that lung
 lobe is
-erased</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+erased</span><sup class="sn-ref"><a href="#note-44" title="Liu et al. 2026b, Section 3.4 Alignment metrics">44a</a></sup>.
 On CT-RATE it is <span class="claim" src="2611.23529v1#S3.T1">74.7 for
 ORGANIC-3D’s
-encoder</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>
+encoder</span><sup class="sn-ref"><a href="#note-42" title="Liu et al. 2026b, Table 1">42b</a></sup>
 against <span class="claim" src="2611.23529v1#S3.T1">48.9 for
-ItemizedCLIP</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>,
+ItemizedCLIP</span><sup class="sn-ref"><a href="#note-42" title="Liu et al. 2026b, Table 1">42b</a></sup>,
 the highest among the public encoders. This is the test closest to the
 running example’s “right lower lobe”. The laterality test
 (<a class="lec self" href="#global-representations-and-region-level-errors">§1</a>)
@@ -1743,7 +1747,7 @@ erasure is to withdraw the claim, not to assert normality. That is why
 the test counts withdrawals among findings the model stated correctly,
 and why <span class="claim" src="2611.23529v1#S3.SS1.SSS0.Px3.p2">the 10
 findings defined by size or shape (e.g. cardiomegaly) are
-excluded</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>:
+excluded</span><sup class="sn-ref"><a href="#note-47" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">47b</a></sup>:
 filling the heart with uniform tissue does not change its size.</p>
 <p>A model trained with erasure can also learn the particular fill.
 ORGANIC-3D’s authors tested fills not used in training: <span
@@ -1766,13 +1770,13 @@ output</span><label id="note-52" for="sn-130" class="margin-toggle sidenote-numb
 ORGANIC-3D’s version uses <span class="claim"
 src="2611.23529v1#S4.SS6.p1">a 24 × 24 mm block of normal tissue moved
 in 16 mm
-steps</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.
+steps</span><sup class="sn-ref"><a href="#note-34" title="Liu et al. 2026b, Section 4.6 Qualitative analysis">34b</a></sup>.
 The maps show where a model’s score depends on the image, and for public
 encoders that is often not the lesion: <span class="claim"
 src="2611.23529v1#S4.SS6.p1">they depend on regions away from the
 lesion, such as the mediastinum for a right lung nodule (Merlin) or the
 liver for a pancreas tumour
-(fVLM)</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.
+(fVLM)</span><sup class="sn-ref"><a href="#note-34" title="Liu et al. 2026b, Section 4.6 Qualitative analysis">34b</a></sup>.
 For the running example, a Merlin-like model’s nodule score would drop
 most when the mediastinum is occluded, which is the co-occurring-cue
 model of <a class="figref" href="#fig-erasure">Figure 2</a> in picture
@@ -1787,20 +1791,20 @@ part of these contributions into an evidence map, <span class="claim"
 src="2611.32823v1#S4.SS5.p4">splits the smallest region holding half of
 the evidence mass into connected components, and locates each at its
 mass-weighted
-centroid</span><label id="note-53" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Er et al. 2026</span>, <a href="https://arxiv.org/html/2611.32823v1#S4.SS5.p4" target="_blank" rel="noopener" title="Er et al. 2026, Section 4.5 Organ-routed multiple-instance classifier">§4.5, ¶4</a>; <a href="https://arxiv.org/html/2611.32823v1#S2.SS3.p1" target="_blank" rel="noopener" title="Er et al. 2026, Section 2.3 Report supervision yields spatially accurate evidence">§2.3, ¶1</a>; <a href="https://arxiv.org/html/2611.32823v1#S4.SS10.p1" target="_blank" rel="noopener" title="Er et al. 2026, Section 4.10 Evaluation of localization">§4.10, ¶1</a></span></span>.
+centroid</span><label id="note-53" for="sn-133" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Er et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.32823v1#S4.SS5.p4" target="_blank" rel="noopener" title="Er et al. 2026, Section 4.5 Organ-routed multiple-instance classifier">§4.5, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.32823v1#S2.SS3.p1" target="_blank" rel="noopener" title="Er et al. 2026, Section 2.3 Report supervision yields spatially accurate evidence">§2.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.32823v1#S4.SS10.p1" target="_blank" rel="noopener" title="Er et al. 2026, Section 4.10 Evaluation of localization">§4.10, ¶1</a></span></span>.
 The centroid of the highest-mass component is the “top focus”. FORA
 reports how often the top focus falls inside an annotated lesion: <span
 class="claim" src="2611.32823v1#S2.SS3.p1">69.7% for pulmonary emboli,
 72.8% for renal masses, 66.1% for renal cysts and 58.3% for rib
 fractures, 348, 10, 41 and 188 times
-chance</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>,
+chance</span><sup class="sn-ref"><a href="#note-53" title="Er et al. 2026, Section 2.3 Report supervision yields spatially accurate evidence">53b</a></sup>,
 and <span class="claim" src="2611.32823v1#S2.SS3.p1">27.6% on
 ReXGroundingCT, 33 times
-chance</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.
+chance</span><sup class="sn-ref"><a href="#note-53" title="Er et al. 2026, Section 2.3 Report supervision yields spatially accurate evidence">53b</a></sup>.
 Chance is <span class="claim" src="2611.32823v1#S4.SS10.p1">the
 probability that a uniformly sampled token centre within the route lies
 inside the
-annotation</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.</p>
+annotation</span><sup class="sn-ref"><a href="#note-53" title="Er et al. 2026, Section 4.10 Evaluation of localization">53c</a></sup>.</p>
 <div id="fig-chance" class="figure" data-widget="chance">
 <p><strong>Figure 3.</strong> <strong>Localisation hit rates against
 their chance level.</strong> Each green point is one of FORA’s
@@ -1992,10 +1996,10 @@ and the patient’s scan with a control organ erased
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">dep</mtext></msub><mo>=</mo><munder><mo>∑</mo><mrow><msup><mi>V</mi><mo>′</mo></msup><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>V</mi><mi>j</mi></msub><mo>,</mo><mspace width="0.167em"></mspace><msubsup><mi>V</mi><mi>i</mi><mi>t</mi></msubsup><mo stretchy="false" form="postfix">}</mo></mrow></munder><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.167em"></mspace><mi>m</mi><mo>−</mo><mi>d</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>V</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>+</mo><mi>γ</mi><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">|</mo><mi>d</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>V</mi><mi>i</mi><mi>c</mi></msubsup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">|</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal{L}_{\text{dep}} = \sum_{V&#39; \in \{V_j,\, V_i^{t}\}} \max\bigl(0,\, m - d(V&#39;)\bigr) + \gamma\,\bigl|d(V_i^{c})\bigr|.</annotation></semantics></math></p>
 <p><span class="claim" src="2611.23529v1#S3.SS3.SSS0.Px2.p2">This is the
 paper’s Eq.
-7</span><label id="note-58" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#S3.SS3.SSS0.Px2.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.3 ORGANIC-3D VLM, ‘Training’">§3.3 (paragraph heading 2), ¶2</a>; <a href="https://arxiv.org/html/2611.23529v1#S4.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.2 Implementation details and baselines, ‘Training’">§4.2 (paragraph heading 1), ¶2</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS3.SSS0.Px2.p3" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.3 ORGANIC-3D VLM, ‘Training’">§3.3 (paragraph heading 2), ¶3</a></span></span>,
+7</span><label id="note-58" for="sn-146" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS3.SSS0.Px2.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.3 ORGANIC-3D VLM, ‘Training’">§3.3 (paragraph heading 2), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23529v1#S4.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.2 Implementation details and baselines, ‘Training’">§4.2 (paragraph heading 1), ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS3.SSS0.Px2.p3" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.3 ORGANIC-3D VLM, ‘Training’">§3.3 (paragraph heading 2), ¶3</a></span></span>,
 with <span class="claim" src="2611.23529v1#S4.SS2.SSS0.Px1.p2">m = 1 and
 γ =
-0.5</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
+0.5</span><sup class="sn-ref"><a href="#note-58" title="Liu et al. 2026b, Section 4.2 Implementation details and baselines, ‘Training’">58b</a></sup>.
 The first two terms are <span class="term"
 data-def="A loss of the form max(0, m − d): zero once a quantity d exceeds the margin m, growing linearly below it."
 tabindex="0">hinge losses</span>: each is zero once the answer is at
@@ -2007,7 +2011,7 @@ unrelated organ leaves the answer’s probability unchanged, and it grows
 in both directions. The paper’s gloss on the control term is that <span
 class="claim" src="2611.23529v1#S3.SS3.SSS0.Px2.p3">it penalises
 answering “No” to any edited
-scan</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>:
+scan</span><sup class="sn-ref"><a href="#note-58" title="Liu et al. 2026b, Section 3.3 ORGANIC-3D VLM, ‘Training’">58c</a></sup>:
 it removes the shortcut of reacting to the edit itself, the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
 of <a class="figref" href="#fig-erasure">Figure 2</a>.</p>
@@ -2044,7 +2048,7 @@ src="2611.23529v1#S3.SS3.SSS0.Px2.p3">An answer-attention loss rewards
 attention over the 144 anatomy tokens on the target organ’s tokens, and
 a report margin requires each report to be more likely paired to its own
 scan than another
-patient’s</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
+patient’s</span><sup class="sn-ref"><a href="#note-58" title="Liu et al. 2026b, Section 3.3 ORGANIC-3D VLM, ‘Training’">58c</a></sup>.
 The answer-attention loss is the language-model counterpart of the
 encoder’s anatomy attention loss
 (<a class="lec self" href="#constructing-region-tokens">§2</a>): it
@@ -2055,7 +2059,7 @@ above, applied to whole reports.</p>
 <p>The training setup is small: <span class="claim"
 src="2611.23529v1#S4.SS2.SSS0.Px1.p2">LoRA of rank 32, a learning rate
 of 2 × 10⁻⁴, and half of each batch matched
-pairs</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>,
+pairs</span><sup class="sn-ref"><a href="#note-58" title="Liu et al. 2026b, Section 4.2 Implementation details and baselines, ‘Training’">58b</a></sup>,
 on a frozen encoder with only <span class="claim"
 src="2611.23529v1#S3.SS3.SSS0.Px1.p1">the MLP and the language model’s
 LoRA adapter
@@ -2160,7 +2164,7 @@ and the matched-pair AUROC, which uses no edits at all and rose from
 recognising an edit, with two qualifications: (i) matched pairs are also
 a training signal (<span class="claim"
 src="2611.23529v1#S4.SS2.SSS0.Px1.p2">half of each batch are matched
-pairs</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>),
+pairs</span><sup class="sn-ref"><a href="#note-58" title="Liu et al. 2026b, Section 4.2 Implementation details and baselines, ‘Training’">58b</a></sup>),
 so this is not a test the model was untrained for, and (ii) most of the
 rise came with the attention loss (76.1 to 80.4), before the dependence
 loss (to 82.1). The lesion-erasure evidence is for the encoder and bears
@@ -2173,7 +2177,7 @@ likely after erasure, so demanding a margin of
 would be wrong. The paragraph after the equation says the target term
 concerns <span class="claim"
 src="2611.23529v1#S3.SS3.SSS0.Px2.p3">patients with the
-finding</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
+finding</span><sup class="sn-ref"><a href="#note-58" title="Liu et al. 2026b, Section 3.3 ORGANIC-3D VLM, ‘Training’">58c</a></sup>.
 Whether the term is masked for negatives is not stated. And which scan
 serves as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>j</mi></msub><annotation encoding="application/x-tex">V_j</annotation></semantics></math>
@@ -2189,14 +2193,14 @@ tabindex="0">preference optimization</span> (DPO) on pairs in which
 contrasted with a version that omitted findings, added a finding,
 replaced abnormal statements with normal ones, repeated statements,
 changed side, size or severity, or asserted a finding the reference
-denied</span><label id="note-61" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Er et al. 2026</span>, <a href="https://arxiv.org/html/2611.32823v1#S4.SS6.p2" target="_blank" rel="noopener" title="Er et al. 2026, Section 4.6 Report generation">§4.6, ¶2</a>; <a href="https://arxiv.org/html/2611.32823v1#S2.SS4.p5" target="_blank" rel="noopener" title="Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness">§2.4, ¶5</a></span></span>.
+denied</span><label id="note-61" for="sn-159" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Er et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.32823v1#S4.SS6.p2" target="_blank" rel="noopener" title="Er et al. 2026, Section 4.6 Report generation">§4.6, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.32823v1#S2.SS4.p5" target="_blank" rel="noopener" title="Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness">§2.4, ¶5</a></span></span>.
 These are counterfactuals of the text, not of the image: the model
 learns that, for this scan, the version with the right side is preferred
 to the version with the wrong side. The measured effect is on
 completeness: <span class="claim" src="2611.32823v1#S2.SS4.p5">before
 DPO the writer omitted 72.1% of the planned reference findings, after
 DPO
-40.8%</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>.
+40.8%</span><sup class="sn-ref"><a href="#note-61" title="Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness">61b</a></sup>.
 Side swaps are among the rejected versions, so the training pressure on
 laterality is there. FORA does not report a laterality metric for its
 reports.</p>
@@ -2211,10 +2215,10 @@ that.</p>
 contrastive decoding (VCD), from general-domain VLMs, <span
 class="claim" src="2311.16922v1#abstract">contrasts output distributions
 derived from original and distorted visual
-inputs</span><label id="note-62" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Leng et al. 2023</span>, <a href="https://arxiv.org/html/2311.16922v1#abstract" target="_blank" rel="noopener" title="Leng et al. 2023, abstract">abstract</a>; <a href="https://arxiv.org/html/2311.16922v1#S3.SS3.SSS1.p2" target="_blank" rel="noopener" title="Leng et al. 2023, Section 3.3 Visual Contrastive Decoding, ‘3.3.1 Contrasting the Predictions’">§3.3.1, ¶2</a></span></span>,
+inputs</span><label id="note-62" for="sn-161" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Leng et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2311.16922v1#abstract" target="_blank" rel="noopener" title="Leng et al. 2023, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2311.16922v1#S3.SS3.SSS1.p2" target="_blank" rel="noopener" title="Leng et al. 2023, Section 3.3 Visual Contrastive Decoding, ‘3.3.1 Contrasting the Predictions’">§3.3.1, ¶2</a></span></span>,
 where <span class="claim" src="2311.16922v1#S3.SS3.SSS1.p2">the
 distorted input is made by applying a Gaussian noise
-mask</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>.
+mask</span><sup class="sn-ref"><a href="#note-62" title="Leng et al. 2023, Section 3.3 Visual Contrastive Decoding, ‘3.3.1 Contrasting the Predictions’">62b</a></sup>.
 At each step the next-token logits under the real image are amplified
 and those under the distorted image subtracted, so tokens that the model
 would write anyway, without clear visual evidence, lose probability.
@@ -2269,10 +2273,10 @@ whether the report follows the text or the image.</p>
 TotalSegmentator’s lesion masks and <span class="claim"
 src="2506.23102v3#S3.SS3.p1">integrates explicit descriptions of lesion
 characteristics into textual
-prompts</span><label id="note-64" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <a href="https://arxiv.org/html/2506.23102v3#S3.SS3.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.3 Lesion Attribute Extractor">§3.3, ¶1</a>; <a href="https://arxiv.org/html/2506.23102v3#S3.SS3.p2" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.3 Lesion Attribute Extractor">§3.3, ¶2</a></span></span>:
+prompts</span><label id="note-64" for="sn-165" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.23102v3#S3.SS3.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.3 Lesion Attribute Extractor">§3.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.23102v3#S3.SS3.p2" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 3.3 Lesion Attribute Extractor">§3.3, ¶2</a></span></span>:
 <span class="claim" src="2506.23102v3#S3.SS3.p2">the absolute volume in
 mL and the maximum bounding-box diameter in
-mm</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>.
+mm</span><sup class="sn-ref"><a href="#note-64" title="Kyung et al. 2025b, Section 3.3 Lesion Attribute Extractor">64b</a></sup>.
 In its ablation, <span class="claim" src="2506.23102v3#S4.T2">regions
 with attributes reach GREEN 0.4010 and CRG
 0.3846</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>
@@ -2284,7 +2288,7 @@ intervals separate, so the attributes are the one addition in that
 ablation with a measurable effect. The authors write that <span
 class="claim" src="2506.23102v3#S4.SS3.p2">attribute prompts
 substantially enhance clinical
-consistency</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>.
+consistency</span><sup class="sn-ref"><a href="#note-35" title="Kyung et al. 2025b, Section 4.3 Ablation Study">35a</a></sup>.
 For the running example, “6 mm” would come from a measurement if the
 segmenter found the nodule, which it misses for most of the smallest
 nodules
@@ -2292,11 +2296,11 @@ nodules
 <p><em>Concept plans.</em> FORA’s report writer receives, besides visual
 tokens, <span class="claim" src="2611.32823v1#S2.SS4.p1">the recognised
 concepts with their predicted locations, sizes and supporting
-evidence</span><label id="note-65" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Er et al. 2026</span>, <a href="https://arxiv.org/html/2611.32823v1#S2.SS4.p1" target="_blank" rel="noopener" title="Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness">§2.4, ¶1</a>; <a href="https://arxiv.org/html/2611.32823v1#S4.SS6.p1" target="_blank" rel="noopener" title="Er et al. 2026, Section 4.6 Report generation">§4.6, ¶1</a></span></span>.
+evidence</span><label id="note-65" for="sn-170" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Er et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.32823v1#S2.SS4.p1" target="_blank" rel="noopener" title="Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness">§2.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.32823v1#S4.SS6.p1" target="_blank" rel="noopener" title="Er et al. 2026, Section 4.6 Report generation">§4.6, ¶1</a></span></span>.
 The plan <span class="claim" src="2611.32823v1#S4.SS6.p1">lists
 confident findings (calibrated probability at least 0.5), then possible
 findings above the training Youden cut-off, keeping the 20 most
-probable</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>.
+probable</span><sup class="sn-ref"><a href="#note-65" title="Er et al. 2026, Section 4.6 Report generation">65b</a></sup>.
 The Youden cut-off is the threshold that maximises sensitivity +
 specificity − 1 on the training data. The classifier that writes the
 plan is the multiple-instance model of
@@ -2335,12 +2339,12 @@ AdaRAG-CT</h3>
 method in which a language model emits special tokens to decide when to
 retrieve), <span class="claim" src="2603.15822v2#S4.SS3.p1">a [RAG]
 token is added and the model generates it to request
-context</span><label id="note-69" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <a href="https://arxiv.org/html/2603.15822v2#S4.SS3.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.3 Adaptive Retrieval Training">§4.3, ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S5.SS4.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.4 Context Utilization Ablation">§5.4, ¶1</a></span></span>.
+context</span><label id="note-69" for="sn-176" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.15822v2#S4.SS3.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.3 Adaptive Retrieval Training">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.15822v2#S5.SS4.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.4 Context Utilization Ablation">§5.4, ¶1</a></span></span>.
 To teach it when, the authors ran the base model on the training reports
 and marked the sentences it found hardest: <span class="claim"
 src="2603.15822v2#S4.SS3.p1">sentences above the 70th percentile of
 perplexity, at most four per report, become retrieval
-targets</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>.
+targets</span><sup class="sn-ref"><a href="#note-69" title="Liang et al. 2026a, Section 4.3 Adaptive Retrieval Training">69a</a></sup>.
 <span class="term"
 data-def="The exponential of a language model’s average negative log-probability per token on a text; high perplexity means the model found the text hard to predict."
 tabindex="0">Perplexity</span> is the exponential of the average
@@ -2348,10 +2352,10 @@ negative log-probability per token. A high value means the base model,
 given the visual tokens, did not expect that sentence. <span
 class="claim" src="2603.15822v2#S4.SS3.p1">This threshold is used only
 to construct training
-supervision</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>:
+supervision</span><sup class="sn-ref"><a href="#note-69" title="Liang et al. 2026a, Section 4.3 Adaptive Retrieval Training">69a</a></sup>:
 at inference, the model emits [RAG] on its own, <span class="claim"
 src="2603.15822v2#S5.SS4.p1">1.48 times per report on
-average</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>.</p>
+average</span><sup class="sn-ref"><a href="#note-69" title="Liang et al. 2026a, Section 5.4 Context Utilization Ablation">69b</a></sup>.</p>
 <p>When it does, <span class="claim" src="2603.15822v2#S4.SS4.p1">it
 generates the next sentence, uses it as the query, injects the retrieved
 sentences, rolls back and
@@ -2368,11 +2372,11 @@ information</h3>
 <p>Retrieval improves the scores: <span class="claim"
 src="2603.15822v2#S5.SS2.p1">the 8B model improves from 0.455 to 0.480
 and the 70B model from 0.405 to
-0.426</span><label id="note-72" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <a href="https://arxiv.org/html/2603.15822v2#S5.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.2 Main Results">§5.2, ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.1 Setup, ‘Metrics’">§5.1 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S6.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 6 Discussion">§6, ¶1</a></span></span>
+0.426</span><label id="note-72" for="sn-182" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.15822v2#S5.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.2 Main Results">§5.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.15822v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.1 Setup, ‘Metrics’">§5.1 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.15822v2#S6.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 6 Discussion">§6, ¶1</a></span></span>
 in clinical F1, where clinical F1 is <span class="claim"
 src="2603.15822v2#S5.SS1.SSS0.Px2.p1">the support-weighted average over
 18
-labels</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>
+labels</span><sup class="sn-ref"><a href="#note-72" title="Liang et al. 2026a, Section 5.1 Setup, ‘Metrics’">72b</a></sup>
 on 2,987 CT-RATE validation volumes
 (<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
 explains why support-weighted and macro F1 differ). Part of this gain
@@ -2383,17 +2387,17 @@ below), so retrieval at inference adds 0.018 and the training changes
 class="claim" src="2603.15822v2#S6.p1">retrieved text acts as a second
 channel that can carry laterality, severity and co-occurring
 abnormalities that the embedding does not
-encode</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.</p>
+encode</span><sup class="sn-ref"><a href="#note-72" title="Liang et al. 2026a, Section 6 Discussion">72c</a></sup>.</p>
 <p>AdaRAG-CT has two retrieval modes, and they differ in where the
 retrieved text comes from. In the two-stage mode, <span class="claim"
 src="2603.15822v2#S4.SS4.SSS0.Px1.p1">the 20 most image-similar training
 samples are retrieved
-first</span><label id="note-73" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <a href="https://arxiv.org/html/2603.15822v2#S4.SS4.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.4 Adaptive Retrieval Inference, ‘Two-Stage retrieval’">§4.4 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.4 Adaptive Retrieval Inference, ‘Text2Text retrieval’">§4.4 (paragraph heading 2), ¶1</a></span></span>
+first</span><label id="note-73" for="sn-185" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.15822v2#S4.SS4.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.4 Adaptive Retrieval Inference, ‘Two-Stage retrieval’">§4.4 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.15822v2#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.4 Adaptive Retrieval Inference, ‘Text2Text retrieval’">§4.4 (paragraph heading 2), ¶1</a></span></span>
 and their sentences re-ranked, so the image picks the neighbours. In the
 Text2Text mode, <span class="claim"
 src="2603.15822v2#S4.SS4.SSS0.Px2.p1">the full per-organ database is
 queried with the model’s partial
-generation</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>:
+generation</span><sup class="sn-ref"><a href="#note-73" title="Liang et al. 2026a, Section 4.4 Adaptive Retrieval Inference, ‘Text2Text retrieval’">73b</a></sup>:
 the query is the model’s own draft sentence. In that mode retrieval
 cannot add image evidence the draft lacked. If the draft says “left
 pleural effusion” for a right-sided effusion, the retrieved sentences
@@ -2454,7 +2458,7 @@ rather than the typical findings of patients whose embeddings or drafts
 look similar. Their own attempt at the root cause, <span class="claim"
 src="2603.15822v2#S6.p1">fine-tuning the encoder with a PCA regulariser,
 gave no stable
-gain</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.
+gain</span><sup class="sn-ref"><a href="#note-72" title="Liang et al. 2026a, Section 6 Discussion">72c</a></sup>.
 A region-token interface
 (<a class="lec self" href="#constructing-region-tokens">§2</a>) attacks
 the same bottleneck on the visual side.</p>
@@ -2553,11 +2557,11 @@ src="2611.23529v1#S4.SS4.SSS0.Px1.p1">trained on about 550K instructions
 from 70,111 CT
 scans</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup>.
 MedRegion-CT’s GREEN of <span class="claim"
-src="2506.23102v3#S4.SS2.SSSx1.p1">0.4555</span><label id="note-77" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <a href="https://arxiv.org/html/2506.23102v3#S4.SS2.SSSx1.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 4.2 Comparison with State-of-the-Art 3D MLLMs, ‘Quantitative Results’">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2506.23102v3#S4.SS2.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 4.2 Comparison with State-of-the-Art 3D MLLMs">§4.2, ¶1</a></span></span>
+src="2506.23102v3#S4.SS2.SSSx1.p1">0.4555</span><label id="note-77" for="sn-194" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kyung et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.23102v3#S4.SS2.SSSx1.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 4.2 Comparison with State-of-the-Art 3D MLLMs, ‘Quantitative Results’">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.23102v3#S4.SS2.p1" target="_blank" rel="noopener" title="Kyung et al. 2025b, Section 4.2 Comparison with State-of-the-Art 3D MLLMs">§4.2, ¶1</a></span></span>
 is on a structured version of RadGenome built by its authors, with <span
 class="claim" src="2506.23102v3#S4.SS2.p1">all baselines fine-tuned on
 that structured
-dataset</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>.
+dataset</span><sup class="sn-ref"><a href="#note-77" title="Kyung et al. 2025b, Section 4.2 Comparison with State-of-the-Art 3D MLLMs">77b</a></sup>.
 AdaRAG-CT’s <span class="claim"
 src="2603.15822v2#S5.SS1.SSS0.Px3.p1">baseline numbers are taken from
 the original
@@ -2590,7 +2594,7 @@ and 17.3, because both are trained on CT-RATE’s templated
 text</span><label id="note-80" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS4.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS0.Px4.p1">Liu et al. 2026b, Section 4.4 VLMs, ‘Similarity metrics reward the reference style’</a></span></span>.
 CT-CHAT’s <span class="claim" src="2611.23529v1#S4.T3">GREEN is 46.9,
 above ORGANIC-3D’s 41.9, with an IA-F1 of
-13.0</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+13.0</span><sup class="sn-ref"><a href="#note-44" title="Liu et al. 2026b, Table 3">44b</a></sup>.
 GREEN is a language-model judge of <span class="claim"
 src="2405.03595v2#abstract">clinically significant
 errors</span><label id="note-81" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.03595v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Ostmeier et al. 2024, abstract</a></span></span>,
@@ -2626,7 +2630,7 @@ with an edit type their model was trained on
 Every public model was <span class="claim"
 src="2611.23529v1#S4.SS2.SSS0.Px3.p1">run with its published
 preprocessing and its own published
-prompts</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>,
+prompts</span><sup class="sn-ref"><a href="#note-42" title="Liu et al. 2026b, Section 4.2 Implementation details and baselines, ‘Baselines’">42a</a></sup>,
 which is the fair choice, but the erasure fills may be further out of
 distribution for models never shown them. The control subtraction
 removes the average reaction to an edit, not a reaction that differs
@@ -3036,6 +3040,6 @@ dependence.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-09 · 207 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-09 · 207 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

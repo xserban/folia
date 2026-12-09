@@ -1,6 +1,6 @@
 # Capstone III: post-training, system design, release gates and serving of a 3D CT model, decisions 11 to 14, with four reference configurations
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p5-3-capstone-training-serving/ · Version 0.9 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p5-3-capstone-training-serving/ · Version 0.10 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 70 minutes at the default depth. This is the third of three capstone lectures of a series on 3D CT vision–language models: P5.1 covers decisions 1–5 (data, licences and encoders) and P5.2 decisions 6–10 (the interface and the language model). Prerequisites: P1.1 (CT volumes, spacing and token budgets) throughout; for each decision, the lecture that verified its evidence first: P4.2 (decision 11), P4.3 (decision 12), P4.4 and P1.3 (decision 13), P2.4 and P4.5 (decision 14).*

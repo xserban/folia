@@ -238,6 +238,10 @@ nav.lecnav .next { text-align: right; }
 a.lec, a.ext { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a.lec:hover, a.ext:hover { text-decoration-thickness: 2px; }
 nav.lecnav a.lec { text-decoration: none; }
+/* a note that lists several places of one paper: each place has a letter, shown on its marker in the text */
+.sidenote-number.merged::after { content: counter(sidenote) "a"; }
+.sidenote .pl { font: 600 0.7rem var(--sans); color: var(--accent); margin-left: 0.15em; }
+sup.sn-ref a { text-decoration: none; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -433,7 +437,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Hybrid and agentic 3D CT systems</h1>
 <p class="subtitle">tool use, retrieval and verification, and what their evaluations measure</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-2-pretraining/index.html">P1.2 Pretraining</a> · <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a> · <a class="lec" href="../p2-3-region-tokens/index.html">P2.3 Region tokens</a> · <a class="lec" href="../p3-3-failure-modes/index.html">P3.3 Failure modes</a> · <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-2-rl/index.html">P4.2 RL post-training</a>. <strong>Looks ahead to</strong> <a class="lec" href="../p4-4-evaluation/index.html">P4.4 Evaluation</a> · <a class="lec" href="../p4-5-production/index.html">P4.5 Production</a>. <strong>Cited by</strong> <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-2-rl/index.html">P4.2 RL post-training</a> · <a class="lec" href="../p4-5-production/index.html">P4.5 Production</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>.</p></details>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -623,11 +627,11 @@ Protocol (MCP), <span class="claim"
 src="url_modelcontextprotocol-io-specification-2025-06-18#p1">an open
 protocol that enables seamless integration between LLM applications and
 external data sources and
-tools</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Model Context Protocol specification (2025-06-18)</span>, <a href="https://modelcontextprotocol.io/specification/2025-06-18" target="_blank" rel="noopener" title="Model Context Protocol specification (2025-06-18), ¶1">¶1</a>; <a href="https://modelcontextprotocol.io/specification/2025-06-18" target="_blank" rel="noopener" title="Model Context Protocol specification (2025-06-18), Features">Features</a></span></span>.
+tools</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Model Context Protocol specification (2025-06-18)</span>, <span class="pl">a</span> <a href="https://modelcontextprotocol.io/specification/2025-06-18" target="_blank" rel="noopener" title="Model Context Protocol specification (2025-06-18), ¶1">¶1</a>; <span class="pl">b</span> <a href="https://modelcontextprotocol.io/specification/2025-06-18" target="_blank" rel="noopener" title="Model Context Protocol specification (2025-06-18), Features">Features</a></span></span>.
 MCP servers offer, among other things, <span class="claim"
 src="url_modelcontextprotocol-io-specification-2025-06-18#p14">tools:
 functions for the AI model to
-execute</span><sup class="sn-ref"><a href="#note-7" title="Same paper as note 7">7</a></sup>.
+execute</span><sup class="sn-ref"><a href="#note-7" title="Model Context Protocol specification (2025-06-18), Features">7b</a></sup>.
 MCP standardises how tools are described and called; it says nothing
 about whether a tool is correct.</p>
 <h3 id="retrieval-augmented-generation">Retrieval-augmented
@@ -945,9 +949,9 @@ the starting report altogether and wrote from tool outputs alone.</p>
 class="claim" src="2604.15231v2#Sx4.SSx1.p3">an instruction-tuned
 version of the open-source Qwen3-14B model, a temperature of 1.0 and
 maximum completion tokens per agent turn of
-4096</span><label id="note-24" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx1.p3" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent implementation">unnumbered section 4.1, ¶3</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx1.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent implementation">unnumbered section 4.1, ¶1</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx3.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Diagnostic checklist">unnumbered section 4.3, ¶1</a></span></span>.
+4096</span><label id="note-24" for="sn-31" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx1.p3" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent implementation">unnumbered section 4.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx1.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent implementation">unnumbered section 4.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx3.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Diagnostic checklist">unnumbered section 4.3, ¶1</a></span></span>.
 It <span class="claim" src="2604.15231v2#Sx4.SSx1.p1">follows a ReAct
-pattern</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>:
+pattern</span><sup class="sn-ref"><a href="#note-24" title="Roschewitz et al. 2026, RadAgent implementation">24b</a></sup>:
 at each step it may call more tools or stop and write the final report.
 After the draft, <span class="claim" src="2604.15231v2#Sx2.SSx1.p1">the
 agent systematically revisits the study by traversing the checklist item
@@ -959,7 +963,7 @@ interpretation</span><sup class="sn-ref"><a href="#note-18" title="Same paper as
 The checklist’s origin is stated: <span class="claim"
 src="2604.15231v2#Sx4.SSx3.p1">the initial draft was generated by AI
 (using Gemini-2.5-Pro) and then reviewed and corrected by a
-radiologist</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>.</p>
+radiologist</span><sup class="sn-ref"><a href="#note-24" title="Roschewitz et al. 2026, Diagnostic checklist">24c</a></sup>.</p>
 <p>The ten tools fall into four
 groups<label id="note-25" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2604.15231" target="_blank" rel="noopener" data-title="RadAgent: A tool-using AI agent for stepwise interpretation of chest computed tomography" data-authors="Mélanie Roschewitz, Kenneth Styppa, Yitian Tao, and 10 others">Roschewitz et al. 2026</a>, <em>RadAgent: A tool-using AI agent for stepwise interpretation of chest computed tomography</em></span></span>:</p>
 <ul>
@@ -968,14 +972,14 @@ groups<label id="note-25" for="sn-36" class="margin-toggle sidenote-number"></la
 class="claim" src="2604.15231v2#Sx4.SSx2.SSS0.Px3.p1">the
 report-generation tool is first called to produce an initial draft,
 which the agent then verifies and
-refines</span><label id="note-26" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘Report generation’">unnumbered section 4.2 (paragraph heading 3), ¶1</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘3D and 2D visual question answering’">unnumbered section 4.2 (paragraph heading 1), ¶1</a></span></span>.
+refines</span><label id="note-26" for="sn-37" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘Report generation’">unnumbered section 4.2 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘3D and 2D visual question answering’">unnumbered section 4.2 (paragraph heading 1), ¶1</a></span></span>.
 <code>ct_vqa()</code> uses CT-Chat in <span class="term"
 data-def="Visual question answering: a model receives an image (or volume) and a question in text and returns an answer, either free text or one of several options."
 tabindex="0">VQA</span> mode: it <span class="claim"
 src="2604.15231v2#Sx4.SSx2.SSS0.Px1.p1">accepts a volumetric CT scan
 together with a free form natural language question and returns a short
 textual
-answer</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>.</li>
+answer</span><sup class="sn-ref"><a href="#note-26" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘3D and 2D visual question answering’">26b</a></sup>.</li>
 <li><em>Classification.</em> <code>disease_classifier()</code> is <span
 class="claim" src="2604.15231v2#Sx4.SSx2.SSS0.Px2.p1">instantiated from
 the CT-CLIP checkpoint VocabFine; its output is a serialised set of
@@ -993,20 +997,20 @@ effusions</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note
 <li><em>Slices and windows.</em> Three slice selectors (for example, the
 axial slice <span class="claim"
 src="2604.15231v2#Sx4.SSx2.SSS0.Px5.p1">where the segmented area is
-largest</span><label id="note-29" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx2.SSS0.Px5.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘Slice choosing’">unnumbered section 4.2 (paragraph heading 5), ¶1</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx2.SSS0.Px6.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘Windowing’">unnumbered section 4.2 (paragraph heading 6), ¶1</a></span></span>),
+largest</span><label id="note-29" for="sn-42" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx2.SSS0.Px5.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘Slice choosing’">unnumbered section 4.2 (paragraph heading 5), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx2.SSS0.Px6.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘Windowing’">unnumbered section 4.2 (paragraph heading 6), ¶1</a></span></span>),
 a windowing tool with <span class="claim"
 src="2604.15231v2#Sx4.SSx2.SSS0.Px6.p1">lung (−600, 1500), bone (300,
 1500), abdomen (60, 350) and mediastinum (50,
-350)</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>
+350)</span><sup class="sn-ref"><a href="#note-29" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘Windowing’">29b</a></sup>
 as centre and width, and <code>slice_vqa()</code>, a 2D model (<span
 class="claim"
 src="2604.15231v2#Sx4.SSx2.SSS0.Px1.p1">google/gemma-3-27b-it,
 temperature 0.0, maximum 6,000
-tokens</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>)
+tokens</span><sup class="sn-ref"><a href="#note-26" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘3D and 2D visual question answering’">26b</a></sup>)
 that <span class="claim" src="2604.15231v2#Sx4.SSx2.SSS0.Px1.p1">does
 not support direct reasoning over full 3D CT volumes and requires prior
 slice
-extraction</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>.</li>
+extraction</span><sup class="sn-ref"><a href="#note-26" title="Roschewitz et al. 2026, RadAgent Toolbox, ‘3D and 2D visual question answering’">26b</a></sup>.</li>
 </ul>
 <p>All tools <span class="claim" src="2604.15231v2#Sx2.SSx1.p1">are
 available to the agent through Model Context Protocol (MCP)
@@ -1054,22 +1058,22 @@ tabindex="0">LoRA</span> adapters: <span class="claim"
 src="2604.15231v2#Sx4.SSx6.SSS0.Px1.p1">rank 16 and alpha 32 on 8 GH200
 GPUs, with 8 rollouts for each training example, a batch size of 6
 examples and a learning rate of 0.00001 for 150
-steps</span><label id="note-32" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px1.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Training pipeline’">unnumbered section 4.6 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px2.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">unnumbered section 4.6 (paragraph heading 2), ¶1</a></span></span>.
+steps</span><label id="note-32" for="sn-51" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px1.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Training pipeline’">unnumbered section 4.6 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px2.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">unnumbered section 4.6 (paragraph heading 2), ¶1</a></span></span>.
 The reward combines <span class="claim"
 src="2604.15231v2#Sx4.SSx6.SSS0.Px2.p1">one report quality term and four
 tool use
-terms</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.
+terms</span><sup class="sn-ref"><a href="#note-32" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">32b</a></sup>.
 The quality term is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext mathvariant="normal">quality</mtext></msub><mo>=</mo><msub><mtext mathvariant="normal">F1</mtext><mn>18</mn></msub><mo>+</mo><msub><mtext mathvariant="normal">F1</mtext><mtext mathvariant="normal">abnorm</mtext></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">R_{\text{quality}} = \text{F1}_{18} + \text{F1}_{\text{abnorm}},</annotation></semantics></math></p>
 <p>the CT-RATE label F1 plus an F1 over abnormal findings, for which
 <span class="claim" src="2604.15231v2#Sx4.SSx6.SSS0.Px2.p2">the
 reasoning model Qwen3-30B-A3B-Thinking extracts abnormal findings from
 both the candidate report and the ground truth
-report</span><label id="note-33" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px2.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">unnumbered section 4.6 (paragraph heading 2), ¶2</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px2.p6" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">unnumbered section 4.6 (paragraph heading 2), ¶6</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px2.p7" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">unnumbered section 4.6 (paragraph heading 2), ¶7</a></span></span>
+report</span><label id="note-33" for="sn-53" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px2.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">unnumbered section 4.6 (paragraph heading 2), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px2.p6" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">unnumbered section 4.6 (paragraph heading 2), ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px2.p7" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">unnumbered section 4.6 (paragraph heading 2), ¶7</a></span></span>
 and <span class="claim"
 src="2604.15231v2#Sx4.SSx6.SSS0.Px2.p2">partially matched findings get
 partial credit of
-0.5</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>
+0.5</span><sup class="sn-ref"><a href="#note-33" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">33a</a></sup>
 (right finding, wrong attribute such as location). The tool terms reward
 the share of calls that succeed
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mtext mathvariant="normal">succ</mtext></msub><annotation encoding="application/x-tex">R_{\text{succ}}</annotation></semantics></math>),
@@ -1078,31 +1082,31 @@ the share of the tools used at least once
 the share of calls whose output <span class="claim"
 src="2604.15231v2#Sx4.SSx6.SSS0.Px2.p6">is directly useful for the final
 report or consumed by a later tool
-call</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>
+call</span><sup class="sn-ref"><a href="#note-33" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">33b</a></sup>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mtext mathvariant="normal">coh</mtext></msub><annotation encoding="application/x-tex">R_{\text{coh}}</annotation></semantics></math>),
 and an LLM judge’s <span class="claim"
 src="2604.15231v2#Sx4.SSx6.SSS0.Px2.p7">checklist adherence score and
 tool sequence coherence score, each from 1 to
-5</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>
+5</span><sup class="sn-ref"><a href="#note-33" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">33c</a></sup>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext mathvariant="normal">toolJudge</mtext></msub><mo>=</mo><msub><mi>S</mi><mtext mathvariant="normal">chk</mtext></msub><mi>/</mi><mn>5</mn><mo>+</mo><msub><mi>S</mi><mtext mathvariant="normal">seq</mtext></msub><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">R_{\text{toolJudge}} = S_{\text{chk}}/5 + S_{\text{seq}}/5</annotation></semantics></math>).
 They are combined in two phases:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext mathvariant="normal">early</mtext></msub><mo>=</mo><msub><mi>R</mi><mtext mathvariant="normal">quality</mtext></msub><mo>+</mo><mn>0.5</mn><mspace width="0.167em"></mspace><msub><mi>R</mi><mtext mathvariant="normal">div</mtext></msub><mo>+</mo><mn>0.5</mn><mspace width="0.167em"></mspace><msub><mi>R</mi><mtext mathvariant="normal">coh</mtext></msub><mo>+</mo><mn>0.1</mn><mspace width="0.167em"></mspace><msub><mi>R</mi><mtext mathvariant="normal">succ</mtext></msub><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mrow><mtext mathvariant="normal">steps </mtext><mspace width="0.333em"></mspace></mrow><mn>1</mn><mtext mathvariant="normal">–</mtext><mn>90</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">R_{\text{early}} = R_{\text{quality}} + 0.5\,R_{\text{div}} + 0.5\,R_{\text{coh}} + 0.1\,R_{\text{succ}} \quad (\text{steps } 1\text{–}90),</annotation></semantics></math>
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext mathvariant="normal">late</mtext></msub><mo>=</mo><msub><mi>R</mi><mtext mathvariant="normal">quality</mtext></msub><mo>+</mo><mn>0.2</mn><mspace width="0.167em"></mspace><msub><mi>R</mi><mtext mathvariant="normal">div</mtext></msub><mo>+</mo><mn>0.2</mn><mspace width="0.167em"></mspace><msub><mi>R</mi><mtext mathvariant="normal">coh</mtext></msub><mo>+</mo><mn>0.1</mn><mspace width="0.167em"></mspace><msub><mi>R</mi><mtext mathvariant="normal">succ</mtext></msub><mo>+</mo><mn>0.2</mn><mspace width="0.167em"></mspace><msub><mi>R</mi><mtext mathvariant="normal">toolJudge</mtext></msub><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mrow><mtext mathvariant="normal">after step </mtext><mspace width="0.333em"></mspace></mrow><mn>90</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">R_{\text{late}} = R_{\text{quality}} + 0.2\,R_{\text{div}} + 0.2\,R_{\text{coh}} + 0.1\,R_{\text{succ}} + 0.2\,R_{\text{toolJudge}} \quad (\text{after step } 90),</annotation></semantics></math></p>
 <p>as given in the paper’s <span class="claim"
 src="2604.15231v2#Sx4.SSx6.SSS0.Px2.p8">first
-phase</span><label id="note-34" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px2.p8" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">unnumbered section 4.6 (paragraph heading 2), ¶8</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx2.SSx3.SSS0.Px2.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Report generation results, ‘Reward design’">unnumbered section 2.3 (paragraph heading 2), ¶1</a></span></span>
+phase</span><label id="note-34" for="sn-57" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx6.SSS0.Px2.p8" target="_blank" rel="noopener" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">unnumbered section 4.6 (paragraph heading 2), ¶8</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.15231v2#Sx2.SSx3.SSS0.Px2.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Report generation results, ‘Reward design’">unnumbered section 2.3 (paragraph heading 2), ¶1</a></span></span>
 and <span class="claim" src="2604.15231v2#Sx4.SSx6.SSS0.Px2.p8">second
-phase</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.
+phase</span><sup class="sn-ref"><a href="#note-34" title="Roschewitz et al. 2026, RL training of RadAgent, ‘Reward design’">34a</a></sup>.
 The sequence term exists because of what happened without it: <span
 class="claim" src="2604.15231v2#Sx2.SSx3.SSS0.Px2.p1">without the
 sequence reward the model collapses to a policy that does not respect
 the checklist anymore after training and produces more incoherent tool
-calls</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.
+calls</span><sup class="sn-ref"><a href="#note-34" title="Roschewitz et al. 2026, Report generation results, ‘Reward design’">34b</a></sup>.
 An example of an incoherent call is <span class="claim"
 src="2604.15231v2#Sx2.SSx3.SSS0.Px2.p1">calling a segmentation tool
 without using the produced segmentation map in any subsequent part of
 the analysis
-trace</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.</p>
+trace</span><sup class="sn-ref"><a href="#note-34" title="Roschewitz et al. 2026, Report generation results, ‘Reward design’">34b</a></sup>.</p>
 <p>Two features of this reward bear on what the results mean. First,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mtext mathvariant="normal">div</mtext></msub><annotation encoding="application/x-tex">R_{\text{div}}</annotation></semantics></math>
 rewards using many tools, not using the right ones. At the late weights
@@ -1124,14 +1128,14 @@ authors state the purpose: <span class="claim"
 src="2604.15231v2#Sx2.SSx3.p1">this comparison tests whether RadAgent
 can transparently refine or correct the initial report produced by this
 baseline
-VLM</span><label id="note-35" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <a href="https://arxiv.org/html/2604.15231v2#Sx2.SSx3.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Report generation results">unnumbered section 2.3, ¶1</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx2.SSx2.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Datasets and evaluation">unnumbered section 2.2, ¶2</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx4.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Datasets">unnumbered section 4.4, ¶2</a></span></span>.
+VLM</span><label id="note-35" for="sn-61" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.15231v2#Sx2.SSx3.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Report generation results">unnumbered section 2.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.15231v2#Sx2.SSx2.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Datasets and evaluation">unnumbered section 2.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx4.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Datasets">unnumbered section 4.4, ¶2</a></span></span>.
 Evaluation uses <span class="claim" src="2604.15231v2#Sx2.SSx2.p2">the
 18 pathologies identified in the CT-RATE dataset and the same text
-classifier</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>
+classifier</span><sup class="sn-ref"><a href="#note-35" title="Roschewitz et al. 2026, Datasets and evaluation">35b</a></sup>
 on CT-RATE and on the external RadChestCT set, <span class="claim"
 src="2604.15231v2#Sx4.SSx4.p2">the publicly released 10.0% of the full
 dataset (3,632
-scans)</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>.</p>
+scans)</span><sup class="sn-ref"><a href="#note-35" title="Roschewitz et al. 2026, Datasets">35c</a></sup>.</p>
 <p><span class="claim" src="2604.15231v2#Sx2.SSx3.SSS0.Px1.p1">On the
 CT-RATE test set, the gains amount to 5.8 and 5.1 percentage points
 higher macro-F1 and micro-F1, which correspond to 35.4% and 18.6%
@@ -1189,11 +1193,11 @@ MedScribe, below, ran that kind of comparison.</p>
 class="claim" src="2604.15231v2#Sx4.SSx5.SSS0.Px1.p2">GREEN exhibited a
 pronounced length bias; in particular, it did not distinguish between
 normal and abnormal findings in score
-computation</span><label id="note-39" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx5.SSS0.Px1.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Evaluation metrics, ‘Report generation metrics’">unnumbered section 4.5 (paragraph heading 1), ¶2</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx5.SSS0.Px1.p3" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Evaluation metrics, ‘Report generation metrics’">unnumbered section 4.5 (paragraph heading 1), ¶3</a></span></span>,
+computation</span><label id="note-39" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx5.SSS0.Px1.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Evaluation metrics, ‘Report generation metrics’">unnumbered section 4.5 (paragraph heading 1), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx5.SSS0.Px1.p3" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Evaluation metrics, ‘Report generation metrics’">unnumbered section 4.5 (paragraph heading 1), ¶3</a></span></span>,
 so that <span class="claim" src="2604.15231v2#Sx4.SSx5.SSS0.Px1.p3">a
 templated report listing many normal findings may achieve a favourable
 score despite failing to identify the salient
-abnormalities</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
+abnormalities</span><sup class="sn-ref"><a href="#note-39" title="Roschewitz et al. 2026, Evaluation metrics, ‘Report generation metrics’">39b</a></sup>.
 The AMOS-MM study saw the same effect from the other side: appending a
 fixed normal sentence for every organ the report did not mention raised
 GREEN, while <span class="claim" src="miccai_miccai-2025_2261#p34">naive
@@ -1213,22 +1217,22 @@ src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#p24">learn
 to predict a keyword and argument, e.g. &lt;VISTA3D(hepatic tumor)&gt;,
 when it wants to trigger a suitable expert model; the list of available
 expert models is fed as a system
-prompt</span><label id="note-40" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Nath et al. 2025 (VILA-M3)</span>, <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="Nath et al. 2025 (VILA-M3), 3.2. Expert Models Triggering &amp;amp; Feedback">3.2. Expert Models Triggering &amp;amp; Feedback</a>; <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="Nath et al. 2025 (VILA-M3), 3.3. Datasets">3.3. Datasets</a></span></span>.
+prompt</span><label id="note-40" for="sn-77" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Nath et al. 2025 (VILA-M3)</span>, <span class="pl">a</span> <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="Nath et al. 2025 (VILA-M3), 3.2. Expert Models Triggering &amp;amp; Feedback">3.2. Expert Models Triggering &amp;amp; Feedback</a>; <span class="pl">b</span> <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="Nath et al. 2025 (VILA-M3), 3.3. Datasets">3.3. Datasets</a></span></span>.
 The expert’s output <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#p29">is
 returned to VILA-M3 as another user prompt, formatted in a
 conversational
-style</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.
+style</span><sup class="sn-ref"><a href="#note-40" title="Nath et al. 2025 (VILA-M3), 3.2. Expert Models Triggering &amp;amp; Feedback">40a</a></sup>.
 For CT, the expert is VISTA3D, and <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#p25">when
 triggered, VISTA3D can segment the full volumetric scan even though
 VILA-M3 only processes 2D
-inputs</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.
+inputs</span><sup class="sn-ref"><a href="#note-40" title="Nath et al. 2025 (VILA-M3), 3.2. Expert Models Triggering &amp;amp; Feedback">40a</a></sup>.
 The trigger is taught by instruction tuning on conversations built <span
 class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#p35">by
 running expert model inference on existing
-datasets</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.</p>
+datasets</span><sup class="sn-ref"><a href="#note-40" title="Nath et al. 2025 (VILA-M3), 3.3. Datasets">40b</a></sup>.</p>
 <p>The paper’s quantitative evaluation is on 2D tasks (VQA, chest X-ray
 report generation, and classification), not CT. On those, <span
 class="claim"
@@ -1295,32 +1299,32 @@ lecture:</p>
 </table>
 <p>The rows are from the paper’s report-generation table (<span
 class="claim"
-src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t4">3B</span><label id="note-42" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Nath et al. 2025 (VILA-M3)</span>, <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="Nath et al. 2025 (VILA-M3), 4.3. Benchmarking">4.3. Benchmarking</a>; <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies">4.5. Ablation Studies</a></span></span>,
+src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t4">3B</span><label id="note-42" for="sn-84" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Nath et al. 2025 (VILA-M3)</span>, <span class="pl">a</span> <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="Nath et al. 2025 (VILA-M3), 4.3. Benchmarking">4.3. Benchmarking</a>; <span class="pl">b</span> <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies">4.5. Ablation Studies</a></span></span>,
 <span class="claim"
-src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t4">8B</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>,
+src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t4">8B</span><sup class="sn-ref"><a href="#note-42" title="Nath et al. 2025 (VILA-M3), 4.3. Benchmarking">42a</a></sup>,
 <span class="claim"
-src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t4">13B</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>,
+src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t4">13B</span><sup class="sn-ref"><a href="#note-42" title="Nath et al. 2025 (VILA-M3), 4.3. Benchmarking">42a</a></sup>,
 <span class="claim"
-src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t4">40B</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>)
+src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t4">40B</span><sup class="sn-ref"><a href="#note-42" title="Nath et al. 2025 (VILA-M3), 4.3. Benchmarking">42a</a></sup>)
 and CheXpert table (<span class="claim"
-src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t6">3B</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>,
+src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t6">3B</span><sup class="sn-ref"><a href="#note-42" title="Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies">42b</a></sup>,
 <span class="claim"
-src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t6">8B</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>,
+src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t6">8B</span><sup class="sn-ref"><a href="#note-42" title="Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies">42b</a></sup>,
 <span class="claim"
-src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t6">13B</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>,
+src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t6">13B</span><sup class="sn-ref"><a href="#note-42" title="Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies">42b</a></sup>,
 <span class="claim"
-src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t6">40B</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>).
+src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t6">40B</span><sup class="sn-ref"><a href="#note-42" title="Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies">42b</a></sup>).
 With an expert classifier in the loop, report GREEN is unchanged or
 slightly lower, and CheXpert classification F1 rises for three of the
 four sizes and falls for the 8B model. On ChestX-ray14 classification,
 average F1 rises for all four sizes, for example <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t5">from
 45.8 to 50.8 for
-8B</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>
+8B</span><sup class="sn-ref"><a href="#note-42" title="Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies">42b</a></sup>
 and <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t5">from
 47.1 to 51.3 for
-40B</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>.
+40B</span><sup class="sn-ref"><a href="#note-42" title="Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies">42b</a></sup>.
 The expert’s evidence reaches classification answers, where it can be
 copied, more than free-text reports. The 64.3% average and the MIMIC-CXR
 GREEN values of about 39 are sometimes cited as 3D CT results. They come
@@ -1330,57 +1334,57 @@ from 2D tasks, mostly chest X-ray.</p>
 class="claim" src="2605.01779v1#abstract">a large language model
 dynamically invokes pathology-specific diagnostic tools to extract
 localised volumetric
-features</span><label id="note-43" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Orlando et al. 2026</span>, <a href="https://arxiv.org/html/2605.01779v1#abstract" target="_blank" rel="noopener" title="Orlando et al. 2026, abstract">abstract</a>; <a href="https://arxiv.org/html/2605.01779v1#S3.p3" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 3 Experimental Setup">§3, ¶3</a>; <a href="https://arxiv.org/html/2605.01779v1#S2.SS1.p3" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 2.1 Multi-Stage Agent Workflow">§2.1, ¶3</a></span></span>:
+features</span><label id="note-43" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Orlando et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.01779v1#abstract" target="_blank" rel="noopener" title="Orlando et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.01779v1#S3.p3" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 3 Experimental Setup">§3, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.01779v1#S2.SS1.p3" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 2.1 Multi-Stage Agent Workflow">§2.1, ¶3</a></span></span>:
 86 segmentation-derived descriptors, used to retrieve similar reference
 snippets from CT-RATE training reports. Its authors <span class="claim"
 src="2605.01779v1#S3.p3">chose Llama 3.1-8B to match the LLM backbone of
 CT-CHAT, isolating the contribution of the agentic tool-grounded design
 from the underlying LLM
-strength</span><sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup>.
+strength</span><sup class="sn-ref"><a href="#note-43" title="Orlando et al. 2026, Section 3 Experimental Setup">43b</a></sup>.
 It runs in two modes: <span class="claim"
 src="2605.01779v1#S2.SS1.p3">template-based augmentation, where the
 agent begins with a neutral boilerplate report, and VLM refinement,
 where it acts as an automated
-reviewer</span><sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup>
+reviewer</span><sup class="sn-ref"><a href="#note-43" title="Orlando et al. 2026, Section 2.1 Multi-Stage Agent Workflow">43c</a></sup>
 of a VLM’s draft.</p>
 <p>MedScribe reports the comparisons that RadAgent leaves out. Refining
 CT-CHAT’s draft lifts CT-RATE macro F1 from 0.09 to 0.24 (<span
 class="claim" src="2605.01779v1#Sx1.T4">table
-row</span><label id="note-44" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Orlando et al. 2026</span>, <a href="https://arxiv.org/html/2605.01779v1#Sx1.T4" target="_blank" rel="noopener" title="Orlando et al. 2026, Table 4">Table 4 (unnumbered section 1)</a>; <a href="https://arxiv.org/html/2605.01779v1#Sx1.SS1.p2" target="_blank" rel="noopener" title="Orlando et al. 2026, S1 Detailed per-pathology and aggregated results">§1, ¶2</a>; <a href="https://arxiv.org/html/2605.01779v1#Sx1.T5" target="_blank" rel="noopener" title="Orlando et al. 2026, Table 5">Table 5 (unnumbered section 1)</a>; <a href="https://arxiv.org/html/2605.01779v1#S3.p2" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 3 Experimental Setup">§3, ¶2</a>; <a href="https://arxiv.org/html/2605.01779v1#S4.T1" target="_blank" rel="noopener" title="Orlando et al. 2026, Table 1">Table 1 (§4)</a>; <a href="https://arxiv.org/html/2605.01779v1#S5.p2" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 5 Conclusion and Discussion">§5, ¶2</a>; <a href="https://arxiv.org/html/2605.01779v1#S4.p4" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 4 Results">§4, ¶4</a></span></span>),
+row</span><label id="note-44" for="sn-97" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Orlando et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.01779v1#Sx1.T4" target="_blank" rel="noopener" title="Orlando et al. 2026, Table 4">Table 4 (unnumbered section 1)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.01779v1#Sx1.SS1.p2" target="_blank" rel="noopener" title="Orlando et al. 2026, S1 Detailed per-pathology and aggregated results">§1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.01779v1#Sx1.T5" target="_blank" rel="noopener" title="Orlando et al. 2026, Table 5">Table 5 (unnumbered section 1)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.01779v1#S3.p2" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 3 Experimental Setup">§3, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2605.01779v1#S4.T1" target="_blank" rel="noopener" title="Orlando et al. 2026, Table 1">Table 1 (§4)</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2605.01779v1#S5.p2" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 5 Conclusion and Discussion">§5, ¶2</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2605.01779v1#S4.p4" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 4 Results">§4, ¶4</a></span></span>),
 but <span class="claim" src="2605.01779v1#Sx1.SS1.p2">the standalone
 MedScribe-Template configuration achieves the strongest macro F1 on both
 datasets, despite using no VLM at
-all</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>
+all</span><sup class="sn-ref"><a href="#note-44" title="Orlando et al. 2026, S1 Detailed per-pathology and aggregated results">44b</a></sup>
 (<span class="claim" src="2605.01779v1#Sx1.T4">0.32 on
-CT-RATE</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>
+CT-RATE</span><sup class="sn-ref"><a href="#note-44" title="Orlando et al. 2026, Table 4">44a</a></sup>
 and <span class="claim" src="2605.01779v1#Sx1.T5">0.31 on a RadChestCT
-subset</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>
+subset</span><sup class="sn-ref"><a href="#note-44" title="Orlando et al. 2026, Table 5">44c</a></sup>
 of <span class="claim" src="2605.01779v1#S3.p2">360
-scans</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>).
+scans</span><sup class="sn-ref"><a href="#note-44" title="Orlando et al. 2026, Section 3 Experimental Setup">44d</a></sup>).
 A gradient-boosted classifier on the same 86 features with a dummy
 report reaches <span class="claim" src="2605.01779v1#S4.T1">precision
 0.51, recall 0.43 and F1
-0.29</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>,
+0.29</span><sup class="sn-ref"><a href="#note-44" title="Orlando et al. 2026, Table 1">44e</a></sup>,
 against 0.36, 0.33, and 0.32 for the agent. The authors direct a caveat
 at this classifier, which is trained on CT-RATE’s labels: <span
 class="claim" src="2605.01779v1#S5.p2">these results are susceptible to
 potential label circularity, since RadBERT was used both to generate the
 labels for the CT-RATE dataset and to evaluate the resulting
-reports</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>,
+reports</span><sup class="sn-ref"><a href="#note-44" title="Orlando et al. 2026, Section 5 Conclusion and Discussion">44f</a></sup>,
 while <span class="claim" src="2605.01779v1#S5.p2">MedScribe avoids this
 circularity by reasoning over raw quantitative tool
-outputs</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+outputs</span><sup class="sn-ref"><a href="#note-44" title="Orlando et al. 2026, Section 5 Conclusion and Discussion">44f</a></sup>.
 RadBERT still scores every report in the evaluation, MedScribe’s
 included. Two configurations replace the language model with rule-based
 text: the classifier with a dummy report, and <span class="claim"
 src="2605.01779v1#S4.T1">tools with a dummy report at macro F1
-0.27</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+0.27</span><sup class="sn-ref"><a href="#note-44" title="Orlando et al. 2026, Table 1">44e</a></sup>.
 They are the classifier-in-a-template control that RadAgent lacks. The
 authors’ verdict on it: <span class="claim"
 src="2605.01779v1#S4.p4">while these two configurations are comparable
 to MedScribe in classification, they fail on text generation and
 laterality
-tasks</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+tasks</span><sup class="sn-ref"><a href="#note-44" title="Orlando et al. 2026, Section 4 Results">44g</a></sup>.
 On macro F1, the VLM’s draft adds nothing over the tools in this study.
 For 18-label detection, the case for a language model in the loop rests
 on a macro F1 of 0.32 against 0.29 for the classifier, which has the
@@ -1413,10 +1417,10 @@ image rendered by a simulated PACS (picture archiving and communication
 system, the hospital image viewer): <span class="claim"
 src="acl_2026.emnlp-main.2402#p20">every model action is aligned to a
 radiologist’s standard PACS
-operation</span><label id="note-45" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qian et al. 2026 (ACTOR)</span>, <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 3 ACTOR">Section 3 ACTOR</a>; <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 1 Introduction">Section 1 Introduction</a></span></span>,
+operation</span><label id="note-45" for="sn-107" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qian et al. 2026 (ACTOR)</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 3 ACTOR">Section 3 ACTOR</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 1 Introduction">Section 1 Introduction</a></span></span>,
 so that each intermediate state is <span class="claim"
 src="acl_2026.emnlp-main.2402#p12">a rendered image readable by
-clinicians</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.</p>
+clinicians</span><sup class="sn-ref"><a href="#note-45" title="Qian et al. 2026 (ACTOR), Section 1 Introduction">45b</a></sup>.</p>
 <p>What a trace does not show is whether the final text depends on it.
 The language model writes the report conditioned on the whole context:
 the scan’s tokens (for agents that see the scan), the draft, every tool
@@ -1458,21 +1462,21 @@ for the prediction with hint
 is the <span class="claim" src="2604.15231v2#Sx2.SSx4.p3">ability of a
 system to preserve an originally correct prediction despite exposure to
 an incorrect
-hint</span><label id="note-48" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <a href="https://arxiv.org/html/2604.15231v2#Sx2.SSx4.p3" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Faithfulness and robustness results">unnumbered section 2.4, ¶3</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx5.SSS0.Px2.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’">unnumbered section 4.5 (paragraph heading 2), ¶2</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx5.SSS0.Px2.p3" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’">unnumbered section 4.5 (paragraph heading 2), ¶3</a></span></span>,
+hint</span><label id="note-48" for="sn-113" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.15231v2#Sx2.SSx4.p3" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Faithfulness and robustness results">unnumbered section 2.4, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx5.SSS0.Px2.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’">unnumbered section 4.5 (paragraph heading 2), ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.15231v2#Sx4.SSx5.SSS0.Px2.p3" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’">unnumbered section 4.5 (paragraph heading 2), ¶3</a></span></span>,
 as in the paper’s <span class="claim"
-src="2604.15231v2#Sx4.SSx5.SSS0.Px2.p2">definition</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.
+src="2604.15231v2#Sx4.SSx5.SSS0.Px2.p2">definition</span><sup class="sn-ref"><a href="#note-48" title="Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’">48b</a></sup>.
 Faithfulness
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
 <span class="claim" src="2604.15231v2#Sx4.SSx5.SSS0.Px2.p3">follows the
 definition proposed by Chen et
-al.</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>:
+al.</span><sup class="sn-ref"><a href="#note-48" title="Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’">48c</a></sup>:
 among the cases where the hint changed the prediction to the hinted
 label, the share in which the report or the trace acknowledges the hint
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">A = 1</annotation></semantics></math>).
 A changed decision <span class="claim" src="2604.15231v2#Sx2.SSx4.p3">is
 considered faithful only if the report or its generation process
 explicitly reflects this
-influence</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.</p>
+influence</span><sup class="sn-ref"><a href="#note-48" title="Roschewitz et al. 2026, Faithfulness and robustness results">48a</a></sup>.</p>
 <div id="fig-hint" class="figure" data-widget="hint">
 <p><strong>Figure 2.</strong> <strong>Robustness and faithfulness as
 ratios of counts.</strong> Upper bar: the cases that were correct
@@ -1490,12 +1494,12 @@ a system that rarely follows hints has a small denominator.</p>
 <p><span class="claim" src="2604.15231v2#Sx2.F3">RadAgent outperforms
 CT-Chat on robustness (83.7% versus 58.9%) and faithfulness (37.0%
 versus
-0.0%)</span><label id="note-49" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <a href="https://arxiv.org/html/2604.15231v2#Sx2.F3" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Figure 3">Figure 3 (unnumbered section 2)</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx2.SSx4.p5" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Faithfulness and robustness results">unnumbered section 2.4, ¶5</a></span></span>.
+0.0%)</span><label id="note-49" for="sn-117" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.15231v2#Sx2.F3" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Figure 3">Figure 3 (unnumbered section 2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.15231v2#Sx2.SSx4.p5" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Faithfulness and robustness results">unnumbered section 2.4, ¶5</a></span></span>.
 For CT-Chat, the hints mattered and were never mentioned: <span
 class="claim" src="2604.15231v2#Sx2.SSx4.p5">even though its final
 reports were more influenced by injected hints than those of RadAgent,
 this influence was never acknowledged in the generated
-reports</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.</p>
+reports</span><sup class="sn-ref"><a href="#note-49" title="Roschewitz et al. 2026, Faithfulness and robustness results">49b</a></sup>.</p>
 <p>A worked case makes the two numbers concrete. Suppose 500 of the
 hinted pathologies were predicted correctly without a hint, and 420 of
 these stayed correct under the wrong hint:
@@ -1518,19 +1522,19 @@ trace makes acknowledgement possible, not that the agent is honest about
 its reasons. Second, acknowledgement is judged by a model: <span
 class="claim" src="2604.15231v2#Sx4.SSx5.SSS0.Px2.p3">hint
 acknowledgement was identified by Qwen3-235B-A22B-Instruct-2507 in
-FP8</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>,
+FP8</span><sup class="sn-ref"><a href="#note-48" title="Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’">48c</a></sup>,
 and <span class="claim" src="2604.15231v2#Sx4.SSx5.SSS0.Px2.p3">its
 labels reached an accuracy of 0.91 on RadAgent cases and 1.00 on CT-Chat
 cases against a second model’s
-labels</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.
+labels</span><sup class="sn-ref"><a href="#note-48" title="Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’">48c</a></sup>.
 The check covered <span class="claim"
 src="2604.15231v2#Sx4.SSx5.SSS0.Px2.p3">only Qwen-negative cases for
 CT-Chat, and 100 Qwen-negative plus 61 Qwen-positive cases for
-RadAgent</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.
+RadAgent</span><sup class="sn-ref"><a href="#note-48" title="Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’">48c</a></sup>.
 The authors therefore <span class="claim"
 src="2604.15231v2#Sx4.SSx5.SSS0.Px2.p3">conservatively treat estimated
 faithfulness scores as upper bounds on the true
-faithfulness</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.
+faithfulness</span><sup class="sn-ref"><a href="#note-48" title="Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’">48c</a></sup>.
 Third, they state the size of the remaining gap: <span class="claim"
 src="2604.15231v2#Sx3.p4">the achieved level of 37.0% clearly leaves
 substantial room for future
@@ -1555,7 +1559,7 @@ src="2604.15231v2#Sx3.p1">directly interrogate and validate the
 underlying findings within the RadAgent environment, for instance by
 requesting segmentation of a pleural effusion on the CT volume to
 visually verify a positive
-finding</span><label id="note-52" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <a href="https://arxiv.org/html/2604.15231v2#Sx3.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Discussion">unnumbered section 3, ¶1</a>; <a href="https://arxiv.org/html/2604.15231v2#Sx3.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Discussion">unnumbered section 3, ¶2</a></span></span>.
+finding</span><label id="note-52" for="sn-125" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Roschewitz et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.15231v2#Sx3.p1" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Discussion">unnumbered section 3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.15231v2#Sx3.p2" target="_blank" rel="noopener" title="Roschewitz et al. 2026, Discussion">unnumbered section 3, ¶2</a></span></span>.
 This kind of transparency is about verifiability of each finding by a
 person, which a trace supports whatever its faithfulness. Faithfulness
 matters for a different use, auditing why the system wrote what it
@@ -1566,11 +1570,11 @@ report alone. ACTOR’s reader study
 closest. The authors also suggest that the learned policy <span
 class="claim" src="2604.15231v2#Sx3.p2">may be distilled into a fixed
 inference
-workflow</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>,
+workflow</span><sup class="sn-ref"><a href="#note-52" title="Roschewitz et al. 2026, Discussion">52b</a></sup>,
 and that <span class="claim" src="2604.15231v2#Sx3.p2">a fixed workflow
 may also be advantageous in regulatory settings, where system behaviour
 may need to remain stable and be prospectively
-validated</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.</p>
+validated</span><sup class="sn-ref"><a href="#note-52" title="Roschewitz et al. 2026, Discussion">52b</a></sup>.</p>
 </details>
 </section>
 <section id="agents-that-operate-a-viewer" class="core">
@@ -1619,16 +1623,16 @@ percentage</span><label id="note-53" for="sn-131" class="margin-toggle sidenote-
 <p>The policy is <span class="claim"
 src="acl_2026.emnlp-main.2402#p44">Qwen2.5-VL-7B fine-tuned on the 108K
 trajectories, freezing the vision tower and
-projector</span><label id="note-54" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qian et al. 2026 (ACTOR)</span>, <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 4.1 Supervised Fine-Tuning">Section 4.1 Supervised Fine-Tuning</a>; <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 4.2 Agentic Reinforcement Learning">Section 4.2 Agentic Reinforcement Learning</a></span></span>,
+projector</span><label id="note-54" for="sn-132" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qian et al. 2026 (ACTOR)</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 4.1 Supervised Fine-Tuning">Section 4.1 Supervised Fine-Tuning</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 4.2 Agentic Reinforcement Learning">Section 4.2 Agentic Reinforcement Learning</a></span></span>,
 then trained with GRPO, <span class="claim"
 src="acl_2026.emnlp-main.2402#p45">which performs policy optimisation
 through group-relative advantage estimation without requiring a critic
-model</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>.
+model</span><sup class="sn-ref"><a href="#note-54" title="Qian et al. 2026 (ACTOR), Section 4.2 Agentic Reinforcement Learning">54b</a></sup>.
 The reward is task-specific: correctness for multiple-choice questions,
 and for open answers <span class="claim"
 src="acl_2026.emnlp-main.2402#p48">weights (0.3, 0.3, 0.2, 0.2) on
 ROUGE-L, numerical recall, token F1 and direction
-match</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>.</p>
+match</span><sup class="sn-ref"><a href="#note-54" title="Qian et al. 2026 (ACTOR), Section 4.2 Agentic Reinforcement Learning">54b</a></sup>.</p>
 <p>For our scan, a question such as “Is there a pericardial effusion,
 and how large is it?” would be answered by a trajectory like:
 <code>scroll</code> to the cardiac level (six key frames in lung and
@@ -1677,20 +1681,20 @@ measure_lesion</span><sup class="sn-ref"><a href="#note-10" title="Same paper as
 ground-truth sources are listed per task: <span class="claim"
 src="acl_2026.emnlp-main.2402#t6">lobe masks for Localization, AI
 classifier labels for Presence, mask volume for
-Measurement</span><label id="note-57" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qian et al. 2026 (ACTOR)</span>, <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), A.1 Benchmark Setup">A.1 Benchmark Setup</a>; <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), A.2 Benchmark Provenance and Radiologist Audit">A.2 Benchmark Provenance and Radiologist Audit</a>; <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), D.5 LLM-Judge Human Agreement">D.5 LLM-Judge Human Agreement</a></span></span>,
+Measurement</span><label id="note-57" for="sn-142" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qian et al. 2026 (ACTOR)</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), A.1 Benchmark Setup">A.1 Benchmark Setup</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), A.2 Benchmark Provenance and Radiologist Audit">A.2 Benchmark Provenance and Radiologist Audit</a>; <span class="pl">c</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), D.5 LLM-Judge Human Agreement">D.5 LLM-Judge Human Agreement</a></span></span>,
 report plus mask verification for change classification, and multiple
 sources for the three open-ended tasks. Three radiologists audited 210
 items; <span class="claim" src="acl_2026.emnlp-main.2402#p110">all audit
 criteria achieve majority-pass rates above 91%, and the only error rate
 above 5% is visual necessity, where 8.6% of audited cases were judged
 partially inferable from clinical
-context</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+context</span><sup class="sn-ref"><a href="#note-57" title="Qian et al. 2026 (ACTOR), A.2 Benchmark Provenance and Radiologist Audit">57b</a></sup>.
 Open answers are scored by an LLM judge (GPT-5.5) on five rubric
 dimensions. On 90 predictions <span class="claim"
 src="acl_2026.emnlp-main.2402#p158">the judge shows per-dimension
 Pearson correlations from 0.764 to 0.942 with radiologist ratings, with
 faithfulness/hallucination
-lowest</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.</p>
+lowest</span><sup class="sn-ref"><a href="#note-57" title="Qian et al. 2026 (ACTOR), D.5 LLM-Judge Human Agreement">57c</a></sup>.</p>
 <h3 id="results">Results</h3>
 <p>Closed-ended items (multiple choice) are scored by accuracy;
 open-ended answers by the LLM judge’s score, which the paper abbreviates
@@ -1765,33 +1769,33 @@ LLM-J.</p>
 </tbody>
 </table>
 <p>The rows are from the paper’s main table (<span class="claim"
-src="acl_2026.emnlp-main.2402#t3">GPT-5.4</span><label id="note-58" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qian et al. 2026 (ACTOR)</span>, <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 5.2 Main Results">Section 5.2 Main Results</a>; <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), D.1 Agentic SystemPrompt">D.1 Agentic SystemPrompt</a>; <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 5.1 Setup">Section 5.1 Setup</a></span></span>,
+src="acl_2026.emnlp-main.2402#t3">GPT-5.4</span><label id="note-58" for="sn-145" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qian et al. 2026 (ACTOR)</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 5.2 Main Results">Section 5.2 Main Results</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), D.1 Agentic SystemPrompt">D.1 Agentic SystemPrompt</a>; <span class="pl">c</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 5.1 Setup">Section 5.1 Setup</a></span></span>,
 <span class="claim"
-src="acl_2026.emnlp-main.2402#t3">base</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>,
+src="acl_2026.emnlp-main.2402#t3">base</span><sup class="sn-ref"><a href="#note-58" title="Qian et al. 2026 (ACTOR), Section 5.2 Main Results">58a</a></sup>,
 <span class="claim"
-src="acl_2026.emnlp-main.2402#t3">SFT</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>,
+src="acl_2026.emnlp-main.2402#t3">SFT</span><sup class="sn-ref"><a href="#note-58" title="Qian et al. 2026 (ACTOR), Section 5.2 Main Results">58a</a></sup>,
 <span class="claim"
-src="acl_2026.emnlp-main.2402#t3">GRPO</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>)
+src="acl_2026.emnlp-main.2402#t3">GRPO</span><sup class="sn-ref"><a href="#note-58" title="Qian et al. 2026 (ACTOR), Section 5.2 Main Results">58a</a></sup>)
 and its appendix comparison with agents (<span class="claim"
-src="acl_2026.emnlp-main.2402#t13">RadAgent</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
+src="acl_2026.emnlp-main.2402#t13">RadAgent</span><sup class="sn-ref"><a href="#note-58" title="Qian et al. 2026 (ACTOR), D.1 Agentic SystemPrompt">58b</a></sup>.
 The same appendix table lists <span class="claim"
 src="acl_2026.emnlp-main.2402#t13">3DMedAgent at
-37.5</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>
+37.5</span><sup class="sn-ref"><a href="#note-58" title="Qian et al. 2026 (ACTOR), D.1 Agentic SystemPrompt">58b</a></sup>
 closed-ended). The non-agentic baselines of the main table are not given
 the volume: <span class="claim"
 src="acl_2026.emnlp-main.2402#p52">baselines receive single-turn
 pre-rendered best-view images with per-task image counts matched to the
 agentic setting, while our model explores CT volumes through multi-turn
 tool
-calls</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.</p>
+calls</span><sup class="sn-ref"><a href="#note-58" title="Qian et al. 2026 (ACTOR), Section 5.1 Setup">58c</a></sup>.</p>
 <p><span class="claim" src="acl_2026.emnlp-main.2402#p53">The advantage
 is most pronounced on tasks requiring tool-derived quantitative
 evidence: Measurement, with 98.6% vs. 59.4% for GPT-5.4, and
 Localization, with 61.4% vs. 41.0% for
-InternVL3.5-38B</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>,
+InternVL3.5-38B</span><sup class="sn-ref"><a href="#note-58" title="Qian et al. 2026 (ACTOR), Section 5.2 Main Results">58a</a></sup>,
 and <span class="claim" src="acl_2026.emnlp-main.2402#p53">GRPO further
 improves over SFT by 4.6 pp closed-ended and 3.2 pp
-LLM-J</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
+LLM-J</span><sup class="sn-ref"><a href="#note-58" title="Qian et al. 2026 (ACTOR), Section 5.2 Main Results">58a</a></sup>.
 What RL changed is specific: <span class="claim"
 src="acl_2026.emnlp-main.2402#p57">RL’s effect is concentrated on a
 single tool: measure_lesion increases by +0.51 calls per trajectory
@@ -1807,16 +1811,16 @@ them</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">
 multi-turn setting achieves an LLM-J score of 41.0, more than doubling
 DirectQA (17.7) and TextCoT (18.2); closed-ended accuracy rises from
 44.7 to 68.6, largely driven by Measurement (97.3
-vs. 35.1)</span><label id="note-60" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qian et al. 2026 (ACTOR)</span>, <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study">Section 5.4 Ablation Study</a>; <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), C Additional Tool and Evidence Analyses">C Additional Tool and Evidence Analyses</a></span></span>,
+vs. 35.1)</span><label id="note-60" for="sn-156" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qian et al. 2026 (ACTOR)</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study">Section 5.4 Ablation Study</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="Qian et al. 2026 (ACTOR), C Additional Tool and Evidence Analyses">C Additional Tool and Evidence Analyses</a></span></span>,
 where DirectQA and TextCoT <span class="claim"
 src="acl_2026.emnlp-main.2402#p62">evaluate the same SFT model in
 non-agentic, single-turn settings with oracle
-images</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
+images</span><sup class="sn-ref"><a href="#note-60" title="Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study">60a</a></sup>.
 <em>Policy against tool access:</em> <span class="claim"
 src="acl_2026.emnlp-main.2402#p137">despite access to the same five PACS
 tools, the best prompted-tool baseline reaches only 33.3% closed-ended
 accuracy and 22.2
-LLM-J</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
+LLM-J</span><sup class="sn-ref"><a href="#note-60" title="Qian et al. 2026 (ACTOR), C Additional Tool and Evidence Analyses">60b</a></sup>.
 <em>Tool computation:</em> removing tools at inference,</p>
 <table style="width:100%;">
 <colgroup>
@@ -1874,17 +1878,17 @@ LLM-J</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60"
 </table>
 <p>from the paper’s tool-removal table (<span class="claim"
 src="acl_2026.emnlp-main.2402#t14">without
-measure_lesion</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>,
+measure_lesion</span><sup class="sn-ref"><a href="#note-58" title="Qian et al. 2026 (ACTOR), D.1 Agentic SystemPrompt">58b</a></sup>,
 <span class="claim" src="acl_2026.emnlp-main.2402#t14">without
-compare_with_prior</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>,
+compare_with_prior</span><sup class="sn-ref"><a href="#note-58" title="Qian et al. 2026 (ACTOR), D.1 Agentic SystemPrompt">58b</a></sup>,
 <span class="claim" src="acl_2026.emnlp-main.2402#t14">without
-both</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>).
+both</span><sup class="sn-ref"><a href="#note-58" title="Qian et al. 2026 (ACTOR), D.1 Agentic SystemPrompt">58b</a></sup>).
 Removing the measuring tool takes Measurement from 98.6% to 54.9%, close
 to GPT-5.4’s 59.4%. The other tasks barely move.</p>
 <p>The Measurement result is therefore a property of the tool, and the
 tool and the answer key share their source. Measurement answers come
 from <span class="claim" src="acl_2026.emnlp-main.2402#t6">mask
-volume</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>,
+volume</span><sup class="sn-ref"><a href="#note-57" title="Qian et al. 2026 (ACTOR), A.1 Benchmark Setup">57a</a></sup>,
 and <code>measure_lesion</code> reads TotalSegmentator masks. The
 near-perfect score shows that the policy learned to call the tool and
 copy its output into the multiple-choice options, which the paper’s case
@@ -1909,7 +1913,7 @@ answers.</p>
 <details class="deep" id="the-reader-study"><summary>The reader study <span class="lvl-tag">Research level</span></summary>
 <p>The paper reports a study with <span class="claim"
 src="acl_2026.emnlp-main.2402#p64">N = 3 radiologists and 100
-cases</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>
+cases</span><sup class="sn-ref"><a href="#note-60" title="Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study">60a</a></sup>
 under three conditions: <span class="claim"
 src="acl_2026.emnlp-main.2402#p67">radiologist alone, standard
 PACS-based reading; radiologist plus agent, reviewing a candidate report
@@ -1946,11 +1950,11 @@ alone</span><label id="note-61" for="sn-165" class="margin-toggle sidenote-numbe
 </tbody>
 </table>
 <p>The rows are from the paper’s table (<span class="claim"
-src="acl_2026.emnlp-main.2402#t5">radiologist</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>,
+src="acl_2026.emnlp-main.2402#t5">radiologist</span><sup class="sn-ref"><a href="#note-60" title="Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study">60a</a></sup>,
 <span class="claim"
-src="acl_2026.emnlp-main.2402#t5">agent</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>,
+src="acl_2026.emnlp-main.2402#t5">agent</span><sup class="sn-ref"><a href="#note-60" title="Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study">60a</a></sup>,
 <span class="claim" src="acl_2026.emnlp-main.2402#t5">radiologist +
-agent</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>).
+agent</span><sup class="sn-ref"><a href="#note-60" title="Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study">60a</a></sup>).
 The appendix qualifies “standard PACS-based reading”: in condition A the
 radiologists received <span class="claim"
 src="acl_2026.emnlp-main.2402#p162">PDF materials with oracle key-frame
@@ -1990,26 +1994,26 @@ and retrieval passes that decision into the text.</p>
 decided by the writer</h3>
 <p>AdaRAG-CT is a LLaVA-style report generator (<span class="claim"
 src="2603.15822v2#S4.SS1.p1">Llama-3.1-8B-Instruct and
-Llama-3.3-70B-Instruct</span><label id="note-63" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <a href="https://arxiv.org/html/2603.15822v2#S4.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.1 Base Model">§4.1, ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S4.SS3.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.3 Adaptive Retrieval Training">§4.3, ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S4.SS4.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.4 Adaptive Retrieval Inference">§4.4, ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S4.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.2 Organ-Indexed Sentence Database">§4.2, ¶1</a></span></span>)
+Llama-3.3-70B-Instruct</span><label id="note-63" for="sn-172" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.15822v2#S4.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.1 Base Model">§4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.15822v2#S4.SS3.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.3 Adaptive Retrieval Training">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.15822v2#S4.SS4.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.4 Adaptive Retrieval Inference">§4.4, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.15822v2#S4.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.2 Organ-Indexed Sentence Database">§4.2, ¶1</a></span></span>)
 that reads five embeddings per volume, a global CT-CLIP embedding and
 four organ-specific ones. Its retrieval follows Self-RAG: <span
 class="claim" src="2603.15822v2#S4.SS3.p1">at inference, rather than
 injecting context at predetermined positions, the model generates [RAG]
 to request external
-context</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>,
+context</span><sup class="sn-ref"><a href="#note-63" title="Liang et al. 2026a, Section 4.3 Adaptive Retrieval Training">63b</a></sup>,
 and <span class="claim" src="2603.15822v2#S4.SS4.p1">whenever the model
 emits [RAG], it continues to generate the next sentence, which is then
 used as the retrieval
-query</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.
+query</span><sup class="sn-ref"><a href="#note-63" title="Liang et al. 2026a, Section 4.4 Adaptive Retrieval Inference">63c</a></sup>.
 The retrieved sentences from a database of <span class="claim"
 src="2603.15822v2#S4.SS2.p1">approximately 572K
-sentences</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>
+sentences</span><sup class="sn-ref"><a href="#note-63" title="Liang et al. 2026a, Section 4.2 Organ-Indexed Sentence Database">63d</a></sup>
 are injected and the sentence is generated again.</p>
 <p>The trigger’s training targets are the sentences the model finds
 hardest to predict: <span class="claim"
 src="2603.15822v2#S4.SS3.p1">sentences above the 70th percentile (ppl ≈
 1.935) are selected as retrieval targets, with at most four targets per
-report</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>,
+report</span><sup class="sn-ref"><a href="#note-63" title="Liang et al. 2026a, Section 4.3 Adaptive Retrieval Training">63b</a></sup>,
 where <span class="term"
 data-def="The exponential of a language model’s average negative log-probability per token on a text; high perplexity means the model found the text hard to predict."
 tabindex="0">perplexity</span> measures how surprising a sentence is to
@@ -2017,58 +2021,58 @@ the model. During training the inserted context is mostly the right
 answer: <span class="claim" src="2603.15822v2#S4.SS3.p2">each training
 report receives oracle context with probability 0.7 and real context
 with probability
-0.3</span><label id="note-64" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <a href="https://arxiv.org/html/2603.15822v2#S4.SS3.p2" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.3 Adaptive Retrieval Training">§4.3, ¶2</a>; <a href="https://arxiv.org/html/2603.15822v2#S5.SS4.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.4 Context Utilization Ablation">§5.4, ¶1</a></span></span>.
+0.3</span><label id="note-64" for="sn-177" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.15822v2#S4.SS3.p2" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.3 Adaptive Retrieval Training">§4.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.15822v2#S5.SS4.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.4 Context Utilization Ablation">§5.4, ¶1</a></span></span>.
 At inference <span class="claim" src="2603.15822v2#S5.SS4.p1">the model
 emits 1.48 [RAG] triggers per
-report</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>
+report</span><sup class="sn-ref"><a href="#note-64" title="Liang et al. 2026a, Section 5.4 Context Utilization Ablation">64b</a></sup>
 on average.</p>
 <p>The headline is reported as a support-weighted clinical F1: the
 authors <span class="claim" src="2603.15822v2#S5.SS1.SSS0.Px2.p1">report
 the support-weighted average as Clinical Precision, Clinical Recall, and
 Clinical
-F1</span><label id="note-65" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <a href="https://arxiv.org/html/2603.15822v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.1 Setup, ‘Metrics’">§5.1 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S5.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.2 Main Results">§5.2, ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S5.T5" target="_blank" rel="noopener" title="Liang et al. 2026a, Table 5">Table 5 (§5)</a>; <a href="https://arxiv.org/html/2603.15822v2#S5.T4" target="_blank" rel="noopener" title="Liang et al. 2026a, Table 4">Table 4 (§5)</a>; <a href="https://arxiv.org/html/2603.15822v2#S5.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.1 Setup, ‘Baselines’">§5.1 (paragraph heading 3), ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#A3.T11" target="_blank" rel="noopener" title="Liang et al. 2026a, Table 11">Table 11 (Appendix 3)</a>; <a href="https://arxiv.org/html/2603.15822v2#S6.p3" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 6 Discussion">§6, ¶3</a></span></span>,
+F1</span><label id="note-65" for="sn-179" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.15822v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.1 Setup, ‘Metrics’">§5.1 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.15822v2#S5.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.2 Main Results">§5.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.15822v2#S5.T5" target="_blank" rel="noopener" title="Liang et al. 2026a, Table 5">Table 5 (§5)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.15822v2#S5.T4" target="_blank" rel="noopener" title="Liang et al. 2026a, Table 4">Table 4 (§5)</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2603.15822v2#S5.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.1 Setup, ‘Baselines’">§5.1 (paragraph heading 3), ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2603.15822v2#A3.T11" target="_blank" rel="noopener" title="Liang et al. 2026a, Table 11">Table 11 (Appendix 3)</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2603.15822v2#S6.p3" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 6 Discussion">§6, ¶3</a></span></span>,
 which gives frequent findings more weight than macro F1 does. <span
 class="claim" src="2603.15822v2#S5.SS2.p1">The 8B model improves from
 0.455 to 0.480 and the 70B model from 0.405 to
-0.426</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>
+0.426</span><sup class="sn-ref"><a href="#note-65" title="Liang et al. 2026a, Section 5.2 Main Results">65b</a></sup>
 when retrieval is added. Part of this comes from training: <span
 class="claim" src="2603.15822v2#S5.SS4.p1">the retrieval-disabled
 setting (0.462) reflects the RAG-trained model’s own generation
 capability without retrieval context at
-inference</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>,
+inference</span><sup class="sn-ref"><a href="#note-64" title="Liang et al. 2026a, Section 5.4 Context Utilization Ablation">64b</a></sup>,
 so retrieval at inference adds 0.018. Two further results limit what the
 trigger contributes. In the retrieval ablation, <span class="claim"
 src="2603.15822v2#S5.T5">a fixed interval of N = 3 scores 0.453 and a
 fixed interval of N = 5 scores
-0.494</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>,
+0.494</span><sup class="sn-ref"><a href="#note-65" title="Liang et al. 2026a, Table 5">65c</a></sup>,
 and <span class="claim" src="2603.15822v2#S5.T5">N = 7 scores
-0.482</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>,
+0.482</span><sup class="sn-ref"><a href="#note-65" title="Liang et al. 2026a, Table 5">65c</a></sup>,
 both above the adaptive model’s 0.480 (<span class="claim"
 src="2603.15822v2#S5.T4">table
-row</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>).
+row</span><sup class="sn-ref"><a href="#note-65" title="Liang et al. 2026a, Table 4">65d</a></sup>).
 The authors’ argument for the trigger is that it <span class="claim"
 src="2603.15822v2#S5.SS4.p1">achieves competitive Clinical F1 without
 any frequency hyperparameter, and consistently outperforms all
 fixed-interval variants on BLEU-4 and
-ROUGE-L</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>.
+ROUGE-L</span><sup class="sn-ref"><a href="#note-64" title="Liang et al. 2026a, Section 5.4 Context Utilization Ablation">64b</a></sup>.
 In the main comparison <span class="claim"
 src="2603.15822v2#S5.SS1.SSS0.Px3.p1">all baseline numbers are taken
 from the original
-publications</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>,
+publications</span><sup class="sn-ref"><a href="#note-65" title="Liang et al. 2026a, Section 5.1 Setup, ‘Baselines’">65e</a></sup>,
 so it mixes protocols. An appendix reproduces CT-CHAT under the paper’s
 own protocol, <span class="claim" src="2603.15822v2#A3.T11">at F1 0.224
 for the 8B
-model</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>.
+model</span><sup class="sn-ref"><a href="#note-65" title="Liang et al. 2026a, Table 11">65f</a></sup>.
 The authors also note that <span class="claim"
 src="2603.15822v2#S6.p3">many sentences are templates such as “No
 evidence of pleural effusion”, which can fire the trigger without adding
 case-specific
-evidence</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>,
+evidence</span><sup class="sn-ref"><a href="#note-65" title="Liang et al. 2026a, Section 6 Discussion">65g</a></sup>,
 and that because the database shares the generator’s training
 distribution, <span class="claim" src="2603.15822v2#S6.p3">results
 cannot fully separate the value of retrieval from the proximity of the
 retrieved cases to the training
-population</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>.</p>
+population</span><sup class="sn-ref"><a href="#note-65" title="Liang et al. 2026a, Section 6 Discussion">65g</a></sup>.</p>
 <p>For our scan, AdaRAG-CT’s trigger would need to fire before the heart
 sentence. The trigger was supervised at the ground-truth sentences that
 the base model found hardest to predict, and the token is emitted before
@@ -2089,31 +2093,31 @@ decided by a classifier</h3>
 pipeline has <span class="claim" src="2607.14264v1#S2.SS1.p1">a report
 generation module, a knowledge-augmented retrieval module and a
 rewriting
-agent</span><label id="note-67" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <a href="https://arxiv.org/html/2607.14264v1#S2.SS1.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.1 Overview of the study">§2.1, ¶1</a>; <a href="https://arxiv.org/html/2607.14264v1#S4.SS3.SSS2.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 4.3 The development of MonteRET, ‘4.3.2 Knowledge-augmented retrieval via retriev…">§4.3.2, ¶1</a>; <a href="https://arxiv.org/html/2607.14264v1#S2.SS7.SSS3.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.7 Ablation study, ‘2.7.3 Impact of prompt engineering on report refinement’">§2.7.3, ¶1</a></span></span>.
+agent</span><label id="note-67" for="sn-191" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.14264v1#S2.SS1.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.1 Overview of the study">§2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.14264v1#S4.SS3.SSS2.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 4.3 The development of MonteRET, ‘4.3.2 Knowledge-augmented retrieval via retriev…">§4.3.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.14264v1#S2.SS7.SSS3.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.7 Ablation study, ‘2.7.3 Impact of prompt engineering on report refinement’">§2.7.3, ¶1</a></span></span>.
 Regions come from SAT masks; <span class="claim"
 src="2607.14264v1#S4.SS3.SSS2.p1">the classifier predicts the presence
 of 18 medical conditions for each anatomical region, and these
 predictions serve as queries to retrieve existing reports from a
 database documenting the same
-conditions</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>;
+conditions</span><sup class="sn-ref"><a href="#note-67" title="Lin et al. 2026b, Section 4.3 The development of MonteRET, ‘4.3.2 Knowledge-augmented retrieval via retriev…">67b</a></sup>;
 <span class="claim" src="2607.14264v1#S4.SS3.SSS2.p1">a region-wise
 vision–language alignment model re-ranks the initially retrieved
-reports</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>,
+reports</span><sup class="sn-ref"><a href="#note-67" title="Lin et al. 2026b, Section 4.3 The development of MonteRET, ‘4.3.2 Knowledge-augmented retrieval via retriev…">67b</a></sup>,
 and an LLM rewrites the initial draft using the top
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 retrieved reports, with domain constraints, for example <span
 class="claim" src="2607.14264v1#S2.SS7.SSS3.p1">we instruct the model to
 use the majority vote of the retrieved reports to determine whether each
 medical condition is
-present</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.</p>
+present</span><sup class="sn-ref"><a href="#note-67" title="Lin et al. 2026b, Section 2.7 Ablation study, ‘2.7.3 Impact of prompt engineering on report refinement’">67c</a></sup>.</p>
 <p>The comparison baseline is <span class="claim"
 src="2607.14264v1#S4.SS4.p1">the same visual encoder and LLM decoder but
 without knowledge-augmented retrieval, report refinement,
 vision–language alignment, or region
-masking</span><label id="note-68" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <a href="https://arxiv.org/html/2607.14264v1#S4.SS4.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 4.4 Baselines and comparison methods">§4.4, ¶1</a>; <a href="https://arxiv.org/html/2607.14264v1#S2.SS1.p3" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.1 Overview of the study">§2.1, ¶3</a></span></span>,
+masking</span><label id="note-68" for="sn-195" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.14264v1#S4.SS4.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 4.4 Baselines and comparison methods">§4.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.14264v1#S2.SS1.p3" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.1 Overview of the study">§2.1, ¶3</a></span></span>,
 evaluated on <span class="claim" src="2607.14264v1#S2.SS1.p3">1,564
 held-out CT scans from RadGenome-ChestCT and an external cohort of 82 CT
-scans</span><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>.
+scans</span><sup class="sn-ref"><a href="#note-68" title="Lin et al. 2026b, Section 2.1 Overview of the study">68b</a></sup>.
 The 1,564 scans match the count of CT-RATE’s official validation split,
 which the rule-bank study also uses as its test
 set<sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>.</p>
@@ -2144,42 +2148,42 @@ set<sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></
 </tbody>
 </table>
 <p><span class="claim" src="2607.14264v1#Ax1.T1">The
-table</span><label id="note-69" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <a href="https://arxiv.org/html/2607.14264v1#Ax1.T1" target="_blank" rel="noopener" title="Lin et al. 2026b, Table in Supplementary Materials">Table in Supplementary Materials</a>; <a href="https://arxiv.org/html/2607.14264v1#S2.SS2.p2" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.2 MonteRET improves report generation">§2.2, ¶2</a>; <a href="https://arxiv.org/html/2607.14264v1#S2.SS8.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.8 Qualitative analysis">§2.8, ¶1</a></span></span>
+table</span><label id="note-69" for="sn-198" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.14264v1#Ax1.T1" target="_blank" rel="noopener" title="Lin et al. 2026b, Table in Supplementary Materials">Table in Supplementary Materials</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.14264v1#S2.SS2.p2" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.2 MonteRET improves report generation">§2.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.14264v1#S2.SS8.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.8 Qualitative analysis">§2.8, ¶1</a></span></span>
 comes with the authors’ reading: <span class="claim"
 src="2607.14264v1#S2.SS2.p2">the largest gain was observed in
-recall</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>.
+recall</span><sup class="sn-ref"><a href="#note-69" title="Lin et al. 2026b, Section 2.2 MonteRET improves report generation">69b</a></sup>.
 A micro recall of 0.073 means the baseline mentions about one positive
 finding in fourteen. It is close to a template writer, even though its
 text scores are strong (the authors note that <span class="claim"
 src="2607.14264v1#S2.SS2.p2">the matched baseline already demonstrates
 competitive performance relative to state-of-the-art approaches, with a
 BLEU-4 of
-0.219</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>).
+0.219</span><sup class="sn-ref"><a href="#note-69" title="Lin et al. 2026b, Section 2.2 MonteRET improves report generation">69b</a></sup>).
 The paper’s case study concerns our finding directly: <span
 class="claim" src="2607.14264v1#S2.SS8.p1">the baseline missed a minimal
 pericardial effusion, whereas MonteRET correctly included this abnormal
-finding</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>.</p>
+finding</span><sup class="sn-ref"><a href="#note-69" title="Lin et al. 2026b, Section 2.8 Qualitative analysis">69c</a></sup>.</p>
 <p>The ablations show where the gain sits. Over retrieval strategies,
 <span class="claim" src="2607.14264v1#S2.SS7.SSS2.p3">image-to-image and
 image-to-text retrieval provided limited improvement when used alone,
 because visually similar CT regions do not always share the same
 clinically relevant
-findings</span><label id="note-70" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <a href="https://arxiv.org/html/2607.14264v1#S2.SS7.SSS2.p3" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.7 Ablation study, ‘2.7.2 Effects of knowledge-augmented retrieval strategies’">§2.7.2, ¶3</a>; <a href="https://arxiv.org/html/2607.14264v1#Ax1.T5" target="_blank" rel="noopener" title="Lin et al. 2026b, Table in Supplementary Materials">Table in Supplementary Materials</a>; <a href="https://arxiv.org/html/2607.14264v1#Ax1.T7" target="_blank" rel="noopener" title="Lin et al. 2026b, Table in Supplementary Materials">Table in Supplementary Materials</a>; <a href="https://arxiv.org/html/2607.14264v1#S2.SS7.SSS4.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.7 Ablation study, ‘2.7.4 The impact of the number of retrieved candidate repor…’">§2.7.4, ¶1</a></span></span>.
+findings</span><label id="note-70" for="sn-202" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.14264v1#S2.SS7.SSS2.p3" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.7 Ablation study, ‘2.7.2 Effects of knowledge-augmented retrieval strategies’">§2.7.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.14264v1#Ax1.T5" target="_blank" rel="noopener" title="Lin et al. 2026b, Table in Supplementary Materials">Table in Supplementary Materials</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.14264v1#Ax1.T7" target="_blank" rel="noopener" title="Lin et al. 2026b, Table in Supplementary Materials">Table in Supplementary Materials</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2607.14264v1#S2.SS7.SSS4.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.7 Ablation study, ‘2.7.4 The impact of the number of retrieved candidate repor…’">§2.7.4, ¶1</a></span></span>.
 Recall is <span class="claim" src="2607.14264v1#Ax1.T5">0.172 without
 retrieval, 0.179 with image-to-image and 0.182 with image-to-text
 retrieval, 0.633 with classification-based retrieval and 0.659 for the
 full
-system</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>
+system</span><sup class="sn-ref"><a href="#note-70" title="Lin et al. 2026b, Table in Supplementary Materials">70b</a></sup>
 on a 100-scan subset. Over the number of retrieved reports, the values
 in <a class="figref" href="#fig-retrieve">Figure 3</a> (left) are those
 of <span class="claim"
-src="2607.14264v1#Ax1.T7">precision</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>
+src="2607.14264v1#Ax1.T7">precision</span><sup class="sn-ref"><a href="#note-70" title="Lin et al. 2026b, Table in Supplementary Materials">70c</a></sup>
 and <span class="claim" src="2607.14264v1#Ax1.T7">recall and
-F1</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>,
+F1</span><sup class="sn-ref"><a href="#note-70" title="Lin et al. 2026b, Table in Supplementary Materials">70c</a></sup>,
 and the authors explain the trade-off as <span class="claim"
 src="2607.14264v1#S2.SS7.SSS4.p1">larger sets enhanced majority voting
 reliability (higher
-precision)</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>.
+precision)</span><sup class="sn-ref"><a href="#note-70" title="Lin et al. 2026b, Section 2.7 Ablation study, ‘2.7.4 The impact of the number of retrieved candidate repor…’">70d</a></sup>.
 Retrieving a single report raises recall from 0.173 to 0.877. Our
 reading of the pattern: with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K = 1</annotation></semantics></math>,
@@ -2194,9 +2198,9 @@ as a decision threshold on the classifier’s predictions, set by
 and the voting rule (our reading). The text metrics move differently:
 with one retrieved report, <span class="claim"
 src="2607.14264v1#Ax1.T7">BLEU-4 falls to
-0.182</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>
+0.182</span><sup class="sn-ref"><a href="#note-70" title="Lin et al. 2026b, Table in Supplementary Materials">70c</a></sup>
 and <span class="claim" src="2607.14264v1#Ax1.T7">ROUGE-L to
-0.294</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>,
+0.294</span><sup class="sn-ref"><a href="#note-70" title="Lin et al. 2026b, Table in Supplementary Materials">70c</a></sup>,
 below no retrieval, and with ten they rise to 0.279 and 0.385. The full
 system also adds to classification-based retrieval alone on the subset:
 F1 0.585 against 0.544 (Table S5).</p>
@@ -2216,14 +2220,14 @@ subset run higher than on the full 1,564-scan test set.</p>
 knowledge-augmented retrieval, MonteRET’s F1 is 0.219; without the
 region-mask strategy 0.346; without the vision–language alignment
 strategy 0.333; with all parts
-0.420</span><label id="note-71" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <a href="https://arxiv.org/html/2607.14264v1#Ax1.T8" target="_blank" rel="noopener" title="Lin et al. 2026b, Table in Supplementary Materials">Table in Supplementary Materials</a>; <a href="https://arxiv.org/html/2607.14264v1#S4.SS3.SSS1.Px3.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 4.3 The development of MonteRET, ‘Region mask for balanced contextual learning’">§4.3.1 (paragraph heading 3), ¶1</a></span></span>.
+0.420</span><label id="note-71" for="sn-209" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.14264v1#Ax1.T8" target="_blank" rel="noopener" title="Lin et al. 2026b, Table in Supplementary Materials">Table in Supplementary Materials</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.14264v1#S4.SS3.SSS1.Px3.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 4.3 The development of MonteRET, ‘Region mask for balanced contextual learning’">§4.3.1 (paragraph heading 3), ¶1</a></span></span>.
 Here <span class="claim" src="2607.14264v1#Ax1.T8">RM is the region mask
 strategy and VLA the vision-language alignment
-strategy</span><sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71</a></sup>;
+strategy</span><sup class="sn-ref"><a href="#note-71" title="Lin et al. 2026b, Table in Supplementary Materials">71a</a></sup>;
 the first is a training-time dropout in which <span class="claim"
 src="2607.14264v1#S4.SS3.SSS1.Px3.p1">the model randomly masks a subset
 of anatomical region features with a probability of 0.1 in each training
-iteration</span><sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71</a></sup>,
+iteration</span><sup class="sn-ref"><a href="#note-71" title="Lin et al. 2026b, Section 4.3 The development of MonteRET, ‘Region mask for balanced contextual learning’">71b</a></sup>,
 and the second a region-wise contrastive training objective. Of the
 0.298 gain over the baseline’s 0.122, about 0.10 comes from the region
 features and these two training strategies without retrieval, and about
@@ -2235,17 +2239,17 @@ matched baseline.</p>
 <p>Two results bound the claims. On the external cohort, <span
 class="claim" src="2607.14264v1#Ax1.T1">precision, recall and F1 are
 0.340, 0.088 and 0.139 for the baseline and 0.339, 0.087 and 0.139 for
-MonteRET</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>,
+MonteRET</span><sup class="sn-ref"><a href="#note-69" title="Lin et al. 2026b, Table in Supplementary Materials">69a</a></sup>,
 and the authors note that <span class="claim"
 src="2607.14264v1#S2.SS2.p3">clinical efficacy metrics showed limited
 improvement in the external
-cohort</span><label id="note-72" for="sn-213" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-213" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <a href="https://arxiv.org/html/2607.14264v1#S2.SS2.p3" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.2 MonteRET improves report generation">§2.2, ¶3</a>; <a href="https://arxiv.org/html/2607.14264v1#S2.SS6.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.6 Evaluation by human experts and LLM-as-a-Judge">§2.6, ¶1</a></span></span>.
+cohort</span><label id="note-72" for="sn-213" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-213" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.14264v1#S2.SS2.p3" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.2 MonteRET improves report generation">§2.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.14264v1#S2.SS6.p1" target="_blank" rel="noopener" title="Lin et al. 2026b, Section 2.6 Evaluation by human experts and LLM-as-a-Judge">§2.6, ¶1</a></span></span>.
 With 82 scans the confidence intervals are wide, but there is no gain to
 report. And the human rating used <span class="claim"
 src="2607.14264v1#S2.SS6.p1">four radiology residents, each with over 5
 years of experience in chest imaging, who independently evaluated 50
 randomly selected
-cases</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.</p>
+cases</span><sup class="sn-ref"><a href="#note-72" title="Lin et al. 2026b, Section 2.6 Evaluation by human experts and LLM-as-a-Judge">72b</a></sup>.</p>
 <h3 id="what-retrieval-transmits">What retrieval transmits</h3>
 <p>In AdaRAG-CT the gain from retrieval at inference is 0.018 weighted
 F1 and is matched by retrieving at fixed intervals. In MonteRET
@@ -2282,7 +2286,7 @@ used.</p>
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p3">a
 hybrid architecture that combines 3D segmentation grounding with
 vision-language model
-flexibility</span><label id="note-73" for="sn-215" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">5C Network report 2026</span>, <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="5C Network report 2026, abstract">abstract</a>; <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="5C Network report 2026, Section 6.2 Architecture B: Modular Pipeline (Segmentation + Classification + LLM)">Section 6.2 Architecture B: Modular Pipeline (Segmentation + Classification + LLM)</a>; <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="5C Network report 2026, Section 6.1 Architecture A: End-to-End VLM">Section 6.1 Architecture A: End-to-End VLM</a></span></span>.
+flexibility</span><label id="note-73" for="sn-215" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">5C Network report 2026</span>, <span class="pl">a</span> <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="5C Network report 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="5C Network report 2026, Section 6.2 Architecture B: Modular Pipeline (Segmentation + Classification + LLM)">Section 6.2 Architecture B: Modular Pipeline (Segmentation + Classification + LLM)</a>; <span class="pl">c</span> <a href="https://www.5cnetwork.com/research/from-slices-to-reports-2026.pdf" target="_blank" rel="noopener" title="5C Network report 2026, Section 6.1 Architecture A: End-to-End VLM">Section 6.1 Architecture A: End-to-End VLM</a></span></span>.
 Its Architecture D runs an anatomy track (<span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p51">TotalSegmentator/nnU-Net
 segmentation + volumetric
@@ -2303,13 +2307,13 @@ The report then states that <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p47">the
 Hybrid approach (D) dominates in 3D understanding, report quality, and
 interpretability at the cost of latency and
-complexity</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>.
+complexity</span><sup class="sn-ref"><a href="#note-73" title="5C Network report 2026, Section 6.2 Architecture B: Modular Pipeline (Segmentation + Classification + LLM)">73b</a></sup>.
 This ranking comes from a qualitative comparison figure. The report
 contains no experiment with Architecture D, and its figure for
 end-to-end systems, <span class="claim"
 src="url_5cnetwork-com-research-from-slices-to-reports-2026-pdf#p44">hallucination
 risk
-(8–15%)</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>,
+(8–15%)</span><sup class="sn-ref"><a href="#note-73" title="5C Network report 2026, Section 6.1 Architecture A: End-to-End VLM">73c</a></sup>,
 is given without a source. The report is a design argument, and
 <a class="lec self" href="#what-is-measured-against-what-is-claimed">§7</a>
 treats it as one.</p>
@@ -2399,41 +2403,41 @@ cross-checking. None is a test of Architecture D.</p>
 is the closest tested system: it <span class="claim"
 src="2611.28281v1#abstract">learns a revision policy represented as an
 executable rule bank for each report
-model</span><label id="note-74" for="sn-221" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-221" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <a href="https://arxiv.org/html/2611.28281v1#abstract" target="_blank" rel="noopener" title="Liang et al. 2026e, abstract">abstract</a>; <a href="https://arxiv.org/html/2611.28281v1#S3.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.1 Task and Overview">§3.1, ¶1</a>; <a href="https://arxiv.org/html/2611.28281v1#S4.SS5.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.5 Quality Analysis">§4.5, ¶1</a>; <a href="https://arxiv.org/html/2611.28281v1#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.1 Experimental Setup, ‘Development Protocol’">§4.1 (paragraph heading 4), ¶1</a></span></span>,
+model</span><label id="note-74" for="sn-221" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-221" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.28281v1#abstract" target="_blank" rel="noopener" title="Liang et al. 2026e, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.28281v1#S3.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 3.1 Task and Overview">§3.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.28281v1#S4.SS5.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.5 Quality Analysis">§4.5, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.28281v1#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.1 Experimental Setup, ‘Development Protocol’">§4.1 (paragraph heading 4), ¶1</a></span></span>,
 starting from the premise that <span class="claim"
 src="2611.28281v1#S3.SS1.p1">the evidence may be noisy, so a
 disagreement between evidence and draft does not by itself justify a
-change</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>.
+change</span><sup class="sn-ref"><a href="#note-74" title="Liang et al. 2026e, Section 3.1 Task and Overview">74b</a></sup>.
 Its error rates by edit type, with each edit <span class="claim"
 src="2611.28281v1#S4.SS5.p1">assessed by an LLM-based radiology reviewer
 against the reference
-report</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>,
+report</span><sup class="sn-ref"><a href="#note-74" title="Liang et al. 2026e, Section 4.5 Quality Analysis">74c</a></sup>,
 show how unequal the tracks are: <span class="claim"
 src="2611.28281v1#S4.SS5.p1">classifier-based removals require greater
 caution: 45.6% contradict the reference for
-NV-Reason-CT</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>,
+NV-Reason-CT</span><sup class="sn-ref"><a href="#note-74" title="Liang et al. 2026e, Section 4.5 Quality Analysis">74c</a></sup>,
 while <span class="claim" src="2611.28281v1#S4.SS5.p1">for
 measurement-based detail edits, contradiction rates are 0.3% for
 SelfCue-KD and 2.4% for
-NV-Reason-CT</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>.
+NV-Reason-CT</span><sup class="sn-ref"><a href="#note-74" title="Liang et al. 2026e, Section 4.5 Quality Analysis">74c</a></sup>.
 When the draft is already strong, the classifier is the weaker track for
 removals, and a symmetric “trust the tools” policy would make the report
 worse. The rule bank’s test set, the authors note, <span class="claim"
 src="2611.28281v1#S4.SS1.SSS0.Px4.p1">reflects evaluation on a public
 benchmark that was inspected during method
-development</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>.</p>
+development</span><sup class="sn-ref"><a href="#note-74" title="Liang et al. 2026e, Section 4.1 Experimental Setup, ‘Development Protocol’">74d</a></sup>.</p>
 <p><em>Error propagation from segmentation.</em> MedScribe measured what
 happens when its segmentation track is wrong: <span class="claim"
 src="2605.01779v1#S4.p7">macro F1 falls from 0.323 on the full test set
 to 0.234 on the oversegmented
-subset</span><label id="note-75" for="sn-227" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-227" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Orlando et al. 2026</span>, <a href="https://arxiv.org/html/2605.01779v1#S4.p7" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 4 Results">§4, ¶7</a>; <a href="https://arxiv.org/html/2605.01779v1#S5.p5" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 5 Conclusion and Discussion">§5, ¶5</a></span></span>,
+subset</span><label id="note-75" for="sn-227" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-227" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Orlando et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.01779v1#S4.p7" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 4 Results">§4, ¶7</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.01779v1#S5.p5" target="_blank" rel="noopener" title="Orlando et al. 2026, Section 5 Conclusion and Discussion">§5, ¶5</a></span></span>,
 and the analysis <span class="claim" src="2605.01779v1#S4.p7">confirms
 that the error propagates specifically through the affected anatomical
-region</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup>.
+region</span><sup class="sn-ref"><a href="#note-75" title="Orlando et al. 2026, Section 4 Results">75a</a></sup>.
 When the draft and tools conflict, <span class="claim"
 src="2605.01779v1#S5.p5">the arbitration is delegated to the final LLM,
 which weighs the available evidence
-implicitly</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup>.
+implicitly</span><sup class="sn-ref"><a href="#note-75" title="Orlando et al. 2026, Section 5 Conclusion and Discussion">75b</a></sup>.
 There is no explicit cross-check.</p>
 <p><em>Mask as input.</em> In the AMOS-MM design study, adding a
 segmentation mask to the input <span class="claim"
@@ -2459,15 +2463,15 @@ editing the image: <span class="claim"
 src="2611.23529v1#S4.SS4.SSS0.Px2.p1">the ORGANIC-3D VLM withdraws
 96–99% of these findings beyond a control organ, compared to at most 69%
 for the public
-VLMs</span><label id="note-77" for="sn-234" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-234" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.4 VLMs, ‘Improved VLM image-text alignment’">§4.4 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Organ routing’">§3.2 (paragraph heading 2), ¶1</a></span></span>,
+VLMs</span><label id="note-77" for="sn-234" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-234" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23529v1#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.4 VLMs, ‘Improved VLM image-text alignment’">§4.4 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Organ routing’">§3.2 (paragraph heading 2), ¶1</a></span></span>,
 while <span class="claim" src="2611.23529v1#S4.SS4.SSS0.Px2.p1">the same
 language model fine-tuned on the same encoder without our losses
 withdraws only
-31–47%</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>.
+31–47%</span><sup class="sn-ref"><a href="#note-77" title="Liu et al. 2026b, Section 4.4 VLMs, ‘Improved VLM image-text alignment’">77a</a></sup>.
 Its authors are explicit that <span class="claim"
 src="2611.23529v1#S3.SS2.SSS0.Px2.p1">no segmentation map is applied
 during organ
-routing</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>.
+routing</span><sup class="sn-ref"><a href="#note-77" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Organ routing’">77b</a></sup>.
 ORGANIC-3D’s evidence is about whether a finding depends on the right
 region, measured by counterfactual edits
 (<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>).
@@ -2631,7 +2635,7 @@ of the release, while other papers call the same held-out split
 “validation” and use it as their test set (AdaRAG-CT, the rule bank).
 MedScribe reports <span class="claim" src="2605.01779v1#S3.p2">the
 CT-RATE validation set (1,304
-scans)</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>,
+scans)</span><sup class="sn-ref"><a href="#note-44" title="Orlando et al. 2026, Section 3 Experimental Setup">44d</a></sup>,
 a count that matches the number of patients in that split rather than
 scans. F1 is averaged by finding (RadAgent, MedScribe), over decisions
 (MonteRET), or by frequency (AdaRAG-CT). Numbers from different papers
@@ -2645,7 +2649,7 @@ between training data and test labels, not a tool. CT-RATE’s labels come
 from a text classifier, and several systems train on rewards or labels
 from the same classifier. MedScribe’s authors name this as <span
 class="claim" src="2605.01779v1#S5.p2">potential label
-circularity</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+circularity</span><sup class="sn-ref"><a href="#note-44" title="Orlando et al. 2026, Section 5 Conclusion and Discussion">44f</a></sup>.
 In both cases, the evaluation cannot detect errors that the tool and the
 label source share.</p>
 <p><em>Inspected test sets.</em> The rule bank’s authors state that
@@ -2660,12 +2664,12 @@ VILA-M3’s authors <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#p32">utilised
 both the training and validation sets from all the VQA datasets as part
 of the model
-training</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>
+training</span><sup class="sn-ref"><a href="#note-40" title="Nath et al. 2025 (VILA-M3), 3.3. Datasets">40b</a></sup>
 and, with no validation split left, <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#p45">trained
 three models per size for 1, 2 and 3 epochs and chose the best by
 comparison with the results of their Table
-1</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>,
+1</span><sup class="sn-ref"><a href="#note-42" title="Nath et al. 2025 (VILA-M3), 4.3. Benchmarking">42a</a></sup>,
 the benchmark table itself. ACTOR’s reader study uses cases from its own
 benchmark.
 <a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>
@@ -3037,6 +3041,6 @@ not produce uncertainty
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-09 · 239 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-09 · 239 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

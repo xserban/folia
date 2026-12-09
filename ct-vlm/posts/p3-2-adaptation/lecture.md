@@ -1,6 +1,6 @@
 # Adapting the language model of a 3D CT vision–language model: frozen, LoRA, QLoRA, DoRA and full fine-tuning across dataset scales
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p3-2-adaptation/ · Version 0.10 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p3-2-adaptation/ · Version 0.11 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Suprijadi et al. 2026, Section 3.3 Training Setup], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture belongs to Phase 3 of the series, beside P3.1 (language backbones and tokenization) and P3.3 (clinical failure modes on the language side), and reuses quantities from P2.1 (projectors) and P2.4 (memory and quantization at inference).*

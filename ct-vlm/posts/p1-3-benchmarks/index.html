@@ -238,6 +238,10 @@ nav.lecnav .next { text-align: right; }
 a.lec, a.ext { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a.lec:hover, a.ext:hover { text-decoration-thickness: 2px; }
 nav.lecnav a.lec { text-decoration: none; }
+/* a note that lists several places of one paper: each place has a letter, shown on its marker in the text */
+.sidenote-number.merged::after { content: counter(sidenote) "a"; }
+.sidenote .pl { font: 600 0.7rem var(--sans); color: var(--accent); margin-left: 0.15em; }
+sup.sn-ref a { text-decoration: none; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -447,7 +451,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Comparing CT encoders</h1>
 <p class="subtitle">benchmarks, evaluation protocols and reported metrics</p>
-<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-preprocessing/index.html">P1.1 Preprocessing</a> · <a class="lec" href="../p1-2-pretraining/index.html">P1.2 Pretraining</a>. <strong>Looks ahead to</strong> <a class="lec" href="../p3-3-failure-modes/index.html">P3.3 Failure modes</a> · <a class="lec" href="../p4-4-evaluation/index.html">P4.4 Evaluation</a>. <strong>Cited by</strong> <a class="lec" href="../p1-2-pretraining/index.html">P1.2 Pretraining</a> · <a class="lec" href="../p2-1-projectors/index.html">P2.1 Projectors</a> · <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a> · <a class="lec" href="../p2-3-region-tokens/index.html">P2.3 Region tokens</a> · <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a> · <a class="lec" href="../p3-1-backbones/index.html">P3.1 Backbones</a> · <a class="lec" href="../p3-3-failure-modes/index.html">P3.3 Failure modes</a> · <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-3-agents/index.html">P4.3 Agents</a> · <a class="lec" href="../p4-4-evaluation/index.html">P4.4 Evaluation</a> · <a class="lec" href="../p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a> · <a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>.</p></details>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -475,24 +479,24 @@ checkpoint is reported <span class="claim" src="2604.04133v1#S2.T1">at
 features</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Moreno-Aguado et al. 2026, Table 1</a></span></span>,
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p8">at 0.7308 by
 its authors in zero-shot
-mode</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p8" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶8</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p9" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶9</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p11" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶11</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p10" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶10</a></span></span>
+mode</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p8" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶8</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p9" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶9</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p11" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶11</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p10" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶10</a></span></span>
 and <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p9">0.7328
 when re-evaluated by another
-group</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
+group</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2b</a></sup>,
 and <span class="claim" src="2606.24570v2#S4.T1">at 76.28 under a third
 group’s linear
 probe</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24570v2#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Khlaut et al. 2026a, Table 1</a></span></span>.
 Its F1 is reported <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p8">as 0.7069 by its
-authors</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
+authors</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2a</a></sup>,
 and <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p9">as 0.3976
 when another group re-runs the same zero-shot
-classifier</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
+classifier</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2b</a></sup>.
 Merlin, an abdominal encoder, is reported on the same chest benchmark at
 <span class="claim"
-src="2609.27511v2#S5.SS1.SSS1.Px1.p11">0.5931</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>
+src="2609.27511v2#S5.SS1.SSS1.Px1.p11">0.5931</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2c</a></sup>
 or <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p10">0.6617
-AUROC</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>
+AUROC</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2d</a></sup>
 depending only on the wording of the prompts and at <span class="claim"
 src="2510.15042v3#S5.T1">0.8262 under COLIPRI’s
 multi-probe</span><label id="note-4" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Wald et al. 2025b, Table 1</a></span></span>.
@@ -710,7 +714,7 @@ data-def="Area under the precision–recall curve. A classifier that guesses at 
 tabindex="0">AUPRC</span> is the area under it. Its chance level is not
 fixed: <span class="claim" src="pmc_PMC4349800#p35">a random
 classifier’s precision equals the share of positives, P / (P +
-N)</span><label id="note-11" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Saito and Rehmsmeier 2015</span>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" title="Saito and Rehmsmeier 2015, PRC: The PRC plot shows the relationship between precision and sensitivity, and its basel…">PRC: The PRC plot shows the relationship between precision and sensitivity, and its basel…</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" title="Saito and Rehmsmeier 2015, Re-analysis: PRC is more intuitive than other measures when tested on T1 and T2">Re-analysis: PRC is more intuitive than other measures when tested on T1 and T2</a></span></span>.
+N)</span><label id="note-11" for="sn-17" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Saito and Rehmsmeier 2015</span>, <span class="pl">a</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" title="Saito and Rehmsmeier 2015, PRC: The PRC plot shows the relationship between precision and sensitivity, and its basel…">PRC: The PRC plot shows the relationship between precision and sensitivity, and its basel…</a>; <span class="pl">b</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4349800/" target="_blank" rel="noopener" title="Saito and Rehmsmeier 2015, Re-analysis: PRC is more intuitive than other measures when tested on T1 and T2">Re-analysis: PRC is more intuitive than other measures when tested on T1 and T2</a></span></span>.
 AUPRC values are therefore only comparable at equal prevalence, and an
 AUPRC of 0.20 can be far above chance for a rare finding. In our
 synthetic model with AUROC 0.73, AUPRC is 0.199 at a prevalence of 7.44%
@@ -719,7 +723,7 @@ synthetic model with AUROC 0.73, AUPRC is 0.199 at a prevalence of 7.44%
 Saito and Rehmsmeier argue from such cases that <span class="claim"
 src="pmc_PMC4349800#p98">the PR plot is more informative than ROC on
 imbalanced
-data</span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup>.
+data</span><sup class="sn-ref"><a href="#note-11" title="Saito and Rehmsmeier 2015, Re-analysis: PRC is more intuitive than other measures when tested on T1 and T2">11b</a></sup>.
 For CT-RATE finding classification, only COLIPRI among the encoder
 papers read here reports AUPRC beside AUROC. Merlin reports <span
 class="claim" src="2406.06512v2#S2.F3">AUROC and AUPRC for its phenotype
@@ -899,10 +903,10 @@ and keeps 3,002 cases, preserving all 1,564 validation
 studies</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>.
 The removed volumes were <span class="claim"
 src="2609.27511v2#S5.T2">predominantly head
-CTs</span><label id="note-20" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S5.T2" target="_blank" rel="noopener" title="Myronenko et al. 2026, Table 2">Table 2 (§5)</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.p1" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation">§5.1, ¶1</a></span></span>.
+CTs</span><label id="note-20" for="sn-30" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.27511v2#S5.T2" target="_blank" rel="noopener" title="Myronenko et al. 2026, Table 2">Table 2 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.p1" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation">§5.1, ¶1</a></span></span>.
 And some papers score <span class="claim"
 src="2609.27511v2#S5.SS1.p1">one image–report pair for each of the 1,564
-studies</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>.
+studies</span><sup class="sn-ref"><a href="#note-20" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation">20b</a></sup>.
 Jolia’s split table lists <span class="claim"
 src="2606.24570v2#A1.T6">1,564 test examples for
 CT-RATE</span><label id="note-21" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.24570v2#A1.T6" target="_blank" rel="noopener" title="paragraph A1.T6">Khlaut et al. 2026a, Table 6</a></span></span>.
@@ -945,53 +949,53 @@ so much
 <h3 id="rad-chestct">RAD-ChestCT</h3>
 <p>RAD-ChestCT is a Duke University dataset of <span class="claim"
 src="2002.04752v3#p10">36,316 chest CT volumes from 19,993
-patients</span><label id="note-23" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Draelos et al. 2020</span>, <a href="https://arxiv.org/html/2002.04752v3#p10" target="_blank" rel="noopener" title="Draelos et al. 2020, abstract">¶10</a>; <a href="https://arxiv.org/html/2002.04752v3#p23" target="_blank" rel="noopener" title="Draelos et al. 2020, Section 2.1 Chest CT Data Set Preparation">¶23</a>; <a href="https://arxiv.org/html/2002.04752v3#p37" target="_blank" rel="noopener" title="Draelos et al. 2020, Section 2.2 Automated image labeling through analysis of radiology reports">¶37</a>; <a href="https://arxiv.org/html/2002.04752v3#p45" target="_blank" rel="noopener" title="Draelos et al. 2020, Section 2.2 Automated image labeling through analysis of radiology reports">¶45</a></span></span>,
+patients</span><label id="note-23" for="sn-40" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Draelos et al. 2020</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2002.04752v3#p10" target="_blank" rel="noopener" title="Draelos et al. 2020, abstract">¶10</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2002.04752v3#p23" target="_blank" rel="noopener" title="Draelos et al. 2020, Section 2.1 Chest CT Data Set Preparation">¶23</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2002.04752v3#p37" target="_blank" rel="noopener" title="Draelos et al. 2020, Section 2.2 Automated image labeling through analysis of radiology reports">¶37</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2002.04752v3#p45" target="_blank" rel="noopener" title="Draelos et al. 2020, Section 2.2 Automated image labeling through analysis of radiology reports">¶45</a></span></span>,
 <span class="claim" src="2002.04752v3#p23">all without intravenous
 contrast, acquired from 2012 to
-2017</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
+2017</span><sup class="sn-ref"><a href="#note-23" title="Draelos et al. 2020, Section 2.1 Chest CT Data Set Preparation">23b</a></sup>.
 Its labels come from a rule-based extractor, <span class="claim"
 src="2002.04752v3#p37">Sentence Analysis for Radiology Label Extraction
-(SARLE)</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>,
+(SARLE)</span><sup class="sn-ref"><a href="#note-23" title="Draelos et al. 2020, Section 2.2 Automated image labeling through analysis of radiology reports">23c</a></sup>,
 which reads <span class="claim" src="2002.04752v3#p37">83 abnormality
-labels</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>
+labels</span><sup class="sn-ref"><a href="#note-23" title="Draelos et al. 2020, Section 2.2 Automated image labeling through analysis of radiology reports">23c</a></sup>
 from the reports with <span class="claim" src="2002.04752v3#p10">an
 average F-score of
-0.976</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
+0.976</span><sup class="sn-ref"><a href="#note-23" title="Draelos et al. 2020, abstract">23a</a></sup>.
 That score was measured on <span class="claim"
 src="2002.04752v3#p45">only 9 of the 83
-labels</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.</p>
+labels</span><sup class="sn-ref"><a href="#note-23" title="Draelos et al. 2020, Section 2.2 Automated image labeling through analysis of radiology reports">23d</a></sup>.</p>
 <p>The CT papers use a public subset: <span class="claim"
 src="2609.27511v2#S5.SS3.p1">3,630 volumes, each with an 84 × 52
 abnormality-by-location label
-matrix</span><label id="note-24" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S5.SS3.p1" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation">§5.3, ¶1</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p3" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’">§5.3.1, ¶3</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p5" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’">§5.3.1, ¶5</a></span></span>
+matrix</span><label id="note-24" for="sn-46" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS3.p1" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation">§5.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p3" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’">§5.3.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p5" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’">§5.3.1, ¶5</a></span></span>
 (the matrix’s 84 rows do not match the paper’s 83 labels. The release is
 described in the CT papers, not in the dataset paper). Because
 RAD-ChestCT’s abnormalities are not CT-RATE’s, every CT-RATE-trained
 model needs a mapping. The usual one <span class="claim"
 src="2609.27511v2#S5.SS3.p1">starts from CT-RATE’s 18 labels, drops
 mosaic attenuation and merges the two calcification labels into
-one</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>,
+one</span><sup class="sn-ref"><a href="#note-24" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation">24a</a></sup>,
 giving 16 targets. CT-RATE’s authors <span class="claim"
 src="2403.17834v5#Sx4.SSx3.p1">score the merged calcification target
 with the higher of the two
 probabilities</span><label id="note-25" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx3.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx3.p1">Hamamci et al. 2024b, Adding external validation datasets to CT-RATE</a></span></span>.
 HLIP’s appendix shows a related mapping that <span class="claim"
 src="2505.21862v3#A2.SS1.p2">follows fVLM’s
-setup</span><label id="note-26" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2025a</span>, <a href="https://arxiv.org/html/2505.21862v3#A2.SS1.p2" target="_blank" rel="noopener" title="Zhao et al. 2025a, B.1 Chest CT">Appendix 2.1, ¶2</a>; <a href="https://arxiv.org/html/2505.21862v3#A2.T5" target="_blank" rel="noopener" title="Zhao et al. 2025a, Table 5">Table 5 (Appendix 2)</a></span></span>:
+setup</span><label id="note-26" for="sn-49" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.21862v3#A2.SS1.p2" target="_blank" rel="noopener" title="Zhao et al. 2025a, B.1 Chest CT">Appendix 2.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.21862v3#A2.T5" target="_blank" rel="noopener" title="Zhao et al. 2025a, Table 5">Table 5 (Appendix 2)</a></span></span>:
 it starts from fVLM’s 16 CT-RATE labels (without medical material and
 lymphadenopathy), leaves <span class="claim"
 src="2505.21862v3#A2.T5">mosaic attenuation
-unmatched</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>
+unmatched</span><sup class="sn-ref"><a href="#note-26" title="Zhao et al. 2025a, Table 5">26b</a></sup>
 and maps both calcification labels to one target, so 15 CT-RATE labels
 land on 14 RAD-ChestCT targets. But <span class="claim"
 src="2609.27511v2#S5.SS3.p1">some studies use alternative 16-label
-mappings</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>:
+mappings</span><sup class="sn-ref"><a href="#note-24" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation">24a</a></sup>:
 fVLM’s <span class="claim" src="2609.27511v2#S5.SS3.SSS1.p3">released
 evaluator implements an alternative mapping and needs segmentation
-masks</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>,
+masks</span><sup class="sn-ref"><a href="#note-24" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’">24b</a></sup>,
 and for COLIPRI <span class="claim"
 src="2609.27511v2#S5.SS3.SSS1.p5">the mapping is not
-stated</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>.
+stated</span><sup class="sn-ref"><a href="#note-24" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’">24c</a></sup>.
 RAD-ChestCT numbers from different papers therefore need not refer to
 the same 16 targets.</p>
 <h3 id="the-merlin-dataset">The Merlin dataset</h3>
@@ -1012,14 +1016,14 @@ findings</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 
 <p>Merlin’s own zero-shot benchmark differs from CT-RATE’s in three
 ways. Its 30 findings were <span class="claim"
 src="2406.06512v2#S4.SS4.p1">chosen with three
-radiologists</span><label id="note-28" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Blankemeier et al. 2024</span>, <a href="https://arxiv.org/html/2406.06512v2#S4.SS4.p1" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks">§4.4, ¶1</a>; <a href="https://arxiv.org/html/2406.06512v2#S4.SS4.p2" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks">§4.4, ¶2</a>; <a href="https://arxiv.org/html/2406.06512v2#S2.SS1.p1" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 2.1 Zero-shot Findings Classification">§2.1, ¶1</a></span></span>.
+radiologists</span><label id="note-28" for="sn-58" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Blankemeier et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.06512v2#S4.SS4.p1" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks">§4.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.06512v2#S4.SS4.p2" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks">§4.4, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.06512v2#S2.SS1.p1" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 2.1 Zero-shot Findings Classification">§2.1, ¶1</a></span></span>.
 Positive and negative cases were found by <span class="claim"
 src="2406.06512v2#S4.SS4.p1">mining the reports with presence and
 absence
-phrases</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>,
+phrases</span><sup class="sn-ref"><a href="#note-28" title="Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks">28a</a></sup>,
 and <span class="claim" src="2406.06512v2#S4.SS4.p2">the same phrases
 are then used as the
-prompts</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+prompts</span><sup class="sn-ref"><a href="#note-28" title="Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks">28b</a></sup>.
 The labels are <span class="claim"
 src="2609.27511v2#S5.SS2.SSS1.p1">tri-state: positive, explicitly
 negative, or
@@ -1027,11 +1031,11 @@ unmentioned</span><label id="note-29" for="sn-61" class="margin-toggle sidenote-
 and unmentioned cases are dropped. Finally, <span class="claim"
 src="2406.06512v2#S4.SS4.p1">positives and negatives are balanced for
 each
-finding</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>,
+finding</span><sup class="sn-ref"><a href="#note-28" title="Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks">28a</a></sup>,
 so every finding has a prevalence of 50%. Merlin’s headline <span
 class="claim" src="2406.06512v2#S2.SS1.p1">F1 of 0.741 internally and
 0.647
-externally</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>
+externally</span><sup class="sn-ref"><a href="#note-28" title="Blankemeier et al. 2024, Section 2.1 Zero-shot Findings Classification">28c</a></sup>
 is therefore an F1 at 50% prevalence. In the primer’s terms, the same
 classifier with sensitivity and specificity of 0.67 has positive F1 0.67
 at 50% prevalence and 0.23 at 7.4%. A CT-RATE F1 and a Merlin F1 are not
@@ -1039,14 +1043,14 @@ on the same scale.</p>
 <p>The same images have since been re-labelled twice. Pillar-0’s authors
 built the <span class="claim" src="2511.17803v1#S1.p7">Radiology Text
 Engine
-(RATE)</span><label id="note-30" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Agrawal et al. 2025b</span>, <a href="https://arxiv.org/html/2511.17803v1#S1.p7" target="_blank" rel="noopener" title="Agrawal et al. 2025b, Section 1 Main">§1, ¶7</a>; <a href="https://arxiv.org/html/2511.17803v1#S2.SS3.p1" target="_blank" rel="noopener" title="Agrawal et al. 2025b, Section 2.3 Pillar-0 Outperforms Foundation Models on External Test Sets">§2.3, ¶1</a>; <a href="https://arxiv.org/html/2511.17803v1#A1.SS1.SSS1.p2" target="_blank" rel="noopener" title="Agrawal et al. 2025b, A.1 RATE: Clinically Grounded Evaluation Framework, ‘A.1.1 RATE’">Appendix 1.1.1, ¶2</a></span></span>,
+(RATE)</span><label id="note-30" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Agrawal et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.17803v1#S1.p7" target="_blank" rel="noopener" title="Agrawal et al. 2025b, Section 1 Main">§1, ¶7</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.17803v1#S2.SS3.p1" target="_blank" rel="noopener" title="Agrawal et al. 2025b, Section 2.3 Pillar-0 Outperforms Foundation Models on External Test Sets">§2.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2511.17803v1#A1.SS1.SSS1.p2" target="_blank" rel="noopener" title="Agrawal et al. 2025b, A.1 RATE: Clinically Grounded Evaluation Framework, ‘A.1.1 RATE’">Appendix 1.1.1, ¶2</a></span></span>,
 a pipeline that labels findings in reports with a language model,
 together with a probing protocol, RATE-Evals. RATE <span class="claim"
 src="2511.17803v1#S2.SS3.p1">extracted 202 findings from the Merlin
-cohort</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>,
+cohort</span><sup class="sn-ref"><a href="#note-30" title="Agrawal et al. 2025b, Section 2.3 Pillar-0 Outperforms Foundation Models on External Test Sets">30b</a></sup>,
 with labels from <span class="claim" src="2511.17803v1#A1.SS1.SSS1.p2">a
 single language model,
-Qwen3-30B-A3B</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>,
+Qwen3-30B-A3B</span><sup class="sn-ref"><a href="#note-30" title="Agrawal et al. 2025b, A.1 RATE: Clinically Grounded Evaluation Framework, ‘A.1.1 RATE’">30c</a></sup>,
 and evaluates by linear probe. ORGANIC-3D reports that <span
 class="claim" src="2611.23529v1#S4.SS1.p1">the released label file
 leaves 74% of positive findings unlabelled and re-extracts the test
@@ -1070,10 +1074,10 @@ derived</span><label id="note-32" for="sn-68" class="margin-toggle sidenote-numb
 Pillar-0’s authors criticise a different family of benchmarks, 2D visual
 question-answering sets, for <span class="claim"
 src="2511.17803v1#S1.p4">sharing the limitations of the models they
-assess</span><label id="note-33" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Agrawal et al. 2025b</span>, <a href="https://arxiv.org/html/2511.17803v1#S1.p4" target="_blank" rel="noopener" title="Agrawal et al. 2025b, Section 1 Main">§1, ¶4</a>; <a href="https://arxiv.org/html/2511.17803v1#S2.SS1.p3" target="_blank" rel="noopener" title="Agrawal et al. 2025b, Section 2.1 RATE: Clinically Grounded Evaluation Framework">§2.1, ¶3</a></span></span>,
+assess</span><label id="note-33" for="sn-69" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Agrawal et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.17803v1#S1.p4" target="_blank" rel="noopener" title="Agrawal et al. 2025b, Section 1 Main">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.17803v1#S2.SS1.p3" target="_blank" rel="noopener" title="Agrawal et al. 2025b, Section 2.1 RATE: Clinically Grounded Evaluation Framework">§2.1, ¶3</a></span></span>,
 and propose RATE’s <span class="claim" src="2511.17803v1#S2.SS1.p3">366
 radiologist-curated
-findings</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>
+findings</span><sup class="sn-ref"><a href="#note-33" title="Agrawal et al. 2025b, Section 2.1 RATE: Clinically Grounded Evaluation Framework">33b</a></sup>
 as a wider label set. Its labels, however, are again produced by a
 language model from reports. A benchmark whose labels come from images,
 for example from segmentation masks drawn by radiologists, exists only
@@ -1139,34 +1143,34 @@ performance</span><sup class="sn-ref"><a href="#note-37" title="Same paper as no
 Jolia’s authors measured <span class="claim"
 src="2606.24570v2#S4.SS3.p1">a best-to-worst gap of up to 24 AUROC
 points across eight
-templates</span><label id="note-38" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Khlaut et al. 2026a</span>, <a href="https://arxiv.org/html/2606.24570v2#S4.SS3.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 4.3 Zero-shot classification">§4.3, ¶1</a>; <a href="https://arxiv.org/html/2606.24570v2#S3.SS3.p3" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 3.3 Evaluation Protocol">§3.3, ¶3</a></span></span>,
+templates</span><label id="note-38" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Khlaut et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.24570v2#S4.SS3.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 4.3 Zero-shot classification">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.24570v2#S3.SS3.p3" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 3.3 Evaluation Protocol">§3.3, ¶3</a></span></span>,
 largest for Merlin and Pillar-0, and conclude that <span class="claim"
 src="2606.24570v2#S3.SS3.p3">prompt wording shifts model rankings, so
 comparisons depend on prompt choice rather than representation
-quality</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>.
+quality</span><sup class="sn-ref"><a href="#note-38" title="Khlaut et al. 2026a, Section 3.3 Evaluation Protocol">38b</a></sup>.
 NV-Reason-CT’s re-evaluation shows the effect on one model: Merlin
 scored <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p10">0.6617
 AUROC with the pair “{finding} is present.” / “No
-{finding}.”</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>
+{finding}.”</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2d</a></sup>
 and <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p11">0.5931
 with CT-CLIP’s
-pair</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.</p>
+pair</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2c</a></sup>.</p>
 <p><em>Short prompts or report-like prompts.</em> Encoders trained on
 full reports see long text during training, and <span class="claim"
 src="2606.24570v2#S3.SS3.p3">short prompts lie far from that
-text</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>.
+text</span><sup class="sn-ref"><a href="#note-38" title="Khlaut et al. 2026a, Section 3.3 Evaluation Protocol">38b</a></sup>.
 COLIPRI therefore distinguishes a “native” scheme, in which <span
 class="claim" src="2510.15042v3#Pt0.A1.SS4.p4">50 reports of patients
 with the finding and 50 without are embedded and
-averaged</span><label id="note-39" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wald et al. 2025b</span>, <a href="https://arxiv.org/html/2510.15042v3#Pt0.A1.SS4.p4" target="_blank" rel="noopener" title="Wald et al. 2025b, Appendix 0.A Development framework, ‘0.A.4 Global downstream tasks and datasets’">Appendix 0.A Development framework, ‘0.A.4 Global downstream tasks and datasets’</a>; <a href="https://arxiv.org/html/2510.15042v3#S5.T3" target="_blank" rel="noopener" title="Wald et al. 2025b, Table 3">Table 3 (§5)</a></span></span>,
+averaged</span><label id="note-39" for="sn-81" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wald et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.15042v3#Pt0.A1.SS4.p4" target="_blank" rel="noopener" title="Wald et al. 2025b, Appendix 0.A Development framework, ‘0.A.4 Global downstream tasks and datasets’">Appendix 0.A Development framework, ‘0.A.4 Global downstream tasks and datasets’</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.15042v3#S5.T3" target="_blank" rel="noopener" title="Wald et al. 2025b, Table 3">Table 3 (§5)</a></span></span>,
 from a “short” scheme with <span class="claim"
 src="2510.15042v3#Pt0.A1.SS4.p4">templates “{abnormality} present” and
 “no {abnormality}
-present”</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
+present”</span><sup class="sn-ref"><a href="#note-39" title="Wald et al. 2025b, Appendix 0.A Development framework, ‘0.A.4 Global downstream tasks and datasets’">39a</a></sup>.
 On COLIPRI’s validation set, <span class="claim"
 src="2510.15042v3#S5.T3">short prompts reach 81.66 AUROC with its
 opposite-sentence loss and 74.09
-without</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>:
+without</span><sup class="sn-ref"><a href="#note-39" title="Wald et al. 2025b, Table 3">39b</a></sup>:
 a loss added in pretraining exists partly to make the evaluation prompt
 work. ORGANIC-3D’s re-evaluation of Jolia shows the same split: <span
 class="claim" src="2611.23529v1#S3.T1">75.3 with short
@@ -1176,10 +1180,10 @@ ones</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">
 <p><em>Several prompts or one.</em> Merlin <span class="claim"
 src="2406.06512v2#S4.SS4.p2">averages cosine similarities over sets of
 presence and absence
-phrases</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+phrases</span><sup class="sn-ref"><a href="#note-28" title="Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks">28b</a></sup>.
 Jolia averages eight general prompts <span class="claim"
 src="2606.24570v2#S4.SS3.p1">to remove validation-based prompt
-selection</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>.
+selection</span><sup class="sn-ref"><a href="#note-38" title="Khlaut et al. 2026a, Section 4.3 Zero-shot classification">38a</a></sup>.
 Averaging makes a number less dependent on one wording, at the price of
 being a different number from the single-prompt one.</p>
 <p>A zero-shot score measures a joint property of the image encoder, the
@@ -1218,9 +1222,9 @@ papers</span><sup class="sn-ref"><a href="#note-43" title="Same paper as note 43
 <li><em>Attention probe over all tokens</em>: VoxelFM <span
 class="claim" src="2604.04133v1#S2.SS1.p1">trains a single-layer
 Q-Former that cross-attends over all spatial
-tokens</span><label id="note-44" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Moreno-Aguado et al. 2026</span>, <a href="https://arxiv.org/html/2604.04133v1#S2.SS1.p1" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 2.1 Classification">§2.1, ¶1</a>; <a href="https://arxiv.org/html/2604.04133v1#S2.F3" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Figure 3">Figure 3 (§2)</a></span></span>,
+tokens</span><label id="note-44" for="sn-93" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Moreno-Aguado et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.04133v1#S2.SS1.p1" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 2.1 Classification">§2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.04133v1#S2.F3" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Figure 3">Figure 3 (§2)</a></span></span>,
 <span class="claim" src="2604.04133v1#S2.F3">one per
-label</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+label</span><sup class="sn-ref"><a href="#note-44" title="Moreno-Aguado et al. 2026, Figure 3">44b</a></sup>.
 A Q-Former is a small transformer whose learned query vectors read the
 image tokens by cross-attention.</li>
 </ul>
@@ -1259,16 +1263,16 @@ CT-RATE-trained models, is such a shift.</p>
 NV-Reason-CT <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p5">asks each finding with a uniform
 binary prompt and parses the Yes or No after its generated
-reasoning</span><label id="note-47" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p5" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶5</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p6" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶6</a></span></span>.
+reasoning</span><label id="note-47" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p5" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p6" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶6</a></span></span>.
 Generated answers give a decision but no score, so AUROC needs a second
 mode: for its AUROC, NV-Reason-CT <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p6">disables thinking and applies a
 two-way softmax to the Yes and No
-logits</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>,
+logits</span><sup class="sn-ref"><a href="#note-47" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">47b</a></sup>,
 so that <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p6">its F1
 measures generated answers while its AUROC measures ranking in a
 separate scoring
-mode</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.</p>
+mode</span><sup class="sn-ref"><a href="#note-47" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">47b</a></sup>.</p>
 <p>A generative model’s evaluation also depends on its training.
 NV-Reason-CT’s training corpus includes <span class="claim"
 src="2609.27511v2#S4.SS2.p8">binary abnormality questions with explicit
@@ -1415,7 +1419,7 @@ scored p, a fraction p is positive), so 0.5 sits at a different point of
 each label’s ROC curve. For a probe trained with cross-entropy, 0.5 is
 close to a calibrated probability threshold. VoxelFM’s probe F1 uses
 <span class="claim" src="2604.04133v1#S2.F3">a threshold of
-0.5</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.</li>
+0.5</span><sup class="sn-ref"><a href="#note-44" title="Moreno-Aguado et al. 2026, Figure 3">44b</a></sup>.</li>
 <li><em>F1-maximising on training data.</em> Rad-VL-JEPA <span
 class="claim" src="2611.29167v1#A1.SS2.SSS0.Px3.p1">fits one threshold
 per finding on a training
@@ -1437,11 +1441,11 @@ to one classifier</h3>
 Its authors report <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p8">an F1 of 0.7069, a macro of
 prevalence-weighted F1 at per-label operating
-points</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
+points</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2a</a></sup>.
 NV-Reason-CT, running the same checkpoint with the same prompt, reports
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p9">macro-F1
 0.3976 at AUROC
-0.7328</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
+0.7328</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2b</a></sup>.
 The AUROCs agree to 0.002 and the F1s differ by 0.31, yet both are
 correct.</p>
 <p>The synthetic model reproduces the gap. Give each of the 18 labels
@@ -1522,7 +1526,7 @@ counted as test-set tuning
 <p>Merlin’s zero-shot benchmark sidesteps the prevalence problem by
 <span class="claim" src="2406.06512v2#S4.SS4.p1">balancing positives and
 negatives for each
-finding</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+finding</span><sup class="sn-ref"><a href="#note-28" title="Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks">28a</a></sup>.
 At 50% prevalence and the symmetric threshold, positive F1, negative F1,
 and weighted F1 coincide in the symmetric binormal model, and F1 has a
 common chance level across findings. The price is that precision and F1
@@ -1568,7 +1572,7 @@ smaller than it is.</p>
 <h3 id="sources-of-variation">Sources of variation</h3>
 <p><span class="claim" src="2103.03098v1#S2.p1">A benchmark result
 should be considered the realisation of a random
-variable</span><label id="note-58" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bouthillier et al. 2021</span>, <a href="https://arxiv.org/html/2103.03098v1#S2.p1" target="_blank" rel="noopener" title="Bouthillier et al. 2021, Section 2 The variance in ML benchmarks">§2, ¶1</a>; <a href="https://arxiv.org/html/2103.03098v1#S2.SS2.SSS0.Px2.p3" target="_blank" rel="noopener" title="Bouthillier et al. 2021, Section 2.2 Empirical evaluation of variance in benchmarks, ‘Variance in the learning pro…">§2.2 (paragraph heading 2), ¶3</a>; <a href="https://arxiv.org/html/2103.03098v1#S1.p5" target="_blank" rel="noopener" title="Bouthillier et al. 2021, Section 1 Introduction: trustworthy benchmarks account for fluctuations">§1, ¶5</a></span></span>.
+variable</span><label id="note-58" for="sn-126" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bouthillier et al. 2021</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2103.03098v1#S2.p1" target="_blank" rel="noopener" title="Bouthillier et al. 2021, Section 2 The variance in ML benchmarks">§2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2103.03098v1#S2.SS2.SSS0.Px2.p3" target="_blank" rel="noopener" title="Bouthillier et al. 2021, Section 2.2 Empirical evaluation of variance in benchmarks, ‘Variance in the learning pro…">§2.2 (paragraph heading 2), ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2103.03098v1#S1.p5" target="_blank" rel="noopener" title="Bouthillier et al. 2021, Section 1 Introduction: trustworthy benchmarks account for fluctuations">§1, ¶5</a></span></span>.
 Its variation has two kinds of source: the <em>test sample</em>, meaning
 which patients ended up in the test set, and the <em>training run</em>,
 meaning the random seed, data order, augmentation, and hyperparameter
@@ -1576,13 +1580,13 @@ search, and for zero-shot models the prompt. In Bouthillier and
 colleagues’ study across several tasks, <span class="claim"
 src="2103.03098v1#S2.SS2.SSS0.Px2.p3">bootstrapping the data was the
 most important source of
-variance</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>,
+variance</span><sup class="sn-ref"><a href="#note-58" title="Bouthillier et al. 2021, Section 2.2 Empirical evaluation of variance in benchmarks, ‘Variance in the learning pro…">58b</a></sup>,
 and <span class="claim" src="2103.03098v1#S2.SS2.SSS0.Px2.p3">model
 initialisation generally contributed less than half of
-it</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
+it</span><sup class="sn-ref"><a href="#note-58" title="Bouthillier et al. 2021, Section 2.2 Empirical evaluation of variance in benchmarks, ‘Variance in the learning pro…">58b</a></sup>.
 Their recommendation is to <span class="claim"
 src="2103.03098v1#S1.p5">randomise as many sources of variation as
-possible</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.</p>
+possible</span><sup class="sn-ref"><a href="#note-58" title="Bouthillier et al. 2021, Section 1 Introduction: trustworthy benchmarks account for fluctuations">58c</a></sup>.</p>
 <p>The CT papers report one or the other, rarely both. Jolia reports
 <span class="claim" src="2606.24570v2#S4.SS1.p3">mean ± standard
 deviation over five seeds for Jolia and its CLIP
@@ -1636,7 +1640,7 @@ calcification labels with each other), so an unlucky draw of patients
 moves several labels together. Second, and specific to CT-RATE, the
 cases are not independent: the 3,002 reconstructions come from <span
 class="claim" src="2609.27511v2#S5.SS1.p1">1,564 studies of 1,304
-patients</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>.
+patients</span><sup class="sn-ref"><a href="#note-20" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation">20b</a></sup>.
 Two reconstructions of one study are nearly the same image with the same
 labels. A bootstrap that resamples volumes, as CT-RATE’s does, treats
 them as two pieces of evidence. The independent unit is the patient:
@@ -1698,10 +1702,10 @@ alone. Hidden stratification adds a different caution: <span
 class="claim" src="1909.12475v2#S1.p3">aggregate measures such as AUROC
 can be dominated by larger subsets, hiding a subset in which performance
 is
-poor</span><label id="note-65" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Oakden-Rayner et al. 2019</span>, <a href="https://arxiv.org/html/1909.12475v2#S1.p3" target="_blank" rel="noopener" title="Oakden-Rayner et al. 2019, Section 1 Introduction">§1, ¶3</a>; <a href="https://arxiv.org/html/1909.12475v2#S1.p4" target="_blank" rel="noopener" title="Oakden-Rayner et al. 2019, Section 1 Introduction">§1, ¶4</a></span></span>,
+poor</span><label id="note-65" for="sn-144" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Oakden-Rayner et al. 2019</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1909.12475v2#S1.p3" target="_blank" rel="noopener" title="Oakden-Rayner et al. 2019, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1909.12475v2#S1.p4" target="_blank" rel="noopener" title="Oakden-Rayner et al. 2019, Section 1 Introduction">§1, ¶4</a></span></span>,
 with <span class="claim" src="1909.12475v2#S1.p4">differences of up to
 20% on clinically important
-subsets</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>
+subsets</span><sup class="sn-ref"><a href="#note-65" title="Oakden-Rayner et al. 2019, Section 1 Introduction">65b</a></sup>
 in their studies. A macro-AUROC over 18 report-derived labels is an
 aggregate of this kind.</p>
 </details>
@@ -1729,7 +1733,7 @@ intelligibility or
 grammar</span><label id="note-66" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/BLEU" target="_blank" rel="noopener" title="paragraph p2">Wikipedia, BLEU, BLEU</a></span></span>.
 It <span class="claim" src="1904.09675v3#S1.p1">simply counts n-gram
 overlap between candidate and
-reference</span><label id="note-67" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang et al. 2019</span>, <a href="https://arxiv.org/html/1904.09675v3#S1.p1" target="_blank" rel="noopener" title="Zhang et al. 2019, Section 1 Introduction">§1, ¶1</a>; <a href="https://arxiv.org/html/1904.09675v3#S1.p2" target="_blank" rel="noopener" title="Zhang et al. 2019, Section 1 Introduction">§1, ¶2</a></span></span>.
+reference</span><label id="note-67" for="sn-147" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang et al. 2019</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1904.09675v3#S1.p1" target="_blank" rel="noopener" title="Zhang et al. 2019, Section 1 Introduction">§1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1904.09675v3#S1.p2" target="_blank" rel="noopener" title="Zhang et al. 2019, Section 1 Introduction">§1, ¶2</a></span></span>.
 ROUGE-L measures the longest common subsequence. Exact-overlap metrics
 such as BLEU and ROUGE <span class="claim" src="2406.16845v2#S1.p2">fail
 to capture negation or
@@ -1737,7 +1741,7 @@ synonyms</span><label id="note-68" for="sn-148" class="margin-toggle sidenote-nu
 “no pleural effusion” and “pleural effusion” share most of their words.
 BERTScore replaces exact matches by <span class="claim"
 src="1904.09675v3#S1.p2">the cosine similarity of contextual token
-embeddings</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>,
+embeddings</span><sup class="sn-ref"><a href="#note-67" title="Zhang et al. 2019, Section 1 Introduction">67b</a></sup>,
 which handles synonyms but not the clinical weight of a missed finding.
 NV-Reason-CT’s authors add a CT-specific reason for caution: n-gram
 metrics are <span class="claim"
@@ -1770,12 +1774,12 @@ out.</p>
 that <span class="claim" src="2611.38834v1#S4.SS4.SSS0.Px2.p1">CE-F1
 cannot separate a false negation from leaving X unmentioned either, as
 its binary labels treat both as
-negative</span><label id="note-72" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026b</span>, <a href="https://arxiv.org/html/2611.38834v1#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Section 4.4 Analysis, ‘False negations in existing metrics’">§4.4 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2611.38834v1#A4.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Appendix D Evaluation Details, ‘Controlled edits’">Appendix 4 (paragraph heading 4), ¶1</a></span></span>.
+negative</span><label id="note-72" for="sn-154" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.38834v1#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Section 4.4 Analysis, ‘False negations in existing metrics’">§4.4 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.38834v1#A4.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Appendix D Evaluation Details, ‘Controlled edits’">Appendix 4 (paragraph heading 4), ¶1</a></span></span>.
 In a test on 504 reference reports in which one present finding was
 either left unmentioned or denied, <span class="claim"
 src="2611.38834v1#A4.SS0.SSS0.Px4.p1">CE-F1, RadGraph F1, and RaTEScore
 score the two edits nearly the
-same</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>,
+same</span><sup class="sn-ref"><a href="#note-72" title="Li et al. 2026b, Appendix D Evaluation Details, ‘Controlled edits’">72b</a></sup>,
 on five findings and with the CT-RATE RadBERT labeller.
 <a class="lec" href="../p3-3-failure-modes/index.html#negation-laterality-and-location-errors" title="P3.3 Failure modes">P3.3 §4</a>
 covers the generated-report side.</p>
@@ -1786,18 +1790,18 @@ Rad-VL-JEPA states the definitions: <span class="claim"
 src="2611.29167v1#A2.SS4.p1">micro-F1 pools all volume–finding
 decisions; precision, recall and macro-F1 are unweighted means over the
 18
-findings</span><label id="note-73" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026d</span>, <a href="https://arxiv.org/html/2611.29167v1#A2.SS4.p1" target="_blank" rel="noopener" title="Wang et al. 2026d, B.4 Report Generation">Appendix 2.4, ¶1</a>; <a href="https://arxiv.org/html/2611.29167v1#S4.T2" target="_blank" rel="noopener" title="Wang et al. 2026d, Table 2">Table 2 (§4)</a></span></span>.
+findings</span><label id="note-73" for="sn-156" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.29167v1#A2.SS4.p1" target="_blank" rel="noopener" title="Wang et al. 2026d, B.4 Report Generation">Appendix 2.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.29167v1#S4.T2" target="_blank" rel="noopener" title="Wang et al. 2026d, Table 2">Table 2 (§4)</a></span></span>.
 The difference is large: MonteRET reports <span class="claim"
 src="2609.27511v2#S5.SS1.SSS2.p17">micro-F1 0.420, against an unweighted
 mean of its per-label F1 values of
-0.365</span><label id="note-74" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p17" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶17</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p18" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶18</a></span></span>,
+0.365</span><label id="note-74" for="sn-157" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p17" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶17</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p18" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶18</a></span></span>,
 and Astra <span class="claim"
 src="2609.27511v2#S5.SS1.SSS2.p18">micro-F1 0.5502, against about 0.484
 macro digitised from its per-label
-bars</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>.
+bars</span><sup class="sn-ref"><a href="#note-74" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">74b</a></sup>.
 In Rad-VL-JEPA’s own report table, MedGemma 1.5 scores <span
 class="claim" src="2611.29167v1#S4.T2">0.221 micro and 0.192
-macro</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>.</p>
+macro</span><sup class="sn-ref"><a href="#note-73" title="Wang et al. 2026d, Table 2">73b</a></sup>.</p>
 <p><em>Which labeller.</em> VoxelFM <span class="claim"
 src="2609.27511v2#S5.SS1.SSS2.p19">reformats reference reports with
 GPT-OSS-120B and uses the same model to extract the 18 findings from
@@ -1808,35 +1812,35 @@ of variation directly: re-extracting labels with three other model
 families gave <span class="claim" src="2605.30984v2#S5.T4">Cohen’s κ
 (chance-adjusted agreement) of 0.947 between RadBERT and Qwen labels on
 reference
-reports</span><label id="note-76" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <a href="https://arxiv.org/html/2605.30984v2#S5.T4" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table 4">Table 4 (§5)</a>; <a href="https://arxiv.org/html/2605.30984v2#S5.T3" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table 3">Table 3 (§5)</a></span></span>,
+reports</span><label id="note-76" for="sn-161" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30984v2#S5.T4" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table 4">Table 4 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30984v2#S5.T3" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table 3">Table 3 (§5)</a></span></span>,
 and the gap between two models stayed <span class="claim"
 src="2605.30984v2#S5.T3">about the same under every extractor (+0.287
 with
-RadBERT)</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup>.
+RadBERT)</span><sup class="sn-ref"><a href="#note-76" title="Maye-Lasserre et al. 2026, Table 3">76b</a></sup>.
 Agreement on reference reports does not guarantee agreement on generated
 reports, whose style differs, but the check is the kind every report
 metric should come with.</p>
 <p><em>What the model saw.</em> ClinFusion’s report generation is <span
 class="claim" src="2609.27511v2#S5.SS1.SSS2.p21">conditioned on clinical
 indication and anatomical regions extracted from the reference
-report</span><label id="note-77" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p21" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶21</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p14" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶14</a></span></span>.
+report</span><label id="note-77" for="sn-163" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p21" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶21</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p14" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶14</a></span></span>.
 CT-AGRG’s reports are <span class="claim"
 src="2609.27511v2#S5.SS1.SSS2.p14">gated by classifier decisions with
 thresholds selected on an internal
-split</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>.
+split</span><sup class="sn-ref"><a href="#note-77" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">77b</a></sup>.
 A report metric compares systems, not encoders, and the systems may
 receive different inputs.</p>
 <p><em>Which F1.</em> NV-Reason-CT reports <span class="claim"
 src="2609.27511v2#S5.SS1.SSS2.p5">a RadBERT-derived macro-F1 of
-0.5923</span><label id="note-78" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p5" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶5</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p6" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶6</a></span></span>
+0.5923</span><label id="note-78" for="sn-165" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p5" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS2.p6" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">§5.1.2, ¶6</a></span></span>
 for its reports and 0.6140 for direct per-finding questions, and <span
 class="claim" src="2609.27511v2#S5.SS1.SSS2.p5">the two F1 values
 measure distinct outputs and should not be treated as
-interchangeable</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>.
+interchangeable</span><sup class="sn-ref"><a href="#note-78" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">78a</a></sup>.
 A third value, <span class="claim"
 src="2609.27511v2#S5.SS1.SSS2.p6">0.6010, comes from the label list its
 reports end
-with</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>,
+with</span><sup class="sn-ref"><a href="#note-78" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">78b</a></sup>,
 without the labeller.</p>
 <h3 id="learned-judges">Learned judges</h3>
 <p>GREEN (Generative Radiology Report Evaluation and Error Notation)
@@ -1844,10 +1848,10 @@ uses a language model trained to count clinically significant errors and
 matched findings, and <span class="claim"
 src="acl_2024.findings-emnlp.21#p30">its score rewards matched findings
 and balances them against clinically significant
-errors</span><label id="note-79" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ostmeier et al. 2024 (GREEN)</span>, <a href="https://aclanthology.org/2024.findings-emnlp.21.pdf" target="_blank" rel="noopener" title="Ostmeier et al. 2024 (GREEN), Section 3.2 GREEN Score">Section 3.2 GREEN Score</a>; <a href="https://aclanthology.org/2024.findings-emnlp.21.pdf" target="_blank" rel="noopener" title="Ostmeier et al. 2024 (GREEN), Section 1 Introduction">Section 1 Introduction</a></span></span>.
+errors</span><label id="note-79" for="sn-168" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ostmeier et al. 2024 (GREEN)</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2024.findings-emnlp.21.pdf" target="_blank" rel="noopener" title="Ostmeier et al. 2024 (GREEN), Section 3.2 GREEN Score">Section 3.2 GREEN Score</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2024.findings-emnlp.21.pdf" target="_blank" rel="noopener" title="Ostmeier et al. 2024 (GREEN), Section 1 Introduction">Section 1 Introduction</a></span></span>.
 Its authors tested it <span class="claim"
 src="acl_2024.findings-emnlp.21#p15">zero-shot on abdominal CT
-reports</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>,
+reports</span><sup class="sn-ref"><a href="#note-79" title="Ostmeier et al. 2024 (GREEN), Section 1 Introduction">79b</a></sup>,
 but NV-Reason-CT notes that <span class="claim"
 src="2609.27511v2#S5.SS1.SSS2.p3">its official checkpoint was fine-tuned
 primarily on chest X-ray reports, which makes 3D CT out of
@@ -1860,14 +1864,14 @@ been validated on that kind of report.</p>
 and text metrics hide: report generators <span class="claim"
 src="2605.30984v2#S1.p2">converge to a small set of generic report
 templates instead of patient-specific
-reports</span><label id="note-80" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <a href="https://arxiv.org/html/2605.30984v2#S1.p2" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 1 Introduction">§1, ¶2</a>; <a href="https://arxiv.org/html/2605.30984v2#S5.SS1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse">§5.1, ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#S5.SS2.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.2 Template Collapse Suppresses Rare Findings Detection">§5.2, ¶1</a></span></span>.
+reports</span><label id="note-80" for="sn-171" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30984v2#S1.p2" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30984v2#S5.SS1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse">§5.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.30984v2#S5.SS2.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.2 Template Collapse Suppresses Rare Findings Detection">§5.2, ¶1</a></span></span>.
 Across the baselines they evaluate, <span class="claim"
 src="2605.30984v2#S5.SS1.p1">scores from natural-language-processing
 (NLP) metrics are high while macro-F1 stays below
-0.20</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>,
+0.20</span><sup class="sn-ref"><a href="#note-80" title="Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse">80b</a></sup>,
 with <span class="claim" src="2605.30984v2#S5.SS2.p1">high precision,
 low recall and near-zero recall for many infrequent
-findings</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>.
+findings</span><sup class="sn-ref"><a href="#note-80" title="Maye-Lasserre et al. 2026, Section 5.2 Template Collapse Suppresses Rare Findings Detection">80c</a></sup>.
 This is the report-generation counterpart of
 <a class="lec self" href="#decision-thresholds-and-f1-variants">§3</a>’s
 weighted F1: a system that says “normal” whenever unsure is rarely wrong
@@ -1883,7 +1887,7 @@ A clinical F1 of about 0.2 is therefore reachable on CT-RATE <em>without
 reading the scan</em>, from the prior over findings alone. Several
 published generators score near that floor: CT-CHAT’s macro-F1 is <span
 class="claim" src="2611.29167v1#S4.T2">0.174 in Rad-VL-JEPA’s
-evaluation</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>,
+evaluation</span><sup class="sn-ref"><a href="#note-73" title="Wang et al. 2026d, Table 2">73b</a></sup>,
 and <span class="claim" src="2605.30984v2#S5.SS4.p2">the end-to-end
 vision-language model (VLM) of Template Collapse stays flat at 0.184 to
 0.193 across
@@ -1949,10 +1953,10 @@ tabindex="0">data leakage</span> as <span class="claim"
 src="2207.07048v1#S2.SS1.p1">a spurious relationship between the inputs
 and the target that arises as an artefact of data collection, sampling
 or
-preprocessing</span><label id="note-85" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kapoor and Narayanan 2022</span>, <a href="https://arxiv.org/html/2207.07048v1#S2.SS1.p1" target="_blank" rel="noopener" title="Kapoor and Narayanan 2022, Section 2.1 Data leakage causes irreproducible results">§2.1, ¶1</a>; <a href="https://arxiv.org/html/2207.07048v1#S2.SS1.p4" target="_blank" rel="noopener" title="Kapoor and Narayanan 2022, Section 2.1 Data leakage causes irreproducible results">§2.1, ¶4</a></span></span>.
+preprocessing</span><label id="note-85" for="sn-183" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kapoor and Narayanan 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2207.07048v1#S2.SS1.p1" target="_blank" rel="noopener" title="Kapoor and Narayanan 2022, Section 2.1 Data leakage causes irreproducible results">§2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2207.07048v1#S2.SS1.p4" target="_blank" rel="noopener" title="Kapoor and Narayanan 2022, Section 2.1 Data leakage causes irreproducible results">§2.1, ¶4</a></span></span>.
 In their survey of reproducibility failures, <span class="claim"
 src="2207.07048v1#S2.SS1.p4">leakage was a pitfall in every field
-examined</span><sup class="sn-ref"><a href="#note-85" title="Same paper as note 85">85</a></sup>.
+examined</span><sup class="sn-ref"><a href="#note-85" title="Kapoor and Narayanan 2022, Section 2.1 Data leakage causes irreproducible results">85b</a></sup>.
 Several of their categories apply to the CT benchmarks.</p>
 <h3 id="selection-on-the-test-set">Selection on the test set</h3>
 <p>CT-RATE has no public test split. Its validation set serves as the
@@ -1975,7 +1979,7 @@ test-prompt-tuned
 estimate</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>.
 Jolia averages over prompts <span class="claim"
 src="2606.24570v2#S4.SS3.p1">to eliminate validation-based prompt
-selection</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>.</li>
+selection</span><sup class="sn-ref"><a href="#note-38" title="Khlaut et al. 2026a, Section 4.3 Zero-shot classification">38a</a></sup>.</li>
 <li><em>Thresholds.</em> CT-RATE’s thresholds use <span class="claim"
 src="2403.17834v5#Sx4.SSx7.p1">10% of each validation
 set</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>
@@ -2000,11 +2004,11 @@ validation</span><label id="note-88" for="sn-191" class="margin-toggle sidenote-
 class="claim" src="2611.38128v1#A4.p1">tests several readouts of the
 linear probe, including the class token, the average of the patch tokens
 and their concatenation, and reports the
-best</span><label id="note-89" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Khlaut et al. 2026b</span>, <a href="https://arxiv.org/html/2611.38128v1#A4.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Appendix D Finding classification">Appendix 4, ¶1</a>; <a href="https://arxiv.org/html/2611.38128v1#A1.T6" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Table 6">Table 6 (Appendix 1)</a></span></span>.
+best</span><label id="note-89" for="sn-192" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Khlaut et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.38128v1#A4.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Appendix D Finding classification">Appendix 4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.38128v1#A1.T6" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Table 6">Table 6 (Appendix 1)</a></span></span>.
 For CT-RATE, <span class="claim" src="2611.38128v1#A1.T6">with no
 separate validation split, the learning rate of its linear probe is
 selected on this set, for every
-model</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup>,
+model</span><sup class="sn-ref"><a href="#note-89" title="Khlaut et al. 2026b, Table 6">89b</a></sup>,
 and the set is the evaluation split. The text read does not say on which
 split the best readout is chosen.</li>
 </ul>
@@ -2028,10 +2032,10 @@ reports of test patients, has seen the test set. Most papers in this set
 state their precautions. VoxelFM states that <span class="claim"
 src="2604.04133v1#S4.SS1.p1">only the official training splits of
 CT-RATE and Merlin were used for
-pretraining</span><label id="note-90" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Moreno-Aguado et al. 2026</span>, <a href="https://arxiv.org/html/2604.04133v1#S4.SS1.p1" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 4.1 Dataset preparation">§4.1, ¶1</a>; <a href="https://arxiv.org/html/2604.04133v1#S4.T2" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Table 2">Table 2 (§4)</a></span></span>,
+pretraining</span><label id="note-90" for="sn-194" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Moreno-Aguado et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.04133v1#S4.SS1.p1" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 4.1 Dataset preparation">§4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.04133v1#S4.T2" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Table 2">Table 2 (§4)</a></span></span>,
 although its dataset table lists <span class="claim"
 src="2604.04133v1#S4.T2">CT-RATE with 25,692
-studies</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>,
+studies</span><sup class="sn-ref"><a href="#note-90" title="Moreno-Aguado et al. 2026, Table 2">90b</a></sup>,
 the size of the whole release. The two statements cannot both be
 literal, and the text does not resolve it. Jolia’s appendix lists the
 overlaps between corpora: <span class="claim"
@@ -2049,10 +2053,10 @@ test.</p>
 <p>Kapoor and Narayanan’s category L3.2 is <span class="claim"
 src="2207.07048v1#S2.SS4.p11">non-independence between training and test
 samples, in the extreme case the same people in
-both</span><label id="note-92" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kapoor and Narayanan 2022</span>, <a href="https://arxiv.org/html/2207.07048v1#S2.SS4.p11" target="_blank" rel="noopener" title="Kapoor and Narayanan 2022, Section 2.4 Towards a solution: A taxonomy of data leakage">§2.4, ¶11</a>; <a href="https://arxiv.org/html/2207.07048v1#S2.SS4.p6" target="_blank" rel="noopener" title="Kapoor and Narayanan 2022, Section 2.4 Towards a solution: A taxonomy of data leakage">§2.4, ¶6</a></span></span>,
+both</span><label id="note-92" for="sn-197" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kapoor and Narayanan 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2207.07048v1#S2.SS4.p11" target="_blank" rel="noopener" title="Kapoor and Narayanan 2022, Section 2.4 Towards a solution: A taxonomy of data leakage">§2.4, ¶11</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2207.07048v1#S2.SS4.p6" target="_blank" rel="noopener" title="Kapoor and Narayanan 2022, Section 2.4 Towards a solution: A taxonomy of data leakage">§2.4, ¶6</a></span></span>,
 and L1.4 is <span class="claim" src="2207.07048v1#S2.SS4.p6">duplicates
 that place the same data in training and
-test</span><sup class="sn-ref"><a href="#note-92" title="Same paper as note 92">92</a></sup>.
+test</span><sup class="sn-ref"><a href="#note-92" title="Kapoor and Narayanan 2022, Section 2.4 Towards a solution: A taxonomy of data leakage">92b</a></sup>.
 CT-RATE’s split is by patient, so the multiple reconstructions of one
 study stay on one side. Inside the test set, though, they are
 near-duplicates, which matters for the uncertainty
@@ -2082,7 +2086,7 @@ Second, evaluation inputs can contain information from the reference.
 ClinFusion’s reports are <span class="claim"
 src="2609.27511v2#S5.SS1.SSS2.p21">conditioned on the clinical
 indication and regions extracted from the reference
-report</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>:
+report</span><sup class="sn-ref"><a href="#note-77" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’">77a</a></sup>:
 this falls under Kapoor’s category L2, <span class="claim"
 src="2207.07048v1#S2.SS4.p7">features that should not be legitimately
 available</span><label id="note-95" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2207.07048v1#S2.SS4.p7" target="_blank" rel="noopener" title="paragraph S2.SS4.p7">Kapoor and Narayanan 2022, Section 2.4 Towards a solution: A taxonomy of data leakage</a></span></span>:
@@ -2448,9 +2452,9 @@ via<sup class="sn-ref"><a href="#note-96" title="Same paper as note 96">96</a></
 <ul>
 <li><span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p8">CT-CLIP’s
 original 0.7308 and
-0.7069</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
+0.7069</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2a</a></sup>,
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p9">its
-re-evaluation</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
+re-evaluation</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2b</a></sup>,
 <span class="claim" src="2501.14548v1#S4.T2">fVLM’s 16-label
 table</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>,
 <span class="claim" src="2611.23529v1#S3.T1">ORGANIC-3D’s re-evaluations
@@ -2466,26 +2470,26 @@ and <span class="claim" src="2611.23529v1#S3.T1">with long
 prompts</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.</li>
 <li><span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p10">Merlin
 with the “is present” / “No …”
-pair</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
+pair</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2d</a></sup>,
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p12">COLIPRI-CRM’s
 contrastive
-re-evaluation</span><label id="note-103" for="sn-244" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-244" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p12" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶12</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p15" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶15</a></span></span>
+re-evaluation</span><label id="note-103" for="sn-244" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-244" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p12" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶12</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p15" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">§5.1.1 (paragraph heading 1), ¶15</a></span></span>
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p12">with its
 short prompt
-templates</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>,
+templates</span><sup class="sn-ref"><a href="#note-103" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">103a</a></sup>,
 <span class="claim" src="2510.15042v3#S5.T2">its short-prompt result on
 16
 labels</span><label id="note-104" for="sn-246" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-246" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">Wald et al. 2025b, Table 2</a></span></span>,
 <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p15">Jolia
-re-evaluated</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>,
+re-evaluated</span><sup class="sn-ref"><a href="#note-103" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">103b</a></sup>,
 and <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p15">as
-reported</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>.</li>
+reported</span><sup class="sn-ref"><a href="#note-103" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">103b</a></sup>.</li>
 <li><span class="claim" src="2604.04133v1#S2.T1">VoxelFM’s probe
 table</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>
 with <span class="claim"
-src="2609.27511v2#S5.SS1.SSS1.Px1.p9">CT-CLIP’s</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
+src="2609.27511v2#S5.SS1.SSS1.Px1.p9">CT-CLIP’s</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2b</a></sup>,
 <span class="claim"
-src="2609.27511v2#S5.SS1.SSS1.Px1.p11">Merlin’s</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
+src="2609.27511v2#S5.SS1.SSS1.Px1.p11">Merlin’s</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2c</a></sup>,
 and <span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p16">VoxelFM’s
 F1</span><label id="note-105" for="sn-252" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-252" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p16" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p16">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>.</li>
 <li><span class="claim"
@@ -2506,7 +2510,7 @@ src="2510.15042v3#S5.T1">Merlin</span><sup class="sn-ref"><a href="#note-4" titl
 and <span class="claim"
 src="2510.15042v3#S5.T1">COLIPRI-CM</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>.</li>
 <li><span class="claim" src="2609.27511v2#S5.SS1.SSS1.Px1.p9">VocabFine
-re-evaluated</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
+re-evaluated</span><sup class="sn-ref"><a href="#note-2" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">2b</a></sup>,
 <span class="claim"
 src="2611.23529v1#S3.T1">COLIPRI-FT</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>,
 <span class="claim"
@@ -2516,7 +2520,7 @@ AUROC</span><label id="note-108" for="sn-264" class="margin-toggle sidenote-numb
 and <span class="claim"
 src="2611.29167v1#A3.T9">macro-F1</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>,
 and <span class="claim"
-src="2609.27511v2#S5.SS1.SSS1.Px1.p5">NV-Reason-CT</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.</li>
+src="2609.27511v2#S5.SS1.SSS1.Px1.p5">NV-Reason-CT</span><sup class="sn-ref"><a href="#note-47" title="Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’">47a</a></sup>.</li>
 </ul>
 <p>The Pillar-0 row is a <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p14">supervised classifier on frozen
@@ -2557,7 +2561,7 @@ Jolia</span><label id="note-110" for="sn-269" class="margin-toggle sidenote-numb
 evaluates on CT-RATE’s validation split, and scores CT-RATE with its
 native label taxonomy (<span class="claim"
 src="2611.38128v1#A1.T6">CT-RATE and Stanford use their native
-taxonomies</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup>).
+taxonomies</span><sup class="sn-ref"><a href="#note-89" title="Khlaut et al. 2026b, Table 6">89b</a></sup>).
 Its cross-centre table gives CT-RATE linear-probe AUCs of 86.89 for
 Jolia and 90.31 for Jolia 2 (AUC in percent, one table, one protocol),
 against 86.44 for Jolia in the Jolia paper. The paper takes the best of
@@ -2696,21 +2700,21 @@ probe</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4
 src="2611.20000v4#S1.T1">Pillar-0</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>,
 and <span class="claim" src="2609.27511v2#S5.SS3.SSS1.p1">NV-Reason-CT’s
 direct
-classification</span><label id="note-114" for="sn-290" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-290" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p1" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’">§5.3.1, ¶1</a>; <a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p7" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’">§5.3.1, ¶7</a></span></span>.
+classification</span><label id="note-114" for="sn-290" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-290" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p1" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’">§5.3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.27511v2#S5.SS3.SSS1.p7" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’">§5.3.1, ¶7</a></span></span>.
 Two cautions apply. The label mappings differ: the common one <span
 class="claim" src="2609.27511v2#S5.SS3.p1">excludes mosaic attenuation
 and merges the two calcification
-labels</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>,
+labels</span><sup class="sn-ref"><a href="#note-24" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation">24a</a></sup>,
 while <span class="claim" src="2609.27511v2#S5.SS3.p1">some studies use
 alternative 16-label
-mappings</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>,
+mappings</span><sup class="sn-ref"><a href="#note-24" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation">24a</a></sup>,
 and HLIP’s table, which follows fVLM’s setup, maps 15 CT-RATE labels
 onto 14 targets
 (<a class="lec self" href="#the-three-benchmarks">§1</a>), so the
 sources do not agree on how many targets fVLM’s mapping has. The “16” of
 the fVLM rows is fVLM’s own count. Pillar-0’s probe <span class="claim"
 src="2609.27511v2#S5.SS3.SSS1.p7">uses the common 16-label
-harmonisation</span><sup class="sn-ref"><a href="#note-114" title="Same paper as note 114">114</a></sup>.
+harmonisation</span><sup class="sn-ref"><a href="#note-114" title="Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’">114b</a></sup>.
 And the drop from CT-RATE to RAD-ChestCT differs by model: within
 ORGANIC-3D’s one protocol, CT-CLIP loses 10.7 points, COLIPRI 7.4, and
 Jolia 8.7 (short prompts, 10.1 with long prompts), while Merlin, low on
@@ -2834,7 +2838,7 @@ by construction.</p>
 <p>Sources:</p>
 <ul>
 <li><span class="claim" src="2406.06512v2#S2.SS1.p1">Merlin’s zero-shot
-F1</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.</li>
+F1</span><sup class="sn-ref"><a href="#note-28" title="Blankemeier et al. 2024, Section 2.1 Zero-shot Findings Classification">28c</a></sup>.</li>
 <li><span class="claim" src="2609.27511v2#S5.SS2.SSS1.p1">NV-Reason-CT’s
 balanced
 F1</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>,
@@ -2847,7 +2851,7 @@ probes</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">
 comparison with
 Merlin</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.</li>
 <li><span class="claim" src="2511.17803v1#S2.SS3.p1">Pillar-0’s RATE
-evaluation</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.</li>
+evaluation</span><sup class="sn-ref"><a href="#note-30" title="Agrawal et al. 2025b, Section 2.3 Pillar-0 Outperforms Foundation Models on External Test Sets">30b</a></sup>.</li>
 <li>ORGANIC-3D’s <span class="claim" src="2611.23529v1#S3.T1">two label
 sets</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>
 for <span class="claim"
@@ -2909,41 +2913,41 @@ probe and of report-generation training</h3>
 <span class="claim" src="2607.22771v3#abstract">made by fine-tuning
 every candidate through the full language model and comparing downstream
 scores, an enormously expensive
-search</span><label id="note-117" for="sn-315" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-315" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026b</span>, <a href="https://arxiv.org/html/2607.22771v3#abstract" target="_blank" rel="noopener" title="Liang et al. 2026b, abstract">abstract</a>; <a href="https://arxiv.org/html/2607.22771v3#S1.p3" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 1 Introduction">§1, ¶3</a>; <a href="https://arxiv.org/html/2607.22771v3#S5.SS7.p1" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 5.7 Cost">§5.7, ¶1</a></span></span>.
+search</span><label id="note-117" for="sn-315" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-315" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.22771v3#abstract" target="_blank" rel="noopener" title="Liang et al. 2026b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.22771v3#S1.p3" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 1 Introduction">§1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.22771v3#S5.SS7.p1" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 5.7 Cost">§5.7, ¶1</a></span></span>.
 CheapCT instead <span class="claim" src="2607.22771v3#S1.p3">probes nine
 encoder variants on CT-RATE, each probe trained in
-minutes</span><sup class="sn-ref"><a href="#note-117" title="Same paper as note 117">117</a></sup>:
+minutes</span><sup class="sn-ref"><a href="#note-117" title="Liang et al. 2026b, Section 1 Introduction">117b</a></sup>:
 <span class="claim" src="2607.22771v3#S5.SS7.p1">a probe trains in 14
 seconds on one
-encoder</span><sup class="sn-ref"><a href="#note-117" title="Same paper as note 117">117</a></sup>,
+encoder</span><sup class="sn-ref"><a href="#note-117" title="Liang et al. 2026b, Section 5.7 Cost">117c</a></sup>,
 while <span class="claim" src="2607.22771v3#S5.SS7.p1">report generation
 runs 10.7 GPU-hours on the same
-encoder</span><sup class="sn-ref"><a href="#note-117" title="Same paper as note 117">117</a></sup>.</p>
+encoder</span><sup class="sn-ref"><a href="#note-117" title="Liang et al. 2026b, Section 5.7 Cost">117c</a></sup>.</p>
 <h3 id="forecast-accuracy-of-probes">Forecast accuracy of probes</h3>
 <p>CheapCT <span class="claim" src="2607.22771v3#S4.SS3.p2">correlates
 the probe’s score with the report-generation score across the
-encoders</span><label id="note-118" for="sn-319" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-319" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026b</span>, <a href="https://arxiv.org/html/2607.22771v3#S4.SS3.p2" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 4.3 Measuring forecast agreement">§4.3, ¶2</a>; <a href="https://arxiv.org/html/2607.22771v3#S4.SS3.p1" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 4.3 Measuring forecast agreement">§4.3, ¶1</a>; <a href="https://arxiv.org/html/2607.22771v3#S5.SS1.p2" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 5.1 Forecast agreement">§5.1, ¶2</a>; <a href="https://arxiv.org/html/2607.22771v3#S5.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 5.2 Across backbones">§5.2, ¶1</a>; <a href="https://arxiv.org/html/2607.22771v3#S6.p2" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 6 Discussion">§6, ¶2</a></span></span>,
+encoders</span><label id="note-118" for="sn-319" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-319" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.22771v3#S4.SS3.p2" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 4.3 Measuring forecast agreement">§4.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.22771v3#S4.SS3.p1" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 4.3 Measuring forecast agreement">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.22771v3#S5.SS1.p2" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 5.1 Forecast agreement">§5.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2607.22771v3#S5.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 5.2 Across backbones">§5.2, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2607.22771v3#S6.p2" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 6 Discussion">§6, ¶2</a></span></span>,
 using <span class="claim" src="2607.22771v3#S4.SS3.p1">CE-F1 and GREEN
 as the downstream
-scores</span><sup class="sn-ref"><a href="#note-118" title="Same paper as note 118">118</a></sup>.
+scores</span><sup class="sn-ref"><a href="#note-118" title="Liang et al. 2026b, Section 4.3 Measuring forecast agreement">118b</a></sup>.
 The probe <span class="claim" src="2607.22771v3#S5.SS1.p2">tracks CE-F1
 at Spearman ρ = 0.90 and Pearson r =
-0.99</span><sup class="sn-ref"><a href="#note-118" title="Same paper as note 118">118</a></sup>
+0.99</span><sup class="sn-ref"><a href="#note-118" title="Liang et al. 2026b, Section 5.1 Forecast agreement">118c</a></sup>
 and <span class="claim" src="2607.22771v3#S5.SS1.p2">GREEN at ρ = 0.97,
 r =
-0.83</span><sup class="sn-ref"><a href="#note-118" title="Same paper as note 118">118</a></sup>,
+0.83</span><sup class="sn-ref"><a href="#note-118" title="Liang et al. 2026b, Section 5.1 Forecast agreement">118c</a></sup>,
 and the ranking holds <span class="claim"
 src="2607.22771v3#S5.SS2.p1">on all four language-model backbones, at ρ
 = 0.83 to
-0.93</span><sup class="sn-ref"><a href="#note-118" title="Same paper as note 118">118</a></sup>:
+0.93</span><sup class="sn-ref"><a href="#note-118" title="Liang et al. 2026b, Section 5.2 Across backbones">118d</a></sup>:
 <span class="claim" src="2607.22771v3#S6.p2">the absolute scores move,
 but the encoder ranking does
-not</span><sup class="sn-ref"><a href="#note-118" title="Same paper as note 118">118</a></sup>.</p>
+not</span><sup class="sn-ref"><a href="#note-118" title="Liang et al. 2026b, Section 6 Discussion">118e</a></sup>.</p>
 <p>Two qualifications apply. The first is the paper’s own, that nine
 encoders are few: <span class="claim" src="2607.22771v3#S5.SS1.p4">a
 permutation test rejects chance at p &lt; 0.001, with a wide interval at
 nine
-encoders</span><label id="note-119" for="sn-325" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-325" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026b</span>, <a href="https://arxiv.org/html/2607.22771v3#S5.SS1.p4" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 5.1 Forecast agreement">§5.1, ¶4</a>; <a href="https://arxiv.org/html/2607.22771v3#S2.p2" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 2 Related Work">§2, ¶2</a>; <a href="https://arxiv.org/html/2607.22771v3#S6.p3" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 6 Discussion">§6, ¶3</a></span></span>.
+encoders</span><label id="note-119" for="sn-325" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-325" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.22771v3#S5.SS1.p4" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 5.1 Forecast agreement">§5.1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.22771v3#S2.p2" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 2 Related Work">§2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.22771v3#S6.p3" target="_blank" rel="noopener" title="Liang et al. 2026b, Section 6 Discussion">§6, ¶3</a></span></span>.
 For a Spearman correlation of 0.90 on nine points, a Fisher-transformed
 95% interval runs from roughly 0.6 to 0.98 (our derivation, using the
 Fisher approximation
@@ -2953,10 +2957,10 @@ correlation widen it, with a lower end near 0.5). The second comes from
 the earlier probing literature CheapCT cites, outside CT: there, <span
 class="claim" src="2607.22771v3#S2.p2">the correlation weakens for
 self-supervised models and off-distribution
-tasks</span><sup class="sn-ref"><a href="#note-119" title="Same paper as note 119">119</a></sup>.
+tasks</span><sup class="sn-ref"><a href="#note-119" title="Liang et al. 2026b, Section 2 Related Work">119b</a></sup>.
 The authors’ own framing is that <span class="claim"
 src="2607.22771v3#S6.p3">the probe is a forecast, not a replacement for
-fine-tuning</span><sup class="sn-ref"><a href="#note-119" title="Same paper as note 119">119</a></sup>.</p>
+fine-tuning</span><sup class="sn-ref"><a href="#note-119" title="Liang et al. 2026b, Section 6 Discussion">119c</a></sup>.</p>
 <h3 id="encoder-differences-under-a-fixed-report-generator">Encoder
 differences under a fixed report generator</h3>
 <p>A forecast of the <em>ranking</em> can be right while the
@@ -3117,7 +3121,7 @@ encoder on CT-RATE, at chance for the side of a
 finding</span><label id="note-122" for="sn-335" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-335" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px3.p1">Liu et al. 2026b, Section 4.3 ORGANIC-3D Encoders, ‘Accuracy does not imply alignment’</a></span></span>.
 Hidden stratification <span class="claim" src="1909.12475v2#S1.p4">can
 produce differences of up to 20% on clinically important
-subsets</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>
+subsets</span><sup class="sn-ref"><a href="#note-65" title="Oakden-Rayner et al. 2019, Section 1 Introduction">65b</a></sup>
 that a macro-AUROC hides. Grounding, size, severity, and subset
 performance (small nodules, rare findings, specific scanners) need
 benchmarks of their own.</p>
@@ -3349,6 +3353,6 @@ differences), and (viii) the number of seeds.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.13 · 2026-12-09 · 288 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.14 · 2026-12-09 · 288 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -238,6 +238,10 @@ nav.lecnav .next { text-align: right; }
 a.lec, a.ext { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a.lec:hover, a.ext:hover { text-decoration-thickness: 2px; }
 nav.lecnav a.lec { text-decoration: none; }
+/* a note that lists several places of one paper: each place has a letter, shown on its marker in the text */
+.sidenote-number.merged::after { content: counter(sidenote) "a"; }
+.sidenote .pl { font: 600 0.7rem var(--sans); color: var(--accent); margin-left: 0.15em; }
+sup.sn-ref a { text-decoration: none; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -425,7 +429,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Pretraining 3D CT encoders</h1>
 <p class="subtitle">report alignment, masked modelling and organ-level grounding</p>
-<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-preprocessing/index.html">P1.1 Preprocessing</a>. <strong>Looks ahead to</strong> <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a>. <strong>Cited by</strong> <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a> · <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a> · <a class="lec" href="../p2-3-region-tokens/index.html">P2.3 Region tokens</a> · <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a> · <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-3-agents/index.html">P4.3 Agents</a> · <a class="lec" href="../p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a>.</p></details>
 <p><em>Reading time about 75 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -872,10 +876,10 @@ tabindex="0">negatives</span>. Wang and Liu showed that <span
 class="claim" src="2012.09740v2#abstract">the contrastive loss is
 hardness-aware, and the temperature controls the strength of the penalty
 on hard
-negatives</span><label id="note-11" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang and Liu 2020</span>, <a href="https://arxiv.org/html/2012.09740v2#abstract" target="_blank" rel="noopener" title="Wang and Liu 2020, abstract">abstract</a>; <a href="https://arxiv.org/html/2012.09740v2#S1.p3" target="_blank" rel="noopener" title="Wang and Liu 2020, Section 1 Introduction">§1, ¶3</a></span></span>,
+negatives</span><label id="note-11" for="sn-14" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang and Liu 2020</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2012.09740v2#abstract" target="_blank" rel="noopener" title="Wang and Liu 2020, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2012.09740v2#S1.p3" target="_blank" rel="noopener" title="Wang and Liu 2020, Section 1 Introduction">§1, ¶3</a></span></span>,
 and named the consequence: <span class="claim"
 src="2012.09740v2#S1.p3">a uniformity–tolerance
-dilemma</span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup>.
+dilemma</span><sup class="sn-ref"><a href="#note-11" title="Wang and Liu 2020, Section 1 Introduction">11b</a></sup>.
 A low temperature spreads the embeddings evenly and separates
 everything, including inputs that are semantically alike; a higher one
 tolerates semantically similar inputs staying
@@ -938,10 +942,10 @@ scan, so a GPU fits only a few scans. COLIPRI’s authors set out the gap:
 <span class="claim" src="2510.15042v3#Pt0.A2.SS1.SSSx3.p1">natural-image
 contrastive learning uses batches such as 32k, while 3D segmentation
 trains with a batch size of
-two</span><label id="note-18" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wald et al. 2025b</span>, <a href="https://arxiv.org/html/2510.15042v3#Pt0.A2.SS1.SSSx3.p1" target="_blank" rel="noopener" title="Wald et al. 2025b, Appendix 0.B Extended methods and ablations, ‘Other ablations’">Appendix 0.B Extended methods and ablations, ‘Other ablations’</a>; <a href="https://arxiv.org/html/2510.15042v3#S1.p3" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 1 Introduction">§1, ¶3</a></span></span>,
+two</span><label id="note-18" for="sn-23" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wald et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.15042v3#Pt0.A2.SS1.SSSx3.p1" target="_blank" rel="noopener" title="Wald et al. 2025b, Appendix 0.B Extended methods and ablations, ‘Other ablations’">Appendix 0.B Extended methods and ablations, ‘Other ablations’</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.15042v3#S1.p3" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 1 Introduction">§1, ¶3</a></span></span>,
 and <span class="claim" src="2510.15042v3#S1.p3">public 3D image–report
 datasets total about 78k pairs, against 400 million for
-CLIP</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.
+CLIP</span><sup class="sn-ref"><a href="#note-18" title="Wald et al. 2025b, Section 1 Introduction">18b</a></sup>.
 The batch sizes of published 3D encoders, mostly chest and body CT:</p>
 <ul>
 <li>CT-CLIP, the first CT-RATE model, <span class="claim"
@@ -962,14 +966,14 @@ point)<label id="note-22" for="sn-28" class="margin-toggle sidenote-number"></la
 <li>HLIP: for its brain MRI and head CT data, <span class="claim"
 src="2505.21862v3#S3.SS2.p6">batch 256 on 8 L40 GPUs, with 25% patch
 dropout as regularisation and
-acceleration</span><label id="note-23" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2025a</span>, <a href="https://arxiv.org/html/2505.21862v3#S3.SS2.p6" target="_blank" rel="noopener" title="Zhao et al. 2025a, Section 3.2 Implementation">§3.2, ¶6</a>; <a href="https://arxiv.org/html/2505.21862v3#S4.SS3.p1" target="_blank" rel="noopener" title="Zhao et al. 2025a, Section 4.3 Chest CT">§4.3, ¶1</a>; <a href="https://arxiv.org/html/2505.21862v3#S4.SS4.p5" target="_blank" rel="noopener" title="Zhao et al. 2025a, Section 4.4 Ablation Study">§4.4, ¶5</a></span></span>.
+acceleration</span><label id="note-23" for="sn-29" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.21862v3#S3.SS2.p6" target="_blank" rel="noopener" title="Zhao et al. 2025a, Section 3.2 Implementation">§3.2, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.21862v3#S4.SS3.p1" target="_blank" rel="noopener" title="Zhao et al. 2025a, Section 4.3 Chest CT">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2505.21862v3#S4.SS4.p5" target="_blank" rel="noopener" title="Zhao et al. 2025a, Section 4.4 Ablation Study">§4.4, ¶5</a></span></span>.
 On CT-RATE, <span class="claim" src="2505.21862v3#S4.SS3.p1">batch 512
 on 4 A40 GPUs, under 6
-hours</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
+hours</span><sup class="sn-ref"><a href="#note-23" title="Zhao et al. 2025a, Section 4.3 Chest CT">23b</a></sup>.
 Its authors report that <span class="claim"
 src="2505.21862v3#S4.SS4.p5">3D language-image pretraining still
 benefits from larger batches, where earlier work used about
-48</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.</li>
+48</span><sup class="sn-ref"><a href="#note-23" title="Zhao et al. 2025a, Section 4.4 Ablation Study">23c</a></sup>.</li>
 <li>Pillar-0: <span class="claim"
 src="2511.17803v1#A1.SS0.SSS2.Px4.p3">an effective batch of up to 256,
 by accumulating features from 8 mini-batches into one similarity
@@ -989,14 +993,14 @@ HLIP’s patch dropout is the same device. ECT-CLIP takes the asymmetry
 furthest: it starts from the observation that <span class="claim"
 src="acl_2026.emnlp-main.991#p4">3D pretraining is constrained by memory
 for high-resolution volumes and for large contrastive
-batches</span><label id="note-27" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">ECT-CLIP (EMNLP 2026)</span>, <a href="https://aclanthology.org/2026.emnlp-main.991.pdf" target="_blank" rel="noopener" title="ECT-CLIP (EMNLP 2026), abstract">abstract</a>; <a href="https://aclanthology.org/2026.emnlp-main.991.pdf" target="_blank" rel="noopener" title="ECT-CLIP (EMNLP 2026), Section 1 Introduction">Section 1 Introduction</a></span></span>,
+batches</span><label id="note-27" for="sn-35" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">ECT-CLIP (EMNLP 2026)</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2026.emnlp-main.991.pdf" target="_blank" rel="noopener" title="ECT-CLIP (EMNLP 2026), abstract">abstract</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2026.emnlp-main.991.pdf" target="_blank" rel="noopener" title="ECT-CLIP (EMNLP 2026), Section 1 Introduction">Section 1 Introduction</a></span></span>,
 and <span class="claim" src="acl_2026.emnlp-main.991#p11">freezes the
 text encoder, precomputes all text embeddings, fixes the image
 micro-batch at 1 and draws many cached text negatives per
-micro-batch</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>;
+micro-batch</span><sup class="sn-ref"><a href="#note-27" title="ECT-CLIP (EMNLP 2026), Section 1 Introduction">27b</a></sup>;
 <span class="claim" src="acl_2026.emnlp-main.991#p13">trained on one RTX
 4090, it reports zero-shot AUROC of 83.4% on CT-RATE and 75.0% on
-RAD-ChestCT</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>.
+RAD-ChestCT</span><sup class="sn-ref"><a href="#note-27" title="ECT-CLIP (EMNLP 2026), Section 1 Introduction">27b</a></sup>.
 SPECTRE does the distributed version: <span class="claim"
 src="2511.17209v2#S4.SS2.p2">text embeddings are shuffled across devices
 while image embeddings stay
@@ -1006,7 +1010,7 @@ local</span><label id="note-28" for="sn-38" class="margin-toggle sidenote-number
 in mind. COLIPRI states that its ablation <span class="claim"
 src="2510.15042v3#Pt0.A2.SS1.SSSx3.p1">trades larger batches against
 fewer iterations while keeping the number of seen samples
-identical</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.
+identical</span><sup class="sn-ref"><a href="#note-18" title="Wald et al. 2025b, Appendix 0.B Extended methods and ablations, ‘Other ablations’">18a</a></sup>.
 For its two main settings the table agrees: at 2 million samples, <span
 class="claim" src="2510.15042v3#Pt0.A2.T4">batch 8 for 250k steps gives
 R@5 22.64, probing AUROC 83.11 and short-prompt zero-shot AUROC
@@ -1038,10 +1042,10 @@ a fixed sample budget can be read from the texts we have.</p>
 <p>SigLIP replaces the softmax with a per-pair logistic loss: <span
 class="claim" src="2303.15343v4#p2">the sigmoid loss operates on each
 image–text pair alone and needs no global normalisation over the
-batch</span><label id="note-30" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhai et al. 2023a</span>, <a href="https://arxiv.org/html/2303.15343v4#p2" target="_blank" rel="noopener" title="Zhai et al. 2023a, abstract">¶2</a>; <a href="https://arxiv.org/html/2303.15343v4#p27" target="_blank" rel="noopener" title="Zhai et al. 2023a, 3.2. Sigmoid loss for language image pre-training">¶27</a></span></span>,
+batch</span><label id="note-30" for="sn-44" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhai et al. 2023a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2303.15343v4#p2" target="_blank" rel="noopener" title="Zhai et al. 2023a, abstract">¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2303.15343v4#p27" target="_blank" rel="noopener" title="Zhai et al. 2023a, 3.2. Sigmoid loss for language image pre-training">¶27</a></span></span>,
 with <span class="claim" src="2303.15343v4#p27">a learnable bias,
 initialised to −10, to offset the imbalance from the many
-negatives</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.
+negatives</span><sup class="sn-ref"><a href="#note-30" title="Zhai et al. 2023a, 3.2. Sigmoid loss for language image pre-training">30b</a></sup>.
 Its loss for one pair is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><mi>τ</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log\big(1 + \exp(-y_{ij}(s_{ij}/\tau + b))\big)</annotation></semantics></math>,
 with
@@ -1077,41 +1081,41 @@ This is one ablation in one setting, so neither choice is settled for
 <p>The report encoder decides what in the report can be aligned at all.
 CT-CLIP uses <span class="claim" src="2403.17834v5#Sx4.SSx4.p1">CXR-Bert
 as text
-encoder</span><label id="note-33" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hamamci et al. 2024b</span>, <a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx4.p1" target="_blank" rel="noopener" title="Hamamci et al. 2024b, Developing the CT-CLIP model">unnumbered section 4.4, ¶1</a>; <a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx4.p3" target="_blank" rel="noopener" title="Hamamci et al. 2024b, Developing the CT-CLIP model">unnumbered section 4.4, ¶3</a></span></span>,
+encoder</span><label id="note-33" for="sn-51" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hamamci et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx4.p1" target="_blank" rel="noopener" title="Hamamci et al. 2024b, Developing the CT-CLIP model">unnumbered section 4.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx4.p3" target="_blank" rel="noopener" title="Hamamci et al. 2024b, Developing the CT-CLIP model">unnumbered section 4.4, ¶3</a></span></span>,
 a radiology BERT that BioViL introduced (<span class="claim"
 src="2204.09817v4#S1.F1">CXR-BERT</span><label id="note-34" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.09817v4#S1.F1" target="_blank" rel="noopener" title="paragraph S1.F1">Boecking et al. 2022, Figure 1</a></span></span>),
 <span class="claim" src="2403.17834v5#Sx4.SSx4.p3">with input up to 512
-tokens</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-33" title="Hamamci et al. 2024b, Developing the CT-CLIP model">33b</a></sup>.
 Long reports overflow such windows: in Merlin’s data, <span
 class="claim" src="2406.06512v2#S2.F4">21% of findings sections exceed
 512
-tokens</span><label id="note-35" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Blankemeier et al. 2024</span>, <a href="https://arxiv.org/html/2406.06512v2#S2.F4" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Figure 4">Figure 4 (§2)</a>; <a href="https://arxiv.org/html/2406.06512v2#S4.SS2.p5" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 4.2 Vision-Language-EHR Model">§4.2, ¶5</a></span></span>,
+tokens</span><label id="note-35" for="sn-54" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Blankemeier et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.06512v2#S2.F4" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Figure 4">Figure 4 (§2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.06512v2#S4.SS2.p5" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 4.2 Vision-Language-EHR Model">§4.2, ¶5</a></span></span>,
 so Merlin uses <span class="claim" src="2406.06512v2#S4.SS2.p5">a
 clinical Longformer with a 4,096-token
-context</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>.
+context</span><sup class="sn-ref"><a href="#note-35" title="Blankemeier et al. 2024, Section 4.2 Vision-Language-EHR Model">35b</a></sup>.
 HLIP uses <span class="claim"
 src="2505.21862v3#S3.SS2.p3">PubMedBERT</span><label id="note-36" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.21862v3#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Zhao et al. 2025a, Section 3.2 Implementation</a></span></span>
 for brain MRI and head CT, and CXR-BERT on CT-RATE, where it is also
 <span class="claim" src="2505.21862v3#S4.SS3.p1">trained without patch
-dropout</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.</p>
+dropout</span><sup class="sn-ref"><a href="#note-23" title="Zhao et al. 2025a, Section 4.3 Chest CT">23b</a></sup>.</p>
 <p>Recent encoders replace a small trainable text model with a large
 pretrained one, often frozen. Pillar-0’s <span class="claim"
 src="2511.17803v1#A1.SS0.SSS2.Px4.p2">text encoder is a frozen
 Qwen3-Embedding-8B, far larger than its 79M vision encoder, an
 “asymmetric” contrastive
-setup</span><label id="note-37" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Agrawal et al. 2025b</span>, <a href="https://arxiv.org/html/2511.17803v1#A1.SS0.SSS2.Px4.p2" target="_blank" rel="noopener" title="Agrawal et al. 2025b, A.0 Pillar-0, ‘Pretraining pipeline’">Appendix 1.2 (paragraph heading 4), ¶2</a>; <a href="https://arxiv.org/html/2511.17803v1#S2.SS6.p4" target="_blank" rel="noopener" title="Agrawal et al. 2025b, Section 2.6 Ablation Study">§2.6, ¶4</a></span></span>.
+setup</span><label id="note-37" for="sn-58" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Agrawal et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.17803v1#A1.SS0.SSS2.Px4.p2" target="_blank" rel="noopener" title="Agrawal et al. 2025b, A.0 Pillar-0, ‘Pretraining pipeline’">Appendix 1.2 (paragraph heading 4), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.17803v1#S2.SS6.p4" target="_blank" rel="noopener" title="Agrawal et al. 2025b, Section 2.6 Ablation Study">§2.6, ¶4</a></span></span>.
 In its ablation, <span class="claim" src="2511.17803v1#S2.SS6.p4">Qwen3
 gives a much stronger correlation between contrastive training loss and
 downstream performance than
-RoBERTa-Base</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>
+RoBERTa-Base</span><sup class="sn-ref"><a href="#note-37" title="Agrawal et al. 2025b, Section 2.6 Ablation Study">37b</a></sup>
 and <span class="claim" src="2511.17803v1#S2.SS6.p4">raises downstream
 AUROC from 76.6 to
-82.2</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>;
+82.2</span><sup class="sn-ref"><a href="#note-37" title="Agrawal et al. 2025b, Section 2.6 Ablation Study">37b</a></sup>;
 the ablation is on the abdominal Merlin data, not chest CT. A frozen
 text encoder also makes ECT-CLIP’s caching possible, and ECT-CLIP <span
 class="claim" src="acl_2026.emnlp-main.991#p4">fuses several frozen
 medical text
-encoders</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>.
+encoders</span><sup class="sn-ref"><a href="#note-27" title="ECT-CLIP (EMNLP 2026), abstract">27a</a></sup>.
 SPECTRE and FlexiCT use the smaller Qwen3-Embedding-0.6B, SPECTRE
 adapting it with <span class="term"
 data-def="Low-rank adaptation: fine-tuning a large network by learning small low-rank updates to some of its weight matrices while the rest stay frozen."
@@ -1129,22 +1133,22 @@ reports</h3>
 <p>Merlin adds structured labels: <span class="claim"
 src="2406.06512v2#S2.F1">diagnosis codes from the electronic health
 record, trained with binary cross-entropy, alongside an InfoNCE loss on
-reports</span><label id="note-39" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Blankemeier et al. 2024</span>, <a href="https://arxiv.org/html/2406.06512v2#S2.F1" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Figure 1">Figure 1 (§2)</a>; <a href="https://arxiv.org/html/2406.06512v2#S4.SS2.p3" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 4.2 Vision-Language-EHR Model">§4.2, ¶3</a>; <a href="https://arxiv.org/html/2406.06512v2#S3.p5" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 3 Discussion">§3, ¶5</a>; <a href="https://arxiv.org/html/2406.06512v2#S2.SS3.p3" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 2.3 Zero-shot Cross-Modal Retrieval">§2.3, ¶3</a>; <a href="https://arxiv.org/html/2406.06512v2#S2.SS7.p4" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 2.7 Alternative Architecture Experiments">§2.7, ¶4</a></span></span>,
+reports</span><label id="note-39" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Blankemeier et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.06512v2#S2.F1" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Figure 1">Figure 1 (§2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.06512v2#S4.SS2.p3" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 4.2 Vision-Language-EHR Model">§4.2, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.06512v2#S3.p5" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 3 Discussion">§3, ¶5</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2406.06512v2#S2.SS3.p3" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 2.3 Zero-shot Cross-Modal Retrieval">§2.3, ¶3</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2406.06512v2#S2.SS7.p4" target="_blank" rel="noopener" title="Blankemeier et al. 2024, Section 2.7 Alternative Architecture Experiments">§2.7, ¶4</a></span></span>,
 using <span class="claim" src="2406.06512v2#S4.SS2.p3">16,553
 International Classification of Diseases (ICD) codes mapped to 1,692
-phenotypes</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
+phenotypes</span><sup class="sn-ref"><a href="#note-39" title="Blankemeier et al. 2024, Section 4.2 Vision-Language-EHR Model">39b</a></sup>.
 Its ablation separates the two sources: <span class="claim"
 src="2406.06512v2#S3.p5">report-only contrastive pretraining accounts
 for the vast majority of the gains, and the EHR codes add a modest
-improvement</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>;
+improvement</span><sup class="sn-ref"><a href="#note-39" title="Blankemeier et al. 2024, Section 3 Discussion">39c</a></sup>;
 <span class="claim" src="2406.06512v2#S2.SS3.p3">the best variant
 trained codes and reports together (multi-task) rather than in
-stages</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
+stages</span><sup class="sn-ref"><a href="#note-39" title="Blankemeier et al. 2024, Section 2.3 Zero-shot Cross-Modal Retrieval">39d</a></sup>.
 Its authors also report that <span class="claim"
 src="2406.06512v2#S2.SS7.p4">3D vision-only models, trained from scratch
 or with self-supervised pretraining, had a 41.1% relative decrease in F1
 on findings classification compared with Merlin, with all training
-data</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>,
+data</span><sup class="sn-ref"><a href="#note-39" title="Blankemeier et al. 2024, Section 2.7 Alternative Architecture Experiments">39e</a></sup>,
 in their linear-probe experiments. The comparison bears on
 <a class="lec self" href="#masked-image-modelling">§3</a>–5, but the
 image-only models in it are the authors’ own baselines.</p>
@@ -1256,12 +1260,12 @@ negatives, and it adds false negatives in the same proportion. fVLM
 makes the point for whole scans and for organs: <span class="claim"
 src="2501.14548v1#S3.SS3.p2">normal scans are rare at scan level, 0.2%
 in its MedVL-CT69K
-data</span><label id="note-44" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shui et al. 2025</span>, <a href="https://arxiv.org/html/2501.14548v1#S3.SS3.p2" target="_blank" rel="noopener" title="Shui et al. 2025, Section 3.3 Reducing false negatives in image-report pairs">§3.3, ¶2</a>; <a href="https://arxiv.org/html/2501.14548v1#S3.SS3.p3" target="_blank" rel="noopener" title="Shui et al. 2025, Section 3.3 Reducing false negatives in image-report pairs">§3.3, ¶3</a></span></span>,
+data</span><label id="note-44" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shui et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.14548v1#S3.SS3.p2" target="_blank" rel="noopener" title="Shui et al. 2025, Section 3.3 Reducing false negatives in image-report pairs">§3.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.14548v1#S3.SS3.p3" target="_blank" rel="noopener" title="Shui et al. 2025, Section 3.3 Reducing false negatives in image-report pairs">§3.3, ¶3</a></span></span>,
 but at organ level normal anatomy is common, and <span class="claim"
 src="2501.14548v1#S3.SS3.p3">two patients’ pancreas descriptions can
 describe the same pathology although the patients differ overall, so
 pushing them apart is
-unreasonable</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+unreasonable</span><sup class="sn-ref"><a href="#note-44" title="Shui et al. 2025, Section 3.3 Reducing false negatives in image-report pairs">44b</a></sup>.
 Decomposing reports by organ
 (<a class="lec self" href="#organ--and-concept-level-grounding">§6</a>)
 multiplies the false negatives it was meant to avoid, unless the target
@@ -1272,31 +1276,31 @@ target misspecification and two training failures</h3>
 <p>Of the papers read here, CorLIP analyses the problem most fully.
 Radiology CLIP <span class="claim" src="2611.24016v1#S1.p1">inherits a
 paired-identity assumption: within a batch, the paired text is the only
-positive</span><label id="note-45" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2026</span>, <a href="https://arxiv.org/html/2611.24016v1#S1.p1" target="_blank" rel="noopener" title="Gao et al. 2026, Section 1 Introduction">§1, ¶1</a>; <a href="https://arxiv.org/html/2611.24016v1#S1.p2" target="_blank" rel="noopener" title="Gao et al. 2026, Section 1 Introduction">§1, ¶2</a>; <a href="https://arxiv.org/html/2611.24016v1#S2.p2" target="_blank" rel="noopener" title="Gao et al. 2026, Section 2 Observations">§2, ¶2</a>; <a href="https://arxiv.org/html/2611.24016v1#S2.p3" target="_blank" rel="noopener" title="Gao et al. 2026, Section 2 Observations">§2, ¶3</a>; <a href="https://arxiv.org/html/2611.24016v1#S2.p4" target="_blank" rel="noopener" title="Gao et al. 2026, Section 2 Observations">§2, ¶4</a>; <a href="https://arxiv.org/html/2611.24016v1#S2.p5" target="_blank" rel="noopener" title="Gao et al. 2026, Section 2 Observations">§2, ¶5</a>; <a href="https://arxiv.org/html/2611.24016v1#S1.p5" target="_blank" rel="noopener" title="Gao et al. 2026, Section 1 Introduction">§1, ¶5</a></span></span>.
+positive</span><label id="note-45" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.24016v1#S1.p1" target="_blank" rel="noopener" title="Gao et al. 2026, Section 1 Introduction">§1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.24016v1#S1.p2" target="_blank" rel="noopener" title="Gao et al. 2026, Section 1 Introduction">§1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.24016v1#S2.p2" target="_blank" rel="noopener" title="Gao et al. 2026, Section 2 Observations">§2, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.24016v1#S2.p3" target="_blank" rel="noopener" title="Gao et al. 2026, Section 2 Observations">§2, ¶3</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2611.24016v1#S2.p4" target="_blank" rel="noopener" title="Gao et al. 2026, Section 2 Observations">§2, ¶4</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2611.24016v1#S2.p5" target="_blank" rel="noopener" title="Gao et al. 2026, Section 2 Observations">§2, ¶5</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2611.24016v1#S1.p5" target="_blank" rel="noopener" title="Gao et al. 2026, Section 1 Introduction">§1, ¶5</a></span></span>.
 Its authors document <span class="claim" src="2611.24016v1#S1.p2">two
 failure modes: zero-shot performance rises and then falls while the
 training loss keeps decreasing; and at large batch sizes, training fails
 to learn, with AUC near random and loss near log
-B</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.
+B</span><sup class="sn-ref"><a href="#note-45" title="Gao et al. 2026, Section 1 Introduction">45b</a></sup>.
 On MIMIC-CXR, <span class="claim" src="2611.24016v1#S2.p2">at batch 1024
 AUC stays near random and the loss close to log B
-throughout</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>,
+throughout</span><sup class="sn-ref"><a href="#note-45" title="Gao et al. 2026, Section 2 Observations">45c</a></sup>,
 while <span class="claim" src="2611.24016v1#S2.p3">a supervised
 classifier on the same data and backbone shows no late-training
-degradation</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>,
+degradation</span><sup class="sn-ref"><a href="#note-45" title="Gao et al. 2026, Section 2 Observations">45d</a></sup>,
 which argues against ordinary overfitting as the sole explanation. Their
 explanation is structural: radiology pairs have <span class="claim"
 src="2611.24016v1#S2.p4">a fixed anatomy, finding states drawn from a
 small clinical vocabulary, and reports that bundle assertions about many
 such
-states</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>,
+states</span><sup class="sn-ref"><a href="#note-45" title="Gao et al. 2026, Section 2 Observations">45e</a></sup>,
 which they isolate in <span class="claim" src="2611.24016v1#S2.p5">a
 synthetic testbed that keeps only these structural
-ingredients</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.
+ingredients</span><sup class="sn-ref"><a href="#note-45" title="Gao et al. 2026, Section 2 Observations">45f</a></sup>.
 Their theory <span class="claim" src="2611.24016v1#S1.p5">derives both
 failures from one deterministic gradient bias and predicts a loss floor
 that matches
-observation</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.</p>
+observation</span><sup class="sn-ref"><a href="#note-45" title="Gao et al. 2026, Section 1 Introduction">45g</a></sup>.</p>
 <p>The loss floor can be seen on the running batch. Suppose a model
 represents the findings perfectly and nothing else. Then the three
 normal reports are indistinguishable to it, the best it can do for scan
@@ -1327,19 +1331,19 @@ ours, not the paper’s).</p>
 <p>CorLIP’s fix <span class="claim" src="2611.24016v1#S1.p4">replaces
 paired identity with fact compatibility: a text is positive whenever its
 assertions agree with the
-image</span><label id="note-46" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2026</span>, <a href="https://arxiv.org/html/2611.24016v1#S1.p4" target="_blank" rel="noopener" title="Gao et al. 2026, Section 1 Introduction">§1, ¶4</a>; <a href="https://arxiv.org/html/2611.24016v1#S5.p10" target="_blank" rel="noopener" title="Gao et al. 2026, Section 5 Experiments">§5, ¶10</a></span></span>.
+image</span><label id="note-46" for="sn-82" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.24016v1#S1.p4" target="_blank" rel="noopener" title="Gao et al. 2026, Section 1 Introduction">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.24016v1#S5.p10" target="_blank" rel="noopener" title="Gao et al. 2026, Section 5 Experiments">§5, ¶10</a></span></span>.
 With it, <span class="claim" src="2611.24016v1#S1.p4">the rise-then-fall
 largely disappears, and large-batch training succeeds and stays stable
 up to B =
-2048</span><sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>.
+2048</span><sup class="sn-ref"><a href="#note-46" title="Gao et al. 2026, Section 1 Introduction">46a</a></sup>.
 The authors state that <span class="claim" src="2611.24016v1#S1.p4">the
 correction generalises from chest X-ray to 3D
-CT</span><sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>.
+CT</span><sup class="sn-ref"><a href="#note-46" title="Gao et al. 2026, Section 1 Introduction">46a</a></sup>.
 On Merlin 3D CT, <span class="claim"
 src="2611.24016v1#S5.p10">report-level CLIP peaks at 67.9 mean AUC and
 then degrades by about 5 points while the loss keeps falling;
 sentence-level training reaches 75.8 and sentence-level CorLIP
-79.3</span><sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>
+79.3</span><sup class="sn-ref"><a href="#note-46" title="Gao et al. 2026, Section 5 Experiments">46b</a></sup>
 (means over 30 findings).</p>
 <h3 id="remedies">Remedies</h3>
 <p>Four families of fixes appear in the CT papers. They differ in what
@@ -1350,7 +1354,7 @@ ECT-CLIP <span class="claim"
 src="acl_2026.emnlp-main.991#p12">normalises the findings of each report
 to concepts of the Unified Medical Language System (UMLS) and separates
 false negatives from informative hard negatives at the concept
-level</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>;
+level</span><sup class="sn-ref"><a href="#note-27" title="ECT-CLIP (EMNLP 2026), Section 1 Introduction">27b</a></sup>;
 <span class="claim" src="acl_2026.emnlp-main.991#p41">the false-negative
 set is
 discarded</span><label id="note-47" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.991.pdf" target="_blank" rel="noopener" title="paragraph p41">ECT-CLIP (EMNLP 2026), Entity Extraction and Concept Normalization</a></span></span>,
@@ -1361,12 +1365,12 @@ level, <span class="claim" src="2501.14548v1#S3.F4">treats organs not
 mentioned in the impression as normal, sets the target between them to
 positive, and estimates the remaining false negatives with two models
 trained alternately
-(co-teaching)</span><label id="note-48" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shui et al. 2025</span>, <a href="https://arxiv.org/html/2501.14548v1#S3.F4" target="_blank" rel="noopener" title="Shui et al. 2025, Figure 4">Figure 4 (§3)</a>; <a href="https://arxiv.org/html/2501.14548v1#S4.SS4.p1" target="_blank" rel="noopener" title="Shui et al. 2025, Section 4.4 Analysis of Our Framework">§4.4, ¶1</a></span></span>.
+(co-teaching)</span><label id="note-48" for="sn-88" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shui et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.14548v1#S3.F4" target="_blank" rel="noopener" title="Shui et al. 2025, Figure 4">Figure 4 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.14548v1#S4.SS4.p1" target="_blank" rel="noopener" title="Shui et al. 2025, Section 4.4 Analysis of Our Framework">§4.4, ¶1</a></span></span>.
 In its ablation, <span class="claim"
 src="2501.14548v1#S4.SS4.p1">fine-grained alignment and false-negative
 correction between normals (not co-teaching) give the largest gains,
 together +7.8 AUC on the MedVL-CT69K validation
-set</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.</p>
+set</span><sup class="sn-ref"><a href="#note-48" title="Shui et al. 2025, Section 4.4 Analysis of Our Framework">48b</a></sup>.</p>
 <p><strong>Soft targets.</strong> Replace the one-hot row by a
 distribution that gives partial credit to compatible reports. MedCLIP
 <span class="claim" src="2210.10163v1#S1.p5">replaces InfoNCE with a
@@ -1376,17 +1380,17 @@ target</span><label id="note-49" for="sn-90" class="margin-toggle sidenote-numbe
 OCP-CT builds, per organ, <span class="claim"
 src="2607.13892v1#S3.SS5.SSS0.Px2.p1">a structured target matrix
 encoding pairwise clinical
-relations</span><label id="note-50" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">You and Chu 2026</span>, <a href="https://arxiv.org/html/2607.13892v1#S3.SS5.SSS0.Px2.p1" target="_blank" rel="noopener" title="You and Chu 2026, III-E Paired Pattern-Token Contrast, ‘Structured Batch Target’">§3.5 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2607.13892v1#S4.SS4.p4" target="_blank" rel="noopener" title="You and Chu 2026, IV-D Ablation Study">§4.4, ¶4</a>; <a href="https://arxiv.org/html/2607.13892v1#S4.T3" target="_blank" rel="noopener" title="You and Chu 2026, Table in IV-D Ablation Study">Table 3 (§4)</a></span></span>,
+relations</span><label id="note-50" for="sn-91" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">You and Chu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.13892v1#S3.SS5.SSS0.Px2.p1" target="_blank" rel="noopener" title="You and Chu 2026, III-E Paired Pattern-Token Contrast, ‘Structured Batch Target’">§3.5 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.13892v1#S4.SS4.p4" target="_blank" rel="noopener" title="You and Chu 2026, IV-D Ablation Study">§4.4, ¶4</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.13892v1#S4.T3" target="_blank" rel="noopener" title="You and Chu 2026, Table in IV-D Ablation Study">Table 3 (§4)</a></span></span>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><msub><mi>λ</mi><mi>d</mi></msub><mi>I</mi><mo>+</mo><msub><mi>λ</mi><mi>a</mi></msub><msub><mi>A</mi><mtext mathvariant="normal">abn</mtext></msub><mo>+</mo><msub><mi>λ</mi><mi>c</mi></msub><msub><mi>A</mi><mtext mathvariant="normal">concept</mtext></msub><mo>+</mo><msub><mi>λ</mi><mi>l</mi></msub><msub><mi>A</mi><mtext mathvariant="normal">loc</mtext></msub><mo>+</mo><msub><mi>λ</mi><mi>r</mi></msub><msub><mi>A</mi><mtext mathvariant="normal">attr</mtext></msub></mrow><annotation encoding="application/x-tex">T = \lambda_d I + \lambda_a A_{\text{abn}} + \lambda_c A_{\text{concept}} + \lambda_l A_{\text{loc}} + \lambda_r A_{\text{attr}}</annotation></semantics></math>,
 with weights 1.0, 0.8, 0.8, 0.20, and 0.15 (normalised per row), from
 shared abnormality labels, concepts, locations, and attributes, so that
 <span class="claim" src="2607.13892v1#S4.SS4.p4">related samples give
 weak positive supervision instead of being uniform hard
-negatives</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>.
+negatives</span><sup class="sn-ref"><a href="#note-50" title="You and Chu 2026, IV-D Ablation Study">50b</a></sup>.
 Removing the soft targets <span class="claim"
 src="2607.13892v1#S4.T3">lowers its zero-shot CT-RATE AUROC from 84.49
 to
-81.24</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>.</p>
+81.24</span><sup class="sn-ref"><a href="#note-50" title="You and Chu 2026, Table in IV-D Ablation Study">50c</a></sup>.</p>
 <p>In the running batch, the simplest soft target puts weight 1 on the
 own report and adds the finding overlap with every report, then
 normalises. Scan 2’s target becomes 0.5 on report 2 and 0.25 on each of
@@ -1410,24 +1414,24 @@ ordinary contrastive training rarely shows the model a negated statement
 next to the scan it is false for. COLIPRI’s opposite-sentence loss (OSL)
 adds this. <span class="claim" src="2510.15042v3#S3.SS1.p2">An LLM
 restructures each report into eight clinical
-subsections</span><label id="note-51" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wald et al. 2025b</span>, <a href="https://arxiv.org/html/2510.15042v3#S3.SS1.p2" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.1 Report preprocessing">§3.1, ¶2</a>; <a href="https://arxiv.org/html/2510.15042v3#S3.SS2.SSSx1.p1" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.2 Adapting CLIP to 3D radiology, ‘Closing the zero-shot domain gap’">§3.2, ¶1</a>; <a href="https://arxiv.org/html/2510.15042v3#Pt0.A2.SS4.SSSx4.p1" target="_blank" rel="noopener" title="Wald et al. 2025b, Appendix 0.B Extended methods and ablations, ‘Loss formulation’">Appendix 0.B Extended methods and ablations, ‘Loss formulation’</a>; <a href="https://arxiv.org/html/2510.15042v3#S3.SS4.p3" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">§3.4, ¶3</a>; <a href="https://arxiv.org/html/2510.15042v3#S5.T3" target="_blank" rel="noopener" title="Wald et al. 2025b, Table 3">Table 3 (§5)</a></span></span>.
+subsections</span><label id="note-51" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wald et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.15042v3#S3.SS1.p2" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.1 Report preprocessing">§3.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.15042v3#S3.SS2.SSSx1.p1" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.2 Adapting CLIP to 3D radiology, ‘Closing the zero-shot domain gap’">§3.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2510.15042v3#Pt0.A2.SS4.SSSx4.p1" target="_blank" rel="noopener" title="Wald et al. 2025b, Appendix 0.B Extended methods and ablations, ‘Loss formulation’">Appendix 0.B Extended methods and ablations, ‘Loss formulation’</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2510.15042v3#S3.SS4.p3" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">§3.4, ¶3</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2510.15042v3#S5.T3" target="_blank" rel="noopener" title="Wald et al. 2025b, Table 3">Table 3 (§5)</a></span></span>.
 Each positive sentence is <span class="claim"
 src="2510.15042v3#S3.SS2.SSSx1.p1">negated with the template “No
-{sentence}.”</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>,
+{sentence}.”</span><sup class="sn-ref"><a href="#note-51" title="Wald et al. 2025b, Section 3.2 Adapting CLIP to 3D radiology, ‘Closing the zero-shot domain gap’">51b</a></sup>,
 and <span class="claim" src="2510.15042v3#Pt0.A2.SS4.SSSx4.p1">the two
 similarities are turned into probabilities by a temperature-scaled
 softmax and trained with binary
-cross-entropy</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.
+cross-entropy</span><sup class="sn-ref"><a href="#note-51" title="Wald et al. 2025b, Appendix 0.B Extended methods and ablations, ‘Loss formulation’">51c</a></sup>.
 For subsections without positive findings, <span class="claim"
 src="2510.15042v3#S3.SS2.SSSx1.p1">positive findings from other reports
 serve as
-negatives</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.
+negatives</span><sup class="sn-ref"><a href="#note-51" title="Wald et al. 2025b, Section 3.2 Adapting CLIP to 3D radiology, ‘Closing the zero-shot domain gap’">51b</a></sup>.
 The alignment loss is <span class="claim"
 src="2510.15042v3#S3.SS4.p3">0.5 CLIP plus 0.5
-OSL</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.
+OSL</span><sup class="sn-ref"><a href="#note-51" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">51d</a></sup>.
 <span class="claim" src="2510.15042v3#S5.T3">Without OSL, short-prompt
 zero-shot AUPRC/AUROC drop from 50.70/81.66 to
-39.08/74.09</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.
+39.08/74.09</span><sup class="sn-ref"><a href="#note-51" title="Wald et al. 2025b, Table 3">51e</a></sup>.
 FlexiCT <span class="claim" src="2605.21906v2#S4.SS4.p1">adds a
 structured negation loss, which it also calls an opposite sentence loss,
 for its CT-RATE
@@ -1444,7 +1448,7 @@ during
 training</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.
 <span class="claim" src="2406.06512v2#S3.p5">Report splitting is
 essential for zero-shot classification but slightly degrades
-retrieval</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>:
+retrieval</span><sup class="sn-ref"><a href="#note-39" title="Blankemeier et al. 2024, Section 3 Discussion">39c</a></sup>:
 the shorter texts match prompts better and full reports worse. COLIPRI’s
 authors note that, even with their opposite-sentence loss, <span
 class="claim" src="2510.15042v3#S5.SS7.p2">a substantial gap remains
@@ -1510,24 +1514,24 @@ data-def="MAE: a network that hides most patches of an image, encodes only the v
 tabindex="0">masked autoencoder</span> (MAE) <span class="claim"
 src="2111.06377v3#abstract">masks random patches of the input and
 reconstructs the missing
-pixels</span><label id="note-56" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2021</span>, <a href="https://arxiv.org/html/2111.06377v3#abstract" target="_blank" rel="noopener" title="He et al. 2021, abstract">abstract</a>; <a href="https://arxiv.org/html/2111.06377v3#S1.p7" target="_blank" rel="noopener" title="He et al. 2021, Section 1 Introduction">§1, ¶7</a>; <a href="https://arxiv.org/html/2111.06377v3#S3.SS0.SSS0.Px4.p2" target="_blank" rel="noopener" title="He et al. 2021, Section 3 Approach, ‘Reconstruction target’">§3 (paragraph heading 4), ¶2</a></span></span>.
+pixels</span><label id="note-56" for="sn-110" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2021</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2111.06377v3#abstract" target="_blank" rel="noopener" title="He et al. 2021, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2111.06377v3#S1.p7" target="_blank" rel="noopener" title="He et al. 2021, Section 1 Introduction">§1, ¶7</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2111.06377v3#S3.SS0.SSS0.Px4.p2" target="_blank" rel="noopener" title="He et al. 2021, Section 3 Approach, ‘Reconstruction target’">§3 (paragraph heading 4), ¶2</a></span></span>.
 It has <span class="claim" src="2111.06377v3#abstract">an asymmetric
 design: an encoder that sees only the visible patches, without mask
 tokens, and a lightweight decoder that reconstructs the image from the
 latent representation and mask
-tokens</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-56" title="He et al. 2021, abstract">56a</a></sup>.
 Its central finding is that <span class="claim"
 src="2111.06377v3#abstract">masking a high proportion, e.g. 75%, yields
 a nontrivial and meaningful
-task</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>,
+task</span><sup class="sn-ref"><a href="#note-56" title="He et al. 2021, abstract">56a</a></sup>,
 and that because <span class="claim" src="2111.06377v3#S1.p7">the
 encoder processes only about 25% of the patches, pretraining time drops
 by 3× or more, and memory
-likewise</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
+likewise</span><sup class="sn-ref"><a href="#note-56" title="He et al. 2021, Section 1 Introduction">56b</a></sup>.
 The loss is the mean squared error on the masked patches only; <span
 class="claim" src="2111.06377v3#S3.SS0.SSS0.Px4.p2">per-patch normalised
 pixels as targets improve the
-representations</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
+representations</span><sup class="sn-ref"><a href="#note-56" title="He et al. 2021, Section 3 Approach, ‘Reconstruction target’">56c</a></sup>.
 SimMIM, a simpler variant, found that <span class="claim"
 src="2111.09886v2#abstract">regressing raw pixels does no worse than
 more complex patch-classification
@@ -1548,11 +1552,11 @@ found a ratio above 80% best: COLIPRI, testing 60%, 75%, and 90%, found
 masking</span><label id="note-59" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#Pt0.A2.SS3.SSSx1.p3" target="_blank" rel="noopener" title="paragraph Pt0.A2.SS3.SSSx1.p3">Wald et al. 2025b, Appendix 0.B Extended methods and ablations, ‘Vision-only optimisations’</a></span></span>,
 and nnFoundation found that <span class="claim"
 src="2609.26924v1#S5.SS1.p1">0.8 yielded the strongest downstream
-behaviour</span><label id="note-60" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Harsy et al. 2026</span>, <a href="https://arxiv.org/html/2609.26924v1#S5.SS1.p1" target="_blank" rel="noopener" title="Harsy et al. 2026, Section 5.1 MAE Optimization">§5.1, ¶1</a>; <a href="https://arxiv.org/html/2609.26924v1#S5.SS1.p2" target="_blank" rel="noopener" title="Harsy et al. 2026, Section 5.1 MAE Optimization">§5.1, ¶2</a></span></span>
+behaviour</span><label id="note-60" for="sn-118" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Harsy et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.26924v1#S5.SS1.p1" target="_blank" rel="noopener" title="Harsy et al. 2026, Section 5.1 MAE Optimization">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.26924v1#S5.SS1.p2" target="_blank" rel="noopener" title="Harsy et al. 2026, Section 5.1 MAE Optimization">§5.1, ¶2</a></span></span>
 for its transformer, while for its CNN <span class="claim"
 src="2609.26924v1#S5.SS1.p2">a grid search over mask ratios of 60%, 75%
 and
-90%</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>
+90%</span><sup class="sn-ref"><a href="#note-60" title="Harsy et al. 2026, Section 5.1 MAE Optimization">60b</a></sup>
 picked 75%.</p>
 <p><strong>Worked example.</strong> With
 <a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>’s
@@ -1568,19 +1572,19 @@ small. Primus measured the memory effect in 3D: masking <span
 class="claim" src="2503.01835v2#S1.p3">80% of the tokens uses 40% less
 GPU memory (VRAM) than its comparison point, while a convolutional
 network (CNN) gains
-nothing</span><label id="note-61" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wald et al. 2025a</span>, <a href="https://arxiv.org/html/2503.01835v2#S1.p3" target="_blank" rel="noopener" title="Wald et al. 2025a, Section 1 Introduction">§1, ¶3</a>; <a href="https://arxiv.org/html/2503.01835v2#S3.T2" target="_blank" rel="noopener" title="Wald et al. 2025a, Table 2">Table 2 (§3)</a></span></span>.
+nothing</span><label id="note-61" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wald et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2503.01835v2#S1.p3" target="_blank" rel="noopener" title="Wald et al. 2025a, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2503.01835v2#S3.T2" target="_blank" rel="noopener" title="Wald et al. 2025a, Table 2">Table 2 (§3)</a></span></span>.
 Its table gives <span class="claim" src="2503.01835v2#S3.T2">10.8 GB at
 50% masking and 6.5 GB at 80% for
-Primus-L</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>,
+Primus-L</span><sup class="sn-ref"><a href="#note-61" title="Wald et al. 2025a, Table 2">61b</a></sup>,
 against <span class="claim" src="2503.01835v2#S3.T2">10.0 GB at both
 ratios for the ResEnc-L
-CNN</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>.
+CNN</span><sup class="sn-ref"><a href="#note-61" title="Wald et al. 2025a, Table 2">61b</a></sup>.
 A CNN slides its kernels over the whole grid whether patches are masked
 or not; a transformer simply drops the masked tokens. This is the reason
 Primus gives for preferring transformers here: <span class="claim"
 src="2503.01835v2#S1.p3">tokenisation makes masked image modelling
 computationally
-efficient</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>.</p>
+efficient</span><sup class="sn-ref"><a href="#note-61" title="Wald et al. 2025a, Section 1 Introduction">61a</a></sup>.</p>
 <div id="fig-mask" class="figure" data-widget="mask">
 <p><strong>Figure 2.</strong> Masking ratio against what the encoder
 must process, for
@@ -1605,67 +1609,67 @@ task</span><label id="note-62" for="sn-124" class="margin-toggle sidenote-number
 The Swin UNETR pretraining <span class="claim"
 src="2111.14791v2#S1.F1">uses masked volume inpainting, contrastive
 learning and rotation prediction as proxy
-tasks</span><label id="note-63" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tang et al. 2021</span>, <a href="https://arxiv.org/html/2111.14791v2#S1.F1" target="_blank" rel="noopener" title="Tang et al. 2021, Figure 1">Figure 1 (§1)</a>; <a href="https://arxiv.org/html/2111.14791v2#abstract" target="_blank" rel="noopener" title="Tang et al. 2021, abstract">abstract</a></span></span>,
+tasks</span><label id="note-63" for="sn-125" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tang et al. 2021</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2111.14791v2#S1.F1" target="_blank" rel="noopener" title="Tang et al. 2021, Figure 1">Figure 1 (§1)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2111.14791v2#abstract" target="_blank" rel="noopener" title="Tang et al. 2021, abstract">abstract</a></span></span>,
 on <span class="claim" src="2111.14791v2#abstract">5,050 public CT
-images</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.
+images</span><sup class="sn-ref"><a href="#note-63" title="Tang et al. 2021, abstract">63b</a></sup>.
 These are reconstruction objectives in spirit, with CNN or hybrid
 backbones that cannot drop masked regions.</p>
 <p><strong>MAE inside a report-aligned recipe.</strong> COLIPRI adds MAE
 to report alignment, <span class="claim" src="2510.15042v3#S3.SS4.p1">to
 use unpaired images and to improve the localised performance of the
-representations</span><label id="note-64" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wald et al. 2025b</span>, <a href="https://arxiv.org/html/2510.15042v3#S3.SS4.p1" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">§3.4, ¶1</a>; <a href="https://arxiv.org/html/2510.15042v3#S3.SS4.p2" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">§3.4, ¶2</a>; <a href="https://arxiv.org/html/2510.15042v3#S3.SS4.p4" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">§3.4, ¶4</a>; <a href="https://arxiv.org/html/2510.15042v3#S5.SS4.p2" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 5.4 Retrieval">§5.4, ¶2</a>; <a href="https://arxiv.org/html/2510.15042v3#S5.T4" target="_blank" rel="noopener" title="Wald et al. 2025b, Table 4">Table 4 (§5)</a></span></span>,
+representations</span><label id="note-64" for="sn-127" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wald et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.15042v3#S3.SS4.p1" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">§3.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.15042v3#S3.SS4.p2" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">§3.4, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2510.15042v3#S3.SS4.p4" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">§3.4, ¶4</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2510.15042v3#S5.SS4.p2" target="_blank" rel="noopener" title="Wald et al. 2025b, Section 5.4 Retrieval">§5.4, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2510.15042v3#S5.T4" target="_blank" rel="noopener" title="Wald et al. 2025b, Table 4">Table 4 (§5)</a></span></span>,
 choosing it because <span class="claim"
 src="2510.15042v3#S3.SS4.p2">advanced dense self-supervised methods such
 as iBOT or DINOv3 were lacking in 3D medical
-imaging</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>.
+imaging</span><sup class="sn-ref"><a href="#note-64" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">64b</a></sup>.
 The decoder <span class="claim"
 src="2510.15042v3#S3.SS4.p3">reconstructs masked patches in voxel space
 with a mean-squared-error
-loss</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>,
+loss</span><sup class="sn-ref"><a href="#note-51" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">51d</a></sup>,
 and since this objective <span class="claim"
 src="2510.15042v3#S3.SS4.p4">needs no global field of view, it samples 1
 mm and 2 mm
-sub-crops</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>.
+sub-crops</span><sup class="sn-ref"><a href="#note-64" title="Wald et al. 2025b, Section 3.4 Expanding available data through vision-only self-supervision">64c</a></sup>.
 Vision–language data come from CT-RATE, and the image-only objective
 also uses
 NLST<label id="note-65" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.15042" target="_blank" rel="noopener" data-title="Comprehensive language-image pre-training for 3D medical image understanding" data-authors="Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others">Wald et al. 2025b</a>, <em>Comprehensive language-image pre-training for 3D medical image understanding</em></span></span>.
 The combined model reaches <span class="claim"
 src="2510.15042v3#S5.SS4.p2">R@5 of 35.1% in report retrieval, against
 2.9% for
-CT-CLIP</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>.
+CT-CLIP</span><sup class="sn-ref"><a href="#note-64" title="Wald et al. 2025b, Section 5.4 Retrieval">64d</a></sup>.
 The CT-CLIP value is taken from CT-CLIP’s paper rather than recomputed
 on COLIPRI’s deduplicated test set, and the comparison mixes all of
 COLIPRI’s changes. The same table isolates MAE: <span class="claim"
 src="2510.15042v3#S5.T4">CLIP alone gives R@5 13.46, CLIP with MAE
-34.16</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>.</p>
+34.16</span><sup class="sn-ref"><a href="#note-64" title="Wald et al. 2025b, Table 4">64e</a></sup>.</p>
 <p><strong>A controlled comparison of objectives.</strong> nnFoundation
 is the only work we found that compares objectives under matched
 conditions. <span class="claim" src="2609.26924v1#S4.SS2.p1">For a CNN
 (ResEnc-L) and a transformer (Primus), independent teams optimised MAE,
 DINOv2 and contrastive learning on about 630,000 public volumes, each
 with about 25,000 A100 GPU hours of
-development</span><label id="note-66" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Harsy et al. 2026</span>, <a href="https://arxiv.org/html/2609.26924v1#S4.SS2.p1" target="_blank" rel="noopener" title="Harsy et al. 2026, Section 4.2 Controlled benchmarking motivates a complementary model set">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2609.26924v1#S4.SS2.p2" target="_blank" rel="noopener" title="Harsy et al. 2026, Section 4.2 Controlled benchmarking motivates a complementary model set">§4.2, ¶2</a>; <a href="https://arxiv.org/html/2609.26924v1#S4.SS2.p3" target="_blank" rel="noopener" title="Harsy et al. 2026, Section 4.2 Controlled benchmarking motivates a complementary model set">§4.2, ¶3</a>; <a href="https://arxiv.org/html/2609.26924v1#S2.SSx1.p1" target="_blank" rel="noopener" title="Harsy et al. 2026, Large-scale multimodal 3D radiological data enables general-purpose pretraining">§2, ¶1</a>; <a href="https://arxiv.org/html/2609.26924v1#S2.SSx1.p2" target="_blank" rel="noopener" title="Harsy et al. 2026, Large-scale multimodal 3D radiological data enables general-purpose pretraining">§2, ¶2</a>; <a href="https://arxiv.org/html/2609.26924v1#S2.SSx4.p3" target="_blank" rel="noopener" title="Harsy et al. 2026, Task-dependent performance reveals complementary model strengths">§2, ¶3</a></span></span>,
+development</span><label id="note-66" for="sn-134" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Harsy et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.26924v1#S4.SS2.p1" target="_blank" rel="noopener" title="Harsy et al. 2026, Section 4.2 Controlled benchmarking motivates a complementary model set">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.26924v1#S4.SS2.p2" target="_blank" rel="noopener" title="Harsy et al. 2026, Section 4.2 Controlled benchmarking motivates a complementary model set">§4.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.26924v1#S4.SS2.p3" target="_blank" rel="noopener" title="Harsy et al. 2026, Section 4.2 Controlled benchmarking motivates a complementary model set">§4.2, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2609.26924v1#S2.SSx1.p1" target="_blank" rel="noopener" title="Harsy et al. 2026, Large-scale multimodal 3D radiological data enables general-purpose pretraining">§2, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2609.26924v1#S2.SSx1.p2" target="_blank" rel="noopener" title="Harsy et al. 2026, Large-scale multimodal 3D radiological data enables general-purpose pretraining">§2, ¶2</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2609.26924v1#S2.SSx4.p3" target="_blank" rel="noopener" title="Harsy et al. 2026, Task-dependent performance reveals complementary model strengths">§2, ¶3</a></span></span>,
 and in the comparison <span class="claim"
 src="2609.26924v1#S4.SS2.p2">pretraining was limited to 400 A100 GPU
 hours per
-method</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>.
+method</span><sup class="sn-ref"><a href="#note-66" title="Harsy et al. 2026, Section 4.2 Controlled benchmarking motivates a complementary model set">66b</a></sup>.
 The result: <span class="claim"
 src="2609.26924v1#S4.SS2.p3">convolutional MAE models were best for
 localised tasks; classification favoured transformers, again with MAE
-strongest</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>.
+strongest</span><sup class="sn-ref"><a href="#note-66" title="Harsy et al. 2026, Section 4.2 Controlled benchmarking motivates a complementary model set">66c</a></sup>.
 The contrastive arm here is image-only (CLR between views), not report
 alignment, and the evaluation set was a development benchmark of nine
 tasks. The final models were trained on <span class="claim"
 src="2609.26924v1#S2.SSx1.p1">2.1 million CT, MRI and PET volumes from
 125
-sources</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>,
+sources</span><sup class="sn-ref"><a href="#note-66" title="Harsy et al. 2026, Large-scale multimodal 3D radiological data enables general-purpose pretraining">66d</a></sup>,
 of which <span class="claim" src="2609.26924v1#S2.SSx1.p2">MRI is 71.7%
 and CT
-26.6%</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>.
+26.6%</span><sup class="sn-ref"><a href="#note-66" title="Harsy et al. 2026, Large-scale multimodal 3D radiological data enables general-purpose pretraining">66e</a></sup>.
 On the full benchmark the authors’ results suggest <span class="claim"
 src="2609.26924v1#S2.SSx4.p3">a mismatch between reconstruction-based
 pretraining and global semantic tasks in
-CNNs</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>,
+CNNs</span><sup class="sn-ref"><a href="#note-66" title="Harsy et al. 2026, Task-dependent performance reveals complementary model strengths">66f</a></sup>,
 where contrastively pretrained CNNs such as CT-FM stay competitive.</p>
 <h3 id="representations-learned-by-reconstruction">Representations
 learned by reconstruction</h3>
@@ -1833,11 +1837,11 @@ class="term"
 data-def="DINOv3’s loss that keeps the matrix of pairwise similarities between an image’s patch features close to that of an earlier teacher, so that dense features do not degrade in long training."
 tabindex="0">Gram anchoring</span> to address <span class="claim"
 src="2508.10104v1#abstract">dense feature maps degrading during long
-training</span><label id="note-76" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Siméoni et al. 2025</span>, <a href="https://arxiv.org/html/2508.10104v1#abstract" target="_blank" rel="noopener" title="Siméoni et al. 2025, abstract">abstract</a>; <a href="https://arxiv.org/html/2508.10104v1#S4.SS2.p2" target="_blank" rel="noopener" title="Siméoni et al. 2025, Section 4.2 Gram Anchoring Objective">§4.2, ¶2</a></span></span>:
+training</span><label id="note-76" for="sn-150" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Siméoni et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.10104v1#abstract" target="_blank" rel="noopener" title="Siméoni et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.10104v1#S4.SS2.p2" target="_blank" rel="noopener" title="Siméoni et al. 2025, Section 4.2 Gram Anchoring Objective">§4.2, ¶2</a></span></span>:
 <span class="claim" src="2508.10104v1#S4.SS2.p2">the loss pushes the
 student’s matrix of pairwise patch dot products towards that of an
 earlier
-teacher</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup>.</p>
+teacher</span><sup class="sn-ref"><a href="#note-76" title="Siméoni et al. 2025, Section 4.2 Gram Anchoring Objective">76b</a></sup>.</p>
 <h3 id="the-dino-family-in-3d-ct">The DINO family in 3D CT</h3>
 <p>The CT encoders that use this family differ mainly in which terms
 they keep:</p>
@@ -1845,119 +1849,119 @@ they keep:</p>
 <li><strong>SPECTRE</strong>, stage 1: <span class="claim"
 src="2511.17209v2#S4.SS1.p1">a student–teacher pair; the student is a
 masked ViT and the teacher an exponential moving average of
-it</span><label id="note-77" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Claessens et al. 2025</span>, <a href="https://arxiv.org/html/2511.17209v2#S4.SS1.p1" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 4.1 Self-Supervised Local Representation Learning">§4.1, ¶1</a>; <a href="https://arxiv.org/html/2511.17209v2#S4.SS1.p2" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 4.1 Self-Supervised Local Representation Learning">§4.1, ¶2</a>; <a href="https://arxiv.org/html/2511.17209v2#S4.SS1.p3" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 4.1 Self-Supervised Local Representation Learning">§4.1, ¶3</a>; <a href="https://arxiv.org/html/2511.17209v2#A2.T5" target="_blank" rel="noopener" title="Claessens et al. 2025, Table 5">Table 5 (Appendix 2)</a></span></span>;
+it</span><label id="note-77" for="sn-152" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Claessens et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.17209v2#S4.SS1.p1" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 4.1 Self-Supervised Local Representation Learning">§4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.17209v2#S4.SS1.p2" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 4.1 Self-Supervised Local Representation Learning">§4.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2511.17209v2#S4.SS1.p3" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 4.1 Self-Supervised Local Representation Learning">§4.1, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2511.17209v2#A2.T5" target="_blank" rel="noopener" title="Claessens et al. 2025, Table 5">Table 5 (Appendix 2)</a></span></span>;
 <span class="claim" src="2511.17209v2#S4.SS1.p2">two global and eight
 local crops per
-volume</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>;
+volume</span><sup class="sn-ref"><a href="#note-77" title="Claessens et al. 2025, Section 4.1 Self-Supervised Local Representation Learning">77b</a></sup>;
 <span class="claim" src="2511.17209v2#S4.SS1.p3">DINO, iBOT and KoLeo
 with weights 1 : 1 : 0.1, deliberately without the Gram
-loss</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>,
+loss</span><sup class="sn-ref"><a href="#note-77" title="Claessens et al. 2025, Section 4.1 Self-Supervised Local Representation Learning">77c</a></sup>,
 <span class="claim" src="2511.17209v2#A2.T5">with batch
-1,536</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>.
+1,536</span><sup class="sn-ref"><a href="#note-77" title="Claessens et al. 2025, Table 5">77d</a></sup>.
 Stage 2 is report alignment
 (<a class="lec self" href="#recipes-staging-and-mixing-objectives">§7</a>).</li>
 <li><strong>VoxForge</strong> uses <span class="claim"
 src="2611.25309v1#S1.p3">the DINOv3 recipe with Gram
-anchoring</span><label id="note-78" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anirudh and Thiagarajan 2026</span>, <a href="https://arxiv.org/html/2611.25309v1#S1.p3" target="_blank" rel="noopener" title="Anirudh and Thiagarajan 2026, Section 1 Introduction">§1, ¶3</a>; <a href="https://arxiv.org/html/2611.25309v1#S3.SS2.p2" target="_blank" rel="noopener" title="Anirudh and Thiagarajan 2026, Section 3.2 Model, objective and staged pretraining">§3.2, ¶2</a>; <a href="https://arxiv.org/html/2611.25309v1#S1.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Anirudh and Thiagarajan 2026, Section 1 Introduction, ‘Contributions’">§1 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2611.25309v1#S3.SS1.p1" target="_blank" rel="noopener" title="Anirudh and Thiagarajan 2026, Section 3.1 Pretraining data">§3.1, ¶1</a>; <a href="https://arxiv.org/html/2611.25309v1#S3.SS2.p4" target="_blank" rel="noopener" title="Anirudh and Thiagarajan 2026, Section 3.2 Model, objective and staged pretraining">§3.2, ¶4</a></span></span>,
+anchoring</span><label id="note-78" for="sn-156" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anirudh and Thiagarajan 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.25309v1#S1.p3" target="_blank" rel="noopener" title="Anirudh and Thiagarajan 2026, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.25309v1#S3.SS2.p2" target="_blank" rel="noopener" title="Anirudh and Thiagarajan 2026, Section 3.2 Model, objective and staged pretraining">§3.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.25309v1#S1.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Anirudh and Thiagarajan 2026, Section 1 Introduction, ‘Contributions’">§1 (paragraph heading 1), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.25309v1#S3.SS1.p1" target="_blank" rel="noopener" title="Anirudh and Thiagarajan 2026, Section 3.1 Pretraining data">§3.1, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2611.25309v1#S3.SS2.p4" target="_blank" rel="noopener" title="Anirudh and Thiagarajan 2026, Section 3.2 Model, objective and staged pretraining">§3.2, ¶4</a></span></span>,
 chosen <span class="claim" src="2611.25309v1#S3.SS2.p2">because it
 trains every patch token as well as the class
-token</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>;
+token</span><sup class="sn-ref"><a href="#note-78" title="Anirudh and Thiagarajan 2026, Section 3.2 Model, objective and staged pretraining">78b</a></sup>;
 <span class="claim" src="2611.25309v1#S3.SS2.p2">Gram anchoring holds
 patch-token pairwise similarities to an earlier teacher
-snapshot</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>.
+snapshot</span><sup class="sn-ref"><a href="#note-78" title="Anirudh and Thiagarajan 2026, Section 3.2 Model, objective and staged pretraining">78b</a></sup>.
 It is <span class="claim" src="2611.25309v1#S1.SS0.SSS0.Px1.p1">a
 388M-parameter
-ViT</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>
+ViT</span><sup class="sn-ref"><a href="#note-78" title="Anirudh and Thiagarajan 2026, Section 1 Introduction, ‘Contributions’">78c</a></sup>
 which, from <span class="claim" src="2611.25309v1#S3.SS1.p1">a corpus of
 235K public
-volumes</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>,
+volumes</span><sup class="sn-ref"><a href="#note-78" title="Anirudh and Thiagarajan 2026, Section 3.1 Pretraining data">78d</a></sup>,
 <span class="claim" src="2611.25309v1#S3.SS2.p4">sees about 60M samples
 in 216 hours on 64 H200
-GPUs</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>,
+GPUs</span><sup class="sn-ref"><a href="#note-78" title="Anirudh and Thiagarajan 2026, Section 3.2 Model, objective and staged pretraining">78e</a></sup>,
 starting <span class="claim" src="2611.25309v1#S3.SS2.p4">on MRI from
 random weights at
-128³</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>
+128³</span><sup class="sn-ref"><a href="#note-78" title="Anirudh and Thiagarajan 2026, Section 3.2 Model, objective and staged pretraining">78e</a></sup>
 before CT.</li>
 <li><strong>VoxelFM</strong>: <span class="claim"
 src="2604.04133v1#S4.SS2.p1">two global crops covering 30–100% of the
 volume and eight local crops covering
-5–30%</span><label id="note-79" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Moreno-Aguado et al. 2026</span>, <a href="https://arxiv.org/html/2604.04133v1#S4.SS2.p1" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2604.04133v1#S4.SS2.p2" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy">§4.2, ¶2</a>; <a href="https://arxiv.org/html/2604.04133v1#S4.SS2.SSS1.p1" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy, ‘4.2.1 Model Architecture’">§4.2.1, ¶1</a>; <a href="https://arxiv.org/html/2604.04133v1#S4.SS1.p1" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 4.1 Dataset preparation">§4.1, ¶1</a>; <a href="https://arxiv.org/html/2604.04133v1#S1.p3" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, 1. Introduction">§1, ¶3</a></span></span>,
+5–30%</span><label id="note-79" for="sn-163" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Moreno-Aguado et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.04133v1#S4.SS2.p1" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.04133v1#S4.SS2.p2" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy">§4.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.04133v1#S4.SS2.SSS1.p1" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy, ‘4.2.1 Model Architecture’">§4.2.1, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2604.04133v1#S4.SS1.p1" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 4.1 Dataset preparation">§4.1, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2604.04133v1#S1.p3" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, 1. Introduction">§1, ¶3</a></span></span>,
 <span class="claim" src="2604.04133v1#S4.SS2.p2">iBOT masks 50% of patch
-tokens</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>,
+tokens</span><sup class="sn-ref"><a href="#note-79" title="Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy">79b</a></sup>,
 KoLeo <span class="claim" src="2604.04133v1#S4.SS2.p2">maximises the
 distance from each embedding to its nearest neighbours in the
-batch</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>,
+batch</span><sup class="sn-ref"><a href="#note-79" title="Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy">79b</a></sup>,
 and the teacher outputs are <span class="claim"
 src="2604.04133v1#S4.SS2.p2">centred with an exponential moving average
 and sharpened with temperature
-0.07</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>.
+0.07</span><sup class="sn-ref"><a href="#note-79" title="Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy">79b</a></sup>.
 Its heads <span class="claim" src="2604.04133v1#S4.SS2.SSS1.p1">end in
 65,536
-prototypes</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>,
+prototypes</span><sup class="sn-ref"><a href="#note-79" title="Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy, ‘4.2.1 Model Architecture’">79c</a></sup>,
 and it is pretrained on <span class="claim"
 src="2604.04133v1#S4.SS1.p1">more than 137,000 public CT
-studies</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>.
+studies</span><sup class="sn-ref"><a href="#note-79" title="Moreno-Aguado et al. 2026, Section 4.1 Dataset preparation">79d</a></sup>.
 Its motivation is explicit: <span class="claim"
 src="2604.04133v1#S1.p3">self-supervised learning from image structure
 may beat language supervision when data are
-limited</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>.</li>
+limited</span><sup class="sn-ref"><a href="#note-79" title="Moreno-Aguado et al. 2026, 1. Introduction">79e</a></sup>.</li>
 <li><strong>TAP-CT</strong>: <span class="claim"
 src="2512.00872v1#S1.p2">six models pretrained with DINOv2 on 105K
 in-house CT volumes, weights
-published</span><label id="note-80" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Veenboer et al. 2025</span>, <a href="https://arxiv.org/html/2512.00872v1#S1.p2" target="_blank" rel="noopener" title="Veenboer et al. 2025, Section 1 Introduction">§1, ¶2</a>; <a href="https://arxiv.org/html/2512.00872v1#S3.SS1.p1" target="_blank" rel="noopener" title="Veenboer et al. 2025, Section 3.1 Pretraining setup">§3.1, ¶1</a>; <a href="https://arxiv.org/html/2512.00872v1#A1.T7" target="_blank" rel="noopener" title="Veenboer et al. 2025, Table 7">Table 7 (Appendix 1)</a>; <a href="https://arxiv.org/html/2512.00872v1#A1.SS2.p1" target="_blank" rel="noopener" title="Veenboer et al. 2025, A.2 GPU Hours">Appendix 1.2, ¶1</a>; <a href="https://arxiv.org/html/2512.00872v1#A1.T6" target="_blank" rel="noopener" title="Veenboer et al. 2025, Table 6">Table 6 (Appendix 1)</a></span></span>:
+published</span><label id="note-80" for="sn-170" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Veenboer et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.00872v1#S1.p2" target="_blank" rel="noopener" title="Veenboer et al. 2025, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.00872v1#S3.SS1.p1" target="_blank" rel="noopener" title="Veenboer et al. 2025, Section 3.1 Pretraining setup">§3.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2512.00872v1#A1.T7" target="_blank" rel="noopener" title="Veenboer et al. 2025, Table 7">Table 7 (Appendix 1)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2512.00872v1#A1.SS2.p1" target="_blank" rel="noopener" title="Veenboer et al. 2025, A.2 GPU Hours">Appendix 1.2, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2512.00872v1#A1.T6" target="_blank" rel="noopener" title="Veenboer et al. 2025, Table 6">Table 6 (Appendix 1)</a></span></span>:
 ViT-S and ViT-B, each in 2D, <span class="claim"
 src="2512.00872v1#S3.SS1.p1">2.5D (a 3D crop with 2D
-patches)</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>,
+patches)</span><sup class="sn-ref"><a href="#note-80" title="Veenboer et al. 2025, Section 3.1 Pretraining setup">80b</a></sup>,
 and 3D, with, for the 3D recipe, <span class="claim"
 src="2512.00872v1#A1.T7">KoLeo weight 0.1, 65536 prototypes and total
 batch
-2048</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>.
+2048</span><sup class="sn-ref"><a href="#note-80" title="Veenboer et al. 2025, Table 7">80c</a></sup>.
 Its compute table gives the cost of 3D: <span class="claim"
 src="2512.00872v1#A1.SS2.p1">TAP-B-3D took about 26 times longer to
 train than its 2D
-counterpart</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>,
+counterpart</span><sup class="sn-ref"><a href="#note-80" title="Veenboer et al. 2025, A.2 GPU Hours">80d</a></sup>,
 <span class="claim" src="2512.00872v1#A1.T6">3,648 H100 hours, out of
 6,280 for all six
-models</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>.</li>
+models</span><sup class="sn-ref"><a href="#note-80" title="Veenboer et al. 2025, Table 6">80e</a></sup>.</li>
 <li><strong>Curia</strong> is 2D: it <span class="claim"
 src="2509.06830v1#S1.p4">pretrains ViT-B and ViT-L with DINOv2 on more
 than 200 million CT and MRI
-images</span><label id="note-81" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dancette et al. 2025</span>, <a href="https://arxiv.org/html/2509.06830v1#S1.p4" target="_blank" rel="noopener" title="Dancette et al. 2025, Section 1 Introduction">§1, ¶4</a>; <a href="https://arxiv.org/html/2509.06830v1#S1.F1" target="_blank" rel="noopener" title="Dancette et al. 2025, Figure 1">Figure 1 (§1)</a></span></span>,
+images</span><label id="note-81" for="sn-175" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dancette et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.06830v1#S1.p4" target="_blank" rel="noopener" title="Dancette et al. 2025, Section 1 Introduction">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.06830v1#S1.F1" target="_blank" rel="noopener" title="Dancette et al. 2025, Figure 1">Figure 1 (§1)</a></span></span>,
 and <span class="claim" src="2509.06830v1#S1.F1">all its counts are 2D
-images</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>.
+images</span><sup class="sn-ref"><a href="#note-81" title="Dancette et al. 2025, Figure 1">81b</a></sup>.
 <strong>Curia-2</strong> changes three things for radiology, measured on
 the average of its own 2D development benchmark. It <span class="claim"
 src="2604.01987v1#S2.SS1.SSS0.Px2.p1">discards images with more than 50%
 uniform background and keeps crops with at most 70%
-background</span><label id="note-82" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Saporta et al. 2026</span>, <a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Saporta et al. 2026, Section 2.1 Large-scale Pre-training, ‘Content-Aware Cropping’">§2.1 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2604.01987v1#S3.SS2.p2" target="_blank" rel="noopener" title="Saporta et al. 2026, Section 3.2 Ablation Study">§3.2, ¶2</a>; <a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="Saporta et al. 2026, Section 2.1 Large-scale Pre-training, ‘Clinical-Prior Regularization’">§2.1 (paragraph heading 4), ¶1</a>; <a href="https://arxiv.org/html/2604.01987v1#S3.SS2.p3" target="_blank" rel="noopener" title="Saporta et al. 2026, Section 3.2 Ablation Study">§3.2, ¶3</a>; <a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Saporta et al. 2026, Section 2.1 Large-scale Pre-training, ‘Anatomically-Guided Masking’">§2.1 (paragraph heading 3), ¶1</a></span></span>.
+background</span><label id="note-82" for="sn-177" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Saporta et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Saporta et al. 2026, Section 2.1 Large-scale Pre-training, ‘Content-Aware Cropping’">§2.1 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.01987v1#S3.SS2.p2" target="_blank" rel="noopener" title="Saporta et al. 2026, Section 3.2 Ablation Study">§3.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="Saporta et al. 2026, Section 2.1 Large-scale Pre-training, ‘Clinical-Prior Regularization’">§2.1 (paragraph heading 4), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2604.01987v1#S3.SS2.p3" target="_blank" rel="noopener" title="Saporta et al. 2026, Section 3.2 Ablation Study">§3.2, ¶3</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2604.01987v1#S2.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Saporta et al. 2026, Section 2.1 Large-scale Pre-training, ‘Anatomically-Guided Masking’">§2.1 (paragraph heading 3), ¶1</a></span></span>.
 Without this, the ViT-B baseline, trained at 256 pixels (Curia B used
 512 and did not collapse), <span class="claim"
 src="2604.01987v1#S3.SS2.p2">collapsed, and the cropping rule was
 critical for stability (+34.6
-points)</span><sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>.
+points)</span><sup class="sn-ref"><a href="#note-82" title="Saporta et al. 2026, Section 3.2 Ablation Study">82b</a></sup>.
 It replaces KoLeo, arguing that <span class="claim"
 src="2604.01987v1#S2.SS1.SSS0.Px4.p1">KoLeo pushes nearest neighbours
 apart indiscriminately and may separate clinically similar
-images</span><sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>,
+images</span><sup class="sn-ref"><a href="#note-82" title="Saporta et al. 2026, Section 2.1 Large-scale Pre-training, ‘Clinical-Prior Regularization’">82c</a></sup>,
 by SigReg, which <span class="claim"
 src="2604.01987v1#S2.SS1.SSS0.Px4.p1">pulls the embedding distribution
 towards an isotropic
-Gaussian</span><sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>;
+Gaussian</span><sup class="sn-ref"><a href="#note-82" title="Saporta et al. 2026, Section 2.1 Large-scale Pre-training, ‘Clinical-Prior Regularization’">82c</a></sup>;
 <span class="claim" src="2604.01987v1#S3.SS2.p3">removing KoLeo gave
 +1.6
-points</span><sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>,
+points</span><sup class="sn-ref"><a href="#note-82" title="Saporta et al. 2026, Section 3.2 Ablation Study">82d</a></sup>,
 while adding SigReg in its place left the average unchanged. Third, it
 <span class="claim" src="2604.01987v1#S2.SS1.SSS0.Px3.p1">replaces
 iBOT’s uniform masking with a Gaussian-weighted prior centred on
-anatomy</span><sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>,
+anatomy</span><sup class="sn-ref"><a href="#note-82" title="Saporta et al. 2026, Section 2.1 Large-scale Pre-training, ‘Anatomically-Guided Masking’">82e</a></sup>,
 worth +0.2 points.</li>
 <li><strong>FlexiCT</strong> starts in 2D <span class="claim"
 src="2605.21906v2#S4.SS2.p3">with DINOv3 (DINO on [CLS], iBOT, KoLeo) in
 an EMA teacher–student
-setup</span><label id="note-83" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026a</span>, <a href="https://arxiv.org/html/2605.21906v2#S4.SS2.p3" target="_blank" rel="noopener" title="Li et al. 2026a, Section 4.2 Phase 1: 2D anatomical pretraining">§4.2, ¶3</a>; <a href="https://arxiv.org/html/2605.21906v2#S4.SS2.p4" target="_blank" rel="noopener" title="Li et al. 2026a, Section 4.2 Phase 1: 2D anatomical pretraining">§4.2, ¶4</a></span></span>,
+setup</span><label id="note-83" for="sn-183" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.21906v2#S4.SS2.p3" target="_blank" rel="noopener" title="Li et al. 2026a, Section 4.2 Phase 1: 2D anatomical pretraining">§4.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.21906v2#S4.SS2.p4" target="_blank" rel="noopener" title="Li et al. 2026a, Section 4.2 Phase 1: 2D anatomical pretraining">§4.2, ¶4</a></span></span>,
 <span class="claim" src="2605.21906v2#S4.SS2.p4">initialised from
 ImageNet DINOv3 weights and trained on 16 B200
-GPUs</span><sup class="sn-ref"><a href="#note-83" title="Same paper as note 83">83</a></sup>,
+GPUs</span><sup class="sn-ref"><a href="#note-83" title="Li et al. 2026a, Section 4.2 Phase 1: 2D anatomical pretraining">83b</a></sup>,
 then inflates to 3D
 (<a class="lec self" href="#recipes-staging-and-mixing-objectives">§7</a>).</li>
 </ul>
@@ -2004,14 +2008,14 @@ number whose entry we do not have.</p>
 <p>Rad-VL-JEPA applies the idea to vision and language: it <span
 class="claim" src="2611.29167v1#S1.p4">learns query-conditioned answer
 representations in latent space, reducing the need to model lexical
-variability</span><label id="note-87" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026d</span>, <a href="https://arxiv.org/html/2611.29167v1#S1.p4" target="_blank" rel="noopener" title="Wang et al. 2026d, Section 1 Introduction">§1, ¶4</a>; <a href="https://arxiv.org/html/2611.29167v1#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Wang et al. 2026d, Section 3.1 Perception: Rad-VL-JEPA, ‘Training’">§3.1 (paragraph heading 2), ¶1</a></span></span>,
+variability</span><label id="note-87" for="sn-190" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.29167v1#S1.p4" target="_blank" rel="noopener" title="Wang et al. 2026d, Section 1 Introduction">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.29167v1#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Wang et al. 2026d, Section 3.1 Perception: Rad-VL-JEPA, ‘Training’">§3.1 (paragraph heading 2), ¶1</a></span></span>,
 minimising <span class="claim" src="2611.29167v1#S3.SS1.SSS0.Px2.p1">one
 minus the cosine between predicted and target answer
-embeddings</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.
+embeddings</span><sup class="sn-ref"><a href="#note-87" title="Wang et al. 2026d, Section 3.1 Perception: Rad-VL-JEPA, ‘Training’">87b</a></sup>.
 In that paper <span class="claim"
 src="2611.29167v1#S3.SS1.SSS0.Px2.p1">the CT encoder and the target text
 encoder stay
-frozen</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>,
+frozen</span><sup class="sn-ref"><a href="#note-87" title="Wang et al. 2026d, Section 3.1 Perception: Rad-VL-JEPA, ‘Training’">87b</a></sup>,
 so it is an alignment objective trained on top of a pretrained encoder,
 not an encoder-pretraining method
 (§11).</p>
@@ -2069,51 +2073,51 @@ form of InfoNCE: two augmented views of one image are the positive pair
 and the other images in the batch the negatives, with <span
 class="claim" src="2002.05709v3#S2.SS1.p2">the NT-Xent loss, a
 normalised temperature-scaled
-cross-entropy</span><label id="note-89" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2020</span>, <a href="https://arxiv.org/html/2002.05709v3#S2.SS1.p2" target="_blank" rel="noopener" title="Chen et al. 2020, Section 2.1 The Contrastive Learning Framework">§2.1, ¶2</a>; <a href="https://arxiv.org/html/2002.05709v3#S4.SS2.p1" target="_blank" rel="noopener" title="Chen et al. 2020, Section 4.2 A nonlinear projection head improves the representation quality of the layer…">§4.2, ¶1</a></span></span>,
+cross-entropy</span><label id="note-89" for="sn-196" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2020</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2002.05709v3#S2.SS1.p2" target="_blank" rel="noopener" title="Chen et al. 2020, Section 2.1 The Contrastive Learning Framework">§2.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2002.05709v3#S4.SS2.p1" target="_blank" rel="noopener" title="Chen et al. 2020, Section 4.2 A nonlinear projection head improves the representation quality of the layer…">§4.2, ¶1</a></span></span>,
 and <span class="claim" src="2002.05709v3#S4.SS2.p1">a nonlinear
 projection head beats a linear one by
-3%</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup>.
+3%</span><sup class="sn-ref"><a href="#note-89" title="Chen et al. 2020, Section 4.2 A nonlinear projection head improves the representation quality of the layer…">89b</a></sup>.
 CT-FM adapts it to CT with <em>intra-sample</em> contrast: <span
 class="claim" src="2501.09001v2#p52">positive views come from one patch,
 and negatives from other patches of the same
-scan</span><label id="note-90" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pai et al. 2025</span>, <a href="https://arxiv.org/html/2501.09001v2#p52" target="_blank" rel="noopener" title="Pai et al. 2025, Pre-training of the CT Foundation Model">¶52</a>; <a href="https://arxiv.org/html/2501.09001v2#p53" target="_blank" rel="noopener" title="Pai et al. 2025, Pre-training of the CT Foundation Model">¶53</a>; <a href="https://arxiv.org/html/2501.09001v2#p33" target="_blank" rel="noopener" title="Pai et al. 2025, Pre-training ablations">¶33</a>; <a href="https://arxiv.org/html/2501.09001v2#p34" target="_blank" rel="noopener" title="Pai et al. 2025, DISCUSSION">¶34</a></span></span>.
+scan</span><label id="note-90" for="sn-198" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pai et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.09001v2#p52" target="_blank" rel="noopener" title="Pai et al. 2025, Pre-training of the CT Foundation Model">¶52</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.09001v2#p53" target="_blank" rel="noopener" title="Pai et al. 2025, Pre-training of the CT Foundation Model">¶53</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.09001v2#p33" target="_blank" rel="noopener" title="Pai et al. 2025, Pre-training ablations">¶33</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2501.09001v2#p34" target="_blank" rel="noopener" title="Pai et al. 2025, DISCUSSION">¶34</a></span></span>.
 The patch, <span class="claim" src="2501.09001v2#p52">24 × 128 × 128
-voxels</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>,
+voxels</span><sup class="sn-ref"><a href="#note-90" title="Pai et al. 2025, Pre-training of the CT Foundation Model">90a</a></sup>,
 was chosen as <span class="claim" src="2501.09001v2#p52">a block of 12.8
 × 12.8 × 6.4 cm, roughly the size of the
-heart</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>
+heart</span><sup class="sn-ref"><a href="#note-90" title="Pai et al. 2025, Pre-training of the CT Foundation Model">90a</a></sup>
 (24 slices at 3 mm actually span 7.2 cm, see
 <a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>),
 the encoder is a SegResNet (a convolutional segmentation network with
 residual blocks) with <span class="claim"
 src="2501.09001v2#p53">512-dimensional
-latents</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>,
+latents</span><sup class="sn-ref"><a href="#note-90" title="Pai et al. 2025, Pre-training of the CT Foundation Model">90b</a></sup>,
 and the temperature is <span class="claim" src="2501.09001v2#p53">0.1,
 the
-default</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>.
+default</span><sup class="sn-ref"><a href="#note-90" title="Pai et al. 2025, Pre-training of the CT Foundation Model">90b</a></sup>.
 Intra-sample negatives are hard negatives of a useful kind: another
 region of the same patient differs in anatomy, not in scanner or
 patient. In ablation, <span class="claim" src="2501.09001v2#p33">the
 intra-sample modification improved micro Dice (Dice pooled over all
 structures rather than averaged per structure) by 0.257 for SimCLR,
 0.3246 for SimSiam and 0.154 for
-VICReg</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>,
+VICReg</span><sup class="sn-ref"><a href="#note-90" title="Pai et al. 2025, Pre-training ablations">90c</a></sup>,
 and <span class="claim" src="2501.09001v2#p33">raising the number of
 crops from 5 to 15 raised it from 0.654 to
-0.732</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>.
+0.732</span><sup class="sn-ref"><a href="#note-90" title="Pai et al. 2025, Pre-training ablations">90c</a></sup>.
 CT-FM was pretrained on <span class="claim"
 src="2501.09001v2#p34">148,000 CT scans from the Imaging Data
-Commons</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>.</p>
+Commons</span><sup class="sn-ref"><a href="#note-90" title="Pai et al. 2025, DISCUSSION">90d</a></sup>.</p>
 <p><strong>Position as the target.</strong> VoCo starts from the
 observation that <span class="claim" src="2402.17300v2#S1.F1">organs
 keep relatively consistent positions in 3D medical
-images</span><label id="note-91" for="sn-206" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wu et al. 2024a</span>, <a href="https://arxiv.org/html/2402.17300v2#S1.F1" target="_blank" rel="noopener" title="Wu et al. 2024a, Figure 1">Figure 1 (§1)</a>; <a href="https://arxiv.org/html/2402.17300v2#S1.p4" target="_blank" rel="noopener" title="Wu et al. 2024a, Section 1 Introduction">§1, ¶4</a></span></span>.
+images</span><label id="note-91" for="sn-206" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wu et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2402.17300v2#S1.F1" target="_blank" rel="noopener" title="Wu et al. 2024a, Figure 1">Figure 1 (§1)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2402.17300v2#S1.p4" target="_blank" rel="noopener" title="Wu et al. 2024a, Section 1 Introduction">§1, ¶4</a></span></span>.
 It <span class="claim" src="2402.17300v2#S1.p4">crops non-overlapping
 base volumes while enforcing feature discrepancy among
-them</span><sup class="sn-ref"><a href="#note-91" title="Same paper as note 91">91</a></sup>,
+them</span><sup class="sn-ref"><a href="#note-91" title="Wu et al. 2024a, Section 1 Introduction">91b</a></sup>,
 then <span class="claim" src="2402.17300v2#S1.p4">predicts which base a
 random sub-volume belongs to by its similarity to the
-bases</span><sup class="sn-ref"><a href="#note-91" title="Same paper as note 91">91</a></sup>.
+bases</span><sup class="sn-ref"><a href="#note-91" title="Wu et al. 2024a, Section 1 Introduction">91b</a></sup>.
 Its larger version was trained on <span class="claim"
 src="2410.09890v1#S1.F1">PreCT-160K, 160K CT volumes (42M
 slices)</span><label id="note-92" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.09890v1#S1.F1" target="_blank" rel="noopener" title="paragraph S1.F1">Wu et al. 2024b, Figure 1</a></span></span>.
@@ -2132,10 +2136,10 @@ hours</span><sup class="sn-ref"><a href="#note-93" title="Same paper as note 93"
 Labels at this scale are now produced automatically: TotalSegmentator
 <span class="claim" src="2208.05868v2#p5">segments 104 structures (27
 organs, 59 bones, 10 muscles, 8 vessels), from 1204 CT
-examinations</span><label id="note-94" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wasserthal et al. 2022</span>, <a href="https://arxiv.org/html/2208.05868v2#p5" target="_blank" rel="noopener" title="Wasserthal et al. 2022, Materials and Methods">¶5</a>; <a href="https://arxiv.org/html/2208.05868v2#p20" target="_blank" rel="noopener" title="Wasserthal et al. 2022, 2.2. Data Annotation">¶20</a></span></span>,
+examinations</span><label id="note-94" for="sn-212" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wasserthal et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2208.05868v2#p5" target="_blank" rel="noopener" title="Wasserthal et al. 2022, Materials and Methods">¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2208.05868v2#p20" target="_blank" rel="noopener" title="Wasserthal et al. 2022, 2.2. Data Annotation">¶20</a></span></span>,
 of which <span class="claim" src="2208.05868v2#p20">1082 formed the
 training
-set</span><sup class="sn-ref"><a href="#note-94" title="Same paper as note 94">94</a></sup>,
+set</span><sup class="sn-ref"><a href="#note-94" title="Wasserthal et al. 2022, 2.2. Data Annotation">94b</a></sup>,
 and its masks are what the organ-level methods of
 <a class="lec self" href="#organ--and-concept-level-grounding">§6</a>
 rely on.</p>
@@ -2144,12 +2148,12 @@ frozen features shows the costs. <span class="claim"
 src="2512.00872v1#S4.SS3.SSS1.p1">SuPreM’s classification performance
 deteriorates substantially, which the authors attribute to its
 pretraining bias towards
-segmentation</span><label id="note-95" for="sn-214" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Veenboer et al. 2025</span>, <a href="https://arxiv.org/html/2512.00872v1#S4.SS3.SSS1.p1" target="_blank" rel="noopener" title="Veenboer et al. 2025, Section 4.3 Classification, ‘4.3.1 Analysis’">§4.3.1, ¶1</a>; <a href="https://arxiv.org/html/2512.00872v1#S4.SS2.p1" target="_blank" rel="noopener" title="Veenboer et al. 2025, Section 4.2 Analysis">§4.2, ¶1</a></span></span>,
+segmentation</span><label id="note-95" for="sn-214" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Veenboer et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.00872v1#S4.SS3.SSS1.p1" target="_blank" rel="noopener" title="Veenboer et al. 2025, Section 4.3 Classification, ‘4.3.1 Analysis’">§4.3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.00872v1#S4.SS2.p1" target="_blank" rel="noopener" title="Veenboer et al. 2025, Section 4.2 Analysis">§4.2, ¶1</a></span></span>,
 and for VoCo’s weaker frozen segmentation features the authors suggest
 that its large U-shaped decoder means <span class="claim"
 src="2512.00872v1#S4.SS2.p1">its objective does not necessarily put the
 semantic information into the final-layer
-features</span><sup class="sn-ref"><a href="#note-95" title="Same paper as note 95">95</a></sup>.
+features</span><sup class="sn-ref"><a href="#note-95" title="Veenboer et al. 2025, Section 4.2 Analysis">95b</a></sup>.
 Both are fine starting points for fine-tuning a segmenter and weaker as
 frozen encoders for a language model.</p>
 </section>
@@ -2236,63 +2240,63 @@ inside its token (see text).</p>
 <p><strong>fVLM</strong> moves <span class="claim"
 src="2501.14548v1#S1.p3">from global contrast to anatomy-level alignment
 between CT scans and
-reports</span><label id="note-98" for="sn-219" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-219" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shui et al. 2025</span>, <a href="https://arxiv.org/html/2501.14548v1#S1.p3" target="_blank" rel="noopener" title="Shui et al. 2025, Section 1 Introduction">§1, ¶3</a>; <a href="https://arxiv.org/html/2501.14548v1#S3.SS1.p1" target="_blank" rel="noopener" title="Shui et al. 2025, Section 3.1 Data Pre-processing">§3.1, ¶1</a>; <a href="https://arxiv.org/html/2501.14548v1#S3.SS1.p2" target="_blank" rel="noopener" title="Shui et al. 2025, Section 3.1 Data Pre-processing">§3.1, ¶2</a>; <a href="https://arxiv.org/html/2501.14548v1#S3.F3" target="_blank" rel="noopener" title="Shui et al. 2025, Figure 3">Figure 3 (§3)</a>; <a href="https://arxiv.org/html/2501.14548v1#A1.SS2.p1" target="_blank" rel="noopener" title="Shui et al. 2025, A.2 Implementation Details">Appendix 1.2, ¶1</a>; <a href="https://arxiv.org/html/2501.14548v1#S4.SS1.p1" target="_blank" rel="noopener" title="Shui et al. 2025, Section 4.1 Experimental Setup">§4.1, ¶1</a>; <a href="https://arxiv.org/html/2501.14548v1#S1.p4" target="_blank" rel="noopener" title="Shui et al. 2025, Section 1 Introduction">§1, ¶4</a>; <a href="https://arxiv.org/html/2501.14548v1#S4.SS2.p1" target="_blank" rel="noopener" title="Shui et al. 2025, Section 4.2 Zero-shot Abnormality Detection">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2501.14548v1#S4.SS2.p2" target="_blank" rel="noopener" title="Shui et al. 2025, Section 4.2 Zero-shot Abnormality Detection">§4.2, ¶2</a>; <a href="https://arxiv.org/html/2501.14548v1#S4.T2" target="_blank" rel="noopener" title="Shui et al. 2025, Table 2">Table 2 (§4)</a>; <a href="https://arxiv.org/html/2501.14548v1#S5.p2" target="_blank" rel="noopener" title="Shui et al. 2025, Section 5 Conclusion">§5, ¶2</a></span></span>.
+reports</span><label id="note-98" for="sn-219" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-219" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shui et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.14548v1#S1.p3" target="_blank" rel="noopener" title="Shui et al. 2025, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.14548v1#S3.SS1.p1" target="_blank" rel="noopener" title="Shui et al. 2025, Section 3.1 Data Pre-processing">§3.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.14548v1#S3.SS1.p2" target="_blank" rel="noopener" title="Shui et al. 2025, Section 3.1 Data Pre-processing">§3.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2501.14548v1#S3.F3" target="_blank" rel="noopener" title="Shui et al. 2025, Figure 3">Figure 3 (§3)</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2501.14548v1#A1.SS2.p1" target="_blank" rel="noopener" title="Shui et al. 2025, A.2 Implementation Details">Appendix 1.2, ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2501.14548v1#S4.SS1.p1" target="_blank" rel="noopener" title="Shui et al. 2025, Section 4.1 Experimental Setup">§4.1, ¶1</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2501.14548v1#S1.p4" target="_blank" rel="noopener" title="Shui et al. 2025, Section 1 Introduction">§1, ¶4</a>; <span class="pl">h</span> <a href="https://arxiv.org/html/2501.14548v1#S4.SS2.p1" target="_blank" rel="noopener" title="Shui et al. 2025, Section 4.2 Zero-shot Abnormality Detection">§4.2, ¶1</a>; <span class="pl">i</span> <a href="https://arxiv.org/html/2501.14548v1#S4.SS2.p2" target="_blank" rel="noopener" title="Shui et al. 2025, Section 4.2 Zero-shot Abnormality Detection">§4.2, ¶2</a>; <span class="pl">j</span> <a href="https://arxiv.org/html/2501.14548v1#S4.T2" target="_blank" rel="noopener" title="Shui et al. 2025, Table 2">Table 2 (§4)</a>; <span class="pl">k</span> <a href="https://arxiv.org/html/2501.14548v1#S5.p2" target="_blank" rel="noopener" title="Shui et al. 2025, Section 5 Conclusion">§5, ¶2</a></span></span>.
 It <span class="claim" src="2501.14548v1#S3.SS1.p1">groups
 TotalSegmentator’s 104 structures into 36 major
-anatomies</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>,
+anatomies</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Section 3.1 Data Pre-processing">98b</a></sup>,
 <span class="claim" src="2501.14548v1#S3.SS1.p2">decomposes each report
 by anatomy with an LLM (Qwen
-2.5)</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>,
+2.5)</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Section 3.1 Data Pre-processing">98c</a></sup>,
 and <span class="claim" src="2501.14548v1#S3.F3">appends an
 anatomy-specific query token to that anatomy’s visual
-tokens</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Figure 3">98d</a></sup>.
 Contrast is then computed per anatomy, with the false-negative
 correction of
 <a class="lec self" href="#false-negatives-in-radiology-contrastive-learning">§2</a>.
 Trained on the <span class="claim"
 src="2501.14548v1#A1.SS2.p1">abdominal MedVL-CT69K
-dataset</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>,
+dataset</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, A.2 Implementation Details">98e</a></sup>,
 which <span class="claim" src="2501.14548v1#S4.SS1.p1">comprises 272,124
 CT scans from 69,086
-patients</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>,
+patients</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Section 4.1 Experimental Setup">98f</a></sup>,
 <span class="claim" src="2501.14548v1#S4.SS1.p1">of whom 64,476 are in
 the training
-split</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>,
+split</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Section 4.1 Experimental Setup">98f</a></sup>,
 it reaches <span class="claim" src="2501.14548v1#S1.p4">an average
 zero-shot AUC of 81.3% over 54
-diseases</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>,
+diseases</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Section 1 Introduction">98g</a></sup>,
 <span class="claim" src="2501.14548v1#S4.SS2.p1">12.9 points above
-CLIP</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>.
+CLIP</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Section 4.2 Zero-shot Abnormality Detection">98h</a></sup>.
 Retrained on <span class="claim" src="2501.14548v1#S4.SS1.p1">the
 CT-RATE training set
-alone</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>,
+alone</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Section 4.1 Experimental Setup">98f</a></sup>,
 it scores <span class="claim" src="2501.14548v1#S4.SS2.p2">7.4 and 4.8
 AUC above CT-CLIP on CT-RATE and
-Rad-ChestCT</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>:
+Rad-ChestCT</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Section 4.2 Zero-shot Abnormality Detection">98i</a></sup>:
 <span class="claim" src="2501.14548v1#S4.T2">77.8 and 68.0 against 70.4
 and 63.2 for CT-CLIP in its
-table</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>
+table</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Table 2">98j</a></sup>
 (other papers report other CT-CLIP values. OCP-CT’s below is 73.1).
 Implicit local alignment, without masks, did little: <span class="claim"
 src="2501.14548v1#S4.SS2.p1">LoVT and MGCA gave marginal gains over CLIP
 on
-CT</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>.
+CT</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Section 4.2 Zero-shot Abnormality Detection">98h</a></sup>.
 The authors state the cost: <span class="claim"
 src="2501.14548v1#S5.p2">the method needs localisation of the anatomy
 and decomposed
-reports</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>.</p>
+reports</span><sup class="sn-ref"><a href="#note-98" title="Shui et al. 2025, Section 5 Conclusion">98k</a></sup>.</p>
 <p><strong>CT-GLIP</strong> <span class="claim"
 src="2404.15272v4#S1.p5">pairs anatomical regions with their
-findings</span><label id="note-99" for="sn-233" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2024a</span>, <a href="https://arxiv.org/html/2404.15272v4#S1.p5" target="_blank" rel="noopener" title="Lin et al. 2024a, Section 1 Introduction">§1, ¶5</a>; <a href="https://arxiv.org/html/2404.15272v4#S2.SS2.p2" target="_blank" rel="noopener" title="Lin et al. 2024a, Section 2.2 Superiority of CT-GLIP in Zero-shot Evaluation">§2.2, ¶2</a>; <a href="https://arxiv.org/html/2404.15272v4#S2.SS3.p4" target="_blank" rel="noopener" title="Lin et al. 2024a, Section 2.3 Ablation Studies on Components of CT-GLIP">§2.3, ¶4</a>; <a href="https://arxiv.org/html/2404.15272v4#S3.p1" target="_blank" rel="noopener" title="Lin et al. 2024a, Section 3 Discussions">§3, ¶1</a>; <a href="https://arxiv.org/html/2404.15272v4#S2.p1" target="_blank" rel="noopener" title="Lin et al. 2024a, Section 2 Results">§2, ¶1</a></span></span>,
+findings</span><label id="note-99" for="sn-233" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lin et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2404.15272v4#S1.p5" target="_blank" rel="noopener" title="Lin et al. 2024a, Section 1 Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2404.15272v4#S2.SS2.p2" target="_blank" rel="noopener" title="Lin et al. 2024a, Section 2.2 Superiority of CT-GLIP in Zero-shot Evaluation">§2.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2404.15272v4#S2.SS3.p4" target="_blank" rel="noopener" title="Lin et al. 2024a, Section 2.3 Ablation Studies on Components of CT-GLIP">§2.3, ¶4</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2404.15272v4#S3.p1" target="_blank" rel="noopener" title="Lin et al. 2024a, Section 3 Discussions">§3, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2404.15272v4#S2.p1" target="_blank" rel="noopener" title="Lin et al. 2024a, Section 2 Results">§2, ¶1</a></span></span>,
 with <span class="claim" src="2404.15272v4#S2.SS2.p2">organ-level
 pooling after a 3D encoder giving 104 organ
-embeddings</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>
+embeddings</span><sup class="sn-ref"><a href="#note-99" title="Lin et al. 2024a, Section 2.2 Superiority of CT-GLIP in Zero-shot Evaluation">99b</a></sup>
 and <span class="claim" src="2404.15272v4#S2.SS3.p4">an abnormality
 dictionary of size 512 that adds contrastive
-pairs</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>,
+pairs</span><sup class="sn-ref"><a href="#note-99" title="Lin et al. 2024a, Section 2.3 Ablation Studies on Components of CT-GLIP">99c</a></sup>,
 trained on <span class="claim" src="2404.15272v4#S3.p1">44,011 grounded
 CT–report pairs from 17,702
-patients</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>.
+patients</span><sup class="sn-ref"><a href="#note-99" title="Lin et al. 2024a, Section 3 Discussions">99d</a></sup>.
 Against vanilla CLIP it reports <span class="claim"
 src="2404.15272v4#abstract">average improvements of +15.1% F1, +1.9% AUC
 and +3.2% DSC on abnormality detection, tumour detection and
@@ -2301,30 +2305,30 @@ coefficient)</span><sup class="sn-ref"><a href="#note-96" title="Same paper as n
 The abstract calls all three zero-shot, but <span class="claim"
 src="2404.15272v4#S2.p1">tumour detection and segmentation are evaluated
 after
-fine-tuning</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>.</p>
+fine-tuning</span><sup class="sn-ref"><a href="#note-99" title="Lin et al. 2024a, Section 2 Results">99e</a></sup>.</p>
 <p><strong>OCP-CT</strong> argues that <span class="claim"
 src="2607.13892v1#S1.p3">organ-level alignment is still coarse: one lung
 can mix normal parenchyma, diffuse opacity, nodules and other
-patterns</span><label id="note-100" for="sn-239" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-239" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">You and Chu 2026</span>, <a href="https://arxiv.org/html/2607.13892v1#S1.p3" target="_blank" rel="noopener" title="You and Chu 2026, I Introduction">§1, ¶3</a>; <a href="https://arxiv.org/html/2607.13892v1#S1.p5" target="_blank" rel="noopener" title="You and Chu 2026, I Introduction">§1, ¶5</a>; <a href="https://arxiv.org/html/2607.13892v1#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="You and Chu 2026, V Discussion and Limitations, ‘Limitations’">§5 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2607.13892v1#S3.T1" target="_blank" rel="noopener" title="You and Chu 2026, Table in III-E Paired Pattern-Token Contrast, ‘Batch Pattern Contrast’">Table 1 (§3)</a>; <a href="https://arxiv.org/html/2607.13892v1#S3.SS7.p1" target="_blank" rel="noopener" title="You and Chu 2026, III-G Training Objective">§3.7, ¶1</a></span></span>.
+patterns</span><label id="note-100" for="sn-239" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-239" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">You and Chu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.13892v1#S1.p3" target="_blank" rel="noopener" title="You and Chu 2026, I Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.13892v1#S1.p5" target="_blank" rel="noopener" title="You and Chu 2026, I Introduction">§1, ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.13892v1#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="You and Chu 2026, V Discussion and Limitations, ‘Limitations’">§5 (paragraph heading 2), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2607.13892v1#S3.T1" target="_blank" rel="noopener" title="You and Chu 2026, Table in III-E Paired Pattern-Token Contrast, ‘Batch Pattern Contrast’">Table 1 (§3)</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2607.13892v1#S3.SS7.p1" target="_blank" rel="noopener" title="You and Chu 2026, III-G Training Objective">§3.7, ¶1</a></span></span>.
 It keeps the whole-volume path and <span class="claim"
 src="2607.13892v1#S1.p5">inserts a compact organ-conditioned
 pattern-token
-bottleneck</span><sup class="sn-ref"><a href="#note-100" title="Same paper as note 100">100</a></sup>,
+bottleneck</span><sup class="sn-ref"><a href="#note-100" title="You and Chu 2026, I Introduction">100b</a></sup>,
 for <span class="claim" src="2607.13892v1#S5.SS0.SSS0.Px2.p1">lung,
 heart, oesophagus and
-aorta</span><sup class="sn-ref"><a href="#note-100" title="Same paper as note 100">100</a></sup>,
+aorta</span><sup class="sn-ref"><a href="#note-100" title="You and Chu 2026, V Discussion and Limitations, ‘Limitations’">100c</a></sup>,
 with the soft targets of
 <a class="lec self" href="#false-negatives-in-radiology-contrastive-learning">§2</a>.
 <span class="claim" src="2607.13892v1#S4.T3">The full model reaches
 84.49 zero-shot AUROC on CT-RATE, the global branch alone
-76.41</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>,
+76.41</span><sup class="sn-ref"><a href="#note-50" title="You and Chu 2026, Table in IV-D Ablation Study">50c</a></sup>,
 against <span class="claim" src="2607.13892v1#S3.T1">CT-CLIP’s 73.1 in
 the same paper (its Table
-I)</span><sup class="sn-ref"><a href="#note-100" title="Same paper as note 100">100</a></sup>.
+I)</span><sup class="sn-ref"><a href="#note-100" title="You and Chu 2026, Table in III-E Paired Pattern-Token Contrast, ‘Batch Pattern Contrast’">100d</a></sup>.
 The comparison is not report-only: <span class="claim"
 src="2607.13892v1#S3.SS7.p1">OCP-CT’s visual encoder is first trained on
 the supervised abnormality
-labels</span><sup class="sn-ref"><a href="#note-100" title="Same paper as note 100">100</a></sup>,
+labels</span><sup class="sn-ref"><a href="#note-100" title="You and Chu 2026, III-G Training Objective">100e</a></sup>,
 and label-based losses and targets stay in its objective.</p>
 <h3 id="grounding-without-masks-at-inference">Grounding without masks at
 inference</h3>
@@ -2334,136 +2338,136 @@ supervision at all, while Jolia 2 and ORGANIC-3D still use organ masks
 in training. <strong>ConQuer</strong> (Jolia) <span class="claim"
 src="2606.24570v2#S1.p3">complements global CLIP with parallel
 concept-level contrastive alignments, without spatial
-supervision</span><label id="note-101" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Khlaut et al. 2026a</span>, <a href="https://arxiv.org/html/2606.24570v2#S1.p3" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 1 Introduction">§1, ¶3</a>; <a href="https://arxiv.org/html/2606.24570v2#S3.SS2.p3" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 3.2 Concept-Level Contrastive Pretraining">§3.2, ¶3</a>; <a href="https://arxiv.org/html/2606.24570v2#S4.SS1.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 4.1 Experimental Setup">§4.1, ¶1</a>; <a href="https://arxiv.org/html/2606.24570v2#S3.SS2.p4" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 3.2 Concept-Level Contrastive Pretraining">§3.2, ¶4</a>; <a href="https://arxiv.org/html/2606.24570v2#S3.SS2.p5" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 3.2 Concept-Level Contrastive Pretraining">§3.2, ¶5</a>; <a href="https://arxiv.org/html/2606.24570v2#S4.T2" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Table 2">Table 2 (§4)</a>; <a href="https://arxiv.org/html/2606.24570v2#S4.SS2.p2" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 4.2 Findings Classification">§4.2, ¶2</a></span></span>:
+supervision</span><label id="note-101" for="sn-245" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Khlaut et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.24570v2#S1.p3" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.24570v2#S3.SS2.p3" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 3.2 Concept-Level Contrastive Pretraining">§3.2, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2606.24570v2#S4.SS1.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 4.1 Experimental Setup">§4.1, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2606.24570v2#S3.SS2.p4" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 3.2 Concept-Level Contrastive Pretraining">§3.2, ¶4</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2606.24570v2#S3.SS2.p5" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 3.2 Concept-Level Contrastive Pretraining">§3.2, ¶5</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2606.24570v2#S4.T2" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Table 2">Table 2 (§4)</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2606.24570v2#S4.SS2.p2" target="_blank" rel="noopener" title="Khlaut et al. 2026a, Section 4.2 Findings Classification">§4.2, ¶2</a></span></span>:
 <span class="claim" src="2606.24570v2#S3.SS2.p3">K learnable query
 tokens, one per concept, pool patch tokens by
-cross-attention</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>,
+cross-attention</span><sup class="sn-ref"><a href="#note-101" title="Khlaut et al. 2026a, Section 3.2 Concept-Level Contrastive Pretraining">101b</a></sup>,
 with <span class="claim" src="2606.24570v2#S4.SS1.p1">K = 102 anatomical
-concepts</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>.
+concepts</span><sup class="sn-ref"><a href="#note-101" title="Khlaut et al. 2026a, Section 4.1 Experimental Setup">101c</a></sup>.
 The text side is <span class="claim" src="2606.24570v2#S3.SS2.p4">a
 frozen Qwen3-Embedding-8B, following
-Pillar-0</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>,
+Pillar-0</span><sup class="sn-ref"><a href="#note-101" title="Khlaut et al. 2026a, Section 3.2 Concept-Level Contrastive Pretraining">101d</a></sup>,
 and <span class="claim" src="2606.24570v2#S3.SS2.p5">a presence mask
 keeps only the concepts a report
-mentions</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>,
+mentions</span><sup class="sn-ref"><a href="#note-101" title="Khlaut et al. 2026a, Section 3.2 Concept-Level Contrastive Pretraining">101e</a></sup>,
 which avoids treating unmentioned organs as negatives. The gain is
 modest and depends on the test set: with the Atlas backbone (a
 multi-scale attention
 architecture<label id="note-102" for="sn-250" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.12355" target="_blank" rel="noopener" data-title="Atlas: Multi-Scale Attention Improves Long Context Image Modeling" data-authors="Kumar Krishna Agrawal, Long Lian, Longchao Liu, and 6 others">Agrawal et al. 2025a</a>, <em>Atlas: Multi-Scale Attention Improves Long Context Image Modeling</em></span></span>),
 <span class="claim" src="2606.24570v2#S4.T2">linear-probing
-AUROC</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>
+AUROC</span><sup class="sn-ref"><a href="#note-101" title="Khlaut et al. 2026a, Table 2">101f</a></sup>
 goes <span class="claim" src="2606.24570v2#S4.T2">from 81.66, 75.01,
 85.48 and 87.53 with CLIP
-alone</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>
+alone</span><sup class="sn-ref"><a href="#note-101" title="Khlaut et al. 2026a, Table 2">101f</a></sup>
 <span class="claim" src="2606.24570v2#S4.T2">to 83.59, 77.39, 86.44 and
 89.06 with
-ConQuer</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>
+ConQuer</span><sup class="sn-ref"><a href="#note-101" title="Khlaut et al. 2026a, Table 2">101f</a></sup>
 on Merlin abdominal, external abdominal, CT-RATE, and external chest CT,
 a gain of 1.0 to 2.4 points that is smallest on CT-RATE. These ConQuer
 values use the combined [CLS] and query readout. With [CLS] alone,
 CT-RATE gives 86.23, and <span class="claim"
 src="2606.24570v2#S4.SS2.p2">for ViT-B the gain is smaller and
-mixed</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>.</p>
+mixed</span><sup class="sn-ref"><a href="#note-101" title="Khlaut et al. 2026a, Section 4.2 Findings Classification">101g</a></sup>.</p>
 <p><strong>Jolia 2</strong> (MaTIS, masks, text, and image
 self-supervision) adds the spatial signal that ConQuer leaves out. Its
 authors <span class="claim" src="2611.38128v1#abstract">argue that the
 trade-off between classification and segmentation comes from a missing
 spatial signal in report alignment, and that organ masks can supply
-it</span><label id="note-103" for="sn-255" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-255" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Khlaut et al. 2026b</span>, <a href="https://arxiv.org/html/2611.38128v1#abstract" target="_blank" rel="noopener" title="Khlaut et al. 2026b, abstract">abstract</a>; <a href="https://arxiv.org/html/2611.38128v1#S1.p5" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Section 1 Introduction">§1, ¶5</a>; <a href="https://arxiv.org/html/2611.38128v1#S5.SS2.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Section 5.2 Backbones">§5.2, ¶1</a>; <a href="https://arxiv.org/html/2611.38128v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Section 4.1 Setup, ‘Pretraining recipe’">§4.1 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2611.38128v1#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Section 4.1 Setup, ‘Baselines’">§4.1 (paragraph heading 4), ¶1</a>; <a href="https://arxiv.org/html/2611.38128v1#A3.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Appendix C Baselines">Appendix 3, ¶1</a></span></span>.
+it</span><label id="note-103" for="sn-255" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-255" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Khlaut et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.38128v1#abstract" target="_blank" rel="noopener" title="Khlaut et al. 2026b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.38128v1#S1.p5" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Section 1 Introduction">§1, ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.38128v1#S5.SS2.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Section 5.2 Backbones">§5.2, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.38128v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Section 4.1 Setup, ‘Pretraining recipe’">§4.1 (paragraph heading 2), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2611.38128v1#S4.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Section 4.1 Setup, ‘Baselines’">§4.1 (paragraph heading 4), ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2611.38128v1#A3.p1" target="_blank" rel="noopener" title="Khlaut et al. 2026b, Appendix C Baselines">Appendix 3, ¶1</a></span></span>.
 The masks are <span class="claim" src="2611.38128v1#abstract">generated
 by an automatic segmentation model and require no human
-annotation</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>
+annotation</span><sup class="sn-ref"><a href="#note-103" title="Khlaut et al. 2026b, abstract">103a</a></sup>
 and are used as training targets, <span class="claim"
 src="2611.38128v1#abstract">not at
-inference</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>.
+inference</span><sup class="sn-ref"><a href="#note-103" title="Khlaut et al. 2026b, abstract">103a</a></sup>.
 On five backbones, the method <span class="claim"
 src="2611.38128v1#abstract">improves both tasks by 1.8 AUC on finding
 classification, and 3.0 Dice for segmentation on average over
-ConQuer</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>,
+ConQuer</span><sup class="sn-ref"><a href="#note-103" title="Khlaut et al. 2026b, abstract">103a</a></sup>,
 and the authors note that <span class="claim"
 src="2611.38128v1#S1.p5">the gap measures what the masks and
 self-supervision
-add</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>,
+add</span><sup class="sn-ref"><a href="#note-103" title="Khlaut et al. 2026b, Section 1 Introduction">103b</a></sup>,
 not the masks alone. The gain is not uniform: <span class="claim"
 src="2611.38128v1#S5.SS2.p1">the Dice gain holds on all five backbones,
 the AUC gain on four; on Atlas it is 0.3, and two of the four test sets
 go
-down</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>.
+down</span><sup class="sn-ref"><a href="#note-103" title="Khlaut et al. 2026b, Section 5.2 Backbones">103c</a></sup>.
 The masks can be coarse: <span class="claim"
 src="2611.38128v1#S1.p5">with a box or a single point per organ, query
 grounding keeps about two thirds of its gain on finding
-classification</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>.
+classification</span><sup class="sn-ref"><a href="#note-103" title="Khlaut et al. 2026b, Section 1 Introduction">103b</a></sup>.
 The comparison with ConQuer is within one paper, on the same data, in
 ablation runs at a coarser resolution than the final model (<span
 class="claim" src="2611.38128v1#S4.SS1.SSS0.Px2.p1">the ablations use
 1.5 mm, the final recipe 1
-mm</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>).
+mm</span><sup class="sn-ref"><a href="#note-103" title="Khlaut et al. 2026b, Section 4.1 Setup, ‘Pretraining recipe’">103d</a></sup>).
 The paper’s ranking of Jolia 2 first among about 30 released models, on
 finding classification, is a different kind of comparison: <span
 class="claim" src="2611.38128v1#S4.SS1.SSS0.Px4.p1">the compared models
 differ in pretraining data, size and resolution, and some saw the test
-distributions</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>;
+distributions</span><sup class="sn-ref"><a href="#note-103" title="Khlaut et al. 2026b, Section 4.1 Setup, ‘Baselines’">103e</a></sup>;
 <span class="claim" src="2611.38128v1#A3.p1">only the two external sets
 are unseen by every
-model</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>.
+model</span><sup class="sn-ref"><a href="#note-103" title="Khlaut et al. 2026b, Appendix C Baselines">103f</a></sup>.
 The ranking therefore does not isolate the method. This is a v1
 preprint.</p>
 <p><strong>ORGANIC-3D</strong> asks whether the alignment is grounded at
 all. Its benchmark <span class="claim"
 src="2611.23529v1#abstract">assesses 12 vision encoder checkpoints and 7
 generative
-VLMs</span><label id="note-104" for="sn-265" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-265" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#abstract" target="_blank" rel="noopener" title="Liu et al. 2026b, abstract">abstract</a>; <a href="https://arxiv.org/html/2611.23529v1#S1.F1" target="_blank" rel="noopener" title="Liu et al. 2026b, Figure 1">Figure 1 (§1)</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">§3.1 (paragraph heading 3), ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px3.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">§3.1 (paragraph heading 3), ¶2</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Architecture’">§3.2 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Organ routing’">§3.2 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p5" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶5</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p6" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶6</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶2</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p3" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶3</a>; <a href="https://arxiv.org/html/2611.23529v1#S3.T1" target="_blank" rel="noopener" title="Liu et al. 2026b, Table 1">Table 1 (§3)</a>; <a href="https://arxiv.org/html/2611.23529v1#S4.T4" target="_blank" rel="noopener" title="Liu et al. 2026b, Table 4">Table 4 (§4)</a>; <a href="https://arxiv.org/html/2611.23529v1#S2.SS3.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 2.3 Interventional learning in VLMs">§2.3, ¶2</a></span></span>
+VLMs</span><label id="note-104" for="sn-265" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-265" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23529v1#abstract" target="_blank" rel="noopener" title="Liu et al. 2026b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23529v1#S1.F1" target="_blank" rel="noopener" title="Liu et al. 2026b, Figure 1">Figure 1 (§1)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">§3.1 (paragraph heading 3), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS1.SSS0.Px3.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">§3.1 (paragraph heading 3), ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Architecture’">§3.2 (paragraph heading 1), ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Organ routing’">§3.2 (paragraph heading 2), ¶1</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p5" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶5</a>; <span class="pl">h</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p6" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶6</a>; <span class="pl">i</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶2</a>; <span class="pl">j</span> <a href="https://arxiv.org/html/2611.23529v1#S3.SS2.SSS0.Px3.p3" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">§3.2 (paragraph heading 3), ¶3</a>; <span class="pl">k</span> <a href="https://arxiv.org/html/2611.23529v1#S3.T1" target="_blank" rel="noopener" title="Liu et al. 2026b, Table 1">Table 1 (§3)</a>; <span class="pl">l</span> <a href="https://arxiv.org/html/2611.23529v1#S4.T4" target="_blank" rel="noopener" title="Liu et al. 2026b, Table 4">Table 4 (§4)</a>; <span class="pl">m</span> <a href="https://arxiv.org/html/2611.23529v1#S2.SS3.p2" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 2.3 Interventional learning in VLMs">§2.3, ¶2</a></span></span>
 (vision-language models, VLMs) with three tests: finding independence on
 matched patients, <span class="claim" src="2611.23529v1#S1.F1">organ
 dependence: erasing the finding’s organ should lower its score towards
 its base
-rate</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>,
+rate</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Figure 1">104b</a></sup>,
 and <span class="claim" src="2611.23529v1#S1.F1">laterality: on the same
 scan, the correct-side sentence should beat the side-swapped
-one</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>.
+one</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Figure 1">104b</a></sup>.
 Erasure <span class="claim" src="2611.23529v1#S3.SS1.SSS0.Px3.p1">fills
 the dilated organ with fat (−100 HU) or soft tissue (40 HU) plus
-noise</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>,
+noise</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">104c</a></sup>,
 and <span class="claim" src="2611.23529v1#S3.SS1.SSS0.Px3.p2">each
 effect is the change after erasing the target organ minus that after
 erasing a control
-organ</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>.
+organ</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Section 3.1 Image-text alignment tasks, ‘Organ dependence’">104d</a></sup>.
 On top of the COLIPRI backbone it uses <span class="claim"
 src="2611.23529v1#S3.SS2.SSS0.Px1.p1">144 anatomy
-queries</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>,
+queries</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Architecture’">104e</a></sup>,
 <span class="claim" src="2611.23529v1#S3.SS2.SSS0.Px2.p1">with no
 segmentation map applied during organ
-routing</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>
+routing</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Organ routing’">104f</a></sup>
 (organ masks are used by a training loss, <span class="claim"
 src="2611.23529v1#S3.SS2.SSS0.Px3.p5">an anatomy-attention loss that
 raises the attention weight inside the organ’s
-mask</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>;
+mask</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">104g</a></sup>;
 <span class="claim" src="2611.23529v1#S3.SS2.SSS0.Px3.p6">no masks or
 edits enter the model at test
-time</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>).
+time</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">104h</a></sup>).
 It adds four losses, among them <span class="claim"
 src="2611.23529v1#S3.SS2.SSS0.Px3.p2">an organ-erasure loss that moves
 the score to the finding’s base
-rate</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>
+rate</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">104i</a></sup>
 and <span class="claim" src="2611.23529v1#S3.SS2.SSS0.Px3.p3">a mirror
 loss: on a left–right flipped scan, the side-swapped sentence must
-win</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>.
+win</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’">104j</a></sup>.
 Results on its tests: <span class="claim" src="2611.23529v1#S3.T1">the
 same backbone fine-tuned without the ORGANIC components (COLIPRI-FT)
 reaches CT-RATE AUROC 86.4, organ-erasure effect 12.1, laterality
-52.7</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>;
+52.7</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Table 1">104k</a></sup>;
 <span class="claim" src="2611.23529v1#S3.T1">ORGANIC-3D reaches 87.7,
 28.5 and
-76.9</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>;
+76.9</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Table 1">104k</a></sup>;
 <span class="claim" src="2611.23529v1#S3.T1">CT-CLIP scores laterality
-55.2</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>.
+55.2</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Table 1">104k</a></sup>.
 A laterality score near 50 means the model cannot tell left from right
 findings. The ablation separates the steps: <span class="claim"
 src="2611.23529v1#S4.T4">on CT-RATE, adding anatomy queries and organ
 routing takes laterality from 52.7 to 68.7 and then 74.9, while the
 organ-erasure effect stays between 12.1 and 14.0; the ORGANIC losses
 then raise organ erasure to 28.5 and laterality to
-76.9</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>.
+76.9</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Table 4">104l</a></sup>.
 So the architecture brings most of the laterality gain and the losses
 most of the organ-dependence gain. CT-RATE classification AUROC barely
 moves across these steps (86.4 to 87.7), while the grounding scores
@@ -2471,7 +2475,7 @@ change a great deal; on Merlin, AUROC does rise, from 82.7 to 87.7. The
 design rationale in the paper’s related work is that <span class="claim"
 src="2611.23529v1#S2.SS3.p2">erasing an organ removes evidence without
 establishing that the organ is
-healthy</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>.</p>
+healthy</span><sup class="sn-ref"><a href="#note-104" title="Liu et al. 2026b, Section 2.3 Interventional learning in VLMs">104m</a></sup>.</p>
 <details class="deep" id="comparability-of-the-grounding-results"><summary>Comparability of the grounding results <span class="lvl-tag">Research level</span></summary>
 <p>The organ-level papers differ in backbone, data, and evaluation, so
 their numbers are not comparable across papers. Within papers, the
@@ -2500,38 +2504,38 @@ keeps most of both.</p>
 <p><strong>Staged recipes.</strong> SPECTRE <span class="claim"
 src="2511.17209v2#S4.p1">first optimises a self-supervised objective for
 fine-grained local features, then aligns image–text pairs under weak
-supervision</span><label id="note-105" for="sn-281" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-281" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Claessens et al. 2025</span>, <a href="https://arxiv.org/html/2511.17209v2#S4.p1" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 4 DINO-Driven Vision-Language Pretraining">§4, ¶1</a>; <a href="https://arxiv.org/html/2511.17209v2#S4.SS2.p1" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 4.2 Global Clinical Context Alignment">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2511.17209v2#A2.T6" target="_blank" rel="noopener" title="Claessens et al. 2025, Table 6">Table 6 (Appendix 2)</a>; <a href="https://arxiv.org/html/2511.17209v2#S6.p4" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 6 Discussion">§6, ¶4</a></span></span>,
+supervision</span><label id="note-105" for="sn-281" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-281" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Claessens et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.17209v2#S4.p1" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 4 DINO-Driven Vision-Language Pretraining">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.17209v2#S4.SS2.p1" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 4.2 Global Clinical Context Alignment">§4.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2511.17209v2#A2.T6" target="_blank" rel="noopener" title="Claessens et al. 2025, Table 6">Table 6 (Appendix 2)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2511.17209v2#S6.p4" target="_blank" rel="noopener" title="Claessens et al. 2025, Section 6 Discussion">§6, ¶4</a></span></span>,
 with <span class="claim" src="2511.17209v2#S4.SS2.p1">SigLIP in stage
-2</span><sup class="sn-ref"><a href="#note-105" title="Same paper as note 105">105</a></sup>.
+2</span><sup class="sn-ref"><a href="#note-105" title="Claessens et al. 2025, Section 4.2 Global Clinical Context Alignment">105b</a></sup>.
 Its local ViT has <span class="claim" src="2511.17209v2#A2.T6">339M
 parameters with 16 × 16 × 8
-patches</span><sup class="sn-ref"><a href="#note-105" title="Same paper as note 105">105</a></sup>.
+patches</span><sup class="sn-ref"><a href="#note-105" title="Claessens et al. 2025, Table 6">105c</a></sup>.
 Its authors note that <span class="claim" src="2511.17209v2#S6.p4">the
 corpus was skewed towards thoracic
-imaging</span><sup class="sn-ref"><a href="#note-105" title="Same paper as note 105">105</a></sup>.
+imaging</span><sup class="sn-ref"><a href="#note-105" title="Claessens et al. 2025, Section 6 Discussion">105d</a></sup>.
 FlexiCT chains three phases on <span class="claim"
 src="2605.21906v2#S1.p4">266,227 CT volumes from 56 public
-datasets</span><label id="note-106" for="sn-285" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-285" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026a</span>, <a href="https://arxiv.org/html/2605.21906v2#S1.p4" target="_blank" rel="noopener" title="Li et al. 2026a, Section 1 Introduction">§1, ¶4</a>; <a href="https://arxiv.org/html/2605.21906v2#S4.SS2.p5" target="_blank" rel="noopener" title="Li et al. 2026a, Section 4.2 Phase 1: 2D anatomical pretraining">§4.2, ¶5</a>; <a href="https://arxiv.org/html/2605.21906v2#S4.SS3.p1" target="_blank" rel="noopener" title="Li et al. 2026a, Section 4.3 Phase 2: 3D volumetric agglomeration">§4.3, ¶1</a>; <a href="https://arxiv.org/html/2605.21906v2#S4.SS3.p4" target="_blank" rel="noopener" title="Li et al. 2026a, Section 4.3 Phase 2: 3D volumetric agglomeration">§4.3, ¶4</a>; <a href="https://arxiv.org/html/2605.21906v2#S2.SS6.p3" target="_blank" rel="noopener" title="Li et al. 2026a, Section 2.6 Semantic report retrieval bridges imaging and clinical text">§2.6, ¶3</a></span></span>:
+datasets</span><label id="note-106" for="sn-285" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-285" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.21906v2#S1.p4" target="_blank" rel="noopener" title="Li et al. 2026a, Section 1 Introduction">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.21906v2#S4.SS2.p5" target="_blank" rel="noopener" title="Li et al. 2026a, Section 4.2 Phase 1: 2D anatomical pretraining">§4.2, ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.21906v2#S4.SS3.p1" target="_blank" rel="noopener" title="Li et al. 2026a, Section 4.3 Phase 2: 3D volumetric agglomeration">§4.3, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.21906v2#S4.SS3.p4" target="_blank" rel="noopener" title="Li et al. 2026a, Section 4.3 Phase 2: 3D volumetric agglomeration">§4.3, ¶4</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2605.21906v2#S2.SS6.p3" target="_blank" rel="noopener" title="Li et al. 2026a, Section 2.6 Semantic report retrieval bridges imaging and clinical text">§2.6, ¶3</a></span></span>:
 a high-resolution continuation of the 2D phase uses a <span
 class="claim" src="2605.21906v2#S4.SS2.p5">Gram loss against a frozen
 base checkpoint to prevent
-drift</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup>.
+drift</span><sup class="sn-ref"><a href="#note-106" title="Li et al. 2026a, Section 4.2 Phase 1: 2D anatomical pretraining">106b</a></sup>.
 In phase 2 <span class="claim" src="2605.21906v2#S4.SS3.p1">all
 transformer blocks transfer from the 2D checkpoint without
-modification</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup>
+modification</span><sup class="sn-ref"><a href="#note-106" title="Li et al. 2026a, Section 4.3 Phase 2: 3D volumetric agglomeration">106c</a></sup>
 and <span class="claim" src="2605.21906v2#S4.SS3.p4">the DINO weight
 drops from 1.0 to 0.5 while iBOT stays at
-1.0</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup>.
+1.0</span><sup class="sn-ref"><a href="#note-106" title="Li et al. 2026a, Section 4.3 Phase 2: 3D volumetric agglomeration">106d</a></sup>.
 The staging was tested: <span class="claim"
 src="2605.21906v2#S2.SS6.p3">initialising phase 3 from the full phase 2
 gave CT-RATE R@5 0.378, against 0.318 from random and 0.351 from
-2D-only</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup>.
+2D-only</span><sup class="sn-ref"><a href="#note-106" title="Li et al. 2026a, Section 2.6 Semantic report retrieval bridges imaging and clinical text">106e</a></sup>.
 VoxForge stages by modality, MRI before CT
 (<a class="lec self" href="#self-distillation-and-joint-embedding-prediction">§4</a>).
 Pillar-0 found <span class="claim"
 src="2511.17803v1#A1.SS0.SSS2.Px4.p2">single-modality pretraining easier
 to
-tune</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>.</p>
+tune</span><sup class="sn-ref"><a href="#note-37" title="Agrawal et al. 2025b, A.0 Pillar-0, ‘Pretraining pipeline’">37a</a></sup>.</p>
 <p><strong>Mixed recipes.</strong> COLIPRI <span class="claim"
 src="2510.15042v3#S3.p1">combines contrastive alignment, report
 generation, masked image modelling and the opposite-sentence
@@ -2548,7 +2552,7 @@ text encoders already share structure, a light map might replace joint
 training. LightAlign starts from the <span class="claim"
 src="2611.20000v4#S1.p1">Platonic Representation Hypothesis, that
 independently trained models converge to a shared
-geometry</span><label id="note-108" for="sn-292" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-292" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sun et al. 2026</span>, <a href="https://arxiv.org/html/2611.20000v4#S1.p1" target="_blank" rel="noopener" title="Sun et al. 2026, Section 1 Introduction">§1, ¶1</a>; <a href="https://arxiv.org/html/2611.20000v4#S0.F2" target="_blank" rel="noopener" title="Sun et al. 2026, Figure 2">Figure 2</a>; <a href="https://arxiv.org/html/2611.20000v4#S1.p6" target="_blank" rel="noopener" title="Sun et al. 2026, Section 1 Introduction">§1, ¶6</a>; <a href="https://arxiv.org/html/2611.20000v4#S3.SS5.p2" target="_blank" rel="noopener" title="Sun et al. 2026, Section 3.5 LightAlign : image-to-text ridge regression">§3.5, ¶2</a>; <a href="https://arxiv.org/html/2611.20000v4#S1.T1" target="_blank" rel="noopener" title="Sun et al. 2026, Table 1">Table 1 (§1)</a>; <a href="https://arxiv.org/html/2611.20000v4#S4.T3" target="_blank" rel="noopener" title="Sun et al. 2026, Table 3">Table 3 (§4)</a>; <a href="https://arxiv.org/html/2611.20000v4#S1.p5" target="_blank" rel="noopener" title="Sun et al. 2026, Section 1 Introduction">§1, ¶5</a></span></span>
+geometry</span><label id="note-108" for="sn-292" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-292" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sun et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.20000v4#S1.p1" target="_blank" rel="noopener" title="Sun et al. 2026, Section 1 Introduction">§1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.20000v4#S0.F2" target="_blank" rel="noopener" title="Sun et al. 2026, Figure 2">Figure 2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.20000v4#S1.p6" target="_blank" rel="noopener" title="Sun et al. 2026, Section 1 Introduction">§1, ¶6</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.20000v4#S3.SS5.p2" target="_blank" rel="noopener" title="Sun et al. 2026, Section 3.5 LightAlign : image-to-text ridge regression">§3.5, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2611.20000v4#S1.T1" target="_blank" rel="noopener" title="Sun et al. 2026, Table 1">Table 1 (§1)</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2611.20000v4#S4.T3" target="_blank" rel="noopener" title="Sun et al. 2026, Table 3">Table 3 (§4)</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2611.20000v4#S1.p5" target="_blank" rel="noopener" title="Sun et al. 2026, Section 1 Introduction">§1, ¶5</a></span></span>
 (Huh et al. argue that <span class="claim"
 src="2405.07987v5#abstract">representations in deep networks are
 converging</span><label id="note-109" for="sn-293" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-293" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.07987v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Huh et al. 2024, abstract</a></span></span>).
@@ -2556,42 +2560,42 @@ Wasserstein Procrustes, which matches two sets of embeddings by a
 rotation without knowing which points correspond, had <span
 class="claim" src="2611.20000v4#S1.p1">coarsely aligned frozen encoders
 with zero pairs on natural
-images</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>,
+images</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Section 1 Introduction">108a</a></sup>,
 but in LightAlign’s tests <span class="claim"
 src="2611.20000v4#S1.p1">zero-pair alignment fails on four of five
 datasets (Flickr30k, audio, chest X-ray and CT) and succeeds only on
-COCO</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>:
+COCO</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Section 1 Introduction">108a</a></sup>:
 on CT-RATE, <span class="claim" src="2611.20000v4#S0.F2">the shared
 directions hold only 8% of image and 7% of report
-variance</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>.
+variance</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Figure 2">108b</a></sup>.
 With paired data the picture changes. <span class="claim"
 src="2611.20000v4#S1.p6">A ridge regression from frozen VoxelFM features
 to a frozen text
-model</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>,
+model</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Section 1 Introduction">108c</a></sup>,
 read out by <span class="claim" src="2611.20000v4#S3.SS5.p2">a
 logistic-regression classifier per finding, fitted on unpaired training
 reports with report-derived
-labels</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>,
+labels</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Section 3.5 LightAlign : image-to-text ridge regression">108d</a></sup>,
 reaches <span class="claim" src="2611.20000v4#S1.T1">0.754 AUROC with
 200
-pairs</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>,
+pairs</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Table 1">108e</a></sup>,
 already above <span class="claim" src="2611.20000v4#S1.T1">CT-CLIP’s
-0.733</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>,
+0.733</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Table 1">108e</a></sup>,
 and <span class="claim" src="2611.20000v4#S1.T1">0.824 with 5,994
-pairs</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>,
+pairs</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Table 1">108e</a></sup>,
 against <span class="claim" src="2611.20000v4#S1.T1">COLIPRI’s
-0.816</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>.
+0.816</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Table 1">108e</a></sup>.
 The comparison is not like for like: the readout uses report labels,
 which zero-shot CT-CLIP and COLIPRI do not; <span class="claim"
 src="2611.20000v4#S4.T3">with a zero-shot prompt readout instead, 1,600
 pairs give
-0.734</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>.
+0.734</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Table 3">108f</a></sup>.
 The theory behind the number of pairs uses canonical correlation, the
 correlation between the best-matched linear projections of the two
 feature sets: <span class="claim" src="2611.20000v4#S1.p5">a direction
 with squared canonical correlation r in d principal components is
 detectable only above n* = d(1 + 1/r)
-pairs</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>.
+pairs</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Section 1 Introduction">108g</a></sup>.
 For example, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">d = 100</annotation></semantics></math>
 components and
@@ -2599,23 +2603,23 @@ components and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>n</mi><mo>⋆</mo></msup><mo>=</mo><mn>100</mn><mo>×</mo><mn>5</mn><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">n^\star = 100 \times 5 = 500</annotation></semantics></math>
 pairs. Without pairs, the authors’ Wasserstein Procrustes baseline <span
 class="claim" src="2611.20000v4#S1.T1">reaches only
-0.478</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>
+0.478</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Table 1">108e</a></sup>
 (<span class="claim" src="2611.20000v4#S1.T1">the 0-pair row uses that
 method, not the ridge
-map</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>).
+map</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Table 1">108e</a></sup>).
 So, for classification on CT-RATE, much of what report alignment buys
 can be obtained from a strong image-only encoder plus a few hundred
 paired reports with a label-based readout, or about 1,600 with a
 label-free one, and a frozen encoder with a supervised head does better
 still (<span class="claim" src="2611.20000v4#S1.T1">VoxelFM + head:
-0.870</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>).
+0.870</span><sup class="sn-ref"><a href="#note-108" title="Sun et al. 2026, Table 1">108e</a></sup>).
 Pretrained encoders are also reused directly: NV-Reason-CT <span
 class="claim" src="2609.27511v2#S1.p5">initialises its 3D ViT from
 COLIPRI’s pretrained
-weights</span><label id="note-110" for="sn-308" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-308" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S1.p5" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 1 Introduction">§1, ¶5</a>; <a href="https://arxiv.org/html/2609.27511v2#S1.p7" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 1 Introduction">§1, ¶7</a></span></span>
+weights</span><label id="note-110" for="sn-308" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-308" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.27511v2#S1.p5" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 1 Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.27511v2#S1.p7" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 1 Introduction">§1, ¶7</a></span></span>
 and then <span class="claim" src="2609.27511v2#S1.p7">adapts it end to
 end during supervised
-fine-tuning</span><sup class="sn-ref"><a href="#note-110" title="Same paper as note 110">110</a></sup>.</p>
+fine-tuning</span><sup class="sn-ref"><a href="#note-110" title="Myronenko et al. 2026, Section 1 Introduction">110b</a></sup>.</p>
 <h3 id="published-recipes-objectives-data-batch-and-compute">Published
 recipes: objectives, data, batch, and compute</h3>
 <table style="width:100%;">
@@ -2829,18 +2833,18 @@ rows differ in the objective alone.</p>
 <p>CARE is one example of the scale of a staged recipe. <span
 class="claim" src="2612.02207v1#S4.SS2.SSS0.Px3.p1">Stage 1 used all
 965,974 CT volumes from eight data
-sources</span><label id="note-129" for="sn-330" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-330" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhuang et al. 2026</span>, <a href="https://arxiv.org/html/2612.02207v1#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Zhuang et al. 2026, Section 4.2 Study data and cohorts, ‘Large-scale pretraining data’">§4.2 (paragraph heading 3), ¶1</a>; <a href="https://arxiv.org/html/2612.02207v1#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zhuang et al. 2026, Section 2.1 Volume-level recognition, ‘Abnormality classification under full fine-tuning…">§2.1 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2612.02207v1#S3.p5" target="_blank" rel="noopener" title="Zhuang et al. 2026, Section 3 Discussion">§3, ¶5</a></span></span>,
+sources</span><label id="note-129" for="sn-330" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-330" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhuang et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.02207v1#S4.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Zhuang et al. 2026, Section 4.2 Study data and cohorts, ‘Large-scale pretraining data’">§4.2 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.02207v1#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zhuang et al. 2026, Section 2.1 Volume-level recognition, ‘Abnormality classification under full fine-tuning…">§2.1 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.02207v1#S3.p5" target="_blank" rel="noopener" title="Zhuang et al. 2026, Section 3 Discussion">§3, ¶5</a></span></span>,
 and <span class="claim" src="2612.02207v1#S4.SS2.SSS0.Px3.p1">Stage 2
 used 674,372 CT volumes paired with 318,965 radiology
-reports</span><sup class="sn-ref"><a href="#note-129" title="Same paper as note 129">129</a></sup>.
+reports</span><sup class="sn-ref"><a href="#note-129" title="Zhuang et al. 2026, Section 4.2 Study data and cohorts, ‘Large-scale pretraining data’">129a</a></sup>.
 Under full fine-tuning on its own evaluation cohorts, <span
 class="claim" src="2612.02207v1#S2.SS1.SSS0.Px1.p1">CARE reached the
 highest mean AUC among five foundation models and outperformed the
 second-best, Merlin, by 8.8
-points</span><sup class="sn-ref"><a href="#note-129" title="Same paper as note 129">129</a></sup>.
+points</span><sup class="sn-ref"><a href="#note-129" title="Zhuang et al. 2026, Section 2.1 Volume-level recognition, ‘Abnormality classification under full fine-tuning…">129b</a></sup>.
 The authors state that <span class="claim"
 src="2612.02207v1#S3.p5">prospective validation was
-observational</span><sup class="sn-ref"><a href="#note-129" title="Same paper as note 129">129</a></sup>.
+observational</span><sup class="sn-ref"><a href="#note-129" title="Zhuang et al. 2026, Section 3 Discussion">129c</a></sup>.
 These results use cohorts and protocols that differ from the CT-RATE
 tables of
 <a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>,
@@ -2894,7 +2898,7 @@ Gram anchoring keeps dense features stable. Most recent image-only CT
 encoders use it. In TAP-CT’s frozen-feature comparison, <span
 class="claim" src="2512.00872v1#S4.SS2.p1">Curia, pretrained with
 DINOv2, was the strongest public
-model</span><sup class="sn-ref"><a href="#note-95" title="Same paper as note 95">95</a></sup>.
+model</span><sup class="sn-ref"><a href="#note-95" title="Veenboer et al. 2025, Section 4.2 Analysis">95b</a></sup>.
 Radiology-specific changes include background-aware cropping and SigReg
 instead of KoLeo (Curia-2).</li>
 <li><strong>Image-only contrast</strong> (CT-FM’s intra-sample SimCLR,
@@ -3180,6 +3184,6 @@ effect separately.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.12 · 2026-12-09 · 309 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.13 · 2026-12-09 · 309 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
