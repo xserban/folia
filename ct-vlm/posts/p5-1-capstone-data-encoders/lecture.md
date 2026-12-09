@@ -1,6 +1,6 @@
 # Data, input geometry and vision encoders for 3D chest CT vision–language models: five design decisions
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p5-1-capstone-data-encoders/ · Version 0.9 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p5-1-capstone-data-encoders/ · Version 0.11 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [ibrahimhamamci/CT-RATE, Terms and Conditions for Using the CT-RATE Dataset], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 70 minutes at the default depth. This is the first of three capstone lectures, which turn the series into fourteen design decisions; it covers decisions 1–5 (data and licences, input geometry, intensity and cropping, encoder topology, visual pretraining). It assumes P1.1 (Hounsfield units, windows, spacing and patches) and draws on P1.2, P1.3, P2.1, P2.2 and P2.3; P5.2 covers decisions 6–10 and P5.3 decisions 11–14.*

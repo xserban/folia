@@ -137,6 +137,7 @@ details:not(.deep) summary { cursor: pointer; font-style: italic; }
 .outer > :nth-child(3) { grid-column: 1; grid-row: 2; }
 .outer > :nth-child(4) { grid-column: 2; grid-row: 2; }
 .grid-canvas { display: block; width: 100%; max-width: 300px; }
+.widget canvas:not(.grid-canvas) { display: block; width: 100%; }
 .grid-canvas.square { max-width: 340px; cursor: crosshair; }
 .strip-h, .strip-v { display: block; }
 .eq-line { font: 1rem/1.5 var(--serif); color: var(--ink); margin: 0.8rem 0 0.2rem; }
@@ -234,9 +235,9 @@ details.related > summary { cursor: pointer; color: var(--ink-3); font-weight: 6
 details.related p { margin: 0.4rem 0 0.2rem; max-width: none; }
 nav.lecnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 0.88rem var(--sans); border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 0.9rem; }
 nav.lecnav .next { text-align: right; }
-a.lec, a.ext { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
-a.lec:hover, a.ext:hover { border-bottom-color: currentColor; }
-nav.lecnav a.lec { border-bottom: 0; }
+a.lec, a.ext { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a.lec:hover, a.ext:hover { text-decoration-thickness: 2px; }
+nav.lecnav a.lec { text-decoration: none; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -438,7 +439,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Capstone II</h1>
 <p class="subtitle">the vision–language interface and the language model of a 3D CT model, decisions 6 to 10</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>
 chooses the encoder and its input, which fixes the grid this lecture
@@ -491,7 +492,9 @@ model.</strong> A report says “right lower lobe” and “left pleural
 effusion”. The language model can be given three coordinates per visual
 token or a single sequence number, and its layers can attend to every
 earlier token or only to a local window. The two are independent
-questions, and §2 treats them separately.</li>
+questions, and
+<a class="lec self" href="#decision-7-3d-position-and-attention-memory-in-the-language-model">§2</a>
+treats them separately.</li>
 <li><strong>Choice of language model.</strong> Its size, whether it was
 pretrained on images as well as text, whether it “thinks” before
 answering, and how its tokenizer cuts radiology words.</li>
@@ -522,19 +525,18 @@ class="term"
 data-def="Multilayer perceptron: a stack of fully connected layers with a non-linearity (for example GELU) between them, applied to each input vector separately."
 tabindex="0">MLP</span> projector, and five instruction-tuned language
 models of 1.7B to 4B parameters, on CT-RATE and
-Merlin</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Suprijadi et al. 2026, abstract</a></span></span>,
+Merlin</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <a href="https://arxiv.org/html/2608.08713v1#abstract" target="_blank" rel="noopener" title="Suprijadi et al. 2026, abstract">abstract</a>; <a href="https://arxiv.org/html/2608.08713v1#S1.SS0.SSS2.p1" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 1 Introduction, ‘1.0.2 Encoder, Projector, and Language Model’">§1.2, ¶1</a></span></span>,
 <span class="claim" src="2608.08713v1#S1.SS0.SSS2.p1">with three seeds
 per
-configuration</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S1.SS0.SSS2.p1" target="_blank" rel="noopener" title="paragraph S1.SS0.SSS2.p1">Suprijadi et al. 2026, Section 1 Introduction, ‘1.0.2 Encoder, Projector, and Language Model’</a></span></span>.
+configuration</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>.
 A <em>single-run ablation</em> changes one choice once; the AMOS-MM
 design-space study is the main example, and differences of a few
 hundredths of GREEN between its rows are within what a second run could
 change. A <em>cross-paper comparison</em> sets numbers from different
 papers side by side; on CT-RATE the same model has been reported at very
 different F1 values under different protocols
-(<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
-§9), so these comparisons are used here only to show orders of
-magnitude.</p>
+(<a class="lec" href="../p3-3-failure-modes/index.html#results-side-by-side" title="P3.3 Failure modes">P3.3 §9</a>),
+so these comparisons are used here only to show orders of magnitude.</p>
 <p><strong>Prerequisites.</strong>
 <a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
 for intensities, spacing and the volume shapes used throughout. For each
@@ -589,7 +591,8 @@ share. Readers who have worked through
 <a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
 and
 <a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
-can skip to §1.</p>
+can skip to
+<a class="lec self" href="#decision-6-the-number-of-visual-tokens-passed-to-the-language-model">§1</a>.</p>
 <h3 id="from-grid-to-sequence">From grid to sequence</h3>
 <p>The encoder of
 <a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>
@@ -613,7 +616,7 @@ In RmR’s notation, a grid projector that merges blocks of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>x</mi></msub><mo>×</mo><msub><mi>r</mi><mi>y</mi></msub><mo>×</mo><msub><mi>r</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">r_x\times r_y\times r_z</annotation></semantics></math>
 tokens gives <span class="claim" src="2608.08713v1#S2.SS2.SSS4.p1">a
 compression ratio of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>/</mi><mi>M</mi><mo>=</mo><msub><mi>r</mi><mi>x</mi></msub><msub><mi>r</mi><mi>y</mi></msub><msub><mi>r</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">N/M=r_{x}r_{y}r_{z}</annotation></semantics></math></span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS2.SSS4.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS4.p1">Suprijadi et al. 2026, Section 2.2 Vision-Language Projectors, ‘2.2.4 Token-Budget Matching’</a></span></span>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>/</mi><mi>M</mi><mo>=</mo><msub><mi>r</mi><mi>x</mi></msub><msub><mi>r</mi><mi>y</mi></msub><msub><mi>r</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">N/M=r_{x}r_{y}r_{z}</annotation></semantics></math></span><label id="note-2" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <a href="https://arxiv.org/html/2608.08713v1#S2.SS2.SSS4.p1" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 2.2 Vision-Language Projectors, ‘2.2.4 Token-Budget Matching’">§2.2.4, ¶1</a>; <a href="https://arxiv.org/html/2608.08713v1#S2.SS1.p1" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 2.1 Overall Architecture">§2.1, ¶1</a></span></span>;
 RmR’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 and
@@ -627,7 +630,7 @@ The
 visual tokens are then <span class="claim"
 src="2608.08713v1#S2.SS1.p1">prepended to the embeddings of a textual
 instruction and condition the autoregressive generation of the radiology
-report</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Suprijadi et al. 2026, Section 2.1 Overall Architecture</a></span></span>.</p>
+report</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.</p>
 <p><em>Worked example.</em> NV-Reason-CT:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>192</mn><mn>3</mn></msup><annotation encoding="application/x-tex">192^3</annotation></semantics></math>
 voxels,
@@ -667,18 +670,18 @@ stored in
 bytes per number, one token costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>H</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">2\,H_{kv}\,d_h\,b</annotation></semantics></math>
 bytes per layer
-(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
-§1). Summed over the layers that keep a full cache:</p>
+(<a class="lec" href="../p2-4-inference-cost/index.html#memory-weights-kv-cache-and-activations" title="P2.4 Inference cost">P2.4 §1</a>).
+Summed over the layers that keep a full cache:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mtext mathvariant="normal">KV</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>L</mi><mtext mathvariant="normal">full</mtext></msub><mspace width="0.167em"></mspace><msub><mi>H</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><mi>S</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">M_{\text{KV}}(S) = 2\,L_{\text{full}}\,H_{kv}\,d_h\,b\,S.</annotation></semantics></math></p>
 <p><em>Worked example, Qwen3.5-4B in BF16</em> (16-bit floating point, 2
 bytes per number). Its 32 layers follow <span class="claim"
 src="hf_Qwen_Qwen3.5-4B#p12">the layout 8 × (3 × Gated DeltaNet → 1 ×
 Gated
-Attention)</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p12">Qwen/Qwen3.5-4B, Model Overview</a></span></span>,
+Attention)</span><label id="note-3" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p12">Qwen/Qwen3.5-4B, Model Overview</a></span></span>,
 and the attention layers have <span class="claim"
 src="hf_Qwen_Qwen3.5-4B#p12">16 query heads and 4 key–value heads of
 dimension
-256</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>.
+256</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup>.
 Only the 8 attention layers keep a growing cache:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><mn>8</mn><mo>⋅</mo><mn>4</mn><mo>⋅</mo><mn>256</mn><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>32</mn><mo>,</mo><mn>768</mn></mrow><annotation encoding="application/x-tex">2\cdot 8\cdot 4\cdot 256\cdot 2 = 32{,}768</annotation></semantics></math>
 bytes, 32 KiB per token, and 464 MiB for 14,848 tokens. The 24 Gated
@@ -713,10 +716,10 @@ on all linear maps of Llama 3.1 8B this is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.62</mn><mspace width="0.167em"></mspace><mi>r</mi></mrow><annotation encoding="application/x-tex">2.62\,r</annotation></semantics></math>
 million parameters, 0.52% of the model at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">r=16</annotation></semantics></math>
-(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
-§2). DoRA, a variant, splits each adapted matrix into a direction,
-adapted as in LoRA, and a trainable magnitude per output dimension.
-<em>Full</em> fine-tuning trains every weight. (The rank
+(<a class="lec" href="../p3-2-adaptation/index.html#memory-and-compute" title="P3.2 Adaptation">P3.2 §2</a>).
+DoRA, a variant, splits each adapted matrix into a direction, adapted as
+in LoRA, and a trainable magnitude per output dimension. <em>Full</em>
+fine-tuning trains every weight. (The rank
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 of LoRA is unrelated to the compression ratio
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>;
@@ -733,20 +736,19 @@ data-def="F1 computed for each label separately and then averaged with equal wei
 tabindex="0">macro F1</span> (the mean over the 18 findings), RmR’s
 primary metric being <span class="claim"
 src="2608.08713v1#S3.SS2.p1">clinical macro
-F1</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Suprijadi et al. 2026, Section 3.2 Evaluation Metrics</a></span></span>.
+F1</span><label id="note-4" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Suprijadi et al. 2026, Section 3.2 Evaluation Metrics</a></span></span>.
 AdaRAG-CT instead reports <span class="claim"
 src="2603.15822v2#S5.SS1.SSS0.Px2.p1">the support-weighted
-average</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px2.p1">Liang et al. 2026a, Section 5.1 Setup, ‘Metrics’</a></span></span>,
+average</span><label id="note-5" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px2.p1">Liang et al. 2026a, Section 5.1 Setup, ‘Metrics’</a></span></span>,
 which weights common findings more and is not comparable with a macro
 average
-(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>
-§2).</li>
+(<a class="lec" href="../p4-4-evaluation/index.html#clinical-efficacy-entity-and-attribute-metrics" title="P4.4 Evaluation">P4.4 §2</a>).</li>
 <li><em>F1@0.5 and F1max.</em> The labeler outputs a probability per
 finding. SelfCue reports the usual F1 at a fixed threshold of 0.5 and
 <span class="claim" src="2609.31788v1#S5.SS1.p4">macro
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">F</mi><msub><mn mathvariant="normal">1</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathrm{F1_{max}}</annotation></semantics></math>,
 the best F1 over all thresholds and therefore an upper
-bound</span><label id="note-8" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S5.SS1.p4" target="_blank" rel="noopener" title="paragraph S5.SS1.p4">Liang et al. 2026d, Section 5.1 Setup</a></span></span>.</li>
+bound</span><label id="note-6" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S5.SS1.p4" target="_blank" rel="noopener" title="paragraph S5.SS1.p4">Liang et al. 2026d, Section 5.1 Setup</a></span></span>.</li>
 <li><em>GREEN.</em> An <span class="term"
 data-def="Using a large language model to grade outputs, either by scoring one output against a reference or rubric, or by choosing the better of two outputs."
 tabindex="0">LLM-as-a-judge</span> score that counts clinically
@@ -754,8 +756,7 @@ significant errors of a candidate report against the reference
 (<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>).
 It weighs every statement equally, so a report can raise it by adding
 correct normal statements
-(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
-§4).</li>
+(<a class="lec" href="../p3-2-adaptation/index.html#small-data-the-amos-mm-comparison" title="P3.2 Adaptation">P3.2 §4</a>).</li>
 <li><em>RaTEScore</em> and <em>CRG</em> are further report scores built
 from medical entities and clinical labels; CE-F1 is another name for the
 labeler-based clinical F1
@@ -768,11 +769,11 @@ and reward a fluent template
 <p>Two further cautions apply to every number below. RmR’s authors note
 that <span class="claim" src="2608.08713v1#S5.p4">clinical macro F1
 measures fidelity to a flawed teacher rather than true clinical ground
-truth</span><label id="note-9" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Suprijadi et al. 2026, Section 5 Discussion, Limitations &amp; Conclusion</a></span></span>,
+truth</span><label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Suprijadi et al. 2026, Section 5 Discussion, Limitations &amp; Conclusion</a></span></span>,
 and that <span class="claim" src="2608.08713v1#S5.p4">at around 50%
 precision and recall these systems compare design choices and are not
 deployable report
-generators</span><sup class="sn-ref"><a href="#note-9" title="Same source as note 9">9</a></sup>.
+generators</span><sup class="sn-ref"><a href="#note-7" title="Same paper as note 7">7</a></sup>.
 The decisions in this lecture are therefore about which design to start
 from, not about clinical readiness, which is
 <a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>’s
@@ -814,13 +815,13 @@ independently;
 NV-Reason-CT does this: <span class="claim"
 src="2609.27511v2#S3.SS2.p2">the encoder produces a 24 × 24 × 24 grid of
 13,824 visual tokens, all passed on without spatial
-merging</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface</a></span></span>.</li>
+merging</span><label id="note-8" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface</a></span></span>.</li>
 <li><em>Fixed-block merging.</em> Average pooling averages each
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>x</mi></msub><mo>×</mo><msub><mi>r</mi><mi>y</mi></msub><mo>×</mo><msub><mi>r</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">r_x\times r_y\times r_z</annotation></semantics></math>
 block; M3D’s projector, despite its name “spatial pooling perceiver”,
 <span class="claim" src="2404.00578v1#S4.SS1.SSS2.p1">reconstructs the
 encoder’s output tokens in 3D for pooling and then applies
-MLPs</span><label id="note-11" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S4.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS2.p1">Bai et al. 2024, Section 4.1 Model Architecture, ‘4.1.2 3D Perceiver’</a></span></span>,
+MLPs</span><label id="note-9" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00578v1#S4.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS2.p1">Bai et al. 2024, Section 4.1 Model Architecture, ‘4.1.2 3D Perceiver’</a></span></span>,
 so it belongs here. Concatenation (RmR’s ConcatAdapter) stacks the
 block’s vectors along the feature axis; TokenPacker uses a coarse grid
 of queries over the full-resolution features.</li>
@@ -833,13 +834,13 @@ tabindex="0">Perceiver resampler</span>). In RmR, <span class="claim"
 src="2608.08713v1#S2.SS2.SSS2.p3">query-based projectors provide
 flexible and globally informed compression, but sacrifice the structured
 spatial topology maintained by grid-based
-projectors</span><label id="note-12" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS2.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p3">Suprijadi et al. 2026, Section 2.2 Vision-Language Projectors, ‘2.2.2 Query-Based Projectors’</a></span></span>.</li>
+projectors</span><label id="note-10" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS2.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p3">Suprijadi et al. 2026, Section 2.2 Vision-Language Projectors, ‘2.2.2 Query-Based Projectors’</a></span></span>.</li>
 <li><em>Extreme compression with retrieval.</em> AdaRAG-CT represents
 each volume by <span class="claim"
 src="2603.15822v2#S4.SS1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">K=5</annotation></semantics></math>
 embeddings: a global max-pooled embedding from CT-CLIP and four
 organ-specific
-embeddings</span><label id="note-13" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Liang et al. 2026a, Section 4.1 Base Model</a></span></span>
+embeddings</span><label id="note-11" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Liang et al. 2026a, Section 4.1 Base Model</a></span></span>
 and lets the language model fetch report sentences from a database
 during generation.</li>
 </ol>
@@ -850,12 +851,12 @@ src="2608.08713v1#S2.SS3.SSS2.p3">Primus-1B processes the volume as a
 single
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>192</mn><mn>3</mn></msup><annotation encoding="application/x-tex">192^3</annotation></semantics></math>
 block, where “B” indicates the number of spatial
-blocks</span><label id="note-14" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS3.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS2.p3">Suprijadi et al. 2026, Section 2.3 Vision Encoders and Input Preprocessing, ‘2.3.2 Vision Encoders’</a></span></span>,
+blocks</span><label id="note-12" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS3.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS2.p3">Suprijadi et al. 2026, Section 2.3 Vision Encoders and Input Preprocessing, ‘2.3.2 Vision Encoders’</a></span></span>,
 so Primus-4B uses four blocks and Curia-64S 64 slices; none of these
 labels is a parameter count. RmR trains each projector with <span
 class="claim" src="2608.08713v1#S2.SS1.p1">the encoder frozen and the
 projector and language model trained
-jointly</span><sup class="sn-ref"><a href="#note-4" title="Same source as note 4">4</a></sup>,
+jointly</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
 at matched token budgets, with three seeds, on CT-RATE (chest) and
 Merlin (abdomen). <a class="figref" href="#fig-compress">Figure 1</a>
 plots its validation results. The main findings:</p>
@@ -864,52 +865,52 @@ plots its validation results. The main findings:</p>
 src="2608.08713v1#S4.SS2.p1">For Primus, the MLP achieves the best
 overall result on both datasets (48.9 on CT-RATE and 49.2 on Merlin),
 and no token-reducing projector matches its
-performance</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Suprijadi et al. 2026, Section 4.2 Impact of Token Compression</a></span></span>.
+performance</span><label id="note-13" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p1" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 4.2 Impact of Token Compression">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2608.08713v1#S4.T7" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Table 7">Table 7 (§4)</a>; <a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p2" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 3.3 Training Setup">§3.3, ¶2</a></span></span>.
 On the test sets, <span class="claim" src="2608.08713v1#S4.T7">Primus-1B
 with the MLP and Qwen3-VL-2B reaches 49.0 macro F1 on
-CT-RATE</span><label id="note-16" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.T7" target="_blank" rel="noopener" title="paragraph S4.T7">Suprijadi et al. 2026, Table 7</a></span></span>
+CT-RATE</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>
 and <span class="claim" src="2608.08713v1#S4.T7">50.0 on Merlin when the
 full report is
-scored</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>.
+scored</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>.
 This setting is also the most expensive: <span class="claim"
 src="2608.08713v1#S3.SS3.p2">the single longest training run was the
 Primus MLP baseline, requiring roughly 240 H100
-GPU-hours</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Suprijadi et al. 2026, Section 3.3 Training Setup</a></span></span>.</li>
+GPU-hours</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>.</li>
 <li><em>Average pooling for convolutional encoders.</em> For
 <a class="ext" href="https://github.com/project-lighter/CT-FM" target="_blank" rel="noopener">CT-FM</a>
 and Merlin’s encoder, <span class="claim"
 src="2608.08713v1#S4.SS2.p4">at 8× compression AveragePool is strongest
 in three of the four encoder–dataset combinations and matches the
 uncompressed MLP reference in all
-four</span><label id="note-18" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Suprijadi et al. 2026, Section 4.2 Impact of Token Compression</a></span></span>.
+four</span><label id="note-14" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p4" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 4.2 Impact of Token Compression">§4.2, ¶4</a>; <a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p3" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 4.2 Impact of Token Compression">§4.2, ¶3</a></span></span>.
 These encoders <span class="claim" src="2608.08713v1#S4.SS2.p4">yield
 substantially lower absolute scores than Primus and Curia on both
-datasets</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>,
+datasets</span><sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup>,
 so matching the MLP here means matching a weaker reference. For the ViT
 encoders, <span class="claim" src="2608.08713v1#S4.SS2.p3">AveragePool
 declines with compression, likely because averaging over large token
 groups removes fine-grained spatial
-information</span><label id="note-19" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Suprijadi et al. 2026, Section 4.2 Impact of Token Compression</a></span></span>.</li>
+information</span><sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup>.</li>
 <li><em>Perceiver resampler for the 2D slice encoder.</em> With Curia,
 the resampler <span class="claim" src="2608.08713v1#S4.SS2.p2">surpasses
 the uncompressed MLP reference on CT-RATE at 64× (49.2 vs
-48.5)</span><label id="note-20" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Suprijadi et al. 2026, Section 4.2 Impact of Token Compression</a></span></span>,
+48.5)</span><label id="note-15" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p2" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 4.2 Impact of Token Compression">§4.2, ¶2</a>; <a href="https://arxiv.org/html/2608.08713v1#S3.SS4.p2" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 3.4 Hyperparameter Selection">§3.4, ¶2</a>; <a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p3" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 3.3 Training Setup">§3.3, ¶3</a></span></span>,
 a difference of 0.7 points, within the MLP’s standard deviation (0.8)
 over three seeds; <span class="claim" src="2608.08713v1#S4.SS2.p2">on
 Merlin it likewise performs best among the token-reducing projectors at
 16× and 64× (45.1 and 42.9), but remains below the MLP reference
-(46.3)</span><sup class="sn-ref"><a href="#note-20" title="Same source as note 20">20</a></sup>.
+(46.3)</span><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup>.
 The authors used <span class="claim" src="2608.08713v1#S3.SS4.p2">three
 or six Perceiver
-layers</span><label id="note-21" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Suprijadi et al. 2026, Section 3.4 Hyperparameter Selection</a></span></span>
+layers</span><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup>
 and extended the projector-only warm-up <span class="claim"
 src="2608.08713v1#S3.SS3.p3">to 25% (4/16) of the steps, as preliminary
 experiments indicated that the standard duration was
-insufficient</span><label id="note-22" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.p3">Suprijadi et al. 2026, Section 3.3 Training Setup</a></span></span>.
+insufficient</span><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup>.
 The strongest compressed configuration on the CT-RATE test set, <span
 class="claim" src="2608.08713v1#S4.T7">Curia-64S with the Perceiver
 resampler and Gemma-3-4B, reaches
-49.5</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>;
+49.5</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>;
 it differs from the 49.0 of Primus with the MLP in encoder, input
 resolution and language model as well as projector
 (<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>).</li>
@@ -919,27 +920,27 @@ average pooling and concatenation at 8× (47.3) and the Perceiver
 resampler at 64× (46.1; Table 5); <span class="claim"
 src="2608.08713v1#S4.SS2.p1">on Merlin, TokenPacker is the strongest
 compressed projector at every evaluated
-ratio</span><sup class="sn-ref"><a href="#note-15" title="Same source as note 15">15</a></sup>
+ratio</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>
 for Primus.</li>
 <li><em>Compression that buys resolution.</em> At the same token budget
 as Curia’s compressed 8-slice runs, Curia read at 64 slices (Curia-64S)
 with the Perceiver resampler at 32× reaches <span class="claim"
 src="2608.08713v1#S4.T4">49.8 on
-CT-RATE</span><label id="note-23" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Suprijadi et al. 2026, Table 4</a></span></span>
+CT-RATE</span><label id="note-16" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Suprijadi et al. 2026, Table 4</a></span></span>
 and <span class="claim" src="2608.08713v1#S4.T4">49.0 on
-Merlin</span><sup class="sn-ref"><a href="#note-23" title="Same source as note 23">23</a></sup>
+Merlin</span><sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a></sup>
 with 2,048 tokens, against 48.5 and 46.3 for the uncompressed 8-slice
 MLP with 8,192 tokens; the authors report that <span class="claim"
 src="2608.08713v1#abstract">the Perceiver resampler, paired with
 higher-resolution Curia features, yields the strongest configuration in
 the resolution study on both
-datasets</span><sup class="sn-ref"><a href="#note-1" title="Same source as note 1">1</a></sup>.
+datasets</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>.
 An uncompressed Curia-64S (65,536 tokens) is not reported.</li>
 <li><em>Exceptions in favour of compression at a fixed input.</em> For
 the Merlin encoder on CT-RATE, <span class="claim"
 src="2608.08713v1#S4.SS2.p4">ConcatAdapter performs best and surpasses
 the
-MLP</span><sup class="sn-ref"><a href="#note-18" title="Same source as note 18">18</a></sup>
+MLP</span><sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup>
 (33.0 ± 0.3 against 32.0 ± 0.9), and on Merlin average pooling at 8× is
 slightly above the MLP for both CNN encoders (28.7 against 28.2, 33.4
 against 33.2; Table 5), within the MLP’s standard deviation.</li>
@@ -947,25 +948,25 @@ against 33.2; Table 5), within the MLP’s standard deviation.</li>
 class="claim" src="2608.08713v1#S4.SS2.p5">AttentionPool underperforms
 the other token-reducing projectors, suggesting that a single
 cross-attention layer may be
-insufficient</span><label id="note-24" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p5" target="_blank" rel="noopener" title="paragraph S4.SS2.p5">Suprijadi et al. 2026, Section 4.2 Impact of Token Compression</a></span></span>.
+insufficient</span><label id="note-17" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS2.p5" target="_blank" rel="noopener" title="paragraph S4.SS2.p5">Suprijadi et al. 2026, Section 4.2 Impact of Token Compression</a></span></span>.
 Concatenation grows its projection <span class="claim"
 src="2608.08713v1#S4.SS2.p3">from 39.4 million parameters at 8× to 369.2
 million at
-64×</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>,
+64×</span><sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup>,
 and <span class="claim" src="2608.08713v1#S4.SS2.p3">on Merlin its
 performance drops by more than 10 F1 points over the same compression
 range for both Primus and
-Curia</span><sup class="sn-ref"><a href="#note-19" title="Same source as note 19">19</a></sup>;
+Curia</span><sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup>;
 on CT-RATE the drops are 4.3 (Primus, 47.3 to 43.0) and 5.8 points
 (Curia, 48.0 to 42.2) (our subtraction from Table 5).</li>
 <li><em>Size of the projector effect.</em> <span class="claim"
 src="2608.08713v1#S5.p3">Averaged over encoders and compression ratios,
 the difference between the most and least effective projector is 2.35 F1
 on CT-RATE and 4.47 on
-Merlin</span><label id="note-25" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p3" target="_blank" rel="noopener" title="paragraph S5.p3">Suprijadi et al. 2026, Section 5 Discussion, Limitations &amp; Conclusion</a></span></span>,
+Merlin</span><label id="note-18" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <a href="https://arxiv.org/html/2608.08713v1#S5.p3" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 5 Discussion, Limitations &amp;amp; Conclusion">§5, ¶3</a>; <a href="https://arxiv.org/html/2608.08713v1#S5.p2" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 5 Discussion, Limitations &amp;amp; Conclusion">§5, ¶2</a></span></span>,
 against <span class="claim" src="2608.08713v1#S5.p2">15.0 and 16.1 F1
 between the best and weakest
-encoder</span><label id="note-26" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Suprijadi et al. 2026, Section 5 Discussion, Limitations &amp; Conclusion</a></span></span>.
+encoder</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.
 Within one encoder and ratio, projectors can still differ by more than
 10 points
 (<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>).</li>
@@ -988,37 +989,37 @@ Baharoon and colleagues compared three projectors with a frozen Phi-3
 mini on 1,287 training cases. <span class="claim"
 src="miccai_miccai-2025_2261#p28">The M3D projector outperformed both
 TokenPacker and the
-MLP</span><label id="note-27" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p28">Baharoon et al. 2025, Section 3.3 Results, ¶6</a></span></span>:
+MLP</span><label id="note-19" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Baharoon et al. 2025</span>, <a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="Baharoon et al. 2025, Section 3.3 Results">Section 3.3 Results</a>; <a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="Baharoon et al. 2025, Section 3.1 Dataset">Section 3.1 Dataset</a>; <a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="Baharoon et al. 2025, Section 3.2 Implementation details">Section 3.2 Implementation details</a></span></span>:
 GREEN <span class="claim"
-src="miccai_miccai-2025_2261#t1">0.366</span><label id="note-28" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph t1">Baharoon et al. 2025, Section 3.3 Results</a></span></span>
+src="miccai_miccai-2025_2261#t1">0.366</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>
 against <span class="claim" src="miccai_miccai-2025_2261#t1">0.343 for
-TokenPacker</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>
+TokenPacker</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>
 and <span class="claim" src="miccai_miccai-2025_2261#t1">0.346 for the
-MLP</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>.
+MLP</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>.
 The study reports no seeds or intervals, used <span class="claim"
 src="miccai_miccai-2025_2261#p21">the validation set as test set because
 the test set reports were not
-released</span><label id="note-29" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p21">Baharoon et al. 2025, Section 3.1 Dataset</a></span></span>,
+released</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>,
 and its encoder takes <span class="claim"
 src="miccai_miccai-2025_2261#p22">a 32 × 256² volume with 4 × 16²
-patches</span><label id="note-30" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p22">Baharoon et al. 2025, Section 3.2 Implementation details</a></span></span>,
+patches</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>,
 2,048 tokens before pooling. A 0.02 GREEN difference in one run on 400
 cases is weak evidence for a ranking; RmR’s authors also note that this
 study’s projector set includes <span class="claim"
 src="2608.08713v1#S1.p2">one projector native to the evaluated encoder
 and thus plausibly
-favoured</span><label id="note-31" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Suprijadi et al. 2026, Section 1 Introduction</a></span></span>.</p>
+favoured</span><label id="note-20" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Suprijadi et al. 2026, Section 1 Introduction</a></span></span>.</p>
 <p><strong>Five vectors plus retrieval (AdaRAG-CT).</strong> AdaRAG-CT
 reaches <span class="claim" src="2603.15822v2#A3.T10">clinical precision
 0.502, recall 0.520 and F1 0.480 on the CT-RATE validation
-set</span><label id="note-32" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#A3.T10" target="_blank" rel="noopener" title="paragraph A3.T10">Liang et al. 2026a, Table 10</a></span></span>
+set</span><label id="note-21" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <a href="https://arxiv.org/html/2603.15822v2#A3.T10" target="_blank" rel="noopener" title="Liang et al. 2026a, Table 10">Table 10 (Appendix 3)</a>; <a href="https://arxiv.org/html/2603.15822v2#S4.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 4.2 Organ-Indexed Sentence Database">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S5.SS4.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.4 Context Utilization Ablation">§5.4, ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S6.p3" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 6 Discussion">§6, ¶3</a></span></span>
 with an 8B language model, retrieving from <span class="claim"
 src="2603.15822v2#S4.SS2.p1">approximately 572K sentences across
 Findings and Impression
-sections</span><label id="note-33" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Liang et al. 2026a, Section 4.2 Organ-Indexed Sentence Database</a></span></span>;
+sections</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>;
 <span class="claim" src="2603.15822v2#S5.SS4.p1">on average the model
 emits 1.48 [RAG] triggers per
-report</span><label id="note-34" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#S5.SS4.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.p1">Liang et al. 2026a, Section 5.4 Context Utilization Ablation</a></span></span>.
+report</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>.
 Its F1 is support-weighted, not macro, so it is not comparable with
 RmR’s numbers. Its authors describe the five-vector input as a
 bottleneck that retrieval partly compensates, and caution that <span
@@ -1026,11 +1027,11 @@ class="claim" src="2603.15822v2#S6.p3">because its sentences share the
 generator’s training distribution, the results cannot fully separate the
 value of retrieval from the proximity of the retrieved cases to the
 training
-population</span><label id="note-35" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#S6.p3" target="_blank" rel="noopener" title="paragraph S6.p3">Liang et al. 2026a, Section 6 Discussion</a></span></span>;
+population</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>;
 they also note that <span class="claim"
 src="2603.15822v2#S6.p3">template sentences can fire the trigger without
 adding case-specific
-evidence</span><sup class="sn-ref"><a href="#note-35" title="Same source as note 35">35</a></sup>.</p>
+evidence</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>.</p>
 <h3 id="default">Default</h3>
 <ul>
 <li><em>If the serving budget holds all the encoder’s tokens,</em> use
@@ -1041,7 +1042,7 @@ at 8×, a reducing projector matches or slightly exceeds it, mostly
 within one standard deviation. Its authors <span class="claim"
 src="2608.08713v1#S5.p3">recommend using it as the reference when
 evaluating
-projectors</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>.</li>
+projectors</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.</li>
 <li><em>If compression is needed,</em> crop to the anatomy first
 (<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>,
 decision 3), then choose by encoder. For a convolutional encoder,
@@ -1054,7 +1055,7 @@ ratio (TokenPacker on Merlin; average pooling or concatenation at 8× and
 the Perceiver resampler at 64× on CT-RATE). In RmR’s words, <span
 class="claim" src="2608.08713v1#S5.p3">where compression is required,
 the choice is Vision
-Encoder-dependent</span><sup class="sn-ref"><a href="#note-25" title="Same source as note 25">25</a></sup>.</li>
+Encoder-dependent</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.</li>
 <li><em>Extreme compression with retrieval</em> is a research design:
 adopt it only with a sentence database from the deployment population
 and an evaluation that separates what retrieval adds from what the five
@@ -1065,7 +1066,8 @@ change the default</h3>
 <ul>
 <li><em>Memory.</em> The uncompressed 13,824 tokens cost Qwen3.5-4B
 about 432 MiB of growing cache in BF16 (2 bytes per number) and a
-full-attention 8B model about 1.7 GiB (§2;
+full-attention 8B model about 1.7 GiB
+(<a class="lec self" href="#decision-7-3d-position-and-attention-memory-in-the-language-model">§2</a>;
 <a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>).
 On a 24 GB GPU running several studies at once, that can force
 compression
@@ -1078,28 +1080,28 @@ case (ORCA, a CT report generator analysed in
 <li><em>A different encoder or dataset.</em> The hyperparameters were
 <span class="claim" src="2608.08713v1#S5.p4">searched only for Primus-1B
 on CT-RATE, so other configurations are lower
-bounds</span><sup class="sn-ref"><a href="#note-9" title="Same source as note 9">9</a></sup>.
+bounds</span><sup class="sn-ref"><a href="#note-7" title="Same paper as note 7">7</a></sup>.
 A projector that lost by one or two points elsewhere may not lose after
 its own tuning.</li>
 <li><em>Higher input resolution.</em> Compression can buy resolution at
 a fixed budget, but <span class="claim" src="2608.08713v1#S4.SS1.p4">the
 benefit depends on the projector’s ability to aggregate a larger set of
 encoder tokens under stronger
-compression</span><label id="note-36" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Suprijadi et al. 2026, Section 4.1 Impact of Resolution and ROI Cropping</a></span></span>,
+compression</span><label id="note-22" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <a href="https://arxiv.org/html/2608.08713v1#S4.SS1.p4" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 4.1 Impact of Resolution and ROI Cropping">§4.1, ¶4</a>; <a href="https://arxiv.org/html/2608.08713v1#S5.p1" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 5 Discussion, Limitations &amp;amp; Conclusion">§5, ¶1</a>; <a href="https://arxiv.org/html/2608.08713v1#S4.SS1.p5" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 4.1 Impact of Resolution and ROI Cropping">§4.1, ¶5</a>; <a href="https://arxiv.org/html/2608.08713v1#S4.F3" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Figure 3">Figure 3 (§4)</a></span></span>,
 and averaged over projectors <span class="claim"
 src="2608.08713v1#S5.p1">a larger input compensated by a higher
 compression ratio decreased performance by 1.2 F1 on CT-RATE and 1.1 on
-Merlin</span><label id="note-37" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Suprijadi et al. 2026, Section 5 Discussion, Limitations &amp; Conclusion</a></span></span>.
+Merlin</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note 22">22</a></sup>.
 The gains that did appear <span class="claim"
 src="2608.08713v1#S4.SS1.p5">are especially evident for spatially small
-pathologies</span><label id="note-38" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS1.p5" target="_blank" rel="noopener" title="paragraph S4.SS1.p5">Suprijadi et al. 2026, Section 4.1 Impact of Resolution and ROI Cropping</a></span></span>,
+pathologies</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note 22">22</a></sup>,
 <span class="claim" src="2608.08713v1#S4.SS1.p5">renal cysts and
 gallstones on
-Merlin</span><sup class="sn-ref"><a href="#note-38" title="Same source as note 38">38</a></sup>.
+Merlin</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note 22">22</a></sup>.
 That per-class comparison sets <span class="claim"
 src="2608.08713v1#S4.F3">Curia-64S with the Perceiver resampler against
 Curia-8S with the
-MLP</span><label id="note-39" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.F3" target="_blank" rel="noopener" title="paragraph S4.F3">Suprijadi et al. 2026, Figure 3</a></span></span>:
+MLP</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note 22">22</a></sup>:
 a compressed higher-resolution configuration against the uncompressed
 lower-resolution one, so it is the only per-finding evidence on
 compression and small findings, and it favours the compressed
@@ -1146,8 +1148,8 @@ Prerequisites:
 (positional encodings, multimodal rotary embedding) and
 <a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
 (KV cache and prefill cost), with
-<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
-§4 on the attention layouts of current backbones.</p>
+<a class="lec" href="../p3-1-backbones/index.html#attention-across-a-long-visual-sequence" title="P3.1 Backbones">P3.1 §4</a>
+on the attention layouts of current backbones.</p>
 <p>The two questions are independent. Position is a property of how the
 queries and keys are rotated
 (<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>);
@@ -1161,7 +1163,7 @@ tabindex="0">MRoPE</span> (multimodal rotary position embedding), and
 its model card describes <span class="claim"
 src="hf_Qwen_Qwen3.5-4B#p12">a layout of 8 × (3 × Gated DeltaNet → 1 ×
 Gated
-Attention)</span><sup class="sn-ref"><a href="#note-5" title="Same source as note 5">5</a></sup>.</p>
+Attention)</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup>.</p>
 <h3 id="position-the-options-and-the-evidence">Position: the options and
 the evidence</h3>
 <ol type="1">
@@ -1170,7 +1172,7 @@ NV-Reason-CT’s authors describe the common case: <span class="claim"
 src="2609.27511v2#S2.SS3.p9">after the connector, the language decoder
 commonly receives flattened visual embeddings without an explicit dense
 depth–height–width grid in its own positional
-mechanism</span><label id="note-40" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S2.SS3.p9" target="_blank" rel="noopener" title="paragraph S2.SS3.p9">Myronenko et al. 2026, Section 2.3 Generative CT vision–language models</a></span></span>.
+mechanism</span><label id="note-23" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S2.SS3.p9" target="_blank" rel="noopener" title="paragraph S2.SS3.p9">Myronenko et al. 2026, Section 2.3 Generative CT vision–language models</a></span></span>.
 Query projectors (decision 6) leave no grid to pass on.</li>
 <li><em>Three coordinates (multimodal rotary position embedding, <span
 class="term"
@@ -1178,15 +1180,15 @@ data-def="Multimodal rotary position embedding: the rotary dimensions are split 
 tabindex="0">MRoPE</span>).</em> In NV-Reason-CT, <span class="claim"
 src="2609.27511v2#S3.SS2.p3">the language model’s MRoPE uses the grid
 dimensions to assign each visual token explicit depth, height, and width
-indices</span><label id="note-41" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface</a></span></span>.
+indices</span><label id="note-24" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S3.SS2.p3" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface">§3.2, ¶3</a>; <a href="https://arxiv.org/html/2609.27511v2#S2.SS3.p10" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 2.3 Generative CT vision–language models">§2.3, ¶10</a>; <a href="https://arxiv.org/html/2609.27511v2#S4.SS2.p10" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 4.2 Data Curation">§4.2, ¶10</a></span></span>.
 The design <span class="claim" src="2609.27511v2#S2.SS3.p10">is intended
 to support spatially specific interpretation, such as distinguishing
 left- from right-sided renal
-lesions</span><label id="note-42" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S2.SS3.p10" target="_blank" rel="noopener" title="paragraph S2.SS3.p10">Myronenko et al. 2026, Section 2.3 Generative CT vision–language models</a></span></span>,
+lesions</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>,
 and the training data include <span class="claim"
 src="2609.27511v2#S4.SS2.p10">left/right/bilateral questions, fine
 anatomical-location questions, and contrastive location yes/no
-questions</span><label id="note-43" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S4.SS2.p10" target="_blank" rel="noopener" title="paragraph S4.SS2.p10">Myronenko et al. 2026, Section 4.2 Data Curation</a></span></span>.</li>
+questions</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>.</li>
 </ol>
 <p><strong>What is measured.</strong> No published CT study that we
 found compares the two. NV-Reason-CT reports no laterality or location
@@ -1194,44 +1196,44 @@ evaluation and no ablation of its positional scheme, and its authors
 state that <span class="claim" src="2609.27511v2#S6.p2">controlled
 ablations are needed to isolate the contributions of the spatial
 interface, reasoning supervision, and
-GRPO</span><label id="note-44" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Myronenko et al. 2026, Section 6 Limitations</a></span></span>.
+GRPO</span><label id="note-25" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Myronenko et al. 2026, Section 6 Limitations</a></span></span>.
 RmR uses both schemes, but tied to the projector: for Qwen3-VL <span
 class="claim" src="2608.08713v1#S2.SS5.p1">it maps the axial dimension
 to M-RoPE’s temporal axis for grid-based adapters, and for query-based
 adapters, whose outputs are spatially unstructured, it uses the text
 formulation, under which M-RoPE reduces to standard one-dimensional
-RoPE</span><label id="note-45" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS5.p1" target="_blank" rel="noopener" title="paragraph S2.SS5.p1">Suprijadi et al. 2026, Section 2.5 Language Models</a></span></span>.
-That the Perceiver resampler with Curia matched the MLP on CT-RATE (§1)
+RoPE</span><label id="note-26" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.SS5.p1" target="_blank" rel="noopener" title="paragraph S2.SS5.p1">Suprijadi et al. 2026, Section 2.5 Language Models</a></span></span>.
+That the Perceiver resampler with Curia matched the MLP on CT-RATE
+(<a class="lec self" href="#decision-6-the-number-of-visual-tokens-passed-to-the-language-model">§1</a>)
 is therefore consistent with 3D positions in the language model not
 being needed for CT-RATE’s 18-label macro F1 in that setting, although
 the comparison changes projector and positional scheme together and RmR
 does not state which scheme its MLP baseline used; it says nothing about
 statements of side or lobe, which that metric does not score
-(<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
-§1).</p>
+(<a class="lec" href="../p3-3-failure-modes/index.html#five-failure-modes" title="P3.3 Failure modes">P3.3 §1</a>).</p>
 <p>The one direct measurement of left–right reading in an encoder is
 ORGANIC-3D’s side-swap test, in which <span class="claim"
 src="2611.23529v1#S1.F1">on the same scan, the correct-side sentence
 should score higher than its side-swapped
-version</span><label id="note-46" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S1.F1" target="_blank" rel="noopener" title="paragraph S1.F1">Liu et al. 2026b, Figure 1</a></span></span>,
+version</span><label id="note-27" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026b</span>, <a href="https://arxiv.org/html/2611.23529v1#S1.F1" target="_blank" rel="noopener" title="Liu et al. 2026b, Figure 1">Figure 1 (§1)</a>; <a href="https://arxiv.org/html/2611.23529v1#S1.p4" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 1 Introduction">§1, ¶4</a>; <a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.3 ORGANIC-3D Encoders, ‘Accuracy does not imply alignment’">§4.3 (paragraph heading 3), ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S4.SS5.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liu et al. 2026b, Section 4.5 Ablation studies, ‘Anatomical structure adds accuracy and laterality’">§4.5 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2611.23529v1#S4.T4" target="_blank" rel="noopener" title="Liu et al. 2026b, Table 4">Table 4 (§4)</a></span></span>,
 <span class="claim" src="2611.23529v1#S1.p4">public encoders reach at
 most 66% laterality
-accuracy</span><label id="note-47" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Liu et al. 2026b, Section 1 Introduction</a></span></span>,
+accuracy</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>,
 and <span class="claim" src="2611.23529v1#S4.SS3.SSS0.Px3.p1">COLIPRI,
 the second-best public encoder on CT-RATE, detects a finding’s side only
 by
-chance</span><label id="note-48" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px3.p1">Liu et al. 2026b, Section 4.3 ORGANIC-3D Encoders, ‘Accuracy does not imply alignment’</a></span></span>;
+chance</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>;
 NV-Reason-CT <span class="claim"
 src="2609.27511v2#S2.SS3.p10">initialises its encoder from COLIPRI
 pretrained
-weights</span><sup class="sn-ref"><a href="#note-42" title="Same source as note 42">42</a></sup>.
+weights</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>.
 Training the encoder with anatomy queries and organ routing <span
 class="claim" src="2611.23529v1#S4.SS5.SSS0.Px1.p1">lifts laterality
 accuracy to 74.9 on CT-RATE and 63.8 on
-Merlin</span><label id="note-49" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.SS5.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.SSS0.Px1.p1">Liu et al. 2026b, Section 4.5 Ablation studies, ‘Anatomical structure adds accuracy and laterality’</a></span></span>;
+Merlin</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>;
 the final encoder reaches <span class="claim"
 src="2611.23529v1#S4.T4">76.9 on CT-RATE and 63.8 on
-Merlin</span><label id="note-50" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Liu et al. 2026b, Table 4</a></span></span>.
+Merlin</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>.
 These are changes to the encoder and its readout, an organ-indexed set
 of learned queries with separate groups for the left and right lung and
 kidney, trained together with the backbone; they are not changes to the
@@ -1246,7 +1248,7 @@ does the same is untested. At the report level, DCP-PD’s question sets
 <span class="claim" src="2604.10437v1#abstract">presence → laterality →
 lobe show that fine-grained spatial localization remains challenging
 even for models that score highly on current
-benchmarks</span><label id="note-51" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wang et al. 2026a, abstract</a></span></span>.</p>
+benchmarks</span><label id="note-28" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wang et al. 2026a, abstract</a></span></span>.</p>
 <h3 id="memory-the-options-and-the-evidence">Memory: the options and the
 evidence</h3>
 <p>Three attention layouts are in use among the backbones of
@@ -1261,17 +1263,16 @@ architecture).</em> Gemma 3 <span class="claim"
 src="2503.19786v1#S1.p3">interleaves multiple local layers between each
 global layer, and assigns a smaller span of only 1024 tokens to the
 local
-layers</span><label id="note-52" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Team et al. 2025, Section 1 Introduction</a></span></span>,
+layers</span><label id="note-29" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2025</span>, <a href="https://arxiv.org/html/2503.19786v1#S1.p3" target="_blank" rel="noopener" title="Team et al. 2025, Section 1 Introduction">§1, ¶3</a>; <a href="https://arxiv.org/html/2503.19786v1#S5.SS2.p2" target="_blank" rel="noopener" title="Team et al. 2025, Section 5.2 Local:Global attention layers">§5.2, ¶2</a></span></span>,
 <span class="claim" src="2503.19786v1#S1.p3">1 global for every 5 local
-layers</span><sup class="sn-ref"><a href="#note-52" title="Same source as note 52">52</a></sup>.
+layers</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>.
 Its ablations of this layout are on text: <span class="claim"
 src="2503.19786v1#S5.SS2.p2">minimal impact on perplexity when changing
 this
-ratio</span><label id="note-53" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Team et al. 2025, Section 5.2 Local:Global attention layers</a></span></span>.
+ratio</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>.
 A local layer’s window of 1,024 tokens covers at most four of MedGemma
 1.5’s 256-token slices, fewer once the slice-index text is counted
-(<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
-§4).</li>
+(<a class="lec" href="../p3-1-backbones/index.html#attention-across-a-long-visual-sequence" title="P3.1 Backbones">P3.1 §4</a>).</li>
 <li><em>Hybrid linear attention (Qwen3.5).</em> Three Gated DeltaNet
 layers, which keep a state of fixed size, for each attention layer; only
 8 of 32 layers keep a growing cache. At 14,848 tokens: 464 MiB plus a
@@ -1332,13 +1333,12 @@ only one layer in six compares a token directly with tokens more than
 slices. Whether this harms CT reports has not been measured; in
 particular, no ablation links Gemma 3’s layout to MedGemma 1.5’s
 laterality errors
-(<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
-§4). A measured penalty would favour full-attention or hybrid
-backbones.</li>
+(<a class="lec" href="../p3-1-backbones/index.html#attention-across-a-long-visual-sequence" title="P3.1 Backbones">P3.1 §4</a>).
+A measured penalty would favour full-attention or hybrid backbones.</li>
 <li><em>Longer inputs.</em> A high-resolution chest volume in RmR’s
 Primus-4B setting has <span class="claim" src="2608.08713v1#S2.T1">4 ×
 24³ = 55,296
-tokens</span><label id="note-54" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Suprijadi et al. 2026, Table 1</a></span></span>,
+tokens</span><label id="note-30" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Suprijadi et al. 2026, Table 1</a></span></span>,
 and a comparison with a prior study
 (<a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>)
 doubles a 13,824-token input to 27,648. At these lengths the layouts
@@ -1356,8 +1356,7 @@ model trained with 1D positions and with MRoPE, evaluated on left/right
 and level questions, with a mirrored-scan control (the same scans
 flipped left to right, with the side words in the reference swapped) and
 several seeds
-(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
-§9).</li>
+(<a class="lec" href="../p2-2-position/index.html#open-problems" title="P2.2 3D position">P2.2 §9</a>).</li>
 <li>Whether a local–global or a hybrid layout changes report quality on
 CT at a fixed parameter count.</li>
 <li>Whether the fixed-size state of linear-attention layers retains a
@@ -1399,55 +1398,55 @@ more swap the language model together with other changes (below).</p>
 <li><em>AMOS-MM, 2B to 14B, frozen.</em> With the language model frozen,
 GREEN ranges from <span class="claim"
 src="miccai_miccai-2025_2261#t1">0.341 for Qwen2.5
-3B</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>
+3B</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>
 to <span class="claim" src="miccai_miccai-2025_2261#t1">0.370 for Phi-3
 medium
-14B</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>,
+14B</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>,
 with Gemma 2B and Llama 3.1 8B both at 0.359; the authors conclude that
 <span class="claim" src="miccai_miccai-2025_2261#p27">the task is
 LLM-independent, for the LLMs they tried, and a slightly larger or
 better LLM does not significantly increase
-performance</span><label id="note-55" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p27">Baharoon et al. 2025, Section 3.3 Results, ¶5</a></span></span>.
+performance</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>.
 Single runs on 400 cases.</li>
 <li><em>RmR, 1.7B to 4B, LoRA.</em> <span class="claim"
 src="2608.08713v1#S4.SS3.p1">Excluding one failed run, performance
 varies by only 2.2–5.3 F1 across language models for a fixed dataset and
 encoder, substantially less than the more than 10-point gap between the
 ViT- and CNN-based
-encoders</span><label id="note-56" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Suprijadi et al. 2026, Section 4.3 Impact of Large-Language Model Choice</a></span></span>,
+encoders</span><label id="note-31" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p1" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 4.3 Impact of Large-Language Model Choice">§4.3, ¶1</a>; <a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p2" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 4.3 Impact of Large-Language Model Choice">§4.3, ¶2</a></span></span>,
 and <span class="claim" src="2608.08713v1#S4.SS3.p2">parameter count
 alone is not predictive: the larger Phi-4-mini does not outperform
 Qwen3-VL-2B in any
-setting</span><label id="note-57" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Suprijadi et al. 2026, Section 4.3 Impact of Large-Language Model Choice</a></span></span>.</li>
+setting</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>.</li>
 <li><em>AdaRAG-CT, 8B against 70B.</em> With <span class="claim"
 src="2603.15822v2#A2.SS2.p1">the same visual interface, projector design
 and evaluation protocol, and the same five visual
-tokens</span><label id="note-58" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#A2.SS2.p1" target="_blank" rel="noopener" title="paragraph A2.SS2.p1">Liang et al. 2026a, B.2 Training, evaluation, and checkpoint selection</a></span></span>,
+tokens</span><label id="note-32" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <a href="https://arxiv.org/html/2603.15822v2#A2.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, B.2 Training, evaluation, and checkpoint selection">Appendix 2.2, ¶1</a>; <a href="https://arxiv.org/html/2603.15822v2#S5.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 5.2 Main Results">§5.2, ¶1</a></span></span>,
 <span class="claim" src="2603.15822v2#S5.SS2.p1">the 8B base model
 obtains a clinical F1 of 0.455 and the 70B base model only
-0.405</span><label id="note-59" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Liang et al. 2026a, Section 5.2 Main Results</a></span></span>;
+0.405</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>;
 the authors conclude that <span class="claim"
 src="2603.15822v2#S5.SS2.p1">the bottleneck is representational, not
-generative</span><sup class="sn-ref"><a href="#note-59" title="Same source as note 59">59</a></sup>.</li>
+generative</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.</li>
 <li><em>CT-CHAT, 8B against 70B.</em> CT-CHAT’s authors <span
 class="claim" src="2403.17834v5#Sx2.SSx6.p2">select 70B Llama 3.1,
 outperforming others in key
-metrics</span><label id="note-60" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx6.p2" target="_blank" rel="noopener" title="paragraph Sx2.SSx6.p2">Hamamci et al. 2024b, CT-CHAT: Developing a multimodal AI assistant with CT-RATE and CT-CLIP</a></span></span>
+metrics</span><label id="note-33" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hamamci et al. 2024b</span>, <a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx6.p2" target="_blank" rel="noopener" title="Hamamci et al. 2024b, CT-CHAT: Developing a multimodal AI assistant with CT-RATE and CT-CLIP">unnumbered section 2.6, ¶2</a>; <a href="https://arxiv.org/html/2403.17834v5#Sx3.p3" target="_blank" rel="noopener" title="Hamamci et al. 2024b, Discussion">unnumbered section 3, ¶3</a></span></span>
 and also write that <span class="claim" src="2403.17834v5#Sx3.p3">the
 choice of LLM has minimal impact on CT-CHAT’s
-accuracy</span><label id="note-61" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx3.p3" target="_blank" rel="noopener" title="paragraph Sx3.p3">Hamamci et al. 2024b, Discussion</a></span></span>;
+accuracy</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>;
 the per-model numbers are in a supplementary table. Re-evaluated under
 AdaRAG-CT’s protocol, <span class="claim"
 src="2603.15822v2#A3.T11">CT-CHAT 8B reaches a clinical F1 of 0.224 and
 CT-CHAT 70B
-0.161</span><label id="note-62" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#A3.T11" target="_blank" rel="noopener" title="paragraph A3.T11">Liang et al. 2026a, Table 11</a></span></span>.
+0.161</span><label id="note-34" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026a</span>, <a href="https://arxiv.org/html/2603.15822v2#A3.T11" target="_blank" rel="noopener" title="Liang et al. 2026a, Table 11">Table 11 (Appendix 3)</a>; <a href="https://arxiv.org/html/2603.15822v2#S3.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026a, Section 3.1 Encoded but Narrow">§3.1, ¶1</a></span></span>.
 (These are AdaRAG-CT’s reproduced values from its appendix; its main
 text lists CT-CHAT 70B at 0.184.) Under that protocol the two CT-CHAT
 sizes differ by 0.063, and the smaller one is ahead, although AdaRAG-CT
 itself notes that <span class="claim"
 src="2603.15822v2#S3.SS1.p1">CT-CHAT reports near-identical metrics at
 8B and 70B
-scales</span><label id="note-63" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Liang et al. 2026a, Section 3.1 Encoded but Narrow</a></span></span>,
+scales</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>,
 on CT-CHAT’s published lexical and judge scores; the clinical-F1 gap
 appears only in the reproduction.</li>
 </ul>
@@ -1460,17 +1459,17 @@ Two further swaps change size together with other properties. SelfCue
 replaces Llama-3.1-8B with MedGemma-27B on the same encoder: the
 baseline falls from 0.395 to <span class="claim"
 src="2609.31788v1#S4.T1">0.348
-F1@0.5</span><label id="note-64" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Liang et al. 2026d, Table 1</a></span></span>
+F1@0.5</span><label id="note-35" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Liang et al. 2026d, Table 1</a></span></span>
 and SelfCue stays at 0.481;
 <a class="ext" href="https://github.com/ai-med/CLarGen" target="_blank" rel="noopener">CLarGen</a>’s
 frozen writer gives macro F1 <span class="claim"
 src="2605.30984v2#S5.T5">0.472 with Llama 3.1 8B and 0.486 with MedGemma
-27B</span><label id="note-65" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.T5" target="_blank" rel="noopener" title="paragraph S5.T5">Maye-Lasserre et al. 2026, Table 5</a></span></span>,
+27B</span><label id="note-36" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <a href="https://arxiv.org/html/2605.30984v2#S5.T5" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table 5">Table 5 (§5)</a>; <a href="https://arxiv.org/html/2605.30984v2#S5.SS6.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.6 Ablation Studies">§5.6, ¶1</a></span></span>,
 a gain of about one run standard deviation (± 0.012) that the authors
 attribute to domain pretraining: <span class="claim"
 src="2605.30984v2#S5.SS6.p1">a domain-specific LLM improves both
 clinical and NLP metrics over a general-domain
-one</span><label id="note-66" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.SS6.p1" target="_blank" rel="noopener" title="paragraph S5.SS6.p1">Maye-Lasserre et al. 2026, Section 5.6 Ablation Studies</a></span></span>.
+one</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>.
 No study varies the size of the language model with all 13,824 tokens of
 a 3D ViT, full fine-tuning and a corpus of hundreds of thousands of
 examples.</p>
@@ -1498,10 +1497,10 @@ initialisation and the learning rate</h3>
 src="2608.08713v1#S4.SS3.p2">Qwen3-1.7B and Qwen3-VL-2B, whose language
 backbones are parameter-identical, the original vision tower of
 Qwen3-VL-2B being replaced by the medical
-encoder</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>.
+encoder</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>.
 <span class="claim" src="2608.08713v1#S4.SS3.p2">Qwen3-VL-2B performs
 better in all four settings, by 0.6–0.8 on CT-RATE and 2.5–4.1 on
-Merlin</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>.
+Merlin</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>.
 On CT-RATE these gains are of the size of the seed standard deviations
 (0.2 to 1.0 points); on Merlin the Curia gain (2.5) exceeds them, while
 the Primus gain (4.1) equals Qwen3-1.7B’s standard deviation there (44.2
@@ -1510,17 +1509,17 @@ and suggest that <span class="claim"
 src="2608.08713v1#S4.SS3.p2">vision–language pretraining improves the
 language backbone’s ability to consume visual embeddings even when the
 original encoder is
-discarded</span><sup class="sn-ref"><a href="#note-57" title="Same source as note 57">57</a></sup>.
+discarded</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>.
 The same study shows a risk of reusing hyperparameters tuned on one
 backbone (Qwen3-VL-2B, with Primus-1B on CT-RATE): <span class="claim"
 src="2608.08713v1#S4.SS3.p3">Gemma-3-4B with Primus on Merlin
 reproducibly collapses to 20.5 F1 despite performing strongly
-elsewhere</span><label id="note-67" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.p3">Suprijadi et al. 2026, Section 4.3 Impact of Large-Language Model Choice</a></span></span>,
+elsewhere</span><label id="note-37" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <a href="https://arxiv.org/html/2608.08713v1#S4.SS3.p3" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 4.3 Impact of Large-Language Model Choice">§4.3, ¶3</a>; <a href="https://arxiv.org/html/2608.08713v1#S4.T6" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Table 6">Table 6 (§4)</a></span></span>,
 while Qwen3-VL-4B in that setting reaches <span class="claim"
-src="2608.08713v1#S4.T6">49.5</span><label id="note-68" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.T6" target="_blank" rel="noopener" title="paragraph S4.T6">Suprijadi et al. 2026, Table 6</a></span></span>.
+src="2608.08713v1#S4.T6">49.5</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>.
 With Curia and a Perceiver resampler, the same Gemma-3-4B gave RmR’s
 highest CT-RATE test-set macro F1, <span class="claim"
-src="2608.08713v1#S4.T7">49.5</span><sup class="sn-ref"><a href="#note-16" title="Same source as note 16">16</a></sup>
+src="2608.08713v1#S4.T7">49.5</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>
 (against 49.0 for Primus with the MLP and Qwen3-VL-2B, a comparison that
 also changes encoder and resolution). The collapsed run is Primus-4B
 with TokenPacker on Merlin, a setting in which Qwen3-1.7B also varies
@@ -1528,11 +1527,11 @@ widely between seeds (± 4.1). The authors attribute the collapse to the
 transferred settings, <span class="claim"
 src="2608.08713v1#S4.SS3.p3">highlighting the need to retune the
 language-side optimization when exchanging the language
-model</span><sup class="sn-ref"><a href="#note-67" title="Same source as note 67">67</a></sup>;
+model</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>;
 no retuned run is reported, because <span class="claim"
 src="2608.08713v1#S4.SS3.p3">repeating the learning-rate search for
 every backbone was computationally
-infeasible</span><sup class="sn-ref"><a href="#note-67" title="Same source as note 67">67</a></sup>.</p>
+infeasible</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>.</p>
 <h3 id="direct-answers-or-a-thinking-variant">Direct answers or a
 thinking variant</h3>
 <p>A thinking variant is trained to write a <span class="term"
@@ -1545,32 +1544,32 @@ learning with GRPO (group relative policy optimisation,
 After RL, the instruct model reaches <span class="claim"
 src="2512.10691v1#S4.SS4.SSS1.tab1">GREEN 25.8 against 24.7 for the
 thinking
-model</span><label id="note-69" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.10691v1#S4.SS4.SSS1.tab1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS1.tab1">Gundersen et al. 2025, Section 4.4 Results, ‘4.4.1 GRPO Consistently improves RadVLM and Qwen3-VL Perfor…’</a></span></span>,
+model</span><label id="note-38" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gundersen et al. 2025</span>, <a href="https://arxiv.org/html/2512.10691v1#S4.SS4.SSS1.tab1" target="_blank" rel="noopener" title="Gundersen et al. 2025, Section 4.4 Results, ‘4.4.1 GRPO Consistently improves RadVLM and Qwen3-VL Perfor…’">Section 4.4 Results, ‘4.4.1 GRPO Consistently improves RadVLM and Qwen3-VL Perfor…’</a>; <a href="https://arxiv.org/html/2512.10691v1#S4.SS4.SSS1.tab2" target="_blank" rel="noopener" title="Gundersen et al. 2025, Section 4.4 Results, ‘4.4.1 GRPO Consistently improves RadVLM and Qwen3-VL Perfor…’">Section 4.4 Results, ‘4.4.1 GRPO Consistently improves RadVLM and Qwen3-VL Perfor…’</a>; <a href="https://arxiv.org/html/2512.10691v1#S5.p1" target="_blank" rel="noopener" title="Gundersen et al. 2025, Section 5 Conclusion, Discussion, Future Work">§5, ¶1</a>; <a href="https://arxiv.org/html/2512.10691v1#S5.p2" target="_blank" rel="noopener" title="Gundersen et al. 2025, Section 5 Conclusion, Discussion, Future Work">§5, ¶2</a></span></span>,
 and on anatomy grounding <span class="claim"
 src="2512.10691v1#S4.SS4.SSS1.tab2">79.0 against
-68.8</span><label id="note-70" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.10691v1#S4.SS4.SSS1.tab2" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS1.tab2">Gundersen et al. 2025, Section 4.4 Results, ‘4.4.1 GRPO Consistently improves RadVLM and Qwen3-VL Perfor…’</a></span></span>;
+68.8</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>;
 with the authors’ own radiology pretraining the two are close (<span
 class="claim" src="2512.10691v1#S4.SS4.SSS1.tab1">GREEN 32.7 against
-32.9</span><sup class="sn-ref"><a href="#note-69" title="Same source as note 69">69</a></sup>).
+32.9</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>).
 The authors conclude that <span class="claim"
 src="2512.10691v1#S5.p1">in their settings, direct answers provide
 similar or better performance with lower inference
-cost</span><label id="note-71" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.10691v1#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Gundersen et al. 2025, Section 5 Conclusion, Discussion, Future Work</a></span></span>,
+cost</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>,
 and list among the possible causes that <span class="claim"
 src="2512.10691v1#S5.p2">the thinking traces could be non-informative
 for the tasks at hand, or lack the vision
-modality</span><label id="note-72" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.10691v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Gundersen et al. 2025, Section 5 Conclusion, Discussion, Future Work</a></span></span>.
+modality</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>.
 NV-Reason-CT does train reasoning, <span class="claim"
 src="2609.27511v2#S3.SS5.p2">placing the clinical analysis within a
 <think>…</think>
-span</span><label id="note-73" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS5.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.p2">Myronenko et al. 2026, Section 3.5 Problem formulation and output representation</a></span></span>,
+span</span><label id="note-39" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S3.SS5.p2" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 3.5 Problem formulation and output representation">§3.5, ¶2</a>; <a href="https://arxiv.org/html/2609.27511v2#S3.SS1.p3" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 3.1 Overview">§3.1, ¶3</a>; <a href="https://arxiv.org/html/2609.27511v2#S2.SS3.p8" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 2.3 Generative CT vision–language models">§2.3, ¶8</a></span></span>,
 and treats it as <span class="claim" src="2609.27511v2#S3.SS1.p3">a
 reviewable clinical
-explanation</span><label id="note-74" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Myronenko et al. 2026, Section 3.1 Overview</a></span></span>,
+explanation</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>,
 with the caveat that <span class="claim" src="2609.27511v2#S2.SS3.p8">a
 generated rationale should not be assumed to reveal the model’s faithful
 internal
-computation</span><label id="note-75" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S2.SS3.p8" target="_blank" rel="noopener" title="paragraph S2.SS3.p8">Myronenko et al. 2026, Section 2.3 Generative CT vision–language models</a></span></span>.
+computation</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
 It reports no comparison with the same model trained without
 reasoning.</p>
 <h3 id="tokenizer">Tokenizer</h3>
@@ -1581,35 +1580,34 @@ into several pieces: in Warr and colleagues’ study, <span class="claim"
 src="2508.09952v1#S2.F1">a general tokenizer requires more tokens and
 longer sequences, as out-of-vocabulary words such as distal and
 opacification are
-fragmented</span><label id="note-76" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.09952v1#S2.F1" target="_blank" rel="noopener" title="paragraph S2.F1">Warr et al. 2025, Figure 1</a></span></span>.
+fragmented</span><label id="note-40" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Warr et al. 2025</span>, <a href="https://arxiv.org/html/2508.09952v1#S2.F1" target="_blank" rel="noopener" title="Warr et al. 2025, Figure 1">Figure 1 (§2)</a>; <a href="https://arxiv.org/html/2508.09952v1#S3.SS2.p1" target="_blank" rel="noopener" title="Warr et al. 2025, Section 3.2 Results">§3.2, ¶1</a>; <a href="https://arxiv.org/html/2508.09952v1#S3.T3" target="_blank" rel="noopener" title="Warr et al. 2025, Table 3">Table 3 (§3)</a>; <a href="https://arxiv.org/html/2508.09952v1#S3.SS1.SSSx2.p2" target="_blank" rel="noopener" title="Warr et al. 2025, Section 3.1 Experimental Settings, ‘Tokenizer and model training’">§3.1, ¶2</a></span></span>.
 Their result depends on pretraining and dataset: trained from scratch,
 <span class="claim" src="2508.09952v1#S3.SS2.p1">tokenizers trained on
 medical text consistently outperform general
-ones</span><label id="note-77" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.09952v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Warr et al. 2025, Section 3.2 Results</a></span></span>,
+ones</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>,
 but after PubMed pretraining on CT-RATE the general tokenizer reaches
 <span class="claim" src="2508.09952v1#S3.T3">macro F1
-0.568</span><label id="note-78" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.09952v1#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Warr et al. 2025, Table 3</a></span></span>
+0.568</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>
 against <span class="claim" src="2508.09952v1#S3.T3">0.564 for the
 dataset-specific
-one</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>;
+one</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>;
 on MIMIC the general tokenizer stays well behind after the same
 pretraining, <span class="claim"
-src="2508.09952v1#S3.T3">0.417</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>
+src="2508.09952v1#S3.T3">0.417</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>
 against <span class="claim"
-src="2508.09952v1#S3.T3">0.521</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>.
+src="2508.09952v1#S3.T3">0.521</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.
 The study’s language models are <span class="claim"
 src="2508.09952v1#S3.SS1.SSSx2.p2">small: 8 layers, 8 heads, width
-512</span><label id="note-79" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.09952v1#S3.SS1.SSSx2.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSSx2.p2">Warr et al. 2025, Section 3.1 Experimental Settings, ‘Tokenizer and model training’</a></span></span>,
+512</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>,
 trained to write the conclusion from the findings, not vision–language
 models. In a CT VLM the tokenizer is fixed by the backbone (Hulu-Med,
 for example, <span class="claim"
 src="2510.08668v2#Sx4.SSx1.SSS0.Px2.p1">employs the tokenizer native to
 the LLM
-backbone</span><label id="note-80" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx4.SSx1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx1.SSS0.Px2.p1">Jiang et al. 2025, Model Architecture, ‘Text Tokenizer’</a></span></span>),
+backbone</span><label id="note-41" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx4.SSx1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx1.SSS0.Px2.p1">Jiang et al. 2025, Model Architecture, ‘Text Tokenizer’</a></span></span>),
 visual tokens dominate the input, and fragmentation mainly increases the
 number of decode steps per report
-(<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
-§6).</p>
+(<a class="lec" href="../p3-1-backbones/index.html#tokenisation-of-radiology-text" title="P3.1 Backbones">P3.1 §6</a>).</p>
 <h3 id="default-2">Default</h3>
 <p>A vision–language instruct checkpoint of 2B to 8B parameters, with
 its own learning rate found by a short sweep, its native tokenizer, and
@@ -1681,84 +1679,86 @@ evidence, by corpus size</h3>
 <p><strong>About a thousand cases.</strong> The AMOS-MM study compared
 <span class="claim" src="miccai_miccai-2025_2261#p14">freezing the LLM,
 LoRA, DoRA and full
-fine-tuning</span><label id="note-81" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p14">Baharoon et al. 2025, Section 2.3 Large Language Models and Fine-tuing Methods</a></span></span>
+fine-tuning</span><label id="note-42" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p14">Baharoon et al. 2025, Section 2.3 Large Language Models and Fine-tuing Methods</a></span></span>
 with Phi-3 mini on 1,287 training cases. GREEN fell as more of the
 language model was trained: <span class="claim"
 src="miccai_miccai-2025_2261#t1">0.366
-frozen</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>,
+frozen</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>,
 <span class="claim" src="miccai_miccai-2025_2261#t1">0.336 with
-LoRA</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>,
+LoRA</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>,
 <span class="claim" src="miccai_miccai-2025_2261#t1">0.321 with
-DoRA</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>
+DoRA</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>
 and <span class="claim" src="miccai_miccai-2025_2261#t1">0.271 with full
-fine-tuning</span><sup class="sn-ref"><a href="#note-28" title="Same source as note 28">28</a></sup>.
+fine-tuning</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>.
 The authors offer <span class="claim"
 src="miccai_miccai-2025_2261#p29">the task’s sensitivity to overfitting
 or the relatively small scale of the
-dataset</span><label id="note-82" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p29">Baharoon et al. 2025, Section 3.3 Results, ¶7</a></span></span>
+dataset</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>
 as possible reasons. The runs are single, trained <span class="claim"
 src="miccai_miccai-2025_2261#p22">for 150 epochs with a batch size of
-4</span><sup class="sn-ref"><a href="#note-30" title="Same source as note 30">30</a></sup>,
+4</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>,
 and the paper reports no LoRA rank or per-regime learning rate
-(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
-§4), so the ordering may partly reflect one shared schedule that suits
-the frozen model best.</p>
+(<a class="lec" href="../p3-2-adaptation/index.html#small-data-the-amos-mm-comparison" title="P3.2 Adaptation">P3.2 §4</a>),
+so the ordering may partly reflect one shared schedule that suits the
+frozen model best.</p>
 <p><strong>Tens of thousands of reports.</strong> RmR trains <span
 class="claim" src="2608.08713v1#S3.SS3.p1">the projector fully and the
 language model with LoRA
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">r=32</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">\alpha=64</annotation></semantics></math>,
 dropout
-0.1)</span><label id="note-83" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Suprijadi et al. 2026, Section 3.3 Training Setup</a></span></span>,
+0.1)</span><label id="note-43" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suprijadi et al. 2026</span>, <a href="https://arxiv.org/html/2608.08713v1#S3.SS3.p1" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 3.3 Training Setup">§3.3, ¶1</a>; <a href="https://arxiv.org/html/2608.08713v1#S3.SS1.p3" target="_blank" rel="noopener" title="Suprijadi et al. 2026, Section 3.1 Datasets">§3.1, ¶3</a></span></span>,
 on 22,590 CT-RATE and <span class="claim"
 src="2608.08713v1#S3.SS1.p3">19,361 Merlin training
-reports</span><label id="note-84" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Suprijadi et al. 2026, Section 3.1 Datasets</a></span></span>,
+reports</span><sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup>,
 after <span class="claim" src="2608.08713v1#S3.SS3.p3">a two-stage
 linear warm-up: first only the projector is optimized, then the LoRA
 parameters are unfrozen and trained jointly with the projector using a
 separate linear
-warm-up</span><sup class="sn-ref"><a href="#note-22" title="Same source as note 22">22</a></sup>.
+warm-up</span><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup>.
 The two-stage schedule was adopted from earlier work; its presence was
 not ablated, although the authors lengthened the projector-only phase
 for the Perceiver resampler after preliminary runs and found that a
-longer phase did not rescue concatenation (§1,
+longer phase did not rescue concatenation
+(<a class="lec self" href="#decision-6-the-number-of-visual-tokens-passed-to-the-language-model">§1</a>,
 <a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>).
 CT-CHAT likewise trains <span class="claim"
 src="2403.17834v5#Sx4.SSx10.p3">the projector with LoRA weights of rank
 128 and alpha
-256</span><label id="note-85" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx10.p3" target="_blank" rel="noopener" title="paragraph Sx4.SSx10.p3">Hamamci et al. 2024b, Developing the CT-CHAT model</a></span></span>
+256</span><label id="note-44" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hamamci et al. 2024b</span>, <a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx10.p3" target="_blank" rel="noopener" title="Hamamci et al. 2024b, Developing the CT-CHAT model">unnumbered section 4.10, ¶3</a>; <a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx6.p1" target="_blank" rel="noopener" title="Hamamci et al. 2024b, CT-CHAT: Developing a multimodal AI assistant with CT-RATE and CT-CLIP">unnumbered section 2.6, ¶1</a></span></span>
 on <span class="claim" src="2403.17834v5#Sx2.SSx6.p1">over 2.7 million
 question–answer pairs derived from
-CT-RATE</span><label id="note-86" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx2.SSx6.p1" target="_blank" rel="noopener" title="paragraph Sx2.SSx6.p1">Hamamci et al. 2024b, CT-CHAT: Developing a multimodal AI assistant with CT-RATE and CT-CLIP</a></span></span>.
+CT-RATE</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
 Within this regime, the largest failure in RmR was the Gemma-3-4B
-collapse to 20.5 F1 with a transferred learning rate (§3).</p>
+collapse to 20.5 F1 with a transferred learning rate
+(<a class="lec self" href="#decision-8-the-language-backbone">§3</a>).</p>
 <p><strong>Hundreds of thousands of examples.</strong> NV-Reason-CT’s
 <span class="claim" src="2609.27511v2#S1.p7">end-to-end supervised
 fine-tuning jointly adapts the pretrained 3D encoder, learned projector,
 and language
-model</span><label id="note-87" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Myronenko et al. 2026, Section 1 Introduction</a></span></span>
+model</span><label id="note-45" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Myronenko et al. 2026</span>, <a href="https://arxiv.org/html/2609.27511v2#S1.p7" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 1 Introduction">§1, ¶7</a>; <a href="https://arxiv.org/html/2609.27511v2#abstract" target="_blank" rel="noopener" title="Myronenko et al. 2026, abstract">abstract</a>; <a href="https://arxiv.org/html/2609.27511v2#S3.SS9.p2" target="_blank" rel="noopener" title="Myronenko et al. 2026, Section 3.9 Training and implementation details">§3.9, ¶2</a></span></span>
 on <span class="claim" src="2609.27511v2#abstract">a curated corpus of
 approximately 550,000 multimodal instruction examples derived from
 70,111 unique CT image
-inputs</span><label id="note-88" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Myronenko et al. 2026, abstract</a></span></span>,
+inputs</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>,
 with <span class="claim" src="2609.27511v2#S3.SS9.p2">component-specific
 learning rates of 0.1× for the encoder, 5× for the projector and 1× for
 the language
-model</span><label id="note-89" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS9.p2" target="_blank" rel="noopener" title="paragraph S3.SS9.p2">Myronenko et al. 2026, Section 3.9 Training and implementation details</a></span></span>.
+model</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.
 MedGemma 1.5 keeps <span class="claim" src="2604.05081v2#S2.SS1.p1">the
 vision encoder frozen while the language decoder undergoes additional
 pretraining (supervised fine-tuning of the
-LLM)</span><label id="note-90" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Sellergren et al. 2026, Section 2.1 Pretraining</a></span></span>,
+LLM)</span><label id="note-46" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sellergren et al. 2026</span>, <a href="https://arxiv.org/html/2604.05081v2#S2.SS1.p1" target="_blank" rel="noopener" title="Sellergren et al. 2026, Section 2.1 Pretraining">§2.1, ¶1</a>; <a href="https://arxiv.org/html/2604.05081v2#S2.T1" target="_blank" rel="noopener" title="Sellergren et al. 2026, Table 1">Table 1 (§2)</a>; <a href="https://arxiv.org/html/2604.05081v2#A1.T6" target="_blank" rel="noopener" title="Sellergren et al. 2026, Table 6">Table 6 (Appendix 1)</a></span></span>,
 on added data that include <span class="claim"
 src="2604.05081v2#S2.T1">a CT dataset of 282,963 examples across head,
 chest and
-abdomen</span><label id="note-91" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Sellergren et al. 2026, Table 1</a></span></span>
+abdomen</span><sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>
 and <span class="claim" src="2604.05081v2#S2.T1">an MRI dataset of
-167,674</span><sup class="sn-ref"><a href="#note-91" title="Same source as note 91">91</a></sup>;
+167,674</span><sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>;
 its general knowledge fell, <span class="claim"
 src="2604.05081v2#A1.T6">MMLU Pro 39.1 for MedGemma 1 against 33.8 for
 1.5 and 43.6 for Gemma 3
-4B</span><label id="note-92" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.05081v2#A1.T6" target="_blank" rel="noopener" title="paragraph A1.T6">Sellergren et al. 2026, Table 6</a></span></span>.
+4B</span><sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>.
 Neither paper compares its regime with LoRA. By count of examples
 CT-CHAT’s LoRA run is the larger, and both draw on tens of thousands of
 CT volumes
@@ -1771,30 +1771,30 @@ general and generalist medical models, not in the CT-specific systems
 VILA-M3, a 2D medical model that fine-tunes all components, fell on
 general benchmarks at every size; at 8B the average went from <span
 class="claim"
-src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t3">71.1</span><label id="note-93" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph t3">Nath et al. 2025 (VILA-M3), 4.3. Benchmarking</a></span></span>
+src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t3">71.1</span><label id="note-47" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Nath et al. 2025 (VILA-M3)</span>, <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="Nath et al. 2025 (VILA-M3), 4.3. Benchmarking">4.3. Benchmarking</a>; <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="Nath et al. 2025 (VILA-M3), 4.4. Effectiveness of Expert-guided IFT">4.4. Effectiveness of Expert-guided IFT</a>; <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="Nath et al. 2025 (VILA-M3), 3.1. Training Framework">3.1. Training Framework</a></span></span>
 to <span class="claim"
-src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t3">60.5</span><sup class="sn-ref"><a href="#note-93" title="Same source as note 93">93</a></sup>.
+src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#t3">60.5</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
 (The 40B drop, 75.5 to 52.2, includes a score of 0.0 on one benchmark,
 which looks like a failed evaluation.) The authors call <span
 class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#p47">the
 degradation on the VILA benchmark not
-significant</span><label id="note-94" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p47">Nath et al. 2025 (VILA-M3), 4.4. Effectiveness of Expert-guided IFT</a></span></span>
+significant</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>
 for the 3B to 13B models and attribute the 40B model’s larger drop to
 its Yi backbone. Their recipe includes <span class="claim"
 src="url_openaccess-thecvf-com-content-cvpr2025-papers-nath-vila-m3-e#p20">text-only
 data to preserve the language
-capabilities</span><label id="note-95" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Nath_VILA-M3_Enhancing_Vision-Language_Models_with_Medical_Expert_Knowledge_CVPR_2025_paper.pdf" target="_blank" rel="noopener" title="paragraph p20">Nath et al. 2025 (VILA-M3), 3.1. Training Framework</a></span></span>.
+capabilities</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
 Hulu-Med reports that <span class="claim"
 src="2510.08668v2#Sx2.SSx6.p3">removing any single data component
 degrades performance, with optimal performance at a 3:1
 medical-to-general and a 1:1 text-to-multimodal
-balance</span><label id="note-96" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx2.SSx6.p3" target="_blank" rel="noopener" title="paragraph Sx2.SSx6.p3">Jiang et al. 2025, Analysis of Model Design and Data Curation</a></span></span>;
+balance</span><label id="note-48" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jiang et al. 2025</span>, <a href="https://arxiv.org/html/2510.08668v2#Sx2.SSx6.p3" target="_blank" rel="noopener" title="Jiang et al. 2025, Analysis of Model Design and Data Curation">unnumbered section 2.6, ¶3</a>; <a href="https://arxiv.org/html/2510.08668v2#Sx2.SSx1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Jiang et al. 2025, Overview of Hulu-Med, ‘Training Dataset’">unnumbered section 2.1 (paragraph heading 2), ¶1</a></span></span>;
 the ratio ablation appears only in a figure, and the released corpus of
 <span class="claim" src="2510.08668v2#Sx2.SSx1.SSS0.Px2.p1">9 million
 multimodal medical samples, 4.9 million medical text QA pairs, 1.3
 million multimodal general samples, and 1.5 million general text QA
-pairs</span><label id="note-97" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx2.SSx1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph Sx2.SSx1.SSS0.Px2.p1">Jiang et al. 2025, Overview of Hulu-Med, ‘Training Dataset’</a></span></span>
+pairs</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>
 is about 5:1 medical to general and 0.6:1 text to multimodal
 (<a class="lec" href="../p4-1-curricula/index.html" title="P4.1 Curricula">P4.1</a>,
 our arithmetic).</p>
@@ -1826,19 +1826,19 @@ or partial reports.</p>
 <li><em>Findings only against findings and impression.</em> In AMOS-MM,
 <span class="claim" src="miccai_miccai-2025_2261#p32">predicting
 impressions slightly degrades
-performance</span><label id="note-98" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph p32">Baharoon et al. 2025, Section 3.3 Results, ¶11</a></span></span>:
+performance</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>:
 <span class="claim" src="miccai_miccai-2025_2261#t3">GREEN 0.356 with
-impressions</span><label id="note-99" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2025/paper/2261_paper.pdf" target="_blank" rel="noopener" title="paragraph t3">Baharoon et al. 2025, Section 3.3 Results</a></span></span>
+impressions</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>
 against 0.366 without, in one run. RmR’s Merlin result on the full
 report concerns evaluation, not the training target: <span class="claim"
 src="2608.08713v1#S4.SS4.p3">evaluating the full report further raises
 F1 for Curia and Primus (46.8 to 48.3 and 49.0 to 50.0) and improves
 recall, although precision decreases
-slightly</span><label id="note-100" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS4.p3" target="_blank" rel="noopener" title="paragraph S4.SS4.p3">Suprijadi et al. 2026, Section 4.4 Comparison to State-of-the-art</a></span></span>.
+slightly</span><label id="note-49" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S4.SS4.p3" target="_blank" rel="noopener" title="paragraph S4.SS4.p3">Suprijadi et al. 2026, Section 4.4 Comparison to State-of-the-art</a></span></span>.
 CT-CLIP’s text encoder takes both sections, and <span class="claim"
 src="2403.17834v5#Sx4.SSx4.p3">an ablation of impression-only and
 findings-only training is in a supplementary
-figure</span><label id="note-101" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx4.p3" target="_blank" rel="noopener" title="paragraph Sx4.SSx4.p3">Hamamci et al. 2024b, Developing the CT-CLIP model</a></span></span>,
+figure</span><label id="note-50" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx4.p3" target="_blank" rel="noopener" title="paragraph Sx4.SSx4.p3">Hamamci et al. 2024b, Developing the CT-CLIP model</a></span></span>,
 whose numbers are not reproduced here.</li>
 <li><em>Partial reports.</em> NV-Reason-CT’s authors note that the
 CancerVerse reports mention few organs: <span class="claim"
@@ -1848,7 +1848,7 @@ report generation, and CancerVerse is used only for targeted <span
 class="term"
 data-def="Visual question answering: a model receives an image (or volume) and a question in text and returns an answer, either free text or one of several options."
 tabindex="0">VQA</span> on the available cancer-related
-abnormalities</span><label id="note-102" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Myronenko et al. 2026, Section 4.1 Datasets</a></span></span>.
+abnormalities</span><label id="note-51" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Myronenko et al. 2026, Section 4.1 Datasets</a></span></span>.
 A report target that omits most organs teaches the model to omit
 them.</li>
 </ul>
@@ -1896,7 +1896,7 @@ after full fine-tuning.</li>
 its length but did not remove it. CT-CHAT reports that its frozen
 alignment step <span class="claim"
 src="2403.17834v5#Sx4.SSx10.p3">improves subsequent finetuning
-performance</span><sup class="sn-ref"><a href="#note-85" title="Same source as note 85">85</a></sup>,
+performance</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>,
 with the numbers in a supplementary table.</li>
 </ul>
 </section>
@@ -1935,20 +1935,20 @@ class="claim" src="2605.30984v2#abstract">3D medical VLMs generate
 fluent radiology-style text while exhibiting critically low pathology
 detection and output diversity, collapsing to generic templates that
 under-report rare yet critical
-findings</span><label id="note-103" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Maye-Lasserre et al. 2026, abstract</a></span></span>.
+findings</span><label id="note-52" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <a href="https://arxiv.org/html/2605.30984v2#abstract" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, abstract">abstract</a>; <a href="https://arxiv.org/html/2605.30984v2#S5.SS1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse">§5.1, ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#S5.SS2.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.2 Template Collapse Suppresses Rare Findings Detection">§5.2, ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#S5.SS4.p2" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 5.4 Impact of Visual Encoder Quality">§5.4, ¶2</a></span></span>.
 <span class="claim" src="2605.30984v2#S5.SS1.p1">CT-CHAT emits a single
 normal-template report for 28.9% of all test cases, compared to only
 0.8% in the ground
-truth</span><label id="note-104" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse</a></span></span>,
+truth</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>,
 and <span class="claim" src="2605.30984v2#S5.SS2.p1">across all VLM
 baselines, recall on the rare-pathology quartile collapses to between
 0.000 and
-0.088</span><label id="note-105" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Maye-Lasserre et al. 2026, Section 5.2 Template Collapse Suppresses Rare Findings Detection</a></span></span>.
+0.088</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.
 In CLarGen’s experiment a better encoder did not help the end-to-end
 generator: <span class="claim" src="2605.30984v2#S5.SS4.p2">the
 classifier-only upper bound improves from 0.385 to 0.512 as encoder
 quality increases, but the end-to-end VLM’s F1 remains nearly flat
-(0.184–0.193)</span><label id="note-106" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.SS4.p2" target="_blank" rel="noopener" title="paragraph S5.SS4.p2">Maye-Lasserre et al. 2026, Section 5.4 Impact of Visual Encoder Quality</a></span></span>.</p>
+(0.184–0.193)</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.</p>
 <p><em>The surfacing gap.</em> SelfCue’s authors probe the hidden states
 of a CT report generator (a probe is a small classifier trained to read
 a property, here each abnormality, from the model’s internal states);
@@ -1962,24 +1962,25 @@ class="term"
 data-def="Area under the receiver operating characteristic curve: the probability that a classifier scores a random positive above a random negative. 0.5 is chance, 1.0 perfect."
 tabindex="0">AUROC</span> from 0.848 in the hidden states to 0.739 in
 the generated
-report</span><label id="note-107" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liang et al. 2026d, abstract</a></span></span>,
+report</span><label id="note-53" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <a href="https://arxiv.org/html/2609.31788v1#abstract" target="_blank" rel="noopener" title="Liang et al. 2026d, abstract">abstract</a>; <a href="https://arxiv.org/html/2609.31788v1#S3.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 3.2 The gap along the pipeline">§3.2, ¶1</a></span></span>,
 and the gap stays when the encoder or the language model is swapped:
 <span class="claim" src="2609.31788v1#S3.SS2.p1">0.100 on VISD+CT-CLIP
 (another encoder pairing) and 0.112 on
-MedGemma-27B</span><label id="note-108" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Liang et al. 2026d, Section 3.2 The gap along the pipeline</a></span></span>.
-<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
-§3 shows why omission concentrates on rare findings: a model that states
-a finding when it is more likely than not needs much stronger evidence
-for a finding of 7% prevalence than for one of 45%.</p>
+MedGemma-27B</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.
+<a class="lec" href="../p3-3-failure-modes/index.html#the-gap-between-hidden-state-and-report" title="P3.3 Failure modes">P3.3 §3</a>
+shows why omission concentrates on rare findings: a model that states a
+finding when it is more likely than not needs much stronger evidence for
+a finding of 7% prevalence than for one of 45%.</p>
 <h3 id="the-options-and-the-evidence">The options and the evidence</h3>
 <p>Baselines differ widely. CT-CHAT reaches 0.189 macro F1 in CLarGen’s
 evaluation and SelfCue’s baseline 0.395 F1@0.5, while RmR’s generators,
 trained by next-token prediction with LoRA and no remedy, reach
-0.490–0.495 macro F1 with the official labeler (§1) on the 1,564 reports
-of the official validation split, since RmR <span class="claim"
-src="2608.08713v1#S3.SS1.p1">uses the official validation set for
-testing because no official test split is
-provided</span><label id="note-109" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Suprijadi et al. 2026, Section 3.1 Datasets</a></span></span>.
+0.490–0.495 macro F1 with the official labeler
+(<a class="lec self" href="#decision-6-the-number-of-visual-tokens-passed-to-the-language-model">§1</a>)
+on the 1,564 reports of the official validation split, since RmR <span
+class="claim" src="2608.08713v1#S3.SS1.p1">uses the official validation
+set for testing because no official test split is
+provided</span><label id="note-54" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.08713v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Suprijadi et al. 2026, Section 3.1 Datasets</a></span></span>.
 These numbers are not strictly comparable (Background); they show that
 collapse is not universal, and no remedy below was tested on a baseline
 as strong as RmR’s. Whether a remedy is needed can be read from the
@@ -1988,33 +1989,33 @@ identical reports.</p>
 <p>The four remedies below are compared within their own papers; their
 CT-RATE numbers use different checkpoints, thresholds, labelers and
 subsets, and are not comparable across papers
-(<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
-§9). <a class="figref" href="#fig-gap">Figure 5</a> shows each paper’s
-own baseline and remedy.</p>
+(<a class="lec" href="../p3-3-failure-modes/index.html#results-side-by-side" title="P3.3 Failure modes">P3.3 §9</a>).
+<a class="figref" href="#fig-gap">Figure 5</a> shows each paper’s own
+baseline and remedy.</p>
 <p><strong>1. Decide, then write (CLarGen).</strong> A classifier with
 <span class="claim"
 src="2605.30984v2#S3.SS0.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">C=18</annotation></semantics></math>
 learnable pathology
-queries</span><label id="note-110" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 1: Latent query transformer for clinical perception’</a></span></span>
+queries</span><label id="note-55" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Maye-Lasserre et al. 2026</span>, <a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 1: Latent query transformer for clinical perception’">§3 (paragraph heading 1), ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 2: Pathology-Guided Retrieval’">§3 (paragraph heading 2), ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 3: Frozen LLM synthesis’">§3 (paragraph heading 3), ¶1</a>; <a href="https://arxiv.org/html/2605.30984v2#S5.T1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, Table 1">Table 1 (§5)</a>; <a href="https://arxiv.org/html/2605.30984v2#A1.SS7.p1" target="_blank" rel="noopener" title="Maye-Lasserre et al. 2026, A.7 Computational Cost">Appendix 1.7, ¶1</a></span></span>
 predicts the findings; exemplar reports are retrieved by a score that
 <span class="claim" src="2605.30984v2#S3.SS0.SSS0.Px2.p1">combines
 visual similarity and clinical
-alignment</span><label id="note-111" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px2.p1">Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 2: Pathology-Guided Retrieval’</a></span></span>
+alignment</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>
 with the predicted pathology; and a frozen language model, MedGemma-27B,
 writes the report from <span class="claim"
 src="2605.30984v2#S3.SS0.SSS0.Px3.p1">the predicted pathology labels,
 the retrieved exemplar reports and available patient
-metadata</span><label id="note-112" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p1">Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 3: Frozen LLM synthesis’</a></span></span>.
+metadata</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
 Its CT-RATE macro F1 is 0.486, against 0.189 for CT-CHAT in the same
 evaluation, with <span class="claim" src="2605.30984v2#S5.T1">recall
 0.646 and CRG
-0.472</span><label id="note-113" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Maye-Lasserre et al. 2026, Table 1</a></span></span>,
+0.472</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>,
 at <span class="claim" src="2605.30984v2#A1.SS7.p1">a mean of 1.5
 seconds per report on a single H100
-GPU</span><label id="note-114" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.30984v2#A1.SS7.p1" target="_blank" rel="noopener" title="paragraph A1.SS7.p1">Maye-Lasserre et al. 2026, A.7 Computational Cost</a></span></span>,
+GPU</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>,
 a figure that starts from <span class="claim"
 src="2605.30984v2#A1.SS7.p1">precomputed HLIP image
-embeddings</span><sup class="sn-ref"><a href="#note-114" title="Same source as note 114">114</a></sup>
+embeddings</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>
 (so it excludes the image encoder) and peaks at about 90 GB of memory.
 Its precision is lower than CT-CHAT’s (0.405 against 0.493, CLarGen
 Table 1): it reports many more findings, some false. The language model
@@ -2022,15 +2023,15 @@ is frozen on purpose: <span class="claim"
 src="2605.30984v2#S3.SS0.SSS0.Px3.p1">fine-tuning on a small, imbalanced
 dataset risks degrading the medical reasoning and clinical language
 capabilities acquired during large-scale
-pretraining</span><sup class="sn-ref"><a href="#note-112" title="Same source as note 112">112</a></sup>.
+pretraining</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
 In its ablation of the writer’s input, <span class="claim"
 src="2605.30984v2#S5.T5">labels only 0.408, image only 0.294, exemplars
 only 0.417, labels and exemplars
-0.497</span><sup class="sn-ref"><a href="#note-65" title="Same source as note 65">65</a></sup>,
+0.497</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>,
 where <span class="claim" src="2605.30984v2#S5.SS6.p1">the image-only
 setup is a different system, LLaVA-style with LoRA fine-tuning of the
 language
-model</span><sup class="sn-ref"><a href="#note-66" title="Same source as note 66">66</a></sup>,
+model</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>,
 and labels with exemplars alone score slightly above the full system
 (0.497 against 0.486). The price is a fixed vocabulary of findings: what
 the 18 queries do not cover, the writer can only take from the
@@ -2046,79 +2047,79 @@ where <span class="claim"
 src="2609.31788v1#S4.SS1.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
 controls the contrast strength and is set to 0 on volumes whose
 condition mentions no
-abnormality</span><label id="note-115" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Liang et al. 2026d, Section 4.1 Self-cued decoding</a></span></span>.
+abnormality</span><label id="note-56" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <a href="https://arxiv.org/html/2609.31788v1#S4.SS1.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 4.1 Self-cued decoding">§4.1, ¶2</a>; <a href="https://arxiv.org/html/2609.31788v1#S5.SS2.p3" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.2 Main results">§5.2, ¶3</a>; <a href="https://arxiv.org/html/2609.31788v1#A3.SS3.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, C.3 Clinical efficacy">Appendix 3.3, ¶1</a>; <a href="https://arxiv.org/html/2609.31788v1#A3.T7" target="_blank" rel="noopener" title="Liang et al. 2026d, Table 7">Table 7 (Appendix 3)</a>; <a href="https://arxiv.org/html/2609.31788v1#A3.SS3.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, C.3 Clinical efficacy">Appendix 3.3, ¶2</a>; <a href="https://arxiv.org/html/2609.31788v1#S5.SS4.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.4 Selection on held-out data">§5.4, ¶1</a>; <a href="https://arxiv.org/html/2609.31788v1#S5.T5" target="_blank" rel="noopener" title="Liang et al. 2026d, Table 5">Table 5 (§5)</a>; <a href="https://arxiv.org/html/2609.31788v1#S4.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 4.2 SelfCue-KD">§4.2, ¶1</a>; <a href="https://arxiv.org/html/2609.31788v1#S5.SS2.p5" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.2 Main results">§5.2, ¶5</a>; <a href="https://arxiv.org/html/2609.31788v1#S1.p4" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 1 Introduction">§1, ¶4</a>; <a href="https://arxiv.org/html/2609.31788v1#S5.SS3.SSS4.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.4 Sequence-level distillation’">§5.3.4, ¶2</a>; <a href="https://arxiv.org/html/2609.31788v1#S6.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 6 Discussion">§6, ¶1</a></span></span>.
 On COLIPRI with Llama-3.1-8B, F1@0.5 rises from <span class="claim"
 src="2609.31788v1#S4.T1">0.395 for the
-baseline</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
+baseline</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>
 and <span class="claim" src="2609.31788v1#S4.T1">0.430 for the
 conditioned
-model</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>
+model</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>
 to <span class="claim" src="2609.31788v1#S4.T1">0.481 with
-SelfCue</span><sup class="sn-ref"><a href="#note-64" title="Same source as note 64">64</a></sup>,
+SelfCue</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>,
 and across the paper’s three encoder–backbone pairs SelfCue <span
 class="claim" src="2609.31788v1#S5.SS2.p3">recovers 59%, 61% and 64% of
 the F1max gap between the baseline’s report and the probe that reads its
 hidden
-state</span><label id="note-116" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S5.SS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS2.p3">Liang et al. 2026d, Section 5.2 Main results</a></span></span>.
+state</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
 <span class="claim" src="2609.31788v1#A3.SS3.p1">Against the baseline
 the gain is mostly recall, 0.338 to 0.452, and SelfCue mentions no more
 abnormalities per volume than the baseline, so it wins recall by
 mentioning different abnormalities rather than more of
-them</span><label id="note-117" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#A3.SS3.p1" target="_blank" rel="noopener" title="paragraph A3.SS3.p1">Liang et al. 2026d, C.3 Clinical efficacy</a></span></span>;
+them</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>;
 precision rises from <span class="claim"
-src="2609.31788v1#A3.T7">0.509</span><label id="note-118" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#A3.T7" target="_blank" rel="noopener" title="paragraph A3.T7">Liang et al. 2026d, Table 7</a></span></span>
+src="2609.31788v1#A3.T7">0.509</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>
 to <span class="claim"
-src="2609.31788v1#A3.T7">0.577</span><sup class="sn-ref"><a href="#note-118" title="Same source as note 118">118</a></sup>,
+src="2609.31788v1#A3.T7">0.577</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>,
 and <span class="claim" src="2609.31788v1#A3.SS3.p2">against the
 baseline SelfCue writes fewer false findings on all three
-pairs</span><label id="note-119" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#A3.SS3.p2" target="_blank" rel="noopener" title="paragraph A3.SS3.p2">Liang et al. 2026d, C.3 Clinical efficacy</a></span></span>.
+pairs</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
 Against the conditioned model, <span class="claim"
 src="2609.31788v1#S5.SS2.p3">recall rises from 0.365 to 0.452 while
 precision moves from 0.590 to
-0.577</span><sup class="sn-ref"><a href="#note-116" title="Same source as note 116">116</a></sup>.
+0.577</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
 CT-RATE has no test split, so the settings were chosen on the reported
 split, but <span class="claim" src="2609.31788v1#S5.SS4.p1">a held-out
 experiment confirms that the reported setting and its gains remain
-consistent</span><label id="note-120" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S5.SS4.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.p1">Liang et al. 2026d, Section 5.4 Selection on held-out data</a></span></span>,
+consistent</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>,
 with <span class="claim" src="2609.31788v1#S5.T5">three seeds per
-configuration</span><label id="note-121" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S5.T5" target="_blank" rel="noopener" title="paragraph S5.T5">Liang et al. 2026d, Table 5</a></span></span>.
+configuration</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
 SelfCue <span class="claim" src="2609.31788v1#S4.SS2.p1">runs two
 forward passes at every step; sequence-level knowledge distillation
 removes this inference-time
-overhead</span><label id="note-122" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Liang et al. 2026d, Section 4.2 SelfCue-KD</a></span></span>:
+overhead</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>:
 the student, trained on reports the teacher wrote with cross-fitted
 conditions (each training volume’s condition comes from a probe trained
 on other folds), <span class="claim"
 src="2609.31788v1#S5.SS2.p5">reaches 0.462 F1@0.5 and 0.534 F1max,
 within 0.020 and 0.008 of its teacher, and its GREEN is the
-same</span><label id="note-123" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S5.SS2.p5" target="_blank" rel="noopener" title="paragraph S5.SS2.p5">Liang et al. 2026d, Section 5.2 Main results</a></span></span>.
+same</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
 In serving, <span class="claim" src="2609.31788v1#S5.SS2.p5">SelfCue
 decoding one report at a time takes 6.3 hours for the 1,564 validation
 volumes, while SelfCue-KD under vLLM (a standard batched inference
 engine) writes all of them in 71
-seconds</span><sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>;
+seconds</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>;
 the two numbers differ in batching as well as in passes per token. Its
 authors note that SelfCue <span class="claim"
 src="2609.31788v1#S1.p4">runs the model twice for every token, which
 doubles the work and does not fit standard inference
-engines</span><label id="note-124" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Liang et al. 2026d, Section 1 Introduction</a></span></span>,
+engines</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>,
 whereas the student <span class="claim"
 src="2609.31788v1#S5.SS2.p5">runs unchanged in a standard inference
-engine</span><sup class="sn-ref"><a href="#note-123" title="Same source as note 123">123</a></sup>.
+engine</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
 Two limits: the condition’s errors pass on, since the SelfCue teacher
 <span class="claim" src="2609.31788v1#S5.SS3.SSS4.p2">pushes the listed
 abnormalities that are absent almost as far, from 0.61 to
-0.86</span><label id="note-125" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S5.SS3.SSS4.p2" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS4.p2">Liang et al. 2026d, Section 5.3 Ablations, ‘5.3.4 Sequence-level distillation’</a></span></span>,
+0.86</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>,
 although the distilled student, which reads only the image, is more
 selective than the conditioned model (0.70 and 0.61): it <span
 class="claim" src="2609.31788v1#S5.SS3.SSS4.p2">mentions more of the
 listed abnormalities that are present, 0.73, and fewer of those that are
 absent,
-0.58</span><sup class="sn-ref"><a href="#note-125" title="Same source as note 125">125</a></sup>;
+0.58</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>;
 and with the ground truth as condition <span class="claim"
 src="2609.31788v1#S6.p1">the same rule reaches 0.869 macro F1@0.5, so
 what a report can say is bounded by what the readout gets
-right</span><label id="note-126" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Liang et al. 2026d, Section 6 Discussion</a></span></span>
+right</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>
 (that passage gives SelfCue as 0.480, the table 0.481).</p>
 <p><strong>3. Cue prompting with dropout (DCP-PD).</strong> Findings are
 written into the prompt as a template of cues, and during training each
@@ -2128,60 +2129,60 @@ so that the model keeps reading the image. The paper is not consistent
 about which cues are used in training: its introduction says <span
 class="claim" src="2604.10437v1#S1.p4">the cues are ground-truth
 findings extracted from the
-reports</span><label id="note-127" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Wang et al. 2026a, Section 1 Introduction</a></span></span>,
+reports</span><label id="note-57" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026a</span>, <a href="https://arxiv.org/html/2604.10437v1#S1.p4" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 1 Introduction">§1, ¶4</a>; <a href="https://arxiv.org/html/2604.10437v1#S3.SS5.p2" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 3.5 Training and Evaluation">§3.5, ¶2</a>; <a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p7" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.3 Ablation Studies">§4.3, ¶7</a>; <a href="https://arxiv.org/html/2604.10437v1#S4.SS2.p3" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.2 Main Results">§4.2, ¶3</a>; <a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p4" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.3 Ablation Studies">§4.3, ¶4</a>; <a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p6" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.3 Ablation Studies">§4.3, ¶6</a>; <a href="https://arxiv.org/html/2604.10437v1#S4.SS2.p5" target="_blank" rel="noopener" title="Wang et al. 2026a, Section 4.2 Main Results">§4.2, ¶5</a></span></span>,
 and its results tables report this “GT DCP-PD” model, while its method
 section says that <span class="claim"
 src="2604.10437v1#S3.SS5.p2">prompt dropout is applied to the
 classifier-derived
-labels</span><label id="note-128" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S3.SS5.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.p2">Wang et al. 2026a, Section 3.5 Training and Evaluation</a></span></span>.
+labels</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
 In both versions, <span class="claim" src="2604.10437v1#S1.p4">at
 inference, the prompt is populated by predictions from a pretrained
 discriminative
-model</span><sup class="sn-ref"><a href="#note-127" title="Same source as note 127">127</a></sup>.
+model</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
 Training on the classifier’s predicted cues instead gave no gain: <span
 class="claim" src="2604.10437v1#S4.SS3.p7">F1 0.438, nearly identical to
 the base VLM’s
-0.440</span><label id="note-129" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p7" target="_blank" rel="noopener" title="paragraph S4.SS3.p7">Wang et al. 2026a, Section 4.3 Ablation Studies</a></span></span>.
+0.440</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
 Without dropout, <span class="claim" src="2604.10437v1#S4.SS2.p3">the
 model trained on ground-truth cues collapses when cues are removed at
 inference, with F1 dropping to 0.094; with dropout it reaches
-0.366</span><label id="note-130" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Wang et al. 2026a, Section 4.2 Main Results</a></span></span>.
+0.366</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
 With predicted cues the generator’s macro F1 rises from 0.440 to 0.530
 (DCP-1) and 0.603 (DCP-2) (DCP-PD Table 1;
 <a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>).
 Two cautions from the same paper: a model given only the cues and no
 image <span class="claim" src="2604.10437v1#S4.SS3.p4">achieves macro F1
 and lexical metrics similar to those of the full
-VLM</span><label id="note-131" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p4" target="_blank" rel="noopener" title="paragraph S4.SS3.p4">Wang et al. 2026a, Section 4.3 Ablation Studies</a></span></span>,
+VLM</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>,
 which the authors read as a sign that <span class="claim"
 src="2604.10437v1#S4.SS3.p6">such coarse metrics may be partially
 shortcut by cue-conditioned
-generation</span><label id="note-132" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.SS3.p6" target="_blank" rel="noopener" title="paragraph S4.SS3.p6">Wang et al. 2026a, Section 4.3 Ablation Studies</a></span></span>;
+generation</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>;
 and on one lobe-level entry where the classifier is weaker than the base
 VLM, <span class="claim" src="2604.10437v1#S4.SS2.p5">DCP-PD
-underperforms</span><label id="note-133" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.SS2.p5" target="_blank" rel="noopener" title="paragraph S4.SS2.p5">Wang et al. 2026a, Section 4.2 Main Results</a></span></span>,
+underperforms</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>,
 so the model is robust to some classifier errors but not to all.</p>
 <p><strong>4. A contrastive loss beside cross-entropy
 (Generative-InfoNCE).</strong> Shukla and colleagues’ multi-study
 framework adds a contrastive term in both training stages; <span
 class="claim" src="miccai_miccai-2026-sat_MLMI_016#p18">setting both
 weights to zero recovers a purely generative
-baseline</span><label id="note-134" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="paragraph p18">Shukla et al. 2026 (MLMI), Section 2 Method</a></span></span>,
+baseline</span><label id="note-58" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shukla et al. 2026 (MLMI)</span>, <a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="Shukla et al. 2026 (MLMI), Section 2 Method">Section 2 Method</a>; <a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="Shukla et al. 2026 (MLMI), Section 4 Results and Discussion">Section 4 Results and Discussion</a></span></span>,
 which scores <span class="claim"
-src="miccai_miccai-2026-sat_MLMI_016#p25">4.78</span><label id="note-135" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="paragraph p25">Shukla et al. 2026 (MLMI), Section 4 Results and Discussion, ¶1</a></span></span>
+src="miccai_miccai-2026-sat_MLMI_016#p25">4.78</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>
 against <span class="claim"
 src="miccai_miccai-2026-sat_MLMI_016#p27">5.65 at the chosen
-weights</span><label id="note-136" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="paragraph p27">Shukla et al. 2026 (MLMI), Section 4 Results and Discussion, ¶3</a></span></span>
+weights</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>
 on a GPT-4o score out of 10 on the validation set, and <span
 class="claim"
-src="miccai_miccai-2026-sat_MLMI_016#p46">5.49</span><label id="note-137" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="paragraph p46">Shukla et al. 2026 (MLMI), Section 4 Results and Discussion, ¶23</a></span></span>
+src="miccai_miccai-2026-sat_MLMI_016#p46">5.49</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>
 on the test set. The score is not a label F1, the data are CT and MRI
 from one biobank, and the paper makes no finding-level audit of
 hallucinations: it calls its one indicator, a gap between plausibility
 and BLEU-4 for a baseline model, <span class="claim"
 src="miccai_miccai-2026-sat_MLMI_016#p48">an indirect signal, not a
 finding-level
-audit</span><label id="note-138" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://papers.miccai.org/miccai-2026-sat/paper/MLMI_016.pdf" target="_blank" rel="noopener" title="paragraph p48">Shukla et al. 2026 (MLMI), Section 4 Results and Discussion, ¶27</a></span></span>.
+audit</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
 It is the cheapest of the four remedies and has not been tested against
 template collapse as measured above.</p>
 <div id="fig-gap" class="figure" data-widget="gap">
@@ -2203,10 +2204,10 @@ readout gives each remedy’s inference cost and what it depends on.
 writes many more findings than CT-CHAT at lower precision (0.405 against
 0.493), and DCP-PD with the weaker classifier’s cues lowers precision
 from <span class="claim"
-src="2604.10437v1#S4.T1">0.520</span><label id="note-139" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Wang et al. 2026a, Table 1</a></span></span>
+src="2604.10437v1#S4.T1">0.520</span><label id="note-59" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Wang et al. 2026a, Table 1</a></span></span>
 to <span class="claim" src="2604.10437v1#S4.T1">0.466, while the
 stronger classifier raises it to
-0.540</span><sup class="sn-ref"><a href="#note-139" title="Same source as note 139">139</a></sup>.
+0.540</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.
 SelfCue writes fewer false findings than its baseline overall, but the
 condition’s errors pass through: absent findings named by the condition
 are mentioned almost as often as present ones, and the distilled student
@@ -2216,11 +2217,11 @@ independent evidence, a later step treated in
 <a class="lec" href="../p5-3-capstone-training-serving/index.html" title="P5.3 Training, evaluation and serving (decisions 11–14, blueprints)">P5.3</a>,
 adds <span class="claim" src="2611.28281v1#abstract">11.5 CE-F1 points
 for SelfCue-KD and 0.9 for
-NV-Reason-CT</span><label id="note-140" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28281v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liang et al. 2026e, abstract</a></span></span>
+NV-Reason-CT</span><label id="note-60" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026e</span>, <a href="https://arxiv.org/html/2611.28281v1#abstract" target="_blank" rel="noopener" title="Liang et al. 2026e, abstract">abstract</a>; <a href="https://arxiv.org/html/2611.28281v1#S4.SS2.p2" target="_blank" rel="noopener" title="Liang et al. 2026e, Section 4.2 Main Results">§4.2, ¶2</a></span></span>
 but is <span class="claim" src="2611.28281v1#S4.SS2.p2">accompanied by
 more false findings in SelfCue-KD, helping explain the small decrease in
 its overall GREEN
-score</span><label id="note-141" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.28281v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Liang et al. 2026e, Section 4.2 Main Results</a></span></span>.
+score</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
 Choosing between remedies needs a report score that counts omissions and
 additions separately, per finding
 (<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>,
@@ -2234,7 +2235,7 @@ one forward pass per token; or use cue prompting with <span
 class="claim" src="2604.10437v1#S4.SS2.p2">dropout at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">p\approx0.3</annotation></semantics></math>
 (DCP-PD’s
-setting)</span><label id="note-142" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Wang et al. 2026a, Section 4.2 Main Results</a></span></span>
+setting)</span><label id="note-61" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Wang et al. 2026a, Section 4.2 Main Results</a></span></span>
 if a strong classifier for the target findings exists.</li>
 <li><em>If the language model must stay frozen:</em> decide-then-write
 (CLarGen), accepting a fixed list of findings. Its numbers are on
@@ -2263,7 +2264,7 @@ occur.</em> NV-Reason-CT’s training includes <span class="claim"
 src="2609.27511v2#S4.SS2.p8">binary abnormality QA with explicit
 positive and negative question pools from CT-RATE, NIH and CancerVerse,
 with per-label
-caps</span><label id="note-143" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S4.SS2.p8" target="_blank" rel="noopener" title="paragraph S4.SS2.p8">Myronenko et al. 2026, Section 4.2 Data Curation</a></span></span>;
+caps</span><label id="note-62" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S4.SS2.p8" target="_blank" rel="noopener" title="paragraph S4.SS2.p8">Myronenko et al. 2026, Section 4.2 Data Curation</a></span></span>;
 whether such balanced supervision removes the need for a separate remedy
 has not been tested.</li>
 </ul>
@@ -2300,21 +2301,25 @@ in the growing cache that a full-attention 8B model (128 KiB per token)
 needs for 3,456 tokens (our derivation; the hybrid model adds a fixed
 state of about 48 MiB). The choice of backbone can thus remove the need
 to compress; for a 3D ViT encoder, no compression is the option with the
-best evidence (§1).</li>
+best evidence
+(<a class="lec self" href="#decision-6-the-number-of-visual-tokens-passed-to-the-language-model">§1</a>).</li>
 <li><em>Projector and position (decisions 6 and 7).</em> A grid
 projector keeps the coordinates MRoPE needs; a query projector discards
 them, and RmR accordingly gives query tokens one-dimensional positions
-(§2). Choosing a Perceiver resampler for a 2D slice encoder is therefore
-also a choice against 3D positions in the language model.</li>
+(<a class="lec self" href="#decision-7-3d-position-and-attention-memory-in-the-language-model">§2</a>).
+Choosing a Perceiver resampler for a 2D slice encoder is therefore also
+a choice against 3D positions in the language model.</li>
 <li><em>Projector and training schedule (decisions 6 and 9).</em> The
 Perceiver resampler needed a longer projector-only warm-up in RmR (25%
 of steps against 6.25%), and an extended warm-up did not rescue
-concatenation (§1;
+concatenation
+(<a class="lec self" href="#decision-6-the-number-of-visual-tokens-passed-to-the-language-model">§1</a>;
 <a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>).</li>
 <li><em>Backbone and learning rate (decisions 8 and 9).</em> The largest
 single failure in the controlled evidence, 20.5 against 49.5 F1, came
 with a transferred learning rate, to which the authors attribute it; no
-retuned run is reported (§3).</li>
+retuned run is reported
+(<a class="lec self" href="#decision-8-the-language-backbone">§3</a>).</li>
 <li><em>Regime and anti-collapse remedy (decisions 9 and 10).</em> A
 frozen language model rules out remedies that train the writer
 (SelfCue’s conditioned model, DCP-PD), leaving decide-then-write
@@ -2324,10 +2329,13 @@ LoRA-trained writer.</li>
 <li><em>Encoder and everything downstream
 (<a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>).</em>
 In RmR the encoder moved F1 by 15–16 points, the projector by 2–5 and
-the language model by 2–5 (§1, §3). An interface decision cannot add
-what the encoder does not encode; whether the side of a finding is
-encoded in unpooled tokens, and can be read by the language model, is
-untested (§2).</li>
+the language model by 2–5
+(<a class="lec self" href="#decision-6-the-number-of-visual-tokens-passed-to-the-language-model">§1</a>,
+<a class="lec self" href="#decision-8-the-language-backbone">§3</a>). An
+interface decision cannot add what the encoder does not encode; whether
+the side of a finding is encoded in unpooled tokens, and can be read by
+the language model, is untested
+(<a class="lec self" href="#decision-7-3d-position-and-attention-memory-in-the-language-model">§2</a>).</li>
 </ul>
 <div id="fig-explorer" class="figure" data-widget="explorer">
 <p><strong>Figure 6.</strong> A decision explorer for decisions 6 to 10.
@@ -2438,23 +2446,28 @@ decide-then-write for a frozen writer</td>
 <ul>
 <li>The projector matters less than the encoder (2–5 F1 points against
 15–16 in RmR) but can still cost more than 10 points in a bad
-combination; the uncompressed MLP is the reference to beat (§1).</li>
+combination; the uncompressed MLP is the reference to beat
+(<a class="lec self" href="#decision-6-the-number-of-visual-tokens-passed-to-the-language-model">§1</a>).</li>
 <li>3D positions in the language model and its attention layout are
 separate choices; Qwen3.5-4B has both MRoPE and a growing cache in 8 of
-32 layers, 464 MiB at 14,848 tokens (§2).</li>
+32 layers, 464 MiB at 14,848 tokens
+(<a class="lec self" href="#decision-7-3d-position-and-attention-memory-in-the-language-model">§2</a>).</li>
 <li>Scores showed no consistent or significant gain with language-model
 size, and in AdaRAG-CT’s evaluations the 70B models scored 5–6 points
 below the 8B ones; multimodal initialisation was ahead in 4 of 4
 settings, by margins near the seed spread on CT-RATE, and the largest
-failure came with a transferred learning rate (§3).</li>
+failure came with a transferred learning rate
+(<a class="lec self" href="#decision-8-the-language-backbone">§3</a>).</li>
 <li>More trainable parameters gave lower GREEN on 1,287 cases in one
 run; at larger scales LoRA is the common choice and full fine-tuning is
-untested against it on CT (§4).</li>
+untested against it on CT
+(<a class="lec self" href="#decision-9-adaptation-regime-and-report-target">§4</a>).</li>
 <li>Generators trained with next-token prediction alone omitted what
 their hidden state encodes (AUROC 0.848 against 0.739) and in several
 papers collapsed to normal templates, though not every such baseline is
 weak; the remedies reach near or above 0.46 F1 within their papers and
-carry their classifier’s or readout’s errors into the report (§5).</li>
+carry their classifier’s or readout’s errors into the report
+(<a class="lec self" href="#decision-10-template-collapse-and-omitted-findings">§5</a>).</li>
 </ul>
 </section>
 <section id="open-problems" class="core">
@@ -2475,9 +2488,9 @@ there to be measured.</p>
 <p><strong>Positions in the language model.</strong> Train one CT model
 twice, with 1D positions and with MRoPE, and test left/right and level
 questions with a mirrored-scan control
-(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
-§9). Repeat with a query projector to see whether learned queries can
-carry side information without coordinates.</p>
+(<a class="lec" href="../p2-2-position/index.html#open-problems" title="P2.2 3D position">P2.2 §9</a>).
+Repeat with a query projector to see whether learned queries can carry
+side information without coordinates.</p>
 <p><strong>Attention layouts on volumes.</strong> Compare full,
 local–global and hybrid layouts at a fixed parameter count on CT
 reports, including a test that needs evidence from distant slices (for
@@ -2708,6 +2721,6 @@ report, and its results are on CT-RATE’s full training split, so with
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-08 · 205 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-09 · 205 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

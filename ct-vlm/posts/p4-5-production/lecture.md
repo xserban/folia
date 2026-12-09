@@ -1,6 +1,6 @@
 # Production systems for 3D CT vision–language models: data loading, distributed training, hospital serving, quantization audits and regulation
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-5-production/ · Version 0.8 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-5-production/ · Version 0.9 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Myronenko et al. 2026, Section 3.9 Training and implementation details], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 70 minutes at the default depth. Numbers marked “our derivation” are computed in the figure code from a stated model, not taken from a paper. This lecture builds on P2.4 (inference cost), P3.2 (memory of model states) and P1.1 (preprocessing and storage formats), and sits beside P4.1–P4.4.*
