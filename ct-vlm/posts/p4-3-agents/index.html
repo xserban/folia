@@ -437,7 +437,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Hybrid and agentic 3D CT systems</h1>
 <p class="subtitle">tool use, retrieval and verification, and what their evaluations measure</p>
-<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-2-pretraining/index.html">P1.2 Pretraining</a> · <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a> · <a class="lec" href="../p2-3-region-tokens/index.html">P2.3 Region tokens</a> · <a class="lec" href="../p3-3-failure-modes/index.html">P3.3 Failure modes</a> · <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-2-rl/index.html">P4.2 RL post-training</a>. <strong>Looks ahead to</strong> <a class="lec" href="../p4-4-evaluation/index.html">P4.4 Evaluation</a> · <a class="lec" href="../p4-5-production/index.html">P4.5 Production</a>. <strong>Cited by</strong> <a class="lec" href="../p4-1-curricula/index.html">P4.1 Curricula</a> · <a class="lec" href="../p4-2-rl/index.html">P4.2 RL post-training</a> · <a class="lec" href="../p4-5-production/index.html">P4.5 Production</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>.</p></details>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -502,7 +502,8 @@ effusion. The last is the rarest of the 18 labels on that split (7.0% of
 scans). An end-to-end report generator of the common design writes the
 first three and, for the heart, the template sentence “Heart contour and
 size are normal. Pericardial effusion-thickening was not observed.”
-(<a class="lec" href="../p3-3-failure-modes/index.html#five-failure-modes" title="P3.3 Failure modes">P3.3 §1</a>).
+(<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+<a class="lec" href="../p3-3-failure-modes/index.html#five-failure-modes" title="Failure modes, section 1">§1</a>).
 We follow this scan through each system and ask whether the system would
 add the effusion, and what we would need to see to trust that it did so
 for the right reason.</p>
@@ -812,7 +813,8 @@ lesion</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">
 and each returns a rendered image or a measurement.</li>
 <li><strong>Post-hoc checking.</strong> The finished report is compared
 with independent evidence. The rule bank of
-<a class="lec" href="../p3-3-failure-modes/index.html#verification-and-revision" title="P3.3 Failure modes">P3.3 §8</a>
+<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+<a class="lec" href="../p3-3-failure-modes/index.html#verification-and-revision" title="Failure modes, section 8">§8</a>
 edits sentences when classifier scores or segmentation-derived
 measurements disagree with
 them<label id="note-21" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.28281" target="_blank" rel="noopener" data-title="Learning a Rule Bank to Revise 3D CT Reports with Independent Evidence" data-authors="Renjie Liang, Mengxian Lyu, Zijian Xu, and 7 others">Liang et al. 2026e</a>, <em>Learning a Rule Bank to Revise 3D CT Reports with Independent Evidence</em></span></span>.
@@ -1180,7 +1182,8 @@ NV-Reason-CT</span><sup class="sn-ref"><a href="#note-38" title="Same paper as n
 which <span class="claim" src="2611.28281v1#S3.T1">the study evaluated
 under its own
 protocol</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>.
-<a class="lec" href="../p3-3-failure-modes/index.html#results-side-by-side" title="P3.3 Failure modes">P3.3 §9</a>
+<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+<a class="lec" href="../p3-3-failure-modes/index.html#results-side-by-side" title="Failure modes, section 9">§9</a>
 lists the other protocols. A planner that adds the output of a CT-CLIP
 classifier to a CT-Chat draft is expected to gain, since
 <a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
@@ -2399,7 +2402,8 @@ TotalSegmentator masks.</p>
 <p>Four pieces of CT evidence and one chest X-ray method bear on
 cross-checking. None is a test of Architecture D.</p>
 <p><em>Revision on disagreement.</em> The rule bank of
-<a class="lec" href="../p3-3-failure-modes/index.html#verification-and-revision" title="P3.3 Failure modes">P3.3 §8</a>
+<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+<a class="lec" href="../p3-3-failure-modes/index.html#verification-and-revision" title="Failure modes, section 8">§8</a>
 is the closest tested system: it <span class="claim"
 src="2611.28281v1#abstract">learns a revision policy represented as an
 executable rule bank for each report
@@ -3041,6 +3045,6 @@ not produce uncertainty
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.10 · 2026-12-09 · 239 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.11 · 2026-12-09 · 239 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

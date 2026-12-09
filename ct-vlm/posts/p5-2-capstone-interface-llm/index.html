@@ -443,7 +443,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Capstone II</h1>
 <p class="subtitle">the vision–language interface and the language model of a 3D CT model, decisions 6 to 10</p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../p5-1-capstone-data-encoders/index.html" title="P5.1 Data and encoders (decisions 1–5)">P5.1</a>
 chooses the encoder and its input, which fixes the grid this lecture
@@ -539,7 +539,8 @@ hundredths of GREEN between its rows are within what a second run could
 change. A <em>cross-paper comparison</em> sets numbers from different
 papers side by side; on CT-RATE the same model has been reported at very
 different F1 values under different protocols
-(<a class="lec" href="../p3-3-failure-modes/index.html#results-side-by-side" title="P3.3 Failure modes">P3.3 §9</a>),
+(<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+<a class="lec" href="../p3-3-failure-modes/index.html#results-side-by-side" title="Failure modes, section 9">§9</a>),
 so these comparisons are used here only to show orders of magnitude.</p>
 <p><strong>Prerequisites.</strong>
 <a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
@@ -674,7 +675,8 @@ stored in
 bytes per number, one token costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>H</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">2\,H_{kv}\,d_h\,b</annotation></semantics></math>
 bytes per layer
-(<a class="lec" href="../p2-4-inference-cost/index.html#memory-weights-kv-cache-and-activations" title="P2.4 Inference cost">P2.4 §1</a>).
+(<a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
+<a class="lec" href="../p2-4-inference-cost/index.html#memory-weights-kv-cache-and-activations" title="Inference cost, section 1">§1</a>).
 Summed over the layers that keep a full cache:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mtext mathvariant="normal">KV</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>L</mi><mtext mathvariant="normal">full</mtext></msub><mspace width="0.167em"></mspace><msub><mi>H</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><mi>b</mi><mspace width="0.167em"></mspace><mi>S</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">M_{\text{KV}}(S) = 2\,L_{\text{full}}\,H_{kv}\,d_h\,b\,S.</annotation></semantics></math></p>
 <p><em>Worked example, Qwen3.5-4B in BF16</em> (16-bit floating point, 2
@@ -720,7 +722,8 @@ on all linear maps of Llama 3.1 8B this is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.62</mn><mspace width="0.167em"></mspace><mi>r</mi></mrow><annotation encoding="application/x-tex">2.62\,r</annotation></semantics></math>
 million parameters, 0.52% of the model at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">r=16</annotation></semantics></math>
-(<a class="lec" href="../p3-2-adaptation/index.html#memory-and-compute" title="P3.2 Adaptation">P3.2 §2</a>).
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+<a class="lec" href="../p3-2-adaptation/index.html#memory-and-compute" title="Adaptation, section 2">§2</a>).
 DoRA, a variant, splits each adapted matrix into a direction, adapted as
 in LoRA, and a trainable magnitude per output dimension. <em>Full</em>
 fine-tuning trains every weight. (The rank
@@ -746,7 +749,8 @@ src="2603.15822v2#S5.SS1.SSS0.Px2.p1">the support-weighted
 average</span><label id="note-5" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.15822v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px2.p1">Liang et al. 2026a, Section 5.1 Setup, ‘Metrics’</a></span></span>,
 which weights common findings more and is not comparable with a macro
 average
-(<a class="lec" href="../p4-4-evaluation/index.html#clinical-efficacy-entity-and-attribute-metrics" title="P4.4 Evaluation">P4.4 §2</a>).</li>
+(<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>
+<a class="lec" href="../p4-4-evaluation/index.html#clinical-efficacy-entity-and-attribute-metrics" title="Evaluation, section 2">§2</a>).</li>
 <li><em>F1@0.5 and F1max.</em> The labeler outputs a probability per
 finding. SelfCue reports the usual F1 at a fixed threshold of 0.5 and
 <span class="claim" src="2609.31788v1#S5.SS1.p4">macro
@@ -760,7 +764,8 @@ significant errors of a candidate report against the reference
 (<a class="lec" href="../p4-4-evaluation/index.html" title="P4.4 Evaluation">P4.4</a>).
 It weighs every statement equally, so a report can raise it by adding
 correct normal statements
-(<a class="lec" href="../p3-2-adaptation/index.html#small-data-the-amos-mm-comparison" title="P3.2 Adaptation">P3.2 §4</a>).</li>
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+<a class="lec" href="../p3-2-adaptation/index.html#small-data-the-amos-mm-comparison" title="Adaptation, section 4">§4</a>).</li>
 <li><em>RaTEScore</em> and <em>CRG</em> are further report scores built
 from medical entities and clinical labels; CE-F1 is another name for the
 labeler-based clinical F1
@@ -1152,7 +1157,8 @@ Prerequisites:
 (positional encodings, multimodal rotary embedding) and
 <a class="lec" href="../p2-4-inference-cost/index.html" title="P2.4 Inference cost">P2.4</a>
 (KV cache and prefill cost), with
-<a class="lec" href="../p3-1-backbones/index.html#attention-across-a-long-visual-sequence" title="P3.1 Backbones">P3.1 §4</a>
+<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
+<a class="lec" href="../p3-1-backbones/index.html#attention-across-a-long-visual-sequence" title="Backbones, section 4">§4</a>
 on the attention layouts of current backbones.</p>
 <p>The two questions are independent. Position is a property of how the
 queries and keys are rotated
@@ -1214,7 +1220,8 @@ being needed for CT-RATE’s 18-label macro F1 in that setting, although
 the comparison changes projector and positional scheme together and RmR
 does not state which scheme its MLP baseline used; it says nothing about
 statements of side or lobe, which that metric does not score
-(<a class="lec" href="../p3-3-failure-modes/index.html#five-failure-modes" title="P3.3 Failure modes">P3.3 §1</a>).</p>
+(<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+<a class="lec" href="../p3-3-failure-modes/index.html#five-failure-modes" title="Failure modes, section 1">§1</a>).</p>
 <p>The one direct measurement of left–right reading in an encoder is
 ORGANIC-3D’s side-swap test, in which <span class="claim"
 src="2611.23529v1#S1.F1">on the same scan, the correct-side sentence
@@ -1276,7 +1283,8 @@ this
 ratio</span><sup class="sn-ref"><a href="#note-29" title="Team et al. 2025, Section 5.2 Local:Global attention layers">29b</a></sup>.
 A local layer’s window of 1,024 tokens covers at most four of MedGemma
 1.5’s 256-token slices, fewer once the slice-index text is counted
-(<a class="lec" href="../p3-1-backbones/index.html#attention-across-a-long-visual-sequence" title="P3.1 Backbones">P3.1 §4</a>).</li>
+(<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
+<a class="lec" href="../p3-1-backbones/index.html#attention-across-a-long-visual-sequence" title="Backbones, section 4">§4</a>).</li>
 <li><em>Hybrid linear attention (Qwen3.5).</em> Three Gated DeltaNet
 layers, which keep a state of fixed size, for each attention layer; only
 8 of 32 layers keep a growing cache. At 14,848 tokens: 464 MiB plus a
@@ -1337,7 +1345,8 @@ only one layer in six compares a token directly with tokens more than
 slices. Whether this harms CT reports has not been measured; in
 particular, no ablation links Gemma 3’s layout to MedGemma 1.5’s
 laterality errors
-(<a class="lec" href="../p3-1-backbones/index.html#attention-across-a-long-visual-sequence" title="P3.1 Backbones">P3.1 §4</a>).
+(<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
+<a class="lec" href="../p3-1-backbones/index.html#attention-across-a-long-visual-sequence" title="Backbones, section 4">§4</a>).
 A measured penalty would favour full-attention or hybrid backbones.</li>
 <li><em>Longer inputs.</em> A high-resolution chest volume in RmR’s
 Primus-4B setting has <span class="claim" src="2608.08713v1#S2.T1">4 ×
@@ -1360,7 +1369,8 @@ model trained with 1D positions and with MRoPE, evaluated on left/right
 and level questions, with a mirrored-scan control (the same scans
 flipped left to right, with the side words in the reference swapped) and
 several seeds
-(<a class="lec" href="../p2-2-position/index.html#open-problems" title="P2.2 3D position">P2.2 §9</a>).</li>
+(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+<a class="lec" href="../p2-2-position/index.html#open-problems" title="3D position, section 9">§9</a>).</li>
 <li>Whether a local–global or a hybrid layout changes report quality on
 CT at a fixed parameter count.</li>
 <li>Whether the fixed-size state of linear-attention layers retains a
@@ -1611,7 +1621,8 @@ the LLM
 backbone</span><label id="note-41" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.08668v2#Sx4.SSx1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx1.SSS0.Px2.p1">Jiang et al. 2025, Model Architecture, ‘Text Tokenizer’</a></span></span>),
 visual tokens dominate the input, and fragmentation mainly increases the
 number of decode steps per report
-(<a class="lec" href="../p3-1-backbones/index.html#tokenisation-of-radiology-text" title="P3.1 Backbones">P3.1 §6</a>).</p>
+(<a class="lec" href="../p3-1-backbones/index.html" title="P3.1 Backbones">P3.1</a>
+<a class="lec" href="../p3-1-backbones/index.html#tokenisation-of-radiology-text" title="Backbones, section 6">§6</a>).</p>
 <h3 id="default-2">Default</h3>
 <p>A vision–language instruct checkpoint of 2B to 8B parameters, with
 its own learning rate found by a short sweep, its native tokenizer, and
@@ -1702,7 +1713,8 @@ as possible reasons. The runs are single, trained <span class="claim"
 src="miccai_miccai-2025_2261#p22">for 150 epochs with a batch size of
 4</span><sup class="sn-ref"><a href="#note-19" title="Baharoon et al. 2025, Section 3.2 Implementation details">19c</a></sup>,
 and the paper reports no LoRA rank or per-regime learning rate
-(<a class="lec" href="../p3-2-adaptation/index.html#small-data-the-amos-mm-comparison" title="P3.2 Adaptation">P3.2 §4</a>),
+(<a class="lec" href="../p3-2-adaptation/index.html" title="P3.2 Adaptation">P3.2</a>
+<a class="lec" href="../p3-2-adaptation/index.html#small-data-the-amos-mm-comparison" title="Adaptation, section 4">§4</a>),
 so the ordering may partly reflect one shared schedule that suits the
 frozen model best.</p>
 <p><strong>Tens of thousands of reports.</strong> RmR trains <span
@@ -1971,7 +1983,8 @@ and the gap stays when the encoder or the language model is swapped:
 <span class="claim" src="2609.31788v1#S3.SS2.p1">0.100 on VISD+CT-CLIP
 (another encoder pairing) and 0.112 on
 MedGemma-27B</span><sup class="sn-ref"><a href="#note-53" title="Liang et al. 2026d, Section 3.2 The gap along the pipeline">53b</a></sup>.
-<a class="lec" href="../p3-3-failure-modes/index.html#the-gap-between-hidden-state-and-report" title="P3.3 Failure modes">P3.3 §3</a>
+<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+<a class="lec" href="../p3-3-failure-modes/index.html#the-gap-between-hidden-state-and-report" title="Failure modes, section 3">§3</a>
 shows why omission concentrates on rare findings: a model that states a
 finding when it is more likely than not needs much stronger evidence for
 a finding of 7% prevalence than for one of 45%.</p>
@@ -1993,7 +2006,8 @@ identical reports.</p>
 <p>The four remedies below are compared within their own papers; their
 CT-RATE numbers use different checkpoints, thresholds, labelers and
 subsets, and are not comparable across papers
-(<a class="lec" href="../p3-3-failure-modes/index.html#results-side-by-side" title="P3.3 Failure modes">P3.3 §9</a>).
+(<a class="lec" href="../p3-3-failure-modes/index.html" title="P3.3 Failure modes">P3.3</a>
+<a class="lec" href="../p3-3-failure-modes/index.html#results-side-by-side" title="Failure modes, section 9">§9</a>).
 <a class="figref" href="#fig-gap">Figure 5</a> shows each paper’s own
 baseline and remedy.</p>
 <p><strong>1. Decide, then write (CLarGen).</strong> A classifier with
@@ -2492,7 +2506,8 @@ there to be measured.</p>
 <p><strong>Positions in the language model.</strong> Train one CT model
 twice, with 1D positions and with MRoPE, and test left/right and level
 questions with a mirrored-scan control
-(<a class="lec" href="../p2-2-position/index.html#open-problems" title="P2.2 3D position">P2.2 §9</a>).
+(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+<a class="lec" href="../p2-2-position/index.html#open-problems" title="3D position, section 9">§9</a>).
 Repeat with a query projector to see whether learned queries can carry
 side information without coordinates.</p>
 <p><strong>Attention layouts on volumes.</strong> Compare full,
@@ -2725,6 +2740,6 @@ report, and its results are on CT-RATE’s full training split, so with
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.11 · 2026-12-09 · 205 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-09 · 205 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

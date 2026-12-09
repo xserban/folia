@@ -1,6 +1,6 @@
 # Linear attention for vision: update rules, scan orders and attention maps
 
-Source: https://xserban.github.io/folia/linear-attention/posts/la-primitives/ · Version 0.11 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/linear-attention/posts/la-primitives/ · Version 0.12 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, Table 5], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 30 minutes. One head throughout; vectors are columns.*

@@ -1,6 +1,6 @@
 # Measuring without ground truth: preference leaderboards, LLM judges, and prediction-powered inference
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-2-judges-and-leaderboards/ · Version 0.5 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-2-judges-and-leaderboards/ · Version 0.6 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Singh et al. 2025, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 45 minutes at the default depth. The lecture uses the standard errors of 1.4 §7 and builds on 8.1 (statistics of evaluation) and 6.2 (reward models and the Bradley–Terry objective).*

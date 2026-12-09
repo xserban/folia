@@ -1,6 +1,6 @@
 # Accounting for a deployment: cost per outcome, model routing, energy, and reporting obligations
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-6-deployment-accounting/ · Version 0.5 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-6-deployment-accounting/ · Version 0.6 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [B200 vs GB200 NVL72: DeepSeek R1 Benchmark | InferenceX, DeepSeek R1 — B200 vs GB200 NVL72], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 50 minutes at the default depth. Hover to see the passage they rest on. The lecture uses the notation of 1.4 and 7.2 and builds on 1.4 §2 and §8 (throughput and energy per token), 7.1–7.3 (serving engines, prefix caching, and the InferenceX comparison), and 7.6 §1 (routing among replicas). 8.4 treats production monitoring, and 8.5 guardrails and frontier safety frameworks.*

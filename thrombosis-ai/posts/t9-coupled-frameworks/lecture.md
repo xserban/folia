@@ -1,6 +1,6 @@
 # Coupled frameworks and the place of learned models between layers
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t9-coupled-frameworks/ · Version 0.9 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t9-coupled-frameworks/ · Version 0.10 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Qian et al. 2024 (Coagulo-Net), Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 40 minutes at the default depth. This lecture builds on lectures 1 to 8, mainly lecture 1 (§4), lecture 2 (§9), lecture 3 (§5), and lecture 5 (§6).*

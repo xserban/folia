@@ -1,6 +1,6 @@
 # Sparse experts, hyperparameter transfer and optimizers at scale
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f3-3-experts-and-optimizers/ · Version 0.6 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f3-3-experts-and-optimizers/ · Version 0.7 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Kimi Team 2025 (Kimi K2), Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture builds on 1.1 (FLOPs with active parameters, optimizer state) and 1.2 §5 (expert-parallel communication), and refers to 3.1 for training instabilities and 3.2 for multi-head latent attention.*

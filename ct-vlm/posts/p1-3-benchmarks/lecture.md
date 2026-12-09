@@ -1,6 +1,6 @@
 # Comparing CT encoders: benchmarks, evaluation protocols and reported metrics
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p1-3-benchmarks/ · Version 0.14 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p1-3-benchmarks/ · Version 0.15 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Moreno-Aguado et al. 2026, Table 1], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 70 minutes at the default depth. Numbers marked “our derivation” are computed in the figure code from a synthetic score model, not taken from a paper.*

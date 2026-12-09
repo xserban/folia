@@ -429,7 +429,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Organ- and region-level tokens in 3D CT VLMs</h1>
 <p class="subtitle">grounding and counterfactual faithfulness</p>
-<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-2-pretraining/index.html">P1.2 Pretraining</a> · <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a> · <a class="lec" href="../p2-1-projectors/index.html">P2.1 Projectors</a> · <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a>. <strong>Looks ahead to</strong> <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a>. <strong>Cited by</strong> <a class="lec" href="../p2-1-projectors/index.html">P2.1 Projectors</a> · <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a> · <a class="lec" href="../p2-4-inference-cost/index.html">P2.4 Inference cost</a> · <a class="lec" href="../p3-1-backbones/index.html">P3.1 Backbones</a> · <a class="lec" href="../p3-3-failure-modes/index.html">P3.3 Failure modes</a> · <a class="lec" href="../p4-3-agents/index.html">P4.3 Agents</a> · <a class="lec" href="../p4-4-evaluation/index.html">P4.4 Evaluation</a> · <a class="lec" href="../p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a> · <a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>.</p></details>
 <p><em>Reading time about 75 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -463,8 +463,9 @@ data-def="One vector in the sequence a transformer processes. In a ViT, one toke
 tabindex="0">tokens</span>, and how much of a small lesion survives when
 those tokens are averaged
 (<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>,
-<a class="lec self" href="#evidence-through-text">§6</a>). Phase 2 is
-about the interface between that encoder and a <span class="term"
+<a class="lec" href="../p1-2-pretraining/index.html#organ--and-concept-level-grounding" title="Pretraining, section 6">§6</a>).
+Phase 2 is about the interface between that encoder and a <span
+class="term"
 data-def="A network trained to predict the next token of text from the tokens before it; generating text means repeatedly sampling a next token and appending it."
 tabindex="0">language model</span>: how many visual tokens it receives
 and how they are compressed
@@ -801,17 +802,17 @@ and side errors appear.</p>
 <p>Take the running example through a VLM that receives one global
 vector per scan, the mean of the 13,824 patch tokens.
 <a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
-(<a class="lec self" href="#evidence-through-text">§6</a>) showed what
-averaging does to a small lesion: if features add linearly, the nodule’s
-contribution to the mean is its share of the volume. The 6 mm nodule
-occupies 0.113 mL, 2.8% of one 4.1 mL token, so its share of the global
-mean is 2.8% / 13,824 ≈ 2 × 10⁻⁶ (our derivation, js/math/faith.js). An
-encoder trained with reports can do better than linear averaging,
-because it can learn features that respond strongly to nodules wherever
-they are. But it cannot record, in a single vector, which of the two
-lungs the nodule is in unless it devotes separate directions to “nodule,
-right” and “nodule, left”, and the same for every finding and location
-the report might mention.</p>
+(<a class="lec" href="../p1-2-pretraining/index.html#organ--and-concept-level-grounding" title="Pretraining, section 6">§6</a>)
+showed what averaging does to a small lesion: if features add linearly,
+the nodule’s contribution to the mean is its share of the volume. The 6
+mm nodule occupies 0.113 mL, 2.8% of one 4.1 mL token, so its share of
+the global mean is 2.8% / 13,824 ≈ 2 × 10⁻⁶ (our derivation,
+js/math/faith.js). An encoder trained with reports can do better than
+linear averaging, because it can learn features that respond strongly to
+nodules wherever they are. But it cannot record, in a single vector,
+which of the two lungs the nodule is in unless it devotes separate
+directions to “nodule, right” and “nodule, left”, and the same for every
+finding and location the report might mention.</p>
 <p>AdaRAG-CT’s authors measured how many directions such vectors
 actually use. Their probes show the information is there: <span
 class="claim" src="2603.15822v2#S3.SS1.p1">across three encoders
@@ -1055,8 +1056,8 @@ time</span><sup class="sn-ref"><a href="#note-23" title="Liu et al. 2026b, Sect
 The lesion’s share in such a token is set by learned attention weights,
 not by a fixed pool.
 <a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
-(<a class="lec self" href="#evidence-through-text">§6</a>) covers what
-learned pooling can and cannot recover.</p>
+(<a class="lec" href="../p1-2-pretraining/index.html#organ--and-concept-level-grounding" title="Pretraining, section 6">§6</a>)
+covers what learned pooling can and cannot recover.</p>
 <p><strong>Routed attention.</strong> Keep all tokens, but for each
 finding, push attention towards its organs. FORA <span class="claim"
 src="2611.32823v1#S4.SS5.p2">derives 63 regions from organ segmentations
@@ -1453,7 +1454,7 @@ rather than to extra tokens cannot be isolated from the paper.</li>
 MedRegion-CT, and +0.001 and +0.005 AUROC for ORCA on report-supervised
 encoders are of the size of run-to-run variation
 (<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>,
-<a class="lec self" href="#measuring-dependence-on-the-image">§4</a>).
+<a class="lec" href="../p1-3-benchmarks/index.html#sampling-uncertainty-on-ct-rate" title="Benchmarks, section 4">§4</a>).
 The larger gains (Reg2RG’s 0.195 to 0.239, OmniCT’s 62.17 to 65.37) come
 with extra tokens, and only OmniCT ran a random-region control, which
 recovers about half of its gain. The clearest effects are on location
@@ -2246,10 +2247,10 @@ class="claim" src="2611.23529v1#S4.SS5.SSS0.Px2.p1">doubles the
 organ-erasure ΔAUROC, to 28.5 on CT-RATE and 21.3 on
 Merlin</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.
 <a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
-(<a class="lec self" href="#evidence-through-text">§6</a>) covers the
-encoder in detail. The VLM results above use this encoder frozen, and
-the plain fine-tuning row shows that a dependent encoder does not by
-itself make a dependent VLM.</p>
+(<a class="lec" href="../p1-2-pretraining/index.html#organ--and-concept-level-grounding" title="Pretraining, section 6">§6</a>)
+covers the encoder in detail. The VLM results above use this encoder
+frozen, and the plain fine-tuning row shows that a dependent encoder
+does not by itself make a dependent VLM.</p>
 </details>
 </section>
 <section id="evidence-through-text" class="core">
@@ -3040,6 +3041,6 @@ dependence.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.10 · 2026-12-09 · 207 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.11 · 2026-12-09 · 207 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

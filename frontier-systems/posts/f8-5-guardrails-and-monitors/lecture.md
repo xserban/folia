@@ -1,6 +1,6 @@
 # Bounding what a deployed model can do: guard classifiers, capability confinement, automated red-teaming, and deployment monitors
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-5-guardrails-and-monitors/ · Version 0.5 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-5-guardrails-and-monitors/ · Version 0.6 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Sharma et al. 2025 (Constitutional Classifiers), Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 45 minutes at the default depth. The lecture builds on 1.4 §3 and §5–§7 (failure and evaluation accounting), 6.3 §7 (monitors during RL training), 6.4 §3 (sandboxing agent code), 8.1 (the statistics of a score), and 8.4 (watching outputs in production).*

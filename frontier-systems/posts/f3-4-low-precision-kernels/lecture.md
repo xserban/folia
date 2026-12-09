@@ -1,6 +1,6 @@
 # Low-precision training and kernels for asymmetric hardware
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f3-4-low-precision-kernels/ · Version 0.7 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f3-4-low-precision-kernels/ · Version 0.8 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Micikevicius et al. 2022, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture builds on 1.1 (roofline and byte accounting), 1.2 §1 and §3 (memory hierarchy and number formats) and 1.3 §2–3 (fusion and kernel languages).*

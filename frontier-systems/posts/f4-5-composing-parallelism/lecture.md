@@ -1,6 +1,6 @@
 # Composing parallelism at frontier scale: placement, auto-parallelization, low-communication training and case studies
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-5-composing-parallelism/ · Version 0.7 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-5-composing-parallelism/ · Version 0.8 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Figure 5], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 50 minutes at the default depth. This lecture builds on 1.1 (communication bounds), 1.2 (fabrics) and 1.3 (the distributed runtime), and on lectures 4.1 to 4.4, one for each kind of parallelism.*

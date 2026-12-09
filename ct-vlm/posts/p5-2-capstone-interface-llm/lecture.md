@@ -1,6 +1,6 @@
 # Capstone II: the vision–language interface and the language model of a 3D CT model, decisions 6 to 10
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p5-2-capstone-interface-llm/ · Version 0.11 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p5-2-capstone-interface-llm/ · Version 0.12 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Suprijadi et al. 2026, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 70 minutes at the default depth. Prerequisites: P1.1 (intensities, Hounsfield units, windowing and spacing) for the whole lecture, and for each decision the lectures named in its first paragraph (P2.1–P2.4, P3.1–P3.3, P4.1). This is the second of three capstone lectures: P5.1 covers decisions 1–5 (data, preprocessing, encoder, pretraining), P5.3 decisions 11–14 (post-training, system design, evaluation, serving) and the four reference designs.*

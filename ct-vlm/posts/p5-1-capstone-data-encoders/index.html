@@ -425,7 +425,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Data, input geometry and vision encoders for 3D chest CT vision–language models</h1>
 <p class="subtitle">five design decisions</p>
-<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../p1-preprocessing/index.html">P1.1 Preprocessing</a> · <a class="lec" href="../p1-2-pretraining/index.html">P1.2 Pretraining</a> · <a class="lec" href="../p1-3-benchmarks/index.html">P1.3 Benchmarks</a> · <a class="lec" href="../p2-1-projectors/index.html">P2.1 Projectors</a> · <a class="lec" href="../p2-2-position/index.html">P2.2 3D position</a> · <a class="lec" href="../p2-3-region-tokens/index.html">P2.3 Region tokens</a> · <a class="lec" href="../p4-5-production/index.html">P4.5 Production</a>. <strong>Looks ahead to</strong> <a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>. <strong>Cited by</strong> <a class="lec" href="../p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a> · <a class="lec" href="../p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a>.</p></details>
 <p><em>Reading time about 70 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
@@ -490,7 +490,8 @@ for position;
 <a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>
 for organ-level tokens. This lecture reuses their quantities by
 reference (“see
-<a class="lec" href="../p1-preprocessing/index.html#small-lesions-and-sampling" title="P1.1 Preprocessing">P1.1 §5</a>”)
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#small-lesions-and-sampling" title="Preprocessing, section 5">§5</a>”)
 instead of deriving them again, and reorganises them around the
 decisions. Each number is given with the setting in which the paper
 measured it.</p>
@@ -502,12 +503,14 @@ voxels (a 384 mm cube), cut into
 patches, giving a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mo>×</mo><mn>24</mn><mo>×</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">24\times24\times24</annotation></semantics></math>
 grid of 13,824 tokens
-(<a class="lec" href="../p1-preprocessing/index.html#field-of-view-cropping-and-the-token-budget" title="P1.1 Preprocessing">P1.1 §6</a>;
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#field-of-view-cropping-and-the-token-budget" title="Preprocessing, section 6">§6</a>;
 <a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>).
 The finding we follow is a 4 mm solid nodule. The dataset is CT-RATE,
 the public chest CT dataset with reports on which most of the models
 discussed were trained or evaluated
-(<a class="lec" href="../p1-3-benchmarks/index.html#the-three-benchmarks" title="P1.3 Benchmarks">P1.3 §1</a>).</p>
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#the-three-benchmarks" title="Benchmarks, section 1">§1</a>).</p>
 <p><strong>Prerequisites.</strong>
 <a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
 is assumed throughout: Hounsfield units and the rescale step, windows,
@@ -563,7 +566,8 @@ tabindex="0">linear probe</span> on frozen features, <span class="term"
 data-def="Using a model on a task it was not trained for, without any task labels: for example classifying a finding by comparing the scan’s embedding with the embeddings of a positive and a negative sentence."
 tabindex="0">zero-shot</span> classification with text prompts, and
 report generation followed by a label extractor measure different things
-(<a class="lec" href="../p1-3-benchmarks/index.html#evaluation-protocols" title="P1.3 Benchmarks">P1.3 §2</a>).
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#evaluation-protocols" title="Benchmarks, section 2">§2</a>).
 Numbers from different protocols are not comparable even on the same
 images.</li>
 <li><strong>Variance.</strong> A difference of one point from a single
@@ -645,11 +649,14 @@ and knowing which version of the test set a published number was
 computed on.</p>
 </div>
 <p><em>Builds on:</em>
-<a class="lec" href="../p1-3-benchmarks/index.html#the-three-benchmarks" title="P1.3 Benchmarks">P1.3 §1</a>
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#the-three-benchmarks" title="Benchmarks, section 1">§1</a>
 (CT-RATE and its splits),
-<a class="lec" href="../p1-3-benchmarks/index.html#leakage-and-selection-on-the-test-set" title="P1.3 Benchmarks">P1.3 §6</a>
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#leakage-and-selection-on-the-test-set" title="Benchmarks, section 6">§6</a>
 (leakage),
-<a class="lec" href="../p4-5-production/index.html#regulation-and-licences" title="P4.5 Production">P4.5 §7</a>
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+<a class="lec" href="../p4-5-production/index.html#regulation-and-licences" title="Production, section 7">§7</a>
 (regulation and licences).</p>
 <h3 id="the-question">The question</h3>
 <p>Given the intended use of the finished model (internal research, a
@@ -897,7 +904,8 @@ contract rather than by copyright.</p>
 id="patient-disjoint-splits-and-the-version-of-the-test-set">Patient-disjoint
 splits and the version of the test set</h3>
 <p>The second half of this decision is evaluation hygiene
-(<a class="lec" href="../p1-3-benchmarks/index.html#leakage-and-selection-on-the-test-set" title="P1.3 Benchmarks">P1.3 §6</a>).
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#leakage-and-selection-on-the-test-set" title="Benchmarks, section 6">§6</a>).
 CT-RATE’s training cohort is <span class="claim"
 src="2609.27511v2#S2.SS1.p2">patient-disjoint from its validation set
 and contains 47,149 reconstructed volumes from 24,128 studies and 20,000
@@ -928,8 +936,9 @@ and the region-of-interest (ROI) cropping study of
 <a class="lec self" href="#decision-3-intensity-mapping-calibration-checks-and-cropping-to-the-anatomy">§3</a>
 excludes from the whole CT-RATE corpus 829 scans whose segmented lung
 volume is under 1 L
-(<a class="lec" href="../p2-3-region-tokens/index.html#evidence-through-text" title="P2.3 Region tokens">P2.3 §6</a>;
-<a class="lec self" href="#decision-3-intensity-mapping-calibration-checks-and-cropping-to-the-anatomy">§3</a>
+(<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>
+<a class="lec" href="../p2-3-region-tokens/index.html#evidence-through-text" title="Region tokens, section 6">§6</a>;
+<a class="lec" href="../p2-3-region-tokens/index.html#dependence-on-the-segmenter" title="Region tokens, section 3">§3</a>
 below), though its test split still holds all 1,564 validation reports.
 Three units of evaluation are in use (3,039 or 3,002 reconstructions, or
 1,564 studies), and a reported number is comparable with another only if
@@ -941,7 +950,8 @@ sets</span><label id="note-26" for="sn-49" class="margin-toggle sidenote-number"
 and uses the official validation split as its test set; that is clean. A
 paper that tunes thresholds or prompts on the official validation split
 and reports on the same split is not
-(<a class="lec" href="../p1-3-benchmarks/index.html#leakage-and-selection-on-the-test-set" title="P1.3 Benchmarks">P1.3 §6</a>).</p>
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#leakage-and-selection-on-the-test-set" title="Benchmarks, section 6">§6</a>).</p>
 <h3 id="the-default-and-when-it-changes">The default and when it
 changes</h3>
 <p><strong>Default.</strong> Decide the intended use first and make the
@@ -1004,15 +1014,18 @@ pretraining contract and to spend any extra budget on cropping first
 (<a class="lec self" href="#decision-3-intensity-mapping-calibration-checks-and-cropping-to-the-anatomy">§3</a>).</p>
 </div>
 <p><em>Builds on:</em>
-<a class="lec" href="../p1-preprocessing/index.html#spacing-and-resampling" title="P1.1 Preprocessing">P1.1 §4</a>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#spacing-and-resampling" title="Preprocessing, section 4">§4</a>
 (spacing and resampling),
 <a class="lec self" href="#decision-5-how-the-encoder-is-pretrained">§5</a>
 (small lesions and partial volume),
 <a class="lec self" href="#the-five-decisions-together">§6</a> (field of
 view and token budget);
-<a class="lec" href="../p2-1-projectors/index.html#vision-token-counts" title="P2.1 Projectors">P2.1 §1</a>
-and <a class="lec self" href="#summary">§7</a> (token counts and
-budgets).</p>
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>
+<a class="lec" href="../p2-1-projectors/index.html#vision-token-counts" title="Projectors, section 1">§1</a>
+and
+<a class="lec" href="../p2-1-projectors/index.html#allocation-of-a-fixed-token-budget" title="Projectors, section 7">§7</a>
+(token counts and budgets).</p>
 <h3 id="the-question-1">The question</h3>
 <p>At what voxel spacing, with what patch size and over what field of
 view should the volume reach the encoder? Three quantities are coupled.
@@ -1031,8 +1044,9 @@ voxels and input shape
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>×</mo><mi>H</mi><mo>×</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">D\times H\times W</annotation></semantics></math>
 (depth, height, width) voxels, three numbers describe what a small
 finding gets
-(<a class="lec" href="../p1-preprocessing/index.html#small-lesions-and-sampling" title="P1.1 Preprocessing">P1.1 §5</a>,
-<a class="lec self" href="#the-five-decisions-together">§6</a>):</p>
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#small-lesions-and-sampling" title="Preprocessing, section 5">§5</a>,
+<a class="lec" href="../p1-preprocessing/index.html#field-of-view-cropping-and-the-token-budget" title="Preprocessing, section 6">§6</a>):</p>
 <ul>
 <li><strong>Voxels per nodule.</strong> A sphere of diameter
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
@@ -1239,7 +1253,8 @@ findings</h3>
 voxel averages the tissue it covers (the <span class="term"
 data-def="When a voxel covers more than one tissue, its value is a mixture. Small or thin structures therefore look fainter than they are."
 tabindex="0">partial-volume</span> effect,
-<a class="lec" href="../p1-preprocessing/index.html#small-lesions-and-sampling" title="P1.1 Preprocessing">P1.1 §5</a>).
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#small-lesions-and-sampling" title="Preprocessing, section 5">§5</a>).
 A simulation of spheres on a voxel grid gives the case of the running
 example exactly: <span class="claim" src="pmc_PMC12625779#p143">when the
 sphere’s radius equals the voxel edge, as for a 4 mm nodule on a 2 mm
@@ -1250,7 +1265,8 @@ and <span class="claim" src="pmc_PMC12625779#p168">the cut voxels
 average about −800 HU, below a −500 HU nodule threshold, so they are
 lost to
 air</span><sup class="sn-ref"><a href="#note-34" title="Partial volume in kidney stones and lung nodules (PMC12625779), 4. Discussion">34b</a></sup>.
-<a class="lec" href="../p1-preprocessing/index.html#small-lesions-and-sampling" title="P1.1 Preprocessing">P1.1 §5</a>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#small-lesions-and-sampling" title="Preprocessing, section 5">§5</a>
 shows the same effect on peak contrast: between 100% and 52% of the
 solid nodule’s contrast survives on the 2 mm grid, depending on where
 the grid falls. Clinical practice for nodules follows from this: <span
@@ -1264,7 +1280,8 @@ attributes a report describes.</p>
 the partial-volume behaviour just described: the nodule is attenuated
 and blurred, and no size marks a sharp threshold below which it
 vanishes.
-<a class="lec" href="../p1-preprocessing/index.html#spacing-and-resampling" title="P1.1 Preprocessing">P1.1 §4</a>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#spacing-and-resampling" title="Preprocessing, section 4">§4</a>
 discusses aliasing in resampling.</p>
 <h3 id="evidence-on-changing-the-resolution">Evidence on changing the
 resolution</h3>
@@ -1287,7 +1304,8 @@ src="miccai_miccai-2025_2261#t1">a frozen Phi-3 mini and M3D’s projector
 at GREEN
 0.366</span><sup class="sn-ref"><a href="#note-36" title="Baharoon et al. 2025, Section 3.3 Results">36c</a></sup>
 (GREEN is a language-model-judged report score;
-<a class="lec" href="../p1-3-benchmarks/index.html#scoring-generated-reports" title="P1.3 Benchmarks">P1.3 §5</a>),
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#scoring-generated-reports" title="Benchmarks, section 5">§5</a>),
 <span class="claim" src="miccai_miccai-2025_2261#t2">feeding 32 × 512²
 volumes gives
 0.328</span><sup class="sn-ref"><a href="#note-36" title="Baharoon et al. 2025, Section 3.3 Results">36c</a></sup>
@@ -1350,7 +1368,8 @@ only for Primus-1B on
 CT-RATE</span><sup class="sn-ref"><a href="#note-37" title="Suprijadi et al. 2026, Section 5 Discussion, Limitations &amp;amp; Conclusion">37f</a></sup>.
 Projector choice at a fixed budget is decision 6
 (<a class="lec" href="../p5-2-capstone-interface-llm/index.html" title="P5.2 Interface and language model (decisions 6–10)">P5.2</a>;
-<a class="lec" href="../p2-1-projectors/index.html#evidence-on-projector-choice" title="P2.1 Projectors">P2.1 §6</a>–<a class="lec self" href="#summary">§7</a>).</p>
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>
+<a class="lec" href="../p2-1-projectors/index.html#evidence-on-projector-choice" title="Projectors, section 6">§6</a>–<a class="lec" href="../p2-1-projectors/index.html#allocation-of-a-fixed-token-budget" title="Projectors, section 7">§7</a>).</p>
 <h3 id="the-default-and-when-it-changes-1">The default and when it
 changes</h3>
 <p><strong>Default.</strong> Use the encoder’s pretraining contract
@@ -1389,7 +1408,8 @@ findings stated.</li>
 </ul>
 <p><strong>What is unmeasured.</strong> No study varies spacing or patch
 size in a chest CT vision–language model with everything else fixed
-(<a class="lec" href="../p1-preprocessing/index.html#spacing-and-resampling" title="P1.1 Preprocessing">P1.1 §4</a>
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#spacing-and-resampling" title="Preprocessing, section 4">§4</a>
 lists the near-misses). No study measures how detection or description
 of nodules of known size changes with the grid in such a model; the
 occupancy numbers above are arithmetic. Whether the AMOS-MM result
@@ -1418,7 +1438,8 @@ preprocessing result in the papers read here; the price is that anatomy
 outside the crop can no longer be described.</p>
 </div>
 <p><em>Builds on:</em>
-<a class="lec" href="../p1-preprocessing/index.html#hounsfield-units-and-the-rescale-step" title="P1.1 Preprocessing">P1.1 §1</a>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#hounsfield-units-and-the-rescale-step" title="Preprocessing, section 1">§1</a>
 (Hounsfield units and the rescale step),
 <a class="lec self" href="#decision-2-voxel-spacing-patch-size-and-field-of-view">§2</a>
 (windows),
@@ -1426,7 +1447,8 @@ outside the crop can no longer be described.</p>
 (orientation),
 <a class="lec self" href="#the-five-decisions-together">§6</a> (field of
 view and cropping);
-<a class="lec" href="../p4-5-production/index.html#volumes-from-storage-to-the-gpu" title="P4.5 Production">P4.5 §1</a>
+<a class="lec" href="../p4-5-production/index.html" title="P4.5 Production">P4.5</a>
+<a class="lec" href="../p4-5-production/index.html#volumes-from-storage-to-the-gpu" title="Production, section 1">§1</a>
 (reading volumes at scale).</p>
 <h3 id="the-question-2">The question</h3>
 <p>How should stored values become encoder inputs (rescale, orientation,
@@ -1435,9 +1457,10 @@ region of interest before the encoder sees it?</p>
 <h3 id="calibration-and-orientation-checks">Calibration and orientation
 checks</h3>
 <p>Two checks come before any choice;
-<a class="lec" href="../p1-preprocessing/index.html#hounsfield-units-and-the-rescale-step" title="P1.1 Preprocessing">P1.1 §1</a>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#hounsfield-units-and-the-rescale-step" title="Preprocessing, section 1">§1</a>
 and
-<a class="lec self" href="#decision-3-intensity-mapping-calibration-checks-and-cropping-to-the-anatomy">§3</a>
+<a class="lec" href="../p1-preprocessing/index.html#orientation-and-the-affine" title="Preprocessing, section 3">§3</a>
 cover them in full. Windows in DICOM are defined <span class="claim"
 src="url_dicom-nema-org-medical-dicom-current-output-chtml-part03-sec#p12">on
 values after the modality rescale slope and intercept have been
@@ -1462,7 +1485,8 @@ stores HU, and gives wrong results on a file that still holds unscaled
 values</span><label id="note-40" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/yipengsun/lightalign-ctrate/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p16">LightAlign model card, Limitations</a></span></span>.
 A percentile check on air and lung catches both a missing and a doubled
 rescale
-(<a class="lec" href="../p1-preprocessing/index.html#hounsfield-units-and-the-rescale-step" title="P1.1 Preprocessing">P1.1 §1</a>).</p>
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#hounsfield-units-and-the-rescale-step" title="Preprocessing, section 1">§1</a>).</p>
 <p>Orientation is the second silent error. <span class="claim"
 src="url_nipy-org-nibabel-coordinate-systems-html#p86">DICOM maps voxels
 into the scanner’s LPS+
@@ -1479,12 +1503,15 @@ RAS+</span><label id="note-42" for="sn-93" class="margin-toggle sidenote-number"
 Reorienting a volume whose affine is wrong does not fix it; a mirrored
 volume is indistinguishable from a normal one by eye, and left–right
 flips used as augmentation teach the model that side does not matter
-(<a class="lec" href="../p1-preprocessing/index.html#orientation-and-the-affine" title="P1.1 Preprocessing">P1.1 §3</a>).
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#orientation-and-the-affine" title="Preprocessing, section 3">§3</a>).
 Encoders are already weak on side:
-<a class="lec" href="../p1-preprocessing/index.html#orientation-and-the-affine" title="P1.1 Preprocessing">P1.1 §3</a>
-and <a class="lec self" href="#decision-4-encoder-topology">§4</a> below
-report several public 3D encoders near chance on a CT-RATE laterality
-test.</p>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#orientation-and-the-affine" title="Preprocessing, section 3">§3</a>
+and
+<a class="lec" href="../p1-preprocessing/index.html#spacing-and-resampling" title="Preprocessing, section 4">§4</a>
+below report several public 3D encoders near chance on a CT-RATE
+laterality test.</p>
 <h3 id="one-clipped-channel-or-several-windows">One clipped channel or
 several windows</h3>
 <p><strong>The options.</strong> A 3D encoder trained from scratch can
@@ -1531,7 +1558,8 @@ src="2511.17803v1#S1.p3">CT is stored at 12 to 16
 bits</span><sup class="sn-ref"><a href="#note-48" title="Agrawal et al. 2025b, Section 1 Main">48b</a></sup>.</p>
 <p><strong>What the windows are for.</strong> A window spends the output
 range on one interval of HU
-(<a class="lec" href="../p1-preprocessing/index.html#windows-clipping-and-normalisation" title="P1.1 Preprocessing">P1.1 §2</a>).
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#windows-clipping-and-normalisation" title="Preprocessing, section 2">§2</a>).
 For an encoder that reads 8-bit inputs, a single wide window leaves
 about 8 HU per grey level, too coarse for soft-tissue contrast, and
 several narrow windows recover the contrast in different intervals. A
@@ -1554,7 +1582,8 @@ tissue, mediastinum,
 bone)</span><sup class="sn-ref"><a href="#note-48" title="Agrawal et al. 2025b, A.0 Pillar-0, ‘Radiology-specific tokenizer’">48a</a></sup>.
 The baseline is min–max scaling, not a fixed HU clip, and the data are
 abdominal.
-<a class="lec" href="../p1-preprocessing/index.html#windows-clipping-and-normalisation" title="P1.1 Preprocessing">P1.1 §2</a>
+<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#windows-clipping-and-normalisation" title="Preprocessing, section 2">§2</a>
 adds smaller supervised studies on haemorrhage, stones and COVID-19
 pointing the same way. No study compares a fixed clip with several
 windows in a chest CT vision–language model.</p>
@@ -1703,9 +1732,10 @@ changes</h3>
 <li>Always: rescale to HU and check it with percentiles on air and lung;
 reorient to one stated frame; no left–right flip augmentation for report
 generation
-(<a class="lec" href="../p1-preprocessing/index.html#hounsfield-units-and-the-rescale-step" title="P1.1 Preprocessing">P1.1 §1</a>,
-<a class="lec self" href="#decision-3-intensity-mapping-calibration-checks-and-cropping-to-the-anatomy">§3</a>,
-<a class="lec self" href="#summary">§7</a>).</li>
+(<a class="lec" href="../p1-preprocessing/index.html" title="P1.1 Preprocessing">P1.1</a>
+<a class="lec" href="../p1-preprocessing/index.html#hounsfield-units-and-the-rescale-step" title="Preprocessing, section 1">§1</a>,
+<a class="lec" href="../p1-preprocessing/index.html#orientation-and-the-affine" title="Preprocessing, section 3">§3</a>,
+<a class="lec" href="../p1-preprocessing/index.html#data-engineering-series-selection-formats-loaders-and-checks" title="Preprocessing, section 7">§7</a>).</li>
 <li>Intensity: use the encoder’s own pretraining mapping. For a new 3D
 encoder trained in floating point, a clipped HU channel is the
 documented norm; several windows are the only option with a controlled
@@ -1770,11 +1800,14 @@ little about topology as such.</p>
 <p><em>Builds on:</em>
 <a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
 (how the encoders were pretrained),
-<a class="lec" href="../p1-3-benchmarks/index.html#protocol-aware-comparison-tables" title="P1.3 Benchmarks">P1.3 §7</a>
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#protocol-aware-comparison-tables" title="Benchmarks, section 7">§7</a>
 (protocol-aware comparisons),
-<a class="lec" href="../p2-1-projectors/index.html#evidence-on-projector-choice" title="P2.1 Projectors">P2.1 §6</a>
+<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>
+<a class="lec" href="../p2-1-projectors/index.html#evidence-on-projector-choice" title="Projectors, section 6">§6</a>
 (projector evidence),
-<a class="lec" href="../p2-2-position/index.html#slice-sequences-and-position-on-the-vision-side" title="P2.2 3D position">P2.2 §3</a>–<a class="lec self" href="#decision-4-encoder-topology">§4</a>
+<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+<a class="lec" href="../p2-2-position/index.html#slice-sequences-and-position-on-the-vision-side" title="3D position, section 3">§3</a>–<a class="lec" href="../p2-2-position/index.html#fusion-of-2d-and-3d-features" title="3D position, section 4">§4</a>
 (slice sequences and 2D/3D fusion).</p>
 <h3 id="the-question-3">The question</h3>
 <p>Which architecture should turn the volume into visual tokens: a
@@ -1825,7 +1858,8 @@ anchoring</span><sup class="sn-ref"><a href="#note-59" title="Anirudh and Thiaga
 those of an earlier checkpoint). The cost of full attention is quadratic
 in the token count, which bounds the input: the running contract’s
 13,824 tokens are already long for a ViT
-(<a class="lec" href="../p2-1-projectors/index.html#vision-token-counts" title="P2.1 Projectors">P2.1 §1</a>).</p>
+(<a class="lec" href="../p2-1-projectors/index.html" title="P2.1 Projectors">P2.1</a>
+<a class="lec" href="../p2-1-projectors/index.html#vision-token-counts" title="Projectors, section 1">§1</a>).</p>
 <p><em>Rotary position embeddings in Primus.</em> The evidence that 3D
 rotary embeddings help comes from segmentation, in a consecutive
 ablation: <span class="claim" src="2503.01835v2#S3.T3">mean Dice over
@@ -1916,7 +1950,8 @@ model</span><label id="note-67" for="sn-163" class="margin-toggle sidenote-numbe
 <span class="claim" src="2604.05081v2#S3.SS2.SSS1.p4">interleaved with
 slice-index
 text</span><sup class="sn-ref"><a href="#note-67" title="Sellergren et al. 2026, Section 3.2 New Multi-Modal Evaluations, ‘3.2.1 Condition Classification from 3D CT and M…">67b</a></sup>
-(<a class="lec" href="../p2-2-position/index.html#slice-sequences-and-position-on-the-vision-side" title="P2.2 3D position">P2.2 §3</a>).</p>
+(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+<a class="lec" href="../p2-2-position/index.html#slice-sequences-and-position-on-the-vision-side" title="3D position, section 3">§3</a>).</p>
 <p><strong>3D CNN or decomposed convolution.</strong> Merlin’s image
 encoder is <span class="claim" src="2406.06512v2#S4.SS2.p5">an inflated
 3D ResNet152 that reuses 2D pretrained
@@ -2041,7 +2076,8 @@ ClinFusion, switching its 3D path off at inference only, <span
 class="claim" src="2607.24743v4#S2.SS4.SSS2.p6">loses 4.0 points of
 average 3D report F1 (15.7 to
 11.7)</span><label id="note-74" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24743v4#S2.SS4.SSS2.p6" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.p6">Yuan et al. 2026b, Section 2.4 Design Analysis, ‘2.4.2 Ablation Studies on Architectural Design’</a></span></span>
-(<a class="lec" href="../p2-2-position/index.html#fusion-of-2d-and-3d-features" title="P2.2 3D position">P2.2 §4</a>).
+(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+<a class="lec" href="../p2-2-position/index.html#fusion-of-2d-and-3d-features" title="3D position, section 4">§4</a>).
 On the 3D track of Curia-2’s benchmark, which <span class="claim"
 src="2604.01987v1#S3.SS1.p2">turns slice-based models into volume
 features by averaging slice
@@ -2185,17 +2221,20 @@ probe on frozen features predicted, in one study, which encoder would do
 best. Nobody has compared the main recipes at matched compute.</p>
 </div>
 <p><em>Builds on:</em>
-<a class="lec" href="../p1-2-pretraining/index.html#report-alignment-contrastive-learning-between-scans-and-reports" title="P1.2 Pretraining">P1.2 §1</a>
+<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+<a class="lec" href="../p1-2-pretraining/index.html#report-alignment-contrastive-learning-between-scans-and-reports" title="Pretraining, section 1">§1</a>
 (report alignment),
 <a class="lec self" href="#decision-3-intensity-mapping-calibration-checks-and-cropping-to-the-anatomy">§3</a>–<a class="lec self" href="#decision-4-encoder-topology">§4</a>
 (masked modelling and self-distillation),
 <a class="lec self" href="#the-five-decisions-together">§6</a> (organ-
 and concept-level grounding), <a class="lec self" href="#summary">§7</a>
 (recipes);
-<a class="lec" href="../p1-3-benchmarks/index.html#evaluation-protocols" title="P1.3 Benchmarks">P1.3 §2</a>
+<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#evaluation-protocols" title="Benchmarks, section 2">§2</a>
 (zero-shot and probe protocols) and
 <a class="lec self" href="#open-problems">§8</a> (probes as forecasts);
-<a class="lec" href="../p2-3-region-tokens/index.html#global-representations-and-region-level-errors" title="P2.3 Region tokens">P2.3 §1</a>
+<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>
+<a class="lec" href="../p2-3-region-tokens/index.html#global-representations-and-region-level-errors" title="Region tokens, section 1">§1</a>
 (global representations and region-level errors).</p>
 <h3 id="the-question-4">The question</h3>
 <p>Given the data available (scans with or without reports, with or
@@ -2206,7 +2245,8 @@ findings?</p>
 <h3 id="losses-attributed-to-global-alignment">Losses attributed to
 global alignment</h3>
 <p>In CLIP-style report alignment
-(<a class="lec" href="../p1-2-pretraining/index.html#report-alignment-contrastive-learning-between-scans-and-reports" title="P1.2 Pretraining">P1.2 §1</a>)
+(<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+<a class="lec" href="../p1-2-pretraining/index.html#report-alignment-contrastive-learning-between-scans-and-reports" title="Pretraining, section 1">§1</a>)
 each scan becomes one vector and each report another, and training pulls
 matching pairs together. CT-CLIP, for instance, <span class="claim"
 src="2403.17834v5#Sx4.SSx4.p2">averages its encoded tokens across the
@@ -2273,7 +2313,8 @@ dilute sparse features, yet find chunked and full-volume inference
 consistent</span><label id="note-86" for="sn-223" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Moreno-Aguado et al. 2026, Section 3.4 Volumetric Processing Flexibility</a></span></span>.
 No paper measures sensitivity against lesion size for a globally aligned
 encoder
-(<a class="lec" href="../p2-3-region-tokens/index.html#global-representations-and-region-level-errors" title="P2.3 Region tokens">P2.3 §1</a>
+(<a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>
+<a class="lec" href="../p2-3-region-tokens/index.html#global-representations-and-region-level-errors" title="Region tokens, section 1">§1</a>
 discusses the same gap for region-level errors).</p>
 <h3 id="the-options-and-their-evidence">The options and their
 evidence</h3>
@@ -2281,7 +2322,8 @@ evidence</h3>
 data-def="MAE: a network that hides most patches of an image, encodes only the visible ones and trains a small decoder to reconstruct the hidden ones."
 tabindex="0">Masked autoencoding</span> (MAE), self-distillation
 (DINO-style) and contrastive views need no reports
-(<a class="lec" href="../p1-2-pretraining/index.html#masked-image-modelling" title="P1.2 Pretraining">P1.2 §3</a>–<a class="lec self" href="#decision-4-encoder-topology">§4</a>).
+(<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+<a class="lec" href="../p1-2-pretraining/index.html#masked-image-modelling" title="Pretraining, section 3">§3</a>–<a class="lec" href="../p1-2-pretraining/index.html#self-distillation-and-joint-embedding-prediction" title="Pretraining, section 4">§4</a>).
 VoxelFM, <span class="claim" src="2604.04133v1#abstract">trained with
 self-distillation and no language supervision on more than 137,000 CT
 studies</span><label id="note-87" for="sn-224" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Moreno-Aguado et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.04133v1#abstract" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.04133v1#S2.SS1.p2" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 2.1 Classification">§2.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.04133v1#S2.SS6.p2" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 2.6 Report Generation">§2.6, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2604.04133v1#S3.SS7.p1" target="_blank" rel="noopener" title="Moreno-Aguado et al. 2026, Section 3.7 Limitations">§3.7, ¶1</a></span></span>,
@@ -2362,11 +2404,13 @@ src="2406.06512v2#S3.p5">multi-task training beats staged, but
 report-only contrastive pretraining gives the vast majority of the
 gains</span><sup class="sn-ref"><a href="#note-83" title="Blankemeier et al. 2024, Section 3 Discussion">83b</a></sup>.
 In
-<a class="lec" href="../p1-2-pretraining/index.html#recipes-staging-and-mixing-objectives" title="P1.2 Pretraining">P1.2 §7</a>
+<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+<a class="lec" href="../p1-2-pretraining/index.html#recipes-staging-and-mixing-objectives" title="Pretraining, section 7">§7</a>
 these and other recipes are compared in more detail.</p>
 <p><strong>Organ- and concept-level alignment.</strong> These objectives
 align parts of the scan with parts of the report
-(<a class="lec" href="../p1-2-pretraining/index.html#organ--and-concept-level-grounding" title="P1.2 Pretraining">P1.2 §6</a>;
+(<a class="lec" href="../p1-2-pretraining/index.html" title="P1.2 Pretraining">P1.2</a>
+<a class="lec" href="../p1-2-pretraining/index.html#organ--and-concept-level-grounding" title="Pretraining, section 6">§6</a>;
 <a class="lec" href="../p2-3-region-tokens/index.html" title="P2.3 Region tokens">P2.3</a>).
 fVLM <span class="claim" src="2501.14548v1#S3.SS1.p1">groups
 TotalSegmentator’s 104 structures into 36
@@ -2517,7 +2561,8 @@ discrete visual tokenizer
 no encoder pretrained by self-distillation or masked autoencoding alone
 (VoxelFM, Primus, Curia) was in the test; COLIPRI, which was, combines
 masked image modelling with report alignment
-(<a class="lec" href="../p1-3-benchmarks/index.html#probes-as-forecasts-of-vision-language-model-training" title="P1.3 Benchmarks">P1.3 §8</a>).</p>
+(<a class="lec" href="../p1-3-benchmarks/index.html" title="P1.3 Benchmarks">P1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#probes-as-forecasts-of-vision-language-model-training" title="Benchmarks, section 8">§8</a>).</p>
 <p><strong>Compute, where stated.</strong> Merlin’s pretraining <span
 class="claim" src="2406.06512v2#S2.p1">took about 160 hours on one
 A6000</span><label id="note-101" for="sn-283" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-283" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06512v2#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Blankemeier et al. 2024, Section 2 Results</a></span></span>;
@@ -2820,7 +2865,8 @@ Pretrain a 2D slice encoder with an aggregator and a native 3D encoder
 on the same scans, with the same objective and comparable compute, and
 compare them frozen and fine-tuned in the same report generator,
 including a laterality test and a mirror control
-(<a class="lec" href="../p2-2-position/index.html#open-problems" title="P2.2 3D position">P2.2 §9</a>).</p>
+(<a class="lec" href="../p2-2-position/index.html" title="P2.2 3D position">P2.2</a>
+<a class="lec" href="../p2-2-position/index.html#open-problems" title="3D position, section 9">§9</a>).</p>
 <p><strong>Pretraining recipes at matched compute (decision 5).</strong>
 Compare image-only, report-aligned, staged and joint recipes at a fixed
 budget of GPU-hours and the same data, evaluated with a probe, a
@@ -3040,6 +3086,6 @@ at a fixed budget, a crop to the reported region.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.12 · 2026-12-09 · 281 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.13 · 2026-12-09 · 281 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

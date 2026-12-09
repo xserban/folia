@@ -1,6 +1,6 @@
 # Pretraining compute and distillation
 
-Source: https://xserban.github.io/folia/efficient-ssl/posts/e1-compute-and-distillation/ · Version 0.10 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/efficient-ssl/posts/e1-compute-and-distillation/ · Version 0.11 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Siméoni et al. 2025, Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 70 minutes at the default depth. This is the first lecture of the series on faster and cheaper self-supervised pretraining of vision models; it assumes supervised deep learning and the Vision Transformer, and no self-supervised learning.*

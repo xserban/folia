@@ -1,6 +1,6 @@
 # Physics in the loss: physics-informed networks, differentiable solvers, embedded networks and inverse search for thrombosis
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t3-physics-in-the-loss/ · Version 0.12 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t3-physics-in-the-loss/ · Version 0.13 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [de Vecchi et al. 2026, The Paradigm Shift towards Digital Twins for Stroke Risk Prediction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture builds on lecture 1 (five layers and shear regimes) for the biology and on lecture 2 (surrogates and neural operators) for learned solvers, and assumes deep learning but no fluid mechanics or coagulation biology.*

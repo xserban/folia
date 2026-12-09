@@ -1,6 +1,6 @@
 # Five modelling layers and three shear regimes in thrombosis
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t1-five-layers/ · Version 0.12 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t1-five-layers/ · Version 0.13 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Shankar et al. 2022, Author summary], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture assumes no background in blood flow or coagulation. The background section introduces what is needed.*

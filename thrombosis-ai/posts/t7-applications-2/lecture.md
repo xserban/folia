@@ -1,6 +1,6 @@
 # Applications II: venous thromboembolism, heart valves, blood pumps, oxygenators and antithrombotic drugs
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t7-applications-2/ · Version 0.14 (2026-12-08) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t7-applications-2/ · Version 0.15 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Tuna et al. 2024 (platelet biorheology review), 1. Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 70 minutes at the default depth. This lecture continues the applications part of the series and builds on lectures 1 to 6 (the five layers, surrogates and operators, physics in the loss, constitutive and geometric learning, fidelity and uncertainty, and the first set of applications). It assumes deep learning but no cardiology, haemodynamics, or pharmacology, and defines each clinical, device and drug term where it is first needed.*

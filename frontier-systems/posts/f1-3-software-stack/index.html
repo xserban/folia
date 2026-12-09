@@ -137,6 +137,7 @@ details:not(.deep) summary { cursor: pointer; font-style: italic; }
 .outer > :nth-child(3) { grid-column: 1; grid-row: 2; }
 .outer > :nth-child(4) { grid-column: 2; grid-row: 2; }
 .grid-canvas { display: block; width: 100%; max-width: 300px; }
+.widget canvas:not(.grid-canvas) { display: block; width: 100%; }
 .grid-canvas.square { max-width: 340px; cursor: crosshair; }
 .strip-h, .strip-v { display: block; }
 .eq-line { font: 1rem/1.5 var(--serif); color: var(--ink); margin: 0.8rem 0 0.2rem; }
@@ -227,6 +228,20 @@ table.memtable tr.cur td:first-child { color: var(--read); font-weight: 600; }
 .att-panel .fig-readout { max-width: 210px; }
 .fig-panel > .ctl { margin: 0.6rem 0 0.4rem; }
 .fig-panel .ctl select { max-width: 100%; }
+
+/* related lectures and previous / next (2026-12-08) */
+details.related { font: 0.85rem/1.5 var(--sans); color: var(--ink-2); border-left: 2px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem; margin: 0.8rem 0 1.4rem; }
+details.related > summary { cursor: pointer; color: var(--ink-3); font-weight: 600; }
+details.related p { margin: 0.4rem 0 0.2rem; max-width: none; }
+nav.lecnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 0.88rem var(--sans); border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 0.9rem; }
+nav.lecnav .next { text-align: right; }
+a.lec, a.ext { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a.lec:hover, a.ext:hover { text-decoration-thickness: 2px; }
+nav.lecnav a.lec { text-decoration: none; }
+/* a note that lists several places of one paper: each place has a letter, shown on its marker in the text */
+.sidenote-number.merged::after { content: counter(sidenote) "a"; }
+.sidenote .pl { font: 600 0.7rem var(--sans); color: var(--accent); margin-left: 0.15em; }
+sup.sn-ref a { text-decoration: none; }
 /* Reader layer: the Folia reader-first restyle (agency/lab/folia/v3-final, 2026-12-06).
    Loaded AFTER module.css by build.py. It only overrides tokens, type and chrome; figure and widget
    rules (and the four role colours: write, erase, decay, read) are left exactly as module.css has them.
@@ -396,7 +411,16 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>The software stack from graph to kernel to runtime</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<details class="related"><summary>Related lectures</summary><p>The roofline, the arithmetic
+intensity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>W</mi><mi>/</mi><mi>Q</mi></mrow><annotation encoding="application/x-tex">I = W/Q</annotation></semantics></math>
+and the collective cost model are defined in 1.1, the memory hierarchy
+and fabrics in 1.2, and how to measure what a stack delivers
+(utilisation, profiles) in 1.4. Each layer here has a deeper home:
+kernels and attention engines in Part 3, parallelism and frameworks in
+Part 4, distributed reinforcement-learning systems in Part 6, and
+serving engines and control planes in Part 7.</p></details>
 <p><em>Reading time about 30 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -422,20 +446,24 @@ each layer leaves to the programmer.</p>
 <ol type="1">
 <li><em>The graph layer</em> captures the operators of a model as a
 computation graph and compiles it, merging operators where it can
-(§2).</li>
+(<a class="lec self" href="#graph-capture-and-operator-fusion">§2</a>).</li>
 <li><em>The kernel layer</em> writes the programs that run on the
 accelerator, deciding tiling, data movement and scheduling inside one
-operator or one fused group (§3).</li>
+operator or one fused group
+(<a class="lec self" href="#kernel-languages">§3</a>).</li>
 <li><em>The distributed runtime</em> splits weights, activations and
 work over many accelerators, and inserts the communication this requires
-(§4).</li>
+(<a class="lec self" href="#the-distributed-runtime">§4</a>).</li>
 <li><em>The orchestration layer</em> runs the whole system for a
 purpose: a server that batches requests and routes them to replicas, or
 a reinforcement-learning loop that alternates generation and training
-(§5).</li>
+(<a class="lec self" href="#serving-and-rl-orchestration">§5</a>).</li>
 </ol>
-<p><strong>Overview.</strong> §1 is a map of the four layers. §6
-collects the measured results, each with its setting.</p>
+<p><strong>Overview.</strong>
+<a class="lec self" href="#the-four-layers-of-the-stack">§1</a> is a map
+of the four layers.
+<a class="lec self" href="#measured-results-by-layer">§6</a> collects
+the measured results, each with its setting.</p>
 <p><strong>Running example.</strong> One transformer block of a
 decoder-only language model with hidden size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>8192</mn></mrow><annotation encoding="application/x-tex">h = 8192</annotation></semantics></math>,
@@ -455,15 +483,7 @@ sequences, one token each, the same tensor has
 elements (128 KiB). The factor of 4,096 between them is the reason the
 same block is limited by different things in training and in
 serving.</p>
-<p><strong>Related lectures.</strong> The roofline, the arithmetic
-intensity
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>W</mi><mi>/</mi><mi>Q</mi></mrow><annotation encoding="application/x-tex">I = W/Q</annotation></semantics></math>
-and the collective cost model are defined in 1.1, the memory hierarchy
-and fabrics in 1.2, and how to measure what a stack delivers
-(utilisation, profiles) in 1.4. Each layer here has a deeper home:
-kernels and attention engines in Part 3, parallelism and frameworks in
-Part 4, distributed reinforcement-learning systems in Part 6, and
-serving engines and control planes in Part 7.</p>
+
 <section id="background-operators-kernels-and-launches"
 class="primer core">
 <h2 class="primer">Background: operators, kernels and launches</h2>
@@ -480,7 +500,8 @@ keeping data on the chip, and by sending the GPU a whole recorded
 sequence of work at once.</p>
 </div>
 <p>This section collects the terms the rest of the lecture uses. Readers
-who know how PyTorch executes a model on a GPU can skip to §1.</p>
+who know how PyTorch executes a model on a GPU can skip to
+<a class="lec self" href="#the-four-layers-of-the-stack">§1</a>.</p>
 <p><strong>Operators and kernels.</strong> An <span class="term"
 data-def="One mathematical operation of a model, such as a matrix multiplication, a normalisation or an elementwise activation."
 tabindex="0">operator</span> is one mathematical operation of the model,
@@ -555,8 +576,10 @@ waits on a slow checkpoint, still runs slowly.</p>
 </div>
 <p>The table summarises what each layer decides, what current tools
 automate, and what is still written by hand. The examples are the
-systems discussed in §2–§5. The last column names the part of the series
-that treats the layer in depth.</p>
+systems discussed in
+<a class="lec self" href="#graph-capture-and-operator-fusion">§2</a>–<a class="lec self" href="#serving-and-rl-orchestration">§5</a>.
+The last column names the part of the series that treats the layer in
+depth.</p>
 <table style="width:100%;">
 <colgroup>
 <col style="width: 16%" />
@@ -586,8 +609,11 @@ chains, reordering</td>
 <td style="text-align: left;">where the graph may be cut, which regions
 to compile, and operators the compiler cannot fuse well (attention)</td>
 <td style="text-align: left;">torch.compile, XLA</td>
-<td style="text-align: left;">Part 3 §6 (fusion compilers), Part 4 §5–6,
-Part 7 §1</td>
+<td style="text-align: left;">Part 3
+<a class="lec self" href="#measured-results-by-layer">§6</a> (fusion
+compilers), Part 4
+<a class="lec self" href="#serving-and-rl-orchestration">§5</a>–6, Part
+7 <a class="lec self" href="#the-four-layers-of-the-stack">§1</a></td>
 </tr>
 <tr>
 <td style="text-align: left;">Kernel</td>
@@ -599,7 +625,8 @@ instruction selection (in tile languages)</td>
 live where, the algorithm (for example online softmax)</td>
 <td style="text-align: left;">CUTLASS, ThunderKittens, TileLang,
 Triton</td>
-<td style="text-align: left;">Part 3 §6</td>
+<td style="text-align: left;">Part 3
+<a class="lec self" href="#measured-results-by-layer">§6</a></td>
 </tr>
 <tr>
 <td style="text-align: left;">Distributed runtime</td>
@@ -611,7 +638,8 @@ collectives, prefetching of shards</td>
 annotations or per-module plans)</td>
 <td style="text-align: left;">Megatron-LM, GSPMD, TorchTitan (FSDP2,
 DTensor)</td>
-<td style="text-align: left;">Part 4 §5–6</td>
+<td style="text-align: left;">Part 4
+<a class="lec self" href="#serving-and-rl-orchestration">§5</a>–6</td>
 </tr>
 <tr>
 <td style="text-align: left;">Orchestration</td>
@@ -623,7 +651,10 @@ engine, and KV-aware routing in a control plane</td>
 <td style="text-align: left;">service objectives, pool sizes, staleness
 limits in RL</td>
 <td style="text-align: left;">vLLM, llm-d, Dynamo, and AReaL</td>
-<td style="text-align: left;">Part 7 §1 and §6, and Part 6 §5</td>
+<td style="text-align: left;">Part 7
+<a class="lec self" href="#the-four-layers-of-the-stack">§1</a> and
+<a class="lec self" href="#measured-results-by-layer">§6</a>, and Part 6
+<a class="lec self" href="#serving-and-rl-orchestration">§5</a></td>
 </tr>
 </tbody>
 </table>
@@ -632,9 +663,12 @@ ladder from automatic to manual: a compiler that fuses what it
 recognises, a tile language in which the programmer states the tiling
 and the compiler fills in the rest, and hand-written code for what
 neither covers. Second, the layers interact. A fused kernel that
-communicates (§4) crosses the kernel and runtime layers. A CUDA graph
-(§5) removes a cost that eager execution creates at the graph layer. It
-is discussed with orchestration because serving engines are where decode
+communicates
+(<a class="lec self" href="#the-distributed-runtime">§4</a>) crosses the
+kernel and runtime layers. A CUDA graph
+(<a class="lec self" href="#serving-and-rl-orchestration">§5</a>)
+removes a cost that eager execution creates at the graph layer. It is
+discussed with orchestration because serving engines are where decode
 steps make that cost dominant, but it is as much a graph- and
 runtime-level mechanism.</p>
 </section>
@@ -778,7 +812,8 @@ decoding the tensor is 57 times smaller than
 98% of the unfused time is launches, and the fused kernel still spends
 98% of its 5.09 µs on its one launch. Fusion helps in both regimes, but
 for the small elementwise kernels of a decode step the remaining cost is
-the launch itself, which is the subject of §5.</p>
+the launch itself, which is the subject of
+<a class="lec self" href="#serving-and-rl-orchestration">§5</a>.</p>
 <p><strong>The whole decode step.</strong> The elementwise chain is not
 the whole block. A decode step must also read every weight of the block
 once, for its matrix multiplications. A dense block has about
@@ -800,14 +835,15 @@ GPU. But the matrix multiplications are long, so the GPU’s asynchronous
 launch queue lets the host issue the next kernels while the current one
 runs. In that overlapped limit the step takes the larger of the two
 times, 537 µs, and the launches are hidden entirely. Split over a
-tensor-parallel degree of 8 (§4), each GPU reads 192 MiB in 67 µs while
-the 20 launches still take 100 µs: serially launches are 60% of a 167 µs
-step, and overlapped the step takes 100 µs, set by the host, with the
-GPU idle a third of the time. Whether a decode step is limited by the
-host therefore depends on how much weight each GPU reads per kernel
-launched: small models, high tensor-parallel degrees, and many small
-kernels move it towards the host. One large model on one GPU keeps it
-memory-bound.</p>
+tensor-parallel degree of 8
+(<a class="lec self" href="#the-distributed-runtime">§4</a>), each GPU
+reads 192 MiB in 67 µs while the 20 launches still take 100 µs: serially
+launches are 60% of a 167 µs step, and overlapped the step takes 100 µs,
+set by the host, with the GPU idle a third of the time. Whether a decode
+step is limited by the host therefore depends on how much weight each
+GPU reads per kernel launched: small models, high tensor-parallel
+degrees, and many small kernels move it towards the host. One large
+model on one GPU keeps it memory-bound.</p>
 <div id="fig-fusion" class="figure" data-widget="fusion">
 <p><strong>Figure 1.</strong> For large tensors fusion’s gain comes from
 fewer HBM bytes. For decode-sized tensors the time is launches, which
@@ -833,10 +869,11 @@ and only the launch-free curve keeps falling. <em>Try:</em> set
 to see that fusion then changes nothing. At the Mechanism depth, raise
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><annotation encoding="application/x-tex">t_{\mathrm{launch}}</annotation></semantics></math>
 and watch the crossover line move right, away from the decode tick. The
-default bandwidth is the H100 SXM’s preliminary launch figure (§2). The
-launch time is an assumption, not a measurement of a particular system.
-The model ignores kernel latency, tail effects, and overlap of launches
-with device work.</p>
+default bandwidth is the H100 SXM’s preliminary launch figure
+(<a class="lec self" href="#graph-capture-and-operator-fusion">§2</a>).
+The launch time is an assumption, not a measurement of a particular
+system. The model ignores kernel latency, tail effects, and overlap of
+launches with device work.</p>
 </div>
 <h3 id="graph-compilers">Graph compilers</h3>
 <p>To fuse, a compiler must see several operators at once, so the first
@@ -849,35 +886,37 @@ src="2410.06511v3#S2.SS2.SSS2.p1">torch.compile was released in PyTorch
 2, with TorchDynamo as the front end that extracts PyTorch operations
 into a graph and TorchInductor as the back end that compiles the graph
 into fused Triton
-code</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p1">Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.2 Regional compilation to exploit torc…</a></span></span>.
+code</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.06511v3#S2.SS2.SSS2.p1" target="_blank" rel="noopener" title="Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.2 Regional compilation to exploit torc…">§2.2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.06511v3#S2.SS2.SSS2.p2" target="_blank" rel="noopener" title="Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.2 Regional compilation to exploit torc…">§2.2.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.06511v3#S2.SS2.SSS2.p3" target="_blank" rel="noopener" title="Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.2 Regional compilation to exploit torc…">§2.2.2, ¶3</a></span></span>.
 TorchTitan <span class="claim" src="2410.06511v3#S2.SS2.SSS2.p2">applies
 torch.compile to each TransformerBlock separately (regional
 compilation), which gives a full graph without breaks for each
-region</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.SS2.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p2">Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.2 Regional compilation to exploit torc…</a></span></span>
+region</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.2 Regional compilation to exploit torc…">2b</a></sup>
 and compiles the repeated block once. TorchTitan attributes to the
 compiler <span class="claim"
 src="2410.06511v3#S2.SS2.SSS2.p3">efficiency in throughput and memory
 through computation fusions and computation–communication
-reordering</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.SS2.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p3">Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.2 Regional compilation to exploit torc…</a></span></span>.
+reordering</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.2 Regional compilation to exploit torc…">2c</a></sup>.
 The PyTorch 2 paper’s own measurements are not discussed here (see the
 trail).</p>
 <p><strong>Whole-program compilation.</strong> XLA, the compiler behind
 JAX and TensorFlow, takes the whole program as a graph in its
 intermediate representation, HLO, before running anything. GSPMD, its
-sharding pass (§4), <span class="claim" src="2105.04663v2#S2.SS2.p1">is
-implemented as transformation passes in the XLA
-compiler</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Xu et al. 2021, 2.2. XLA and TensorFlow</a></span></span>.
+sharding pass
+(<a class="lec self" href="#the-distributed-runtime">§4</a>), <span
+class="claim" src="2105.04663v2#S2.SS2.p1">is implemented as
+transformation passes in the XLA
+compiler</span><label id="note-3" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Xu et al. 2021, 2.2. XLA and TensorFlow</a></span></span>.
 Compiling the whole program removes per-operator dispatch. The price, in
 the words of one runtime paper, is that <span class="claim"
 src="2609.21594v1#S4.SS2.p2">whole-graph compilation removes dispatch
 cost but forfeits eager debuggability and model
-flexibility</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Sun et al. 2026, 4.2. Precompiled Boundary Communication</a></span></span>.</p>
+flexibility</span><label id="note-4" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Sun et al. 2026, 4.2. Precompiled Boundary Communication</a></span></span>.</p>
 <p>The gain from the graph layer can be measured inside one training
 system. In TorchTitan’s Llama 3.1 8B run on 128 GPUs with FSDP, <span
 class="claim" src="2410.06511v3#S3.T2">torch.compile raised throughput
 by 14.82% over eager execution, and compile plus Float8 training by
 65.08% (5,645 to 9,319 tokens per second per
-GPU)</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">Liang et al. 2024, Table 2</a></span></span>.
+GPU)</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">Liang et al. 2024, Table 2</a></span></span>.
 The Float8 part of that gain comes from lower-precision matrix
 multiplications (Part 3), not from fusion.</p>
 <details class="deep" id="attention-as-a-hand-designed-fusion"><summary>Attention as a hand-designed fusion <span class="lvl-tag">Research level</span></summary>
@@ -893,52 +932,53 @@ length, before it can normalise. FlashAttention’s starting point was
 that <span class="claim" src="2205.14135v2#S1.p3">common Python
 interfaces such as PyTorch and TensorFlow do not allow fine-grained
 control of memory
-access</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Dao et al. 2022, Section 1 Introduction</a></span></span>.
+access</span><label id="note-6" for="sn-8" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dao et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2205.14135v2#S1.p3" target="_blank" rel="noopener" title="Dao et al. 2022, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2205.14135v2#S3.SS1.p3" target="_blank" rel="noopener" title="Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation">§3.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2205.14135v2#S3.SS1.p5" target="_blank" rel="noopener" title="Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation">§3.1, ¶5</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2205.14135v2#S5.p2" target="_blank" rel="noopener" title="Dao et al. 2022, Section 5 Limitations and Future Directions">§5, ¶2</a></span></span>.
 Its answer is a rescaling: <span class="claim"
 src="2205.14135v2#S3.SS1.p3">if we keep track of some extra statistics
 (the running maximum and normaliser), we can compute softmax one block
 at a
-time</span><label id="note-9" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation</a></span></span>,
+time</span><sup class="sn-ref"><a href="#note-6" title="Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation">6b</a></sup>,
 and <span class="claim" src="2205.14135v2#S3.SS1.p5">tiling then allows
 the whole computation to be implemented in one CUDA
-kernel</span><label id="note-10" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#S3.SS1.p5" target="_blank" rel="noopener" title="paragraph S3.SS1.p5">Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation</a></span></span>.
+kernel</span><sup class="sn-ref"><a href="#note-6" title="Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation">6c</a></sup>.
 The result is exact attention, with fewer HBM accesses than the standard
-algorithm<label id="note-11" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener" data-title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness" data-authors="Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others">Dao et al. 2022</a>, <em>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</em></span></span>.
+algorithm<label id="note-7" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener" data-title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness" data-authors="Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others">Dao et al. 2022</a>, <em>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</em></span></span>.
 It is an exact reformulation of the softmax, which a rule-based fusion
 pass does not derive, and its authors name the cost: <span class="claim"
 src="2205.14135v2#S5.p2">each new attention implementation requires
 writing a new CUDA
-kernel</span><label id="note-12" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Dao et al. 2022, Section 5 Limitations and Future Directions</a></span></span>.
+kernel</span><sup class="sn-ref"><a href="#note-6" title="Dao et al. 2022, Section 5 Limitations and Future Directions">6d</a></sup>.
 Neptune, a fusion compiler, states the general problem: <span
 class="claim"
 src="url_misailo-cs-illinois-edu-papers-neptune-pldi26-pdf#p15">compilers
 resort to manually developed, specialised fusion solutions such as
-FlashAttention</span><label id="note-13" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="paragraph p15">Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 1 INTRODUCTION, ¶10</a></span></span>
+FlashAttention</span><label id="note-8" for="sn-13" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Neptune: Advanced ML Operator Fusion for Locality and Parall</span>, <span class="pl">a</span> <a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 1 INTRODUCTION">Section 1 INTRODUCTION</a>; <span class="pl">b</span> <a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs">Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs</a></span></span>
 because <span class="claim"
 src="url_misailo-cs-illinois-edu-papers-neptune-pldi26-pdf#p2">existing
 tensor compilers struggle to fuse complex reduction computations
 involving loop-carried dependencies, such as
-attention</span><label id="note-14" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="paragraph p2">Neptune: Advanced ML Operator Fusion for Locality and Parall, Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs, ¶2</a></span></span>.
+attention</span><sup class="sn-ref"><a href="#note-8" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs">8b</a></sup>.
 Its method is to <span class="claim"
 src="url_misailo-cs-illinois-edu-papers-neptune-pldi26-pdf#p3">break
 some existing dependencies on purpose and then repair the result
-algebraically</span><label id="note-15" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="paragraph p3">Neptune: Advanced ML Operator Fusion for Locality and Parall, Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs, ¶3</a></span></span>.
+algebraically</span><sup class="sn-ref"><a href="#note-8" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs">8b</a></sup>.
 Applied to plain attention, <span class="claim"
 src="url_misailo-cs-illinois-edu-papers-neptune-pldi26-pdf#p20">rolling-update
 fusion produces FlashAttention equivalents and split-k fusion produces
 FlashDecoding
-equivalents</span><label id="note-16" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="paragraph p20">Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 1 INTRODUCTION, ¶15</a></span></span>.
+equivalents</span><sup class="sn-ref"><a href="#note-8" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 1 INTRODUCTION">8a</a></sup>.
 Mirage, a superoptimiser presented at OSDI 2025, instead searches: it
 represents a program <span class="claim"
 src="url_usenix-org-conference-osdi25-presentation-wu-mengdi#p2">at the
 kernel, thread-block and thread levels of the GPU at
-once</span><label id="note-17" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/conference/osdi25/presentation/wu-mengdi" target="_blank" rel="noopener" title="paragraph p2">Mirage: A Multi-Level Superoptimizer for Tensor Programs, ¶2</a></span></span>
+once</span><label id="note-9" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/conference/osdi25/presentation/wu-mengdi" target="_blank" rel="noopener" title="paragraph p2">Mirage: A Multi-Level Superoptimizer for Tensor Programs, ¶2</a></span></span>
 and checks the kernels it finds with <span class="claim"
 src="url_usenix-org-conference-osdi25-presentation-wu-mengdi#p2">a
 probabilistic equivalence verification
-procedure</span><sup class="sn-ref"><a href="#note-17" title="Same source as note 17">17</a></sup>.
+procedure</span><sup class="sn-ref"><a href="#note-9" title="Same paper as note 9">9</a></sup>.
 Whether such tools can replace hand-written attention kernels is open.
-§6 gives Neptune’s own comparison.</p>
+<a class="lec self" href="#measured-results-by-layer">§6</a> gives
+Neptune’s own comparison.</p>
 </details>
 </section>
 <section id="kernel-languages" class="core">
@@ -963,7 +1003,7 @@ ThunderKittens states this as its cost model: <span class="claim"
 src="2410.20399v1#S2.SS2.p2">a kernel’s actual performance lies between
 the max and the sum of its memory, compute and overhead components,
 depending on the
-workload</span><label id="note-18" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.20399v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Spector et al. 2024, Section 2.2 Cost model</a></span></span>.
+workload</span><label id="note-10" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.20399v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Spector et al. 2024, Section 2.2 Cost model</a></span></span>.
 Closing the gap to the max is the kernel author’s work: choose tile
 shapes, keep several tiles in flight (pipelining), assign groups of
 threads to data movement and others to arithmetic (<span class="term"
@@ -977,22 +1017,22 @@ data-def="General matrix multiplication: C = A B (plus an optional scaled C), th
 tabindex="0">GEMM</span>) at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>n</mi><mo>=</mo><mi>k</mi><mo>=</mo><mn>4096</mn></mrow><annotation encoding="application/x-tex">m = n = k = 4096</annotation></semantics></math>
 runs at 260 TFLOPS with one pipeline stage and 760 TFLOPS with
-four</span><label id="note-19" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.20399v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Spector et al. 2024, Table 1</a></span></span>,
+four</span><label id="note-11" for="sn-20" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Spector et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.20399v1#S3.T1" target="_blank" rel="noopener" title="Spector et al. 2024, Table 1">Table 1 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.20399v1#S3.T3" target="_blank" rel="noopener" title="Spector et al. 2024, Table 3">Table 3 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.20399v1#S1.p1" target="_blank" rel="noopener" title="Spector et al. 2024, Section 1 Introduction">§1, ¶1</a></span></span>,
 and <span class="claim" src="2410.20399v1#S3.T3">the order in which
 thread blocks visit a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>16384</mn><mn>3</mn></msup><annotation encoding="application/x-tex">16384^3</annotation></semantics></math>
 GEMM moves it between 805 and 392
-TFLOPS</span><label id="note-20" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.20399v1#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Spector et al. 2024, Table 3</a></span></span>.
+TFLOPS</span><sup class="sn-ref"><a href="#note-11" title="Spector et al. 2024, Table 3">11b</a></sup>.
 And each hardware generation moves the bottleneck: <span class="claim"
 src="2410.20399v1#S1.p1">FlashAttention-2 suffered a 47% performance
 degradation when moved to the
-H100</span><label id="note-21" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.20399v1#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Spector et al. 2024, Section 1 Introduction</a></span></span>
+H100</span><sup class="sn-ref"><a href="#note-11" title="Spector et al. 2024, Section 1 Introduction">11c</a></sup>
 and reached <span class="claim" src="2407.08608v2#abstract">only 35%
 utilisation
-there</span><label id="note-22" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.08608v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Shah et al. 2024, abstract</a></span></span>.
+there</span><label id="note-12" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.08608v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Shah et al. 2024, abstract</a></span></span>.
 FlashAttention-3, written for the H100, <span class="claim"
 src="2410.20399v1#S1.p1">arrived over two years after the H100’s
-release</span><sup class="sn-ref"><a href="#note-21" title="Same source as note 21">21</a></sup>.</p>
+release</span><sup class="sn-ref"><a href="#note-11" title="Spector et al. 2024, Section 1 Introduction">11c</a></sup>.</p>
 <p>The running example shows why one operator needs more than one
 kernel. The first MLP matrix multiplication of the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>8192</mn></mrow><annotation encoding="application/x-tex">h = 8192</annotation></semantics></math>
@@ -1054,7 +1094,9 @@ specialisation</td>
 <td style="text-align: left;">Triton (Python)</td>
 <td style="text-align: left;">a block-level program</td>
 <td style="text-align: left;">not described here (see the trail and Part
-3 §6); TorchInductor generates Triton code (§2)</td>
+3 <a class="lec self" href="#measured-results-by-layer">§6</a>);
+TorchInductor generates Triton code
+(<a class="lec self" href="#graph-capture-and-operator-fusion">§2</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Neptune, Mirage</td>
@@ -1069,102 +1111,102 @@ short schedule template)</td>
 what a kernel author still does by hand. The new on-chip tensor memory
 <span class="claim" src="2603.05451v1#S2.SS2.SSS0.Px1.p2">requires
 explicit programmer management for allocation, deallocation and data
-movement</span><label id="note-23" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.05451v1#S2.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS0.Px1.p2">Zadouri et al. 2026, Section 2.2 GPU Hardware Characteristics and Execution Model, ‘Memory hierarchy’</a></span></span>.
+movement</span><label id="note-13" for="sn-25" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S2.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 2.2 GPU Hardware Characteristics and Execution Model, ‘Memory hierarchy’">§2.2 (paragraph heading 1), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS2.p5" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.2 New pipeline to overlap matmul and softmax’">§3.1.2, ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.05451v1#S4.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 4 Language and Framework">§4, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2603.05451v1#S4.T4" target="_blank" rel="noopener" title="Zadouri et al. 2026, Table 4">Table 4 (§4)</a></span></span>.
 The kernel uses <span class="claim"
 src="2603.05451v1#S3.SS1.SSS2.p5">two softmax <span class="term"
 data-def="Four consecutive warps (128 threads) of an NVIDIA Hopper or later GPU that issue tensor-core instructions together; a warp is 32 threads executing in lockstep."
 tabindex="0">warpgroups</span>, one correction warpgroup, and one
 warpgroup to drive the tensor cores and <span class="term"
 data-def="Tensor Memory Accelerator: a unit on NVIDIA Hopper and later GPUs that copies a tile between HBM and shared memory asynchronously, issued by one thread."
-tabindex="0">TMA</span></span><label id="note-24" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS2.p5">Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.2 New pipeline to overlap matmul and softmax’</a></span></span>,
+tabindex="0">TMA</span></span><sup class="sn-ref"><a href="#note-13" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.2 New pipeline to overlap matmul and softmax’">13b</a></sup>,
 and because the exponential unit is slow, it <span class="claim"
 src="2603.05451v1#S3.SS1.SSS3.p2">emulates part of the exponentials in
 software on the <span class="term"
 data-def="Fused multiply-add: the instruction a*b + c with one rounding; the general-purpose arithmetic units of a GPU are FMA units."
 tabindex="0">FMA</span> units, in parallel with the hardware
-unit</span><label id="note-25" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS3.p2">Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’</a></span></span>.
+unit</span><sup class="sn-ref"><a href="#note-13" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">13c</a></sup>.
 It is written in CuTe DSL, <span class="claim"
 src="2603.05451v1#S4.p2">a Python programming model isomorphic to
 CUTLASS
-C++</span><label id="note-26" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.05451v1#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Zadouri et al. 2026, Section 4 Language and Framework</a></span></span>.
+C++</span><sup class="sn-ref"><a href="#note-13" title="Zadouri et al. 2026, Section 4 Language and Framework">13d</a></sup>.
 One gain of Python here is build time, <span class="claim"
 src="2603.05451v1#S4.T4">55 s to 2.5 s for the forward kernel and 45 s
 to 1.4 s for the backward kernel, against FlashAttention-3’s C++
-templates</span><label id="note-27" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.05451v1#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Zadouri et al. 2026, Table 4</a></span></span>.</p>
+templates</span><sup class="sn-ref"><a href="#note-13" title="Zadouri et al. 2026, Table 4">13e</a></sup>.</p>
 <p>One step up, ThunderKittens keeps C++ but fixes the shapes: <span
 class="claim" src="2410.20399v1#S3.SS1.SSS0.Px1.p1">a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>×</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">16\times16</annotation></semantics></math>
 matrix tile is the basic data
-structure</span><label id="note-28" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.20399v1#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p1">Spector et al. 2024, Section 3.1 Warp parallelism with familiar data structures and operations, ‘Programming a…</a></span></span>,
+structure</span><label id="note-14" for="sn-30" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Spector et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.20399v1#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Spector et al. 2024, Section 3.1 Warp parallelism with familiar data structures and operations, ‘Programming a…">§3.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.20399v1#S3.SS2.SSS0.Px1.p5" target="_blank" rel="noopener" title="Spector et al. 2024, Section 3.2 Block parallelism with a generalized asynchronous template, ‘Programming abst…">§3.2 (paragraph heading 1), ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.20399v1#S3.SS3.p1" target="_blank" rel="noopener" title="Spector et al. 2024, Section 3.3 Grid parallelism with block launch scheduling">§3.3, ¶1</a></span></span>,
 <span class="claim" src="2410.20399v1#S3.SS2.SSS0.Px1.p5">the user sets
 a single number for the pipeline stages and the library manages the
-buffers</span><label id="note-29" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.20399v1#S3.SS2.SSS0.Px1.p5" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p5">Spector et al. 2024, Section 3.2 Block parallelism with a generalized asynchronous template, ‘Programming abst…</a></span></span>,
+buffers</span><sup class="sn-ref"><a href="#note-14" title="Spector et al. 2024, Section 3.2 Block parallelism with a generalized asynchronous template, ‘Programming abst…">14b</a></sup>,
 and <span class="claim" src="2410.20399v1#S3.SS3.p1">the template does
 not choose the grid structure for the
-user</span><label id="note-30" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.20399v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Spector et al. 2024, Section 3.3 Grid parallelism with block launch scheduling</a></span></span>.
+user</span><sup class="sn-ref"><a href="#note-14" title="Spector et al. 2024, Section 3.3 Grid parallelism with block launch scheduling">14c</a></sup>.
 TileLang moves further: it <span class="claim"
 src="2504.17577v2#abstract">decouples the scheduling space (thread
 binding, layout, tensorization and pipeline) from the
-dataflow</span><label id="note-31" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.17577v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wang et al. 2025a, abstract</a></span></span>,
+dataflow</span><label id="note-15" for="sn-33" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.17577v2#abstract" target="_blank" rel="noopener" title="Wang et al. 2025a, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.17577v2#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Wang et al. 2025a, 3.1. Tile-based Programming Model, ‘Explicit Hardware Memory Allocation’">§3.1 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2504.17577v2#S4.SS4.p4" target="_blank" rel="noopener" title="Wang et al. 2025a, 4.4. Software Defined Pipeline">§4.4, ¶4</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2504.17577v2#S5.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Wang et al. 2025a, 5.2. Experiments, ‘Multi-Head Latent Attention Performance’">§5.2 (paragraph heading 3), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2504.17577v2#S5.SS2.SSS0.Px4.p1" target="_blank" rel="noopener" title="Wang et al. 2025a, 5.2. Experiments, ‘Matmul Performance’">§5.2 (paragraph heading 4), ¶1</a></span></span>,
 lets the programmer <span class="claim"
 src="2504.17577v2#S3.SS1.SSS0.Px2.p1">place tile buffers explicitly in
 the memory
-hierarchy</span><label id="note-32" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.17577v2#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p1">Wang et al. 2025a, 3.1. Tile-based Programming Model, ‘Explicit Hardware Memory Allocation’</a></span></span>,
+hierarchy</span><sup class="sn-ref"><a href="#note-15" title="Wang et al. 2025a, 3.1. Tile-based Programming Model, ‘Explicit Hardware Memory Allocation’">15b</a></sup>,
 and <span class="claim" src="2504.17577v2#S4.SS4.p4">performs warp
 specialization automatically during
-lowering</span><label id="note-33" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.17577v2#S4.SS4.p4" target="_blank" rel="noopener" title="paragraph S4.SS4.p4">Wang et al. 2025a, 4.4. Software Defined Pipeline</a></span></span>.
+lowering</span><sup class="sn-ref"><a href="#note-15" title="Wang et al. 2025a, 4.4. Software Defined Pipeline">15c</a></sup>.
 Its authors report <span class="claim"
 src="2504.17577v2#S5.SS2.SSS0.Px3.p1">up to 98% of the hand-optimised
 FlashMLA kernel for decoding with <span class="term"
 data-def="Multi-head latent attention: DeepSeek’s attention variant that caches a compressed latent vector per token instead of full keys and values."
 tabindex="0">multi-head latent attention</span> (MLA) on an
-H100</span><label id="note-34" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.17577v2#S5.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px3.p1">Wang et al. 2025a, 5.2. Experiments, ‘Multi-Head Latent Attention Performance’</a></span></span>
+H100</span><sup class="sn-ref"><a href="#note-15" title="Wang et al. 2025a, 5.2. Experiments, ‘Multi-Head Latent Attention Performance’">15d</a></sup>
 and <span class="claim" src="2504.17577v2#S5.SS2.SSS0.Px4.p1">GEMM
 speedups of 1.10×, 0.97×, 1.00× and 1.04× over vendor libraries on RTX
 4090, A100, H100 and
-MI300X</span><label id="note-35" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.17577v2#S5.SS2.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px4.p1">Wang et al. 2025a, 5.2. Experiments, ‘Matmul Performance’</a></span></span>,
+MI300X</span><sup class="sn-ref"><a href="#note-15" title="Wang et al. 2025a, 5.2. Experiments, ‘Matmul Performance’">15e</a></sup>,
 that is, parity.</p>
 <p>Languages higher on the ladder give up control that new hardware
 sometimes needs. FlashInfer, an attention engine for serving, chose
 CUTLASS over Triton because <span class="claim"
 src="2501.01005v2#A3.p1">CUTLASS supports warp specialization and TMA
-instructions</span><label id="note-36" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.01005v2#A3.p1" target="_blank" rel="noopener" title="paragraph A3.p1">Ye et al. 2025a, Appendix C The Choice of Backend</a></span></span>,
+instructions</span><label id="note-16" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.01005v2#A3.p1" target="_blank" rel="noopener" title="paragraph A3.p1">Ye et al. 2025a, Appendix C The Choice of Backend</a></span></span>,
 which were experimental or unsupported in Triton at the time.
 ThunderKittens makes the same point about compiler-style frameworks
 generally: <span class="claim" src="2410.20399v1#S2.SS3.p3">it can be
 challenging to use unsupported specialised hardware
-instructions</span><label id="note-37" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.20399v1#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Spector et al. 2024, Section 2.3 GPU programming frameworks</a></span></span>.</p>
+instructions</span><label id="note-17" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.20399v1#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Spector et al. 2024, Section 2.3 GPU programming frameworks</a></span></span>.</p>
 <details class="deep" id="kernels-for-many-variants"><summary>Kernels for many variants <span class="lvl-tag">Research level</span></summary>
 <p>A serving engine needs many attention variants (paged, sparse, with
 different masks and position encodings). FlashInfer’s response is
 generation rather than a library of fixed kernels: <span class="claim"
 src="2501.01005v2#S3.SS2.SSS3.p2">supporting various attention variants
 in a CUDA library is not
-sustainable</span><label id="note-38" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.01005v2#S3.SS2.SSS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.p2">Ye et al. 2025a, Section 3.2 Compute Abstraction, ‘3.2.3 JIT Compiler for Attention Variants’</a></span></span>,
+sustainable</span><label id="note-18" for="sn-40" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ye et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.01005v2#S3.SS2.SSS3.p2" target="_blank" rel="noopener" title="Ye et al. 2025a, Section 3.2 Compute Abstraction, ‘3.2.3 JIT Compiler for Attention Variants’">§3.2.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.01005v2#S3.SS2.SSS3.p5" target="_blank" rel="noopener" title="Ye et al. 2025a, Section 3.2 Compute Abstraction, ‘3.2.3 JIT Compiler for Attention Variants’">§3.2.3, ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.01005v2#S4.SS3.p2" target="_blank" rel="noopener" title="Ye et al. 2025a, Section 4.3 Customizability for Long-Context Inference">§4.3, ¶2</a></span></span>,
 so a variant is a small class inserted into one template, and <span
 class="claim" src="2501.01005v2#S3.SS2.SSS3.p5">the JIT compiler
 generates the CUDA code from the template and compiles it with PyTorch’s
 JIT
-compiler</span><label id="note-39" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.01005v2#S3.SS2.SSS3.p5" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.p5">Ye et al. 2025a, Section 3.2 Compute Abstraction, ‘3.2.3 JIT Compiler for Attention Variants’</a></span></span>.
+compiler</span><sup class="sn-ref"><a href="#note-18" title="Ye et al. 2025a, Section 3.2 Compute Abstraction, ‘3.2.3 JIT Compiler for Attention Variants’">18b</a></sup>.
 Its kernel that fuses <span class="term"
 data-def="Rotary position embedding: positions are encoded by rotating pairs of query and key coordinates by position-dependent angles."
 tabindex="0">rotary position embedding</span> (RoPE) with attention
 shows fusion at this layer: <span class="claim"
 src="2501.01005v2#S4.SS3.p2">1.6–3.7× higher bandwidth utilisation than
 unfused attention
-kernels</span><label id="note-40" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.01005v2#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Ye et al. 2025a, Section 4.3 Customizability for Long-Context Inference</a></span></span>.
+kernels</span><sup class="sn-ref"><a href="#note-18" title="Ye et al. 2025a, Section 4.3 Customizability for Long-Context Inference">18c</a></sup>.
 Mixture-of-experts layers are a second case where a kernel library
 changes what the model may do. MegaBlocks computes the experts <span
 class="claim" src="2211.15841v1#S4.SS1.p1">as a block-diagonal sparse
 product whose blocks may have a variable number of
-rows</span><label id="note-41" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.15841v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Gale et al. 2022, Section 4.1 Expert Computation With Block Sparsity</a></span></span>,
+rows</span><label id="note-19" for="sn-43" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gale et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2211.15841v1#S4.SS1.p1" target="_blank" rel="noopener" title="Gale et al. 2022, Section 4.1 Expert Computation With Block Sparsity">§4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2211.15841v1#S5.SS2.p1" target="_blank" rel="noopener" title="Gale et al. 2022, Section 5.2 Efficient Routing and Permutation">§5.2, ¶1</a></span></span>,
 so no token has to be dropped to fit a fixed expert capacity, although
 <span class="claim" src="2211.15841v1#S5.SS2.p1">each expert’s tokens
 are still padded with zeros to the nearest multiple of
-128</span><label id="note-42" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.15841v1#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Gale et al. 2022, Section 5.2 Efficient Routing and Permutation</a></span></span>,
+128</span><sup class="sn-ref"><a href="#note-19" title="Gale et al. 2022, Section 5.2 Efficient Routing and Permutation">19b</a></sup>,
 the tile size of its kernels. Kernel languages, the FlashAttention
 series, attention engines, and expert kernels are treated in depth in
-Part 3 §6.</p>
+Part 3 <a class="lec self" href="#measured-results-by-layer">§6</a>.</p>
 </details>
 </section>
 <section id="the-distributed-runtime" class="core">
@@ -1189,7 +1231,7 @@ parallelism splits a transformer’s MLP so that <span class="claim"
 src="1909.08053v4#S3.p3">the first GEMM is split by columns and the
 second by rows, which needs only a single all-reduce in the forward pass
 and one in the backward
-pass</span><label id="note-43" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.08053v4#S3.p3" target="_blank" rel="noopener" title="paragraph S3.p3">Shoeybi et al. 2019, Section 3 Model Parallel Transformers</a></span></span>.
+pass</span><label id="note-20" for="sn-45" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shoeybi et al. 2019</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1909.08053v4#S3.p3" target="_blank" rel="noopener" title="Shoeybi et al. 2019, Section 3 Model Parallel Transformers">§3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1909.08053v4#S3.F3" target="_blank" rel="noopener" title="Shoeybi et al. 2019, Figure 3">Figure 3 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/1909.08053v4#S3.p4" target="_blank" rel="noopener" title="Shoeybi et al. 2019, Section 3 Model Parallel Transformers">§3, ¶4</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/1909.08053v4#abstract" target="_blank" rel="noopener" title="Shoeybi et al. 2019, abstract">abstract</a></span></span>.
 The two communication points are written as a pair of operators: <span
 class="claim"
 src="1909.08053v4#S3.F3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
@@ -1197,20 +1239,22 @@ is an identity in the forward pass and an all-reduce in the backward
 pass, while
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
 is the
-reverse</span><label id="note-44" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.08053v4#S3.F3" target="_blank" rel="noopener" title="paragraph S3.F3">Shoeybi et al. 2019, Figure 3</a></span></span>.
+reverse</span><sup class="sn-ref"><a href="#note-20" title="Shoeybi et al. 2019, Figure 3">20b</a></sup>.
 Attention is split by heads the same way, so that <span class="claim"
 src="1909.08053v4#S3.p4">a whole transformer layer needs only two
 all-reduces in the forward path and two in the backward
-path</span><label id="note-45" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.08053v4#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Shoeybi et al. 2019, Section 3 Model Parallel Transformers</a></span></span>.
+path</span><sup class="sn-ref"><a href="#note-20" title="Shoeybi et al. 2019, Section 3 Model Parallel Transformers">20c</a></sup>.
 The approach <span class="claim" src="1909.08053v4#abstract">does not
 require a new compiler or library changes and can be implemented by
 inserting a few communication operations in native
-PyTorch</span><label id="note-46" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.08053v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Shoeybi et al. 2019, abstract</a></span></span>.
+PyTorch</span><sup class="sn-ref"><a href="#note-20" title="Shoeybi et al. 2019, abstract">20d</a></sup>.
 For the running example’s block
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>8192</mn></mrow><annotation encoding="application/x-tex">h = 8192</annotation></semantics></math>,
 BF16, about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><msup><mi>h</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">12h^2</annotation></semantics></math>
-parameters, §2) at tensor-parallel degree
+parameters,
+<a class="lec self" href="#graph-capture-and-operator-fusion">§2</a>) at
+tensor-parallel degree
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">t = 8</annotation></semantics></math>,
 each GPU holds 192 MiB of the block’s 1.5 GiB of weights, and each
 forward all-reduce sums an activation of
@@ -1233,17 +1277,17 @@ plan means new layer code.</p>
 (PTD-P) and fixes a placement that follows the fabric of 1.2: <span
 class="claim" src="2104.04473v5#S5.SS4.SSS1.p1">tensor model parallelism
 is best within a node because of its expensive all-reduce
-communication</span><label id="note-47" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S5.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.SSS1.p1">Narayanan et al. 2021, 5.4. Comparison of Parallel Configurations, ‘5.4.1. Tensor versus Pipeline Parallelism’</a></span></span>,
+communication</span><label id="note-21" for="sn-49" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Narayanan et al. 2021</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2104.04473v5#S5.SS4.SSS1.p1" target="_blank" rel="noopener" title="Narayanan et al. 2021, 5.4. Comparison of Parallel Configurations, ‘5.4.1. Tensor versus Pipeline Parallelism’">§5.4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2104.04473v5#S7.p1" target="_blank" rel="noopener" title="Narayanan et al. 2021, 7. Discussion and Conclusion">§7, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2104.04473v5#S4.SS2.p1" target="_blank" rel="noopener" title="Narayanan et al. 2021, 4.2. Computation Optimizations">§4.2, ¶1</a></span></span>,
 so the layout is <span class="claim" src="2104.04473v5#S7.p1">inter-node
 pipeline parallelism, intra-node tensor parallelism, and data
-parallelism</span><label id="note-48" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Narayanan et al. 2021, 7. Discussion and Conclusion</a></span></span>.
+parallelism</span><sup class="sn-ref"><a href="#note-21" title="Narayanan et al. 2021, 7. Discussion and Conclusion">21b</a></sup>.
 Its fused kernels are model-specific too: <span class="claim"
 src="2104.04473v5#S4.SS2.p1">fused kernels for sequences of element-wise
 operations, generated with PyTorch
-JIT</span><label id="note-49" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Narayanan et al. 2021, 4.2. Computation Optimizations</a></span></span>.
+JIT</span><sup class="sn-ref"><a href="#note-21" title="Narayanan et al. 2021, 4.2. Computation Optimizations">21c</a></sup>.
 TorchTitan’s comparison table lists Megatron-LM with <span class="claim"
 src="2410.06511v3#A2.T8">a core codebase of 93K lines against 7K for
-TorchTitan</span><label id="note-50" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#A2.T8" target="_blank" rel="noopener" title="paragraph A2.T8">Liang et al. 2024, Table 8</a></span></span>.</p>
+TorchTitan</span><label id="note-22" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#A2.T8" target="_blank" rel="noopener" title="paragraph A2.T8">Liang et al. 2024, Table 8</a></span></span>.</p>
 <p><strong>Pipeline schedules.</strong> The pipeline dimension has its
 own schedule layer. Megatron-LM’s interleaved schedule <span
 class="claim" src="2104.04473v5#S2.SS2.SSS2.p4">reduces the bubble time
@@ -1252,26 +1296,26 @@ by a factor
 at the price of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
 times more
-communication</span><label id="note-51" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S2.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p4">Narayanan et al. 2021, 2.2. Pipeline Model Parallelism, ‘2.2.2. Schedule with Interleaved Stages’</a></span></span>.
+communication</span><label id="note-23" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S2.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p4">Narayanan et al. 2021, 2.2. Pipeline Model Parallelism, ‘2.2.2. Schedule with Interleaved Stages’</a></span></span>.
 Zero Bubble pipeline parallelism splits each backward pass into an
 input-gradient pass and a weight-gradient pass (B and W in its notation,
 unrelated to 1.1’s bandwidth and work), and notes that <span
 class="claim" src="2401.10241v1#S2.p2">W can be scheduled anywhere after
 the corresponding B of the same stage, which allows it to fill the
 pipeline
-bubbles</span><label id="note-52" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10241v1#S2.p2" target="_blank" rel="noopener" title="paragraph S2.p2">Qi et al. 2023, Section 2 Handcrafted pipeline schedules</a></span></span>.
+bubbles</span><label id="note-24" for="sn-54" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qi et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2401.10241v1#S2.p2" target="_blank" rel="noopener" title="Qi et al. 2023, Section 2 Handcrafted pipeline schedules">§2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2401.10241v1#abstract" target="_blank" rel="noopener" title="Qi et al. 2023, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2401.10241v1#S5.SS1.p3" target="_blank" rel="noopener" title="Qi et al. 2023, Section 5.1 Setup">§5.1, ¶3</a></span></span>.
 It reports <span class="claim" src="2401.10241v1#abstract">up to 23%
 more throughput than <span class="term"
 data-def="One-forward-one-backward: a pipeline schedule in which, after a warm-up, each stage alternates one micro-batch forward pass with one backward pass, bounding the activations it holds."
 tabindex="0">1F1B</span> under a similar memory
-limit</span><label id="note-53" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10241v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Qi et al. 2023, abstract</a></span></span>,
+limit</span><sup class="sn-ref"><a href="#note-24" title="Qi et al. 2023, abstract">24b</a></sup>,
 on <span class="claim" src="2401.10241v1#S5.SS1.p3">up to 32 A100 GPUs
 in 4
-nodes</span><label id="note-54" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10241v1#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Qi et al. 2023, Section 5.1 Setup</a></span></span>.
+nodes</span><sup class="sn-ref"><a href="#note-24" title="Qi et al. 2023, Section 5.1 Setup">24c</a></sup>.
 TorchTitan expresses such schedules <span class="claim"
 src="2410.06511v3#S2.SS1.SSS4.p1">as a list of compute actions, relying
 on compiler passes to insert and optimise the
-communication</span><label id="note-55" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.SS1.SSS4.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS4.p1">Liang et al. 2024, Section 2.1 Composable N-D parallelism training, ‘2.1.4 Pipeline Parallel’</a></span></span>.
+communication</span><label id="note-25" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.SS1.SSS4.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS4.p1">Liang et al. 2024, Section 2.1 Composable N-D parallelism training, ‘2.1.4 Pipeline Parallel’</a></span></span>.
 Schedules are treated in Part 4.</p>
 <h3 id="parallelism-added-by-annotation">Parallelism added by
 annotation</h3>
@@ -1279,198 +1323,199 @@ annotation</h3>
 class="claim" src="2105.04663v2#abstract">write programs in the same way
 as for a single device, then give hints through a few annotations on how
 to distribute
-tensors</span><label id="note-56" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xu et al. 2021, abstract</a></span></span>.
+tensors</span><label id="note-26" for="sn-58" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xu et al. 2021</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2105.04663v2#abstract" target="_blank" rel="noopener" title="Xu et al. 2021, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2105.04663v2#S3.p1" target="_blank" rel="noopener" title="Xu et al. 2021, 3. Tensor Sharding and Auto Completion">§3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2105.04663v2#S4.SS5.p1" target="_blank" rel="noopener" title="Xu et al. 2021, 4.5. Resharding">§4.5, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2105.04663v2#S4.p1" target="_blank" rel="noopener" title="Xu et al. 2021, 4. The SPMD Partitioner">§4, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2105.04663v2#S3.SS5.SSS0.Px1.p2" target="_blank" rel="noopener" title="Xu et al. 2021, 3.5. Intuitive sharding completion, ‘Preserved dimensions in operators’">§3.5 (paragraph heading 1), ¶2</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2105.04663v2#S5.SS1.p4" target="_blank" rel="noopener" title="Xu et al. 2021, 5.1. Dense Transformer language model">§5.1, ¶4</a></span></span>.
 Each tensor is given a sharding over a logical mesh of devices, and the
 compiler does the rest in <span class="claim"
 src="2105.04663v2#S3.p1">two independent transformations: sharding
 completion and per-operator
-partitioning</span><label id="note-57" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Xu et al. 2021, 3. Tensor Sharding and Auto Completion</a></span></span>.
+partitioning</span><sup class="sn-ref"><a href="#note-26" title="Xu et al. 2021, 3. Tensor Sharding and Auto Completion">26b</a></sup>.
 Completion propagates the user’s annotations through the graph.
 Partitioning then rewrites each operator for its shard and <span
 class="claim" src="2105.04663v2#S4.SS5.p1">always produces a valid
 partitioned graph regardless of what sharding annotations are
-provided</span><label id="note-58" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#S4.SS5.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.p1">Xu et al. 2021, 4.5. Resharding</a></span></span>,
+provided</span><sup class="sn-ref"><a href="#note-26" title="Xu et al. 2021, 4.5. Resharding">26c</a></sup>,
 inserting the collectives that mismatched shardings require. The result
 is one program for all devices, chosen <span class="claim"
 src="2105.04663v2#S4.p1">because compiling many programs would be
 prohibitively slow at thousands of
-partitions</span><label id="note-59" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Xu et al. 2021, 4. The SPMD Partitioner</a></span></span>.
+partitions</span><sup class="sn-ref"><a href="#note-26" title="Xu et al. 2021, 4. The SPMD Partitioner">26d</a></sup>.
 The programmer still chooses the plan: GSPMD’s <span class="claim"
 src="2105.04663v2#S3.SS5.SSS0.Px1.p2">propagation result may not always
 be optimal, and users may insert more annotations to steer
-it</span><label id="note-60" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#S3.SS5.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS0.Px1.p2">Xu et al. 2021, 3.5. Intuitive sharding completion, ‘Preserved dimensions in operators’</a></span></span>.
+it</span><sup class="sn-ref"><a href="#note-26" title="Xu et al. 2021, 3.5. Intuitive sharding completion, ‘Preserved dimensions in operators’">26e</a></sup>.
 For a dense transformer, <span class="claim"
 src="2105.04663v2#S5.SS1.p4">7 annotated tensors per layer, about 0.7%
 of all tensors in the
-graph,</span><label id="note-61" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#S5.SS1.p4" target="_blank" rel="noopener" title="paragraph S5.SS1.p4">Xu et al. 2021, 5.1. Dense Transformer language model</a></span></span>
+graph,</span><sup class="sn-ref"><a href="#note-26" title="Xu et al. 2021, 5.1. Dense Transformer language model">26f</a></sup>
 were enough. Alpa goes one step further and searches for the plan: <span
 class="claim" src="2201.12023v3#S3.p2">a dynamic program assigns
 pipeline stages to device meshes and calls the intra-operator pass on
 each stage–mesh
-pair</span><label id="note-62" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2201.12023v3#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Zheng et al. 2022, Section 3 Overview</a></span></span>,
+pair</span><label id="note-27" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2201.12023v3#S3.p2" target="_blank" rel="noopener" title="Zheng et al. 2022, Section 3 Overview">§3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2201.12023v3#S4.SS2.p1" target="_blank" rel="noopener" title="Zheng et al. 2022, Section 4.2 ILP Formulation">§4.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2201.12023v3#S8.SS1.p8" target="_blank" rel="noopener" title="Zheng et al. 2022, Section 8.1 End-to-End Performance">§8.1, ¶8</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2201.12023v3#S7.p7" target="_blank" rel="noopener" title="Zheng et al. 2022, Section 7 Limitations and Discussion">§7, ¶7</a></span></span>,
 where the intra-operator plan is <span class="claim"
 src="2201.12023v3#S4.SS2.p1">an integer linear program solved optimally
 with an off-the-shelf
-solver</span><label id="note-63" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2201.12023v3#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Zheng et al. 2022, Section 4.2 ILP Formulation</a></span></span>,
+solver</span><sup class="sn-ref"><a href="#note-27" title="Zheng et al. 2022, Section 4.2 ILP Formulation">27b</a></sup>,
 and each stage is then compiled with XLA and GSPMD. On up to 64 V100
 GPUs its automatically generated plans <span class="claim"
 src="2201.12023v3#S8.SS1.p8">even achieve slightly better scaling than
 Megatron-LM on GPT models in several
-settings</span><label id="note-64" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2201.12023v3#S8.SS1.p8" target="_blank" rel="noopener" title="paragraph S8.SS1.p8">Zheng et al. 2022, Section 8.1 End-to-End Performance</a></span></span>.
+settings</span><sup class="sn-ref"><a href="#note-27" title="Zheng et al. 2022, Section 8.1 End-to-End Performance">27c</a></sup>.
 It <span class="claim" src="2201.12023v3#S7.p7">handles only static
 graphs with shapes known at compile
-time</span><label id="note-65" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2201.12023v3#S7.p7" target="_blank" rel="noopener" title="paragraph S7.p7">Zheng et al. 2022, Section 7 Limitations and Discussion</a></span></span>.</p>
+time</span><sup class="sn-ref"><a href="#note-27" title="Zheng et al. 2022, Section 7 Limitations and Discussion">27d</a></sup>.</p>
 <p><strong>Runtime-driven: DTensor and FSDP2.</strong> PyTorch reaches
 the same separation without a whole-program compiler, through a
 distributed tensor type (DTensor) that carries its sharding with it.
 TorchTitan keeps <span class="claim" src="2410.06511v3#S2.p2">the model
 definition parallelism-agnostic, with separate helpers that apply
 parallelisms and
-optimisations</span><label id="note-66" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.p2" target="_blank" rel="noopener" title="paragraph S2.p2">Liang et al. 2024, Section 2 Elasticity through composability</a></span></span>.
+optimisations</span><label id="note-28" for="sn-68" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.06511v3#S2.p2" target="_blank" rel="noopener" title="Liang et al. 2024, Section 2 Elasticity through composability">§2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.06511v3#S2.SS1.SSS3.p2" target="_blank" rel="noopener" title="Liang et al. 2024, Section 2.1 Composable N-D parallelism training, ‘2.1.3 Tensor Parallel’">§2.1.3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.06511v3#S2.SS1.SSS2.p2" target="_blank" rel="noopener" title="Liang et al. 2024, Section 2.1 Composable N-D parallelism training, ‘2.1.2 Fully Sharded Data Parallel’">§2.1.2, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2410.06511v3#S3.SS3.SSS1.p1" target="_blank" rel="noopener" title="Liang et al. 2024, Section 3.3 Scaling with TorchTitan 4D Parallelism, ‘3.3.1 Scaling with FSDP’">§3.3.1, ¶1</a></span></span>.
 Tensor parallelism becomes a per-module plan of layouts, so that <span
 class="claim" src="2410.06511v3#S2.SS1.SSS3.p2">the implementation does
 not need to touch the model
-code</span><label id="note-67" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.SS1.SSS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS3.p2">Liang et al. 2024, Section 2.1 Composable N-D parallelism training, ‘2.1.3 Tensor Parallel’</a></span></span>.
+code</span><sup class="sn-ref"><a href="#note-28" title="Liang et al. 2024, Section 2.1 Composable N-D parallelism training, ‘2.1.3 Tensor Parallel’">28b</a></sup>.
 For data parallelism with sharded state, the runtime does the work. ZeRO
 <span class="claim" src="1910.02054v3#S5.p1">eliminates the memory
 redundancy of data parallelism by partitioning optimizer states,
 gradients and parameters across the data-parallel
-processes</span><label id="note-68" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Rajbhandari et al. 2019, Section 5 Deep Dive into ZeRO -DP</a></span></span>,
+processes</span><label id="note-29" for="sn-70" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajbhandari et al. 2019</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1910.02054v3#S5.p1" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 5 Deep Dive into ZeRO -DP">§5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1910.02054v3#S5.SS4.p1" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 5.4 Implication on Model Size">§5.4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS2.p2" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.2 Communication Volume with P o ​ s + g +…">§7.2.2, ¶2</a></span></span>,
 with <span class="claim" src="1910.02054v3#S5.SS4.p1">reductions of
 model-state memory per process of up to 4×, 8× and the data-parallel
-degree</span><label id="note-69" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S5.SS4.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.p1">Rajbhandari et al. 2019, Section 5.4 Implication on Model Size</a></span></span>
+degree</span><sup class="sn-ref"><a href="#note-29" title="Rajbhandari et al. 2019, Section 5.4 Implication on Model Size">29b</a></sup>
 for the three stages. The first two stages add no communication and
 <span class="claim" src="1910.02054v3#S7.SS2.SSS2.p2">all three together
 move
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">Ψ</mi></mrow><annotation encoding="application/x-tex">3\Psi</annotation></semantics></math>,
 1.5× the data-parallel
-baseline</span><label id="note-70" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS2.p2">Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.2 Communication Volume with P o ​ s + g +…</a></span></span>
+baseline</span><sup class="sn-ref"><a href="#note-29" title="Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.2 Communication Volume with P o ​ s + g +…">29c</a></sup>
 (with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ψ</mi><annotation encoding="application/x-tex">\Psi</annotation></semantics></math>
 the number of parameters, ZeRO’s notation). PyTorch’s FSDP is <span
 class="claim" src="2304.11277v2#S1.p3">motivated by DeepSpeed’s ZeRO
 technique, but with a revised
-design</span><label id="note-71" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Zhao et al. 2023, 1. Introduction</a></span></span>:
+design</span><label id="note-30" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2304.11277v2#S1.p3" target="_blank" rel="noopener" title="Zhao et al. 2023, 1. Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2304.11277v2#S3.p2" target="_blank" rel="noopener" title="Zhao et al. 2023, 3. System Design">§3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS2.SSS1.p5" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.1. Full Sharding’">§3.2.1, ¶5</a></span></span>:
 before a unit’s forward and backward it gathers the unit’s parameter
 shards from its peers, and <span class="claim"
 src="2304.11277v2#S3.p2">when the backward computation of the unit
 finishes, it frees the peer shards and launches a ReduceScatter of the
-gradients</span><label id="note-72" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Zhao et al. 2023, 3. System Design</a></span></span>,
+gradients</span><sup class="sn-ref"><a href="#note-30" title="Zhao et al. 2023, 3. System Design">30b</a></sup>,
 and <span class="claim" src="2304.11277v2#S3.SS2.SSS1.p5">all parameters
 of a unit are packed into one FlatParameter, so that their communication
 is
-coalesced</span><label id="note-73" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.SS2.SSS1.p5" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p5">Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.1. Full Sharding’</a></span></span>.
+coalesced</span><sup class="sn-ref"><a href="#note-30" title="Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.1. Full Sharding’">30c</a></sup>.
 Its successor FSDP2 <span class="claim"
 src="2410.06511v3#S2.SS1.SSS2.p2">shards each parameter as a DTensor
 instead of flattening parameters into one buffer, which composes better
 with model
-parallelism</span><label id="note-74" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.p2">Liang et al. 2024, Section 2.1 Composable N-D parallelism training, ‘2.1.2 Fully Sharded Data Parallel’</a></span></span>.
+parallelism</span><sup class="sn-ref"><a href="#note-28" title="Liang et al. 2024, Section 2.1 Composable N-D parallelism training, ‘2.1.2 Fully Sharded Data Parallel’">28c</a></sup>.
 How far sharded data parallelism goes alone is a matter of the
 communication model of 1.1: <span class="claim"
 src="2410.06511v3#S3.SS3.SSS1.p1">FSDP is often sufficient as the first
 degree of parallelism up to about 512 GPUs; beyond that, collective
 latency grows linearly with world size, and tensor and pipeline
 parallelism are
-added</span><label id="note-75" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S3.SS3.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p1">Liang et al. 2024, Section 3.3 Scaling with TorchTitan 4D Parallelism, ‘3.3.1 Scaling with FSDP’</a></span></span>.</p>
+added</span><sup class="sn-ref"><a href="#note-28" title="Liang et al. 2024, Section 3.3 Scaling with TorchTitan 4D Parallelism, ‘3.3.1 Scaling with FSDP’">28d</a></sup>.</p>
 <p><strong>Dispatch overhead of sharded tensors.</strong> A tensor that
 carries its sharding must be checked and dispatched at every operator.
 HyperParallel-FSDP, a training system for Huawei Ascend clusters, argues
 that DTensor pays <span class="claim" src="2609.21594v1#S2.SS4.p1">a
 per-operator dispatch and metadata overhead on every training step even
 on the warm
-path</span><label id="note-76" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S2.SS4.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.p1">Sun et al. 2026, 2.4. Distributed Tensors and Autodiff</a></span></span>,
+path</span><label id="note-31" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sun et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.21594v1#S2.SS4.p1" target="_blank" rel="noopener" title="Sun et al. 2026, 2.4. Distributed Tensors and Autodiff">§2.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.21594v1#S4.SS3.p2" target="_blank" rel="noopener" title="Sun et al. 2026, 4.3. Production and Validation Modes">§4.3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.21594v1#S7.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Sun et al. 2026, 7.2. Dual-Mode Distributed-Tensor Accuracy and Performance, ‘Production vs. Validation’">§7.2 (paragraph heading 2), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2609.21594v1#S7.SS2.SSS0.Px5.p1" target="_blank" rel="noopener" title="Sun et al. 2026, 7.2. Dual-Mode Distributed-Tensor Accuracy and Performance, ‘Measurement Scope’">§7.2 (paragraph heading 5), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2609.21594v1#S7.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…">§7.3 (paragraph heading 1), ¶1</a></span></span>,
 and that declarative frameworks <span class="claim"
 src="2609.21594v1#S2.SS4.p1">achieve the decoupling of parallelisation
 from model code that Megatron-style frameworks lack, but inherit the
 dispatch
-overhead</span><sup class="sn-ref"><a href="#note-76" title="Same source as note 76">76</a></sup>.
+overhead</span><sup class="sn-ref"><a href="#note-31" title="Sun et al. 2026, 2.4. Distributed Tensors and Autodiff">31a</a></sup>.
 Its answer is a static plan: shardings are derived once from the module
 graph, and in production <span class="claim"
 src="2609.21594v1#S4.SS3.p2">no layout inference, metadata propagation
 or wrapper dispatch executes at
-all</span><label id="note-77" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Sun et al. 2026, 4.3. Production and Validation Modes</a></span></span>.
+all</span><sup class="sn-ref"><a href="#note-31" title="Sun et al. 2026, 4.3. Production and Validation Modes">31b</a></sup>.
 The size of the overhead is measured only between the system’s own two
 modes, <span class="claim" src="2609.21594v1#S7.SS2.SSS0.Px2.p1">2.873%
 of step time at micro-batch 2 and 6.960% at micro-batch
-1</span><label id="note-78" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S7.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS0.Px2.p1">Sun et al. 2026, 7.2. Dual-Mode Distributed-Tensor Accuracy and Performance, ‘Production vs. Validation’</a></span></span>.
+1</span><sup class="sn-ref"><a href="#note-31" title="Sun et al. 2026, 7.2. Dual-Mode Distributed-Tensor Accuracy and Performance, ‘Production vs. Validation’">31c</a></sup>.
 The authors state that <span class="claim"
 src="2609.21594v1#S7.SS2.SSS0.Px5.p1">a controlled comparison against
 PyTorch’s native DTensor runtime remains outside the current
-evidence</span><label id="note-79" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S7.SS2.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS0.Px5.p1">Sun et al. 2026, 7.2. Dual-Mode Distributed-Tensor Accuracy and Performance, ‘Measurement Scope’</a></span></span>.
+evidence</span><sup class="sn-ref"><a href="#note-31" title="Sun et al. 2026, 7.2. Dual-Mode Distributed-Tensor Accuracy and Performance, ‘Measurement Scope’">31d</a></sup>.
 The overhead grows as the micro-batch shrinks, for two reasons: a fixed
-per-operator host cost is a larger fraction of a shorter step (§2), and
-less device work remains behind which it can be hidden. The extra CPU
-operator events double from micro-batch 2 to 1 (<span class="claim"
+per-operator host cost is a larger fraction of a shorter step
+(<a class="lec self" href="#graph-capture-and-operator-fusion">§2</a>),
+and less device work remains behind which it can be hidden. The extra
+CPU operator events double from micro-batch 2 to 1 (<span class="claim"
 src="2609.21594v1#S7.SS2.SSS0.Px2.p1">23,713 and
-47,431</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>),
+47,431</span><sup class="sn-ref"><a href="#note-31" title="Sun et al. 2026, 7.2. Dual-Mode Distributed-Tensor Accuracy and Performance, ‘Production vs. Validation’">31c</a></sup>),
 while the <span class="claim"
 src="2609.21594v1#S7.SS2.SSS0.Px2.p1">absolute gap grows from 0.174 to
 0.684
-s</span><sup class="sn-ref"><a href="#note-78" title="Same source as note 78">78</a></sup>,
+s</span><sup class="sn-ref"><a href="#note-31" title="Sun et al. 2026, 7.2. Dual-Mode Distributed-Tensor Accuracy and Performance, ‘Production vs. Validation’">31c</a></sup>,
 so the exposed cost per event roughly doubles, from about 7 to 14 µs
 (our arithmetic). The same paper’s comparison with PyTorch FSDP2 (−29.7%
-step time, §6) does not come from removing dispatch: there
-HyperParallel-FSDP <span class="claim"
-src="2609.21594v1#S7.SS3.SSS0.Px1.p1">pays an order of magnitude more
-host-side launch/event
-time</span><label id="note-80" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S7.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S7.SS3.SSS0.Px1.p1">Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…</a></span></span>,
+step time, <a class="lec self" href="#measured-results-by-layer">§6</a>)
+does not come from removing dispatch: there HyperParallel-FSDP <span
+class="claim" src="2609.21594v1#S7.SS3.SSS0.Px1.p1">pays an order of
+magnitude more host-side launch/event
+time</span><sup class="sn-ref"><a href="#note-31" title="Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…">31e</a></sup>,
 and the gain comes from the device side, where <span class="claim"
 src="2609.21594v1#S7.SS3.SSS0.Px1.p1">exposed communication falls from
 916.7 ms to 255.4
-ms</span><sup class="sn-ref"><a href="#note-80" title="Same source as note 80">80</a></sup>
+ms</span><sup class="sn-ref"><a href="#note-31" title="Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…">31e</a></sup>
 which the authors relate to PyTorch FSDP2’s packing work and unaligned
 buffers, as <span class="claim"
 src="2609.21594v1#S7.SS3.SSS0.Px1.p1">consistent with the design
-rationale</span><sup class="sn-ref"><a href="#note-80" title="Same source as note 80">80</a></sup>
+rationale</span><sup class="sn-ref"><a href="#note-31" title="Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…">31e</a></sup>
 rather than through an ablation. The two runs also <span class="claim"
 src="2609.21594v1#S7.SS3.SSS0.Px1.p1">differ in prefetch depth and
 allocator
-settings</span><sup class="sn-ref"><a href="#note-80" title="Same source as note 80">80</a></sup>.</p>
+settings</span><sup class="sn-ref"><a href="#note-31" title="Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…">31e</a></sup>.</p>
 <h3 id="overlapping-communication-with-computation">Overlapping
 communication with computation</h3>
 <p>A collective called between two kernels leaves the compute units idle
 while it runs. Library collectives <span class="claim"
 src="2503.20313v3#S2.SS1.p1">synchronise coarsely, which can leave the
 computational units idle during
-communication</span><label id="note-81" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20313v3#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Zheng et al. 2025a, Section 2.1 Communication and Intra-Layer Parallelism</a></span></span>.
+communication</span><label id="note-32" for="sn-89" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2503.20313v3#S2.SS1.p1" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 2.1 Communication and Intra-Layer Parallelism">§2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2503.20313v3#S2.SS2.p2" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 2.2 Communication and Computation Overlapping">§2.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2503.20313v3#S2.SS2.p3" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 2.2 Communication and Computation Overlapping">§2.2, ¶3</a></span></span>.
 Two remedies exist, and they sit at different layers. Decomposing an
 operator into chunks and overlapping each chunk’s communication with the
 next chunk’s computation is a runtime technique. TorchTitan’s
 asynchronous tensor parallelism <span class="claim"
 src="2410.06511v3#S2.SS2.SSS3.p1">communicates results while the other
 chunks are
-computed</span><label id="note-82" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.SS2.SSS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.p1">Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.3 Asynchronous Tensor Parallel to maxi…</a></span></span>.
+computed</span><label id="note-33" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.SS2.SSS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.p1">Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.3 Asynchronous Tensor Parallel to maxi…</a></span></span>.
 But decomposition uses small kernels, and <span class="claim"
 src="2503.20313v3#S2.SS2.p2">synchronisation between kernels requires
 host intervention, introducing non-negligible
-overhead</span><label id="note-83" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20313v3#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Zheng et al. 2025a, Section 2.2 Communication and Computation Overlapping</a></span></span>.
+overhead</span><sup class="sn-ref"><a href="#note-32" title="Zheng et al. 2025a, Section 2.2 Communication and Computation Overlapping">32b</a></sup>.
 Decomposition has a second cost, stated by the authors of FLUX: <span
 class="claim" src="2406.06858v5#S3.SS3.p1">GPU GEMM efficiency decreases
 when one GEMM kernel is split into a sequence of smaller GEMM
-kernels</span><label id="note-84" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06858v5#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Chang et al. 2024a, Section 3.3 Comparison among Decomposition Strategies</a></span></span>.
+kernels</span><label id="note-34" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chang et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.06858v5#S3.SS3.p1" target="_blank" rel="noopener" title="Chang et al. 2024a, Section 3.3 Comparison among Decomposition Strategies">§3.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.06858v5#S3.p1" target="_blank" rel="noopener" title="Chang et al. 2024a, Section 3 Overview of Fused GEMM with Communication">§3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.06858v5#abstract" target="_blank" rel="noopener" title="Chang et al. 2024a, abstract">abstract</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2406.06858v5#S6.p2" target="_blank" rel="noopener" title="Chang et al. 2024a, Section 6 Discussion">§6, ¶2</a></span></span>.
 FLUX instead <span class="claim"
 src="2406.06858v5#S3.p1">over-decomposes computation and communication
 into
-tiles</span><label id="note-85" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06858v5#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Chang et al. 2024a, Section 3 Overview of Fused GEMM with Communication</a></span></span>,
+tiles</span><sup class="sn-ref"><a href="#note-34" title="Chang et al. 2024a, Section 3 Overview of Fused GEMM with Communication">34b</a></sup>,
 riding on the tiling the GEMM already does, and fuses reduce-scatter
 into the GEMM’s <span class="term"
 data-def="The final step of a GEMM kernel, after the tile’s products are accumulated: scaling, bias, activation or, in fused kernels, sending the tile elsewhere, before the result is written out."
 tabindex="0">epilogue</span>. Its gains track the share of time spent
 communicating: <span class="claim" src="2406.06858v5#abstract">up to
 1.24× for training over Megatron-LM on 128
-GPUs</span><label id="note-86" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06858v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Chang et al. 2024a, abstract</a></span></span>,
+GPUs</span><sup class="sn-ref"><a href="#note-34" title="Chang et al. 2024a, abstract">34c</a></sup>,
 but <span class="claim" src="2406.06858v5#S6.p2">only 1.04–1.05× when
 communication is 8–11% of the time, on A100 GPUs with
-NVLink</span><label id="note-87" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06858v5#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Chang et al. 2024a, Section 6 Discussion</a></span></span>.
+NVLink</span><sup class="sn-ref"><a href="#note-34" title="Chang et al. 2024a, Section 6 Discussion">34d</a></sup>.
 Fusing the communication into the computation kernel avoids the host but
 needs <span class="claim" src="2503.20313v3#S2.SS2.p3">low-level control
 over barriers and communication instructions, which demands a high level
 of
-expertise</span><label id="note-88" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20313v3#S2.SS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.p3">Zheng et al. 2025a, Section 2.2 Communication and Computation Overlapping</a></span></span>.</p>
+expertise</span><sup class="sn-ref"><a href="#note-32" title="Zheng et al. 2025a, Section 2.2 Communication and Computation Overlapping">32c</a></sup>.</p>
 <p>TileLink moves this fusion into a tile language. It <span
 class="claim" src="2503.20313v3#abstract">decouples the design space of
 communication and computation, linking the two through tile-centric
-primitives</span><label id="note-89" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20313v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zheng et al. 2025a, abstract</a></span></span>.
+primitives</span><label id="note-35" for="sn-97" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2503.20313v3#abstract" target="_blank" rel="noopener" title="Zheng et al. 2025a, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2503.20313v3#S2.SS4.p2" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 2.4 Motivational Example">§2.4, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2503.20313v3#S7.SS2.p1" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 7.2 Single Layer Performance">§7.2, ¶1</a></span></span>.
 The programmer still chooses tile sizes, tile order, and where
 communication runs, while the compiler generates the mappings from tiles
 to tensor slices, ranks, and barriers. In its motivating example, one
@@ -1478,17 +1523,18 @@ tensor-parallel MLP shape, <span class="claim"
 src="2503.20313v3#S2.SS4.p2">TileLink is the fastest for GEMM followed
 by reduce-scatter and reaches about 99% of FLUX, a hand-written CUDA
 library, for all-gather followed by
-GEMM</span><label id="note-90" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20313v3#S2.SS4.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.p2">Zheng et al. 2025a, Section 2.4 Motivational Example</a></span></span>,
+GEMM</span><sup class="sn-ref"><a href="#note-35" title="Zheng et al. 2025a, Section 2.4 Motivational Example">35b</a></sup>,
 with, by TileLink’s count, <span class="claim"
 src="2503.20313v3#S2.SS4.p2">about 200 lines of Python against about
 2,000 lines of
-CUDA</span><sup class="sn-ref"><a href="#note-90" title="Same source as note 90">90</a></sup>.
+CUDA</span><sup class="sn-ref"><a href="#note-35" title="Zheng et al. 2025a, Section 2.4 Motivational Example">35b</a></sup>.
 Across the six MLP shapes of the evaluation on 8 H800 GPUs, all-gather
 with GEMM <span class="claim" src="2503.20313v3#S7.SS2.p1">reaches 1.27×
 over cuBLAS with NCCL, against 1.34× for
-FLUX</span><label id="note-91" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20313v3#S7.SS2.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.p1">Zheng et al. 2025a, Section 7.2 Single Layer Performance</a></span></span>,
+FLUX</span><sup class="sn-ref"><a href="#note-35" title="Zheng et al. 2025a, Section 7.2 Single Layer Performance">35c</a></sup>,
 about 95% of FLUX. Compute–communication overlap and the parallelism
-strategies are the subject of Part 4 §5–6.</p>
+strategies are the subject of Part 4
+<a class="lec self" href="#serving-and-rl-orchestration">§5</a>–6.</p>
 </section>
 <section id="serving-and-rl-orchestration" class="core">
 <h2>5. Serving and RL orchestration</h2>
@@ -1514,56 +1560,58 @@ plane</h3>
 in one sentence: <span class="claim" src="2609.23130v1#abstract">the
 engine optimises execution while the control plane optimises where,
 when, and under what policy execution
-happens</span><label id="note-92" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.23130v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Sisodia 2026, abstract</a></span></span>.
-The engine’s tools are those of §2–§3 plus memory management for the
-attention <span class="term"
+happens</span><label id="note-36" for="sn-101" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sisodia 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.23130v1#abstract" target="_blank" rel="noopener" title="Sisodia 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.23130v1#S5.p2" target="_blank" rel="noopener" title="Sisodia 2026, Section 5 vLLM and llm-d: Complementary, Not Competing Layers">§5, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.23130v1#S15.p2" target="_blank" rel="noopener" title="Sisodia 2026, Section 15 Practical Guidance for Platform Teams">§15, ¶2</a></span></span>.
+The engine’s tools are those of
+<a class="lec self" href="#graph-capture-and-operator-fusion">§2</a>–<a class="lec self" href="#kernel-languages">§3</a>
+plus memory management for the attention <span class="term"
 data-def="The keys and values of previous tokens kept in memory during autoregressive decoding, so that each new token attends to them without recomputing them."
 tabindex="0">KV cache</span>: the paper lists <span class="claim"
 src="2609.23130v1#S5.p2">PagedAttention, continuous batching, chunked
 prefill, prefix caching, speculative decoding and
-quantisation</span><label id="note-93" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.23130v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Sisodia 2026, Section 5 vLLM and llm-d: Complementary, Not Competing Layers</a></span></span>
+quantisation</span><sup class="sn-ref"><a href="#note-36" title="Sisodia 2026, Section 5 vLLM and llm-d: Complementary, Not Competing Layers">36b</a></sup>
 for vLLM. Memory management is where vLLM began. Systems that reserve
 one contiguous chunk per request at its maximum length were measured to
 use <span class="claim" src="2309.06180v1#S1.p5">only 20.4%–38.2% of the
 KV-cache memory for actual token
-states</span><label id="note-94" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Kwon et al. 2023, 1. Introduction</a></span></span>.
+states</span><label id="note-37" for="sn-103" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kwon et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2309.06180v1#S1.p5" target="_blank" rel="noopener" title="Kwon et al. 2023, 1. Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2309.06180v1#S1.p7" target="_blank" rel="noopener" title="Kwon et al. 2023, 1. Introduction">§1, ¶7</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2309.06180v1#abstract" target="_blank" rel="noopener" title="Kwon et al. 2023, abstract">abstract</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2309.06180v1#S7.SS1.p1" target="_blank" rel="noopener" title="Kwon et al. 2023, 7.1. Kernel Microbenchmark">§7.1, ¶1</a></span></span>.
 PagedAttention stores the cache in fixed-size blocks that <span
 class="claim" src="2309.06180v1#S1.p7">are not necessarily stored in
 contiguous
-space</span><label id="note-95" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Kwon et al. 2023, 1. Introduction</a></span></span>,
+space</span><sup class="sn-ref"><a href="#note-37" title="Kwon et al. 2023, 1. Introduction">37b</a></sup>,
 as an operating system pages memory, and reports <span class="claim"
 src="2309.06180v1#abstract">2–4× higher throughput at the same level of
 latency than FasterTransformer and
-Orca</span><label id="note-96" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kwon et al. 2023, abstract</a></span></span>.
+Orca</span><sup class="sn-ref"><a href="#note-37" title="Kwon et al. 2023, abstract">37c</a></sup>.
 The indirection needs its own kernel, which costs <span class="claim"
 src="2309.06180v1#S7.SS1.p1">20–26% higher attention-kernel latency than
-FasterTransformer’s</span><label id="note-97" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.06180v1#S7.SS1.p1" target="_blank" rel="noopener" title="paragraph S7.SS1.p1">Kwon et al. 2023, 7.1. Kernel Microbenchmark</a></span></span>:
+FasterTransformer’s</span><sup class="sn-ref"><a href="#note-37" title="Kwon et al. 2023, 7.1. Kernel Microbenchmark">37d</a></sup>:
 an engine-level gain bought with a kernel-level loss. SGLang extends
 reuse across requests: <span class="claim"
 src="2312.07104v2#S3.p3">unlike systems that discard the KV cache after
 a request finishes, it retains the cache for prompts and outputs in a
 radix
-tree</span><label id="note-98" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p3" target="_blank" rel="noopener" title="paragraph S3.p3">Zheng et al. 2023, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>.
+tree</span><label id="note-38" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p3" target="_blank" rel="noopener" title="paragraph S3.p3">Zheng et al. 2023, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>.
 The control plane’s tools are routing, disaggregation, and scaling.
 NVIDIA’s Dynamo, for example, <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-1-production-ready#p3">runs
 SGLang, TensorRT-LLM or vLLM as its
-engines</span><label id="note-99" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/" target="_blank" rel="noopener" title="paragraph p3">How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Product, ¶3</a></span></span>
+engines</span><label id="note-39" for="sn-108" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Product</span>, <span class="pl">a</span> <a href="https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/" target="_blank" rel="noopener" title="How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Product, ¶3">¶3</a>; <span class="pl">b</span> <a href="https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/" target="_blank" rel="noopener" title="How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Product, Integration with the Kubernetes Inference Gateway">Integration with the Kubernetes Inference Gateway</a></span></span>
 and its router <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-1-production-ready#p28">weighs
 each worker’s queue depth and the relevant KV-cache information on it,
 then picks a worker
-probabilistically</span><label id="note-100" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/" target="_blank" rel="noopener" title="paragraph p28">How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Product, Integration with the Kubernetes Inference Gateway</a></span></span>.
+probabilistically</span><sup class="sn-ref"><a href="#note-39" title="How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Product, Integration with the Kubernetes Inference Gateway">39b</a></sup>.
 The synthesis paper’s first practical rule matches the ordering of this
 lecture: <span class="claim" src="2609.23130v1#S15.p2">optimise the
 engine first, then the fleet; control-plane sophistication cannot
 compensate for an inefficient model
-server</span><label id="note-101" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.23130v1#S15.p2" target="_blank" rel="noopener" title="paragraph S15.p2">Sisodia 2026, Section 15 Practical Guidance for Platform Teams</a></span></span>.</p>
+server</span><sup class="sn-ref"><a href="#note-36" title="Sisodia 2026, Section 15 Practical Guidance for Platform Teams">36c</a></sup>.</p>
 <h3 id="cuda-graphs-and-the-decode-step">CUDA graphs and the decode
 step</h3>
-<p>§2 showed that the elementwise kernels of a decode step sit far below
-the size at which memory time equals launch time, and that the share of
-the whole step spent on launches grows as each GPU reads less weight per
+<p><a class="lec self" href="#graph-capture-and-operator-fusion">§2</a>
+showed that the elementwise kernels of a decode step sit far below the
+size at which memory time equals launch time, and that the share of the
+whole step spent on launches grows as each GPU reads less weight per
 launch (for the running example’s block with 20 kernels assumed: hidden
 behind the weight reads on one GPU, and setting the step time when the
 block is split eight ways: serially, 16% and 60%). A simulation study of
@@ -1573,28 +1621,28 @@ a model parameter): in decoding, <span class="claim"
 src="2312.03134v1#S4.SS3.p3">GELU, LayerNorm and Softmax have a small
 input size; they are dominated by kernel launch overhead and barely
 affected by memory
-bandwidth</span><label id="note-102" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.03134v1#S4.SS3.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.p3">Zhang et al. 2023a, IV-C Main Memory</a></span></span>.
+bandwidth</span><label id="note-40" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.03134v1#S4.SS3.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.p3">Zhang et al. 2023a, IV-C Main Memory</a></span></span>.
 A CUDA graph removes most of this cost by recording the step’s launches
 once and replaying them as one. The Vidur simulator’s authors run vLLM
 <span class="claim" src="2405.05465v2#S7.p1">with CUDA graphs, which
 eliminates unnecessary CPU
-overheads</span><label id="note-103" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.05465v2#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Agrawal et al. 2024a, Section 7 Evaluation</a></span></span>.
+overheads</span><label id="note-41" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.05465v2#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Agrawal et al. 2024a, Section 7 Evaluation</a></span></span>.
 A captured graph replays fixed kernels with fixed memory addresses, so
 shapes and buffers must not change between replays. FlashInfer’s
 attention kernels are built for it, with <span class="claim"
 src="2501.01005v2#S3.SS3.SSS1.p3">persistent kernels whose grid size is
 fixed once
-compiled</span><label id="note-104" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.01005v2#S3.SS3.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p3">Ye et al. 2025a, Section 3.3 Dynamism-Aware Runtime, ‘3.3.1 Load-balanced Scheduling’</a></span></span>,
+compiled</span><label id="note-42" for="sn-113" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ye et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.01005v2#S3.SS3.SSS1.p3" target="_blank" rel="noopener" title="Ye et al. 2025a, Section 3.3 Dynamism-Aware Runtime, ‘3.3.1 Load-balanced Scheduling’">§3.3.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.01005v2#S3.SS4.p3" target="_blank" rel="noopener" title="Ye et al. 2025a, Section 3.4 Programming Interface">§3.4, ¶3</a></span></span>,
 and with a split in which <span class="claim"
 src="2501.01005v2#S3.SS4.p3">CUDA graphs capture the run calls of a
 whole generation
-step</span><label id="note-105" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.01005v2#S3.SS4.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.p3">Ye et al. 2025a, Section 3.4 Programming Interface</a></span></span>
+step</span><sup class="sn-ref"><a href="#note-42" title="Ye et al. 2025a, Section 3.4 Programming Interface">42b</a></sup>
 while the planning on the CPU stays outside.</p>
 <p>One measurement isolates the effect in an RL training system. In
 ReaL, for a 7B actor with a 7B critic on H100s, <span class="claim"
 src="2406.14088v2#A1.T6">actor generation per step took 16.3 s with CUDA
 graphs and 34.5 s without, under ReaL’s own
-plan</span><label id="note-106" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.14088v2#A1.T6" target="_blank" rel="noopener" title="paragraph A1.T6">Mei et al. 2024, Table 6</a></span></span>,
+plan</span><label id="note-43" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.14088v2#A1.T6" target="_blank" rel="noopener" title="paragraph A1.T6">Mei et al. 2024, Table 6</a></span></span>,
 a factor of 2.1. The same table gives identical generation times with
 and without graphs for the 70B actor, while its end-to-end times differ.
 We therefore quote only the 7B rows.</p>
@@ -1603,95 +1651,99 @@ We therefore quote only the 7B rows.</p>
 before serving. The Dynamo blog lists <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-1-production-ready#p20">compiling
 kernels and building CUDA
-graphs</span><label id="note-107" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/" target="_blank" rel="noopener" title="paragraph p20">How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Product, Accelerating inference startup by 7x with Dynamo ModelExpress, ¶2</a></span></span>
+graphs</span><label id="note-44" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/" target="_blank" rel="noopener" title="paragraph p20">How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Product, Accelerating inference startup by 7x with Dynamo ModelExpress</a></span></span>
 among the steps every replica repeats. NVIDIA’s ModelExpress, a
 component that copies weights from replicas already serving, reports in
 its README, for DeepSeek-V4-Pro on vLLM on one 8 × B200 node, that <span
 class="claim" src="github_ai-dynamo_modelexpress#t3">a cold weight pull
 from Hugging Face takes 8 min 53
-s</span><label id="note-108" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ai-dynamo/modelexpress" target="_blank" rel="noopener" title="paragraph t3">ai-dynamo/modelexpress, Cold-start loading paths</a></span></span>
+s</span><label id="note-45" for="sn-117" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">ai-dynamo/modelexpress</span>, <span class="pl">a</span> <a href="https://github.com/ai-dynamo/modelexpress" target="_blank" rel="noopener" title="ai-dynamo/modelexpress, Cold-start loading paths">Cold-start loading paths</a>; <span class="pl">b</span> <a href="https://github.com/ai-dynamo/modelexpress" target="_blank" rel="noopener" title="ai-dynamo/modelexpress, Weight and kernel-artifact transfer">Weight and kernel-artifact transfer</a>; <span class="pl">c</span> <a href="https://github.com/ai-dynamo/modelexpress" target="_blank" rel="noopener" title="ai-dynamo/modelexpress, Benchmarks">Benchmarks</a></span></span>
 and <span class="claim" src="github_ai-dynamo_modelexpress#t3">a
 GPU-to-GPU transfer from a serving peer 11 s
-(48×)</span><sup class="sn-ref"><a href="#note-108" title="Same source as note 108">108</a></sup>.
+(48×)</span><sup class="sn-ref"><a href="#note-45" title="ai-dynamo/modelexpress, Cold-start loading paths">45a</a></sup>.
 The README’s own rows show that loading from <span class="claim"
 src="github_ai-dynamo_modelexpress#t3">high-throughput local storage
 takes 1 min 10 s
-(7.6×)</span><sup class="sn-ref"><a href="#note-108" title="Same source as note 108">108</a></sup>,
+(7.6×)</span><sup class="sn-ref"><a href="#note-45" title="ai-dynamo/modelexpress, Cold-start loading paths">45a</a></sup>,
 so against fast storage the peer transfer saves about a minute. Time
 until the server answers requests is measured against a different
 baseline, a cold start from VAST storage: from <span class="claim"
 src="github_ai-dynamo_modelexpress#t5">8 min 1 s for that cold
-start</span><label id="note-109" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ai-dynamo/modelexpress" target="_blank" rel="noopener" title="paragraph t5">ai-dynamo/modelexpress, Weight and kernel-artifact transfer</a></span></span>
+start</span><sup class="sn-ref"><a href="#note-45" title="ai-dynamo/modelexpress, Weight and kernel-artifact transfer">45b</a></sup>
 to <span class="claim" src="github_ai-dynamo_modelexpress#t5">7 min when
 only weights are transferred
-(1.1×)</span><sup class="sn-ref"><a href="#note-109" title="Same source as note 109">109</a></sup>
+(1.1×)</span><sup class="sn-ref"><a href="#note-45" title="ai-dynamo/modelexpress, Weight and kernel-artifact transfer">45b</a></sup>
 and <span class="claim" src="github_ai-dynamo_modelexpress#t5">1 min 44
 s when compiled kernel artifacts are transferred too
-(4.6×)</span><sup class="sn-ref"><a href="#note-109" title="Same source as note 109">109</a></sup>.
+(4.6×)</span><sup class="sn-ref"><a href="#note-45" title="ai-dynamo/modelexpress, Weight and kernel-artifact transfer">45b</a></sup>.
 The transferred artifacts are <span class="claim"
 src="github_ai-dynamo_modelexpress#p23">compiled kernel caches of
-Triton, DeepGEMM, TileLang, CuTe DSL and
-FlashInfer</span><label id="note-110" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ai-dynamo/modelexpress" target="_blank" rel="noopener" title="paragraph p23">ai-dynamo/modelexpress, Weight and kernel-artifact transfer</a></span></span>,
+Triton,
+<a class="ext" href="https://github.com/deepseek-ai/DeepGEMM" target="_blank" rel="noopener">DeepGEMM</a>,
+TileLang, CuTe DSL and
+FlashInfer</span><sup class="sn-ref"><a href="#note-45" title="ai-dynamo/modelexpress, Weight and kernel-artifact transfer">45b</a></sup>,
 with <span class="claim"
 src="github_ai-dynamo_modelexpress#p21">FlashInfer autotuning
-enabled</span><label id="note-111" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ai-dynamo/modelexpress" target="_blank" rel="noopener" title="paragraph p21">ai-dynamo/modelexpress, Benchmarks</a></span></span>.
+enabled</span><sup class="sn-ref"><a href="#note-45" title="ai-dynamo/modelexpress, Benchmarks">45c</a></sup>.
 Once weights load quickly, kernel JIT compilation and autotuning are
 most of the remaining start-up time. Graph capture is not measured
 separately. These are vendor measurements on one model. Serving engines,
 CUDA graphs in serving, control planes, and cold start are treated in
-Part 7 §1 and §6.</p>
+Part 7 <a class="lec self" href="#the-four-layers-of-the-stack">§1</a>
+and <a class="lec self" href="#measured-results-by-layer">§6</a>.</p>
 <h3 id="rl-loops-synchronous-and-asynchronous">RL loops: synchronous and
 asynchronous</h3>
 <p>Reinforcement-learning post-training alternates generation (rollouts)
 and training. In synchronous systems <span class="claim"
 src="2505.24298v5#S3.SS1.SSS0.Px2.p1">these phases execute iteratively
 on the same
-GPUs</span><label id="note-112" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p1">Fu et al. 2025, Section 3.1 Preliminaries about RL Training, ‘Distributed Systems for LRM Training’</a></span></span>,
+GPUs</span><label id="note-46" for="sn-125" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Fu et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.24298v5#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Fu et al. 2025, Section 3.1 Preliminaries about RL Training, ‘Distributed Systems for LRM Training’">§3.1 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.24298v5#abstract" target="_blank" rel="noopener" title="Fu et al. 2025, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2505.24298v5#S4.p1" target="_blank" rel="noopener" title="Fu et al. 2025, Section 4 System Architecture">§4, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2505.24298v5#S4.SS1.p2" target="_blank" rel="noopener" title="Fu et al. 2025, Section 4.1 System Overview">§4.1, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2505.24298v5#S5.SS1.p1" target="_blank" rel="noopener" title="Fu et al. 2025, Section 5.1 Staleness-Aware Training">§5.1, ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2505.24298v5#S1.p6" target="_blank" rel="noopener" title="Fu et al. 2025, Section 1 Introduction">§1, ¶6</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2505.24298v5#S7.SS2.p2" target="_blank" rel="noopener" title="Fu et al. 2025, Section 7.2 End-to-End Comparison">§7.2, ¶2</a>; <span class="pl">h</span> <a href="https://arxiv.org/html/2505.24298v5#S7.T1" target="_blank" rel="noopener" title="Fu et al. 2025, Table 1">Table 1 (§7)</a></span></span>,
 and <span class="claim" src="2505.24298v5#abstract">generation must wait
 until the longest output in the batch is completed before the model
 update, resulting in GPU
-underutilisation</span><label id="note-113" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Fu et al. 2025, abstract</a></span></span>.
+underutilisation</span><sup class="sn-ref"><a href="#note-46" title="Fu et al. 2025, abstract">46b</a></sup>.
 Where the models sit is itself a choice: HybridFlow (veRL) observes that
 <span class="claim" src="2409.19256v2#S2.SS3.p4">placing models on
 different devices permits parallel processing but may lead to idle
-GPUs</span><label id="note-114" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Sheng et al. 2024, 2.3. RLHF Characteristics</a></span></span>,
+GPUs</span><label id="note-47" for="sn-127" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sheng et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.19256v2#S2.SS3.p4" target="_blank" rel="noopener" title="Sheng et al. 2024, 2.3. RLHF Characteristics">§2.3, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.19256v2#S8.SS3.p2" target="_blank" rel="noopener" title="Sheng et al. 2024, 8.3. Model Placement">§8.3, ¶2</a></span></span>,
 and in its experiments <span class="claim"
 src="2409.19256v2#S8.SS3.p2">colocating all models on the same devices
 was best from 16 to 64
-GPUs</span><label id="note-115" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S8.SS3.p2" target="_blank" rel="noopener" title="paragraph S8.SS3.p2">Sheng et al. 2024, 8.3. Model Placement</a></span></span>,
+GPUs</span><sup class="sn-ref"><a href="#note-47" title="Sheng et al. 2024, 8.3. Model Placement">47b</a></sup>,
 while separate placements (split or standalone, depending on model size)
 won at 96–128 GPUs. The two phases also want different parallel layouts.
 ReaL <span class="claim" src="2406.14088v2#abstract">adapts the
 parallelisation strategy to each workload during training by
 redistributing
-parameters</span><label id="note-116" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.14088v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Mei et al. 2024, abstract</a></span></span>
+parameters</span><label id="note-48" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.14088v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Mei et al. 2024, abstract</a></span></span>
 between phases. AReaL instead <span class="claim"
 src="2505.24298v5#S4.p1">fully decouples generation and training across
 separate GPU
-clusters</span><label id="note-117" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Fu et al. 2025, Section 4 System Architecture</a></span></span>.
+clusters</span><sup class="sn-ref"><a href="#note-46" title="Fu et al. 2025, Section 4 System Architecture">46c</a></sup>.
 A weight update <span class="claim"
 src="2505.24298v5#S4.SS1.p2">interrupts ongoing generations and loads
 the new
-parameters</span><label id="note-118" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Fu et al. 2025, Section 4.1 System Overview</a></span></span>,
+parameters</span><sup class="sn-ref"><a href="#note-46" title="Fu et al. 2025, Section 4.1 System Overview">46d</a></sup>,
 and a bound
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
 on how many policy versions old a sample may be controls the staleness,
 <span class="claim" src="2505.24298v5#S5.SS1.p1">with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\eta = 0</annotation></semantics></math>
 recovering synchronous
-RL</span><label id="note-119" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Fu et al. 2025, Section 5.1 Staleness-Aware Training</a></span></span>.
+RL</span><sup class="sn-ref"><a href="#note-46" title="Fu et al. 2025, Section 5.1 Staleness-Aware Training">46e</a></sup>.
 It reports <span class="claim" src="2505.24298v5#S1.p6">up to 2.57×
 higher training
-throughput</span><label id="note-120" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Fu et al. 2025, Section 1 Introduction</a></span></span>
+throughput</span><sup class="sn-ref"><a href="#note-46" title="Fu et al. 2025, Section 1 Introduction">46f</a></sup>
 than synchronous systems, and <span class="claim"
 src="2505.24298v5#S7.SS2.p2">end-to-end training time reduced by
-2.77×</span><label id="note-121" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S7.SS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.p2">Fu et al. 2025, Section 7.2 End-to-End Comparison</a></span></span>.
+2.77×</span><sup class="sn-ref"><a href="#note-46" title="Fu et al. 2025, Section 7.2 End-to-End Comparison">46g</a></sup>.
 The 2.77× matches the 1.5B-model row of its results table, where <span
 class="claim" src="2505.24298v5#S7.T1">the synchronous variant of AReaL
 took 41.0 h, AReaL 14.8 h and verl 33.6
-h</span><label id="note-122" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S7.T1" target="_blank" rel="noopener" title="paragraph S7.T1">Fu et al. 2025, Table 1</a></span></span>.
+h</span><sup class="sn-ref"><a href="#note-46" title="Fu et al. 2025, Table 1">46h</a></sup>.
 Against verl on that row the ratio is about 2.3. Distributed RL systems
-are the subject of Part 6 §5.</p>
+are the subject of Part 6
+<a class="lec self" href="#serving-and-rl-orchestration">§5</a>.</p>
 </section>
 <section id="measured-results-by-layer" class="core">
 <h2>6. Measured results by layer</h2>
@@ -1733,7 +1785,8 @@ baseline are not comparable.</p>
 <td style="text-align: left;">+14.82% throughput</td>
 <td style="text-align: left;">Llama 3.1 8B, 128 H100, FSDP</td>
 <td style="text-align: left;">eager FSDP</td>
-<td style="text-align: left;">paper (§2)</td>
+<td style="text-align: left;">paper
+(<a class="lec self" href="#graph-capture-and-operator-fusion">§2</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Graph / kernel</td>
@@ -1762,7 +1815,8 @@ of FlashMLA</td>
 <td style="text-align: left;">RTX 4090, A100, H100, MI300X; MLA decode
 on H100</td>
 <td style="text-align: left;">cuBLAS and equivalents, and FlashMLA</td>
-<td style="text-align: left;">paper (§3)</td>
+<td style="text-align: left;">paper
+(<a class="lec self" href="#kernel-languages">§3</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Kernel</td>
@@ -1928,97 +1982,97 @@ table row against its own synchronous variant)</td>
 src="url_misailo-cs-illinois-edu-papers-neptune-pldi26-pdf#p23">generates
 the fastest kernel in 284 of 320 configurations, with a 1.35× geomean
 speedup over the next best
-compiler</span><label id="note-123" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="paragraph p23">Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 1 INTRODUCTION, ¶18</a></span></span>,
+compiler</span><sup class="sn-ref"><a href="#note-8" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 1 INTRODUCTION">8a</a></sup>,
 but against libraries it <span class="claim"
 src="url_misailo-cs-illinois-edu-papers-neptune-pldi26-pdf#p157">has
 better or equal performance in 101 of 256
-setups</span><label id="note-124" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="paragraph p157">Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 8.2 Neptune vs. Manually Optimized Libraries</a></span></span>.
+setups</span><label id="note-49" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="paragraph p157">Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 8.2 Neptune vs. Manually Optimized Libraries</a></span></span>.
 FlashAttention-4 <span class="claim"
 src="2603.05451v1#S5.SS0.SSS0.Px1.p1">is up to 1.3× faster than cuDNN
 9.13 and up to 2.7× faster than Triton, reaching up to 1613 TFLOPs/s,
 about 71%
-utilisation</span><label id="note-125" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.05451v1#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px1.p1">Zadouri et al. 2026, Section 5 Empirical Evaluation, ‘Benchmarking attention’</a></span></span>,
+utilisation</span><label id="note-50" for="sn-138" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 5 Empirical Evaluation, ‘Benchmarking attention’">§5 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S5.SS1.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 5.1 Forward pass">§5.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.05451v1#S5.F4" target="_blank" rel="noopener" title="Zadouri et al. 2026, Figure 4">Figure 4 (§5)</a></span></span>,
 the forward-pass ranges being <span class="claim"
 src="2603.05451v1#S5.SS1.p1">1.1–1.3× and
-2.1–2.7×</span><label id="note-126" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.05451v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Zadouri et al. 2026, Section 5.1 Forward pass</a></span></span>.
+2.1–2.7×</span><sup class="sn-ref"><a href="#note-50" title="Zadouri et al. 2026, Section 5.1 Forward pass">50b</a></sup>.
 Its authors add that <span class="claim" src="2603.05451v1#S5.F4">newer
 versions of cuDNN have incorporated many of the
-techniques</span><label id="note-127" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.05451v1#S5.F4" target="_blank" rel="noopener" title="paragraph S5.F4">Zadouri et al. 2026, Figure 4</a></span></span>.
+techniques</span><sup class="sn-ref"><a href="#note-50" title="Zadouri et al. 2026, Figure 4">50c</a></sup>.
 FlashInfer reports <span class="claim" src="2501.01005v2#S4.p1">29–69%
 inter-token-latency reduction compared to the Triton
-backend</span><label id="note-128" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.01005v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Ye et al. 2025a, Section 4 Evaluation</a></span></span>,
+backend</span><label id="note-51" for="sn-141" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ye et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.01005v2#S4.p1" target="_blank" rel="noopener" title="Ye et al. 2025a, Section 4 Evaluation">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.01005v2#S4.SS1.p1" target="_blank" rel="noopener" title="Ye et al. 2025a, Section 4.1 End-to-end LLM serving performance">§4.1, ¶1</a></span></span>,
 measured <span class="claim" src="2501.01005v2#S4.SS1.p1">in SGLang
 v0.3.4 against its Triton attention
-backend</span><label id="note-129" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.01005v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Ye et al. 2025a, Section 4.1 End-to-end LLM serving performance</a></span></span>.
+backend</span><sup class="sn-ref"><a href="#note-51" title="Ye et al. 2025a, Section 4.1 End-to-end LLM serving performance">51b</a></sup>.
 GSPMD <span class="claim" src="2105.04663v2#abstract">achieves 50% to
 62% compute utilisation on up to 2048 Cloud TPUv3
-cores</span><sup class="sn-ref"><a href="#note-56" title="Same source as note 56">56</a></sup>,
+cores</span><sup class="sn-ref"><a href="#note-26" title="Xu et al. 2021, abstract">26a</a></sup>,
 though the body gives <span class="claim"
 src="2105.04663v2#S5.SS1.SSS0.Px2.p3">47.5% for the 512B
-configuration</span><label id="note-130" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#S5.SS1.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px2.p3">Xu et al. 2021, 5.1. Dense Transformer language model, ‘Performance experiments’</a></span></span>.
+configuration</span><label id="note-52" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#S5.SS1.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px2.p3">Xu et al. 2021, 5.1. Dense Transformer language model, ‘Performance experiments’</a></span></span>.
 TorchTitan reports <span class="claim"
 src="2410.06511v3#abstract">accelerations from 65.08% on Llama 3.1 8B at
 128 GPUs (1D) to 30% on 405B at 512 GPUs
-(3D)</span><label id="note-131" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liang et al. 2024, abstract</a></span></span>,
+(3D)</span><label id="note-53" for="sn-145" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.06511v3#abstract" target="_blank" rel="noopener" title="Liang et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.06511v3#S3.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2024, Section 3.2 Performance">§3.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.06511v3#A2.SS1.p2" target="_blank" rel="noopener" title="Liang et al. 2024, B.1 Fully Sharded Data Parallel">Appendix 2.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2410.06511v3#S2.SS3.SSS1.p2" target="_blank" rel="noopener" title="Liang et al. 2024, Section 2.3 Production ready training, ‘2.3.1 Scalable and efficient Distributed Checkpoi…">§2.3.1, ¶2</a></span></span>,
 where <span class="claim" src="2410.06511v3#S3.SS2.p1">the baseline
 always includes all previous
-techniques</span><label id="note-132" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Liang et al. 2024, Section 3.2 Performance</a></span></span>.
+techniques</span><sup class="sn-ref"><a href="#note-53" title="Liang et al. 2024, Section 3.2 Performance">53b</a></sup>.
 <span class="claim" src="2410.06511v3#A2.SS1.p2">FSDP2 records an
 average of 7% lower GPU memory than FSDP1 on Llama 2
-7B</span><label id="note-133" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#A2.SS1.p2" target="_blank" rel="noopener" title="paragraph A2.SS1.p2">Liang et al. 2024, B.1 Fully Sharded Data Parallel</a></span></span>,
+7B</span><sup class="sn-ref"><a href="#note-53" title="Liang et al. 2024, B.1 Fully Sharded Data Parallel">53c</a></sup>,
 and asynchronous checkpointing <span class="claim"
 src="2410.06511v3#S2.SS3.SSS1.p2">reduces the checkpointing overhead by
 5–15× compared to synchronous distributed checkpointing for Llama 3.1
-8B</span><label id="note-134" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.SS3.SSS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS1.p2">Liang et al. 2024, Section 2.3 Production ready training, ‘2.3.1 Scalable and efficient Distributed Checkpoi…</a></span></span>.
+8B</span><sup class="sn-ref"><a href="#note-53" title="Liang et al. 2024, Section 2.3 Production ready training, ‘2.3.1 Scalable and efficient Distributed Checkpoi…">53d</a></sup>.
 HyperParallel-FSDP’s <span class="claim"
 src="2609.21594v1#S7.SS3.SSS0.Px1.p1">mean step time drops from 3.720 s
 to 2.614 s
-(−29.7%)</span><sup class="sn-ref"><a href="#note-80" title="Same source as note 80">80</a></sup>
+(−29.7%)</span><sup class="sn-ref"><a href="#note-31" title="Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…">31e</a></sup>
 against FSDP2, and its authors <span class="claim"
 src="2609.21594v1#S7.p1">do not perform per-component
-ablations</span><label id="note-135" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Sun et al. 2026, 7. Evaluation</a></span></span>.
+ablations</span><label id="note-54" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Sun et al. 2026, 7. Evaluation</a></span></span>.
 TileLink <span class="claim" src="2503.20313v3#S7.SS3.p1">achieves a
 1.32× speedup over the PyTorch baselines on
-average</span><label id="note-136" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20313v3#S7.SS3.p1" target="_blank" rel="noopener" title="paragraph S7.SS3.p1">Zheng et al. 2025a, Section 7.3 End-to-End Evaluation</a></span></span>
+average</span><label id="note-55" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.20313v3#S7.SS3.p1" target="_blank" rel="noopener" title="paragraph S7.SS3.p1">Zheng et al. 2025a, Section 7.3 End-to-End Evaluation</a></span></span>
 end to end. Megatron-LM <span class="claim"
 src="1909.08053v4#abstract">sustains 15.1 PetaFLOPs with 76% scaling
 efficiency compared with a single-GPU baseline of 39
-TeraFLOPs</span><sup class="sn-ref"><a href="#note-46" title="Same source as note 46">46</a></sup>
+TeraFLOPs</span><sup class="sn-ref"><a href="#note-20" title="Shoeybi et al. 2019, abstract">20d</a></sup>
 on <span class="claim" src="1909.08053v4#A2.SS1.p1">512 GPUs as 8-way
 model parallelism and 64-way data
-parallelism</span><label id="note-137" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.08053v4#A2.SS1.p1" target="_blank" rel="noopener" title="paragraph A2.SS1.p1">Shoeybi et al. 2019, B.1 Hybrid Model and Data Parallelism</a></span></span>.
+parallelism</span><label id="note-56" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.08053v4#A2.SS1.p1" target="_blank" rel="noopener" title="paragraph A2.SS1.p1">Shoeybi et al. 2019, B.1 Hybrid Model and Data Parallelism</a></span></span>.
 The SC’21 system <span class="claim" src="2104.04473v5#abstract">trains
 a 1-trillion-parameter model at 502 petaFLOP/s on 3072 GPUs, 52% of
 theoretical peak per
-GPU</span><label id="note-138" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Narayanan et al. 2021, abstract</a></span></span>.
+GPU</span><label id="note-57" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Narayanan et al. 2021, abstract</a></span></span>.
 FSDP <span class="claim" src="2304.11277v2#S5.SS4.p5">achieved more than
 173 and 186 TFLOPS per GPU with batch sizes 1 and
-2</span><label id="note-139" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S5.SS4.p5" target="_blank" rel="noopener" title="paragraph S5.SS4.p5">Zhao et al. 2023, 5.4. Efficient Training for Large Models</a></span></span>
+2</span><label id="note-58" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S5.SS4.p5" target="_blank" rel="noopener" title="paragraph S5.SS4.p5">Zhao et al. 2023, 5.4. Efficient Training for Large Models</a></span></span>
 on the 175B model. ZeRO’s headline, <span class="claim"
 src="1910.02054v3#Sx1.p2">over 100B parameters with super-linear speedup
 on 400 GPUs at 15
-Petaflops</span><label id="note-140" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#Sx1.p2" target="_blank" rel="noopener" title="paragraph Sx1.p2">Rajbhandari et al. 2019, abstract</a></span></span>,
+Petaflops</span><label id="note-59" for="sn-156" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajbhandari et al. 2019</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1910.02054v3#Sx1.p2" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, abstract">unnumbered section 1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1910.02054v3#S10.p1" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 10 Implementation and Evaluation">§10, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/1910.02054v3#S1.p13" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 1 Extended Introduction">§1, ¶13</a></span></span>,
 comes from a system that <span class="claim"
 src="1910.02054v3#S10.p1">implements only a subset: partitioning of
 optimizer states and gradients, plus
-ZeRO-R</span><label id="note-141" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S10.p1" target="_blank" rel="noopener" title="paragraph S10.p1">Rajbhandari et al. 2019, Section 10 Implementation and Evaluation</a></span></span>
+ZeRO-R</span><sup class="sn-ref"><a href="#note-59" title="Rajbhandari et al. 2019, Section 10 Implementation and Evaluation">59b</a></sup>
 (ZeRO-R being its reduction of the remaining memory: <span class="claim"
 src="1910.02054v3#S1.p13">activation
-partitioning</span><label id="note-142" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p13" target="_blank" rel="noopener" title="paragraph S1.p13">Rajbhandari et al. 2019, Section 1 Extended Introduction</a></span></span>,
+partitioning</span><sup class="sn-ref"><a href="#note-59" title="Rajbhandari et al. 2019, Section 1 Extended Introduction">59c</a></sup>,
 temporary buffers and fragmentation), not the parameter partitioning
 that FSDP builds on. SGLang <span class="claim"
 src="2312.07104v2#S6.SS2.p1">improves throughput by up to 6.4× and
 reduces latency by up to
-3.7×</span><label id="note-143" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S6.SS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.p1">Zheng et al. 2023, Section 6.2 End-to-End Performance</a></span></span>,
+3.7×</span><label id="note-60" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S6.SS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.p1">Zheng et al. 2023, Section 6.2 End-to-End Performance</a></span></span>,
 and HybridFlow reports <span class="claim"
 src="2409.19256v2#S1.p12">1.53× to 20.57× over state-of-the-art RLHF
-systems</span><label id="note-144" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S1.p12" target="_blank" rel="noopener" title="paragraph S1.p12">Sheng et al. 2024, 1. Introduction</a></span></span>.</p>
+systems</span><label id="note-61" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S1.p12" target="_blank" rel="noopener" title="paragraph S1.p12">Sheng et al. 2024, 1. Introduction</a></span></span>.</p>
 <p><strong>Numbers not discussed here.</strong> The PyTorch 2 and Triton
 papers’ own measurements are not quoted (see the trail). The Dynamo
 blog’s start-up figure of <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-1-production-ready#p24">up
 to 7× faster model loading for DeepSeek v3 on
-H200</span><label id="note-145" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/" target="_blank" rel="noopener" title="paragraph p24">How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Product, Accelerating inference startup by 7x with Dynamo ModelExpress, ¶6</a></span></span>
+H200</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>
 is a vendor statement without a stated baseline and covers weight
 loading only.</p>
 </section>
@@ -2060,37 +2114,41 @@ dominate the step. CUDA graphs address this by replaying a recorded
 launch sequence. RL systems trade synchrony for throughput by decoupling
 generation from training.</li>
 <li>The measured gains at each layer are large but setting-specific:
-each comes with a model, a hardware generation, and a baseline that §6
-lists. Several widely repeated numbers rest on one paper, a vendor
-document, or a source whose own measurements are not discussed
-here.</li>
+each comes with a model, a hardware generation, and a baseline that
+<a class="lec self" href="#measured-results-by-layer">§6</a> lists.
+Several widely repeated numbers rest on one paper, a vendor document, or
+a source whose own measurements are not discussed here.</li>
 </ul>
 </section>
 <section id="open-questions" class="core">
 <h2>8. Open questions</h2>
 <ul>
 <li><strong>Portability of fast kernels.</strong> Each GPU generation
-has required new hand-written attention kernels (§3). Can tile languages
-or fusion compilers keep within a few percent of hand-written kernels on
-a new generation from its first year, rather than after the libraries
-catch up?</li>
+has required new hand-written attention kernels
+(<a class="lec self" href="#kernel-languages">§3</a>). Can tile
+languages or fusion compilers keep within a few percent of hand-written
+kernels on a new generation from its first year, rather than after the
+libraries catch up?</li>
 <li><strong>Automatic fusion beyond attention.</strong> Neptune derives
 FlashAttention-like kernels from schedule templates and Mirage searches
 for fused kernels. How far do these methods reach for operators no one
 has hand-fused yet, and at what compile-time cost?</li>
 <li><strong>The price of declarative parallelism.</strong> The
 per-operator overhead of sharded tensors in eager frameworks has been
-measured only inside one system (§4). A controlled comparison of
-DTensor-based, statically planned, and whole-graph-compiled runtimes on
-the same model and hardware is missing.</li>
+measured only inside one system
+(<a class="lec self" href="#the-distributed-runtime">§4</a>). A
+controlled comparison of DTensor-based, statically planned, and
+whole-graph-compiled runtimes on the same model and hardware is
+missing.</li>
 <li><strong>Where communication belongs.</strong> Fusing collectives
 into compute kernels (TileLink, FLUX) crosses the kernel and runtime
 layers. Which layer should own overlap decisions as models mix dense,
 expert-parallel, and sequence-parallel communication?</li>
 <li><strong>Host overhead in serving.</strong> CUDA graphs need static
-shapes and fixed memory addresses (§5). How much of the remaining
-per-step host time in decode comes from scheduling, sampling, and
-Python, and which layer should remove it?</li>
+shapes and fixed memory addresses
+(<a class="lec self" href="#serving-and-rl-orchestration">§5</a>). How
+much of the remaining per-step host time in decode comes from
+scheduling, sampling, and Python, and which layer should remove it?</li>
 <li><strong>Asynchrony and correctness in RL.</strong> Asynchronous RL
 systems gain throughput by training on slightly stale rollouts. How much
 staleness is harmless, and how does it interact with the numerical
@@ -2159,14 +2217,15 @@ operator).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow><mo>*</mo></msubsup><mo>=</mo><mn>5</mn><mo>⋅</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><mo>×</mo><mn>3</mn><mo>⋅</mo><msup><mn>10</mn><mn>12</mn></msup><mi>/</mi><mn>4</mn><mo>=</mo><mn>3.75</mn></mrow><annotation encoding="application/x-tex">n_{\mathrm{el}}^{*} = 5\cdot10^{-6}\times3\cdot10^{12}/4 = 3.75</annotation></semantics></math>
 million elements. The decode tensor has 65,536 elements, about 57 times
 fewer, so each operator is launch-bound. Fusion helps by cutting
-launches from five to one (25.4 µs to 5.09 µs in the model of §2), but
-the fused kernel’s time is still almost all launch. Removing host launch
-time (graph replay of the fused kernel) approaches, in this model, the
-87 ns memory bound. Real kernels keep a device-side start latency that
-the model omits, and a graph of the five unfused kernels would still run
-five kernels. For the whole decode step, the weight reads (537 µs per
-block on one GPU) dominate unless the model is small or split many
-ways.</li>
+launches from five to one (25.4 µs to 5.09 µs in the model of
+<a class="lec self" href="#graph-capture-and-operator-fusion">§2</a>),
+but the fused kernel’s time is still almost all launch. Removing host
+launch time (graph replay of the fused kernel) approaches, in this
+model, the 87 ns memory bound. Real kernels keep a device-side start
+latency that the model omits, and a graph of the five unfused kernels
+would still run five kernels. For the whole decode step, the weight
+reads (537 µs per block on one GPU) dominate unless the model is small
+or split many ways.</li>
 <li>The softmax needs a row maximum and sum before outputs can be
 written, a loop-carried dependency that rule-based fusion cannot break
 without holding a full row of scores per query before normalising.
@@ -2220,6 +2279,7 @@ is synchronous.</li>
 </section>
 
 
+<nav class="lecnav"><span class="prev"><a class="lec" href="../f1-2-machine-model/index.html">← Lecture 1.2: Accelerators and fabrics as the machine model</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Measuring delivered performance and correctness →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol><li><span>Amey Agrawal, Nitin Kedia, Jayashree Mohan, Ashish Panwar, Nipun Kwatra, Bhargav Gulavani, Ramachandran Ramjee, Alexey Tumanov. </span>Vidur: A Large-Scale Simulation Framework For LLM Inference. <a href="https://arxiv.org/abs/2405.05465" rel="noopener">https://arxiv.org/abs/2405.05465</a></li><li><span>ai-dynamo/modelexpress. </span><a href="https://github.com/ai-dynamo/modelexpress" rel="noopener">https://github.com/ai-dynamo/modelexpress</a></li><li><span>Li-Wen Chang, Wenlei Bao, Qi Hou, Chengquan Jiang, Ningxin Zheng, Yinmin Zhong, Xuanrun Zhang, Zuquan Song, Chengji Yao, Ziheng Jiang, Haibin Lin, Xin Jin, Xin Liu. </span>FLUX: Fast Software-based Communication Overlap On GPUs Through Kernel Fusion. <a href="https://arxiv.org/abs/2406.06858" rel="noopener">https://arxiv.org/abs/2406.06858</a></li><li><span>Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, Christopher Ré. </span>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. <a href="https://arxiv.org/abs/2205.14135" rel="noopener">https://arxiv.org/abs/2205.14135</a></li><li><span>Wei Fu, Jiaxuan Gao, Xujie Shen, Chen Zhu, Zhiyu Mei, Chuyi He, Shusheng Xu, Guo Wei, Jun Mei, Jiashu Wang, Tongkai Yang, Binhang Yuan, Yi Wu. </span>AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning. <a href="https://arxiv.org/abs/2505.24298" rel="noopener">https://arxiv.org/abs/2505.24298</a></li><li><span>Trevor Gale, Deepak Narayanan, Cliff Young, Matei Zaharia. </span>MegaBlocks: Efficient Sparse Training with Mixture-of-Experts. <a href="https://arxiv.org/abs/2211.15841" rel="noopener">https://arxiv.org/abs/2211.15841</a></li><li><span>How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Product. </span>How NVIDIA Dynamo 1.0 Powers Multi-Node Inference at Production Scale. <a href="https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/" rel="noopener">https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/</a></li><li><span>Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, Ion Stoica. </span>Efficient Memory Management for Large Language Model Serving with PagedAttention. <a href="https://arxiv.org/abs/2309.06180" rel="noopener">https://arxiv.org/abs/2309.06180</a></li><li><span>Wanchao Liang, Tianyu Liu, Less Wright, Will Constable, Andrew Gu, Chien-Chin Huang, Iris Zhang, Wei Feng, Howard Huang, Junjie Wang, Sanket Purandare, Gokul Nadathur, Stratos Idreos. </span>TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training. <a href="https://arxiv.org/abs/2410.06511" rel="noopener">https://arxiv.org/abs/2410.06511</a></li><li><span>Zhiyu Mei, Wei Fu, Kaiwei Li, Guangju Wang, Huanchen Zhang, Yi Wu. </span>ReaL: Efficient RLHF Training of Large Language Models with Parameter Reallocation. <a href="https://arxiv.org/abs/2406.14088" rel="noopener">https://arxiv.org/abs/2406.14088</a></li><li><span>Mirage: A Multi-Level Superoptimizer for Tensor Programs. </span><a href="https://www.usenix.org/conference/osdi25/presentation/wu-mengdi" rel="noopener">https://www.usenix.org/conference/osdi25/presentation/wu-mengdi</a></li><li><span>Deepak Narayanan, Mohammad Shoeybi, Jared Casper, Patrick LeGresley, Mostofa Patwary, Vijay Anand Korthikanti, Dmitri Vainbrand, Prethvi Kashinkunti, Julie Bernauer, Bryan Catanzaro, Amar Phanishayee, Matei Zaharia. </span>Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM. <a href="https://arxiv.org/abs/2104.04473" rel="noopener">https://arxiv.org/abs/2104.04473</a></li><li><span>Neptune: Advanced ML Operator Fusion for Locality and Parall. </span>Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs. <a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" rel="noopener">https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf</a></li><li><span>NVIDIA 2022, Hopper architecture post. </span>NVIDIA Hopper Architecture In-Depth. <a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/" rel="noopener">https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/</a></li><li><span>Penghui Qi, Xinyi Wan, Guangxing Huang, Min Lin. </span>Zero Bubble Pipeline Parallelism. <a href="https://arxiv.org/abs/2401.10241" rel="noopener">https://arxiv.org/abs/2401.10241</a></li><li><span>Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He. </span>ZeRO: Memory Optimizations Toward Training Trillion Parameter Models. <a href="https://arxiv.org/abs/1910.02054" rel="noopener">https://arxiv.org/abs/1910.02054</a></li><li><span>Jay Shah, Ganesh Bikshandi, Ying Zhang, Vijay Thakkar, Pradeep Ramani, Tri Dao. </span>FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision. <a href="https://arxiv.org/abs/2407.08608" rel="noopener">https://arxiv.org/abs/2407.08608</a></li><li><span>Guangming Sheng, Chi Zhang, Zilingfeng Ye, Xibin Wu, Wang Zhang, Ru Zhang, Yanghua Peng, Haibin Lin, Chuan Wu. </span>HybridFlow: A Flexible and Efficient RLHF Framework. <a href="https://arxiv.org/abs/2409.19256" rel="noopener">https://arxiv.org/abs/2409.19256</a></li><li><span>Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, Bryan Catanzaro. </span>Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism. <a href="https://arxiv.org/abs/1909.08053" rel="noopener">https://arxiv.org/abs/1909.08053</a></li><li><span>Twinkll Sisodia. </span>From Inference Engine to Inference Control Plane: Connecting vLLM, llm-d, and the Evolution of Efficient Distributed LLM Serving. <a href="https://arxiv.org/abs/2609.23130" rel="noopener">https://arxiv.org/abs/2609.23130</a></li><li><span>Benjamin F. Spector, Simran Arora, Aaryan Singhal, Daniel Y. Fu, Christopher Ré. </span>ThunderKittens: Simple, Fast, and Adorable AI Kernels. <a href="https://arxiv.org/abs/2410.20399" rel="noopener">https://arxiv.org/abs/2410.20399</a></li><li><span>Mo Sun, Yifan Yao, Yanwei Liu, Luobin Liu, Zhenzhang Yang, Kaisheng Wang, Xiangyu Meng, Chen Li, Xizheng Pang, Huilan Li, Xinglei Xu, Yushi Cui, Xinyao Lin, Kaiqi Chen, Jie Zhang, Zeke Wang, Teng Su. </span>HyperParallel-FSDP: Topology-Aware Fully Sharded Training with Layout-Driven Muon on Ascend SuperPods. <a href="https://arxiv.org/abs/2609.21594" rel="noopener">https://arxiv.org/abs/2609.21594</a></li><li><span>Lei Wang, Yu Cheng, Yining Shi, Zhengju Tang, Zhiwen Mo, Wenhao Xie, Lingxiao Ma, Yuqing Xia, Jilong Xue, Fan Yang, Zhi Yang. </span>TileLang: A Composable Tiled Programming Model for AI Systems. <a href="https://arxiv.org/abs/2504.17577" rel="noopener">https://arxiv.org/abs/2504.17577</a></li><li><span>Yuanzhong Xu, HyoukJoong Lee, Dehao Chen, Blake Hechtman, Yanping Huang, Rahul Joshi, Maxim Krikun, Dmitry Lepikhin, Andy Ly, Marcello Maggioni, Ruoming Pang, Noam Shazeer, Shibo Wang, Tao Wang, Yonghui Wu, Zhifeng Chen. </span>GSPMD: General and Scalable Parallelization for ML Computation Graphs. <a href="https://arxiv.org/abs/2105.04663" rel="noopener">https://arxiv.org/abs/2105.04663</a></li><li><span>Zihao Ye, Lequn Chen, Ruihang Lai, Wuwei Lin, Yineng Zhang, Stephanie Wang, Tianqi Chen, Baris Kasikci, Vinod Grover, Arvind Krishnamurthy, Luis Ceze. </span>FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving. <a href="https://arxiv.org/abs/2501.01005" rel="noopener">https://arxiv.org/abs/2501.01005</a></li><li><span>Ted Zadouri, Markus Hoehnerbach, Jay Shah, Timmy Liu, Vijay Thakkar, Tri Dao. </span>FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling. <a href="https://arxiv.org/abs/2603.05451" rel="noopener">https://arxiv.org/abs/2603.05451</a></li><li><span>Hengrui Zhang, August Ning, Rohan Prabhakar, David Wentzlaff. </span>A Hardware Evaluation Framework for Large Language Model Inference. <a href="https://arxiv.org/abs/2312.03134" rel="noopener">https://arxiv.org/abs/2312.03134</a></li><li><span>Yanli Zhao, Andrew Gu, Rohan Varma, Liang Luo, Chien-Chin Huang, Min Xu, Less Wright, Hamid Shojanazeri, Myle Ott, Sam Shleifer, Alban Desmaison, Can Balioglu, Pritam Damania, Bernard Nguyen, Geeta Chauhan, Yuchen Hao, Ajit Mathews, Shen Li. </span>PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel. <a href="https://arxiv.org/abs/2304.11277" rel="noopener">https://arxiv.org/abs/2304.11277</a></li><li><span>Lianmin Zheng, Zhuohan Li, Hao Zhang, Yonghao Zhuang, Zhifeng Chen, Yanping Huang, Yida Wang, Yuanzhong Xu, Danyang Zhuo, Eric P. Xing, Joseph E. Gonzalez, Ion Stoica. </span>Alpa: Automating Inter- and Intra-Operator Parallelism for Distributed Deep Learning. <a href="https://arxiv.org/abs/2201.12023" rel="noopener">https://arxiv.org/abs/2201.12023</a></li><li><span>Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, Chuyue Sun, Jeff Huang, Cody Hao Yu, Shiyi Cao, Christos Kozyrakis, Ion Stoica, Joseph E. Gonzalez, Clark Barrett, Ying Sheng. </span>SGLang: Efficient Execution of Structured Language Model Programs. <a href="https://arxiv.org/abs/2312.07104" rel="noopener">https://arxiv.org/abs/2312.07104</a></li><li><span>Size Zheng, Jin Fang, Xuegui Zheng, Qi Hou, Wenlei Bao, Ningxin Zheng, Ziheng Jiang, Dongyang Wang, Jianxi Ye, Haibin Lin, Li-Wen Chang, Xin Liu. </span>TileLink: Generating Efficient Compute-Communication Overlapping Kernels using Tile-Centric Primitives. <a href="https://arxiv.org/abs/2503.20313" rel="noopener">https://arxiv.org/abs/2503.20313</a></li></ol></section></article></main>
 <script>(()=>{var ce=Object.defineProperty;var ae=(e,t)=>{for(var n in t)ce(e,n,{get:t[n],enumerable:!0})};var q={};ae(q,{mount:()=>pe});var X=(e,t)=>2*t*e,T=(e,t,n,s)=>(s?1:e)*X(t,n);function F(e,t,{e:n=2,P:s=1e15,B:o=3e12,flopsPerEl:a=1,tLaunch:u=5e-6}={},p="unfused"){let i=p==="unfused"?e:1,l=(p==="unfused"?1:e)*a*t,d=X(t,n),c=i*Math.max(l/s,d/o),f=p==="fused-nolaunch"?0:i*u;return{t:c+f,tDev:c,tHost:f}}var Y=(e,t,n)=>e*t/(2*n),U=(e,t)=>e*t,V=(e,t,n)=>e*t*n,A={e:2,P:1e15,B:3e12,flopsPerEl:1,tLaunch:5e-6,nOp:5,h:8192,bDecode:8,bTrain:8,s:4096},ie=e=>12*e*e,le=(e,t=2,n=1)=>ie(e)*t/n,de=(e,t,n=2,s=1)=>le(e,n,s)/t;var ue=(e,t)=>e*t;function N(e,t,n,s,{e:o=2,t:a=1}={}){let u=de(e,t,o,a),p=ue(n,s);return{dev:u,host:p,serial:u+p,overlapped:Math.max(u,p),hostShareSerial:p/(u+p),exposedHostOverlapped:Math.max(0,p-u),deviceIdleOverlapped:Math.max(0,1-u/p)}}function L(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function z(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let n;window.addEventListener("resize",()=>{clearTimeout(n),n=setTimeout(e,120)})}function g(e,t={},...n){let s=document.createElement(e);for(let[o,a]of Object.entries(t))o==="class"?s.className=a:o.startsWith("on")?s.addEventListener(o.slice(2),a):a!==!1&&a!=null&&s.setAttribute(o,a===!0?"":a);for(let o of n.flat())o!=null&&s.append(o.nodeType?o:document.createTextNode(o));return s}function P(e,t,{min:n,max:s,step:o,value:a,fmt:u=i=>i},p){let i=g("output",{for:e},u(a)),m=g("input",{type:"range",id:e,min:n,max:s,step:o,value:a});return m.addEventListener("input",()=>{i.textContent=u(+m.value),p(+m.value)}),{el:g("label",{class:"ctl",for:e},g("span",{class:"ctl-name"},t),m,i),input:m,value:()=>+m.value}}var b=e=>{let[t,n]=e>=.001?[e*1e3," ms"]:e>=1e-6?[e*1e6," \xB5s"]:[e*1e9," ns"],s=t.toPrecision(3);return(s.includes(".")?s.replace(/\.?0+$/,""):s)+n},M=e=>e>=2**30?+(e/2**30).toFixed(2)+" GiB":e>=2**20?+(e/2**20).toFixed(2)+" MiB":(e/2**10).toFixed(0)+" KiB",I=e=>e>=1e6?(e/1e6).toFixed(e>=1e7?0:1)+"M":e>=1e3?(e/1e3).toFixed(0)+"k":String(e);function pe(e){let t={nOp:A.nOp,tL:A.tLaunch*1e6,B:A.B/1e12},n="http://www.w3.org/2000/svg",s=document.createElementNS(n,"svg");s.setAttribute("role","img"),s.style.width="100%",s.style.display="block";let o=g("div",{class:"fig-readout"}),a=P("fus-n","operators in the chain, n_op",{min:1,max:10,step:1,value:t.nOp},l=>{t.nOp=l,m()}),u=P("fus-l","launch time per kernel, t_launch",{min:1,max:20,step:1,value:t.tL,fmt:l=>l+" \xB5s"},l=>{t.tL=l,m()}),p=P("fus-b","HBM bandwidth, B",{min:1,max:8,step:.5,value:t.B,fmt:l=>l+" TB/s"},l=>{t.B=l,m()});u.el.dataset.minLevel="2",p.el.dataset.minLevel="3",e.append(g("div",{class:"fig-panel"},s,o),g("div",{class:"controls"},a.el,u.el,p.el));function i(l,d,c){let f=document.createElementNS(n,l);for(let[B,x]of Object.entries(d))f.setAttribute(B,x);return c!=null&&(f.textContent=c),s.append(f),f}function m(){s.replaceChildren();let l=e.clientWidth||640,d=Math.round(Math.min(380,l*.55));s.setAttribute("viewBox",`0 0 ${l} ${d}`),s.style.height=d+"px";let c={...A,tLaunch:t.tL*1e-6,B:t.B*1e12},f=58,B=12,x=14,v=40,E=3,C=10,R=-8,_=-1,y=r=>f+(Math.log10(r)-E)/(C-E)*(l-f-B),$=r=>x+(1-(Math.log10(r)-R)/(_-R))*(d-x-v);for(let r=E;r<=C;r++)i("line",{x1:y(10**r),x2:y(10**r),y1:x,y2:d-v,stroke:L("--rule")}),i("text",{x:y(10**r),y:d-v+14,"text-anchor":"middle",class:"axis"},"10"+String(r).split("").map(h=>"\u2070\xB9\xB2\xB3\u2074\u2075\u2076\u2077\u2078\u2079"[+h]).join(""));let Z={"-8":"10 ns","-7":"100 ns","-6":"1 \xB5s","-5":"10 \xB5s","-4":"100 \xB5s","-3":"1 ms","-2":"10 ms","-1":"100 ms"};for(let r=R;r<=_;r++)i("line",{x1:f,x2:l-B,y1:$(10**r),y2:$(10**r),stroke:L("--rule")}),i("text",{x:f-6,y:$(10**r)+3,"text-anchor":"end",class:"axis"},Z[r]);i("text",{x:(f+l-B)/2,y:d-6,"text-anchor":"middle",class:"axis"},"elements per tensor, n_el (BF16), log scale"),i("text",{x:12,y:(x+d-v)/2,"text-anchor":"middle",class:"axis",transform:`rotate(-90 12 ${(x+d-v)/2})`},"time of the chain, log scale");let O=Y(c.tLaunch,c.B,c.e);i("line",{x1:y(O),x2:y(O),y1:x,y2:d-v,stroke:L("--muted"),"stroke-dasharray":"3 3"}),i("text",{x:y(O)+4,y:x+10,class:"axis"},"launch time = memory time per operator");let ee=[["unfused",L("--erase"),`unfused: ${t.nOp} kernels`],["fused",L("--decay"),"fused: 1 kernel"],["fused-nolaunch",L("--write"),"fused, no launch time"]];for(let[r,h,te]of ee){let G="",W=!1;for(let D=0;D<=200;D++){let H=10**(E+D/200*(C-E)),se=F(t.nOp,H,c,r).t,K=$(se);if(K>d-v){W=!1;continue}let re=Math.max(x,K);G+=(W?"L":"M")+y(H).toFixed(1)+" "+re.toFixed(1),W=!0}i("path",{d:G,fill:"none",stroke:h,"stroke-width":r==="fused-nolaunch"?1.5:2,"stroke-dasharray":r==="fused-nolaunch"?"5 3":"none"});let j={unfused:10**3.3,fused:10**3.3,"fused-nolaunch":10**6.4}[r],ne={unfused:-6,fused:14,"fused-nolaunch":14}[r],oe=F(t.nOp,j,c,r).t;i("text",{x:y(j)+2,y:Math.max(x+10,Math.min(d-v-18,$(oe)+ne)),"text-anchor":"start",class:"axis",fill:h},te)}let w=U(c.bDecode,c.h),k=V(c.bTrain,c.s,c.h);for(let[r,h]of[[w,"decode step"],[k,"training micro-batch"]])i("line",{x1:y(r),x2:y(r),y1:d-v-6,y2:d-v,stroke:L("--read"),"stroke-width":2}),i("text",{x:y(r),y:d-v-9,"text-anchor":"middle",class:"axis strong"},h);let S=(r,h)=>F(t.nOp,r,c,h).t;o.replaceChildren(g("p",{},`Decode step (${I(w)} elements, ${M(2*w)} per tensor): unfused ${b(S(w,"unfused"))} (moving ${M(T(t.nOp,w,2,!1))}), fused ${b(S(w,"fused"))} (${M(T(t.nOp,w,2,!0))}), fused with no launch time ${b(S(w,"fused-nolaunch"))}. Training micro-batch (${I(k)} elements, ${M(2*k)} per tensor): unfused ${b(S(k,"unfused"))} (moving ${M(T(t.nOp,k,2,!1))}), fused ${b(S(k,"fused"))} (${M(T(t.nOp,k,2,!0))}).`),g("p",{"data-min-level":"2"},(()=>{let r=N(c.h,c.B,20,c.tLaunch),h=N(c.h,c.B,20,c.tLaunch,{t:8});return`Whole decode step of one block (weights read once; 20 kernels assumed): one GPU, ${b(r.serial)} if launches and device work are serial, ${b(r.overlapped)} if they overlap; tensor-parallel degree 8, ${b(h.serial)} serial, ${b(h.overlapped)} overlapped (${h.host>h.dev?"host-bound":"memory-bound"}).`})()),g("p",{"data-min-level":"2"},`Crossover at n_el = t_launch\xB7B/(2e) = ${I(Math.round(O))} elements. Assumed: B = ${t.B} TB/s, t_launch = ${t.tL} \xB5s, 1 FLOP per element per operator, P = 1 PFLOP/s (never binding here), one read and one write per operator.`)),s.setAttribute("aria-label",o.textContent)}m(),z(m)}var me={fusion:q},fe={1:"Intuition",2:"Mechanism",3:"Research"},J="frontier-level";function Q(e,t=!0){document.documentElement.dataset.level=e;for(let n of document.querySelectorAll(".depth button"))n.setAttribute("aria-pressed",String(n.dataset.level===String(e)));for(let n of document.querySelectorAll("details.deep"))n.open=e===3;if(t)try{localStorage.setItem(J,String(e))}catch{}}function he(){let e=2;try{let t=+localStorage.getItem(J);fe[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>Q(+t.dataset.level));Q(e,!1)}function xe(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=me[e.dataset.widget];if(!t)continue;let n=document.createElement("div");n.className="widget",e.prepend(n);try{t.mount(n,{variant:e.dataset.variant})}catch(s){n.textContent="This figure could not be drawn.",console.error(s)}}}function ve(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,n=o=>{e.textContent=o.dataset.def,e.hidden=!1;let a=o.getBoundingClientRect(),u=Math.min(320,window.innerWidth-32);e.style.width=u+"px",e.style.left=Math.max(16,Math.min(a.left+window.scrollX,window.scrollX+window.innerWidth-u-16))+"px",e.style.top=a.bottom+window.scrollY+6+"px",o.setAttribute("aria-describedby","term-pop")},s=o=>{t||(e.hidden=!0,o?.removeAttribute("aria-describedby"))};for(let o of document.querySelectorAll(".term"))o.addEventListener("mouseenter",()=>n(o)),o.addEventListener("mouseleave",()=>s(o)),o.addEventListener("focus",()=>n(o)),o.addEventListener("blur",()=>{t=null,s(o)}),o.addEventListener("click",a=>{a.stopPropagation(),t=t===o?null:o,t?n(o):s(o)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",o=>{o.key==="Escape"&&(t=null,e.hidden=!0)})}he();ve();xe();})();
 </script>
@@ -2322,6 +2382,6 @@ is synchronous.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.7 · 2026-12-08 · 160 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-09 · 160 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Multi-fidelity models, uncertainty intervals, error composition, cross-layer coupling and failure modes in thrombosis modelling
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t5-fidelity-uncertainty/ · Version 0.12 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t5-fidelity-uncertainty/ · Version 0.13 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Meng and Karniadakis 2019, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 75 minutes at the default depth. This lecture closes the methods part of the series and builds on lectures 1 to 4 (the five layers, surrogates and operators, physics in the loss, constitutive and geometric learning). It assumes deep learning but no fluid mechanics, coagulation biology, or statistics beyond quantiles.*
