@@ -1,6 +1,6 @@
 # Watching outputs in production: telemetry, semantic uncertainty, and incident diagnosis
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-4-production-monitoring/ · Version 0.8 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-4-production-monitoring/ · Version 0.9 (2026-12-10) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [safeguard.sh 2026, GenAI conventions explainer, Worked example: token usage arithmetic], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 45 minutes at the default depth. The lecture builds on 1.4 (§5–§7: silent data corruption, reproducible outputs, and standard errors) and 8.1 (binomial intervals and coverage).*

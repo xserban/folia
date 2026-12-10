@@ -1,6 +1,6 @@
 # Benchmarks and evaluation harnesses: harness effects, sandboxed grading, and benchmark validity over time
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-3-benchmarks-harnesses/ · Version 0.9 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-3-benchmarks-harnesses/ · Version 0.10 (2026-12-10) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Yao et al. 2024b, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. The lecture uses the notation of 1.4 and 2.4 and builds on 1.4 §7 and 8.1 (standard errors of evaluation scores), 2.2 §7–§8 (decontamination), and 6.4 §1–§4 (agent environments, sandboxes, and the multi-turn rollout). 8.2 treats model judges.*

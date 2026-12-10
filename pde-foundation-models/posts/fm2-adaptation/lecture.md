@@ -1,6 +1,6 @@
 # Adapting foundation models: physics-informed fine-tuning, PEFT, and sim-to-real
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm2-adaptation/ · Version 0.11 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm2-adaptation/ · Version 0.14 (2026-12-10) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Elhadidy et al. 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. This lecture builds on fm1.*
@@ -72,21 +72,21 @@ At a fixed flow rate, halving the radius multiplies the wall shear stress by 8. 
 
 ### MRI reconstruction in three sentences
 
-An MRI scanner records, for each receiver coil, the k-space of the image as that coil sees it: the spatial Fourier transform of the image multiplied pointwise by the coil’s sensitivity map. An accelerated scan records only a fraction of k-space, chosen by a sampling mask, and reconstruction recovers the image from these undersampled multi-coil data. CardioMM’s authors put it as a large-scale, ill-posed inverse problem [Wang et al. 2025c, Enabling Ultra-Fast Cardiovascular Imaging Across Heterogeneous Clinical Environments wit…] in which variations in scanner configurations and sampling strategies effectively modify the underlying forward operator [Wang et al. 2025c, Enabling Ultra-Fast Cardiovascular Imaging Across Heterogeneous Clinical Environments wit…].
+An MRI scanner records, for each receiver coil, the k-space of the image as that coil sees it: the spatial Fourier transform of the product of the image and the coil’s sensitivity map. An accelerated scan records only a fraction of k-space, chosen by a sampling mask, and reconstruction recovers the image from these undersampled multi-coil data. CardioMM’s authors put it as a large-scale, ill-posed inverse problem [Wang et al. 2025c, Enabling Ultra-Fast Cardiovascular Imaging Across Heterogeneous Clinical Environments wit…] in which variations in scanner configurations and sampling strategies effectively modify the underlying forward operator [Wang et al. 2025c, Enabling Ultra-Fast Cardiovascular Imaging Across Heterogeneous Clinical Environments wit…].
 
 ## 1. The adaptation axis: what is frozen, what is trained, what supervises it
 
 **In short.** Every adaptation method answers three questions: which weights change, what tells them how to change, and how many solved examples of the new setting that needs. At one end nothing changes: the model is told what the setting is, or its output is corrected against the measurements of the case. In the middle, the whole model or a small added part is retrained, from the residual of the governing equation or from a few labels. At the other end all weights change, which learns the new task best and loses most of the old ones. In the aneurysm study, retraining everything for the first new task lifted its accuracy to 0.910 and dropped the old task from 0.985 to 0.663, while methods that froze the network and trained a small added part lost nothing.
 
-### Six regimes on one objective
+### Six regimes on one axis
 
-Write the adapted model as $G$ with trainable parameters $\phi$, which may be all of $\theta_0$, a subset, or new parameters added to a frozen $\theta_0$. Regimes 3 to 5 minimise a version of one objective. Regimes 1 and 2 train nothing at the new setting: they change the model’s input or the inference procedure, and the weights stay at their pretraining values. Regime 6 minimises a teacher-matching loss (§6) instead,
+Write the adapted model as $G$ with trainable parameters $\phi$, which may be all of $\theta_0$, a subset, or new parameters added to a frozen $\theta_0$. Regimes 3 and 4, and the plain and replay forms of regime 5, minimise a version of one objective,
 
 $$
 L(\phi) = \lambda_{\text{lab}}\,L_{\text{lab}} + \lambda_{\text{phys}}\,\big(L_{\text{pde}} + L_{\text{bc}} + L_{\text{ic}}\big) + \lambda_{\text{rep}}\,L_{\text{rep}},
 $$
 
-where $L_{\text{lab}}$ compares predictions with labels of the new setting, the physics terms are the residuals of the new equation $\mathcal N[\,\cdot\,;\xi_{\text{new}}]$ (with $\xi_{\text{new}}$ its coefficients and other parameters) and its boundary and initial conditions, and $L_{\text{rep}}$ is the loss on stored samples of earlier tasks. Each regime names $\phi$ and which of the coefficients $\lambda$ are non-zero.
+where $L_{\text{lab}}$ compares predictions with labels of the new setting, the physics terms are the residuals of the new equation $\mathcal N[\,\cdot\,;\xi_{\text{new}}]$ (with $\xi_{\text{new}}$ its coefficients and other parameters) and its boundary and initial conditions, and $L_{\text{rep}}$ is the loss on stored samples of earlier tasks. Each of regimes 3 to 5 names $\phi$ and which of the coefficients $\lambda$ are non-zero. Regimes 1 and 2 train nothing at the new setting: they change the model’s input or the inference procedure, and the weights stay at their pretraining values. Regime 6 does not use $L(\phi)$ but minimises a teacher-matching loss (§6).
 
 | Regime | Trainable set $\phi$ at the new setting | Supervising signal | Labels of the new setting | Forgetting risk | Example |
 |:---|:---|:---|:---|:---|:---|
@@ -105,10 +105,10 @@ The anchor compares methods from four families of continual learning (Elhadidy e
 
 - *Regularisation* (elastic weight consolidation, EWC, and learning without forgetting, LwF): all weights train, with a penalty that keeps important weights near their old values (EWC) or the outputs near those of the previous model (LwF).
 - *Replay*: all weights train on the new task plus a small buffer of stored samples from earlier tasks.
-- *Gradient projection* (orthogonal gradient descent, OGD, and gradient episodic memory, GEM): all weights train, but each step is projected so that it does not increase the loss of earlier tasks. OGD does this with stored gradient directions of earlier tasks, GEM with a small memory of stored earlier samples, so GEM keeps old data too.
+- *Gradient projection* (orthogonal gradient descent, OGD, and gradient episodic memory, GEM): all weights train, but each step is projected so that it does not increase the loss of earlier tasks. OGD does this with stored gradient directions of earlier tasks [Elhadidy et al. 2026, Section 2.4 Continual Learning (CL) Algorithms, ‘2.4.5 Orthogonal Gradient Descent (OGD)’], GEM with a small memory of stored earlier samples [Elhadidy et al. 2026, Section 2.4 Continual Learning (CL) Algorithms, ‘2.4.6 Gradient Episodic Memory (GEM)’], so GEM keeps old data too.
 - *Architecture* (PiggyBack masks, LoRA, SLE-FNO): the pretrained weights are frozen and each task gets its own small trainable part.
 
-The first three families sit in regime 5, the fourth in regime 4. The baseline is plain sequential fine-tuning: the parameters learned from the previous task are reused as initialization for the next task, without imposing any constraint or continual-learning-specific mechanism [Elhadidy et al. 2026, Section 2.4 Continual Learning (CL) Algorithms, ‘2.4.1 Naive Fine-Tuning (no CL)’].
+The first three families sit in regime 5, the fourth in regime 4. EWC and LwF add a penalty to $L(\phi)$, and OGD and GEM constrain its gradient steps. The baseline is plain sequential fine-tuning: the parameters learned from the previous task are reused as initialization for the next task, without imposing any constraint or continual-learning-specific mechanism [Elhadidy et al. 2026, Section 2.4 Continual Learning (CL) Algorithms, ‘2.4.1 Naive Fine-Tuning (no CL)’].
 
 ### What a foundation model’s fine-tuning protocol freezes
 
@@ -124,7 +124,7 @@ CardioMM trains nothing at a new hospital. All models were trained once, on the 
 
 ### The toy on the axis
 
-The toy predicts $\ln(\tau_w/\tau_{w,0})$ from $x = \ln(R/R_0)$ for radii from $R_0/2$ to $2R_0$, with one weight: $\ln(\tau_w/\tau_{w,0}) = w\,x$. Pretraining on task A (fixed flow rate) gives the exact slope $w = -3$. Task B (flow rate proportional to radius) has the true slope $-2$. Measured as the relative $\ell_2$ error of $\tau_w$, $\varepsilon = \big(\int(\hat\tau_w-\tau_w)^2dx\big/\int\tau_w^2dx\big)^{1/2}$ with $x$ uniform on $[-\ln 2,\ln 2]$ (ours; the integrals have closed forms in exponentials, and `js/math/fm2.js` evaluates them numerically), the pretrained model’s *zero-shot* error on B, before any adaptation, is 68.3%, an accuracy of 0.664 on the anchor’s scale. Each regime is a different choice for the one weight: keep $w$ and add an input (regime 1), retrain $w$ (regime 5), or freeze $w$ and add a task-specific correction (regime 4). The following sections compute each.
+The toy predicts $\ln(\tau_w/\tau_{w,0})$ from $x = \ln(R/R_0)$, with $\tau_{w,0}$ the wall shear stress at a reference radius $R_0$ and flow rate $Q_0$, for radii from $R_0/2$ to $2R_0$, with one weight: $\ln(\tau_w/\tau_{w,0}) = w\,x$. Pretraining on task A (fixed flow rate) gives the exact slope $w = -3$. Task B (flow rate proportional to radius) has the true slope $-2$. Measured as the relative $\ell_2$ error of $\tau_w$, $\varepsilon = \big(\int(\hat\tau_w-\tau_w)^2dx\big/\int\tau_w^2dx\big)^{1/2}$ with $\hat\tau_w$ the predicted stress and $x$ uniform on $[-\ln 2,\ln 2]$ (ours; the integrals have closed forms in exponentials, and `js/math/fm2.js` evaluates them numerically), the pretrained model’s *zero-shot* error on B, before any adaptation, is 68.3%, an accuracy of 0.664 on the anchor’s scale. Each regime is a different choice for the one weight: keep $w$ and add an input (regime 1), retrain $w$ (regime 5), or freeze $w$ and add a task-specific correction (regime 4). The following sections compute each.
 
 **Figure 1.** The six adaptation regimes on a schematic network of lift, backbone, and projection. Frozen parts are grey, trained parts teal, parts that are trained in some methods and frozen in others hatched teal (row 3, physics-informed fine-tuning, which trains all weights or only adapters), and what the new setting supplies is written in ochre under each row; $\mathcal M$ is the forward operator of the scan and $y$ its measurements (§4). Row 4 (the anchor’s SLE-FNO, also LoRA and PiggyBack) adds a small trained part to a frozen network; row 5 (naive fine-tuning, replay) trains everything; row 1 (CardioMM’s text) trains nothing. *Try:* select each row and read which parts are trained and how many labels it needs. The blocks are schematic; real methods differ in where adapters sit (UPAO’s adapters are inside the backbone, for example).
 
@@ -432,7 +432,7 @@ The rows are from the paper’s Tables 2 and 3: SLE-FNO’s [Elhadidy et al. 202
 
 **Accuracies as errors.** Inverting $\mathrm{Acc} = \exp(-0.6\,\varepsilon)$ (ours, approximate because it inverts a mean): 0.876 is about 22% error, 0.830 on D about 31%, 0.789 on C about 40%, and naive fine-tuning’s 0.192 on C about 275%. These are relative errors of the TAWSS map. The training loss also penalised its gradients, which the accuracy does not measure. The authors note that this explains why some methods show similar $\ell_{2}$ errors but produce different spatial error structures [Elhadidy et al. 2026, Section 4 Discussion].
 
-**Predicted TAWSS maps.** On task D, naive fine-tuning tends to overestimate the low-TAWSS region, resulting in an exaggerated area of low shear [Elhadidy et al. 2026, Section 3.4 Stage 4: Fine-Tuning on Task D]. Whether low or high wall shear is the more relevant region for aneurysm growth is disputed in the haemodynamics literature, and this lecture takes no side. On the earlier tasks, Replay-based approaches, especially K-means Replay, recover the closest qualitative match for all three earlier tasks [Elhadidy et al. 2026, Section 3.4 Stage 4: Fine-Tuning on Task D].
+**Predicted TAWSS maps.** On task D, naive fine-tuning tends to overestimate the low-TAWSS region, resulting in an exaggerated area of low shear [Elhadidy et al. 2026, Section 3.4 Stage 4: Fine-Tuning on Task D]. Both high and low wall shear have been implicated in aneurysm progression and rupture [Bozorgpour and Kim 2025, 3.1. Wall Shear Stress (WSS)], and this lecture takes no side on which region matters more. On the earlier tasks, Replay-based approaches, especially K-means Replay, recover the closest qualitative match for all three earlier tasks [Elhadidy et al. 2026, Section 3.4 Stage 4: Fine-Tuning on Task D].
 
 #### Spread of the architecture methods’ ranking (research level)
 
@@ -610,6 +610,7 @@ Where a summary and a paper disagree, the paper wins.
 
 ## References
 
+- Bozorgpour and Kim 2025. CFD-Based Quantification of Hemodynamic Variables in Cerebral Aneurysms: How Hemodynamics Shape Aneurysm Fate. https://arxiv.org/abs/2505.14695
 - Elhadidy et al. 2026. SLE-FNO: Single-Layer Extensions for Task-Agnostic Continual Learning in Fourier Neural Operators. https://arxiv.org/abs/2603.20410
 - Garnier et al. 2025. Graph Deep Learning for Intracranial Aneurysm Blood Flow Simulation and Risk Assessment. https://arxiv.org/abs/2512.09013
 - Hassan et al. 2026. A Model-Agnostic Physics-Guided Adapter for Few-Shot Transfer of Coastal Flood Prediction Models to Unseen Regions. https://arxiv.org/abs/2609.37565

@@ -1,6 +1,6 @@
 # Detection, localisation and recovery of failures in large training jobs
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-3-detection-recovery/ · Version 0.8 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-3-detection-recovery/ · Version 0.9 (2026-12-10) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 45 minutes at the default depth. The lecture uses the notation of 1.1 and 1.4 and builds on 1.4 §3 (effective training time), 5.1 (failures at scale), and 5.2 (checkpointing).*
@@ -56,7 +56,7 @@ Their sum is the unproductive time per failure, $C_{\mathrm{f}}$. With periodic 
 | $T_{\mathrm{det}}$, $T_{\mathrm{loc}}$ | detection time; localisation time | $C_{\text{detection}}$ (Unicron); detection, diagnosis and isolation (C4) |
 | $T_{\mathrm{repl}}$ | time to obtain a complete set of machines | scheduling time (ByteRobust); part of $C_{\text{transition}}$ (Unicron) |
 | $T_{\mathrm{rest}}$ | initialisation, loading and recomputation | re-initialisation and post-checkpoint cost (C4); initialisation and recomputation (Leto) |
-| $C_{\mathrm{f}}$ | unproductive time per failure, $T_{\mathrm{det}} + T_{\mathrm{loc}} + T_{\mathrm{repl}} + T_{\mathrm{rest}}$ | $T_{\mathrm{rs}} + \tau/2$ (1.4, 5.2); $u_0 + \Delta t_{cp}/2$ (Kokolis et al.) |
+| $C_{\mathrm{f}}$ | unproductive time per failure, $T_{\mathrm{det}} + T_{\mathrm{loc}} + T_{\mathrm{repl}} + T_{\mathrm{rest}}$ | $T_{\mathrm{rs}} + \tau/2$ (1.4, 5.2); $u_0 + \Delta t_{cp}/2$ (Kokolis et al., whose $\Delta t_{cp} = \tau - T_{\mathrm{ckpt}}$ excludes the checkpoint stall $T_{\mathrm{ckpt}}$ of 5.2, so the two differ by $T_{\mathrm{ckpt}}/2$) |
 | $T_{\mathrm{step}}$ | one training step (5.2) | iteration time |
 | $k_{\mathrm{thr}}$ | multiple of the step time after which a step is declared hung | $3\times$ the average iteration time (Unicron) |
 | $x_{\mathrm{slow}}$ | fractional slowdown of a straggler |  |

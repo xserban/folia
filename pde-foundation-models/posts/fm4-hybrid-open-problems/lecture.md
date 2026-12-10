@@ -1,6 +1,6 @@
 # Hybrid solvers, applications, and open problems
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm4-hybrid-open-problems/ · Version 0.14 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm4-hybrid-open-problems/ · Version 0.19 (2026-12-10) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Tran et al. 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 50 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on pn1 to pn6 and fm1 to fm3.*
@@ -69,7 +69,7 @@ Many models of tissue have a right-hand side that is a sum of two terms: a react
 
 ### The monodomain model with Aliev–Panfilov kinetics
 
-In the anchor, the normalised potential $u$ obeys a reaction-diffusion equation, the monodomain model, whose diffusion term carries the conductivity of the tissue and whose reaction term is the Aliev–Panfilov cell model. That cell model has a fast excitation with a threshold and a slow recovery variable $v$ that ends the action potential. The parameters k and a govern excitation kinetics and the excitability threshold [Tran et al. 2026, Section 3.1 Problem Formulation]. With $v$ held at zero, the anchor’s reaction term is $\beta k\,u(u - a)(1 - u)$, with $\beta$ a scale factor. The toy writes the product $\beta k$ as a single rate $k$ and the threshold $a$ as $u_{\text{th}}$, which gives its cubic $k\,u(u - u_{\text{th}})(1 - u)$. Only $u_{\text{th}} = 0.15$ is the anchor’s value. The toy’s diffusivity $\nu$ and rate $k$ were chosen (ours) to give a front width scale of 1 mm and a speed of 0.70 mm/ms. With $v$ held at zero the toy has a front but no recovery, so it speaks to activation and front speed, not to the action potential duration. The model reproduces the shape of the action potential, not the ion currents behind it.
+In the anchor, the normalised potential $u$ obeys a reaction-diffusion equation, the monodomain model, whose diffusion term carries the conductivity of the tissue and whose reaction term is the Aliev–Panfilov cell model. That cell model has a fast excitation with a threshold and a slow recovery variable $v$ that ends the action potential. The parameters k and a govern excitation kinetics and the excitability threshold [Tran et al. 2026, Section 3.1 Problem Formulation]. With $v$ held at zero, the anchor’s reaction term is $\beta k\,u(u - a)(1 - u)$, with $\beta$ a scale factor. The toy writes the product $\beta k$ as a single rate $k$ and the threshold $a$ as $u_{\text{th}}$, which gives its cubic $k\,u(u - u_{\text{th}})(1 - u)$. Only $u_{\text{th}} = 0.15$ is the anchor’s value. The toy’s diffusivity $\nu$ and rate $k$ were chosen (ours) to give a front width scale of 1 mm and a speed of 0.70 mm/ms. With $v$ held at zero the toy has a front but no recovery, so it speaks to activation and front speed, not to the action potential duration. The Aliev–Panfilov model reproduces the shape of the action potential, not the ion currents behind it.
 
 ### Crank–Nicolson diffusion
 
@@ -91,7 +91,7 @@ A model that predicts one step ahead is used for many steps by applying it to it
 
 ### Reduced-order models and latent states
 
-A reduced-order model keeps only a few quantities of a full simulation, such as chamber pressures and volumes, and evolves them with cheap equations. When a network supplies the right-hand side of the reduced ODE, the model is a latent neural ODE. Its state may consist of physical quantities only, or include extra latent variables with no physical meaning (§4).
+A reduced-order model keeps only a few quantities of a full simulation, such as the coefficients of a few dominant modes, and evolves them with cheap equations. When a network supplies the right-hand side of the reduced ODE, the model is a latent neural ODE. Its state may consist of physical quantities only, or include extra latent variables with no physical meaning (§4).
 
 ### Verification and validation
 
@@ -167,7 +167,7 @@ $$
 \mathcal L_{\text{on}}(\theta) = \mathbb E_j \sum_{\ell = 1}^{K_{\text{roll}}} \bigl\| \hat u^{(j+\ell)} - u^{*(j+\ell)} \bigr\|^2, \qquad \hat u^{(j)} = u^{*(j)}, \quad \hat u^{(j+\ell)} = \mathcal T\bigl(\mathcal A_\theta(\hat u^{(j+\ell-1)})\bigr),
 $$
 
-with gradients through $\mathcal T$. With $K_{\text{roll}} = 1$ the two losses coincide. This is a narrower use of “offline” than in the weather literature below, where it means fitting the learned part without the solver at all, for instance to the tendencies a finer model computes. For $K_{\text{roll}} > 1$ the learned part is evaluated on states produced by the hybrid itself, errors included, and its effect on later steps counts in the loss. The price is that $\mathcal T$ must be differentiable, or its effect must be approximated, and each gradient costs $K_{\text{roll}}$ solver steps.
+with gradients through $\mathcal T$. With $K_{\text{roll}} = 1$ the two losses coincide. This is a different use of “offline” from that in the weather literature below, where it means fitting the learned part independently of the dynamics. For $K_{\text{roll}} > 1$ the learned part is evaluated on states produced by the hybrid itself, errors included, and its effect on later steps counts in the loss. The price is that $\mathcal T$ must be differentiable, or its effect must be approximated, and each gradient costs $K_{\text{roll}}$ solver steps.
 
 ### NeuralGCM: a classical core trained online
 
@@ -434,7 +434,7 @@ The table gives each problem in one form: the evidence that it is open, the lect
 |:---|:---|:---|:---|
 | 1\. Fair comparison and full cost | in machine learning for fluid-related PDEs, most claims of beating a numerical method used a weak baseline, and the anchor’s timing omits training | pn6 | hybrids timed against the best classical and reduced solvers on the same hardware, with data and training cost |
 | 2\. Retention under adaptation | a physics foundation model lost accuracy on its pretraining data after fine-tuning | fm2 | adaptation to a patient with a stated loss on earlier tasks |
-| 3\. Constraint cost in sampling | per sample on one V100 GPU, constrained flow matchi\[ng\]{.term key=“flow matching”} took 4 to 13 times as long as unconstrained sampling on three of four problems, and the intermediate projections are not timed separately | fm3 | exact nonlinear constraints at the cost of unconstrained sampling, in three dimensions |
+| 3\. Constraint cost in sampling | per sample on one V100 GPU, constrained flow matching took 4 to 13 times as long as unconstrained sampling on three of four problems, and the intermediate projections are not timed separately | fm3 | exact nonlinear constraints at the cost of unconstrained sampling, in three dimensions |
 | 4\. Validation against measurements | the anchor and the eikonal model are compared with simulations only | no lecture yet | a learned cardiac hybrid compared with measured activation in patients |
 | 5\. Beyond one anatomy and one cell model | the latent ODE covers one heart, and the anchor one cell model with an action potential duration (APD) that depends on resolution | no lecture yet | one model across anatomies, pathologies, and cell models, with its errors per group |
 | 6\. Certified error and credibility | a posteriori bounds grow exponentially in time, and regulators ask for evidence on computational methods | pn5 (model-form error), t8 in the thrombosis series (credibility) | error bounds or calibrated uncertainty that a credibility assessment can use |

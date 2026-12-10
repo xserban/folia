@@ -418,7 +418,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Low-precision training and kernels for asymmetric hardware</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>Formats, bytes per element and
 tensor-core rates as machine parameters are in 1.2
 <a class="lec self" href="#training-recipes">§3</a>. The kernel-language
@@ -430,15 +430,15 @@ The case for BF16 over FP16 from activation growth belongs to 3.1,
 attention architectures and their kernels (MLA, sparse attention) to
 3.2, and optimiser-state precision inside matrix optimisers to 3.3.
 Rotation-based post-training quantisation (QuaRot, SpinQuant) and FP4
-attention for inference are in Part 7
-<a class="lec self" href="#numerical-behaviour-of-fused-attention">§5</a>,
-communication-fused kernels in Part 4
-<a class="lec self" href="#numerical-behaviour-of-fused-attention">§5</a>,
-low-precision drift and silent corruption in Part 5
-<a class="lec self" href="#kernel-languages-and-superoptimisers-measured">§6</a>,
+attention for inference are in
+<a class="lec" href="../f7-serving-engine/index.html" title="Part 7: Large-scale inference systems">Part 7</a><a class="lec self" href="#numerical-behaviour-of-fused-attention">§5</a>,
+communication-fused kernels in
+<a class="lec" href="../f4-sharded-data-parallelism/index.html" title="Part 4: Distributed training">Part 4</a><a class="lec self" href="#numerical-behaviour-of-fused-attention">§5</a>,
+low-precision drift and silent corruption in
+<a class="lec" href="../f5-failure-at-scale/index.html" title="Part 5: Reliability and fault tolerance">Part 5</a><a class="lec self" href="#kernel-languages-and-superoptimisers-measured">§6</a>,
 and the mismatch between training and inference numerics in
-reinforcement learning in Part 6
-<a class="lec self" href="#kernel-languages-and-superoptimisers-measured">§6</a>.</p></details>
+reinforcement learning in
+<a class="lec" href="../f6-midtraining-context/index.html" title="Part 6: Post-training and reasoning RL systems">Part 6</a><a class="lec self" href="#kernel-languages-and-superoptimisers-measured">§6</a>.</p></details>
 <p><em>Reading time about 60 minutes at the default depth. Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers) or Research (adds the
@@ -546,7 +546,7 @@ who know floating-point rounding and the backward pass of a linear layer
 can skip to
 <a class="lec self" href="#scaling-a-tensor-into-a-narrow-format">§1</a>.</p>
 <p><strong>Floating-point numbers.</strong> A <span class="term"
-data-def="How a real number is stored in bits: FP32 (4 bytes), BF16 and FP16 (2), FP8 (1), FP4 (half a byte). Fewer bits mean fewer bytes to move and, on most chips, higher peak rates, at lower precision (1.2)."
+data-def="How a real number is stored in bits: FP32 (4 bytes), BF16 and FP16 (2), FP8 (1), FP4 (half a byte, plus block scales: about 0.53 to 0.56 bytes per element). Fewer bits mean fewer bytes to move and, on most chips, higher peak rates, at lower precision (1.2)."
 tabindex="0">number format</span> written
 E<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>M<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
 has one sign bit,
@@ -570,7 +570,7 @@ values with a fixed spacing. If a real number is rounded to the nearest
 value of a format with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
 fraction bits, the relative error is at most the <span class="term"
-data-def="The largest relative error of rounding one real number to a floating-point format: 2^-(t+1) for t fraction bits under round-to-nearest (3.4)."
+data-def="The largest relative error of rounding a real number in the normal range to a floating-point format: 2^-(t+1) for t fraction bits under round-to-nearest. Subnormal numbers can have larger relative errors (3.4)."
 tabindex="0">unit roundoff</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">u = 2^{-(y+1)}</annotation></semantics></math>:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mn>24</mn></mrow></msup><mo>≈</mo><mn>6</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">u = 2^{-24} \approx 6 \times 10^{-8}</annotation></semantics></math>
@@ -695,7 +695,7 @@ tabindex="0">CUDA cores</span> or, for exponentials and similar
 functions, on the <span class="term"
 data-def="The GPU unit that evaluates exponentials, logarithms, reciprocals and similar functions (NVIDIA’s multi-function unit, MUFU); 16 operations per clock per SM on H100 and B200 (3.4)."
 tabindex="0">special function unit</span>. In <span class="term"
-data-def="Training with forward and backward passes in 16-bit (or lower) formats while keeping a 32-bit master copy of the weights for the update."
+data-def="Training with forward and backward passes in 16-bit (or lower) formats while the optimizer keeps a 32-bit master copy of the weights and its moments in FP32, so that small updates are not rounded away. FP16 also needs loss scaling (multiplying the loss so that small gradients do not underflow), BF16 does not, since it has the exponent range of FP32 (1.1)."
 tabindex="0">mixed-precision</span> training the optimiser updates FP32
 <span class="term"
 data-def="The full-precision (FP32) copy of the weights that the optimizer updates; low-precision copies are made from it for the matrix products (3.4)."
@@ -1130,7 +1130,7 @@ promotion and dequantisation coincide.</p>
 lowers the rate at which one warpgroup can issue matrix
 instructions</span><label id="note-19" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS3.SSS2.Px2.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.Px2.p3">DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Increasing Accumulation Precision’</a></span></span>
 (a <span class="term"
-data-def="Four consecutive warps (128 threads) of an NVIDIA Hopper or later GPU that issue tensor-core instructions together; a warp is 32 threads executing in lockstep."
+data-def="Four consecutive warps (128 threads) of an NVIDIA Hopper GPU that issue tensor-core instructions together; a warp is 32 threads that the hardware schedules and issues together. On Blackwell, FlashAttention-4 reports that one thread initiates a tensor-core operation (1.3)."
 tabindex="0">warpgroup</span> is four warps that issue one matrix
 instruction together). DeepSeek hides this with two warpgroups: <span
 class="claim" src="2412.19437v2#S3.SS3.SSS2.Px2.p3">two WGMMA
@@ -2022,6 +2022,39 @@ takes 3328 cycles, more than the MMA (2560) and the exponential unit
 In the forward pass the exponential unit is the co-bottleneck. In the
 backward pass, shared memory is.
 <a class="figref" href="#fig-feeds">Figure 3</a> shows both.</p>
+<p>FA4’s introduction sums up its analysis as <span class="claim"
+src="2603.05451v1#S1.p3">shared memory traffic and exponential
+operations exceeding MMA compute by 25–60% for typical attention
+workloads on
+Blackwell</span><sup class="sn-ref"><a href="#note-45" title="Zadouri et al. 2026, Section 1 Introduction">45a</a></sup>.
+The paper does not say which configurations the range covers, and the
+counts above do not reach its upper end: the forward tile is balanced
+and the backward one about 30% over. The backward formulas give about
+50% at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">d_{\mathrm{head}} = 64</annotation></semantics></math>,
+but only if they are applied outside the case for which <span
+class="claim" src="2603.05451v1#S3.SS2.SSS1.p2">the authors assume
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>t</mi></msub><mo>=</mo><msub><mi>n</mi><mi>t</mi></msub><mo>=</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">m_t = n_t = d_{\mathrm{head}} = 128</annotation></semantics></math>
+to simplify the shared-memory
+formulas</span><label id="note-47" for="sn-149" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS2.SSS1.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.1 Feeds and Speeds’">§3.2.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS2.SSS1.p5" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.1 Feeds and Speeds’">§3.2.1, ¶5</a></span></span>.
+With <span class="claim"
+src="2603.05451v1#S3.SS2.SSS1.p5"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>4</mn><msub><mi>m</mi><mi>t</mi></msub><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>+</mo><mn>3</mn><msub><mi>n</mi><mi>t</mi></msub><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>+</mo><msub><mi>m</mi><mi>t</mi></msub><msub><mi>n</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>64</mn><mo>+</mo><msub><mi>m</mi><mi>t</mi></msub><msub><mi>n</mi><mi>t</mi></msub><mi>/</mi><mn>64</mn><mo>+</mo><msub><mi>m</mi><mi>t</mi></msub><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{smem}} = (4 m_t d_{\mathrm{head}} + 3 n_t d_{\mathrm{head}} + m_t n_t)/64 + m_t n_t/64 + m_t d_{\mathrm{head}}/16</annotation></semantics></math>
+cycles in the backward
+pass</span><sup class="sn-ref"><a href="#note-47" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.1 Feeds and Speeds’">47b</a></sup>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>t</mi></msub><mo>=</mo><msub><mi>n</mi><mi>t</mi></msub><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">m_t = n_t = 128</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">d_{\mathrm{head}} = 64</annotation></semantics></math>,
+shared memory takes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>32</mn><mo>,</mo><mn>768</mn><mo>+</mo><mn>24</mn><mo>,</mo><mn>576</mn><mo>+</mo><mn>16</mn><mo>,</mo><mn>384</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>64</mn><mo>+</mo><mn>256</mn><mo>+</mo><mn>512</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>920</mn></mrow><annotation encoding="application/x-tex">(32{,}768 + 24{,}576 + 16{,}384)/64 + 256 + 512 = 1{,}920</annotation></semantics></math>
+cycles against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>⋅</mo><msup><mn>128</mn><mn>2</mn></msup><mo>⋅</mo><mn>64</mn><mi>/</mi><mn>8192</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>280</mn></mrow><annotation encoding="application/x-tex">10 \cdot 128^2 \cdot 64 / 8192 = 1{,}280</annotation></semantics></math>
+for the MMA, 50% more (ours, as in 1.2
+<a class="lec self" href="#scaling-a-tensor-into-a-narrow-format">§1</a>,
+<code>js/math/check.mjs</code>). The forward formulas at the same head
+dimension put the exponential unit at 1,024 cycles against 512 for the
+MMA, twice the matrix time before any emulation (ours). Neither figure
+is a measurement, and the range is best read as the paper’s summary, not
+as a quantity these formulas reproduce.</p>
 <div id="fig-feeds" class="figure" data-widget="feeds">
 <p><strong>Figure 3.</strong> Cycles per attention tile on one SM for
 the matrix units (teal), shared-memory reads (slate) and the exponential
@@ -2055,34 +2088,34 @@ memory</span><sup class="sn-ref"><a href="#note-45" title="Zadouri et al. 2026,
 FA4 keeps FlashAttention-3’s ping-pong, with <span class="claim"
 src="2603.05451v1#S3.SS1.SSS2.p2">two softmax warpgroups of 128 threads,
 each thread processing an entire
-row</span><label id="note-47" for="sn-149" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS2.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.2 New pipeline to overlap matmul and softmax’">§3.1.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS2.p3" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.2 New pipeline to overlap matmul and softmax’">§3.1.2, ¶3</a></span></span>,
+row</span><label id="note-48" for="sn-152" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS2.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.2 New pipeline to overlap matmul and softmax’">§3.1.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS2.p3" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.2 New pipeline to overlap matmul and softmax’">§3.1.2, ¶3</a></span></span>,
 and because the probabilities pass through tensor memory rather than
 registers, <span class="claim" src="2603.05451v1#S3.SS1.SSS2.p3">the
 rescaling of the output moves to a separate correction warpgroup, off
 the critical
-path</span><sup class="sn-ref"><a href="#note-47" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.2 New pipeline to overlap matmul and softmax’">47b</a></sup>.</p>
+path</span><sup class="sn-ref"><a href="#note-48" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.2 New pipeline to overlap matmul and softmax’">48b</a></sup>.</p>
 <p><em>Exponentials on the FMA units.</em> The FMA (fused multiply-add)
 units are the SM’s ordinary floating-point arithmetic. <span
 class="claim" src="2603.05451v1#S3.SS1.SSS3.p1">MUFU provides 16
 operations per clock per SM against 8192 for matrix
-multiplication</span><label id="note-48" for="sn-151" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p3" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p4" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶4</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p7" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶7</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p9" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶9</a></span></span>,
+multiplication</span><label id="note-49" for="sn-154" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p3" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p4" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶4</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p7" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶7</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS3.p9" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">§3.1.3, ¶9</a></span></span>,
 so FA4 computes some exponentials in software. It writes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>x</mi></msup><mo>=</mo><msup><mn>2</mn><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>x</mi><mo stretchy="false" form="postfix">⌋</mo></mrow></msup><mo>⋅</mo><msup><mn>2</mn><mrow><mi>x</mi><mo>−</mo><mo stretchy="false" form="prefix">⌊</mo><mi>x</mi><mo stretchy="false" form="postfix">⌋</mo></mrow></msup></mrow><annotation encoding="application/x-tex">2^{x} = 2^{\lfloor x \rfloor} \cdot 2^{x - \lfloor x \rfloor}</annotation></semantics></math>,
 using <span class="claim" src="2603.05451v1#S3.SS1.SSS3.p2">Cody-Waite
 range reduction and then a polynomial
-approximation</span><sup class="sn-ref"><a href="#note-48" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">48b</a></sup>:
+approximation</span><sup class="sn-ref"><a href="#note-49" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">49b</a></sup>:
 <span class="claim" src="2603.05451v1#S3.SS1.SSS3.p3">the integer part
 becomes a shift and add on the exponent bits with integer
-instructions</span><sup class="sn-ref"><a href="#note-48" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">48c</a></sup>,
+instructions</span><sup class="sn-ref"><a href="#note-49" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">49c</a></sup>,
 and <span class="claim" src="2603.05451v1#S3.SS1.SSS3.p4">the fractional
 part is a polynomial evaluated by Horner’s method with FMA
-instructions</span><sup class="sn-ref"><a href="#note-48" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">48d</a></sup>.
+instructions</span><sup class="sn-ref"><a href="#note-49" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">49d</a></sup>.
 The polynomial costs registers, so <span class="claim"
 src="2603.05451v1#S3.SS1.SSS3.p7">only 10–25% of the entries of each
 softmax row are emulated, the rest computed by the hardware MUFU.EX2
 instruction, with the fraction tuned to the MMA-to-exponential ratio of
 the
-tile</span><sup class="sn-ref"><a href="#note-48" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">48e</a></sup>.
+tile</span><sup class="sn-ref"><a href="#note-49" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">49e</a></sup>.
 In <a class="figref" href="#fig-feeds">Figure 3</a>, emulating 25%
 brings the exponential unit of the 128×128 forward tile from 1024 to 768
 cycles, below the MMA’s 1024. Accuracy is enough for BF16: <span
@@ -2091,10 +2124,10 @@ has a maximum relative error of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8.8</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">8.8 \times 10^{-5}</annotation></semantics></math>
 in FP32, about 600× the hardware’s, but after rounding to BF16 the
 errors are nearly
-indistinguishable</span><sup class="sn-ref"><a href="#note-48" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">48f</a></sup>,
+indistinguishable</span><sup class="sn-ref"><a href="#note-49" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">49f</a></sup>,
 and <span class="claim" src="2603.05451v1#S3.SS1.SSS3.p9">it matches
 hardware to within 1 BF16 ULP (unit in the last place) on 99% of
-inputs</span><sup class="sn-ref"><a href="#note-48" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">48f</a></sup>.
+inputs</span><sup class="sn-ref"><a href="#note-49" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.3 Emulation of the exponential function’">49f</a></sup>.
 The BF16 rounding error,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.9</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3.9 \times 10^{-3}</annotation></semantics></math>,
 is the unit roundoff
@@ -2107,12 +2140,12 @@ maximum grows, and some slack can be tolerated: rescale only when it
 grows by more than a threshold, typically
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mn>256</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\log_2 256 = 8</annotation></semantics></math>,
 a factor of
-256</span><label id="note-49" for="sn-158" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS4.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.4 Skipping online softmax rescaling’">§3.1.4, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS4.p3" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.4 Skipping online softmax rescaling’">§3.1.4, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS4.p4" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.4 Skipping online softmax rescaling’">§3.1.4, ¶4</a></span></span>.
+256</span><label id="note-50" for="sn-161" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS4.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.4 Skipping online softmax rescaling’">§3.1.4, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS4.p3" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.4 Skipping online softmax rescaling’">§3.1.4, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS1.SSS4.p4" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.4 Skipping online softmax rescaling’">§3.1.4, ¶4</a></span></span>.
 When the growth is smaller, <span class="claim"
 src="2603.05451v1#S3.SS1.SSS4.p3">FA4 skips the update of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
 and keeps using the old
-value</span><sup class="sn-ref"><a href="#note-49" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.4 Skipping online softmax rescaling’">49b</a></sup>.
+value</span><sup class="sn-ref"><a href="#note-50" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.4 Skipping online softmax rescaling’">50b</a></sup>.
 The result is still exact in real arithmetic, by the shift invariance
 above: the recurrence is correct for any shift used consistently, and
 the stale maximum
@@ -2125,7 +2158,7 @@ most
 each, so the FP32 accumulators stay far from overflow. In practice <span
 class="claim" src="2603.05451v1#S3.SS1.SSS4.p4">a warp rescales when any
 of its threads needs to, to avoid warp
-divergence</span><sup class="sn-ref"><a href="#note-49" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.4 Skipping online softmax rescaling’">49c</a></sup>.
+divergence</span><sup class="sn-ref"><a href="#note-50" title="Zadouri et al. 2026, Section 3.1 Attention forward pass, ‘3.1.4 Skipping online softmax rescaling’">50c</a></sup>.
 In a small simulation of ours (one row of 4096 scores with a slow upward
 drift, blocks of 128, double precision),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta = 0</annotation></semantics></math>
@@ -2140,23 +2173,23 @@ tabindex="0">CTAs</span> (thread blocks) on neighbouring SMs: <span
 class="claim" src="2603.05451v1#S3.SS2.SSS3.p1">with an MMA tile of 256
 × 128 and an inner dimension of 128, the two CTAs act as a single larger
 tile; each stages half of operand B and keeps its own slice of the
-accumulator</span><label id="note-50" for="sn-161" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS2.SSS3.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.3 2-CTA backward pass: Reducing shared memory t…">§3.2.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S3.T3" target="_blank" rel="noopener" title="Zadouri et al. 2026, Table 3">Table 3 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS2.SSS3.p3" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.3 2-CTA backward pass: Reducing shared memory t…">§3.2.3, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS2.SSS4.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.4 Deterministic backward pass’">§3.2.4, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2603.05451v1#S5.SS2.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 5.2 Backward pass">§5.2, ¶2</a></span></span>.
+accumulator</span><label id="note-51" for="sn-164" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS2.SSS3.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.3 2-CTA backward pass: Reducing shared memory t…">§3.2.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S3.T3" target="_blank" rel="noopener" title="Zadouri et al. 2026, Table 3">Table 3 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS2.SSS3.p3" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.3 2-CTA backward pass: Reducing shared memory t…">§3.2.3, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.05451v1#S3.SS2.SSS4.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.4 Deterministic backward pass’">§3.2.4, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2603.05451v1#S5.SS2.p2" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 5.2 Backward pass">§5.2, ¶2</a></span></span>.
 This cuts the shared-memory time <span class="claim"
 src="2603.05451v1#S3.T3">from 3328 cycles (1-CTA) to 2688
-(2-CTA)</span><sup class="sn-ref"><a href="#note-50" title="Zadouri et al. 2026, Table 3">50b</a></sup>,
+(2-CTA)</span><sup class="sn-ref"><a href="#note-51" title="Zadouri et al. 2026, Table 3">51b</a></sup>,
 from about 30% above the MMA time to about 5%. The same decomposition
 <span class="claim" src="2603.05451v1#S3.SS2.SSS3.p3">halves the number
 of global atomic reductions for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>Q</mi></mrow><annotation encoding="application/x-tex">dQ</annotation></semantics></math>,
 which introduce nondeterminism and occur in every inner-loop
-iteration</span><sup class="sn-ref"><a href="#note-50" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.3 2-CTA backward pass: Reducing shared memory t…">50c</a></sup>.
+iteration</span><sup class="sn-ref"><a href="#note-51" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.3 2-CTA backward pass: Reducing shared memory t…">51c</a></sup>.
 For reproducible training, <span class="claim"
 src="2603.05451v1#S3.SS2.SSS4.p1">a deterministic mode serializes the
 global reductions with a semaphore
-lock</span><sup class="sn-ref"><a href="#note-50" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.4 Deterministic backward pass’">50d</a></sup>,
+lock</span><sup class="sn-ref"><a href="#note-51" title="Zadouri et al. 2026, Section 3.2 Attention backward pass, ‘3.2.4 Deterministic backward pass’">51d</a></sup>,
 and <span class="claim" src="2603.05451v1#S5.SS2.p2">reaches up to 75%
 of the speed of the nondeterministic 1-CTA backward
-pass</span><sup class="sn-ref"><a href="#note-50" title="Zadouri et al. 2026, Section 5.2 Backward pass">50e</a></sup>.
+pass</span><sup class="sn-ref"><a href="#note-51" title="Zadouri et al. 2026, Section 5.2 Backward pass">51e</a></sup>.
 Why determinism matters is the subject of 1.4
 <a class="lec self" href="#kernel-languages-and-superoptimisers-measured">§6</a>.</p>
 <p><em>Scheduling.</em> With a causal mask, query tiles near the end of
@@ -2165,7 +2198,7 @@ sections of heads that fit in the L2 cache, and <span class="claim"
 src="2603.05451v1#S3.SS3.p2">for BF16 and head dimension 128 this gives
 4–8% more FLOPS for multi-head and 7–14% for multi-query attention with
 8 query heads per key head, measured on an
-H200</span><label id="note-51" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.05451v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Zadouri et al. 2026, Section 3.3 Scheduling</a></span></span>.</p>
+H200</span><label id="note-52" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.05451v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Zadouri et al. 2026, Section 3.3 Scheduling</a></span></span>.</p>
 <p><strong>Results and their setting.</strong> FA4 is written in
 CuTe-DSL, NVIDIA’s Python interface to its CUTLASS kernel templates. The
 compile-time comparison is in 1.3
@@ -2173,56 +2206,56 @@ compile-time comparison is in 1.3
 src="2603.05451v1#S5.SS0.SSS0.Px1.p1">It is up to 1.3× faster than cuDNN
 9.13 and up to 2.7× faster than Triton, and reaches up to 1613 TFLOPs/s,
 about 71% of the B200’s theoretical
-maximum</span><label id="note-52" for="sn-167" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 5 Empirical Evaluation, ‘Benchmarking attention’">§5 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 5 Empirical Evaluation, ‘Benchmark settings’">§5 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.05451v1#S5.SS1.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 5.1 Forward pass">§5.1, ¶1</a></span></span>.
+maximum</span><label id="note-53" for="sn-170" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zadouri et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.05451v1#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 5 Empirical Evaluation, ‘Benchmarking attention’">§5 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.05451v1#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 5 Empirical Evaluation, ‘Benchmark settings’">§5 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.05451v1#S5.SS1.p1" target="_blank" rel="noopener" title="Zadouri et al. 2026, Section 5.1 Forward pass">§5.1, ¶1</a></span></span>.
 That is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1613</mn><mi>/</mi><mn>2250</mn><mo>=</mo><mn>71.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1613/2250 = 71.7\%</annotation></semantics></math>
 with the 2.25 PFLOPS above. The comparison is <span class="claim"
 src="2603.05451v1#S5.SS0.SSS0.Px2.p1">BF16 on a B200, sequence lengths
 1k to 32k with 32k tokens in total, head dimension 64, 128 or (192,
-128)</span><sup class="sn-ref"><a href="#note-52" title="Zadouri et al. 2026, Section 5 Empirical Evaluation, ‘Benchmark settings’">52b</a></sup>,
+128)</span><sup class="sn-ref"><a href="#note-53" title="Zadouri et al. 2026, Section 5 Empirical Evaluation, ‘Benchmark settings’">53b</a></sup>,
 and the Triton baseline is one attention implementation in Triton, one
 <span class="claim" src="2603.05451v1#S5.SS0.SSS0.Px1.p1">which uses
 B200-specific
-instructions</span><sup class="sn-ref"><a href="#note-52" title="Zadouri et al. 2026, Section 5 Empirical Evaluation, ‘Benchmarking attention’">52a</a></sup>,
+instructions</span><sup class="sn-ref"><a href="#note-53" title="Zadouri et al. 2026, Section 5 Empirical Evaluation, ‘Benchmarking attention’">53a</a></sup>,
 not the language in general. For the forward pass, <span class="claim"
 src="2603.05451v1#S5.SS1.p1">FA4 is 1.1–1.3× faster than cuDNN 9.13 and
 2.1–2.7× faster than
-Triton</span><sup class="sn-ref"><a href="#note-52" title="Zadouri et al. 2026, Section 5.1 Forward pass">52c</a></sup>.</p>
+Triton</span><sup class="sn-ref"><a href="#note-53" title="Zadouri et al. 2026, Section 5.1 Forward pass">53c</a></sup>.</p>
 <details class="deep" id="a-fixed-shift-instead-of-a-running-maximum"><summary>A fixed shift instead of a running maximum <span class="lvl-tag">Research level</span></summary>
 <p>The shift invariance allows a more radical choice: never update the
 shift at all. <span class="claim" src="2610.02229v1#S3.SS1.p1">Any row
 constant works, because the common factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi>m</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\exp(-m_i)</annotation></semantics></math>
-cancels</span><label id="note-53" for="sn-171" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Stashuk et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.02229v1#S3.SS1.p1" target="_blank" rel="noopener" title="Stashuk et al. 2026, Section 3.1 Fixed-shift streaming softmax">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.02229v1#abstract" target="_blank" rel="noopener" title="Stashuk et al. 2026, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.02229v1#S3.SS1.p2" target="_blank" rel="noopener" title="Stashuk et al. 2026, Section 3.1 Fixed-shift streaming softmax">§3.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2610.02229v1#S3.SS2.p1" target="_blank" rel="noopener" title="Stashuk et al. 2026, Section 3.2 Guarded causal normalization">§3.2, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2610.02229v1#S3.SS2.p2" target="_blank" rel="noopener" title="Stashuk et al. 2026, Section 3.2 Guarded causal normalization">§3.2, ¶2</a></span></span>,
+cancels</span><label id="note-54" for="sn-174" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Stashuk et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.02229v1#S3.SS1.p1" target="_blank" rel="noopener" title="Stashuk et al. 2026, Section 3.1 Fixed-shift streaming softmax">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.02229v1#abstract" target="_blank" rel="noopener" title="Stashuk et al. 2026, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.02229v1#S3.SS1.p2" target="_blank" rel="noopener" title="Stashuk et al. 2026, Section 3.1 Fixed-shift streaming softmax">§3.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2610.02229v1#S3.SS2.p1" target="_blank" rel="noopener" title="Stashuk et al. 2026, Section 3.2 Guarded causal normalization">§3.2, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2610.02229v1#S3.SS2.p2" target="_blank" rel="noopener" title="Stashuk et al. 2026, Section 3.2 Guarded causal normalization">§3.2, ¶2</a></span></span>,
 and <span class="claim" src="2610.02229v1#S3.SS1.p1">fixed-shift
 normalization is prior
-work</span><sup class="sn-ref"><a href="#note-53" title="Stashuk et al. 2026, Section 3.1 Fixed-shift streaming softmax">53a</a></sup>
+work</span><sup class="sn-ref"><a href="#note-54" title="Stashuk et al. 2026, Section 3.1 Fixed-shift streaming softmax">54a</a></sup>
 from decoding kernels. Stashuk et al. build <span class="claim"
 src="2610.02229v1#abstract">an FA4-style pipeline in Triton TLX, a
 low-level extension of Triton, with a fixed-shift dense softmax and a
 saved inverse denominator for the backward
-pass</span><sup class="sn-ref"><a href="#note-53" title="Stashuk et al. 2026, abstract">53b</a></sup>.
+pass</span><sup class="sn-ref"><a href="#note-54" title="Stashuk et al. 2026, abstract">54b</a></sup>.
 The price is the loss of range adaptation: <span class="claim"
 src="2610.02229v1#S3.SS1.p2">the choice trades dynamic range adaptation
 for a simpler
-recurrence</span><sup class="sn-ref"><a href="#note-53" title="Stashuk et al. 2026, Section 3.1 Fixed-shift streaming softmax">53c</a></sup>,
+recurrence</span><sup class="sn-ref"><a href="#note-54" title="Stashuk et al. 2026, Section 3.1 Fixed-shift streaming softmax">54c</a></sup>,
 so the shifted exponents must stay inside the evaluator’s range. For
 causal attention the shift is guarded: <span class="claim"
 src="2610.02229v1#S3.SS2.p1">each row is anchored to the maximum of its
 first visible block, and the normalization state is checked so that a
 tile can be
-recomputed</span><sup class="sn-ref"><a href="#note-53" title="Stashuk et al. 2026, Section 3.2 Guarded causal normalization">53d</a></sup>,
+recomputed</span><sup class="sn-ref"><a href="#note-54" title="Stashuk et al. 2026, Section 3.2 Guarded causal normalization">54d</a></sup>,
 <span class="claim" src="2610.02229v1#S3.SS2.p2">with the conditionally
 rescaled online path when a check
-fails</span><sup class="sn-ref"><a href="#note-53" title="Stashuk et al. 2026, Section 3.2 Guarded causal normalization">53e</a></sup>.
+fails</span><sup class="sn-ref"><a href="#note-54" title="Stashuk et al. 2026, Section 3.2 Guarded causal normalization">54e</a></sup>.
 Measured <span class="claim" src="2610.02229v1#abstract">on B200 at
 1,000 W over the 24 cases of FA4’s BF16 grid at head dimension 128,
 geometric-mean throughput improves by
-7.3%</span><sup class="sn-ref"><a href="#note-53" title="Stashuk et al. 2026, abstract">53b</a></sup>,
+7.3%</span><sup class="sn-ref"><a href="#note-54" title="Stashuk et al. 2026, abstract">54b</a></sup>,
 with <span class="claim" src="2610.02229v1#abstract">dense forward and
 backward 13.0% and 10.4% faster, causal backward 8.0% faster and causal
 forward 1.5%
-slower</span><sup class="sn-ref"><a href="#note-53" title="Stashuk et al. 2026, abstract">53b</a></sup>.
+slower</span><sup class="sn-ref"><a href="#note-54" title="Stashuk et al. 2026, abstract">54b</a></sup>.
 The result is one paper against FA4’s own timer. The numerical cost of
 the fixed shift on real training is not measured there.</p>
 </details>
@@ -2253,25 +2286,25 @@ accurate than standard attention on FlashAttention-3’s outlier test,
 because <span class="claim" src="2407.08608v2#S4.SS3.p1">both
 FlashAttention-2 and FlashAttention-3 achieve 1.7× lower RMSE than the
 standard implementation, since their softmax intermediates are kept in
-FP32</span><label id="note-54" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.08608v2#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Shah et al. 2024, Section 4.3 Numerical Error Validation</a></span></span>.
+FP32</span><label id="note-55" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.08608v2#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Shah et al. 2024, Section 4.3 Numerical Error Validation</a></span></span>.
 Golden et al. measured in a different setting, BF16 inputs, the maximum
 elementwise difference, random inputs, and a numerical re-implementation
 of the algorithm rather than the real kernels, with <span class="claim"
 src="2405.02803v1#S4.SS1.p2">standard attention in FP64 as the reference
 (“golden
-value”)</span><label id="note-55" for="sn-180" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Golden et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.02803v1#S4.SS1.p2" target="_blank" rel="noopener" title="Golden et al. 2024, IV-A Sweep Numerical Precision">§4.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.02803v1#abstract" target="_blank" rel="noopener" title="Golden et al. 2024, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2405.02803v1#S4.SS1.p3" target="_blank" rel="noopener" title="Golden et al. 2024, IV-A Sweep Numerical Precision">§4.1, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2405.02803v1#S4.SS2.p2" target="_blank" rel="noopener" title="Golden et al. 2024, IV-B Sweep Algorithm Changes">§4.2, ¶2</a></span></span>:
+value”)</span><label id="note-56" for="sn-183" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Golden et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.02803v1#S4.SS1.p2" target="_blank" rel="noopener" title="Golden et al. 2024, IV-A Sweep Numerical Precision">§4.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.02803v1#abstract" target="_blank" rel="noopener" title="Golden et al. 2024, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2405.02803v1#S4.SS1.p3" target="_blank" rel="noopener" title="Golden et al. 2024, IV-A Sweep Numerical Precision">§4.1, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2405.02803v1#S4.SS2.p2" target="_blank" rel="noopener" title="Golden et al. 2024, IV-B Sweep Algorithm Changes">§4.2, ¶2</a></span></span>:
 <span class="claim" src="2405.02803v1#abstract">Flash Attention shows
 roughly an order of magnitude more numeric deviation than baseline
 attention at BF16 in an isolated forward
-pass</span><sup class="sn-ref"><a href="#note-55" title="Golden et al. 2024, abstract">55b</a></sup>.
+pass</span><sup class="sn-ref"><a href="#note-56" title="Golden et al. 2024, abstract">56b</a></sup>.
 The metric is the maximum difference from that reference, and its trend
 follows the rescaling: <span class="claim"
 src="2405.02803v1#S4.SS1.p3">the deviation grows with sequence length at
 fixed tile
-size</span><sup class="sn-ref"><a href="#note-55" title="Golden et al. 2024, IV-A Sweep Numerical Precision">55c</a></sup>
+size</span><sup class="sn-ref"><a href="#note-56" title="Golden et al. 2024, IV-A Sweep Numerical Precision">56c</a></sup>
 and <span class="claim" src="2405.02803v1#S4.SS2.p2">larger tiles give
 smaller deviation, because fewer rescalings are
-needed</span><sup class="sn-ref"><a href="#note-55" title="Golden et al. 2024, IV-B Sweep Algorithm Changes">55d</a></sup>.
+needed</span><sup class="sn-ref"><a href="#note-56" title="Golden et al. 2024, IV-B Sweep Algorithm Changes">56d</a></sup>.
 FA4’s conditional rescaling
 (<a class="lec self" href="#attention-kernels-from-flashattention-to-flashattention-4">§4</a>)
 reduces the number of rescalings further. Its effect on this measure has
@@ -2279,20 +2312,20 @@ not been reported.</p>
 <p>Whether such deviation matters for training is harder to measure.
 Golden et al. ran <span class="claim" src="2405.02803v1#S3.p3">a
 text-to-image generative model on A100
-GPUs</span><label id="note-56" for="sn-184" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Golden et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.02803v1#S3.p3" target="_blank" rel="noopener" title="Golden et al. 2024, III Experimental Methodology">§3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.02803v1#S5.p3" target="_blank" rel="noopener" title="Golden et al. 2024, V Contextualizing Numeric Deviation Via Weight Differences">§5, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2405.02803v1#S5.p6" target="_blank" rel="noopener" title="Golden et al. 2024, V Contextualizing Numeric Deviation Via Weight Differences">§5, ¶6</a></span></span>
+GPUs</span><label id="note-57" for="sn-187" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Golden et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.02803v1#S3.p3" target="_blank" rel="noopener" title="Golden et al. 2024, III Experimental Methodology">§3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.02803v1#S5.p3" target="_blank" rel="noopener" title="Golden et al. 2024, V Contextualizing Numeric Deviation Via Weight Differences">§5, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2405.02803v1#S5.p6" target="_blank" rel="noopener" title="Golden et al. 2024, V Contextualizing Numeric Deviation Via Weight Differences">§5, ¶6</a></span></span>
 and found that <span class="claim" src="2405.02803v1#S5.p3">Flash
 Attention changes the model weights during training, and the difference
 grows as training
-continues</span><sup class="sn-ref"><a href="#note-56" title="Golden et al. 2024, V Contextualizing Numeric Deviation Via Weight Differences">56b</a></sup>.
+continues</span><sup class="sn-ref"><a href="#note-57" title="Golden et al. 2024, V Contextualizing Numeric Deviation Via Weight Differences">57b</a></sup>.
 As a proxy for significance they compared it with other sources of
 variation, and found that <span class="claim"
 src="2405.02803v1#S5.p6">the deviation is bounded by that of a different
 random initialization and of low-precision training, and is roughly 2–5×
 smaller in weight deviation than low-precision
-training</span><sup class="sn-ref"><a href="#note-56" title="Golden et al. 2024, V Contextualizing Numeric Deviation Via Weight Differences">56c</a></sup>,
+training</span><sup class="sn-ref"><a href="#note-57" title="Golden et al. 2024, V Contextualizing Numeric Deviation Via Weight Differences">57c</a></sup>,
 where low-precision training means <span class="claim"
 src="2405.02803v1#S5.p6">FP16 against
-FP32</span><sup class="sn-ref"><a href="#note-56" title="Golden et al. 2024, V Contextualizing Numeric Deviation Via Weight Differences">56c</a></sup>.
+FP32</span><sup class="sn-ref"><a href="#note-57" title="Golden et al. 2024, V Contextualizing Numeric Deviation Via Weight Differences">57c</a></sup>.
 The result is a bound on weight distance (a Wasserstein distance between
 weight distributions) for one model family, not a measurement of loss or
 downstream quality.</p>
@@ -2306,36 +2339,36 @@ keeps one scale per block of
 or
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>c</mi></msub><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">B_c \times d</annotation></semantics></math>
 (block
-quantization)</span><label id="note-57" for="sn-188" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shah et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.08608v2#S3.SS3.p5" target="_blank" rel="noopener" title="Shah et al. 2024, Section 3.3 Low-precision with FP8">§3.3, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.08608v2#S4.T3" target="_blank" rel="noopener" title="Shah et al. 2024, Table 3">Table 3 (§4)</a></span></span>,
+quantization)</span><label id="note-58" for="sn-191" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shah et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.08608v2#S3.SS3.p5" target="_blank" rel="noopener" title="Shah et al. 2024, Section 3.3 Low-precision with FP8">§3.3, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.08608v2#S4.T3" target="_blank" rel="noopener" title="Shah et al. 2024, Table 3">Table 3 (§4)</a></span></span>,
 and <span class="claim" src="2407.08608v2#S3.SS3.p5">multiplies
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 by a random orthogonal matrix before quantizing to FP8 (incoherent
-processing)</span><sup class="sn-ref"><a href="#note-57" title="Shah et al. 2024, Section 3.3 Low-precision with FP8">57a</a></sup>.
+processing)</span><sup class="sn-ref"><a href="#note-58" title="Shah et al. 2024, Section 3.3 Low-precision with FP8">58a</a></sup>.
 The rotation cancels in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><msup><mi>K</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">QK^{\top}</annotation></semantics></math>
 for the same reason as the Hadamard transform of
-<a class="lec self" href="#scaling-a-tensor-into-a-narrow-format">§1</a><label id="note-58" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.08608" target="_blank" rel="noopener" data-title="FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision" data-authors="Jay Shah, Ganesh Bikshandi, Ying Zhang, and 3 others">Shah et al. 2024</a>, <em>FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision</em></span></span>.
+<a class="lec self" href="#scaling-a-tensor-into-a-narrow-format">§1</a><label id="note-59" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.08608" target="_blank" rel="noopener" data-title="FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision" data-authors="Jay Shah, Ganesh Bikshandi, Ying Zhang, and 3 others">Shah et al. 2024</a>, <em>FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision</em></span></span>.
 The test inputs have outliers: <span class="claim"
 src="2407.08608v2#S4.SS3.p1">each entry is standard normal, and 0.1% of
 entries get an extra normal term with standard deviation
-10</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>.
+10</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
 Against a per-tensor FP8 baseline, <span class="claim"
 src="2407.08608v2#S4.SS3.p1">block quantization and incoherent
 processing make FP8 FlashAttention-3 2.6× more
-accurate</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>:
+accurate</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>:
 the RMSE values are <span class="claim" src="2407.08608v2#S4.T3">2.4e-2
 for the baseline, 9.1e-3 for FlashAttention-3, 9.3e-3 without block
 quantization and 2.4e-2 without incoherent
-processing</span><sup class="sn-ref"><a href="#note-57" title="Shah et al. 2024, Table 3">57b</a></sup>.
+processing</span><sup class="sn-ref"><a href="#note-58" title="Shah et al. 2024, Table 3">58b</a></sup>.
 On this test, whose outliers are sparse random entries spread over many
 blocks, the rotation does nearly all of the work and block quantisation
 adds little. In the running row of
 <a class="figref" href="#fig-blockscale">Figure 1</a>, with one outlier
 in one block, the reverse holds. FP4 attention for inference is treated
-in Part 7
-<a class="lec self" href="#numerical-behaviour-of-fused-attention">§5</a>.</p>
+in
+<a class="lec" href="../f7-serving-engine/index.html" title="Part 7: Large-scale inference systems">Part 7</a><a class="lec self" href="#numerical-behaviour-of-fused-attention">§5</a>.</p>
 <h3 id="backward-pass-the-row-sum-of-the-score-gradient">Backward pass:
 the row sum of the score gradient</h3>
 <p>Chen et al. report a failure in a training run. <span class="claim"
@@ -2343,24 +2376,24 @@ src="2609.34272v1#abstract">Pretraining a 450M-parameter transformer on
 50B tokens with FlashAttention-3, training was healthy for 25B tokens;
 then the gradient norm grew a thousandfold and the loss ended 0.2 nats
 above FP32 attention, without a single
-NaN</span><label id="note-59" for="sn-194" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.34272v1#abstract" target="_blank" rel="noopener" title="Chen et al. 2026d, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.34272v1#S1.p2" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 1 Introduction">§1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.34272v1#S1.p3" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 1 Introduction">§1, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2609.34272v1#S1.p4" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 1 Introduction">§1, ¶4</a></span></span>.
+NaN</span><label id="note-60" for="sn-197" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.34272v1#abstract" target="_blank" rel="noopener" title="Chen et al. 2026d, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.34272v1#S1.p2" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 1 Introduction">§1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.34272v1#S1.p3" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 1 Introduction">§1, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2609.34272v1#S1.p4" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 1 Introduction">§1, ¶4</a></span></span>.
 The fault was in the backward pass: <span class="claim"
 src="2609.34272v1#S1.p2">recomputing the attention backward of the two
 most affected layers in FP32, with every forward activation bitwise
 identical, made the excess gradient almost
-disappear</span><sup class="sn-ref"><a href="#note-59" title="Chen et al. 2026d, Section 1 Introduction">59b</a></sup>.
+disappear</span><sup class="sn-ref"><a href="#note-60" title="Chen et al. 2026d, Section 1 Introduction">60b</a></sup>.
 Part of the cause was already known. <span class="claim"
 src="2609.34272v1#S1.p3">To save an instruction, the scaling of scores
 and the subtraction of the row maximum are merged into one rounded fused
 multiply-add, so the largest score no longer maps exactly to
-zero</span><sup class="sn-ref"><a href="#note-59" title="Chen et al. 2026d, Section 1 Introduction">59c</a></sup>,
+zero</span><sup class="sn-ref"><a href="#note-60" title="Chen et al. 2026d, Section 1 Introduction">60c</a></sup>,
 and <span class="claim" src="2609.34272v1#S1.p3">subtracting the maximum
 before scaling (FA3-SBS) removes the thousandfold
-growth</span><sup class="sn-ref"><a href="#note-59" title="Chen et al. 2026d, Section 1 Introduction">59c</a></sup>.
+growth</span><sup class="sn-ref"><a href="#note-60" title="Chen et al. 2026d, Section 1 Introduction">60c</a></sup>.
 But <span class="claim" src="2609.34272v1#S1.p4">with the forward
 repaired, the query gradients of the affected layers were still wrong by
 more than their own
-size</span><sup class="sn-ref"><a href="#note-59" title="Chen et al. 2026d, Section 1 Introduction">59d</a></sup>.</p>
+size</span><sup class="sn-ref"><a href="#note-60" title="Chen et al. 2026d, Section 1 Introduction">60d</a></sup>.</p>
 <p>The remaining error comes from a property of the exact gradient.
 Write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>j</mi></msub><annotation encoding="application/x-tex">g_j</annotation></semantics></math>
@@ -2382,7 +2415,7 @@ and therefore
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>g</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_j g_j = 0</annotation></semantics></math>:
 <span class="claim" src="2609.34272v1#S3.SS2.p2">the exact score
 gradient has a conserved quantity, its row mass, which is
-zero</span><label id="note-60" for="sn-199" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.34272v1#S3.SS2.p2" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 3.2 A conservation law of the attention backward">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.34272v1#S3.Thmtheorem1.p1" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 3.2 A conservation law of the attention backward">§3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.34272v1#S1.p5" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 1 Introduction">§1, ¶5</a></span></span>.
+zero</span><label id="note-61" for="sn-202" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.34272v1#S3.SS2.p2" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 3.2 A conservation law of the attention backward">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.34272v1#S3.Thmtheorem1.p1" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 3.2 A conservation law of the attention backward">§3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.34272v1#S1.p5" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 1 Introduction">§1, ¶5</a></span></span>.
 The query gradient is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>q</mi><mo>=</mo><mfrac><mn>1</mn><msqrt><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub></msqrt></mfrac><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>g</mi><mi>j</mi></msub><msub><mi>k</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">dq = \frac{1}{\sqrt{d_{\mathrm{head}}}} \sum_j g_j k_j</annotation></semantics></math>.
 Because the
@@ -2390,12 +2423,12 @@ Because the
 sum to zero, any common offset of the keys cancels, and <span
 class="claim" src="2609.34272v1#S3.Thmtheorem1.p1">the query gradient
 depends only on the keys’ deviations from their
-mean</span><sup class="sn-ref"><a href="#note-60" title="Chen et al. 2026d, Section 3.2 A conservation law of the attention backward">60b</a></sup>.
+mean</span><sup class="sn-ref"><a href="#note-61" title="Chen et al. 2026d, Section 3.2 A conservation law of the attention backward">61b</a></sup>.
 FlashAttention-3 <span class="claim" src="2609.34272v1#S1.p5">rounds the
 score gradient to BF16 before multiplying it with the keys; the rounding
 leaves a small nonzero row sum, and the product turns it into a spurious
 term proportional to the mean key, the
-leak</span><sup class="sn-ref"><a href="#note-60" title="Chen et al. 2026d, Section 1 Introduction">60c</a></sup>.
+leak</span><sup class="sn-ref"><a href="#note-61" title="Chen et al. 2026d, Section 1 Introduction">61c</a></sup>.
 If
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
 is the rounded row with row mass
@@ -2428,7 +2461,7 @@ a row mass of
 and the first coordinate of the query gradient becomes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>24</mn></mrow><annotation encoding="application/x-tex">-24</annotation></semantics></math>
 instead of
-0</span><label id="note-61" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.34272v1#S3.SS4.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS0.Px1.p1">Chen et al. 2026d, Section 3.4 Channel two: the cast breaks the conservation law, ‘A four-key example’</a></span></span>.
+0</span><label id="note-62" for="sn-205" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-205" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.34272v1#S3.SS4.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS0.Px1.p1">Chen et al. 2026d, Section 3.4 Channel two: the cast breaks the conservation law, ‘A four-key example’</a></span></span>.
 The steps check by hand: BF16 has 7 fraction bits, so its spacing just
 above 1 is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup><mo>≈</mo><mn>0.0078</mn></mrow><annotation encoding="application/x-tex">2^{-7} \approx 0.0078</annotation></semantics></math>,
@@ -2444,12 +2477,12 @@ keys’ common part, 65,536.</p>
 <p>In the training run the leak needed both factors. <span class="claim"
 src="2609.34272v1#S3.SS1.p1">The typical score magnitude stays moderate
 in 22 of the 24 layers but grows by orders of magnitude in layers 5 and
-11</span><label id="note-62" for="sn-203" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.34272v1#S3.SS1.p1" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 3.1 The excess gradient is a numerical error">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.34272v1#S4.p1" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 4 GProj">§4, ¶1</a></span></span>,
+11</span><label id="note-63" for="sn-206" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.34272v1#S3.SS1.p1" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 3.1 The excess gradient is a numerical error">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.34272v1#S4.p1" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 4 GProj">§4, ¶1</a></span></span>,
 where queries and keys become large and nearly every query attends to a
 single key. This matches the paper’s condition for a large leak, that
 <span class="claim" src="2609.34272v1#S1.p5">the leak grows with how far
 the keys sit from the origin relative to their
-spread</span><sup class="sn-ref"><a href="#note-60" title="Chen et al. 2026d, Section 1 Introduction">60c</a></sup>.
+spread</span><sup class="sn-ref"><a href="#note-61" title="Chen et al. 2026d, Section 1 Introduction">61c</a></sup>.
 The repair, GProj (“gauge projection”), <span class="claim"
 src="2609.34272v1#S4.p1">subtracts from the rounded row the BF16
 probabilities
@@ -2458,13 +2491,13 @@ times
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow></msub><mi>/</mi><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>r</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\rho_{\mathrm{row}} / \sum_j r_j</annotation></semantics></math>,
 which leaves a row mass of zero; the division is needed because BF16
 probabilities need not sum to
-one</span><sup class="sn-ref"><a href="#note-62" title="Chen et al. 2026d, Section 4 GProj">62b</a></sup>.
+one</span><sup class="sn-ref"><a href="#note-63" title="Chen et al. 2026d, Section 4 GProj">63b</a></sup>.
 It never forms the corrected row, adding one product and one rank-one
 term per gradient
-instead<label id="note-63" for="sn-206" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.34272" target="_blank" rel="noopener" data-title="Broken Symmetry in BF16 Attention: Why FlashAttention Gradients Blow Up Late in Training" data-authors="Junlin Chen, Daize Dong, Huanwei Di, and 9 others">Chen et al. 2026d</a>, <em>Broken Symmetry in BF16 Attention: Why FlashAttention Gradients Blow Up Late in Training</em></span></span>.
+instead<label id="note-64" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.34272" target="_blank" rel="noopener" data-title="Broken Symmetry in BF16 Attention: Why FlashAttention Gradients Blow Up Late in Training" data-authors="Junlin Chen, Daize Dong, Huanwei Di, and 9 others">Chen et al. 2026d</a>, <em>Broken Symmetry in BF16 Attention: Why FlashAttention Gradients Blow Up Late in Training</em></span></span>.
 <span class="claim" src="2609.34272v1#S4.p1">The query correction fits
 in FlashAttention-3’s backward pass; the key correction needs a second
-pass</span><sup class="sn-ref"><a href="#note-62" title="Chen et al. 2026d, Section 4 GProj">62b</a></sup>.
+pass</span><sup class="sn-ref"><a href="#note-63" title="Chen et al. 2026d, Section 4 GProj">63b</a></sup>.
 The measured errors (median relative
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>2</mn></msub><annotation encoding="application/x-tex">L_2</annotation></semantics></math>
 error of the BF16 gradients against FP64 over eight captured inputs, in
@@ -2491,7 +2524,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <tr>
 <td style="text-align: left;">FlashAttention-3</td>
 <td style="text-align: right;"><span class="claim"
-src="2609.34272v1#S5.T1">773</span><label id="note-64" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.34272v1#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Chen et al. 2026d, Table 1</a></span></span></td>
+src="2609.34272v1#S5.T1">773</span><label id="note-65" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.34272v1#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Chen et al. 2026d, Table 1</a></span></span></td>
 <td style="text-align: right;">85.6</td>
 <td style="text-align: right;">0.369</td>
 </tr>
@@ -2499,14 +2532,14 @@ src="2609.34272v1#S5.T1">773</span><label id="note-64" for="sn-208" class="margi
 <td style="text-align: left;">FlashAttention-3, forward repaired
 (SBS)</td>
 <td style="text-align: right;"><span class="claim"
-src="2609.34272v1#S5.T1">219</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup></td>
+src="2609.34272v1#S5.T1">219</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup></td>
 <td style="text-align: right;">13.3</td>
 <td style="text-align: right;">0.334</td>
 </tr>
 <tr>
 <td style="text-align: left;">GProj</td>
 <td style="text-align: right;"><span class="claim"
-src="2609.34272v1#S5.T1">0.342</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup></td>
+src="2609.34272v1#S5.T1">0.342</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup></td>
 <td style="text-align: right;">0.371</td>
 <td style="text-align: right;">0.334</td>
 </tr>
@@ -2514,18 +2547,18 @@ src="2609.34272v1#S5.T1">0.342</span><sup class="sn-ref"><a href="#note-64" titl
 </table>
 <p>The cost is small: <span class="claim" src="2609.34272v1#S5.T4">GProj
 adds 4.73% to the training
-step</span><label id="note-65" for="sn-211" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.34272v1#S5.T4" target="_blank" rel="noopener" title="Chen et al. 2026d, Table 4">Table 4 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.34272v1#S5.SS3.p1" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 5.3 From-scratch training and cost">§5.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.34272v1#S6.p1" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 6 Limitations">§6, ¶1</a></span></span>,
+step</span><label id="note-66" for="sn-214" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.34272v1#S5.T4" target="_blank" rel="noopener" title="Chen et al. 2026d, Table 4">Table 4 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.34272v1#S5.SS3.p1" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 5.3 From-scratch training and cost">§5.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.34272v1#S6.p1" target="_blank" rel="noopener" title="Chen et al. 2026d, Section 6 Limitations">§6, ¶1</a></span></span>,
 against <span class="claim" src="2609.34272v1#S5.T4">33.43% for a fused
 FP32
-attention</span><sup class="sn-ref"><a href="#note-65" title="Chen et al. 2026d, Table 4">65a</a></sup>.
+attention</span><sup class="sn-ref"><a href="#note-66" title="Chen et al. 2026d, Table 4">66a</a></sup>.
 In the full run, <span class="claim" src="2609.34272v1#S5.SS3.p1">GProj
 ends at the same loss as FP32 attention (1.665), while FlashAttention-3
 ends 0.2 nats
-higher</span><sup class="sn-ref"><a href="#note-65" title="Chen et al. 2026d, Section 5.3 From-scratch training and cost">65b</a></sup>.
+higher</span><sup class="sn-ref"><a href="#note-66" title="Chen et al. 2026d, Section 5.3 From-scratch training and cost">66b</a></sup>.
 The study’s scope is <span class="claim" src="2609.34272v1#S6.p1">BF16
 FlashAttention-3 on Hopper GPUs, head dimension 64 and a 450M-parameter
 model, with the 4.7% overhead measured at 4096
-tokens</span><sup class="sn-ref"><a href="#note-65" title="Chen et al. 2026d, Section 6 Limitations">65c</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-66" title="Chen et al. 2026d, Section 6 Limitations">66c</a></sup>.
 Whether FlashAttention-4 or other kernels that round the score gradient
 have the same leak is not tested there.</p>
 <details class="deep" id="exactness-of-fused-attention-in-floating-point"><summary>Exactness of fused attention in floating point <span class="lvl-tag">Research level</span></summary>
@@ -2543,7 +2576,7 @@ test) with a gradient that is not, because rounding broke an identity
 that the exact backward pass relies on. Chen et al. draw the lesson
 directly: <span class="claim" src="2609.34272v1#S1.p4">stable training
 is not evidence of correct
-gradients</span><sup class="sn-ref"><a href="#note-59" title="Chen et al. 2026d, Section 1 Introduction">59d</a></sup>.
+gradients</span><sup class="sn-ref"><a href="#note-60" title="Chen et al. 2026d, Section 1 Introduction">60d</a></sup>.
 A test that compares kernel outputs with a reference therefore needs to
 compare gradients too, on inputs with large common offsets and sharp
 attention, which random test inputs rarely produce. Mirage’s
@@ -2551,11 +2584,11 @@ verification of rewritten kernels
 (<a class="lec self" href="#kernel-languages-and-superoptimisers-measured">§6</a>)
 makes the same distinction between equivalence in exact arithmetic and
 floating-point behaviour. Low-precision drift over long runs is treated
-in Part 5
-<a class="lec self" href="#kernel-languages-and-superoptimisers-measured">§6</a>,
+in
+<a class="lec" href="../f5-failure-at-scale/index.html" title="Part 5: Reliability and fault tolerance">Part 5</a><a class="lec self" href="#kernel-languages-and-superoptimisers-measured">§6</a>,
 and the mismatch between training and inference numerics in
-reinforcement learning in Part 6
-<a class="lec self" href="#kernel-languages-and-superoptimisers-measured">§6</a>.</p>
+reinforcement learning in
+<a class="lec" href="../f6-midtraining-context/index.html" title="Part 6: Post-training and reasoning RL systems">Part 6</a><a class="lec self" href="#kernel-languages-and-superoptimisers-measured">§6</a>.</p>
 </details>
 </section>
 <section id="kernel-languages-and-superoptimisers-measured"
@@ -2589,7 +2622,7 @@ paper gives the scale: <span class="claim"
 src="2410.10989v3#S3.SS2.SSS0.Px7.p1">for Gemma with batch size 8,
 sequence length 4096 and a 256k vocabulary, the logit tensor takes 16.8
 GB in
-BF16</span><label id="note-66" for="sn-216" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hsu et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.10989v3#S3.SS2.SSS0.Px7.p1" target="_blank" rel="noopener" title="Hsu et al. 2024, Section 3.2 Kernels, ‘FusedLinearCrossEntropy (FLCE)’">§3.2 (paragraph heading 7), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.10989v3#abstract" target="_blank" rel="noopener" title="Hsu et al. 2024, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.10989v3#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Hsu et al. 2024, Section 4.2 Usecase Benchmark, ‘Setup’">§4.2 (paragraph heading 1), ¶1</a></span></span>.
+BF16</span><label id="note-67" for="sn-219" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-219" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hsu et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.10989v3#S3.SS2.SSS0.Px7.p1" target="_blank" rel="noopener" title="Hsu et al. 2024, Section 3.2 Kernels, ‘FusedLinearCrossEntropy (FLCE)’">§3.2 (paragraph heading 7), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.10989v3#abstract" target="_blank" rel="noopener" title="Hsu et al. 2024, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.10989v3#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Hsu et al. 2024, Section 4.2 Usecase Benchmark, ‘Setup’">§4.2 (paragraph heading 1), ¶1</a></span></span>.
 The arithmetic is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>⋅</mo><mn>4096</mn><mo>⋅</mo><mn>256</mn><mo>,</mo><mn>000</mn><mo>⋅</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">8 \cdot 4096 \cdot 256{,}000 \cdot 2</annotation></semantics></math>
 bytes
@@ -2598,26 +2631,26 @@ GB (our check, with Gemma’s vocabulary of 256,000). Two fused designs
 avoid it. Liger-Kernel, a set of Triton kernels for training, <span
 class="claim" src="2410.10989v3#S3.SS2.SSS0.Px7.p1">computes the logits
 and their gradient in
-chunks</span><sup class="sn-ref"><a href="#note-66" title="Hsu et al. 2024, Section 3.2 Kernels, ‘FusedLinearCrossEntropy (FLCE)’">66a</a></sup>
+chunks</span><sup class="sn-ref"><a href="#note-67" title="Hsu et al. 2024, Section 3.2 Kernels, ‘FusedLinearCrossEntropy (FLCE)’">67a</a></sup>
 so that only one chunk of logits exists at a time, and <span
 class="claim" src="2410.10989v3#abstract">its kernels give on average
 20% more training throughput and 60% less GPU memory than Hugging Face
-implementations</span><sup class="sn-ref"><a href="#note-66" title="Hsu et al. 2024, abstract">66b</a></sup>,
+implementations</span><sup class="sn-ref"><a href="#note-67" title="Hsu et al. 2024, abstract">67b</a></sup>,
 measured <span class="claim" src="2410.10989v3#S4.SS2.SSS0.Px1.p1">on 4
 A100 GPUs (80 GB) fine-tuning several models on the Alpaca
-dataset</span><sup class="sn-ref"><a href="#note-66" title="Hsu et al. 2024, Section 4.2 Usecase Benchmark, ‘Setup’">66c</a></sup>
+dataset</span><sup class="sn-ref"><a href="#note-67" title="Hsu et al. 2024, Section 4.2 Usecase Benchmark, ‘Setup’">67c</a></sup>
 at <span class="claim" src="2410.10989v3#S4.SS2.SSS0.Px1.p1">a sequence
 length of 512
-tokens</span><sup class="sn-ref"><a href="#note-66" title="Hsu et al. 2024, Section 4.2 Usecase Benchmark, ‘Setup’">66c</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-67" title="Hsu et al. 2024, Section 4.2 Usecase Benchmark, ‘Setup’">67c</a></sup>.
 Cut Cross-Entropy (CCE) goes further: it <span class="claim"
 src="2411.09009v2#abstract">computes only the logit of the correct token
 and evaluates the log-sum-exp over all logits on the
-fly</span><label id="note-67" for="sn-221" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-221" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.09009v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wijmans et al. 2024, abstract</a></span></span>,
+fly</span><label id="note-68" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.09009v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wijmans et al. 2024, abstract</a></span></span>,
 which is online softmax over the vocabulary, and <span class="claim"
 src="2411.09009v2#abstract">for Gemma 2 (2B) reduces the memory of the
 loss computation from 24 GB to 1 MB and of the classifier head from 28
 GB to 1
-GB</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.</p>
+GB</span><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>.</p>
 <h3 id="tile-libraries-and-search-based-compilers">Tile libraries and
 search-based compilers</h3>
 <p>1.3 <a class="lec self" href="#training-recipes">§3</a> places these
@@ -2627,14 +2660,14 @@ each has been measured to deliver.</p>
 class="claim" src="2410.20399v1#abstract">16×16 matrix tiles at the warp
 level, a template for overlapping asynchronous work at the thread-block
 level, and support for hiding launch and memory costs at the grid
-level</span><label id="note-68" for="sn-223" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Spector et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.20399v1#abstract" target="_blank" rel="noopener" title="Spector et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.20399v1#S4.SS1.p1" target="_blank" rel="noopener" title="Spector et al. 2024, Section 4.1 TK enables simple and performant AI kernels">§4.1, ¶1</a></span></span>.
+level</span><label id="note-69" for="sn-226" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-226" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Spector et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.20399v1#abstract" target="_blank" rel="noopener" title="Spector et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.20399v1#S4.SS1.p1" target="_blank" rel="noopener" title="Spector et al. 2024, Section 4.1 TK enables simple and performant AI kernels">§4.1, ¶1</a></span></span>.
 <span class="claim" src="2410.20399v1#S4.SS1.p1">Benchmarked on H100
-GPUs</span><sup class="sn-ref"><a href="#note-68" title="Spector et al. 2024, Section 4.1 TK enables simple and performant AI kernels">68b</a></sup>,
+GPUs</span><sup class="sn-ref"><a href="#note-69" title="Spector et al. 2024, Section 4.1 TK enables simple and performant AI kernels">69b</a></sup>,
 it <span class="claim" src="2410.20399v1#abstract">matches cuBLAS and
 FlashAttention-3 on GEMM and attention inference and outperforms the
 strongest baselines by 10–40% on attention backward, 8× on state-space
 models and 14× on linear
-attention</span><sup class="sn-ref"><a href="#note-68" title="Spector et al. 2024, abstract">68a</a></sup>.
+attention</span><sup class="sn-ref"><a href="#note-69" title="Spector et al. 2024, abstract">69a</a></sup>.
 The large factors are against the best previously available kernels for
 those operators. That these had received less engineering than attention
 is our reading.</p>
@@ -2643,19 +2676,19 @@ data-def="A compiler that searches a space of equivalent programs for the fastes
 tabindex="0">superoptimiser</span>: it searches over programs. Its <span
 class="claim" src="2405.05751v3#abstract">µGraphs represent a tensor
 program at the kernel, thread-block and thread
-levels</span><label id="note-69" for="sn-226" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-226" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wu et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.05751v3#abstract" target="_blank" rel="noopener" title="Wu et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.05751v3#S1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Wu et al. 2024, Section 1 Introduction, ‘Evaluation results’">§1 (paragraph heading 4), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2405.05751v3#S8.SS2.SSS0.Px4.p2" target="_blank" rel="noopener" title="Wu et al. 2024, Section 8.2 Benchmark Results, ‘GatedMLP’">§8.2 (paragraph heading 4), ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2405.05751v3#S8.SS4.p1" target="_blank" rel="noopener" title="Wu et al. 2024, Section 8.4 Search Time">§8.4, ¶1</a></span></span>
+levels</span><label id="note-70" for="sn-229" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wu et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.05751v3#abstract" target="_blank" rel="noopener" title="Wu et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.05751v3#S1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Wu et al. 2024, Section 1 Introduction, ‘Evaluation results’">§1 (paragraph heading 4), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2405.05751v3#S8.SS2.SSS0.Px4.p2" target="_blank" rel="noopener" title="Wu et al. 2024, Section 8.2 Benchmark Results, ‘GatedMLP’">§8.2 (paragraph heading 4), ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2405.05751v3#S8.SS4.p1" target="_blank" rel="noopener" title="Wu et al. 2024, Section 8.4 Search Time">§8.4, ¶1</a></span></span>
 of the GPU, so one search can combine algebraic rewrites, new fused
 kernels, and schedules. <span class="claim"
 src="2405.05751v3#S1.SS0.SSS0.Px4.p1">Even on heavily optimized
 benchmarks such as group-query attention, it outperforms current
 approaches by up to
-3.3×</span><sup class="sn-ref"><a href="#note-69" title="Wu et al. 2024, Section 1 Introduction, ‘Evaluation results’">69b</a></sup>.
+3.3×</span><sup class="sn-ref"><a href="#note-70" title="Wu et al. 2024, Section 1 Introduction, ‘Evaluation results’">70b</a></sup>.
 For a gated MLP the best µGraph <span class="claim"
 src="2405.05751v3#S8.SS2.SSS0.Px4.p2">gives 1.5× on A100 and 2.7–3.3× on
-H100</span><sup class="sn-ref"><a href="#note-69" title="Wu et al. 2024, Section 8.2 Benchmark Results, ‘GatedMLP’">69c</a></sup>.
+H100</span><sup class="sn-ref"><a href="#note-70" title="Wu et al. 2024, Section 8.2 Benchmark Results, ‘GatedMLP’">70c</a></sup>.
 The search is costly: <span class="claim"
 src="2405.05751v3#S8.SS4.p1">up to 4 hours per
-program</span><sup class="sn-ref"><a href="#note-69" title="Wu et al. 2024, Section 8.4 Search Time">69d</a></sup>,
+program</span><sup class="sn-ref"><a href="#note-70" title="Wu et al. 2024, Section 8.4 Search Time">70d</a></sup>,
 paid once before deployment.</p>
 <p><em>Neptune</em> targets the dependency that blocks fusion of a
 softmax with what follows. It <span class="claim"
@@ -2663,39 +2696,39 @@ src="url_misailo-cs-illinois-edu-papers-neptune-pldi26-pdf#p19">breaks
 fusion-preventing dependencies on purpose (“naive fusion”) and
 constructs algebraic correction expressions (“repair terms”) so that the
 kernel is correct by the end of its
-execution</span><label id="note-70" for="sn-230" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-230" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Neptune: Advanced ML Operator Fusion for Locality and Parall</span>, <span class="pl">a</span> <a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 1 INTRODUCTION">Section 1 INTRODUCTION</a>; <span class="pl">b</span> <a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, s max: for i in range(2): for j in range(4): # loopj xmax[i] = max( xmax[i], inp[i, j]) #…">s max: for i in range(2): for j in range(4): # loopj xmax[i] = max( xmax[i], inp[i, j]) #…</a></span></span>.
+execution</span><label id="note-71" for="sn-233" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Neptune: Advanced ML Operator Fusion for Locality and Parall</span>, <span class="pl">a</span> <a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 1 INTRODUCTION">Section 1 INTRODUCTION</a>; <span class="pl">b</span> <a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" target="_blank" rel="noopener" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, s max: for i in range(2): for j in range(4): # loopj xmax[i] = max( xmax[i], inp[i, j]) #…">s max: for i in range(2): for j in range(4): # loopj xmax[i] = max( xmax[i], inp[i, j]) #…</a></span></span>.
 For a softmax the repair term <span class="claim"
 src="url_misailo-cs-illinois-edu-papers-neptune-pldi26-pdf#p34">multiplies
 the running sum by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo>,</mo><mn>0</mn></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo>,</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\exp(x_{\max,0} - x_{\max,1})</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-70" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, s max: for i in range(2): for j in range(4): # loopj xmax[i] = max( xmax[i], inp[i, j]) #…">70b</a></sup>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo>,</mo><mn>0</mn></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo>,</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\exp(x_{\max,0} - x_{\max,1})</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-71" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, s max: for i in range(2): for j in range(4): # loopj xmax[i] = max( xmax[i], inp[i, j]) #…">71b</a></sup>,
 which is exactly online softmax’s rescaling factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><msup><mi>μ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>−</mo><msup><mi>μ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></msup><annotation encoding="application/x-tex">e^{\mu^{(t-1)} - \mu^{(t)}}</annotation></semantics></math>,
 and <span class="claim"
 src="url_misailo-cs-illinois-edu-papers-neptune-pldi26-pdf#p20">applied
 to attention, rolling-update fusion produces FlashAttention equivalents
 and split-k fusion produces FlashDecoding
-equivalents</span><sup class="sn-ref"><a href="#note-70" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 1 INTRODUCTION">70a</a></sup>.
+equivalents</span><sup class="sn-ref"><a href="#note-71" title="Neptune: Advanced ML Operator Fusion for Locality and Parall, Section 1 INTRODUCTION">71a</a></sup>.
 Its measured speedups are in 1.3
 <a class="lec self" href="#kernel-languages-and-superoptimisers-measured">§6</a>.</p>
 <p>Two 2026 compilers report the same rediscovery. <em>Nautilus</em>
 <span class="claim" src="2604.14825v1#abstract">starts from a math-like
 description of attention and automatically discovers
 FlashAttention-3-like
-kernels</span><label id="note-71" for="sn-233" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.14825v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhao et al. 2026b, abstract</a></span></span>,
+kernels</span><label id="note-72" for="sn-236" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-236" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.14825v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhao et al. 2026b, abstract</a></span></span>,
 and <span class="claim" src="2604.14825v1#abstract">over five models and
 150 configurations reaches up to 23% higher throughput than
 state-of-the-art compilers on GH200 and up to 42% on RTX
-5090</span><sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71</a></sup>.
+5090</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.
 <em>EquiForge</em> uses equality saturation, a search that keeps all
 equivalent forms of an expression in one graph. It <span class="claim"
 src="2609.12330v1#abstract">derives FlashAttention-style fused kernels
 directly from tensor
-expressions</span><label id="note-72" for="sn-235" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-235" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.12330v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhan et al. 2026, abstract</a></span></span>,
+expressions</span><label id="note-73" for="sn-238" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-238" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.12330v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhan et al. 2026, abstract</a></span></span>,
 with <span class="claim" src="2609.12330v1#abstract">a geometric-mean
 speedup of 1.32× and a maximum of 2.74× over the fastest available
 baseline per configuration, and attention kernels up to 1.87× faster
 than FlashAttention in
-decode</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.</p>
+decode</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>.</p>
 <h3 id="verifying-a-rewritten-kernel">Verifying a rewritten kernel</h3>
 <p>A search that rewrites kernels must check that each candidate
 computes the same function. Mirage does this by random testing in
@@ -2703,13 +2736,13 @@ modular arithmetic: <span class="claim" src="2405.05751v3#S5.p1">it
 evaluates both programs on random inputs in two finite fields, which
 avoids floating-point error and makes the probability of accepting a
 non-equivalent µGraph arbitrarily
-low</span><label id="note-73" for="sn-237" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wu et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.05751v3#S5.p1" target="_blank" rel="noopener" title="Wu et al. 2024, Section 5 Probabilistic Equivalence Verifier">§5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.05751v3#S5.SS1.p2" target="_blank" rel="noopener" title="Wu et al. 2024, Section 5.1 Theoretical Foundations">§5.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2405.05751v3#S7.p3" target="_blank" rel="noopener" title="Wu et al. 2024, Section 7 Implementation">§7, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2405.05751v3#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Wu et al. 2024, Section 5.2 Random Tests over Finite Fields, ‘Numerical stability’">§5.2 (paragraph heading 1), ¶1</a></span></span>.
+low</span><label id="note-74" for="sn-240" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-240" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wu et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.05751v3#S5.p1" target="_blank" rel="noopener" title="Wu et al. 2024, Section 5 Probabilistic Equivalence Verifier">§5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.05751v3#S5.SS1.p2" target="_blank" rel="noopener" title="Wu et al. 2024, Section 5.1 Theoretical Foundations">§5.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2405.05751v3#S7.p3" target="_blank" rel="noopener" title="Wu et al. 2024, Section 7 Implementation">§7, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2405.05751v3#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Wu et al. 2024, Section 5.2 Random Tests over Finite Fields, ‘Numerical stability’">§5.2 (paragraph heading 1), ¶1</a></span></span>.
 The idea is polynomial identity testing: two different polynomials agree
 on a random point of a large field only with small probability, and
 Mirage’s restricted program fragment makes its programs polynomials, and
 <span class="claim" src="2405.05751v3#S5.SS1.p2">because of
 exponentiation, it uses two finite fields instead of
-one</span><sup class="sn-ref"><a href="#note-73" title="Wu et al. 2024, Section 5.1 Theoretical Foundations">73b</a></sup>.
+one</span><sup class="sn-ref"><a href="#note-74" title="Wu et al. 2024, Section 5.1 Theoretical Foundations">74b</a></sup>.
 In practice the fields are small and the test is run once: <span
 class="claim" src="2405.05751v3#S7.p3">the implementation uses
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>227</mn></mrow><annotation encoding="application/x-tex">p = 227</annotation></semantics></math>
@@ -2720,17 +2753,17 @@ the largest such pair (with
 dividing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p - 1</annotation></semantics></math>)
 whose product fits in 16-bit
-integers</span><sup class="sn-ref"><a href="#note-73" title="Wu et al. 2024, Section 7 Implementation">73c</a></sup>,
+integers</span><sup class="sn-ref"><a href="#note-74" title="Wu et al. 2024, Section 7 Implementation">74c</a></sup>,
 and <span class="claim" src="2405.05751v3#S7.p3">performs a single
 random test without iterating
-it</span><sup class="sn-ref"><a href="#note-73" title="Wu et al. 2024, Section 7 Implementation">73c</a></sup>.
+it</span><sup class="sn-ref"><a href="#note-74" title="Wu et al. 2024, Section 7 Implementation">74c</a></sup>.
 Equivalence in exact arithmetic is not equivalence in floating point,
 which the authors address separately: <span class="claim"
 src="2405.05751v3#S5.SS2.SSS0.Px1.p1">real-number and floating-point
 computations can disagree, particularly through overflow or underflow of
 large intermediate values, and Mirage uses floating-point tests to
 filter out µGraphs with significant numerical
-error</span><sup class="sn-ref"><a href="#note-73" title="Wu et al. 2024, Section 5.2 Random Tests over Finite Fields, ‘Numerical stability’">73d</a></sup>.
+error</span><sup class="sn-ref"><a href="#note-74" title="Wu et al. 2024, Section 5.2 Random Tests over Finite Fields, ‘Numerical stability’">74d</a></sup>.
 <a class="lec self" href="#numerical-behaviour-of-fused-attention">§5</a>’s
 gradient leak is the kind of difference such a filter must be designed
 to catch: it is invisible in exact arithmetic and appears only for
@@ -3018,7 +3051,7 @@ tokens) with NVFP4, and a 124B mixture-of-experts run with UFP4’s
 uniform grid, which current FP4 tensor-core paths do not compute, and
 <span class="claim" src="2606.20381v1#S5.SS3.p1">both the E2M1 and the
 UFP4 recipe still have a measurable gap to BF16
-there</span><label id="note-74" for="sn-242" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-242" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20381v1#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Zhao et al. 2026a, Section 5.3 Q2: Does UFP4 reduce the BF16-relative training loss gap?</a></span></span>.
+there</span><label id="note-75" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20381v1#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Zhao et al. 2026a, Section 5.3 Q2: Does UFP4 reduce the BF16-relative training loss gap?</a></span></span>.
 No NVFP4 recipe at 8B and above trains without high-precision layers.
 The FP8 recipe has been shown at 230B on a validation run, and <span
 class="claim" src="2412.19437v2#S3.SS3.p1">it is the framework used for
@@ -3265,38 +3298,38 @@ NVFP4 pretraining report,
 §3–<a class="lec self" href="#attention-kernels-from-flashattention-to-flashattention-4">§4</a>
 and appendix B, for the two-level scales, the 16×16 weight blocks, the
 Hadamard size, and the stochastic-rounding
-ablations<label id="note-75" for="sn-245" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.25149" target="_blank" rel="noopener" data-title="Pretraining Large Language Models with NVFP4" data-authors="NVIDIA, Felix Abecassis, Anjulie Agrusa, and 87 others">NVIDIA et al. 2025b</a>, <em>Pretraining Large Language Models with NVFP4</em></span></span>.
+ablations<label id="note-76" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.25149" target="_blank" rel="noopener" data-title="Pretraining Large Language Models with NVFP4" data-authors="NVIDIA, Felix Abecassis, Anjulie Agrusa, and 87 others">NVIDIA et al. 2025b</a>, <em>Pretraining Large Language Models with NVFP4</em></span></span>.
 The Microscaling paper for the MX formats it starts
-from<label id="note-76" for="sn-246" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-246" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noopener" data-title="Microscaling Data Formats for Deep Learning" data-authors="Bita Darvish Rouhani, Ritchie Zhao, Ankit More, and 30 others">Rouhani et al. 2023</a>, <em>Microscaling Data Formats for Deep Learning</em></span></span>.</li>
+from<label id="note-77" for="sn-249" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-249" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noopener" data-title="Microscaling Data Formats for Deep Learning" data-authors="Bita Darvish Rouhani, Ritchie Zhao, Ankit More, and 30 others">Rouhani et al. 2023</a>, <em>Microscaling Data Formats for Deep Learning</em></span></span>.</li>
 <li><strong>For FP8 at scale and the accumulator:</strong> DeepSeek-V3’s
 report, §3.3 and appendix B, for the 1×128 / 128×128 recipe, promotion
 to FP32 and the
-ablations<label id="note-77" for="sn-247" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-247" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>, <em>DeepSeek-V3 Technical Report</em></span></span>,
+ablations<label id="note-78" for="sn-250" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>, <em>DeepSeek-V3 Technical Report</em></span></span>,
 read with the Insights paper’s account of the hardware it was designed
-around<label id="note-78" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener" data-title="Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures" data-authors="Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others">Zhao et al. 2025a</a>, <em>Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures</em></span></span>.</li>
+around<label id="note-79" for="sn-251" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-251" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.09343" target="_blank" rel="noopener" data-title="Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures" data-authors="Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others">Zhao et al. 2025a</a>, <em>Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures</em></span></span>.</li>
 <li><strong>For the contested 4-bit choices:</strong> Quartet II for
 MS-EDEN and the case against square weight
-blocks<label id="note-79" for="sn-249" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-249" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.22813" target="_blank" rel="noopener" data-title="Quartet II: Accurate LLM Pre-Training in NVFP4 by Improved Unbiased Gradient Estimation" data-authors="Andrei Panferov, Erik Schultheis, Soroush Tabesh, Dan Alistarh">Panferov et al. 2026</a>, <em>Quartet II: Accurate LLM Pre-Training in NVFP4 by Improved Unbiased Gradient Estimation</em></span></span>,
+blocks<label id="note-80" for="sn-252" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-252" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.22813" target="_blank" rel="noopener" data-title="Quartet II: Accurate LLM Pre-Training in NVFP4 by Improved Unbiased Gradient Estimation" data-authors="Andrei Panferov, Erik Schultheis, Soroush Tabesh, Dan Alistarh">Panferov et al. 2026</a>, <em>Quartet II: Accurate LLM Pre-Training in NVFP4 by Improved Unbiased Gradient Estimation</em></span></span>,
 then the Mosaic NVFP4 study for what holds at 8B and 30B and why short
 ablations
-mislead<label id="note-80" for="sn-250" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-250" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.24343" target="_blank" rel="noopener" data-title="What Matters for NVFP4 Training? A Comparative Study of Low-Precision Pretraining Recipes" data-authors="Anjulie Agrusa, Andrei Panferov, Elizabeth Wei, and 7 others">Agrusa et al. 2026</a>, <em>What Matters for NVFP4 Training? A Comparative Study of Low-Precision Pretraining Recipes</em></span></span>.</li>
+mislead<label id="note-81" for="sn-253" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-253" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.24343" target="_blank" rel="noopener" data-title="What Matters for NVFP4 Training? A Comparative Study of Low-Precision Pretraining Recipes" data-authors="Anjulie Agrusa, Andrei Panferov, Elizabeth Wei, and 7 others">Agrusa et al. 2026</a>, <em>What Matters for NVFP4 Training? A Comparative Study of Low-Precision Pretraining Recipes</em></span></span>.</li>
 <li><strong>For attention kernels:</strong> FlashAttention
 <a class="lec self" href="#training-recipes">§3</a> for online softmax
 and its IO
-analysis<label id="note-81" for="sn-251" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-251" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener" data-title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness" data-authors="Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others">Dao et al. 2022</a>, <em>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</em></span></span>,
+analysis<label id="note-82" for="sn-254" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-254" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener" data-title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness" data-authors="Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others">Dao et al. 2022</a>, <em>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</em></span></span>,
 then FlashAttention-4
 <a class="lec self" href="#training-recipes">§3</a> for the cycle counts
 on Blackwell and the responses to
-them<label id="note-82" for="sn-252" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-252" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.05451" target="_blank" rel="noopener" data-title="FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling" data-authors="Ted Zadouri, Markus Hoehnerbach, Jay Shah, and 3 others">Zadouri et al. 2026</a>, <em>FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling</em></span></span>.</li>
+them<label id="note-83" for="sn-255" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-255" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.05451" target="_blank" rel="noopener" data-title="FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling" data-authors="Ted Zadouri, Markus Hoehnerbach, Jay Shah, and 3 others">Zadouri et al. 2026</a>, <em>FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling</em></span></span>.</li>
 <li><strong>For the numerics of fused attention:</strong> Chen et al.’s
 study of the BF16 gradient leak, whose four-key example and conservation
 argument apply to any kernel that rounds the score
-gradient<sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.</li>
+gradient<sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>.</li>
 </ul>
 
 
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f3-3-experts-and-optimizers/index.html">← Lecture 3.3: Experts and optimizers</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism →</a></span></nav>
-<section id="references" class="core"><h2>References</h2><ol><li><span>Anjulie Agrusa, Andrei Panferov, Elizabeth Wei, Keith Wyss, Paul Gibbons, Erik Schultheis, Jinhang Choi, Frank Sun, Tijmen Blankevoort, Dan Alistarh. </span>What Matters for NVFP4 Training? A Comparative Study of Low-Precision Pretraining Recipes. <a href="https://arxiv.org/abs/2610.24343" rel="noopener">https://arxiv.org/abs/2610.24343</a></li><li><span>Junlin Chen, Daize Dong, Huanwei Di, Haolong Jia, Jiawei Wu, Haotian Xie, Mingkai Zheng, Yang Li, Leshang Chen, Huishu Wang, Eric P. Xing, Hongyi Wang. </span>Broken Symmetry in BF16 Attention: Why FlashAttention Gradients Blow Up Late in Training. <a href="https://arxiv.org/abs/2609.34272" rel="noopener">https://arxiv.org/abs/2609.34272</a></li><li><span>Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, Christopher Ré. </span>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. <a href="https://arxiv.org/abs/2205.14135" rel="noopener">https://arxiv.org/abs/2205.14135</a></li><li><span>DeepSeek-AI, Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang, Bochao Wu, Chengda Lu, Chenggang Zhao, Chengqi Deng, Chenyu Zhang, Chong Ruan, Damai Dai, Daya Guo, Dejian Yang, Deli Chen, Dongjie Ji, Erhang Li, Fangyun Lin, Fucong Dai, Fuli Luo, Guangbo Hao, Guanting Chen, Guowei Li, H. Zhang, Han Bao, Hanwei Xu, Haocheng Wang, Haowei Zhang, Honghui Ding, Huajian Xin, Huazuo Gao, Hui Li, Hui Qu, J. L. Cai, Jian Liang, Jianzhong Guo, Jiaqi Ni, Jiashi Li, Jiawei Wang, Jin Chen, Jingchang Chen, Jingyang Yuan, Junjie Qiu, Junlong Li, Junxiao Song, Kai Dong, Kai Hu, Kaige Gao, Kang Guan, Kexin Huang, Kuai Yu, Lean Wang, Lecong Zhang, Lei Xu, Leyi Xia, Liang Zhao, Litong Wang, Liyue Zhang, Meng Li, Miaojun Wang, Mingchuan Zhang, Minghua Zhang, Minghui Tang, Mingming Li, Ning Tian, Panpan Huang, Peiyi Wang, Peng Zhang, Qiancheng Wang, Qihao Zhu, Qinyu Chen, Qiushi Du, R. J. Chen, R. L. Jin, Ruiqi Ge, Ruisong Zhang, Ruizhe Pan, Runji Wang, Runxin Xu, Ruoyu Zhang, Ruyi Chen, S. S. Li, Shanghao Lu, Shangyan Zhou, Shanhuang Chen, Shaoqing Wu, Shengfeng Ye, Shengfeng Ye, Shirong Ma, Shiyu Wang, Shuang Zhou, Shuiping Yu, Shunfeng Zhou, Shuting Pan, T. Wang, Tao Yun, Tian Pei, Tianyu Sun, W. L. Xiao, Wangding Zeng, Wanjia Zhao, Wei An, Wen Liu, Wenfeng Liang, Wenjun Gao, Wenqin Yu, Wentao Zhang, X. Q. Li, Xiangyue Jin, Xianzu Wang, Xiao Bi, Xiaodong Liu, Xiaohan Wang, Xiaojin Shen, Xiaokang Chen, Xiaokang Zhang, Xiaosha Chen, Xiaotao Nie, Xiaowen Sun, Xiaoxiang Wang, Xin Cheng, Xin Liu, Xin Xie, Xingchao Liu, Xingkai Yu, Xinnan Song, Xinxia Shan, Xinyi Zhou, Xinyu Yang, Xinyuan Li, Xuecheng Su, Xuheng Lin, Y. K. Li, Y. Q. Wang, Y. X. Wei, Y. X. Zhu, Yang Zhang, Yanhong Xu, Yanhong Xu, Yanping Huang, Yao Li, Yao Zhao, Yaofeng Sun, Yaohui Li, Yaohui Wang, Yi Yu, Yi Zheng, Yichao Zhang, Yifan Shi, Yiliang Xiong, Ying He, Ying Tang, Yishi Piao, Yisong Wang, Yixuan Tan, Yiyang Ma, Yiyuan Liu, Yongqiang Guo, Yu Wu, Yuan Ou, Yuchen Zhu, Yuduan Wang, Yue Gong, Yuheng Zou, Yujia He, Yukun Zha, Yunfan Xiong, Yunxian Ma, Yuting Yan, Yuxiang Luo, Yuxiang You, Yuxuan Liu, Yuyang Zhou, Z. F. Wu, Z. Z. Ren, Zehui Ren, Zhangli Sha, Zhe Fu, Zhean Xu, Zhen Huang, Zhen Zhang, Zhenda Xie, Zhengyan Zhang, Zhewen Hao, Zhibin Gou, Zhicheng Ma, Zhigang Yan, Zhihong Shao, Zhipeng Xu, Zhiyu Wu, Zhongyu Zhang, Zhuoshu Li, Zihui Gu, Zijia Zhu, Zijun Liu, Zilin Li, Ziwei Xie, Ziyang Song, Ziyi Gao, Zizheng Pan. </span>DeepSeek-V3 Technical Report. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">https://arxiv.org/abs/2412.19437</a></li><li><span>deepseek-ai/DeepGEMM. </span><a href="https://github.com/deepseek-ai/DeepGEMM" rel="noopener">https://github.com/deepseek-ai/DeepGEMM</a></li><li><span>Alicia Golden, Samuel Hsia, Fei Sun, Bilge Acun, Basil Hosmer, Yejin Lee, Zachary DeVito, Jeff Johnson, Gu-Yeon Wei, David Brooks, Carole-Jean Wu. </span>Is Flash Attention Stable?. <a href="https://arxiv.org/abs/2405.02803" rel="noopener">https://arxiv.org/abs/2405.02803</a></li><li><span>Pin-Lun Hsu, Yun Dai, Vignesh Kothapalli, Qingquan Song, Shao Tang, Siyu Zhu, Steven Shimizu, Shivam Sahni, Haowen Ning, Yanning Chen. </span>Liger Kernel: Efficient Triton Kernels for LLM Training. <a href="https://arxiv.org/abs/2410.10989" rel="noopener">https://arxiv.org/abs/2410.10989</a></li><li><span>Paulius Micikevicius, Dusan Stosic, Neil Burgess, Marius Cornea, Pradeep Dubey, Richard Grisenthwaite, Sangwon Ha, Alexander Heinecke, Patrick Judd, John Kamalu, Naveen Mellempudi, Stuart Oberman, Mohammad Shoeybi, Michael Siu, Hao Wu. </span>FP8 Formats for Deep Learning. <a href="https://arxiv.org/abs/2209.05433" rel="noopener">https://arxiv.org/abs/2209.05433</a></li><li><span>Neptune: Advanced ML Operator Fusion for Locality and Parall. </span>Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs. <a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" rel="noopener">https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf</a></li><li><span>NVIDIA, Felix Abecassis, Anjulie Agrusa, Dong Ahn, Jonah Alben, Stefania Alborghetti, Michael Andersch, Sivakumar Arayandi, Alexis Bjorlin, Aaron Blakeman, Evan Briones, Ian Buck, Bryan Catanzaro, Muya Chang, Jinhang Choi, Mike Chrzanowski, Eric Chung, Victor Cui, Steve Dai, Bita Darvish Rouhani, Carlo del Mundo, Deena Donia, Burc Eryilmaz, Henry Estela, Abhinav Goel, Oleg Goncharov, Yugi Guvvala, Robert Hesse, Russell Hewett, Herbert Hum, Ujval Kapasi, Brucek Khailany, Mikail Khona, Nick Knight, Alex Kondratenko, Ronny Krashinsky, Ben Lanir, Simon Layton, Michael Lightstone, Daniel Lo, Paulius Micikevicius, Asit Mishra, Tim Moon, Deepak Narayanan, Chao Ni, Abhijit Paithankar, Satish Pasumarthi, Ankit Patel, Mostofa Patwary, Ashwin Poojary, Gargi Prasad, Sweta Priyadarshi, Yigong Qin, Xiaowei Ren, Oleg Rybakov, Charbel Sakr, Sanjeev Satheesh, Stas Sergienko, Pasha Shamis, Kirthi Shankar, Nishant Sharma, Mohammad Shoeybi, Michael Siu, Misha Smelyanskiy, Darko Stosic, Dusan Stosic, Bor-Yiing Su, Frank Sun, Nima Tajbakhsh, Shelby Thomas, Przemek Tredak, Evgeny Tsykunov, Gandhi Vaithilingam, Aditya Vavre, Rangharajan Venkatesan, Roger Waleffe, Qiyu Wan, Hexin Wang, Mengdi Wang, Lizzie Wei, Hao Wu, Evan Wu, Keith Wyss, Ning Xu, Jinze Xue, Charlene Yang, Yujia Zhai, Ruoxi Zhang, Jingyang Zhu, Zhongbo Zhu. </span>Pretraining Large Language Models with NVFP4. <a href="https://arxiv.org/abs/2509.25149" rel="noopener">https://arxiv.org/abs/2509.25149</a></li><li><span>Andrei Panferov, Erik Schultheis, Soroush Tabesh, Dan Alistarh. </span>Quartet II: Accurate LLM Pre-Training in NVFP4 by Improved Unbiased Gradient Estimation. <a href="https://arxiv.org/abs/2601.22813" rel="noopener">https://arxiv.org/abs/2601.22813</a></li><li><span>Bita Darvish Rouhani, Ritchie Zhao, Ankit More, Mathew Hall, Alireza Khodamoradi, Summer Deng, Dhruv Choudhary, Marius Cornea, Eric Dellinger, Kristof Denolf, Stosic Dusan, Venmugil Elango, Maximilian Golub, Alexander Heinecke, Phil James-Roxby, Dharmesh Jani, Gaurav Kolhe, Martin Langhammer, Ada Li, Levi Melnick, Maral Mesmakhosroshahi, Andres Rodriguez, Michael Schulte, Rasoul Shafipour, Lei Shao, Michael Siu, Pradeep Dubey, Paulius Micikevicius, Maxim Naumov, Colin Verrilli, Ralph Wittig, Doug Burger, Eric Chung. </span>Microscaling Data Formats for Deep Learning. <a href="https://arxiv.org/abs/2310.10537" rel="noopener">https://arxiv.org/abs/2310.10537</a></li><li><span>Jay Shah, Ganesh Bikshandi, Ying Zhang, Vijay Thakkar, Pradeep Ramani, Tri Dao. </span>FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision. <a href="https://arxiv.org/abs/2407.08608" rel="noopener">https://arxiv.org/abs/2407.08608</a></li><li><span>Benjamin F. Spector, Simran Arora, Aaryan Singhal, Daniel Y. Fu, Christopher Ré. </span>ThunderKittens: Simple, Fast, and Adorable AI Kernels. <a href="https://arxiv.org/abs/2410.20399" rel="noopener">https://arxiv.org/abs/2410.20399</a></li><li><span>Oleksandr Stashuk, Hongtao Yu, Jay Shah. </span>Efficient FlashAttention on Blackwell via Fixed-Shift Softmax and Persistent Scheduling. <a href="https://arxiv.org/abs/2610.02229" rel="noopener">https://arxiv.org/abs/2610.02229</a></li><li><span>Erik Wijmans, Brody Huval, Alexander Hertzberg, Vladlen Koltun, Philipp Krähenbühl. </span>Cut Your Losses in Large-Vocabulary Language Models. <a href="https://arxiv.org/abs/2411.09009" rel="noopener">https://arxiv.org/abs/2411.09009</a></li><li><span>Mengdi Wu, Xinhao Cheng, Shengyu Liu, Chunan Shi, Jianan Ji, Kit Ao, Praveen Velliengiri, Xupeng Miao, Oded Padon, Zhihao Jia. </span>Mirage: A Multi-Level Superoptimizer for Tensor Programs. <a href="https://arxiv.org/abs/2405.05751" rel="noopener">https://arxiv.org/abs/2405.05751</a></li><li><span>Haocheng Xi, Han Cai, Ligeng Zhu, Yao Lu, Kurt Keutzer, Jianfei Chen, Song Han. </span>COAT: Compressing Optimizer states and Activation for Memory-Efficient FP8 Training. <a href="https://arxiv.org/abs/2410.19313" rel="noopener">https://arxiv.org/abs/2410.19313</a></li><li><span>Ted Zadouri, Markus Hoehnerbach, Jay Shah, Timmy Liu, Vijay Thakkar, Tri Dao. </span>FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling. <a href="https://arxiv.org/abs/2603.05451" rel="noopener">https://arxiv.org/abs/2603.05451</a></li><li><span>Qi Zhan, Xing Hu, Xin Xia, Shanping Li. </span>Unleashing the Power of Equality Saturation for Tensor Program Superoptimization. <a href="https://arxiv.org/abs/2609.12330" rel="noopener">https://arxiv.org/abs/2609.12330</a></li><li><span>Chenggang Zhao, Chengqi Deng, Chong Ruan, Damai Dai, Huazuo Gao, Jiashi Li, Liyue Zhang, Panpan Huang, Shangyan Zhou, Shirong Ma, Wenfeng Liang, Ying He, Yuqing Wang, Yuxuan Liu, Y. X. Wei. </span>Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures. <a href="https://arxiv.org/abs/2505.09343" rel="noopener">https://arxiv.org/abs/2505.09343</a></li><li><span>Qian Zhao, Kunlong Chen, Changxin Tian, Zhonghui Jiang, Haitao Zhang, Chaofan Yu, Peijie Jiang, Mingliang Gong, Jia Liu, Ziqi Liu, Zhiqiang Zhang, Jun Zhou. </span>Rethinking Shrinkage Bias in LLM FP4 Pretraining: Geometric Origin, Systemic Impact, and UFP4 Recipe. <a href="https://arxiv.org/abs/2606.20381" rel="noopener">https://arxiv.org/abs/2606.20381</a></li><li><span>Yifan Zhao, Yuchen Yang, Matei Budiu, Sasa Misailovic. </span>Nautilus: An Auto-Scheduling Tensor Compiler for Efficient Tiled GPU Kernels. <a href="https://arxiv.org/abs/2604.14825" rel="noopener">https://arxiv.org/abs/2604.14825</a></li></ol></section></article></main>
+<section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Agrusa et al. 2026.</b> What Matters for NVFP4 Training? A Comparative Study of Low-Precision Pretraining Recipes. Anjulie Agrusa, Andrei Panferov, Elizabeth Wei, and 7 others. <a href="https://arxiv.org/abs/2610.24343" rel="noopener">arXiv:2610.24343</a></li><li><b>Chen et al. 2026d.</b> Broken Symmetry in BF16 Attention: Why FlashAttention Gradients Blow Up Late in Training. Junlin Chen, Daize Dong, Huanwei Di, and 9 others. <a href="https://arxiv.org/abs/2609.34272" rel="noopener">arXiv:2609.34272</a></li><li><b>Dao et al. 2022.</b> FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others. <a href="https://arxiv.org/abs/2205.14135" rel="noopener">arXiv:2205.14135</a></li><li><b>DeepSeek-AI et al. 2024b.</b> DeepSeek-V3 Technical Report. DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">arXiv:2412.19437</a></li><li><b>Golden et al. 2024.</b> Is Flash Attention Stable?. Alicia Golden, Samuel Hsia, Fei Sun, and 8 others. <a href="https://arxiv.org/abs/2405.02803" rel="noopener">arXiv:2405.02803</a></li><li><b>Hsu et al. 2024.</b> Liger Kernel: Efficient Triton Kernels for LLM Training. Pin-Lun Hsu, Yun Dai, Vignesh Kothapalli, and 7 others. <a href="https://arxiv.org/abs/2410.10989" rel="noopener">arXiv:2410.10989</a></li><li><b>Micikevicius et al. 2022.</b> FP8 Formats for Deep Learning. Paulius Micikevicius, Dusan Stosic, Neil Burgess, and 12 others. <a href="https://arxiv.org/abs/2209.05433" rel="noopener">arXiv:2209.05433</a></li><li><b>NVIDIA et al. 2025b.</b> Pretraining Large Language Models with NVFP4. NVIDIA, Felix Abecassis, Anjulie Agrusa, and 87 others. <a href="https://arxiv.org/abs/2509.25149" rel="noopener">arXiv:2509.25149</a></li><li><b>Panferov et al. 2026.</b> Quartet II: Accurate LLM Pre-Training in NVFP4 by Improved Unbiased Gradient Estimation. Andrei Panferov, Erik Schultheis, Soroush Tabesh, Dan Alistarh. <a href="https://arxiv.org/abs/2601.22813" rel="noopener">arXiv:2601.22813</a></li><li><b>Rouhani et al. 2023.</b> Microscaling Data Formats for Deep Learning. Bita Darvish Rouhani, Ritchie Zhao, Ankit More, and 30 others. <a href="https://arxiv.org/abs/2310.10537" rel="noopener">arXiv:2310.10537</a></li><li><b>Shah et al. 2024.</b> FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision. Jay Shah, Ganesh Bikshandi, Ying Zhang, and 3 others. <a href="https://arxiv.org/abs/2407.08608" rel="noopener">arXiv:2407.08608</a></li><li><b>Spector et al. 2024.</b> ThunderKittens: Simple, Fast, and Adorable AI Kernels. Benjamin F. Spector, Simran Arora, Aaryan Singhal, and 2 others. <a href="https://arxiv.org/abs/2410.20399" rel="noopener">arXiv:2410.20399</a></li><li><b>Stashuk et al. 2026.</b> Efficient FlashAttention on Blackwell via Fixed-Shift Softmax and Persistent Scheduling. Oleksandr Stashuk, Hongtao Yu, Jay Shah. <a href="https://arxiv.org/abs/2610.02229" rel="noopener">arXiv:2610.02229</a></li><li><b>Wijmans et al. 2024.</b> Cut Your Losses in Large-Vocabulary Language Models. Erik Wijmans, Brody Huval, Alexander Hertzberg, and 2 others. <a href="https://arxiv.org/abs/2411.09009" rel="noopener">arXiv:2411.09009</a></li><li><b>Wu et al. 2024.</b> Mirage: A Multi-Level Superoptimizer for Tensor Programs. Mengdi Wu, Xinhao Cheng, Shengyu Liu, and 7 others. <a href="https://arxiv.org/abs/2405.05751" rel="noopener">arXiv:2405.05751</a></li><li><b>Xi et al. 2024.</b> COAT: Compressing Optimizer states and Activation for Memory-Efficient FP8 Training. Haocheng Xi, Han Cai, Ligeng Zhu, and 4 others. <a href="https://arxiv.org/abs/2410.19313" rel="noopener">arXiv:2410.19313</a></li><li><b>Zadouri et al. 2026.</b> FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling. Ted Zadouri, Markus Hoehnerbach, Jay Shah, and 3 others. <a href="https://arxiv.org/abs/2603.05451" rel="noopener">arXiv:2603.05451</a></li><li><b>Zhan et al. 2026.</b> Unleashing the Power of Equality Saturation for Tensor Program Superoptimization. Qi Zhan, Xing Hu, Xin Xia, Shanping Li. <a href="https://arxiv.org/abs/2609.12330" rel="noopener">arXiv:2609.12330</a></li><li><b>Zhao et al. 2025a.</b> Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures. Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others. <a href="https://arxiv.org/abs/2505.09343" rel="noopener">arXiv:2505.09343</a></li><li><b>Zhao et al. 2026a.</b> Rethinking Shrinkage Bias in LLM FP4 Pretraining: Geometric Origin, Systemic Impact, and UFP4 Recipe. Qian Zhao, Kunlong Chen, Changxin Tian, and 9 others. <a href="https://arxiv.org/abs/2606.20381" rel="noopener">arXiv:2606.20381</a></li><li><b>Zhao et al. 2026b.</b> Nautilus: An Auto-Scheduling Tensor Compiler for Efficient Tiled GPU Kernels. Yifan Zhao, Yuchen Yang, Matei Budiu, Sasa Misailovic. <a href="https://arxiv.org/abs/2604.14825" rel="noopener">arXiv:2604.14825</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>deepseek-ai/DeepGEMM.</b> <a href="https://github.com/deepseek-ai/DeepGEMM" rel="noopener">github.com</a></li><li><b>Neptune: Advanced ML Operator Fusion for Locality and Parall.</b> Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs. <a href="https://misailo.cs.illinois.edu/papers/neptune-pldi26.pdf" rel="noopener">misailo.cs.illinois.edu</a></li></ol></section></article></main>
 <script>(()=>{var kt=Object.defineProperty;var U=(t,e)=>{for(var o in e)kt(t,o,{get:e[o],enumerable:!0})};var Z={};U(Z,{compute:()=>xt,mount:()=>Ct});function z(t=1){let e=t>>>0;return()=>{e=e+1831565813>>>0;let o=e;return o=Math.imul(o^o>>>15,o|1),o^=o+Math.imul(o^o>>>7,o|61),((o^o>>>14)>>>0)/4294967296}}function V(t){let e=0;for(;e===0;)e=t();return Math.sqrt(-2*Math.log(e))*Math.cos(2*Math.PI*t())}var N=[0,.5,1,1.5,2,3,4,6],P=6,lt=448;function At(t){let e=Math.min(Math.abs(t),P),o=0,a=0;for(let r=0;r<N.length;r++){let l=Math.abs(N[r]-e),c=Math.abs(o-e);(l<c||l===c&&r%2===0)&&(o=N[r],a=r)}return Math.sign(t)*o}function Rt(t,e){let o=Math.min(Math.abs(t),P),a=0,r=P;for(let c of N)if(c<=o&&(a=c),c>=o){r=c;break}if(r===a)return Math.sign(t)*a;let l=(o-a)/(r-a);return Math.sign(t)*(e()<l?r:a)}function qt(t,e,o,a){if(t===0)return 0;let r=Math.sign(t),l=Math.abs(t),i=2**(Math.max(Math.floor(Math.log2(l)),o)-e),s=l/i,n=Math.floor(s),g=s-n;return(g>.5||g===.5&&n%2===1)&&(n+=1),r*Math.min(n*i,a)}var it=t=>qt(t,3,-6,lt);var Lt=t=>2**Math.ceil(Math.log2(t));function _(t,e,{rounding:o="rtne",r:a=null,amaxTensor:r=null}={}){let l=o==="sr"?d=>Rt(d,a):At,c=t.length,i=new Array(c),s=[],n=r??Math.max(...t.map(Math.abs)),g=e==="tensor"?c:e==="mxfp4"?32:16,h=P*lt/n;for(let d=0;d<c;d+=g){let S=t.slice(d,d+g),k=Math.max(...S.map(Math.abs)),T;k===0?T=1:e==="tensor"?T=n/P:e==="mxfp4"?T=Lt(k/P):e==="nvfp4-1"?T=k/P:T=it(k/P*h)/h,s.push(T);for(let m=0;m<S.length;m++)i[d+m]=T*l(S[m]/T)}let f=0,b=0,E=0,y=0,v=0,p=0;for(let d=1;d<c;d++)Math.abs(t[d])>Math.abs(t[p])&&(p=d);for(let d=0;d<c;d++){let S=(i[d]-t[d])**2;f+=S,b+=t[d]**2,i[d]===0&&t[d]!==0&&E++,d!==p&&(y+=S,v+=t[d]**2)}return{y:i,err:Math.sqrt(f/b),bulk:Math.sqrt(y/v),outlierErr:Math.abs(i[p]-t[p])/Math.abs(t[p]),zeros:E,scales:s}}function K(t,e){let o=t.length,a=t.map((l,c)=>l*(e?e[c%e.length]:1));for(let l=1;l<o;l<<=1)for(let c=0;c<o;c+=l<<1)for(let i=c;i<c+l;i++){let s=a[i],n=a[i+l];a[i]=s+n,a[i+l]=s-n}let r=1/Math.sqrt(o);return a.map(l=>l*r)}function ct(t,e,o){let a=[];for(let r=0;r<t.length;r+=e)a.push(...K(t.slice(r,r+e),o));return a}var dt=(t,e)=>Array.from({length:t},()=>e()<.5?-1:1);function ft(t=20,e=7,o=64,a=5){let r=z(e),l=Array.from({length:o},()=>V(r));return l[a]=t,l}function Pt(t,e,o=13,a=0,r=32){let l=(n,g)=>{let h=2**(g-o);return Math.trunc(n/h)*h},c=n=>n===0?-1/0:Math.floor(Math.log2(Math.abs(n))),i=0,s=0;for(let n=0;n<t.length;n+=r){let g=[];for(let b=n;b<Math.min(n+r,t.length);b++)g.push(t[b]*e[b]);let h=Math.max(c(i),...g.map(c));if(h===-1/0)continue;let f=l(i,h);for(let b of g)f+=l(b,h);i=l(f,Math.max(h,c(f))),a>0&&(n+r)%a===0&&(s=Math.fround(s+i),i=0)}return a>0?Math.fround(s+i):i}function Q(t,{nu:e=13,kp:o=0,rows:a=8,cols:r=8,seed:l=3,positive:c=!1}={}){let i=z(l),s=()=>it(c?Math.abs(V(i)):V(i)),n=Array.from({length:a},()=>Array.from({length:t},s)),g=Array.from({length:r},()=>Array.from({length:t},s)),h=0,f=0,b=0;for(let E of n)for(let y of g){let v=0;for(let d=0;d<t;d++)v+=E[d]*y[d];let p=Pt(E,y,e,o);h+=(p-v)**2,f+=v**2,v!==0&&(b=Math.max(b,Math.abs(p-v)/Math.abs(v)))}return{rel:Math.sqrt(h/f),maxRel:b}}var H={h100:{name:"H100",mma:4096,exp:16,smem:128,smemModel:!1},b200:{name:"B200",mma:8192,exp:16,smem:128,smemModel:!0},b300:{name:"B300 (exponential unit doubled)",mma:8192,exp:32,smem:128,smemModel:!0}};function ut(t,e,o,a,r=0){let l=4*t*e*o/a.mma,c=Math.ceil(t/128)*Math.ceil(e/128)*256*o+Math.ceil(t/128)*Math.ceil(o/128)*128*e,i=a.smemModel?2*c/a.smem:null,s=(1-r)*t*e/a.exp;return{mma:l,smem:i,exp:s}}function mt(t,e,o,a,r=!1){let l=10*t*e*o/a.mma,c=null;if(a.smemModel){let s=a.smem/2;c=r?2688:(4*t*o+3*e*o+t*e)/s+t*e/s+t*o/(a.smem/8)}let i=t*e/a.exp;return{mma:l,smem:c,exp:i}}function M(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function W(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let o;window.addEventListener("resize",()=>{clearTimeout(o),o=setTimeout(t,120)})}function x(t,e={},...o){let a=document.createElement(t);for(let[r,l]of Object.entries(e))r==="class"?a.className=l:r.startsWith("on")?a.addEventListener(r.slice(2),l):l!==!1&&l!=null&&a.setAttribute(r,l===!0?"":l);for(let r of o.flat())r!=null&&a.append(r.nodeType?r:document.createTextNode(r));return a}function D(t,e,{min:o,max:a,step:r,value:l,fmt:c=s=>s},i){let s=x("output",{for:t},c(l)),n=x("input",{type:"range",id:t,min:o,max:a,step:r,value:l});return n.addEventListener("input",()=>{s.textContent=c(+n.value),i(+n.value)}),{el:x("label",{class:"ctl",for:t},x("span",{class:"ctl-name"},e),n,s),input:n,value:()=>+n.value}}function q(t,e,o,a){let r=x("div",{class:"seg",role:"radiogroup"});for(let[l,c]of e){let i=`${t}-${l}`,s=x("input",{type:"radio",name:t,id:i,value:l,checked:l===o});s.addEventListener("change",()=>s.checked&&a(l)),r.append(s,x("label",{for:i},c))}return r}function I(t,e=1){let o=window.devicePixelRatio||1,a=t.clientWidth||300,r=Math.round(a*e);t.style.height=r+"px",t.width=Math.round(a*o),t.height=Math.round(r*o);let l=t.getContext("2d");return l.setTransform(o,0,0,o,0,0),l.clearRect(0,0,a,r),{ctx:l,W:a,H:r}}var ht=[["tensor","one FP4 scale"],["mxfp4","MXFP4 (32, power of 2)"],["nvfp4","NVFP4 (16, E4M3)"],["rht","NVFP4 after RHT-16"]],O=64,C=5,J=4,pt=dt(16,z(11));function xt(t,e){let o=ft(t),a,r,l;if(e==="rht"){let s=_(ct(o,16,pt),"nvfp4");a=[];for(let n=0;n<O;n+=16)a.push(...K(s.y.slice(n,n+16)).map((g,h)=>g*pt[h]));r=s.zeros,l=s.scales}else{let s=_(o,e);a=s.y,r=s.zeros,l=s.scales}let c=0,i=0;for(let s=0;s<O;s++)s!==C&&(c+=(a[s]-o[s])**2,i+=o[s]**2);return{x:o,y:a,zeros:r,scales:l,bulk:Math.sqrt(c/i),outlierErr:Math.abs(a[C]-o[C])/Math.abs(o[C])}}function Ct(t){let e={o:20,s:"tensor"},o=x("canvas",{class:"hist",role:"img"}),a=x("div",{class:"fig-readout"}),r=q("bs-scheme",ht,e.s,i=>{e.s=i,c()}),l=D("bs-out","outlier value",{min:1,max:100,step:1,value:e.o},i=>{e.o=i,c()});t.append(x("div",{class:"fig-panel"},o,a),x("div",{class:"controls"},r,l.el));function c(){let i=xt(e.o,e.s),{ctx:s,W:n,H:g}=I(o,.42),h=34,f=8,b=12,E=22,y=n-h-f,v=g-b-E,p=y/O,d=u=>b+v/2-Math.max(-J,Math.min(J,u))/J*(v/2);s.font=`11px ${M("--sans")}`,s.strokeStyle=M("--rule"),s.fillStyle=M("--muted"),s.lineWidth=1,s.textAlign="right",s.textBaseline="middle";for(let u of[-4,-2,0,2,4])s.beginPath(),s.moveTo(h,d(u)),s.lineTo(h+y,d(u)),s.stroke(),s.fillText(String(u),h-4,d(u));let S=e.s==="mxfp4"?32:e.s==="tensor"?O:16;s.strokeStyle=M("--muted"),s.setLineDash([3,3]);for(let u=S;u<O;u+=S)s.beginPath(),s.moveTo(h+u*p,b),s.lineTo(h+u*p,b+v),s.stroke();s.setLineDash([]),s.textAlign="center",s.textBaseline="top",s.fillText("element of the row (blocks dashed); values beyond \xB14 are clipped",h+y/2,b+v+6);for(let u=0;u<O;u++){let F=h+u*p+1,$=Math.max(1,p-2),A=i.y[u],L=A===0&&i.x[u]!==0;s.fillStyle=u===C?M("--read"):M("--write"),L||s.fillRect(F,Math.min(d(0),d(A)),$,Math.abs(d(A)-d(0))),s.strokeStyle=L?M("--erase"):M("--decay"),s.lineWidth=L?2:1,s.strokeRect(F,Math.min(d(0),d(i.x[u])),$,Math.max(1,Math.abs(d(i.x[u])-d(0))))}s.fillStyle=M("--read"),s.textAlign="left",s.textBaseline="top",s.fillText(`outlier ${e.o} \u2192 ${+i.y[C].toFixed(2)}`,h+C*p+p,b);let k=ht.find(u=>u[0]===e.s)[1],T=[x("p",{},`${k}: ${i.zeros} of the 64 values rounded to zero${e.s==="rht"?" (counted in the rotated basis)":""}; error of the other 63 values ${(100*i.bulk).toFixed(1)}% (relative RMS); error of the outlier ${(100*i.outlierErr).toFixed(1)}%.`)],m=i.scales.map(u=>u>=1?u.toFixed(2):u.toPrecision(3));T.push(x("p",{"data-min-level":"2"},`Decode scale${m.length>1?"s per block":""}: ${m.join(", ")}. Each value is stored as scale \xD7 an E2M1 value in {0, 0.5, 1, 1.5, 2, 3, 4, 6}.`)),a.replaceChildren(...T),o.setAttribute("aria-label",a.textContent)}c(),W(c)}var ot={};U(ot,{KS:()=>R,curves:()=>Mt,mount:()=>Bt});var R=[128,256,512,1024,2048,4096,8192,16384],tt=1e-5,Ft=1,et=new Map;function Mt(t,e){let o=`${t}-${e}`;return et.has(o)||et.set(o,{narrow:R.map(a=>Q(a,{nu:t,positive:e,rows:6,cols:6}).rel),promoted:R.map(a=>Q(a,{nu:t,positive:e,kp:128,rows:6,cols:6}).rel)}),et.get(o)}function Bt(t){let e={nu:13,pos:!1},o=x("canvas",{class:"hist",role:"img"}),a=x("div",{class:"fig-readout"}),r=q("acc-nu",[["13","\u03BD = 13 fraction bits"],["14","\u03BD = 14 (if V3's 14 bits are all fraction bits)"]],"13",s=>{e.nu=+s,i()}),l=q("acc-sign",[["signed","inputs of both signs"],["pos","inputs of one sign"]],"signed",s=>{e.pos=s==="pos",i()}),c=x("span",{"data-min-level":"2"},l);t.append(x("div",{class:"fig-panel"},o,a),x("div",{class:"controls"},r,c));function i(){let s=Mt(e.nu,e.pos),{ctx:n,W:g,H:h}=I(o,.55),f=52,b=10,E=10,y=34,v=g-f-b,p=h-E-y,d=m=>f+Math.log2(m/R[0])/Math.log2(R.at(-1)/R[0])*v,S=m=>E+p-Math.log10(Math.max(tt,m)/tt)/Math.log10(Ft/tt)*p;n.font=`11px ${M("--sans")}`,n.lineWidth=1,n.strokeStyle=M("--rule"),n.fillStyle=M("--muted"),n.textAlign="center",n.textBaseline="top";for(let m of R)n.beginPath(),n.moveTo(d(m),E),n.lineTo(d(m),E+p),n.stroke(),n.fillText(m>=1024?`${m/1024}k`:String(m),d(m),E+p+4);n.fillText("inner dimension k (products summed per output)",f+v/2,E+p+18),n.textAlign="right",n.textBaseline="middle";for(let m=-5;m<=0;m++){let u=10**m;n.beginPath(),n.moveTo(f,S(u)),n.lineTo(f+v,S(u)),n.stroke(),n.fillText(`1e${m}`,f-4,S(u))}n.save(),n.translate(12,E+p/2),n.rotate(-Math.PI/2),n.textAlign="center",n.fillText("relative error",0,0),n.restore(),n.strokeStyle=M("--read"),n.setLineDash([4,3]),n.beginPath(),n.moveTo(d(4096),E),n.lineTo(d(4096),E+p),n.stroke(),n.setLineDash([]);let k=(m,u,F)=>{n.strokeStyle=u,n.fillStyle=u,n.lineWidth=2,n.beginPath(),R.forEach(($,A)=>A?n.lineTo(d($),S(m[A])):n.moveTo(d($),S(m[A]))),n.stroke(),R.forEach(($,A)=>{n.beginPath(),n.arc(d($),S(m[A]),2.5,0,2*Math.PI),n.fill()}),n.textAlign="left",n.textBaseline="bottom",n.fillText(F,d(R[1]),S(m[1])-4)};k(s.narrow,M("--erase"),"narrow accumulator only"),k(s.promoted,M("--write"),"promoted to FP32 every 128");let T=R.indexOf(4096);a.replaceChildren(x("p",{},`At k = 4096 with ${e.pos?"inputs of one sign":"inputs of both signs"}: relative error ${s.narrow[T].toExponential(1)} in the narrow accumulator alone, ${s.promoted[T].toExponential(1)} when the partial sum is added to an FP32 register every 128 products.`),x("p",{"data-min-level":"2"},`From k = 128 to 16384 the narrow-only error grows ${(s.narrow.at(-1)/s.narrow[0]).toFixed(0)}-fold; with promotion the largest and smallest of its values differ by a factor of ${(Math.max(...s.promoted)/Math.min(...s.promoted)).toFixed(1)}. Our model, not a hardware specification: products of FP8 values are exact, each group of 32 is aligned to its largest exponent and truncated to ${e.nu} fraction bits.`)),o.setAttribute("aria-label",a.textContent)}i(),W(i)}var st={};U(st,{cycles:()=>gt,mount:()=>Wt});var nt=[["mma","MMA","--write"],["smem","shared memory","--decay"],["exp","exponential","--erase"]];function gt(t,e,o,a){return Object.fromEntries(Object.entries(H).map(([r,l])=>[r,t==="fwd"?ut(e==="256"?256:128,128,128,l,a):mt(128,128,128,l,o==="2"&&l.smemModel)]))}function Wt(t){let e={pass:"fwd",tile:"128",cta:"1",f:0},o=x("canvas",{class:"hist",role:"img"}),a=x("div",{class:"fig-readout"}),r=q("fs-pass",[["fwd","forward"],["bwd","backward"]],e.pass,n=>{e.pass=n,s()}),l=q("fs-tile",[["128","tile 128 \xD7 128"],["256","tile 256 \xD7 128"]],e.tile,n=>{e.tile=n,s()}),c=q("fs-cta",[["1","1-CTA"],["2","2-CTA"]],e.cta,n=>{e.cta=n,s()}),i=D("fs-emu","exponentials emulated",{min:0,max:.25,step:.05,value:0,fmt:n=>`${Math.round(100*n)}%`},n=>{e.f=n,s()});t.append(x("div",{class:"fig-panel"},o,a),x("div",{class:"controls"},r,x("span",{"data-min-level":"2"},l,c,i.el)));function s(){let n=gt(e.pass,e.tile,e.cta,e.pass==="fwd"?e.f:0),g=Object.keys(H),h=Math.max(...g.flatMap(w=>Object.values(n[w]).filter(X=>X!=null))),{ctx:f,W:b,H:E}=I(o,.5),y=150,v=50,p=8,d=28,S=b-y-v,k=E-p-d,T=k/g.length,m=(T-10)/3,u=w=>y+w/h*S;f.font=`11px ${M("--sans")}`,f.strokeStyle=M("--rule"),f.fillStyle=M("--muted"),f.textAlign="center",f.textBaseline="top";let F=h>4e3?1024:512;for(let w=0;w<=h;w+=F)f.beginPath(),f.moveTo(u(w),p),f.lineTo(u(w),p+k),f.stroke(),f.fillText(String(w),u(w),p+k+4);f.fillText("cycles per tile on one SM",y+S/2,p+k+16),g.forEach((w,X)=>{let Y=p+X*T+4,at=n[w],St=Math.max(...Object.values(at).filter(G=>G!=null));f.fillStyle=M("--ink"),f.textAlign="right",f.textBaseline="middle",f.fillText(H[w].name.replace(" (exponential unit doubled)",""),y-8,Y+1.5*m),w==="b300"&&(f.fillStyle=M("--muted"),f.fillText("(exponential unit \xD72)",y-8,Y+2.6*m)),nt.forEach(([G,Et,Tt],$t)=>{let B=at[G],j=Y+$t*m;if(B==null){f.fillStyle=M("--muted"),f.textAlign="left",f.fillText(`${Et}: not modelled`,y+4,j+m/2);return}f.fillStyle=M(Tt),f.fillRect(y,j+1,u(B)-y,m-2),B===St&&(f.strokeStyle=M("--read"),f.lineWidth=2,f.strokeRect(y,j+1,u(B)-y,m-2)),f.fillStyle=M("--ink"),f.textAlign="left",f.fillText(`${Math.round(B)}`,u(B)+4,j+m/2)})});let $=n.b200,A=Math.max(...Object.values($).filter(w=>w!=null)),L=nt.filter(([w])=>$[w]!=null&&Math.abs($[w]-A)<.5).map(w=>w[1]),rt=[nt.find(w=>w[1]===L[0])[0],A],yt=L.length>1?`a tie between ${L.join(" and ")}`:L[0],vt=e.pass==="fwd"?`forward, tile ${e.tile} \xD7 128, d_head 128`:`backward, tile 128 \xD7 128, d_head 128, ${e.cta}-CTA`;a.replaceChildren(x("p",{},`B200, ${vt}: MMA ${Math.round($.mma)}, shared memory ${Math.round($.smem)}, exponential ${Math.round($.exp)} cycles. The slowest resource is ${yt}${rt[1]>$.mma+.5?`, ${Math.round(100*(rt[1]/$.mma-1))}% above the MMA time`:""}. On H100 the same tile needs ${Math.round(n.h100.mma)} MMA cycles and ${Math.round(n.h100.exp)} exponential cycles.`),x("p",{"data-min-level":"2"},e.pass==="fwd"?`With ${Math.round(100*e.f)}% of the exponentials computed by a polynomial on the FMA units (whose cost is not shown), the exponential unit needs ${Math.round($.exp)} cycles on B200.`:"The backward pass recomputes the scores and has five matrix products per tile; the emulation option applies to the forward pass only.")),o.setAttribute("aria-label",a.textContent)}s(),W(s)}var It={blockscale:Z,accum:ot,feeds:st},Ot={1:"Intuition",2:"Mechanism",3:"Research"},wt="frontier-level";function bt(t,e=!0){document.documentElement.dataset.level=t;for(let o of document.querySelectorAll(".depth button"))o.setAttribute("aria-pressed",String(o.dataset.level===String(t)));for(let o of document.querySelectorAll("details.deep"))o.open=t===3;if(e)try{localStorage.setItem(wt,String(t))}catch{}}function jt(){let t=2;try{let e=+localStorage.getItem(wt);Ot[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>bt(+e.dataset.level));bt(t,!1)}function Nt(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=It[t.dataset.widget];if(!e)continue;let o=document.createElement("div");o.className="widget",t.prepend(o);try{e.mount(o,{variant:t.dataset.variant})}catch(a){o.textContent="This figure could not be drawn.",console.error(a)}}}function zt(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,o=r=>{t.textContent=r.dataset.def,t.hidden=!1;let l=r.getBoundingClientRect(),c=Math.min(320,window.innerWidth-32);t.style.width=c+"px",t.style.left=Math.max(16,Math.min(l.left+window.scrollX,window.scrollX+window.innerWidth-c-16))+"px",t.style.top=l.bottom+window.scrollY+6+"px",r.setAttribute("aria-describedby","term-pop")},a=r=>{e||(t.hidden=!0,r?.removeAttribute("aria-describedby"))};for(let r of document.querySelectorAll(".term"))r.addEventListener("mouseenter",()=>o(r)),r.addEventListener("mouseleave",()=>a(r)),r.addEventListener("focus",()=>o(r)),r.addEventListener("blur",()=>{e=null,a(r)}),r.addEventListener("click",l=>{l.stopPropagation(),e=e===r?null:r,e?o(r):a(r)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",r=>{r.key==="Escape"&&(e=null,t.hidden=!0)})}jt();zt();Nt();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -3395,9 +3428,50 @@ gradient<sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63<
   new MutationObserver(function () {
     document.querySelectorAll("section.core[data-open]").forEach(function (s) { setOpen(s, false); });
   }).observe(root, { attributes: true, attributeFilter: ["data-level"] });
+
+  /* In-page links and the URL hash (2026-12-09): when the target sits in a collapsed container (a closed <details>, a
+     section collapsed by the depth setting, a block above the current depth), open each container, then scroll to it.
+     Targets that are visible and not inside a closed <details> are left to the browser. */
+  function hidden(el) { return getComputedStyle(el).display === "none"; }
+  function shown(el) { for (var a = el; a && a !== document.body; a = a.parentElement) if (hidden(a)) return false; return true; }
+  function needs(el) {
+    for (var a = el; a && a !== document.body; a = a.parentElement) if (a.tagName === "DETAILS" && !a.open) return true;
+    return !shown(el);
+  }
+  function minLevel(el) {
+    var n = 0;
+    for (var a = el; a && a.getAttribute; a = a.parentElement) n = Math.max(n, +a.getAttribute("data-min-level") || 0);
+    return n;
+  }
+  function reveal(el, retried) {
+    for (var a = el; a && a !== document.body; a = a.parentElement) {
+      if (a.tagName === "DETAILS" && !a.open) a.open = true;
+      var p = a.parentElement;
+      if (p && p.matches("section.core") && !p.hasAttribute("data-open") && hidden(a)) setOpen(p, true);
+    }
+    var need = minLevel(el), b;
+    if (!retried && !shown(el) && +root.dataset.level < need && (b = document.querySelector('.depth button[data-level="' + need + '"]'))) {
+      b.click();  // the page's own depth switch; the observer above then closes opened sections, so open again after it
+      setTimeout(function () { reveal(el, true); }, 0);
+      return;
+    }
+    el.scrollIntoView({ block: "start" });
+  }
+  function targetOf(hash) {
+    if (!hash || hash.charAt(0) !== "#" || hash.length < 2) return null;
+    try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return null; }
+  }
+  function go(hash) { var t = targetOf(hash); if (t && needs(t)) reveal(t); }
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) go(a.getAttribute("href"));
+  });
+  window.addEventListener("hashchange", function () { go(location.hash); });
+  go(location.hash);
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.11 · 2026-12-09 · 242 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.13 · 2026-12-10 · 245 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

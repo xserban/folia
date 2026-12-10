@@ -1,6 +1,6 @@
 # Training-inference mismatch: numerical integrity of the RL loop
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-6-training-inference-mismatch/ · Version 0.9 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-6-training-inference-mismatch/ · Version 0.10 (2026-12-10) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Ma et al. 2025a (R3), Section 2.1 Nondeterminism in Modern LLM framework], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 45 minutes at the default depth. The lecture uses the notation of 1.1 and 6.3 and builds on 1.4 §6 (batch invariance), 6.3 (RL objectives and the clip) and 6.5 (rollout and training systems); number formats are taught in 3.4.*

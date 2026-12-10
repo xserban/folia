@@ -417,7 +417,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>The statistics of an evaluation score</h1>
 <p class="subtitle">standard errors, small samples, repeated trials, and item difficulty</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../f1-4-delivered-performance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.4">Lecture 1.4</a>
 <a class="lec" href="../f1-4-delivered-performance/index.html#noise-standard-errors-and-sample-size" title="Measuring delivered performance and correctness, section 7">§7</a>
@@ -1085,6 +1085,65 @@ errors for clustered sampling may lead an unsuspecting analyst to
 suppose that the measurement of the overall eval score is much more
 precise than it actually
 is</span><sup class="sn-ref"><a href="#note-11" title="Miller 2024, Section 2.2 Clustered questions">11b</a></sup>.</p>
+<details class="deep" id="background-the-design-effect-of-equal-clusters"><summary>Background: the design effect of equal clusters <span class="lvl-tag">Research level</span></summary>
+<p>Kish’s formula follows from the variance of one cluster’s total (a
+standard result, not read for this lecture, with the steps written out
+by us). Take clusters of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">s_{\mathrm{cl}}</annotation></semantics></math>
+questions, independent of one another, whose question scores each have
+variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{Var}(x)</annotation></semantics></math>
+and, within a cluster, pairwise <span class="term"
+data-def="The correlation between two observations of the same cluster, such as two questions about one passage: zero for independent items, one when a cluster behaves as a single item (1.4; Lecture 8.1)."
+tabindex="0">correlation</span>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">r_{\mathrm{cl}}</annotation></semantics></math>.</p>
+<ol type="1">
+<li>The variance of a sum is the sum of all variances and <span
+class="term"
+data-def="Cov(X, Y) = E[(X - E[X])(Y - E[Y])]: positive when two quantities tend to be high together; Var(X - Y) = Var(X) + Var(Y) - 2 Cov(X, Y) (1.4; Lecture 8.1)."
+tabindex="0">covariances</span> of its terms. A cluster total has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">s_{\mathrm{cl}}</annotation></semantics></math>
+variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{Var}(x)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s_{\mathrm{cl}}(s_{\mathrm{cl}} - 1)</annotation></semantics></math>
+ordered pairs of distinct questions, each with covariance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r_{\mathrm{cl}}\,\mathrm{Var}(x)</annotation></semantics></math>.</li>
+<li>Adding them, the variance of a cluster total is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">s_{\mathrm{cl}}\,\mathrm{Var}(x)\,[1 + (s_{\mathrm{cl}} - 1)\,r_{\mathrm{cl}}]</annotation></semantics></math>.</li>
+<li>The benchmark mean is the sum of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>q</mi></msub><mi>/</mi><msub><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub></mrow><annotation encoding="application/x-tex">n_q/s_{\mathrm{cl}}</annotation></semantics></math>
+independent cluster totals divided by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>q</mi></msub><annotation encoding="application/x-tex">n_q</annotation></semantics></math>,
+so</li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msub><mi>n</mi><mi>q</mi></msub><msub><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub></mfrac><mo>⋅</mo><mfrac><mrow><msub><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo stretchy="false" form="postfix">]</mo></mrow><msubsup><mi>n</mi><mi>q</mi><mn>2</mn></msubsup></mfrac><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><msub><mi>n</mi><mi>q</mi></msub></mfrac><mspace width="0.167em"></mspace><msub><mi>D</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathrm{Var}(\hat\mu) = \frac{n_q}{s_{\mathrm{cl}}}\cdot\frac{s_{\mathrm{cl}}\,\mathrm{Var}(x)\,[1 + (s_{\mathrm{cl}} - 1)\,r_{\mathrm{cl}}]}{n_q^2} = \frac{\mathrm{Var}(x)}{n_q}\,D_{\mathrm{eff}} .
+</annotation></semantics></math></p>
+<p>At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_{\mathrm{cl}} = 0</annotation></semantics></math>
+the design effect is 1, the independent case. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r_{\mathrm{cl}} = 1</annotation></semantics></math>
+it is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">s_{\mathrm{cl}}</annotation></semantics></math>,
+and each cluster counts as one question. These are the two ends of
+Miller’s sliding scale. For clusters of ten at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">r_{\mathrm{cl}} = 0.2</annotation></semantics></math>
+it is 2.8, and simulated clusters, with normal scores or with 0/1 scores
+around a cluster-level accuracy, give 2.80 (ours,
+<code>reviews/check-xlecture-2026-12-10-8-1.py</code>). The derivation
+assumes equal cluster sizes and one correlation for every cluster, so
+with unequal clusters the formula is an approximation, as in the DROP
+and MGSM figures above. For a comparison of two models on a clustered
+benchmark the same steps apply to the question-level differences
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>A</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>B</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">x_{A,i} - x_{B,i}</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">r_{\mathrm{cl}}</annotation></semantics></math>
+is then the correlation of those differences within a cluster. It can be
+smaller than the correlation of either model’s scores, because the part
+of a passage’s difficulty that both models share cancels in the
+difference (ours).</p>
+</details>
 <h3 id="reporting">Reporting</h3>
 <p>Two habits follow. Report the standard error beside every score, as
 Miller suggests, <span class="claim" src="2411.00640v1#S2.SS1.p8">the
@@ -1351,6 +1410,99 @@ With clustering,
 counts effective questions: the 2,500 MGSM items of
 <a class="lec self" href="#the-estimand-of-a-score-and-its-variance">§1</a>,
 at a design effect of 3.53, behave like about 710 (our arithmetic).</p>
+<details class="deep" id="background-the-sample-size-formula-step-by-step"><summary>Background: the sample-size formula step by step <span class="lvl-tag">Research level</span></summary>
+<p>The opening paragraph of this subsection compresses Miller’s
+derivation into one sentence. Written out for a paired comparison of
+models A and B on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>q</mi></msub><annotation encoding="application/x-tex">n_q</annotation></semantics></math>
+independent questions, it is the standard normal-approximation argument
+(the steps are ours):</p>
+<ol type="1">
+<li><em>Variance of one difference.</em> The per-question difference is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>A</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>B</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mrow><mi>A</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mi>B</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>ϵ</mi><mrow><mi>A</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>ϵ</mi><mrow><mi>B</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x_{A,i} - x_{B,i} = (m_{A,i} - m_{B,i}) + (\epsilon_{A,i} - \epsilon_{B,i})</annotation></semantics></math>,
+where each random part is averaged over that model’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+answers. The two models answer independently, so by the <span
+class="term"
+data-def="Var(Y) = E[Var(Y | X)] + Var(E[Y | X]): the total variance of a quantity is the mean variance within groups plus the variance of the group means (1.4; Lecture 8.1)."
+tabindex="0">law of total variance</span> its variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>K</mi><mi>A</mi></msub><mo>+</mo><msubsup><mi>σ</mi><mi>B</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>K</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\omega^2 + \sigma_A^2/K_A + \sigma_B^2/K_B</annotation></semantics></math>:
+the first term from which questions were drawn, the other two from the
+answers.</li>
+<li><em>Standard error.</em> The mean of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>q</mi></msub><annotation encoding="application/x-tex">n_q</annotation></semantics></math>
+independent differences has variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>K</mi><mi>A</mi></msub><mo>+</mo><msubsup><mi>σ</mi><mi>B</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>K</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>n</mi><mi>q</mi></msub></mrow><annotation encoding="application/x-tex">(\omega^2 + \sigma_A^2/K_A + \sigma_B^2/K_B)/n_q</annotation></semantics></math>,
+whose square root is SE.</li>
+<li><em>Distribution under a true difference.</em> By the central limit
+theorem,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>A</mi></msub><mo>−</mo><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\hat\mu_A - \hat\mu_B</annotation></semantics></math>
+is approximately normal with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
+and standard deviation SE.</li>
+<li><em>Rejection.</em> The two-sided test rejects when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>A</mi></msub><mo>−</mo><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>B</mi></msub><mo stretchy="false" form="prefix">|</mo><mo>&gt;</mo><msub><mi>z</mi><mi mathvariant="normal">I</mi></msub><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow></mrow><annotation encoding="application/x-tex">|\hat\mu_A - \hat\mu_B| &gt; z_{\mathrm I}\,\mathrm{SE}</annotation></semantics></math>.
+The upper side has probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mi>δ</mi><mi>/</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>−</mo><msub><mi>z</mi><mi mathvariant="normal">I</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Phi(\delta/\mathrm{SE} - z_{\mathrm I})</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
+is the standard normal distribution function. The lower side, a
+significant result in the wrong direction, adds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>δ</mi><mi>/</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>−</mo><msub><mi>z</mi><mi mathvariant="normal">I</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Phi(-\delta/\mathrm{SE} - z_{\mathrm I})</annotation></semantics></math>,
+about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>
+in the example below, and is dropped.</li>
+<li><em>Power.</em> Setting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mi>δ</mi><mi>/</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>−</mo><msub><mi>z</mi><mi mathvariant="normal">I</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Phi(\delta/\mathrm{SE} - z_{\mathrm I})</annotation></semantics></math>
+equal to the power, whose <span class="term"
+data-def="The value below which a given share of a distribution lies; the 0.975 quantile of the standard normal is 1.96, so 2.5% lies above it (1.4; Lecture 8.1)."
+tabindex="0">quantile</span> is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi></mrow></msub><annotation encoding="application/x-tex">z_{\mathrm{II}}</annotation></semantics></math>,
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mi>/</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><msub><mi>z</mi><mi mathvariant="normal">I</mi></msub><mo>+</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\delta/\mathrm{SE} = z_{\mathrm I} + z_{\mathrm{II}}</annotation></semantics></math>.</li>
+<li><em>Solving.</em> Squaring and inserting step 2 gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>δ</mi><mn>2</mn></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mi mathvariant="normal">I</mi></msub><mo>+</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>+</mo><msubsup><mi>σ</mi><mi>A</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>K</mi><mi>A</mi></msub><mo>+</mo><msubsup><mi>σ</mi><mi>B</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>K</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>n</mi><mi>q</mi></msub></mrow><annotation encoding="application/x-tex">\delta^2 = (z_{\mathrm I} + z_{\mathrm{II}})^2 (\omega^2 + \sigma_A^2/K_A + \sigma_B^2/K_B)/n_q</annotation></semantics></math>,
+which rearranges to equation 9 for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>q</mi></msub><annotation encoding="application/x-tex">n_q</annotation></semantics></math>,
+or to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi mathvariant="normal">min</mi></msub><annotation encoding="application/x-tex">\delta_{\min}</annotation></semantics></math>
+for a fixed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>q</mi></msub><annotation encoding="application/x-tex">n_q</annotation></semantics></math>.</li>
+</ol>
+<p><strong>Check on Miller’s example.</strong> With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">\omega^2 = 1/9</annotation></semantics></math>,
+no conditional variance, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.03</mn></mrow><annotation encoding="application/x-tex">\delta = 0.03</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>q</mi></msub><mo>=</mo><mn>7.85</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>9</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>0.0009</mn><mo>=</mo><mn>969</mn></mrow><annotation encoding="application/x-tex">n_q = 7.85 \times (1/9)/0.0009 = 969</annotation></semantics></math>.
+At 969 questions the standard error is 1.07 points and the power is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mn>0.03</mn><mi>/</mi><mn>0.0107</mn><mo>−</mo><mn>1.96</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mn>0.84</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.80</mn></mrow><annotation encoding="application/x-tex">\Phi(0.03/0.0107 - 1.96) = \Phi(0.84) = 0.80</annotation></semantics></math>,
+the value that went in. With half as many questions, 485, the power
+falls to 0.51 (ours,
+<code>reviews/check-xlecture-2026-12-10-8-1.py</code>).</p>
+<p><strong>Clusters.</strong> Clustering multiplies the variance of step
+2 by the design effect of the differences
+(<a class="lec self" href="#the-estimand-of-a-score-and-its-variance">§1</a>,
+background block), so the formula returns effective questions, and the
+number to collect is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>q</mi></msub><msub><mi>D</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub></mrow><annotation encoding="application/x-tex">n_q D_{\mathrm{eff}}</annotation></semantics></math>.
+For clusters of ten at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">r_{\mathrm{cl}} = 0.2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>=</mo><mn>2.8</mn></mrow><annotation encoding="application/x-tex">D_{\mathrm{eff}} = 2.8</annotation></semantics></math>,
+and Miller’s 969 becomes about 2,713 questions, 272 clusters of ten
+(ours, illustrative values).</p>
+<p><strong>Two systems.</strong> For a systems change measured in
+repeated runs, a run takes the place of a question and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ω</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\omega^2</annotation></semantics></math>
+becomes the variance of the paired run-level difference, for example in
+step time between baseline and change.
+<a class="lec" href="../f1-4-delivered-performance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.4">Lecture 1.4</a>
+<a class="lec" href="../f1-4-delivered-performance/index.html#noise-standard-errors-and-sample-size" title="Measuring delivered performance and correctness, section 7">§7</a>
+states when runs can be treated this way and the Student’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+correction for a handful of them, and the block on heavy-tailed runs in
+<a class="lec self" href="#small-samples-and-scores-near-0-or-1">§3</a>
+gives robust alternatives.</p>
+</details>
 <details class="deep" id="many-comparisons"><summary>Many comparisons <span class="lvl-tag">Research level</span></summary>
 <p>A benchmark report usually compares a new model with several
 baselines on many benchmarks. Each comparison at a 5% false-positive
@@ -1637,6 +1789,117 @@ Its argument is rather that the alternatives <span class="claim"
 src="2503.01747v3#S4.p1">perform no worse for large samples and
 substantially better in the increasingly common small-sample
 setting</span><sup class="sn-ref"><a href="#note-30" title="Bowyer et al. 2025, Section 4 Alternative Views">30f</a></sup>.</p>
+<details class="deep" id="background-an-exact-interval-for-a-count"><summary>Background: an exact interval for a count <span class="lvl-tag">Research level</span></summary>
+<p>Some quantities in evaluation and operations are counts of events
+over an exposure, not successes out of a fixed number of questions:
+incidents in a fleet over GPU-hours, interruptions of a training job
+over a window, flagged outputs in a stream of traffic. If events occur
+independently at a constant rate, the count
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+in a window follows a Poisson distribution whose mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>
+is the rate times the exposure. The exact 95% interval for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>,
+often called the Garwood interval, is the counterpart of the
+Clopper–Pearson interval, with the gamma distribution in place of the
+beta (a standard result, not read for this lecture, with the steps
+written out by us):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Λ</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msubsup><mi>χ</mi><mrow><mn>2</mn><mi>c</mi><mo>,</mo><mspace width="0.167em"></mspace><mn>0.025</mn></mrow><mn>2</mn></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="normal">Λ</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><msubsup><mi>χ</mi><mrow><mn>2</mn><mi>c</mi><mo>+</mo><mn>2</mn><mo>,</mo><mspace width="0.167em"></mspace><mn>0.975</mn></mrow><mn>2</mn></msubsup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\Lambda_{\mathrm{lo}} = \tfrac12\,\chi^2_{2c,\,0.025}, \qquad \Lambda_{\mathrm{hi}} = \tfrac12\,\chi^2_{2c+2,\,0.975},
+</annotation></semantics></math></p>
+<p>where the first subscript is the degrees of freedom of a chi-square
+distribution and the second the quantile, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Λ</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Lambda_{\mathrm{lo}} = 0</annotation></semantics></math>
+when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c = 0</annotation></semantics></math>.</p>
+<ol type="1">
+<li><em>Inverting two tests.</em> As for Clopper–Pearson, the interval
+keeps every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>
+that a one-sided test at 2.5% on either side does not reject:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Λ</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi></mrow></msub><annotation encoding="application/x-tex">\Lambda_{\mathrm{lo}}</annotation></semantics></math>
+solves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">count</mtext><mo>≥</mo><mi>c</mi><mo>∣</mo><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.025</mn></mrow><annotation encoding="application/x-tex">\Pr(\text{count} \ge c \mid \Lambda) = 0.025</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Λ</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">i</mi></mrow></msub><annotation encoding="application/x-tex">\Lambda_{\mathrm{hi}}</annotation></semantics></math>
+solves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">count</mtext><mo>≤</mo><mi>c</mi><mo>∣</mo><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.025</mn></mrow><annotation encoding="application/x-tex">\Pr(\text{count} \le c \mid \Lambda) = 0.025</annotation></semantics></math>.</li>
+<li><em>The Poisson tail as a waiting time.</em> Run a <span
+class="term"
+data-def="A model of events that occur independently at a constant rate; the number in a window of length t then has mean rate times t, and the gaps between events are exponentially distributed (5.1)."
+tabindex="0">Poisson process</span> of unit rate for a time
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>,
+so that the number of events has mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>.
+At least
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+events fall in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, \Lambda]</annotation></semantics></math>
+exactly when the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>-th
+event arrives by time
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>.
+That arrival time is the sum of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+independent gaps from the unit <span class="term"
+data-def="The distribution of the gaps between events of a Poisson process; it is memoryless: the chance of a failure in the next hour does not depend on how long the system has already run (5.2)."
+tabindex="0">exponential distribution</span>, which is gamma-distributed
+with shape
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+and scale 1. Hence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">count</mtext><mo>≥</mo><mi>c</mi><mo>∣</mo><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Pr(\text{count} \ge c \mid \Lambda) = \Pr(\mathrm{Gamma}(c, 1) \le \Lambda)</annotation></semantics></math>.</li>
+<li><em>Gamma to chi-square.</em> The chi-square distribution with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>c</mi></mrow><annotation encoding="application/x-tex">2c</annotation></semantics></math>
+degrees of freedom is the gamma distribution with shape
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+and scale 2, so twice a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{Gamma}(c, 1)</annotation></semantics></math>
+variable is chi-square with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>c</mi></mrow><annotation encoding="application/x-tex">2c</annotation></semantics></math>
+degrees of freedom. The equation for the lower bound becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>χ</mi><mn>2</mn></msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> with </mtext><mspace width="0.333em"></mspace></mrow><mn>2</mn><mi>c</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> degrees of freedom</mtext></mrow><mo>≤</mo><mn>2</mn><msub><mi mathvariant="normal">Λ</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.025</mn></mrow><annotation encoding="application/x-tex">\Pr(\chi^2 \text{ with } 2c \text{ degrees of freedom} \le 2\Lambda_{\mathrm{lo}}) = 0.025</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Λ</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msubsup><mi>χ</mi><mrow><mn>2</mn><mi>c</mi><mo>,</mo><mspace width="0.167em"></mspace><mn>0.025</mn></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\Lambda_{\mathrm{lo}} = \tfrac12\chi^2_{2c,\,0.025}</annotation></semantics></math>.</li>
+<li><em>Upper bound.</em>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">count</mtext><mo>≤</mo><mi>c</mi><mo>∣</mo><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">count</mtext><mo>≥</mo><mi>c</mi><mo>+</mo><mn>1</mn><mo>∣</mo><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Pr(\text{count} \le c \mid \Lambda) = 1 - \Pr(\text{count} \ge c + 1 \mid \Lambda)</annotation></semantics></math>,
+and by steps 2 and 3 the last term is the probability that a chi-square
+variable with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>c</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2c + 2</annotation></semantics></math>
+degrees of freedom is at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">Λ</mi></mrow><annotation encoding="application/x-tex">2\Lambda</annotation></semantics></math>.
+Setting the left side to 0.025 gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Λ</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">i</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msubsup><mi>χ</mi><mrow><mn>2</mn><mi>c</mi><mo>+</mo><mn>2</mn><mo>,</mo><mspace width="0.167em"></mspace><mn>0.975</mn></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\Lambda_{\mathrm{hi}} = \tfrac12\chi^2_{2c+2,\,0.975}</annotation></semantics></math>.
+The extra event plays the part of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c + 1</annotation></semantics></math>
+in the upper Clopper–Pearson beta.</li>
+</ol>
+<p>Because the count is discrete, the coverage of this interval is at
+least 95% at every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>,
+as for Clopper–Pearson (ours, checked on a grid of means from 0.5 to
+15). <strong>Worked example.</strong>
+<a class="lec" href="../f1-4-delivered-performance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.4">Lecture 1.4</a>
+<a class="lec" href="../f1-4-delivered-performance/index.html#silent-data-corruption" title="Measuring delivered performance and correctness, section 5">§5</a>
+counts 6 interruptions of Llama 3’s training attributed to silent data
+corruption in a 54-day window of 1,296 hours. The bounds are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>×</mo><mn>4.404</mn><mo>=</mo><mn>2.20</mn></mrow><annotation encoding="application/x-tex">\tfrac12 \times 4.404 = 2.20</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>×</mo><mn>26.119</mn><mo>=</mo><mn>13.06</mn></mrow><annotation encoding="application/x-tex">\tfrac12 \times 26.119 = 13.06</annotation></semantics></math>
+expected events, so the mean time between such events lies between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>296</mn><mi>/</mi><mn>13.06</mn><mo>=</mo><mn>99</mn></mrow><annotation encoding="application/x-tex">1{,}296/13.06 = 99</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>296</mn><mi>/</mi><mn>2.20</mn><mo>=</mo><mn>589</mn></mrow><annotation encoding="application/x-tex">1{,}296/2.20 = 589</annotation></semantics></math>
+hours, the interval 1.4 quotes. The normal approximation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>±</mo><mn>1.96</mn><msqrt><mn>6</mn></msqrt></mrow><annotation encoding="application/x-tex">6 \pm 1.96\sqrt 6</annotation></semantics></math>
+gives 1.20 to 10.80, symmetric where the exact interval is skewed to the
+right. For a window with no event the lower bound is 0 and the upper
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msubsup><mi>χ</mi><mrow><mn>2</mn><mo>,</mo><mspace width="0.167em"></mspace><mn>0.975</mn></mrow><mn>2</mn></msubsup><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>0.025</mn><mo>=</mo><mn>3.69</mn></mrow><annotation encoding="application/x-tex">\tfrac12\chi^2_{2,\,0.975} = -\ln 0.025 = 3.69</annotation></semantics></math>:
+no incident in a window is still consistent with up to 3.7 expected
+incidents (ours, <code>reviews/check-xlecture-2026-12-10-8-1.py</code>).
+The interval assumes independent events at a constant rate. Events that
+cluster, such as one faulty host failing repeatedly, make counts more
+variable than Poisson, and the interval is then too narrow.</p>
+</details>
 <details class="deep" id="the-clustered-and-paired-bayesian-models"><summary>The clustered and paired Bayesian models <span class="lvl-tag">Research level</span></summary>
 <p>For clustered questions Bowyer et al. use a hierarchical model: a
 global accuracy, a concentration that sets how much tasks differ, a
@@ -1732,6 +1995,48 @@ This is one 2026 preprint. Its point, that a single run per task
 estimates a score but cannot certify it, does not depend on the
 particular interval.</p>
 </details>
+<details class="deep" id="a-few-runs-with-heavy-tailed-times"><summary>A few runs with heavy-tailed times <span class="lvl-tag">Research level</span></summary>
+<p><a class="lec" href="../f1-4-delivered-performance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.4">Lecture 1.4</a>
+<a class="lec" href="../f1-4-delivered-performance/index.html#noise-standard-errors-and-sample-size" title="Measuring delivered performance and correctness, section 7">§7</a>
+sizes a benchmark of a systems change from a handful of repeated runs
+and points here for the case where a few slow hosts or iterations give
+the times a long right tail. Such tails appear in measurements of
+collectives on H100 nodes, where <span class="claim"
+src="2611.11303v1#A2.SS2.p1">the first iterations, the warm-up and the
+next several, are heavy-tailed outliers, after which the times collapse
+onto a steady-state band within the first 10
+pulls</span><label id="note-34" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.11303v1#A2.SS2.p1" target="_blank" rel="noopener" title="paragraph A2.SS2.p1">Shteingart et al. 2026, B.2 Non-stationarity and steady-state arm evaluation</a></span></span>,
+and the authors summarise each configuration by a <span class="claim"
+src="2611.11303v1#A2.SS2.p1">Huber location, a robust mean that
+down-weights
+outliers</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.
+The median and the trimmed mean, which averages after dropping a fixed
+share of the largest and smallest values, are other summaries that one
+slow run cannot move far.</p>
+<p>For the median an interval needs no assumption about the tail (a
+standard result, not read for this lecture). The smallest and largest of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+independent runs bracket the population median unless all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+fall on one side of it, which for a continuous distribution has
+probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><msup><mn>2</mn><mrow><mi>−</mi><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">2 \cdot 2^{-n}</annotation></semantics></math>.
+Five runs give a coverage of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mn>2</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><mo>=</mo><mn>93.75</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1 - 2^{-4} = 93.75\%</annotation></semantics></math>
+and six give 96.9%, so a 95% interval for the median needs at least six
+runs, and is then their full range (ours,
+<code>reviews/check-xlecture-2026-12-10.py</code>). The bootstrap does
+not help at this size, since resampling five values cannot produce
+anything outside them. In Bowyer et al.’s simulations of small
+benchmarks, <span class="claim" src="2503.01747v3#S3.SS1.p5">both
+CLT-based and bootstrap intervals show poor calibration, with coverage
+well below the nominal
+level</span><sup class="sn-ref"><a href="#note-25" title="Same paper as note 25">25</a></sup>.
+Those simulations concern 0/1 question scores, not run times, so for
+runs they are a warning rather than a measurement. With five or six
+runs, reporting every run beside the median shows more than any
+interval.</p>
+</details>
 </section>
 <section id="repeated-trials-passk-and-passk" class="core">
 <h2>4. Repeated trials: pass@k and pass^k</h2>
@@ -1760,13 +2065,13 @@ pass@k (pass at k) metric as the chance that at least one out of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 i.i.d. task trials is successful, which captures the trend of agents
 enabling discovery of solutions with scaling of inference-time
-compute</span><label id="note-34" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.12045v1#S3.p7" target="_blank" rel="noopener" title="paragraph S3.p7">Yao et al. 2024b, Section 3 τ tau -bench: A benchmark for T ool- A gent- U ser Interaction</a></span></span>,
+compute</span><label id="note-35" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.12045v1#S3.p7" target="_blank" rel="noopener" title="paragraph S3.p7">Yao et al. 2024b, Section 3 τ tau -bench: A benchmark for T ool- A gent- U ser Interaction</a></span></span>,
 while for tasks <span class="claim" src="2406.12045v1#S3.p7">requiring
 reliability and consistency like customer service, we propose a new
 metric – pass^k (pass hat k), defined as the chance that all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 i.i.d. task trials are successful, averaged across
-tasks</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.
+tasks</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>.
 In our notation, averaged over tasks,</p>
 <p>pass@k
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>i</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>m</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">= \mathbb E_i\big[1 - (1 - m_i)^k\big]</annotation></semantics></math>
@@ -1788,7 +2093,7 @@ times and its
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>i</mi></msub><annotation encoding="application/x-tex">c_i</annotation></semantics></math>
 successes counted. τ-bench gives <span class="claim"
 src="2406.12045v1#S3.p7">unbiased estimates for pass^k and
-pass@k</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>:
+pass@k</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>:
 per task,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><msub><mi>c</mi><mi>i</mi></msub><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi minsize="120%" maxsize="120%" stretchy="true">/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\binom{c_i}{k}\big/\binom{n_{\mathrm{tr}}}{k}</annotation></semantics></math>
 for pass^k and
@@ -1823,7 +2128,7 @@ src="2608.14711v1#S2.SS2.p1">The naive approach—generate
 samples, check how many pass, divide—has high variance when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 is
-small</span><label id="note-35" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14711v1#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Jiang et al. 2026b, Section 2.2 The pass@k Metric</a></span></span>.</p>
+small</span><label id="note-36" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14711v1#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Jiang et al. 2026b, Section 2.2 The pass@k Metric</a></span></span>.</p>
 <p>The estimators assume that the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{tr}}</annotation></semantics></math>
 trials are independent attempts at the same task. Jiang et al. argue
@@ -1833,15 +2138,15 @@ that some agent benchmarks violate this by counting something else: they
 to the number of unit tests in a single submission rather than the
 number of independent rollout attempts, conflating test-suite size with
 attempt
-independence</span><label id="note-36" for="sn-104" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jiang et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.14711v1#abstract" target="_blank" rel="noopener" title="Jiang et al. 2026b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.14711v1#S1.p3" target="_blank" rel="noopener" title="Jiang et al. 2026b, Section 1 Introduction">§1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.14711v1#S5.p1" target="_blank" rel="noopener" title="Jiang et al. 2026b, Section 5 Limitations">§5, ¶1</a></span></span>.
+independence</span><label id="note-37" for="sn-107" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jiang et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.14711v1#abstract" target="_blank" rel="noopener" title="Jiang et al. 2026b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.14711v1#S1.p3" target="_blank" rel="noopener" title="Jiang et al. 2026b, Section 1 Introduction">§1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.14711v1#S5.p1" target="_blank" rel="noopener" title="Jiang et al. 2026b, Section 5 Limitations">§5, ¶1</a></span></span>.
 Tests within one submission are <span class="claim"
 src="2608.14711v1#S1.p3">correlated sub-results of a single
-execution</span><sup class="sn-ref"><a href="#note-36" title="Jiang et al. 2026b, Section 1 Introduction">36b</a></sup>,
+execution</span><sup class="sn-ref"><a href="#note-37" title="Jiang et al. 2026b, Section 1 Introduction">37b</a></sup>,
 so the score then depends on the size of the test suite: <span
 class="claim" src="2608.14711v1#S1.p3">Two agents with identical 40
 percent task success rates receive scores of 0.976 and 1.000
 respectively, purely because their test suites have different numbers of
-tests</span><sup class="sn-ref"><a href="#note-36" title="Jiang et al. 2026b, Section 1 Introduction">36b</a></sup>.
+tests</span><sup class="sn-ref"><a href="#note-37" title="Jiang et al. 2026b, Section 1 Introduction">37b</a></sup>.
 Their counterexample is one submission with 4 of 10 tests passing
 against one with 2 of 5, and pass@5 computed with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{tr}}</annotation></semantics></math>
@@ -1850,7 +2155,7 @@ and
 set to test counts. The paper’s evidence is a counterexample and <span
 class="claim" src="2608.14711v1#S5.p1">synthetic, controlled data rather
 than production
-codebases</span><sup class="sn-ref"><a href="#note-36" title="Jiang et al. 2026b, Section 5 Limitations">36c</a></sup>,
+codebases</span><sup class="sn-ref"><a href="#note-37" title="Jiang et al. 2026b, Section 5 Limitations">37c</a></sup>,
 and it does not name the harnesses that make the error. It is one 2026
 preprint. The point does not depend on it:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{tr}}</annotation></semantics></math>
@@ -1892,18 +2197,18 @@ and pass@4 is 98.72% (our arithmetic).</p>
 conversation with a simulated user by <span class="claim"
 src="2406.12045v1#abstract">comparing the database state at the end of a
 conversation with the annotated goal
-state</span><label id="note-37" for="sn-108" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yao et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.12045v1#abstract" target="_blank" rel="noopener" title="Yao et al. 2024b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.12045v1#S4.T1" target="_blank" rel="noopener" title="Yao et al. 2024b, Table 1">Table 1 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.12045v1#S5.p3" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 5 Experiments">§5, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2406.12045v1#S1.p5" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 1 Introduction">§1, ¶5</a></span></span>.
+state</span><label id="note-38" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yao et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.12045v1#abstract" target="_blank" rel="noopener" title="Yao et al. 2024b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.12045v1#S4.T1" target="_blank" rel="noopener" title="Yao et al. 2024b, Table 1">Table 1 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.12045v1#S5.p3" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 5 Experiments">§5, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2406.12045v1#S1.p5" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 1 Introduction">§1, ¶5</a></span></span>.
 Its retail and airline domains have <span class="claim"
-src="2406.12045v1#S4.T1">115</span><sup class="sn-ref"><a href="#note-37" title="Yao et al. 2024b, Table 1">37b</a></sup>
+src="2406.12045v1#S4.T1">115</span><sup class="sn-ref"><a href="#note-38" title="Yao et al. 2024b, Table 1">38b</a></sup>
 and <span class="claim"
-src="2406.12045v1#S4.T1">50</span><sup class="sn-ref"><a href="#note-37" title="Yao et al. 2024b, Table 1">37b</a></sup>
+src="2406.12045v1#S4.T1">50</span><sup class="sn-ref"><a href="#note-38" title="Yao et al. 2024b, Table 1">38b</a></sup>
 tasks. For a given task <span class="claim" src="2406.12045v1#S3.p7">the
 user prompt and database transitions are the same, with just the LM
 sampling of the user and agent messages generating sufficient
-stochasticity</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>,
+stochasticity</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>,
 and <span class="claim" src="2406.12045v1#S5.p3">The LM temperature is
 0.0 for agent and 1.0 for
-user</span><sup class="sn-ref"><a href="#note-37" title="Yao et al. 2024b, Section 5 Experiments">37c</a></sup>.
+user</span><sup class="sn-ref"><a href="#note-38" title="Yao et al. 2024b, Section 5 Experiments">38c</a></sup>.
 The gpt-4o agent has <span class="claim" src="2406.12045v1#S1.p5">low
 task success rates (pass^1) using function calling (
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>
@@ -1919,7 +2224,7 @@ task success rates (pass^1) using function calling (
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>
 25% for pass^8 on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
--retail</span><sup class="sn-ref"><a href="#note-37" title="Yao et al. 2024b, Section 1 Introduction">37d</a></sup>.
+-retail</span><sup class="sn-ref"><a href="#note-38" title="Yao et al. 2024b, Section 1 Introduction">38d</a></sup>.
 If retail’s failures were spread evenly, pass^8 would be
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.612</mn><mn>8</mn></msup><mo>=</mo><mn>2.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.612^8 = 2.0\%</annotation></semantics></math>
 (our arithmetic, from the table’s 61.2). The reported value is about
@@ -1981,26 +2286,26 @@ hides the other. τ-bench makes the case for pass^k: <span class="claim"
 src="2406.12045v1#S5.SS1.p3">it is important and challenging not just to
 build agents with high average success (pass^1), but with more
 robustness and consistency (pass^k
-trend)</span><label id="note-38" for="sn-114" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yao et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.12045v1#S5.SS1.p3" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 5.1 Main results">§5.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.12045v1#S4.SS2.p2" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 4.2 Key Characteristics">§4.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.12045v1#S5.SS1.p4" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 5.1 Main results">§5.1, ¶4</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2406.12045v1#S5.SS1.tab1" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 5.1 Main results">Section 5.1 Main results</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2406.12045v1#S5.SS2.p2" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 5.2 Research challenge analysis">§5.2, ¶2</a></span></span>,
+trend)</span><label id="note-39" for="sn-117" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yao et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.12045v1#S5.SS1.p3" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 5.1 Main results">§5.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.12045v1#S4.SS2.p2" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 4.2 Key Characteristics">§4.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.12045v1#S5.SS1.p4" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 5.1 Main results">§5.1, ¶4</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2406.12045v1#S5.SS1.tab1" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 5.1 Main results">Section 5.1 Main results</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2406.12045v1#S5.SS2.p2" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 5.2 Research challenge analysis">§5.2, ¶2</a></span></span>,
 and argues that <span class="claim" src="2406.12045v1#S4.SS2.p2">running
 a small set of high-quality tasks for multiple trials (with pass^k
 metric) can reliably reveal rich insights into different models,
 methods, and research
-challenges</span><sup class="sn-ref"><a href="#note-38" title="Yao et al. 2024b, Section 4.2 Key Characteristics">38b</a></sup>.
+challenges</span><sup class="sn-ref"><a href="#note-39" title="Yao et al. 2024b, Section 4.2 Key Characteristics">39b</a></sup>.
 Trials cost money: for the retail domain <span class="claim"
 src="2406.12045v1#S5.SS1.p4">running one trial per task costs around 200
-dollars</span><sup class="sn-ref"><a href="#note-38" title="Yao et al. 2024b, Section 5.1 Main results">38c</a></sup>
+dollars</span><sup class="sn-ref"><a href="#note-39" title="Yao et al. 2024b, Section 5.1 Main results">39c</a></sup>
 by the paper’s estimate, so eight trials of each of 115 tasks cost on
 the order of 1,600 dollars per model at 2024 prices. The per-task costs
 the same sentence states, 0.38 and 0.23 dollars, would give about 70
 dollars per trial instead (our arithmetic). The trial-to-trial variation
 is visible in the paper’s own numbers: the main table gives <span
 class="claim"
-src="2406.12045v1#S5.SS1.tab1">61.2</span><sup class="sn-ref"><a href="#note-38" title="Yao et al. 2024b, Section 5.1 Main results">38d</a></sup>,
+src="2406.12045v1#S5.SS1.tab1">61.2</span><sup class="sn-ref"><a href="#note-39" title="Yao et al. 2024b, Section 5.1 Main results">39d</a></sup>,
 <span class="claim"
-src="2406.12045v1#S5.SS1.tab1">35.2</span><sup class="sn-ref"><a href="#note-38" title="Yao et al. 2024b, Section 5.1 Main results">38d</a></sup>,
+src="2406.12045v1#S5.SS1.tab1">35.2</span><sup class="sn-ref"><a href="#note-39" title="Yao et al. 2024b, Section 5.1 Main results">39d</a></sup>,
 and <span class="claim"
-src="2406.12045v1#S5.SS1.tab1">48.2</span><sup class="sn-ref"><a href="#note-38" title="Yao et al. 2024b, Section 5.1 Main results">38d</a></sup>
+src="2406.12045v1#S5.SS1.tab1">48.2</span><sup class="sn-ref"><a href="#note-39" title="Yao et al. 2024b, Section 5.1 Main results">39d</a></sup>
 for retail, airline and their average, from at least three trials per
 task, while a separate single-trial run for the failure analysis had
 <span class="claim" src="2406.12045v1#S5.SS2.p2">115 gpt-4o FC agent
@@ -2010,7 +2315,7 @@ trajectories in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
 =
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>65.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">65.2\%</annotation></semantics></math>
-)</span><sup class="sn-ref"><a href="#note-38" title="Yao et al. 2024b, Section 5.2 Research challenge analysis">38e</a></sup>.
+)</span><sup class="sn-ref"><a href="#note-39" title="Yao et al. 2024b, Section 5.2 Research challenge analysis">39e</a></sup>.
 At 115 tasks and about 63% success, a single run has a standard error of
 about 4.5 points (our arithmetic), so the two figures agree within
 noise.</p>
@@ -2030,7 +2335,7 @@ need the task-level structure. Bowyer et al. discuss pass@k and note
 that a benchmark-level number <span class="claim"
 src="2503.01747v3#A4.p3">needs a hierarchical Bayesian model with a
 per-model latent
-variable</span><label id="note-39" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#A4.p3" target="_blank" rel="noopener" title="paragraph A4.p3">Bowyer et al. 2025, Appendix D Pass@K Metric</a></span></span>.
+variable</span><label id="note-40" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01747v3#A4.p3" target="_blank" rel="noopener" title="paragraph A4.p3">Bowyer et al. 2025, Appendix D Pass@K Metric</a></span></span>.
 A bootstrap that resamples tasks, keeping each task’s trials together,
 is the frequentist counterpart.</p>
 </details>
@@ -2060,7 +2365,7 @@ wasteful. ATLAS’s authors put it directly: <span class="claim"
 src="2511.04689v3#abstract">Existing evaluation protocols rely on
 average accuracy over fixed item sets, treating all items as equally
 informative despite substantial variation in difficulty and
-discrimination</span><label id="note-40" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.04689v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Li et al. 2025e, abstract</a></span></span>.
+discrimination</span><label id="note-41" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.04689v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Li et al. 2025e, abstract</a></span></span>.
 Item response theory (IRT) replaces the average by a model of how each
 item responds to ability.</p>
 <h3 id="the-logistic-models">The logistic models</h3>
@@ -2084,7 +2389,7 @@ which sets how sharply the probability rises around
 The <em>three-parameter</em> model, which ATLAS uses, adds a floor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>i</mi></msub><annotation encoding="application/x-tex">g_i</annotation></semantics></math>
 for answers that are right by luck, as on a four-option multiple-choice
-item<label id="note-41" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.04689" target="_blank" rel="noopener" data-title="Adaptive Testing for LLM Evaluation: A Psychometric Alternative to Static Benchmarks" data-authors="Peiyu Li, Xiuxiu Tang, Si Chen, and 4 others">Li et al. 2025e</a>, <em>Adaptive Testing for LLM Evaluation: A Psychometric Alternative to Static Benchmarks</em></span></span>:</p>
+item<label id="note-42" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.04689" target="_blank" rel="noopener" data-title="Adaptive Testing for LLM Evaluation: A Psychometric Alternative to Static Benchmarks" data-authors="Peiyu Li, Xiuxiu Tang, Si Chen, and 4 others">Li et al. 2025e</a>, <em>Adaptive Testing for LLM Evaluation: A Psychometric Alternative to Static Benchmarks</em></span></span>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>ϑ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>g</mi><mi>i</mi></msub><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msub><mi>g</mi><mi>i</mi></msub></mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>ϑ</mi><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
 p_i(\vartheta) = g_i + \frac{1 - g_i}{1 + e^{-a_i(\vartheta - b_i)}} ,
 </annotation></semantics></math></p>
@@ -2098,13 +2403,13 @@ In their words,
 parameter, controlling how sharply item
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
 distinguishes between models with different latent
-abilities</span><label id="note-42" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.04689v3#S3.SS3.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.p3">Li et al. 2025e, Section 3.3 Scalable IRT Calibration</a></span></span>,
+abilities</span><label id="note-43" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.04689v3#S3.SS3.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.p3">Li et al. 2025e, Section 3.3 Scalable IRT Calibration</a></span></span>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>i</mi></msub><annotation encoding="application/x-tex">g_i</annotation></semantics></math>
 is the lower asymptote, <span class="claim"
 src="2511.04689v3#S3.SS3.p3">accounting for the non-zero probability
 that lower-ability models answer an item correctly for unintended
-reasons</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>.
+reasons</span><sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup>.
 The item parameters are fitted jointly with the abilities on a matrix of
 right and wrong answers from many models. Once fitted, a new model’s
 ability is estimated from its answers alone.</p>
@@ -2134,10 +2439,10 @@ near it. A guessing floor of 0.25 lowers the peak information of an
 item from 0.25 to 0.15 (our arithmetic). This is why, in ATLAS, <span
 class="claim" src="2511.04689v3#S3.SS3.p3">items with high
 discrimination and appropriate difficulty contribute more
-information</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>
+information</span><sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup>
 and <span class="claim" src="2511.04689v3#S3.SS3.p3">weakly
 discriminative or saturated items are naturally down-weighted during
-evaluation</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>.</p>
+evaluation</span><sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup>.</p>
 <h3 id="adaptive-testing">Adaptive testing</h3>
 <p>Information depends on where the model is, so the most informative
 next item depends on the current ability estimate. Computerised adaptive
@@ -2151,51 +2456,51 @@ class="claim" src="2511.04689v3#S3.SS4.SSS0.Px4.p1">once either the
 maximum item limit is reached or the standard error of the ability
 estimate falls below a threshold, after a minimum number of items has
 been
-administered</span><label id="note-43" for="sn-128" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2025e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.04689v3#S3.SS4.SSS0.Px4.p1" target="_blank" rel="noopener" title="Li et al. 2025e, Section 3.4 Adaptive Testing with Information Selection, ‘Precision-Based Stopping’">§3.4 (paragraph heading 4), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.04689v3#S3.SS4.SSS0.Px1.p1" target="_blank" rel="noopener" title="Li et al. 2025e, Section 3.4 Adaptive Testing with Information Selection, ‘Initialization and Bounds’">§3.4 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2511.04689v3#S3.SS2.p1" target="_blank" rel="noopener" title="Li et al. 2025e, Section 3.2 Data Construction with Psychometric Filtering">§3.2, ¶1</a></span></span>,
+administered</span><label id="note-44" for="sn-131" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2025e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.04689v3#S3.SS4.SSS0.Px4.p1" target="_blank" rel="noopener" title="Li et al. 2025e, Section 3.4 Adaptive Testing with Information Selection, ‘Precision-Based Stopping’">§3.4 (paragraph heading 4), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.04689v3#S3.SS4.SSS0.Px1.p1" target="_blank" rel="noopener" title="Li et al. 2025e, Section 3.4 Adaptive Testing with Information Selection, ‘Initialization and Bounds’">§3.4 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2511.04689v3#S3.SS2.p1" target="_blank" rel="noopener" title="Li et al. 2025e, Section 3.2 Data Construction with Psychometric Filtering">§3.2, ¶1</a></span></span>,
 with <span class="claim" src="2511.04689v3#S3.SS4.SSS0.Px1.p1">minimum
 (30) and maximum (500) item
-limits</span><sup class="sn-ref"><a href="#note-43" title="Li et al. 2025e, Section 3.4 Adaptive Testing with Information Selection, ‘Initialization and Bounds’">43b</a></sup>.
+limits</span><sup class="sn-ref"><a href="#note-44" title="Li et al. 2025e, Section 3.4 Adaptive Testing with Information Selection, ‘Initialization and Bounds’">44b</a></sup>.
 The item bank is calibrated on the <span class="claim"
 src="2511.04689v3#S3.SS2.p1">HuggingFace Open LLM Leaderboard, and the
 item pool spans five benchmarks: ARC, GSM8K, HellaSwag, TruthfulQA, and
-WinoGrande</span><sup class="sn-ref"><a href="#note-43" title="Li et al. 2025e, Section 3.2 Data Construction with Psychometric Filtering">43c</a></sup>.
+WinoGrande</span><sup class="sn-ref"><a href="#note-44" title="Li et al. 2025e, Section 3.2 Data Construction with Psychometric Filtering">44c</a></sup>.
 The result: <span class="claim" src="2511.04689v3#abstract">ATLAS
 reduces the number of required items by up to 90% while maintaining
 measurement precision. For instance, it matches whole-bank ability
 estimates using only 41 items on HellaSwag (5,600 items), with a mean
 absolute error of 0.157 in
-ability</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.</p>
+ability</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>.</p>
 <h3 id="ability-compared-with-accuracy">Ability compared with
 accuracy</h3>
 <p>Ability and accuracy usually agree: <span class="claim"
 src="2511.04689v3#S4.SS4.p1">accuracy and ability are highly correlated
 (0.99 on GSM8K, 0.96 on HellaSwag), but systematic differences appear at
 performance
-extremes</span><label id="note-44" for="sn-132" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2025e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.04689v3#S4.SS4.p1" target="_blank" rel="noopener" title="Li et al. 2025e, Section 4.4 Discriminating Models at Performance Extremes">§4.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.04689v3#S4.SS3.p1" target="_blank" rel="noopener" title="Li et al. 2025e, Section 4.3 Items Are Not Equally Informative">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2511.04689v3#S4.SS5.p2" target="_blank" rel="noopener" title="Li et al. 2025e, Section 4.5 Ability-Based Rankings Are More Stable">§4.5, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2511.04689v3#S4.SS5.p3" target="_blank" rel="noopener" title="Li et al. 2025e, Section 4.5 Ability-Based Rankings Are More Stable">§4.5, ¶3</a></span></span>.
+extremes</span><label id="note-45" for="sn-135" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2025e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.04689v3#S4.SS4.p1" target="_blank" rel="noopener" title="Li et al. 2025e, Section 4.4 Discriminating Models at Performance Extremes">§4.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.04689v3#S4.SS3.p1" target="_blank" rel="noopener" title="Li et al. 2025e, Section 4.3 Items Are Not Equally Informative">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2511.04689v3#S4.SS5.p2" target="_blank" rel="noopener" title="Li et al. 2025e, Section 4.5 Ability-Based Rankings Are More Stable">§4.5, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2511.04689v3#S4.SS5.p3" target="_blank" rel="noopener" title="Li et al. 2025e, Section 4.5 Ability-Based Rankings Are More Stable">§4.5, ¶3</a></span></span>.
 They disagree when two models get the same number right on different
 items. ATLAS’s illustration: <span class="claim"
 src="2511.04689v3#S4.SS3.p1">Although Models A and B achieve the same
 raw accuracy (0.833), their response patterns differ systematically
 across difficulty levels, leading to substantially different latent
 ability estimates (1.2 for A against 0.6 for
-B)</span><sup class="sn-ref"><a href="#note-44" title="Li et al. 2025e, Section 4.3 Items Are Not Equally Informative">44b</a></sup>,
+B)</span><sup class="sn-ref"><a href="#note-45" title="Li et al. 2025e, Section 4.3 Items Are Not Equally Informative">45b</a></sup>,
 because model A’s correct answers fall on the harder, more
 discriminating items. Across the leaderboard the reorderings are large:
 <span class="claim" src="2511.04689v3#abstract">among more than 3,000
 evaluated models, 23–31% shift by more than 10 rank
-positions</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.
+positions</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>.
 With thousands of models packed into a narrow accuracy range, ten rank
 positions can be a small difference in accuracy. The test of whether the
 reordering is signal is stability, and ability-based rankings were more
 stable across random halves of each benchmark: <span class="claim"
 src="2511.04689v3#S4.SS5.p2">ability-based ranking improves rank
 consistency from 0.943 to 0.981 on WinoGrande and from 0.985 to 0.993 on
-GSM8K</span><sup class="sn-ref"><a href="#note-44" title="Li et al. 2025e, Section 4.5 Ability-Based Rankings Are More Stable">44c</a></sup>,
+GSM8K</span><sup class="sn-ref"><a href="#note-45" title="Li et al. 2025e, Section 4.5 Ability-Based Rankings Are More Stable">45c</a></sup>,
 measured by <span class="term"
 data-def="Agreement between two orderings of the same items: Spearman’s coefficient correlates the ranks, Kendall’s tau counts pairs ordered the same way minus pairs ordered differently, over all pairs; 1 means identical orderings."
 tabindex="0">rank correlation</span>, and agreed better across related
 benchmarks, <span class="claim" src="2511.04689v3#S4.SS5.p3">(0.738
-vs. 0.504)</span><sup class="sn-ref"><a href="#note-44" title="Li et al. 2025e, Section 4.5 Ability-Based Rankings Are More Stable">44d</a></sup>
+vs. 0.504)</span><sup class="sn-ref"><a href="#note-45" title="Li et al. 2025e, Section 4.5 Ability-Based Rankings Are More Stable">45d</a></sup>
 between GSM8K and MMLU elementary mathematics.</p>
 <p>IRT changes a ranking, then, when models differ in <em>which</em>
 items they solve, and it is most useful where accuracy saturates. It
@@ -2205,12 +2510,12 @@ that the models used for calibration resemble the models being ranked.
 ATLAS’s authors note that model fit <span class="claim"
 src="2511.04689v3#S5.p2">is rarely reported in benchmark-reduction
 pipelines that apply
-IRT</span><label id="note-45" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.04689v3#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Li et al. 2025e, Section 5 Discussion</a></span></span>
+IRT</span><label id="note-46" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.04689v3#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Li et al. 2025e, Section 5 Discussion</a></span></span>
 and that <span class="claim" src="2511.04689v3#S5.p2">several widely
 used static subsets exhibit substantial misfit, suggesting that
 model-fit diagnostics should be a standard requirement whenever IRT is
 used for item calibration or
-reduction</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.
+reduction</span><sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>.
 Their calibration population is open models on a public leaderboard and
 five benchmarks from before 2024. Whether the same reorderings hold for
 frontier models on current benchmarks is not shown. <span class="view"
@@ -2219,7 +2524,7 @@ needed, clustered standard error should remain the primary report of a
 comparison, since it needs no model of the items, and IRT earns its
 place in choosing which items to run, in comparing models near the
 ceiling, and in auditing
-items.</span><label for="mn-139" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-139" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
+items.</span><label for="mn-142" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-142" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
 <details class="deep" id="auditing-labels-and-continuous-scores"><summary>Auditing labels and continuous scores <span class="lvl-tag">Research level</span></summary>
 <p>An item whose probability of being answered “correctly”
 <em>falls</em> as ability rises is suspicious: the strongest models are
@@ -2228,36 +2533,36 @@ mislabel detector on this idea with a four-parameter model, asking <span
 class="claim" src="2605.30504v2#S1.p3">whether an item’s response
 pattern is better explained by stronger models becoming increasingly
 correct or increasingly
-incorrect</span><label id="note-46" for="sn-140" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Land and Bikel 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30504v2#S1.p3" target="_blank" rel="noopener" title="Land and Bikel 2026, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30504v2#S3.SS1.p1" target="_blank" rel="noopener" title="Land and Bikel 2026, Section 3.1 Data">§3.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.30504v2#S3.SS1.p2" target="_blank" rel="noopener" title="Land and Bikel 2026, Section 3.1 Data">§3.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.30504v2#abstract" target="_blank" rel="noopener" title="Land and Bikel 2026, abstract">abstract</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2605.30504v2#Sx1.p1" target="_blank" rel="noopener" title="Land and Bikel 2026, Limitations">unnumbered section 1, ¶1</a></span></span>.
+incorrect</span><label id="note-47" for="sn-143" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Land and Bikel 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30504v2#S1.p3" target="_blank" rel="noopener" title="Land and Bikel 2026, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30504v2#S3.SS1.p1" target="_blank" rel="noopener" title="Land and Bikel 2026, Section 3.1 Data">§3.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.30504v2#S3.SS1.p2" target="_blank" rel="noopener" title="Land and Bikel 2026, Section 3.1 Data">§3.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.30504v2#abstract" target="_blank" rel="noopener" title="Land and Bikel 2026, abstract">abstract</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2605.30504v2#Sx1.p1" target="_blank" rel="noopener" title="Land and Bikel 2026, Limitations">unnumbered section 1, ¶1</a></span></span>.
 On <span class="claim" src="2605.30504v2#S3.SS1.p1">20,986 items
 spanning 32
-subsets</span><sup class="sn-ref"><a href="#note-46" title="Land and Bikel 2026, Section 3.1 Data">46b</a></sup>
+subsets</span><sup class="sn-ref"><a href="#note-47" title="Land and Bikel 2026, Section 3.1 Data">47b</a></sup>
 of preference and multiple-choice benchmarks and <span class="claim"
 src="2605.30504v2#S3.SS1.p2">114 models from
-2023–2026</span><sup class="sn-ref"><a href="#note-46" title="Land and Bikel 2026, Section 3.1 Data">46c</a></sup>,
+2023–2026</span><sup class="sn-ref"><a href="#note-47" title="Land and Bikel 2026, Section 3.1 Data">47c</a></sup>,
 it <span class="claim" src="2605.30504v2#abstract">surfaces these
 mislabels at 95% precision in the top
-200</span><sup class="sn-ref"><a href="#note-46" title="Land and Bikel 2026, abstract">46d</a></sup>.
+200</span><sup class="sn-ref"><a href="#note-47" title="Land and Bikel 2026, abstract">47d</a></sup>.
 That precision is measured against weak reference labels assigned by an
 LLM, GPT-5.4, aggregating strong-model judgments, which the authors
 describe as <span class="claim" src="2605.30504v2#Sx1.p1">a scalable
 proxy for comparing ranking methods and estimating top-of-queue
 precision, not definitive relabeling of every benchmark
-item</span><sup class="sn-ref"><a href="#note-46" title="Land and Bikel 2026, Limitations">46e</a></sup>.
+item</span><sup class="sn-ref"><a href="#note-47" title="Land and Bikel 2026, Limitations">47e</a></sup>.
 The same fit flags models: one reward model <span class="claim"
 src="2605.30504v2#abstract">agrees with detected mislabels at 78%
 accuracy versus 38% for its peers, consistent with contamination or
 benchmark-specific
-over-optimization</span><sup class="sn-ref"><a href="#note-46" title="Land and Bikel 2026, abstract">46d</a></sup>.
+over-optimization</span><sup class="sn-ref"><a href="#note-47" title="Land and Bikel 2026, abstract">47d</a></sup>.
 Labels matter because they persist: <span class="claim"
 src="2605.30504v2#abstract">LLM benchmark labels are frozen at release
 and silently copied into downstream benchmarks, errors and
-all</span><sup class="sn-ref"><a href="#note-46" title="Land and Bikel 2026, abstract">46d</a></sup>.
+all</span><sup class="sn-ref"><a href="#note-47" title="Land and Bikel 2026, abstract">47d</a></sup>.
 This is one 2026 preprint.</p>
 <p>Adaptive testing also extends to scores that are not right or wrong.
 Balkır et al. replace the binary response by <span class="claim"
 src="2601.13885v2#abstract">a heteroskedastic normal
-distribution</span><label id="note-47" for="sn-147" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Balkır et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.13885v2#abstract" target="_blank" rel="noopener" title="Balkır et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.13885v2#S1.p6" target="_blank" rel="noopener" title="Balkır et al. 2026, Section 1 Introduction">§1, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2601.13885v2#S7.SS3.p2" target="_blank" rel="noopener" title="Balkır et al. 2026, Section 7.3 Tie Detection">§7.3, ¶2</a></span></span>
+distribution</span><label id="note-48" for="sn-150" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Balkır et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.13885v2#abstract" target="_blank" rel="noopener" title="Balkır et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.13885v2#S1.p6" target="_blank" rel="noopener" title="Balkır et al. 2026, Section 1 Introduction">§1, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2601.13885v2#S7.SS3.p2" target="_blank" rel="noopener" title="Balkır et al. 2026, Section 7.3 Tie Detection">§7.3, ¶2</a></span></span>
 for metrics such as ROUGE, BLEU, and LLM-judge scores, and rank models
 with a stopping rule that declares a pair ordered only when confident.
 On five generation benchmarks their ranker <span class="claim"
@@ -2265,26 +2570,26 @@ src="2601.13885v2#S1.p6">achieves 0.75 Kendall’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
 correlation with ground-truth rankings while using only 2% of the full
 evaluation budget at evaluation
-time</span><sup class="sn-ref"><a href="#note-47" title="Balkır et al. 2026, Section 1 Introduction">47b</a></sup>,
+time</span><sup class="sn-ref"><a href="#note-48" title="Balkır et al. 2026, Section 1 Introduction">48b</a></sup>,
 a figure that <span class="claim" src="2601.13885v2#S1.p6">excludes the
 one-time cost of calibrating item parameters, which is amortized over
 subsequent evaluations and breaks even after roughly 70 model
 evaluations on a
-dataset</span><sup class="sn-ref"><a href="#note-47" title="Balkır et al. 2026, Section 1 Introduction">47b</a></sup>.
+dataset</span><sup class="sn-ref"><a href="#note-48" title="Balkır et al. 2026, Section 1 Introduction">48b</a></sup>.
 <span class="claim" src="2601.13885v2#S7.SS3.p2">For pairs where one
 model is ranked strictly higher than the other, overall accuracy is
-99%</span><sup class="sn-ref"><a href="#note-47" title="Balkır et al. 2026, Section 7.3 Tie Detection">47c</a></sup>,
+99%</span><sup class="sn-ref"><a href="#note-48" title="Balkır et al. 2026, Section 7.3 Tie Detection">48c</a></sup>,
 and the ranker is <span class="claim"
 src="2601.13885v2#S7.SS3.p2">consistently
-conservative</span><sup class="sn-ref"><a href="#note-47" title="Balkır et al. 2026, Section 7.3 Tie Detection">47c</a></sup>,
+conservative</span><sup class="sn-ref"><a href="#note-48" title="Balkır et al. 2026, Section 7.3 Tie Detection">48c</a></sup>,
 declaring more ties than the full evaluation supports. Compared with a
 fixed-length adaptive test, <span class="claim"
 src="2601.13885v2#S1.p6">adaptive stopping provides an additional 32%
 item reduction and 39% cost
-savings</span><sup class="sn-ref"><a href="#note-47" title="Balkır et al. 2026, Section 1 Introduction">47b</a></sup>.
+savings</span><sup class="sn-ref"><a href="#note-48" title="Balkır et al. 2026, Section 1 Introduction">48b</a></sup>.
 This, too, is one 2026 preprint, evaluated with <span class="claim"
 src="2601.13885v2#S1.p6">5 disjoint sets of 4 hold-out
-models</span><sup class="sn-ref"><a href="#note-47" title="Balkır et al. 2026, Section 1 Introduction">47b</a></sup>
+models</span><sup class="sn-ref"><a href="#note-48" title="Balkır et al. 2026, Section 1 Introduction">48b</a></sup>
 per dataset.</p>
 </details>
 </section>
@@ -2375,7 +2680,7 @@ style="text-align: left;"><sup class="sn-ref"><a href="#note-13" title="Same pap
 <td style="text-align: left;">92.5% (simulated)</td>
 <td style="text-align: left;">simulation</td>
 <td
-style="text-align: left;"><label id="note-48" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.01747" target="_blank" rel="noopener" data-title="Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints" data-authors="Sam Bowyer, Laurence Aitchison, Desi R. Ivanova">Bowyer et al. 2025</a>, <em>Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints</em></span></span></td>
+style="text-align: left;"><label id="note-49" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.01747" target="_blank" rel="noopener" data-title="Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints" data-authors="Sam Bowyer, Laurence Aitchison, Desi R. Ivanova">Bowyer et al. 2025</a>, <em>Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Wald coverage at 30 questions</td>
@@ -2392,7 +2697,7 @@ independent questions</td>
 CLT and bootstrap under-cover</td>
 <td style="text-align: left;">simulation</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">Interval methods for small samples, other
@@ -2403,7 +2708,7 @@ F1</td>
 close to nominal</td>
 <td style="text-align: left;">simulation</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">One run per task cannot certify</td>
@@ -2433,7 +2738,7 @@ user at temperature 1, τ-bench retail</td>
 <td style="text-align: left;">pass^1 about 61%, pass^8 about 25%</td>
 <td style="text-align: left;">measured</td>
 <td
-style="text-align: left;"><label id="note-49" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener" data-title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains" data-authors="Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan">Yao et al. 2024b</a>, <em>τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains</em></span></span></td>
+style="text-align: left;"><label id="note-50" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener" data-title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains" data-authors="Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan">Yao et al. 2024b</a>, <em>τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">pass^8 above the coin-flip prediction</td>
@@ -2451,7 +2756,7 @@ trials</td>
 <td style="text-align: left;">0.976 vs 1.000 at equal 40% success</td>
 <td style="text-align: left;">synthetic</td>
 <td
-style="text-align: left;"><label id="note-50" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.14711" target="_blank" rel="noopener" data-title="Beyond Pass@k: Measuring Reliability and Security of Agentic Code Generation" data-authors="Jiajun Jiang, Sharon Zheng, Natan Vidra, Spurthi Setty">Jiang et al. 2026b</a>, <em>Beyond Pass@k: Measuring Reliability and Security of Agentic Code Generation</em></span></span></td>
+style="text-align: left;"><label id="note-51" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.14711" target="_blank" rel="noopener" data-title="Beyond Pass@k: Measuring Reliability and Security of Agentic Code Generation" data-authors="Jiajun Jiang, Sharon Zheng, Natan Vidra, Spurthi Setty">Jiang et al. 2026b</a>, <em>Beyond Pass@k: Measuring Reliability and Security of Agentic Code Generation</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">IRT reorders rankings</td>
@@ -2460,7 +2765,7 @@ benchmarks</td>
 <td style="text-align: left;">23–31% shift by more than 10 places</td>
 <td style="text-align: left;">measured</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">Adaptive testing saves items</td>
@@ -2469,7 +2774,7 @@ style="text-align: left;"><sup class="sn-ref"><a href="#note-41" title="Same pap
 a mean absolute error of 0.157</td>
 <td style="text-align: left;">measured</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">IRT finds mislabels</td>
@@ -2478,7 +2783,7 @@ style="text-align: left;"><sup class="sn-ref"><a href="#note-41" title="Same pap
 labels from an LLM aggregator</td>
 <td style="text-align: left;">measured, one preprint</td>
 <td
-style="text-align: left;"><label id="note-51" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.30504" target="_blank" rel="noopener" data-title="Auditing LLM Benchmarks with Item Response Theory" data-authors="Sander Land, Daniel M. Bikel">Land and Bikel 2026</a>, <em>Auditing LLM Benchmarks with Item Response Theory</em></span></span></td>
+style="text-align: left;"><label id="note-52" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.30504" target="_blank" rel="noopener" data-title="Auditing LLM Benchmarks with Item Response Theory" data-authors="Sander Land, Daniel M. Bikel">Land and Bikel 2026</a>, <em>Auditing LLM Benchmarks with Item Response Theory</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Continuous-score adaptive ranking</td>
@@ -2488,7 +2793,7 @@ sets of 4 hold-out models each</td>
 excluded; 99% of confident pairs right</td>
 <td style="text-align: left;">measured, one preprint</td>
 <td
-style="text-align: left;"><label id="note-52" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.13885" target="_blank" rel="noopener" data-title="Confident Rankings with Fewer Items: Adaptive LLM Evaluation with Continuous Scores" data-authors="Esma Balkır, Alice Pernthaller, Marco Basaldella, and 2 others">Balkır et al. 2026</a>, <em>Confident Rankings with Fewer Items: Adaptive LLM Evaluation with Continuous Scores</em></span></span></td>
+style="text-align: left;"><label id="note-53" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.13885" target="_blank" rel="noopener" data-title="Confident Rankings with Fewer Items: Adaptive LLM Evaluation with Continuous Scores" data-authors="Esma Balkır, Alice Pernthaller, Marco Basaldella, and 2 others">Balkır et al. 2026</a>, <em>Confident Rankings with Fewer Items: Adaptive LLM Evaluation with Continuous Scores</em></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2740,18 +3045,18 @@ resampling, and the sample-size formula, with derivations in the
 appendices. Short and directly usable.</li>
 <li>Bowyer, Aitchison, and Ivanova, “Don’t Use the CLT in LLM Evals With
 Fewer Than a Few Hundred
-Datapoints”<sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>:
+Datapoints”<sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>:
 coverage experiments for single models, clusters, paired comparisons,
 and F1, with code for the Wilson and Bayesian intervals.</li>
 <li>Yao et al.,
-“τ-bench”<sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>,
+“τ-bench”<sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>,
 <a class="lec self" href="#small-samples-and-scores-near-0-or-1">§3</a>
 and
 <a class="lec self" href="#item-difficulty-and-item-response-theory">§5</a>:
 the definition of pass^k, its estimator, and what repeated trials reveal
 about agents.</li>
 <li>Li et al., “Adaptive Testing for LLM
-Evaluation”<sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>:
+Evaluation”<sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>:
 item response theory and adaptive testing applied to thousands of
 models, with a discussion of model fit and item filtering.</li>
 <li>Cheng et al., “Cost-Efficient LLM
@@ -2764,7 +3069,7 @@ a budget between tasks and repeats.</li>
 
 
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">← Lecture 8.2: Judges and preference leaderboards</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Watching outputs in production →</a></span></nav>
-<section id="references" class="core"><h2>References</h2><ol><li><span>Esma Balkır, Alice Pernthaller, Marco Basaldella, José Hernández-Orallo, Nigel Collier. </span>Confident Rankings with Fewer Items: Adaptive LLM Evaluation with Continuous Scores. <a href="https://arxiv.org/abs/2601.13885" rel="noopener">https://arxiv.org/abs/2601.13885</a></li><li><span>Sam Bowyer, Laurence Aitchison, Desi R. Ivanova. </span>Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints. <a href="https://arxiv.org/abs/2503.01747" rel="noopener">https://arxiv.org/abs/2503.01747</a></li><li><span>Yezhou Cheng, Runjia Du, Zeming Liu, Qibai Chen, Hang Lyu, Yilan Wei, Yankai Zeng, Bojun Lin. </span>Cost-Efficient LLM Evaluation: A Framework for Narrow Confidence Intervals Under Fixed Budgets. <a href="https://arxiv.org/abs/2609.29140" rel="noopener">https://arxiv.org/abs/2609.29140</a></li><li><span>Jiajun Jiang, Sharon Zheng, Natan Vidra, Spurthi Setty. </span>Beyond Pass@k: Measuring Reliability and Security of Agentic Code Generation. <a href="https://arxiv.org/abs/2608.14711" rel="noopener">https://arxiv.org/abs/2608.14711</a></li><li><span>Sander Land, Daniel M. Bikel. </span>Auditing LLM Benchmarks with Item Response Theory. <a href="https://arxiv.org/abs/2605.30504" rel="noopener">https://arxiv.org/abs/2605.30504</a></li><li><span>Peiyu Li, Xiuxiu Tang, Si Chen, Ying Cheng, Ronald Metoyer, Ting Hua, Nitesh V. Chawla. </span>Adaptive Testing for LLM Evaluation: A Psychometric Alternative to Static Benchmarks. <a href="https://arxiv.org/abs/2511.04689" rel="noopener">https://arxiv.org/abs/2511.04689</a></li><li><span>Evan Miller. </span>Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations. <a href="https://arxiv.org/abs/2411.00640" rel="noopener">https://arxiv.org/abs/2411.00640</a></li><li><span>Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan. </span>τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. <a href="https://arxiv.org/abs/2406.12045" rel="noopener">https://arxiv.org/abs/2406.12045</a></li></ol></section></article></main>
+<section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Balkır et al. 2026.</b> Confident Rankings with Fewer Items: Adaptive LLM Evaluation with Continuous Scores. Esma Balkır, Alice Pernthaller, Marco Basaldella, and 2 others. <a href="https://arxiv.org/abs/2601.13885" rel="noopener">arXiv:2601.13885</a></li><li><b>Bowyer et al. 2025.</b> Position: Don’t Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints. Sam Bowyer, Laurence Aitchison, Desi R. Ivanova. <a href="https://arxiv.org/abs/2503.01747" rel="noopener">arXiv:2503.01747</a></li><li><b>Cheng et al. 2026.</b> Cost-Efficient LLM Evaluation: A Framework for Narrow Confidence Intervals Under Fixed Budgets. Yezhou Cheng, Runjia Du, Zeming Liu, and 5 others. <a href="https://arxiv.org/abs/2609.29140" rel="noopener">arXiv:2609.29140</a></li><li><b>Jiang et al. 2026b.</b> Beyond Pass@k: Measuring Reliability and Security of Agentic Code Generation. Jiajun Jiang, Sharon Zheng, Natan Vidra, Spurthi Setty. <a href="https://arxiv.org/abs/2608.14711" rel="noopener">arXiv:2608.14711</a></li><li><b>Land and Bikel 2026.</b> Auditing LLM Benchmarks with Item Response Theory. Sander Land, Daniel M. Bikel. <a href="https://arxiv.org/abs/2605.30504" rel="noopener">arXiv:2605.30504</a></li><li><b>Li et al. 2025e.</b> Adaptive Testing for LLM Evaluation: A Psychometric Alternative to Static Benchmarks. Peiyu Li, Xiuxiu Tang, Si Chen, and 4 others. <a href="https://arxiv.org/abs/2511.04689" rel="noopener">arXiv:2511.04689</a></li><li><b>Miller 2024.</b> Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations. Evan Miller. <a href="https://arxiv.org/abs/2411.00640" rel="noopener">arXiv:2411.00640</a></li><li><b>Shteingart et al. 2026.</b> NCCL-BOT: Closing the Loop on NCCL’s Cost Model with Online Bandits. Hanan Shteingart, Amedeo Sapio, Chen Avin, and 7 others. <a href="https://arxiv.org/abs/2611.11303" rel="noopener">arXiv:2611.11303</a></li><li><b>Yao et al. 2024b.</b> τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan. <a href="https://arxiv.org/abs/2406.12045" rel="noopener">arXiv:2406.12045</a></li></ol></section></article></main>
 <script>(()=>{var Wt=Object.defineProperty;var it=(t,n)=>{for(var e in n)Wt(t,e,{get:n[e],enumerable:!0})};var et={};it(et,{mount:()=>Gt});function k(t){let n=[.9999999999998099,676.5203681218851,-1259.1392167224028,771.3234287776531,-176.6150291621406,12.507343278686905,-.13857109526572012,9984369578019572e-21,15056327351493116e-23];if(t<.5)return Math.log(Math.PI/Math.sin(Math.PI*t))-k(1-t);t-=1;let e=n[0],o=t+7.5;for(let s=1;s<9;s++)e+=n[s]/(t+s);return .5*Math.log(2*Math.PI)+(t+.5)*Math.log(o)-o+Math.log(e)}var ct=(t,n)=>k(t+1)-k(n+1)-k(t-n+1);function z(t,n,e){return e<=0?t===0?1:0:e>=1?t===n?1:0:Math.exp(ct(n,t)+t*Math.log(e)+(n-t)*Math.log(1-e))}function at(t){let n=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],e=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],o=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],s=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416],c=.02425;if(t<c){let u=Math.sqrt(-2*Math.log(t));return(((((o[0]*u+o[1])*u+o[2])*u+o[3])*u+o[4])*u+o[5])/((((s[0]*u+s[1])*u+s[2])*u+s[3])*u+1)}if(t>1-c)return-at(1-t);let a=t-.5,l=a*a;return(((((n[0]*l+n[1])*l+n[2])*l+n[3])*l+n[4])*l+n[5])*a/(((((e[0]*l+e[1])*l+e[2])*l+e[3])*l+e[4])*l+1)}function V(t,n,e){if(t<=0)return 0;if(t>=1)return 1;let o=k(n+e)-k(n)-k(e)+n*Math.log(t)+e*Math.log(1-t),s=(c,a,l)=>{let h=a+l,E=a+1,i=a-1,d=1,r=1-h*c/E;Math.abs(r)<1e-300&&(r=1e-300),r=1/r;let y=r;for(let v=1;v<=300;v++){let w=2*v,g=v*(l-v)*c/((i+w)*(a+w));r=1+g*r,Math.abs(r)<1e-300&&(r=1e-300),d=1+g/d,Math.abs(d)<1e-300&&(d=1e-300),r=1/r,y*=r*d,g=-(a+v)*(h+v)*c/((a+w)*(E+w)),r=1+g*r,Math.abs(r)<1e-300&&(r=1e-300),d=1+g/d,Math.abs(d)<1e-300&&(d=1e-300),r=1/r;let q=r*d;if(y*=q,Math.abs(q-1)<3e-15)break}return y};return t<(n+1)/(n+e+2)?Math.exp(o)*s(t,n,e)/n:1-Math.exp(o)*s(1-t,e,n)/e}function O(t,n,e){let o=0,s=1;for(let c=0;c<60;c++){let a=(o+s)/2;V(a,n,e)<t?o=a:s=a}return(o+s)/2}var lt=t=>at(1-(1-t)/2);function Ht(t,n,e=.95){let o=t/n,s=lt(e),c=Math.sqrt(o*(1-o)/n);return[o-s*c,o+s*c]}function Rt(t,n,e=.95){let o=t/n,s=lt(e),c=s*s,a=1+c/n,l=(o+c/(2*n))/a,u=s/(2*n)/a*Math.sqrt(4*n*o*(1-o)+c);return[l-u,l+u]}function Dt(t,n,e=.95){let o=(1-e)/2;return[O(o,1+t,1+n-t),O(1-o,1+t,1+n-t)]}function Ot(t,n,e=.95){let o=(1-e)/2;return[t===0?0:O(o,t,n-t+1),t===n?1:O(1-o,t+1,n-t)]}var K={wald:Ht,wilson:Rt,bayes:Dt,clopper:Ot},_=new Map;function Nt(t,n,e){let o=`${t}|${n}|${e}`;return _.has(o)||_.set(o,Array.from({length:n+1},(s,c)=>K[t](c,n,e))),_.get(o)}function Q(t,n,e,o=.95){let s=Nt(t,n,o),c=0;for(let a=0;a<=n;a++){let[l,u]=s[a];l<=e+1e-12&&e-1e-12<=u&&(c+=z(a,n,e))}return c}var F=(t,n)=>t**n,N=(t,n)=>1-(1-t)**n;function ut(t,n,e){let o=1;for(let s=0;s<e;s++)o*=(t+s)/(t+n+s);return o}var dt=(t,n,e)=>ut(t*n,(1-t)*n,e),pt=(t,n,e)=>1-ut((1-t)*n,t*n,e);function ft(t,n,e){let o=0;for(let s=0;s<=n;s++)o+=z(s,n,t)*(s/n)**e;return o}function mt(t,n,e){let o=0;for(let s=0;s<=n;s++)o+=z(s,n,t)*(1-(1-s/n)**e);return o}var ht=(t,n,e,o)=>Math.exp(ct(n,t)+k(t+e)+k(n-t+o)-k(n+e+o)-(k(e)+k(o)-k(e+o)));function xt(t,n,e,o){let s=t*n,c=(1-t)*n,a=0;for(let l=0;l<=e;l++)a+=ht(l,e,s,c)*(l/e)**o;return a}function gt(t,n,e,o){let s=t*n,c=(1-t)*n,a=0;for(let l=0;l<=e;l++)a+=ht(l,e,s,c)*(1-(1-l/e)**o);return a}var U=(t,n,e,o)=>V(o,t*n,(1-t)*n)-V(e,t*n,(1-t)*n);function x(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function X(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let e;window.addEventListener("resize",()=>{clearTimeout(e),e=setTimeout(t,120)})}function m(t,n={},...e){let o=document.createElement(t);for(let[s,c]of Object.entries(n))s==="class"?o.className=c:s.startsWith("on")?o.addEventListener(s.slice(2),c):c!==!1&&c!=null&&o.setAttribute(s,c===!0?"":c);for(let s of e.flat())s!=null&&o.append(s.nodeType?s:document.createTextNode(s));return o}function W(t,n,{min:e,max:o,step:s,value:c,fmt:a=u=>u},l){let u=m("output",{for:t},a(c)),h=m("input",{type:"range",id:t,min:e,max:o,step:s,value:c});return h.addEventListener("input",()=>{u.textContent=a(+h.value),l(+h.value)}),{el:m("label",{class:"ctl",for:t},m("span",{class:"ctl-name"},n),h,u),input:h,value:()=>+h.value}}function yt(t,n,e,o){let s=m("div",{class:"seg",role:"radiogroup"});for(let[c,a]of n){let l=`${t}-${c}`,u=m("input",{type:"radio",name:t,id:l,value:c,checked:c===e});u.addEventListener("change",()=>u.checked&&o(c)),s.append(u,m("label",{for:l},a))}return s}function j(t,n=1){let e=window.devicePixelRatio||1,o=t.clientWidth||300,s=Math.round(o*n);t.style.height=s+"px",t.width=Math.round(o*e),t.height=Math.round(s*e);let c=t.getContext("2d");return c.setTransform(e,0,0,e,0,0),c.clearRect(0,0,o,s),{ctx:c,W:o,H:s}}var J={wald:"Wald (normal)",wilson:"Wilson",bayes:"Beta(1, 1)",clopper:"Clopper\u2013Pearson"},vt={wald:"--erase",wilson:"--write",bayes:"--decay",clopper:"--ink-3"},Ut=t=>(100*t).toFixed(1)+"%",Mt=t=>t.toFixed(3),Z=new Map,bt=t=>{let n=2*Math.max(t,100);return Z.has(n)||Z.set(n,Array.from({length:n-1},(e,o)=>(o+1)/n)),Z.get(n)},tt=new Map,Xt=(t,n)=>{let e=`${t}:${n}`;return tt.has(e)||tt.set(e,bt(n).map(o=>Q(t,n,o))),tt.get(e)},jt={bayes:[5,3]};function Gt(t){let n={n:30,mu:.9,cp:!1},e=m("canvas",{class:"hist",role:"img"}),o=m("div",{class:"fig-readout"}),s=yt("cov-n",[["10","10 questions"],["30","30"],["100","100"],["300","300"],["1000","1,000"]],"30",h=>{n.n=+h,u()}),c=W("cov-mu","true accuracy \u03BC",{min:.01,max:.99,step:.01,value:.9,fmt:h=>h.toFixed(2)},h=>{n.mu=h,u()}),a=m("input",{type:"checkbox",id:"cov-cp"});a.addEventListener("change",()=>{n.cp=a.checked,u()});let l=m("label",{class:"ctl",for:"cov-cp","data-min-level":"3"},a,m("span",{class:"ctl-name"}," Clopper\u2013Pearson"));t.append(m("div",{class:"fig-panel"},e,o),m("div",{class:"controls"},s,c.el,l));function u(){let h=+(document.documentElement.dataset.level||2),E=["wald","wilson","bayes"].concat(n.cp&&h>=3?["clopper"]:[]),{ctx:i,W:d,H:r}=j(e,.5);i.font=`11px ${x("--sans")}`;let y=44,v=d-10,w=8,g=r-26,q=.5,P=1,M=p=>y+(v-y)*p,b=p=>g-(g-w)*(p-q)/(P-q);i.strokeStyle=x("--rule"),i.fillStyle=x("--muted"),i.lineWidth=1,i.textAlign="right",i.textBaseline="middle";for(let p of[.5,.6,.7,.8,.9,1])i.beginPath(),i.moveTo(y,b(p)),i.lineTo(v,b(p)),i.stroke(),i.fillText(`${Math.round(100*p)}%`,y-4,b(p));i.textAlign="center",i.textBaseline="top";for(let p of[0,.2,.4,.6,.8,1])i.fillText(p.toFixed(1),M(p),g+4);i.fillText("true accuracy \u03BC",(y+v)/2,g+14),i.setLineDash([4,4]),i.strokeStyle=x("--ink-3"),i.beginPath(),i.moveTo(y,b(.95)),i.lineTo(v,b(.95)),i.stroke(),i.setLineDash([]);let $=bt(n.n);i.save(),i.beginPath(),i.rect(y,w,v-y,g-w),i.clip();for(let p of E)i.strokeStyle=x(vt[p]),i.lineWidth=p==="wald"?1.8:1.4,i.setLineDash(jt[p]||[]),i.beginPath(),Xt(p,n.n).forEach((S,I)=>{let C=b(S);I?i.lineTo(M($[I]),C):i.moveTo(M($[I]),C)}),i.stroke();i.restore(),i.setLineDash([]),i.lineWidth=1,i.strokeStyle=x("--read"),i.beginPath(),i.moveTo(M(n.mu),w),i.lineTo(M(n.mu),g),i.stroke(),i.textAlign="left",i.textBaseline="bottom",E.forEach((p,S)=>{i.fillStyle=x(vt[p]),i.fillText(J[p],M(.3),b(.62)+13*S)});let H=Math.round(n.mu*n.n),L=E.map(p=>`${J[p]} ${Ut(Q(p,n.n,n.mu))}`).join(", "),R=E.map(p=>{let[S,I]=K[p](H,n.n);return`${J[p]} ${Mt(S)} to ${Mt(I)}`}).join("; ");o.replaceChildren(m("p",{},`${n.n} questions, true accuracy ${n.mu.toFixed(2)}. Share of evaluations whose 95% interval contains the true accuracy: ${L}.`),m("p",{"data-min-level":"2"},`Intervals for the typical result, ${H} of ${n.n} correct: ${R}.`)),e.setAttribute("aria-label",o.textContent)}u(),X(u);for(let h of document.querySelectorAll(".depth button"))h.addEventListener("click",()=>setTimeout(u,0))}var rt={};it(rt,{mount:()=>Yt});var B=16,nt=t=>t>=100?1/0:10**(-.5+3*t/100),ot=t=>Math.round((Math.log10(t)+.5)*1e4/3)/100,A=t=>(100*t).toFixed(t>.99&&t<1?2:1)+"%",G=(t,n,e)=>n===1/0?F(t,e):dt(t,n,e),st=(t,n,e)=>n===1/0?N(t,e):pt(t,n,e),wt=(t,n,e,o)=>n===1/0?ft(t,e,o):xt(t,n,e,o),St=(t,n,e,o)=>n===1/0?mt(t,e,o):gt(t,n,e,o);function Yt(t){let n=nt(ot(1.4)),e={mu:.612,nu:n,plug:!1,ntr:8},o=m("canvas",{class:"hist",role:"img"}),s=m("div",{class:"fig-readout"}),c=W("pk-mu","mean success \u03BC",{min:.05,max:.95,step:.001,value:.612,fmt:d=>d.toFixed(3)},d=>{e.mu=d,i()}),a=W("pk-nu",["concentration \u03BD",m("sub",{},"c")," (right: all tasks equal)"],{min:0,max:100,step:.01,value:ot(1.4),fmt:d=>d>=100?"\u221E":nt(d).toFixed(2)},d=>{e.nu=nt(d),i()}),l=m("button",{type:"button",class:"btn"},"\u03C4-bench retail (gpt-4o)");l.addEventListener("click",()=>{e.mu=.612,e.nu=n,E(c,.612,d=>d.toFixed(3)),E(a,ot(1.4),()=>"1.40"),i()});let u=m("input",{type:"checkbox",id:"pk-plug"});u.addEventListener("change",()=>{e.plug=u.checked,i()});let h=m("label",{class:"ctl",for:"pk-plug","data-min-level":"3"},u,m("span",{class:"ctl-name"}," plug-in estimate from 8 trials per task"));t.append(m("div",{class:"fig-panel"},o,s),m("div",{class:"controls"},c.el,a.el,l,h));function E(d,r,y){d.input.value=r,d.el.querySelector("output").textContent=y(r)}function i(){let d=+(document.documentElement.dataset.level||2),{ctx:r,W:y,H:v}=j(o,.5);r.font=`11px ${x("--sans")}`;let w=70,g=40,q=y-w-26,P=8,M=v-26,b=f=>g+(q-g)*(f-1)/(B-1),$=f=>M-(M-P)*f;r.strokeStyle=x("--rule"),r.fillStyle=x("--muted"),r.lineWidth=1,r.textAlign="right",r.textBaseline="middle";for(let f of[0,.25,.5,.75,1])r.beginPath(),r.moveTo(g,$(f)),r.lineTo(q,$(f)),r.stroke(),r.fillText(`${100*f}%`,g-4,$(f));r.textAlign="center",r.textBaseline="top";for(let f of[1,2,4,8,12,16])r.fillText(String(f),b(f),M+4);r.fillText("attempts k",(g+q)/2,M+14);let H=Array.from({length:B},(f,T)=>T+1),L=(f,T,Y=[],Ct=1.6)=>{r.strokeStyle=x(T),r.setLineDash(Y),r.lineWidth=Ct,r.beginPath(),H.forEach((D,Ft)=>Ft?r.lineTo(b(D),$(f(D))):r.moveTo(b(D),$(f(D)))),r.stroke(),r.setLineDash([]),r.lineWidth=1};L(f=>N(e.mu,f),"--write",[4,4],1.2),L(f=>F(e.mu,f),"--erase",[4,4],1.2),L(f=>st(e.mu,e.nu,f),"--write"),L(f=>G(e.mu,e.nu,f),"--erase");let R=e.plug&&d>=3;R&&(L(f=>wt(e.mu,e.nu,e.ntr,f),"--ink-3",[1,3],1.4),L(f=>St(e.mu,e.nu,e.ntr,f),"--ink-3",[1,3],1.4)),r.strokeStyle=x("--read"),r.beginPath(),r.moveTo(b(8),P),r.lineTo(b(8),M),r.stroke(),r.textAlign="left",r.textBaseline="bottom",r.fillStyle=x("--write"),r.fillText("pass@k",b(B)-44,$(st(e.mu,e.nu,B))-3),r.fillStyle=x("--erase"),r.fillText("pass^k",b(B)-44,$(G(e.mu,e.nu,B))-3);let p=y-w,S=10,I=(M-P)/S;r.fillStyle=x("--muted"),r.textAlign="center",r.textBaseline="top",r.fillText("tasks",p+w/2-6,M+4);let C=Array.from({length:S},(f,T)=>e.nu===1/0?e.mu>=T/S&&e.mu<(T+1)/S?1:0:U(e.mu,e.nu,T/S,(T+1)/S)),$t=Math.max(...C,1e-9);C.forEach((f,T)=>{r.fillStyle=x("--seq-mid")||x("--ink-3");let Y=(w-14)*f/$t;r.fillRect(p,$((T+1)/S)+1,Y,I-2)}),r.strokeStyle=x("--rule"),r.beginPath(),r.moveTo(p,P),r.lineTo(p,M),r.stroke();let Tt=G(e.mu,e.nu,8),At=F(e.mu,8),qt=st(e.mu,e.nu,8),Lt=N(e.mu,8),It=G(e.mu,e.nu,4),Pt=F(e.mu,4),Bt=e.nu===1/0?"every task has the same success probability":`${A(U(e.mu,e.nu,.9,1))} of tasks above 0.9 success and ${A(U(e.mu,e.nu,0,.1))} below 0.1`;s.replaceChildren(m("p",{},`Mean success ${e.mu.toFixed(3)}; ${Bt}. At k = 8: pass^8 ${A(Tt)} (equally hard tasks: ${A(At)}), pass@8 ${A(qt)} (equally hard: ${A(Lt)}). At k = 4: pass^4 ${A(It)} (equally hard: ${A(Pt)}).`),m("p",{"data-min-level":"3"},R?`Plug-in estimate (c/n)^k from ${e.ntr} trials per task, expected value at k = 8: pass^8 ${A(wt(e.mu,e.nu,e.ntr,8))}, pass@8 ${A(St(e.mu,e.nu,e.ntr,8))}.`:"Tick the plug-in box to compare the naive estimate with the true values.")),o.setAttribute("aria-label",s.textContent)}i(),X(i);for(let d of document.querySelectorAll(".depth button"))d.addEventListener("click",()=>setTimeout(i,0))}var _t={coverage:et,passk:rt},Vt={1:"Intuition",2:"Mechanism",3:"Research"},Et="frontier-level";function kt(t,n=!0){document.documentElement.dataset.level=t;for(let e of document.querySelectorAll(".depth button"))e.setAttribute("aria-pressed",String(e.dataset.level===String(t)));for(let e of document.querySelectorAll("details.deep"))e.open=t===3;if(n)try{localStorage.setItem(Et,String(t))}catch{}}function zt(){let t=2;try{let n=+localStorage.getItem(Et);Vt[n]&&(t=n)}catch{}for(let n of document.querySelectorAll(".depth button"))n.addEventListener("click",()=>kt(+n.dataset.level));kt(t,!1)}function Kt(){for(let t of document.querySelectorAll(".figure[data-widget]")){let n=_t[t.dataset.widget];if(!n)continue;let e=document.createElement("div");e.className="widget",t.prepend(e);try{n.mount(e,{variant:t.dataset.variant})}catch(o){e.textContent="This figure could not be drawn.",console.error(o)}}}function Qt(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let n=null,e=s=>{t.textContent=s.dataset.def,t.hidden=!1;let c=s.getBoundingClientRect(),a=Math.min(320,window.innerWidth-32);t.style.width=a+"px",t.style.left=Math.max(16,Math.min(c.left+window.scrollX,window.scrollX+window.innerWidth-a-16))+"px",t.style.top=c.bottom+window.scrollY+6+"px",s.setAttribute("aria-describedby","term-pop")},o=s=>{n||(t.hidden=!0,s?.removeAttribute("aria-describedby"))};for(let s of document.querySelectorAll(".term"))s.addEventListener("mouseenter",()=>e(s)),s.addEventListener("mouseleave",()=>o(s)),s.addEventListener("focus",()=>e(s)),s.addEventListener("blur",()=>{n=null,o(s)}),s.addEventListener("click",c=>{c.stopPropagation(),n=n===s?null:s,n?e(s):o(s)});document.addEventListener("click",()=>{n=null,t.hidden=!0}),document.addEventListener("keydown",s=>{s.key==="Escape"&&(n=null,t.hidden=!0)})}zt();Qt();Kt();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -2863,9 +3168,50 @@ a budget between tasks and repeats.</li>
   new MutationObserver(function () {
     document.querySelectorAll("section.core[data-open]").forEach(function (s) { setOpen(s, false); });
   }).observe(root, { attributes: true, attributeFilter: ["data-level"] });
+
+  /* In-page links and the URL hash (2026-12-09): when the target sits in a collapsed container (a closed <details>, a
+     section collapsed by the depth setting, a block above the current depth), open each container, then scroll to it.
+     Targets that are visible and not inside a closed <details> are left to the browser. */
+  function hidden(el) { return getComputedStyle(el).display === "none"; }
+  function shown(el) { for (var a = el; a && a !== document.body; a = a.parentElement) if (hidden(a)) return false; return true; }
+  function needs(el) {
+    for (var a = el; a && a !== document.body; a = a.parentElement) if (a.tagName === "DETAILS" && !a.open) return true;
+    return !shown(el);
+  }
+  function minLevel(el) {
+    var n = 0;
+    for (var a = el; a && a.getAttribute; a = a.parentElement) n = Math.max(n, +a.getAttribute("data-min-level") || 0);
+    return n;
+  }
+  function reveal(el, retried) {
+    for (var a = el; a && a !== document.body; a = a.parentElement) {
+      if (a.tagName === "DETAILS" && !a.open) a.open = true;
+      var p = a.parentElement;
+      if (p && p.matches("section.core") && !p.hasAttribute("data-open") && hidden(a)) setOpen(p, true);
+    }
+    var need = minLevel(el), b;
+    if (!retried && !shown(el) && +root.dataset.level < need && (b = document.querySelector('.depth button[data-level="' + need + '"]'))) {
+      b.click();  // the page's own depth switch; the observer above then closes opened sections, so open again after it
+      setTimeout(function () { reveal(el, true); }, 0);
+      return;
+    }
+    el.scrollIntoView({ block: "start" });
+  }
+  function targetOf(hash) {
+    if (!hash || hash.charAt(0) !== "#" || hash.length < 2) return null;
+    try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return null; }
+  }
+  function go(hash) { var t = targetOf(hash); if (t && needs(t)) reveal(t); }
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) go(a.getAttribute("href"));
+  });
+  window.addEventListener("hashchange", function () { go(location.hash); });
+  go(location.hash);
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-09 · 146 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.11 · 2026-12-10 · 149 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # PDE foundation models: architectures, pretraining, and scaling
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm1-foundation-models/ · Version 0.12 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm1-foundation-models/ · Version 0.15 (2026-12-10) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Cornelis et al. 2026, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on pn2 and pn3.*
@@ -65,7 +65,7 @@ Related lectures: pn2 (neural operators), pn3 (optimisation of physics-informed 
 
 ## Background: operators, transformers, rollout, and the embryo
 
-**In short.** A PDE turns an initial state into a later state. The map that does this is the solution operator, and a neural operator is a network that learns it for one family of equations. A foundation model learns one network for many families. Most current models are transformers: they cut a field into patches and let patches exchange information, all with all or within windows. Most predict one step ahead and are applied repeatedly to predict further, which feeds their own errors back as input. “Pretraining” means training on many families before the target is known, “fine-tuning” further training on the target, “zero-shot” use on the target without any training on it, and “from scratch” the same network trained on the target only, from random weights. The use case concerns tissue flows in the fruit-fly embryo, which run faster when it is warmer.
+**In short.** A PDE turns an initial state into a later state. The map that does this is the solution operator, and a neural operator is a network that learns it for one family of equations. A foundation model learns one network for many families. Most current models are transformers: they cut a field into patches and let patches exchange information, all with all, within windows, or along one axis at a time. Most predict one step ahead and are applied repeatedly to predict further, which feeds their own errors back as input. “Pretraining” means training on many families before the target is known, “fine-tuning” further training on the target, “zero-shot” use on the target without any training on it, and “from scratch” the same network trained on the target only, from random weights. The use case concerns tissue flows in the fruit-fly embryo, which run faster when it is warmer.
 
 This section collects the terms the rest of the lecture uses. Readers who know neural operators and transformers can go to §1.
 
@@ -89,7 +89,7 @@ $$
 u(t^*) = \mathcal S(t^*, a) = \mathcal S(t^* - t, u(t)) = \mathcal S(t^* - t, \mathcal S(t, a)),\quad t \le t^*.
 $$
 
-The first argument of $\mathcal S$ is a lead time and the second the input. In the middle terms $u(t)$ takes the place of $a$, which is legitimate only while the coefficients and forcing in $a$ stay the same for the whole interval. If a coefficient is hidden from the model, $u(t)$ alone does not fix the future (§3).
+The first argument of $\mathcal S$ is a lead time and the second the input. From the second to the third term $u(t)$ takes the place of $a$, which is legitimate only while the coefficients and forcing in $a$ stay the same for the whole interval. Poseidon meets this by including the time-independent coefficients and sources within the solution vector [Herde et al. 2024, Section 2 Approach], so that $u(t)$ carries them. If a coefficient is hidden from the model, $u(t)$ alone does not fix the future (§3).
 
 The solution operator possesses a semi-group property [Herde et al. 2024, Section 2 Approach], and §2 shows how it multiplies the training data.
 
@@ -99,7 +99,7 @@ Pretraining is training on a corpus of many PDE families before the target is kn
 
 ### VRMSE
 
-The anchor scores predictions by VRMSE, a spatially averaged RMSE scaled by the spatial standard deviation of the ground truth, so that a constant prediction at the mean scores about 1 [Cornelis et al. 2026, B.1 Variance-scaled RMSE (VRMSE)]. A VRMSE near 1 therefore means a model does no better than a constant prediction at the true spatial mean of each frame, a reference that itself uses the answer. For a single frame and channel the constant mean scores exactly 1 apart from the small constant the paper adds to the denominator, so “about 1” refers to averages over frames and channels. pn6 discusses the metric and its alternatives.
+The anchor scores predictions by VRMSE, a spatially averaged RMSE scaled by the spatial standard deviation of the ground truth, so that a constant prediction at the mean scores about 1 [Cornelis et al. 2026, B.1 Variance-scaled RMSE (VRMSE)]. A VRMSE near 1 therefore means a model does no better than a constant prediction at the true spatial mean of each frame, a reference that itself uses the answer. For a constant prediction at a frame’s spatial mean the score is $\sqrt{V/(V+\varepsilon)}$, where $V$ is the spatial variance of that frame and the paper sets $\varepsilon = 10^{-5}$. This is just below 1, and it falls further only when $V$ is comparable to $\varepsilon$. pn6 discusses the metric and its alternatives.
 
 ### The embryo
 
@@ -125,7 +125,7 @@ The check by substitution is ours. A central-difference evaluation of the residu
 
 **In short.** A neural operator learns one solution map, and a foundation model one network for many equations. To predict, it must find out which equation it faces. There are three ways. It can infer the equation from a history of past snapshots, as a person would guess the speed of a flow from two photographs. It can be shown a few solved examples of the new equation in its input, the way a language model is shown examples in a prompt. Or it can be told the equation as a formula. Most large models use history. The use case compares a history model, Walrus, which sees ten frames, with Poseidon, which sees only the current frame.
 
-A neural operator $G_\theta$ approximates one solution map $a \mapsto u$. A PDE foundation model approximates a family of them with one set of weights. To produce the right output it needs, besides the current state, some information about which member of the family it faces: its coefficients, its forcing, even which equation. Using pn2’s notation for a description of the task, $\xi$, the model is a single map
+A neural operator $G_\theta$ approximates one solution map $a \mapsto u$. A PDE foundation model approximates a family of them with one set of weights. To produce the right output it needs, besides the current state, some information about which equation it faces and which member of that equation’s family: its coefficients, its forcing. Using pn2’s notation for a description of the task, $\xi$, the model is a single map
 
 $$
 G_\theta(\text{state},\ \text{what identifies the equation},\ \Delta t) \mapsto \text{state at } t + \Delta t,
@@ -191,7 +191,7 @@ Poseidon does not predict the next step. Its model takes the lead time as input,
 
 For Poseidon’s corpus, the pretraining dataset contains 9,640 trajectories for each Euler operator and 19,640 for each Navier–Stokes operator, a total of 77,840, each sampled at 11 time snapshots, which gives 66 input–output pairs per trajectory and approx 5.11M training examples [Herde et al. 2024, Section 3 Experiments]. The counts are per operator, as the total shows: $4 \times 9{,}640 + 2 \times 19{,}640 = 77{,}840$ for the 4 Euler and 2 Navier–Stokes operators (ours). With $K = 10$, $\widehat K = 11 \cdot 12 / 2 = 66$. Of these, 11 pair a snapshot with itself (lead time zero) and 55 have a positive lead time, while next-step training would use only the 10 pairs of neighbouring snapshots (ours). The product $77{,}840 \times 66$ is $5{,}137{,}440$ (ours), which differs from the paper’s “approx 5.11M” (§12).
 
-At inference the trained model can be applied for any initial condition and any $t$ directly, giving continuous-in-time evaluation of the entire trajectory, although it might be advantageous to infer using autoregressive rollouts [Herde et al. 2024, Section 2 Approach]. The lead-time input also lets one model cover steady problems: even time-independent PDEs can be recovered from the time-dependent form by taking the long-time limit [Herde et al. 2024, Section 2 Approach], and Poseidon fine-tunes on them with a normalised lead time of 1 [Herde et al. 2024, Section 3 Experiments]. The limit exists only for evolutions that relax to a steady state, for example by diffusion or damping, and not for undamped waves or Euler flows (ours).
+At inference the trained model can be applied for any initial condition and any $t$ directly, giving continuous-in-time evaluation of the entire trajectory, although it might be advantageous to infer using autoregressive rollouts [Herde et al. 2024, Section 2 Approach]. The lead-time input also lets one model cover steady problems: even time-independent PDEs can be recovered from the time-dependent form by taking the long-time limit [Herde et al. 2024, Section 2 Approach], and Poseidon fine-tunes on them with a normalised lead time of 1 [Herde et al. 2024, Section 3 Experiments]. The limit exists only for evolutions that relax to a steady state, for example by diffusion or damping, and not for undamped waves in a closed periodic domain (ours). Poseidon’s own steady Euler task, SE-AF, is flow past airfoils, modeled by the compressible Euler equations [Herde et al. 2024, B.2 Downstream Tasks, ‘B.2.13 SE-AF’], so Euler flows can have such a limit when the domain is open (ours).
 
 The assumption is that the evolution is autonomous and that the snapshots are close to exact. If the forcing changes with time, or if the stored snapshots carry solver errors that do not compose, some of the 66 pairs are inconsistent with each other.
 
@@ -226,7 +226,7 @@ The anchor’s probabilistic variant uses a fifth idea, the topic of fm3: transf
 
 ### What the anchor uses
 
-In the anchor, models predict residuals to the next state rather than full field values, unless noted [Cornelis et al. 2026, Section 2.2 Models and Training, ‘Training Setup’]. Poseidon-L is the exception and predicts the absolute state at its native one-frame context. In this sentence predicting the residual means that the network outputs the increment $u_{j+1} - u_j$, which is added to the last frame, whereas an absolute model outputs $u_{j+1}$ itself. The anchor’s Table 1 defines the target as the residual relative to the last frame. This is not the PDE residual of the previous subsection: the anchor imposes no equation, and its loss is a data loss. Training uses an L1 loss with AdamW (learning rate $10^{-4}$, weight decay $10^{-4}$) [Cornelis et al. 2026, Section 2.2 Models and Training, ‘Training Setup’]. So the anchor’s fine-tuning is next-step prediction with history for every model except Poseidon-L, and the CRPS stage is retrofitting on top of it.
+In the anchor, models predict residuals to the next state rather than full field values, unless noted [Cornelis et al. 2026, Section 2.2 Models and Training, ‘Training Setup’]. Poseidon-L is the exception and predicts the absolute state at its native one-frame context. Here predicting the residual means that the network outputs the increment $u_{j+1} - u_j$, which is added to the last frame, whereas an absolute model outputs $u_{j+1}$ itself. Table 1 of the anchor gives each model’s target as the residual relative to the last frame or the absolute state [Cornelis et al. 2026, Table 1]. This is not the PDE residual of PI-MFM’s residual objective above: the anchor imposes no equation, and its loss is a data loss. Training uses an L1 loss with AdamW (learning rate $10^{-4}$, weight decay $10^{-4}$) [Cornelis et al. 2026, Section 2.2 Models and Training, ‘Training Setup’]. So the anchor’s fine-tuning is next-step prediction with history for every model except Poseidon-L, and the CRPS stage is retrofitting on top of it.
 
 ## 3. Inferring the equation from context
 

@@ -1,6 +1,6 @@
 # Reinforcement-learning post-training for radiology report generation: GRPO, DPO, reward design, reward hacking and calibrated confidence
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-2-rl/ · Version 0.11 (2026-12-09) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-2-rl/ · Version 0.12 (2026-12-10) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Gundersen et al. 2025, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 65 minutes at the default depth. This lecture is part of a series on 3D CT vision–language models. It sits beside P4.1 (training curricula), P4.3 (agentic systems), P4.4 (evaluation of generated reports) and P4.5 (production systems), and reuses results from P3.1 (thinking versus direct answers), P3.2 (adaptation regimes) and P3.3 (failure modes and the calibration of token probabilities).*
