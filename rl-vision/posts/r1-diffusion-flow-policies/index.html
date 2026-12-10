@@ -429,7 +429,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Diffusion and flow models as policies</h1>
 <p class="subtitle">reinforcement learning for image and video generators</p>
-<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Draft 0.15, not yet approved. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="3D chest CT vision–language models, P4.2">“RL post-training”</a>
 (<a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html" title="“RL post-training”">RL post-training</a>)
@@ -798,8 +798,8 @@ image’s advantage.</p>
 apples”, and the reward is GenEval’s counting rule as Flow-GRPO uses it,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>N</mi><mtext mathvariant="normal">gen</mtext></msub><mo>−</mo><msub><mi>N</mi><mtext mathvariant="normal">ref</mtext></msub><mo stretchy="false" form="prefix">|</mo><mi>/</mi><msub><mi>N</mi><mtext mathvariant="normal">ref</mtext></msub></mrow><annotation encoding="application/x-tex">r = 1 - |N_{\text{gen}} - N_{\text{ref}}|/N_{\text{ref}}</annotation></semantics></math>
 (<a class="lec self" href="#flow-grpo-from-ode-to-sde">§3</a>), which is
-negative above twice the requested count (−1/3 for seven apples. The
-figure’s slider stops at six). Four images contain 3, 2, 3, and 5
+negative above twice the requested count (−1/3 for seven apples), and
+the figure’s slider stops at six. Four images contain 3, 2, 3, and 5
 apples, so the rewards are 1, 0.667, 1, and 0.333. Their mean is 0.75
 and their standard deviation (dividing by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>)
@@ -859,7 +859,7 @@ class="term"
 data-def="Kullback–Leibler divergence: a non-negative measure of how much one probability distribution differs from another, zero only when they are equal, and not symmetric. In RL fine-tuning, KL(trained model ‖ reference model) measures how far the trained model has moved from the reference. It is infinite where the trained model gives mass to outputs the reference never produces."
 tabindex="0">KL divergence</span> between the policy and the starting
 model, the <span class="term"
-data-def="A frozen copy of the model at the start of RL fine-tuning (usually the supervised or pretrained model). A penalty on the divergence from it keeps the trained model from drifting into outputs the reward was not designed for."
+data-def="The fixed policy that the KL penalty of RL fine-tuning is measured against: the base model, a supervised model, or an earlier checkpoint. A penalty on the divergence from it keeps the trained model from drifting into outputs the reward was not designed for."
 tabindex="0">reference model</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mtext mathvariant="normal">ref</mtext></msub><annotation encoding="application/x-tex">\pi_{\text{ref}}</annotation></semantics></math>,
 has been used to keep the policy where the reward can be trusted:
@@ -1341,18 +1341,19 @@ tuned baselines.</p>
 <p><strong>In short.</strong> A flow-matching model’s usual sampler is
 deterministic: the starting noise fixes the image. Two samples from the
 same noise are identical. Different starting noise still gives different
-images, but there is no cheap probability of each image, or of each
-step, that RL could raise or lower. Flow-GRPO replaces the sampler by a
-random one built so that, at every step, the distribution over many
-images is the same as before. Only individual paths change. Each step is
-then a Gaussian draw, exactly as in DDPO, and GRPO can be applied: 24
-images per prompt, rewards compared within the group, a small penalty
-for drifting from the original model. Training uses 10 steps per image
-to save time; the trained model is then sampled with its usual 40. On
-SD3.5-M this raised GenEval accuracy from 63% to 95%.
-<a class="figref" href="#fig-odesde">Figure 3</a> shows the two samplers
-on the toy flow, <a class="figref" href="#fig-flowgrpo">Figure 4</a> one
-training step.</p>
+images, but there is no cheap probability of each image that RL could
+raise or lower, and no probability density at all for a single step.
+Flow-GRPO replaces the sampler by a random one built so that, at every
+step, the distribution over many images is the same as before. Only
+individual paths change. Each step is then a Gaussian draw, exactly as
+in DDPO, and GRPO can be applied: 24 images per prompt, rewards compared
+within the group, a small penalty for drifting from the original model.
+Training uses 10 steps per image to save time; the trained model is then
+sampled with its usual 40. On SD3.5-M this raised GenEval accuracy from
+63% to 95%. <a class="figref" href="#fig-odesde">Figure 3</a> shows the
+two samplers on the toy flow,
+<a class="figref" href="#fig-flowgrpo">Figure 4</a> one training
+step.</p>
 </div>
 <h3 id="limits-of-the-deterministic-sampler">Limits of the deterministic
 sampler</h3>
@@ -1443,12 +1444,14 @@ velocity that is this conditional expectation, as the base model’s
 approximately is. After RL updates, or with classifier-free guidance,
 the SDE and the ODE built from the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">v_\theta</annotation></semantics></math>
-are only approximately the same model (ours). Adjoint Matching makes the
-point for fine-tuning: its memoryless schedule is <span class="claim"
-src="2409.08861v5#S4.SS3.p5">the only noise schedule that retains the
-relationship between the velocity and score
-function</span><label id="note-45" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.08861v5#S4.SS3.p5" target="_blank" rel="noopener" title="paragraph S4.SS3.p5">Domingo-Enrich et al. 2024, Section 4.3 The memoryless noise schedule for fine-tuning dynamical generative models</a></span></span>
-(<a class="lec self" href="#methods-that-need-no-per-step-likelihood">§5</a>).
+are no longer guaranteed to be the same model (ours). Adjoint Matching
+makes the point for fine-tuning: its memoryless (Adjoint Matching’s
+sense,
+<a class="lec self" href="#methods-that-need-no-per-step-likelihood">§5</a>)
+schedule is <span class="claim" src="2409.08861v5#S4.SS3.p5">the only
+noise schedule that retains the relationship between the velocity and
+score
+function</span><label id="note-45" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.08861v5#S4.SS3.p5" target="_blank" rel="noopener" title="paragraph S4.SS3.p5">Domingo-Enrich et al. 2024, Section 4.3 The memoryless noise schedule for fine-tuning dynamical generative models</a></span></span>.
 The noise schedule is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>t</mi></msub><mo>=</mo><mi>a</mi><msqrt><mfrac><mi>t</mi><mrow><mn>1</mn><mo>−</mo><mi>t</mi></mrow></mfrac></msqrt><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \sigma_t = a\sqrt{\frac{t}{1-t}},
@@ -1637,13 +1640,13 @@ the reference model is, for two Gaussians with the same variance,</p>
 </annotation></semantics></math></p>
 <p>a weighted squared difference between the fine-tuned and the
 reference velocity. It follows from the KL
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>δ</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\lVert\delta_t\rVert^2/(2\sigma_t^2 h)</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>μ</mi><mi>θ</mi></msub><mo>−</mo><msub><mi>μ</mi><mtext mathvariant="normal">ref</mtext></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\lVert\mu_\theta - \mu_{\text{ref}}\rVert^2/(2\sigma_t^2 h)</annotation></semantics></math>
 of two Gaussians with covariance
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mi>h</mi><mspace width="0.167em"></mspace><mi>I</mi></mrow><annotation encoding="application/x-tex">\sigma_t^2 h\,I</annotation></semantics></math>:
 from the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>t</mi></msub><annotation encoding="application/x-tex">x_t</annotation></semantics></math>,
 the two means of the step differ by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>t</mi></msub><mo>=</mo><mi>−</mi><mi>h</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>θ</mi></msub><mo>−</mo><msub><mi>v</mi><mtext mathvariant="normal">ref</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\delta_t = -h\big(1 + \sigma_t^2(1-t)/(2t)\big)(v_\theta - v_{\text{ref}})</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>θ</mi></msub><mo>−</mo><msub><mi>μ</mi><mtext mathvariant="normal">ref</mtext></msub><mo>=</mo><mi>−</mi><mi>h</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>θ</mi></msub><mo>−</mo><msub><mi>v</mi><mtext mathvariant="normal">ref</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mu_\theta - \mu_{\text{ref}} = -h\big(1 + \sigma_t^2(1-t)/(2t)\big)(v_\theta - v_{\text{ref}})</annotation></semantics></math>,
 and substituting gives the formula (ours). It is the same kind of
 per-step Gaussian KL that DPOK sums. As there, the per-step KLs,
 averaged over the fine-tuned model’s trajectories from the same starting
@@ -1655,7 +1658,8 @@ average applies to both terms, so at
 the gradient is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">1/T</annotation></semantics></math>
 times that of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi>A</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi>β</mi><msub><mo>∑</mo><mi>t</mi></msub><msub><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\mathbb{E}[A_i] - \beta\sum_t \mathrm{KL}_t</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>ρ</mi><mi>t</mi><mi>i</mi></msubsup><msub><mi>A</mi><mi>i</mi></msub><mo>−</mo><mi>β</mi><mspace width="0.167em"></mspace><msub><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sum_t(\rho_t^i A_i - \beta\,\mathrm{KL}_t)</annotation></semantics></math>
+at the sampled states:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
 weighs the summed per-step KL against the group-normalised advantage,
 not against the raw reward as in the background (ours,
@@ -1722,8 +1726,9 @@ toy shows with large
 That training on the ten-step SDE improves the 40-step ODE rests on both
 samplers being driven by the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">v_\theta</annotation></semantics></math>,
-through the velocity–score relation above, which holds exactly only for
-the base model’s velocity (ours).</p>
+through the velocity–score relation above, which holds only for the
+exact conditional-expectation velocity, which the base model
+approximates (ours).</p>
 <h3 id="rewards-and-setup">Rewards and setup</h3>
 <p>Flow-GRPO trains three separate models from SD3.5-M, one per
 reward<sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>:</p>
@@ -1853,9 +1858,9 @@ class="claim" src="2505.05470v5#S5.SS3.SSS0.Px3.p1">A small
 exploration</span><label id="note-59" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S5.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS0.Px3.p1">Liu et al. 2025b, Section 5.3 Analysis, ‘Effect of Noise Level’</a></span></span>;
 beyond 0.7 there is no further benefit, and too much noise degrades the
 images to zero reward. In the toy, the expected gradient per group is
-about the same for any
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a &gt; 0</annotation></semantics></math>
-(0.049, 0.049, and 0.044 at
+about the same for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+between 0.1 and 0.7 (0.049, 0.049, and 0.044 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">a = 0.1</annotation></semantics></math>,
 0.3, and 0.7), but its standard deviation grows about as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">1/a</annotation></semantics></math>
@@ -2168,7 +2173,7 @@ model without KL, the paper notes a loss of diversity: <span
 class="claim" src="2505.07818v4#S11.F7">different seeds tend to generate
 similar images after
 RLHF</span><sup class="sn-ref"><a href="#note-78" title="Xue et al. 2025a, Figure 7">78c</a></sup>.</p>
-<details class="deep" id="best-of-n-training-and-binary-rewards"><summary>Best-of-N training and binary rewards <span class="lvl-tag">Research level</span></summary>
+<details class="deep" id="selecting-training-samples-from-larger-pools-and-binary-rewards"><summary>Selecting training samples from larger pools and binary rewards <span class="lvl-tag">Research level</span></summary>
 <p>Two further experiments in the paper’s text-to-image section
 (Best-of-N on Stable Diffusion) bear on what kind of reward signal GRPO
 needs. Training on <span class="claim"
@@ -2467,10 +2472,12 @@ with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\beta = 0.5</annotation></semantics></math>,
 training with the update of
 <a class="figref" href="#fig-flowgrpo">Figure 4</a> settles near a
-mode-A weight of 0.81, not the 0.76 of the formula (20 seeds, ours).
-Within each mode, the shape of the distribution is unchanged (up to mode
-B’s negligible tail above 0): the reward does not distinguish between
-points in mode A. As
+mode-A weight of 0.81, not the 0.76 of the formula. Without the std
+division it settles near 0.53, so the 0.81 is a net effect: the std
+division pushes the weight up, and the per-step KL taken at fixed states
+and the fixed start pull it down (20 seeds, ours). Within each mode, the
+shape of the distribution is unchanged (up to mode B’s negligible tail
+above 0): the reward does not distinguish between points in mode A. As
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha \to 0</annotation></semantics></math>,
 <span class="claim"
 src="2402.15194v2#S4.SS1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mtext mathvariant="normal">tar</mtext></msub><annotation encoding="application/x-tex">p_{\text{tar}}</annotation></semantics></math>
@@ -2575,8 +2582,10 @@ schedules and still generate samples according to the tilted
 distribution</span><sup class="sn-ref"><a href="#note-88" title="Domingo-Enrich et al. 2024, Section 4.3 The memoryless noise schedule for fine-tuning dynamical generative models">88d</a></sup>,
 the fine-tuning <span class="claim"
 src="2409.08861v5#Thmtheorem1.p1">must be done with the memoryless noise
-schedule</span><sup class="sn-ref"><a href="#note-88" title="Domingo-Enrich et al. 2024, Section 4.3 The memoryless noise schedule for fine-tuning dynamical generative models">88d</a></sup>,
-and Flow-GRPO samples its trained model with the ODE. Whether its
+schedule
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><mn>2</mn><msub><mi>η</mi><mi>t</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sigma(t)=\sqrt{2\eta_{t}}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-88" title="Domingo-Enrich et al. 2024, Section 4.3 The memoryless noise schedule for fine-tuning dynamical generative models">88d</a></sup>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">a = \sqrt 2</annotation></semantics></math>
+only), and Flow-GRPO samples its trained model with the ODE. Whether its
 trained model is close to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mtext mathvariant="normal">tar</mtext></msub><annotation encoding="application/x-tex">p_{\text{tar}}</annotation></semantics></math>
 has not been measured in the papers read here. Uehara et al. also note
@@ -3260,7 +3269,18 @@ model. The simplest baseline, <span class="term"
 data-def="Sampling N outputs from a fixed model and keeping the one a picker (a reward model, a judge, or a person) ranks highest; no training is involved."
 tabindex="0">best-of-N</span> sampling from the base model with the
 training reward (for example GenEval’s rule) and the same number of
-reward queries, is not reported in the papers read.</li>
+reward queries, is not reported in the papers read. Two papers report
+best-of-N with a fixed N: DRaFT’s baseline <span class="claim"
+src="2309.17400v2#A1.SS3.SSS0.Px2.p1">generates 16 images for each
+caption with the pre-trained Stable Diffusion model and selects the one
+with the highest
+reward</span><label id="note-110" for="sn-243" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-243" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.17400v2#A1.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph A1.SS3.SSS0.Px2.p1">Clark et al. 2023, A.3 Baselines, ‘Re-ranking (Best of 16)’</a></span></span>
+(HPSv2), and in EditScore <span class="claim"
+src="2509.23909v3#S6.SS2.p1">the editing model generates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+candidate outputs per input of GEdit-Bench, and EditScore selects the
+best
+one</span><label id="note-111" for="sn-244" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-244" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.23909v3#S6.SS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.p1">Luo et al. 2025c, Section 6.2 Validating EditScore Utility via best-of- N N ection</a></span></span>.</li>
 <li><em>Distance to the KL-regularised target.</em> Whether a trained
 model approximates the target of its own objective (for the raw reward
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mtext mathvariant="normal">ref</mtext></msub><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mi>/</mi><mi>β</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>Z</mi></mrow><annotation encoding="application/x-tex">p_{\text{ref}}\exp(r/\beta)/Z</annotation></semantics></math>,
@@ -3294,8 +3314,9 @@ SDE with the same marginals,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>t</mi></msub><mo>=</mo><mi>a</mi><msqrt><mrow><mi>t</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sigma_t = a\sqrt{t/(1-t)}</annotation></semantics></math>,
 giving an isotropic Gaussian policy per step and a closed-form KL
 (<a class="lec self" href="#flow-grpo-from-ode-to-sde">§3</a>). Marginal
-preservation holds for the continuous process and the base model’s
-velocity. A ten-step sampler only approximates it.</li>
+preservation holds for the continuous process and the exact
+conditional-expectation velocity, which the base model approximates. A
+ten-step sampler only approximates it.</li>
 <li><em>Defaults reported to work on SD3.5-M:</em> 24 images per prompt,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">a = 0.7</annotation></semantics></math>,
 10 sampling steps in training and 40 at inference, a KL weight of 0.04
@@ -3326,8 +3347,11 @@ and fine-tuning that leaves the starting-noise distribution unchanged is
 biased away from the target unless the sampler forgets its starting
 noise, which Flow-GRPO’s continuous schedule does for any
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a &gt; 0</annotation></semantics></math>
-but its ten-step sampler does not
-(<a class="lec self" href="#methods-that-need-no-per-step-likelihood">§5</a>).</li>
+but its ten-step sampler does not. Sampling the trained model with the
+ODE, as Flow-GRPO does, needs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">a = \sqrt 2</annotation></semantics></math>
+(Adjoint Matching’s Theorem 1,
+<a class="lec self" href="#methods-that-need-no-per-step-likelihood">§5</a>).</li>
 <li><em>Rewards by source:</em> vision–language models, preference
 models (mostly vision–language models fine-tuned on choices), geometric
 or physical checks, and rules or task outcomes
@@ -3499,8 +3523,10 @@ ImageReward, UnifiedReward) on DrawBench, and ablations with and without
 KL. With KL, the GenEval model keeps most of its image quality
 (ImageReward 1.03 against 0.87 for the base model, 0.44 without KL). On
 PickScore, removing KL collapses diversity. None of the papers read
-compares methods under equal compute, and none reports best-of-N
-sampling from the base model with the same reward as a baseline
+compares methods under equal compute, and none reports best-of-N from
+the base model with the same reward and the same number of reward
+queries. DRaFT (best-of-16, HPSv2) and EditScore (best-of-N,
+GEdit-Bench) report best-of-N with a fixed N
 (<a class="lec self" href="#evidence">§7</a>).</li>
 </ol>
 </details>
@@ -3651,6 +3677,6 @@ sampling from the base model with the same reward as a baseline
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.12 · 2026-12-10 · 230 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Draft 0.15, not yet approved · 2026-12-10 · 232 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

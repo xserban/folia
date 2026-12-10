@@ -418,7 +418,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Reinforcement learning in visual generators</h1>
 <p class="subtitle">reward hacking, sharpening and steering</p>
-<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Draft 0.14, not yet approved. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>How denoising becomes a policy,
 Flow-GRPO and DanceGRPO, and a catalogue of reward sources are in
 <a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
@@ -549,11 +549,11 @@ if it beat its siblings. A group in which every image scored the same
 teaches nothing from the reward. A penalty keeps the trained model close
 to the starting model, and it acts even on such a group. With it, the
 best the training can do is to re-weight the images the starting model
-already draws, by a factor that is bounded for a reward between 0 and 1
-and grows without limit as the penalty weakens. Two inference-time
-measurements recur in this lecture: pass@k, the chance that at least one
-of k images is correct, and best-of-N, drawing N images and keeping the
-one a picker likes most.</p>
+already draws, with relative weights that are bounded for a reward
+between 0 and 1, by a bound that grows without limit as the penalty
+weakens. Two inference-time measurements recur in this lecture: pass@k,
+the chance that at least one of k images is correct, and best-of-N,
+drawing N images and keeping the one a picker likes most.</p>
 </div>
 <p>This section collects what the rest of the lecture assumes. Readers
 who know GRPO and the KL-regularised objective can skip to
@@ -614,7 +614,7 @@ flow model,
 is the whole sampled denoising trajectory, not only the final image, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log\pi_\theta(x\mid c)</annotation></semantics></math>
 is a sum of per-step log-probabilities along it. Flow-GRPO and DanceGRPO
-apply a clipped form of the formula to this sum
+apply a clipped form of the formula to each per-step term of this sum
 (<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>,
 <a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>).
 The final image alone has no tractable likelihood.</p>
@@ -697,7 +697,7 @@ tilted optimum</h3>
 class="term"
 data-def="Kullback–Leibler divergence: a non-negative measure of how much one probability distribution differs from another, zero only when they are equal, and not symmetric. In RL fine-tuning, KL(trained model ‖ reference model) measures how far the trained model has moved from the reference. It is infinite where the trained model gives mass to outputs the reference never produces."
 tabindex="0">KL divergence</span> from a <span class="term"
-data-def="A frozen copy of the model at the start of RL fine-tuning (usually the supervised or pretrained model). A penalty on the divergence from it keeps the trained model from drifting into outputs the reward was not designed for."
+data-def="The fixed policy that the KL penalty of RL fine-tuning is measured against: the base model, a supervised model, or an earlier checkpoint. A penalty on the divergence from it keeps the trained model from drifting into outputs the reward was not designed for."
 tabindex="0">reference model</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\pi_0</annotation></semantics></math>,
 the starting model:</p>
@@ -798,10 +798,9 @@ because
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">1-(1-p)^k</annotation></semantics></math>
 is concave in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-(ours). Two prompts each solved at rate 0.51 give pass@4 of 0.94. Two
-solved at 0.02 and 1.0 have the same pass@1 but pass@4 of only 0.54.
-Hard prompts flatten the pooled curve, which is one reason why the
-pooled
+(ours). Two prompts each solved at rate 0.4 give pass@4 of 0.87. Two
+solved at 0 and 0.8 have the same pass@1 but pass@4 of only 0.50. Hard
+prompts flatten the pooled curve, which is one reason why the pooled
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>k</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">k^\star</annotation></semantics></math>
 of <a class="lec self" href="#sharpening-and-expansion">§3</a> is larger
 than that of every skill the base model can match. The <em>ceiling</em>
@@ -964,11 +963,11 @@ src="2209.13085v2#S5.SS1.p4">there cannot be any interesting
 unhackability on any set of policies which contains an open
 subset</span><sup class="sn-ref"><a href="#note-17" title="Skalse et al. 2022, Section 5.1 Non-trivial Unhackability Requires Restricting the Policy Set">17c</a></sup>.
 A ball of small KL around a base model that gives every image some mass
-contains such a subset (ours), so a KL penalty or early stopping does
-not make a proxy unhackable. It limits how far optimisation moves, as
-the authors advise: <span class="claim" src="2209.13085v2#S7.p1">in
-practice, reward hacking must be prevented by limiting the set of
-possible policies, or controlling (e.g. limiting)
+contains such a subset (ours, in the finite setting of the paper), so a
+KL penalty does not make a proxy unhackable. It limits how far
+optimisation moves, as the authors advise: <span class="claim"
+src="2209.13085v2#S7.p1">in practice, reward hacking must be prevented
+by limiting the set of possible policies, or controlling (e.g. limiting)
 optimization</span><sup class="sn-ref"><a href="#note-17" title="Skalse et al. 2022, Section 7 Conclusion">17d</a></sup>.
 The authors conclude that learned rewards <span class="claim"
 src="2209.13085v2#S1.p6">are perhaps best viewed as auxiliaries to
@@ -1401,16 +1400,21 @@ as
 An exact tilt would leave this second number unchanged, because it
 multiplies every correct image by the same factor and so keeps the base
 distribution among correct images (ours, if the reward and the judges
-agree on which images are correct). The fall from 2.61 to 2.19 is
-therefore a departure from the tilt, measured against a base model
-sampled at guidance 7 rather than <span class="claim"
-src="2611.33232v1#A5.SS0.SSS0.Px17.p1">at guidance 4.5, from which RL
-started</span><sup class="sn-ref"><a href="#note-31" title="Bhatnagar 2026, Appendix E Further results, ‘Variety of the images’">31b</a></sup>.
+agree on which images are correct). The fall from 2.61 to 2.19 suggests
+a departure from the tilt, but the base was sampled at guidance 7, not
+<span class="claim" src="2611.33232v1#A5.SS0.SSS0.Px17.p1">at guidance
+4.5, from which RL
+started</span><sup class="sn-ref"><a href="#note-31" title="Bhatnagar 2026, Appendix E Further results, ‘Variety of the images’">31b</a></sup>,
+and guidance alone changes the overall count (<span class="claim"
+src="2611.33232v1#A5.SS0.SSS0.Px17.p1">4.28 at guidance
+7</span><sup class="sn-ref"><a href="#note-31" title="Bhatnagar 2026, Appendix E Further results, ‘Variety of the images’">31b</a></sup>
+against <span class="claim"
+src="2611.33232v1#A5.SS0.SSS0.Px17.p1">4.86</span><sup class="sn-ref"><a href="#note-31" title="Bhatnagar 2026, Appendix E Further results, ‘Variety of the images’">31b</a></sup>).
 The authors of DRIFT, a diversity method described under mitigations
 below, argue that the loss is <span class="claim"
 src="2601.12401v5#S1.p2">not only a consequence of the imperfect reward
 design, but an inherent “curse” of the RL fine-tuning
-paradigm</span><label id="note-32" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.12401v5#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Liu et al. 2026d, Section 1 Introduction</a></span></span>.
+paradigm</span><label id="note-32" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.12401v5#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Liu et al. 2026d, Section 1 Introduction</a></span></span>.
 <a class="lec self" href="#sharpening-and-expansion">§3</a> shows why
 group methods concentrate mass.</p>
 <h3 id="held-out-checks-on-the-same-checkpoints">Held-out checks on the
@@ -1419,7 +1423,7 @@ same checkpoints</h3>
 class="claim" src="2402.08552v2#S1.p2">typically manifests as fidelity
 deterioration or continual degradation in cross-reward generalization
 against out-of-domain reward
-functions</span><label id="note-33" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.08552v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhang et al. 2024d, Section 1 Introduction</a></span></span>.
+functions</span><label id="note-33" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.08552v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhang et al. 2024d, Section 1 Introduction</a></span></span>.
 The second symptom can be measured: score the trained model with a
 reward it was not trained on.
 <a class="figref" href="#fig-heldout">Figure 3</a> collects such
@@ -1455,7 +1459,7 @@ and <span class="claim" src="2505.05470v5#S5.T2">with KL 0.95 and
 1.03</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>.</li>
 <li>GARDO’s GRPO runs: base <span class="claim"
 src="2512.24138v1#S4.T1">0.63 and HPSv3
-9.70</span><label id="note-34" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.24138v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">He et al. 2025b, Table 1</a></span></span>,
+9.70</span><label id="note-34" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.24138v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">He et al. 2025b, Table 1</a></span></span>,
 <span class="claim"
 src="2512.24138v1#S4.T1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta = 0</annotation></semantics></math>:
 0.95 and
@@ -1469,13 +1473,13 @@ and <span class="claim" src="2512.24138v1#S4.T1">GARDO: 0.95 and
 <li>GARDO’s DiffusionNFT runs (<span class="claim"
 src="2611.33232v1#S2.SS0.SSS0.Px1.p1">DiffusionNFT and related methods
 instead learn on the forward
-process</span><label id="note-35" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Bhatnagar 2026, Section 2 Related work, ‘RL for diffusion and flow models’</a></span></span>,
+process</span><label id="note-35" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Bhatnagar 2026, Section 2 Related work, ‘RL for diffusion and flow models’</a></span></span>,
 without per-step likelihoods, see
 <a class="lec" href="../r2-methods-credit-control/index.html" title="Reinforcement learning for vision models, Lecture 2">Lecture 2</a>):
 <span class="claim"
 src="2512.24138v1#S1.T3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">\beta = 0.04</annotation></semantics></math>
 at 400 steps, 0.72 and
-11.51</span><label id="note-36" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.24138v1#S1.T3" target="_blank" rel="noopener" title="paragraph S1.T3">He et al. 2025b, Table 3</a></span></span>,
+11.51</span><label id="note-36" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.24138v1#S1.T3" target="_blank" rel="noopener" title="paragraph S1.T3">He et al. 2025b, Table 3</a></span></span>,
 <span class="claim" src="2512.24138v1#S1.T3">at 1,200 steps, 0.90 and
 10.04</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>,
 <span class="claim"
@@ -1487,7 +1491,7 @@ and <span class="claim" src="2512.24138v1#S1.T3">GARDO at 400 steps,
 12.17</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>.</li>
 <li>GRPO-Guard, where <span class="claim"
 src="2510.22319v2#S4.SS1.SSS0.Px1.p1">KL loss is not
-applied</span><label id="note-37" for="sn-101" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.22319v2#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Wang et al. 2025a, Section 4.1 Experimental Setting, ‘Implementation Details’">§4.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.22319v2#S4.T1" target="_blank" rel="noopener" title="Wang et al. 2025a, Table 1">Table 1 (§4)</a></span></span>
+applied</span><label id="note-37" for="sn-103" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.22319v2#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Wang et al. 2025a, Section 4.1 Experimental Setting, ‘Implementation Details’">§4.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.22319v2#S4.T1" target="_blank" rel="noopener" title="Wang et al. 2025a, Table 1">Table 1 (§4)</a></span></span>
 to any run and the held-out score is <span class="claim"
 src="2510.22319v2#S4.T1">the mean value after normalising the three gold
 scores relative to the base
@@ -1512,7 +1516,7 @@ class="claim" src="2505.05470v5#S1.p5">the Kullback-Leibler (KL)
 constraint effectively prevents reward hacking, where reward increases
 at the cost of image quality or diversity. KL regularisation is not
 empirically equivalent to early
-stopping</span><label id="note-38" for="sn-105" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.05470v5#S1.p5" target="_blank" rel="noopener" title="Liu et al. 2025b, Section 1 Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.05470v5#S1.p4" target="_blank" rel="noopener" title="Liu et al. 2025b, Section 1 Introduction">§1, ¶4</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2505.05470v5#S6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liu et al. 2025b, Section 6 Conclusion, ‘Limitations &amp;amp; Future Work’">§6 (paragraph heading 1), ¶1</a></span></span>,
+stopping</span><label id="note-38" for="sn-107" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.05470v5#S1.p5" target="_blank" rel="noopener" title="Liu et al. 2025b, Section 1 Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.05470v5#S1.p4" target="_blank" rel="noopener" title="Liu et al. 2025b, Section 1 Introduction">§1, ¶4</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2505.05470v5#S6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liu et al. 2025b, Section 6 Conclusion, ‘Limitations &amp;amp; Future Work’">§6 (paragraph heading 1), ¶1</a></span></span>,
 and that <span class="claim" src="2505.05470v5#S1.p4">all improvements
 are achieved with very little reward
 hacking</span><sup class="sn-ref"><a href="#note-38" title="Liu et al. 2025b, Section 1 Introduction">38b</a></sup>.
@@ -1523,7 +1527,7 @@ prompts</span><sup class="sn-ref"><a href="#note-38" title="Liu et al. 2025b, S
 Gao et al. found the opposite in their language-model setting: <span
 class="claim" src="2210.10760v1#S3.SS6.p1">the effect of the penalty on
 the gold score is akin to early
-stopping</span><label id="note-39" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.10760v1#S3.SS6.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.p1">Gao et al. 2022, Section 3.6 Effect of KL Penalty</a></span></span>,
+stopping</span><label id="note-39" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.10760v1#S3.SS6.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.p1">Gao et al. 2022, Section 3.6 Effect of KL Penalty</a></span></span>,
 with the qualification that <span class="claim"
 src="2210.10760v1#S3.SS6.p1">this result could be particularly sensitive
 to
@@ -1533,7 +1537,7 @@ matched training reward in Flow-GRPO and gold-score frontiers over KL in
 Gao et al., and neither has been tested in the other’s setting. DDPO’s
 authors held that <span class="claim" src="2305.13301v4#A1.p3">there is
 currently no general-purpose method for preventing
-overoptimisation</span><label id="note-40" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.13301v4#A1.p3" target="_blank" rel="noopener" title="paragraph A1.p3">Black et al. 2023, Appendix A Overoptimization</a></span></span>,
+overoptimisation</span><label id="note-40" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.13301v4#A1.p3" target="_blank" rel="noopener" title="paragraph A1.p3">Black et al. 2023, Appendix A Overoptimization</a></span></span>,
 cited Gao et al.’s finding that <span class="claim"
 src="2305.13301v4#A1.p3">existing solutions, including
 KL-regularisation, may be empirically equivalent to early
@@ -1546,11 +1550,11 @@ class="claim" src="2510.22319v2#S2.SS3.p2">KL regularisation helps
 mitigate over-optimisation by reducing drift from the reference policy,
 but it can also slow the improvement of both proxy scores and
 true-performance
-metrics</span><label id="note-41" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.22319v2#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">Wang et al. 2025a, Section 2.3 Reward Over-optimization</a></span></span>,
+metrics</span><label id="note-41" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.22319v2#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">Wang et al. 2025a, Section 2.3 Reward Over-optimization</a></span></span>,
 and GARDO’s that <span class="claim" src="2512.24138v1#S1.p2">the
 regularisation constrains the online policy to remain in proximity to
 the reference model, which is often
-suboptimal</span><label id="note-42" for="sn-114" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.24138v1#S1.p2" target="_blank" rel="noopener" title="He et al. 2025b, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.24138v1#S5.SS2.p1" target="_blank" rel="noopener" title="He et al. 2025b, Section 5.2 Emerging Behavior">§5.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2512.24138v1#S5.T2" target="_blank" rel="noopener" title="He et al. 2025b, Table 2">Table 2 (§5)</a></span></span>.
+suboptimal</span><label id="note-42" for="sn-116" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.24138v1#S1.p2" target="_blank" rel="noopener" title="He et al. 2025b, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.24138v1#S5.SS2.p1" target="_blank" rel="noopener" title="He et al. 2025b, Section 5.2 Emerging Behavior">§5.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2512.24138v1#S5.T2" target="_blank" rel="noopener" title="He et al. 2025b, Table 2">Table 2 (§5)</a></span></span>.
 GARDO tests reach directly with counting: <span class="claim"
 src="2512.24138v1#S5.SS2.p1">the model is trained on datasets containing
 1-9 objects and then tested on its ability to generate 10-11 objects,
@@ -1582,7 +1586,7 @@ Their ArtifactReward, added to HPS training, raises the realism score on
 the WISE benchmark, which <span class="claim"
 src="2601.03468v2#S4.SS3.p1">uses GPT-4o to evaluate consistency,
 realism, and aesthetic quality of generated
-images</span><label id="note-43" for="sn-122" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hong et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.03468v2#S4.SS3.p1" target="_blank" rel="noopener" title="Hong et al. 2026, Section 4.3 Benchmark Evaluation">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.03468v2#S4.T4" target="_blank" rel="noopener" title="Hong et al. 2026, Table 4">Table 4 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2601.03468v2#S4.SS3.p2" target="_blank" rel="noopener" title="Hong et al. 2026, Section 4.3 Benchmark Evaluation">§4.3, ¶2</a></span></span>,
+images</span><label id="note-43" for="sn-124" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hong et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.03468v2#S4.SS3.p1" target="_blank" rel="noopener" title="Hong et al. 2026, Section 4.3 Benchmark Evaluation">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.03468v2#S4.T4" target="_blank" rel="noopener" title="Hong et al. 2026, Table 4">Table 4 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2601.03468v2#S4.SS3.p2" target="_blank" rel="noopener" title="Hong et al. 2026, Section 4.3 Benchmark Evaluation">§4.3, ¶2</a></span></span>,
 from <span class="claim" src="2601.03468v2#S4.T4">0.3550 for the
 untrained
 model</span><sup class="sn-ref"><a href="#note-43" title="Hong et al. 2026, Table 4">43b</a></sup>
@@ -1600,7 +1604,7 @@ reward misses.</p>
 applies the KL penalty only where the reward is least trustworthy, <span
 class="claim" src="2512.24138v1#S1.p3">by measuring the disagreement
 among an ensemble of reward
-functions</span><label id="note-44" for="sn-127" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.24138v1#S1.p3" target="_blank" rel="noopener" title="He et al. 2025b, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.24138v1#S4.SS3.p2" target="_blank" rel="noopener" title="He et al. 2025b, Section 4.3 Diversity-Aware Optimization">§4.3, ¶2</a></span></span>.
+functions</span><label id="note-44" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.24138v1#S1.p3" target="_blank" rel="noopener" title="He et al. 2025b, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.24138v1#S4.SS3.p2" target="_blank" rel="noopener" title="He et al. 2025b, Section 4.3 Diversity-Aware Optimization">§4.3, ¶2</a></span></span>.
 It also replaces the reference model from time to time by <span
 class="claim" src="2512.24138v1#S1.p3">a recent snapshot of the online
 policy</span><sup class="sn-ref"><a href="#note-44" title="He et al. 2025b, Section 1 Introduction">44a</a></sup>
@@ -1619,7 +1623,7 @@ model’s (GRPO setting) or above it (DiffusionNFT setting).</p>
 reward through <span class="claim" src="2601.12401v5#S5.SS3.p1">a
 potential-based reward shaping scheme to allow for the inclusion of the
 intrinsic reward without distorting the original
-objective</span><label id="note-45" for="sn-132" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.12401v5#S5.SS3.p1" target="_blank" rel="noopener" title="Liu et al. 2026d, Section 5.3 Diversity Optimization via Reward Shaping">§5.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.12401v5#S5.SS3.p6" target="_blank" rel="noopener" title="Liu et al. 2026d, Section 5.3 Diversity Optimization via Reward Shaping">§5.3, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2601.12401v5#A3.p3" target="_blank" rel="noopener" title="Liu et al. 2026d, Appendix C Quantifying Intra-Group Diversity">Appendix 3, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2601.12401v5#S5.SS3.p2" target="_blank" rel="noopener" title="Liu et al. 2026d, Section 5.3 Diversity Optimization via Reward Shaping">§5.3, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2601.12401v5#S1.p4" target="_blank" rel="noopener" title="Liu et al. 2026d, Section 1 Introduction">§1, ¶4</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2601.12401v5#S6.p2" target="_blank" rel="noopener" title="Liu et al. 2026d, Section 6 Experiments">§6, ¶2</a></span></span>.
+objective</span><label id="note-45" for="sn-134" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.12401v5#S5.SS3.p1" target="_blank" rel="noopener" title="Liu et al. 2026d, Section 5.3 Diversity Optimization via Reward Shaping">§5.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.12401v5#S5.SS3.p6" target="_blank" rel="noopener" title="Liu et al. 2026d, Section 5.3 Diversity Optimization via Reward Shaping">§5.3, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2601.12401v5#A3.p3" target="_blank" rel="noopener" title="Liu et al. 2026d, Appendix C Quantifying Intra-Group Diversity">Appendix 3, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2601.12401v5#S5.SS3.p2" target="_blank" rel="noopener" title="Liu et al. 2026d, Section 5.3 Diversity Optimization via Reward Shaping">§5.3, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2601.12401v5#S1.p4" target="_blank" rel="noopener" title="Liu et al. 2026d, Section 1 Introduction">§1, ¶4</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2601.12401v5#S6.p2" target="_blank" rel="noopener" title="Liu et al. 2026d, Section 6 Experiments">§6, ¶2</a></span></span>.
 The authors note that <span class="claim"
 src="2601.12401v5#S5.SS3.p6">the model may over-exploit the diversity
 bonus at the expense of the primary
@@ -1634,12 +1638,13 @@ potential, here an image’s diversity, depends on the other images of its
 group, and the authors <span class="claim"
 src="2601.12401v5#S5.SS3.p2">assume that the diversity of initial
 noise</span><sup class="sn-ref"><a href="#note-45" title="Liu et al. 2026d, Section 5.3 Diversity Optimization via Reward Shaping">45d</a></sup>
-is zero, so the shaping terms of a trajectory sum to a bonus on the
-final image alone, which can change which policy is best (ours). The
-need to clip the bonus fits this. Against RL fine-tuning baselines, on
-SDv1.5 and SD3.5-M trained for PickScore or HPSv2, and averaged over the
-baselines, they report <span class="claim" src="2601.12401v5#S1.p4">a
-3.88% to 81.42% increase in diversity at matched
+is zero. The shaping terms of a trajectory sum to a discounted bonus on
+the final image’s diversity, which is not zero and depends on the group,
+so it can change which policy is best (ours). Against RL fine-tuning
+baselines, on SDv1.5 and SD3.5-M trained for PickScore or HPSv2, and
+averaged over the baselines, they report <span class="claim"
+src="2601.12401v5#S1.p4">a 3.88% to 81.42% increase in diversity at
+matched
 alignment</span><sup class="sn-ref"><a href="#note-45" title="Liu et al. 2026d, Section 1 Introduction">45e</a></sup>,
 over four diversity measures. One of them is DreamSim diversity, and
 <span class="claim" src="2601.12401v5#S6.p2">DreamSim is used during
@@ -1649,7 +1654,7 @@ A diversity reward is itself a proxy and can be hacked in its turn.</p>
 class="claim" src="2505.07818v4#S2.SS2.p8">assigning different noise
 vectors to samples with the same prompts always leads to reward hacking
 phenomena in video generation, including training
-instability</span><label id="note-46" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.07818v4#S2.SS2.p8" target="_blank" rel="noopener" title="paragraph S2.SS2.p8">Xue et al. 2025a, Section 2.2 DanceGRPO</a></span></span>,
+instability</span><label id="note-46" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.07818v4#S2.SS2.p8" target="_blank" rel="noopener" title="paragraph S2.SS2.p8">Xue et al. 2025a, Section 2.2 DanceGRPO</a></span></span>,
 and share the initial noise within a group.
 <a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
 explains the mechanism.</p>
@@ -1671,12 +1676,12 @@ over-optimisation, are covered in
 <p>Flow-GRPO’s KL coefficient <span class="claim"
 src="2505.05470v5#A2.SS3.p1">is set to 0.04 for GenEval and Text
 Rendering, and 0.01 for
-Pickscore</span><label id="note-47" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#A2.SS3.p1" target="_blank" rel="noopener" title="paragraph A2.SS3.p1">Liu et al. 2025b, B.3 Hyperparameters Specification</a></span></span>.
+Pickscore</span><label id="note-47" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#A2.SS3.p1" target="_blank" rel="noopener" title="paragraph A2.SS3.p1">Liu et al. 2025b, B.3 Hyperparameters Specification</a></span></span>.
 The penalty is applied per denoising step, so these values cannot be
 inserted into the tilt of the Background section. In Gao et al., the
 <span class="claim" src="2210.10760v1#S2.p3">KL penalty for all RL
 experiments is set to 0 except for in section
-3.6</span><label id="note-48" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.10760v1#S2.p3" target="_blank" rel="noopener" title="paragraph S2.p3">Gao et al. 2022, Section 2 Methodology</a></span></span>,
+3.6</span><label id="note-48" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.10760v1#S2.p3" target="_blank" rel="noopener" title="paragraph S2.p3">Gao et al. 2022, Section 2 Methodology</a></span></span>,
 so their functional forms describe unregularised RL. Hong et al. train
 an autoregressive generator, not a diffusion model, for <span
 class="claim" src="2601.03468v2#S3.SS3.p1">about 3000
@@ -1684,7 +1689,7 @@ steps</span><sup class="sn-ref"><a href="#note-19" title="Hong et al. 2026, Sec
 DDPO, <span class="claim" src="2305.13301v4#A3.p2">trained with one
 reward function (ImageReward) and evaluated with another (LAION
 aesthetic
-score)</span><label id="note-49" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.13301v4#A3.p2" target="_blank" rel="noopener" title="paragraph A3.p2">Black et al. 2023, Appendix C Comparison to DPOK</a></span></span>,
+score)</span><label id="note-49" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.13301v4#A3.p2" target="_blank" rel="noopener" title="paragraph A3.p2">Black et al. 2023, Appendix C Comparison to DPOK</a></span></span>,
 saw <span class="claim" src="2305.13301v4#A3.p2">significant
 overoptimisation</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>
 within 25,000 reward queries for one prompt, adding that <span
@@ -1726,7 +1731,7 @@ tabindex="0">pass@k</span> at large
 and found <span class="claim" src="2504.13837v5#S1.p5">it is surprising
 that base models consistently surpass RLVR models across all benchmarks
 and LLM families
-as</span><label id="note-50" for="sn-146" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yue et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.13837v5#S1.p5" target="_blank" rel="noopener" title="Yue et al. 2025, Section 1 Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.13837v5#S3.SS1.p2" target="_blank" rel="noopener" title="Yue et al. 2025, Section 3.1 RLVR for Mathematical Reasoning">§3.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2504.13837v5#S1.p6" target="_blank" rel="noopener" title="Yue et al. 2025, Section 1 Introduction">§1, ¶6</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2504.13837v5#S1.p8" target="_blank" rel="noopener" title="Yue et al. 2025, Section 1 Introduction">§1, ¶8</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2504.13837v5#S2.SS2.p2" target="_blank" rel="noopener" title="Yue et al. 2025, Section 2.2 Metrics for LLM Reasoning Capacity Boundary">§2.2, ¶2</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2504.13837v5#S2.SS2.p3" target="_blank" rel="noopener" title="Yue et al. 2025, Section 2.2 Metrics for LLM Reasoning Capacity Boundary">§2.2, ¶3</a></span></span>
+as</span><label id="note-50" for="sn-148" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yue et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.13837v5#S1.p5" target="_blank" rel="noopener" title="Yue et al. 2025, Section 1 Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.13837v5#S3.SS1.p2" target="_blank" rel="noopener" title="Yue et al. 2025, Section 3.1 RLVR for Mathematical Reasoning">§3.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2504.13837v5#S1.p6" target="_blank" rel="noopener" title="Yue et al. 2025, Section 1 Introduction">§1, ¶6</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2504.13837v5#S1.p8" target="_blank" rel="noopener" title="Yue et al. 2025, Section 1 Introduction">§1, ¶8</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2504.13837v5#S2.SS2.p2" target="_blank" rel="noopener" title="Yue et al. 2025, Section 2.2 Metrics for LLM Reasoning Capacity Boundary">§2.2, ¶2</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2504.13837v5#S2.SS2.p3" target="_blank" rel="noopener" title="Yue et al. 2025, Section 2.2 Metrics for LLM Reasoning Capacity Boundary">§2.2, ¶3</a></span></span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 grows. For example, <span class="claim" src="2504.13837v5#S3.SS1.p2">on
 the Minerva benchmark with a 32B-sized model, the base model outperforms
@@ -1752,7 +1757,7 @@ grows, so the authors check chains of thought by hand. On the theory
 side, Mroueh shows that, <span class="claim"
 src="2503.06639v4#Thmtheorem3.p1">for a prompt the reference model
 solves with a probability strictly between 0 and
-1</span><label id="note-51" for="sn-152" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mroueh 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2503.06639v4#Thmtheorem3.p1" target="_blank" rel="noopener" title="Mroueh 2025, 3.1. GRPO: Fixed Point Iteration and Success Amplification">Theorem 3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2503.06639v4#abstract" target="_blank" rel="noopener" title="Mroueh 2025, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2503.06639v4#S2.p1" target="_blank" rel="noopener" title="Mroueh 2025, 2. GRPO With verifiable Rewards as an Adaptive Weighted Contrastive Loss">§2, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2503.06639v4#S4.p7" target="_blank" rel="noopener" title="Mroueh 2025, 4. Mirror GRPO: Mirror Descent with GRPO Calibrated Reward">§4, ¶7</a></span></span>,
+1</span><label id="note-51" for="sn-154" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mroueh 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2503.06639v4#Thmtheorem3.p1" target="_blank" rel="noopener" title="Mroueh 2025, 3.1. GRPO: Fixed Point Iteration and Success Amplification">Theorem 3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2503.06639v4#abstract" target="_blank" rel="noopener" title="Mroueh 2025, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2503.06639v4#S2.p1" target="_blank" rel="noopener" title="Mroueh 2025, 2. GRPO With verifiable Rewards as an Adaptive Weighted Contrastive Loss">§2, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2503.06639v4#S4.p7" target="_blank" rel="noopener" title="Mroueh 2025, 4. Mirror GRPO: Mirror Descent with GRPO Calibrated Reward">§4, ¶7</a></span></span>,
 GRPO’s probability of success converges to a fixed point and <span
 class="claim" src="2503.06639v4#abstract">that this fixed point exceeds
 the reference, demonstrating that GRPO amplifies the policy’s
@@ -1762,8 +1767,8 @@ The analysis is per prompt and for <span class="claim"
 src="2503.06639v4#S2.p1">binary
 rewards</span><sup class="sn-ref"><a href="#note-51" title="Mroueh 2025, 2. GRPO With verifiable Rewards as an Adaptive Weighted Contrastive Loss">51c</a></sup>,
 and on a prompt the reference never solves, <span class="claim"
-src="2503.06639v4#S4.p7">GRPO with reference regularisation does not
-create successes, and the fixed point success remains at
+src="2503.06639v4#S4.p7">GRPO with reference regularisation or Mirror
+GRPO don’t create successes, and the fixed point success remains at
 zero</span><sup class="sn-ref"><a href="#note-51" title="Mroueh 2025, 4. Mirror GRPO: Mirror Descent with GRPO Calibrated Reward">51d</a></sup>.
 In this model the amplification is therefore sharpening. It does not
 cover the graded rewards and the parameters shared across prompts of
@@ -1771,14 +1776,14 @@ image RL.</p>
 <p>For images the question has a cheap test, because an image is judged
 by a program. The skill-wise preprint applies it to SD3.5-M and the
 public Flow-GRPO GenEval
-checkpoint<label id="note-52" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.33316" target="_blank" rel="noopener" data-title="What Does RL Post-Training Teach Text-to-Image Models? A Skill-Wise Analysis of Flow-GRPO" data-authors="Cheng Zhang, Jiesong Liu">Zhang and Liu 2026</a>, <em>What Does RL Post-Training Teach Text-to-Image Models? A Skill-Wise Analysis of Flow-GRPO</em></span></span>.</p>
+checkpoint<label id="note-52" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.33316" target="_blank" rel="noopener" data-title="What Does RL Post-Training Teach Text-to-Image Models? A Skill-Wise Analysis of Flow-GRPO" data-authors="Cheng Zhang, Jiesong Liu">Zhang and Liu 2026</a>, <em>What Does RL Post-Training Teach Text-to-Image Models? A Skill-Wise Analysis of Flow-GRPO</em></span></span>.</p>
 <h3 id="two-measurements-kstar-and-the-ceiling">Two measurements:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>k</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">k^\star</annotation></semantics></math>
 and the ceiling</h3>
 <p>The preprint calls an image correct <span class="claim"
 src="2611.33316v1#S2.SS0.SSS0.Px3.p1">when the reward above attains its
 maximum: every clause is met, with exactly the requested object
-counts</span><label id="note-53" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S2.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px3.p1">Zhang and Liu 2026, Section 2 Background, ‘pass@ k k as budgeted coverage’</a></span></span>.
+counts</span><label id="note-53" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S2.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px3.p1">Zhang and Liu 2026, Section 2 Background, ‘pass@ k k as budgeted coverage’</a></span></span>.
 It draws
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">n = 32</annotation></semantics></math>
 images per prompt from each model and uses the unbiased pass@k estimator
@@ -1790,7 +1795,7 @@ of the Background section. Two quantities summarise a skill:</p>
 at which the base model’s pass@
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 reaches the post-trained model’s
-pass@1</span><label id="note-54" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p1">Zhang and Liu 2026, Section 3 Two Routes to a Gain: A Testable Account, ‘Signatures and labels’</a></span></span>:
+pass@1</span><label id="note-54" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p1">Zhang and Liu 2026, Section 3 Two Routes to a Gain: A Testable Account, ‘Signatures and labels’</a></span></span>:
 how many base samples, with a perfect picker, one trained sample is
 worth.</li>
 <li>The change of the ceiling, pass@32: whether the trained model solves
@@ -1818,7 +1823,7 @@ about
 <p>The test prompts are the 553 GenEval prompts, <span class="claim"
 src="2611.33316v1#S4.SS0.SSS0.Px1.p1">none of which is among Flow-GRPO’s
 33,199 distinct training
-prompts</span><label id="note-55" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px1.p1">Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Setup’</a></span></span>.
+prompts</span><label id="note-55" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px1.p1">Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Setup’</a></span></span>.
 GenEval’s own scoring rule is laxer, and <span class="claim"
 src="2611.33316v1#S4.SS0.SSS0.Px1.p1">on the same images the official
 rule gives 0.64 for the base model and 0.94 for the checkpoint, matching
@@ -1858,7 +1863,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">0.98</td>
 <td style="text-align: right;">1.00</td>
 <td style="text-align: right;"><span class="claim"
-src="2611.33316v1#S4.T2">4</span><label id="note-56" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Zhang and Liu 2026, Table 2</a></span></span></td>
+src="2611.33316v1#S4.T2">4</span><label id="note-56" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Zhang and Liu 2026, Table 2</a></span></span></td>
 <td style="text-align: left;">sharpened</td>
 </tr>
 <tr>
@@ -1936,7 +1941,7 @@ src="2611.33316v1#S4.T2">31</span><sup class="sn-ref"><a href="#note-56" title="
 <td style="text-align: right;">0.64</td>
 <td style="text-align: right;">0.97</td>
 <td style="text-align: right;"><span class="claim"
-src="2611.33316v1#S4.T3">12</span><label id="note-57" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Zhang and Liu 2026, Table 3</a></span></span></td>
+src="2611.33316v1#S4.T3">12</span><label id="note-57" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Zhang and Liu 2026, Table 3</a></span></span></td>
 <td style="text-align: left;">mixed</td>
 </tr>
 </tbody>
@@ -1946,7 +1951,7 @@ src="2611.33316v1#S4.SS0.SSS0.Px2.p1">For single objects, two objects,
 counting and colours the post-trained model’s pass@1 (0.98, 0.95, 0.94,
 0.89) is what the base model reaches with 4, 10, 8 and 5 samples, and
 pass@32 moves by at most
-0.013</span><label id="note-58" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px2.p1">Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Four skills sharpen’</a></span></span>.
+0.013</span><label id="note-58" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px2.p1">Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Four skills sharpen’</a></span></span>.
 The authors attach a caveat that bounds what this shows: <span
 class="claim" src="2611.33316v1#S4.SS0.SSS0.Px2.p1">the base model
 already covers 347 of their 353 prompts, so the anatomy measures the
@@ -1975,7 +1980,7 @@ prompts</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2"
 More base samples do not close the gap: <span class="claim"
 src="2611.33316v1#S4.SS0.SSS0.Px7.p1">for relations as a whole the base
 model’s pass@128 is 0.89, still below the post-trained model’s pass@1 of
-0.94</span><label id="note-59" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px7.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px7.p1">Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Deeper sampling’</a></span></span>.
+0.94</span><label id="note-59" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px7.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px7.p1">Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Deeper sampling’</a></span></span>.
 On the 31 zero-coverage relation prompts, the base model <span
 class="claim" src="2611.33316v1#S4.SS0.SSS0.Px3.p1">draws both objects
 in 28% of the 128 samples and arranges them as asked in 5% of those (56
@@ -1998,16 +2003,19 @@ ignores
 it</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
 A flat end rate alone would not show this, since one large odds factor
 also lifts every moderate start close to 1. If one factor applied to
-every prompt, the other skills’ bins would imply a factor of about 16 to
-22, and the 1–2 and 3–8 relation bins one of about 160 to 210 (ours,
-from the bin mid-points, while the 9–16 bin implies about 30). The gap
-between these factors is the evidence.</p>
+every prompt, the 1–2 and 3–8 relation bins would imply a factor of
+about 160 to 210 and the 9–16 bin about 30 (ours, from the bin
+mid-points). Such a factor would take the zero-coverage prompts, at a
+base rate of 56 in 3,968 samples (0.014), only to 0.70 to 0.75, whereas
+they reach 0.93, which needs a factor of about 930 (ours). This spread
+within relations is the evidence. The other skills imply about 16 to 22,
+but that gap alone also fits a stronger re-weighting on relations.</p>
 <p><strong>Mixed skills.</strong> Attribute binding sits between: <span
 class="claim" src="2611.33316v1#S4.SS0.SSS0.Px4.p1">the post-trained
 model’s pass@1 (0.79) is the base model’s pass@8, as in sharpening, but
 pass@32 moves by 0.08 and nine of the ten zero-coverage prompts gain
 coverage, the ten reaching a mean rate of
-0.24</span><label id="note-60" for="sn-182" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang and Liu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Attribute binding is mixed’">§4 (paragraph heading 4), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px10.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘A second task: text rendering’">§4 (paragraph heading 10), ¶1</a></span></span>.
+0.24</span><label id="note-60" for="sn-184" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang and Liu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Attribute binding is mixed’">§4 (paragraph heading 4), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px10.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘A second task: text rendering’">§4 (paragraph heading 10), ¶1</a></span></span>.
 Text rendering, trained with an OCR reward on a separate checkpoint, is
 <span class="claim" src="2611.33316v1#S4.SS0.SSS0.Px10.p1">mixed by our
 rule</span><sup class="sn-ref"><a href="#note-60" title="Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘A second task: text rendering’">60b</a></sup>:
@@ -2021,7 +2029,7 @@ prompts,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>k</mi><mo>⋆</mo></msup><mo>=</mo><mn>31</mn></mrow><annotation encoding="application/x-tex">k^\star = 31</annotation></semantics></math>,
 but <span class="claim" src="2611.33316v1#S4.SS0.SSS0.Px6.p1">no skill
 needs 31: five need 4 to 10, and for relations 128 do not
-suffice</span><label id="note-61" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px6.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px6.p1">Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘What the headline hides’</a></span></span>.
+suffice</span><label id="note-61" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px6.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px6.p1">Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘What the headline hides’</a></span></span>.
 The average mixes skills that sharpen cheaply with one that cannot be
 matched by sampling.</p>
 <div id="fig-passk" class="figure" data-widget="passk">
@@ -2056,14 +2064,14 @@ only the mean of each denoising step, while the seed and the step noise,
 of fixed size, <span class="claim"
 src="2611.33316v1#S3.SS0.SSS0.Px1.p1">are not learned, so the policy
 cannot widen its search on a prompt where every sample
-fails</span><label id="note-62" for="sn-186" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang and Liu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33316v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 3 Two Routes to a Gain: A Testable Account, ‘The noise is exogenous’">§3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33316v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 3 Two Routes to a Gain: A Testable Account, ‘Within a prompt: re-weighting’">§3 (paragraph heading 2), ¶1</a></span></span>:
+fails</span><label id="note-62" for="sn-188" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang and Liu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33316v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 3 Two Routes to a Gain: A Testable Account, ‘The noise is exogenous’">§3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33316v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 3 Two Routes to a Gain: A Testable Account, ‘Within a prompt: re-weighting’">§3 (paragraph heading 2), ¶1</a></span></span>:
 a group without a correct image has zero advantages under a pass/fail
 reward, as in <a class="figref" href="#fig-group">Figure 1</a>. The
-GenEval reward is graded, but not for relations: <span class="claim"
-src="2611.33316v1#S3.SS0.SSS0.Px2.p1">count credits are graded; the
-relation credit is all-or-nothing, so a group in which no sample has the
-requested arrangement can push toward drawing both objects, not toward
-arranging
+GenEval reward is graded, but its relation credit is not: <span
+class="claim" src="2611.33316v1#S3.SS0.SSS0.Px2.p1">count credits are
+graded; the relation credit is all-or-nothing, so a group in which no
+sample has the requested arrangement can push toward drawing both
+objects, not toward arranging
 them</span><sup class="sn-ref"><a href="#note-62" title="Zhang and Liu 2026, Section 3 Two Routes to a Gain: A Testable Account, ‘Within a prompt: re-weighting’">62b</a></sup>.
 Within a group, the update pushes up the better images and pushes down
 the worse ones, <span class="claim"
@@ -2095,7 +2103,7 @@ src="2611.33316v1#S3.SS0.SSS0.Px3.p1">Unlocking requires (i) a deficit
 shared by many prompts, (ii) successes on at least some of them, to
 supply the signal, and (iii) enough of them in the training mix for the
 shared direction to dominate the
-update</span><label id="note-63" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p1">Zhang and Liu 2026, Section 3 Two Routes to a Gain: A Testable Account, ‘Across prompts: shared parameters’</a></span></span>.
+update</span><label id="note-63" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p1">Zhang and Liu 2026, Section 3 Two Routes to a Gain: A Testable Account, ‘Across prompts: shared parameters’</a></span></span>.
 Spatial relations meet all three: <span class="claim"
 src="2611.33316v1#S3.SS0.SSS0.Px3.p1">given both objects, the base model
 arranges them as asked in 39% of samples (21% for left and right), 16%
@@ -2115,7 +2123,7 @@ fixes the purple bear but degrades images elsewhere.</p>
 sharpening</h3>
 <p>The strict score rises <span class="claim"
 src="2611.33316v1#S4.SS0.SSS0.Px5.p1">from 0.506 to
-0.913</span><label id="note-64" for="sn-196" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang and Liu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘The gain decomposed’">§4 (paragraph heading 5), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33316v1#abstract" target="_blank" rel="noopener" title="Zhang and Liu 2026, abstract">abstract</a></span></span>.
+0.913</span><label id="note-64" for="sn-198" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang and Liu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘The gain decomposed’">§4 (paragraph heading 5), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33316v1#abstract" target="_blank" rel="noopener" title="Zhang and Liu 2026, abstract">abstract</a></span></span>.
 Of this gain, <span class="claim"
 src="2611.33316v1#S4.SS0.SSS0.Px5.p1">15% (0.061) on the 47
 zero-coverage prompts, 31 of them relations, and 85% (0.346) on prompts
@@ -2146,7 +2154,7 @@ src="2611.33316v1#S5.SS0.SSS0.Px2.p1">97–98% of the gain accrues on
 prompts the base model already solved, the pooled ceiling moves by 0.01
 and 0.00 (single skills by at most 0.06, in both directions), and the
 zero-coverage prompts reach a mean rate of
-0.02</span><label id="note-65" for="sn-201" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang and Liu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33316v1#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 5 Controlled Training: What Happens First, ‘Small budgets sharpen’">§5 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33316v1#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 5 Controlled Training: What Happens First, ‘Then coverage appears, on the objects…">§5 (paragraph heading 3), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33316v1#S5.T4" target="_blank" rel="noopener" title="Zhang and Liu 2026, Table 4">Table 4 (§5)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.33316v1#S5.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 5 Controlled Training: What Happens First, ‘Reading’">§5 (paragraph heading 4), ¶1</a></span></span>.
+0.02</span><label id="note-65" for="sn-203" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang and Liu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33316v1#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 5 Controlled Training: What Happens First, ‘Small budgets sharpen’">§5 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33316v1#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 5 Controlled Training: What Happens First, ‘Then coverage appears, on the objects…">§5 (paragraph heading 3), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33316v1#S5.T4" target="_blank" rel="noopener" title="Zhang and Liu 2026, Table 4">Table 4 (§5)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.33316v1#S5.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 5 Controlled Training: What Happens First, ‘Reading’">§5 (paragraph heading 4), ¶1</a></span></span>.
 A longer run on relations reaches, <span class="claim"
 src="2611.33316v1#S5.SS0.SSS0.Px3.p1">on prompts whose two objects were
 both in the training vocabulary, pass@1 0.53 from 0.17 after 78k
@@ -2172,7 +2180,7 @@ skills <span class="claim" src="2611.33316v1#S4.SS0.SSS0.Px13.p1">pass@1
 climbs with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
 while pass@16 moves by at most
-0.05</span><label id="note-66" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px13.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px13.p1">Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘The LoRA dial’</a></span></span>.
+0.05</span><label id="note-66" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px13.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px13.p1">Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘The LoRA dial’</a></span></span>.
 On relations, <span class="claim"
 src="2611.33316v1#S4.SS0.SSS0.Px13.p1">pass@16 goes 0.60, 0.82, 0.96,
 1.00, 1.00 while pass@1 goes 0.16, 0.33, 0.59, 0.86,
@@ -2198,7 +2206,7 @@ relations are at once the skill with the most headroom, the largest
 training share, and a shared layout deficit. <span class="claim"
 src="2611.33316v1#S7.SS0.SSS0.Px1.p1">Our evidence is one base model and
 one algorithm: three released Flow-GRPO checkpoints and our own small
-runs</span><label id="note-67" for="sn-212" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang and Liu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33316v1#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 7 Discussion and Conclusion, ‘Limitations’">§7 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px8.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘One judge’">§4 (paragraph heading 8), ¶1</a></span></span>.
+runs</span><label id="note-67" for="sn-214" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang and Liu 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33316v1#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 7 Discussion and Conclusion, ‘Limitations’">§7 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33316v1#S4.SS0.SSS0.Px8.p1" target="_blank" rel="noopener" title="Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘One judge’">§4 (paragraph heading 8), ¶1</a></span></span>.
 Success is judged by the reward’s own detector, <span class="claim"
 src="2611.33316v1#S4.SS0.SSS0.Px8.p1">which errs in both
 directions</span><sup class="sn-ref"><a href="#note-67" title="Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘One judge’">67b</a></sup>,
@@ -2217,12 +2225,13 @@ schedule, guidance
 4.5</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>
 and a deterministic sampler, whereas Flow-GRPO collects its training
 groups with <span class="claim" src="2505.05470v5#S3.F2">only T = 10
-steps</span><label id="note-68" for="sn-217" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-217" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.05470v5#S3.F2" target="_blank" rel="noopener" title="Liu et al. 2025b, Figure 2">Figure 2 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.05470v5#abstract" target="_blank" rel="noopener" title="Liu et al. 2025b, abstract">abstract</a></span></span>
+steps</span><label id="note-68" for="sn-219" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-219" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.05470v5#S3.F2" target="_blank" rel="noopener" title="Liu et al. 2025b, Figure 2">Figure 2 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.05470v5#abstract" target="_blank" rel="noopener" title="Liu et al. 2025b, abstract">abstract</a></span></span>
 of a stochastic sampler <span class="claim"
 src="2505.05470v5#abstract">that matches the original model’s marginal
 distribution at all
 timesteps</span><sup class="sn-ref"><a href="#note-68" title="Liu et al. 2025b, abstract">68b</a></sup>,
-so the gap is one of discretisation, not of policy (40 steps in
+so the training and evaluation samplers differ in step count and in
+kind, a difference not measured here (40 steps in
 <a class="lec self" href="#best-of-n-as-the-baseline">§4</a>).</p>
 <p>The authors recommend <span class="claim"
 src="2611.33316v1#S7.p1">that reported reward gains come with two
@@ -2232,7 +2241,7 @@ at which the base model’s pass@
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 matches the gain and the number of zero-coverage prompts rescued, each
 measured inside and outside the training
-vocabulary</span><label id="note-69" for="sn-219" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-219" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Zhang and Liu 2026, Section 7 Discussion and Conclusion</a></span></span>.</p>
+vocabulary</span><label id="note-69" for="sn-221" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-221" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Zhang and Liu 2026, Section 7 Discussion and Conclusion</a></span></span>.</p>
 </details>
 </section>
 <section id="best-of-n-as-the-baseline" class="core">
@@ -2262,7 +2271,7 @@ best-of-N preprint states the comparison in its appendix: <span
 class="claim" src="2611.33232v1#A6.SS0.SSS0.Px1.p1">in this idealised
 picture both options stay within what the base model can draw. They
 differ in how strongly they reweight it and in when the cost is
-paid</span><label id="note-70" for="sn-220" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-220" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#A6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A6.SS0.SSS0.Px1.p1">Bhatnagar 2026, Appendix F What a KL penalty predicts, ‘The exchange rate under a tilt’</a></span></span>.
+paid</span><label id="note-70" for="sn-222" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-222" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#A6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A6.SS0.SSS0.Px1.p1">Bhatnagar 2026, Appendix F What a KL penalty predicts, ‘The exchange rate under a tilt’</a></span></span>.
 Under a pass/fail reward the tilt multiplies every prompt’s odds of
 success by the same factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mn>1</mn><mi>/</mi><mi>β</mi></mrow></msup><annotation encoding="application/x-tex">e^{1/\beta}</annotation></semantics></math>.
@@ -2285,7 +2294,7 @@ KL.</p>
 <p>The preprint defines <span class="claim"
 src="2611.33232v1#abstract">the exchange rate as the number of base
 model samples one RL sample is
-worth</span><label id="note-71" for="sn-221" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-221" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Bhatnagar 2026, abstract</a></span></span>.
+worth</span><label id="note-71" for="sn-223" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Bhatnagar 2026, abstract</a></span></span>.
 With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>π</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">A_\pi(N)</annotation></semantics></math>
 the accuracy of
@@ -2319,7 +2328,7 @@ image.</p>
 class="claim" src="2611.33232v1#S3.SS0.SSS0.Px1.p1">GRPO is the public
 Flow-GRPO checkpoint trained on the GenEval reward. It is a LoRA adapter
 on Base, trained with a small KL penalty that keeps it close to
-Base</span><label id="note-72" for="sn-222" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-222" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 3 Models, prompts and judges, ‘Models’">§3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 3 Models, prompts and judges, ‘Prompts’">§3 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 3 Models, prompts and judges, ‘Judges’">§3 (paragraph heading 3), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.33232v1#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 3 Models, prompts and judges, ‘Pickers’">§3 (paragraph heading 4), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2611.33232v1#S3.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 3 Models, prompts and judges, ‘Seeds and hard prompts’">§3 (paragraph heading 5), ¶1</a></span></span>.
+Base</span><label id="note-72" for="sn-224" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 3 Models, prompts and judges, ‘Models’">§3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 3 Models, prompts and judges, ‘Prompts’">§3 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 3 Models, prompts and judges, ‘Judges’">§3 (paragraph heading 3), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.33232v1#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 3 Models, prompts and judges, ‘Pickers’">§3 (paragraph heading 4), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2611.33232v1#S3.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 3 Models, prompts and judges, ‘Seeds and hard prompts’">§3 (paragraph heading 5), ¶1</a></span></span>.
 Because <span class="claim" src="2611.33232v1#S3.SS0.SSS0.Px1.p1">the
 LoRA weights are merged into the model, so an image of GRPO costs
 exactly as much as an image of
@@ -2362,7 +2371,7 @@ src="2611.33232v1#S5.T1">75.6%, with an exchange rate of
 7.5</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup>;
 <span class="claim" src="2611.33232v1#S5.SS1.p1">the rate is 6.3 on the
 known-object prompts and 22.4 on the new-object
-prompts</span><label id="note-73" for="sn-235" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-235" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.1 The exchange rate with a perfect picker">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS1.p2" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.1 The exchange rate with a perfect picker">§5.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.3 The gap by prompt type, ‘All human checks side by side’">§5.3 (paragraph heading 2), ¶1</a></span></span>,
+prompts</span><label id="note-73" for="sn-237" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.1 The exchange rate with a perfect picker">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS1.p2" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.1 The exchange rate with a perfect picker">§5.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.3 The gap by prompt type, ‘All human checks side by side’">§5.3 (paragraph heading 2), ¶1</a></span></span>,
 and <span class="claim" src="2611.33232v1#S5.SS1.p1">the overall rate
 stays below ten under either judge alone: 6.3 under the detector judge
 and 4.0 under the VLM
@@ -2404,7 +2413,7 @@ The VLM picker does best: <span class="claim"
 src="2611.33232v1#S5.SS2.SSS0.Px1.p1">best-of-16 of the base model is
 correct for 58.8% of the prompts. This is 17.5 points above a single
 base image, but 9.3 points below a single RL
-image</span><label id="note-74" for="sn-243" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-243" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.2 Best-of-16 with a practical picker, ‘The registered test’">§5.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.2 Best-of-16 with a practical picker, ‘The picker falls short’">§5.2 (paragraph heading 2), ¶1</a></span></span>,
+image</span><label id="note-74" for="sn-245" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-245" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.2 Best-of-16 with a practical picker, ‘The registered test’">§5.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.2 Best-of-16 with a practical picker, ‘The picker falls short’">§5.2 (paragraph heading 2), ¶1</a></span></span>,
 and <span class="claim" src="2611.33232v1#S5.SS2.SSS0.Px1.p1">more
 images change little: best-of-32 reaches only
 60.3%</span><sup class="sn-ref"><a href="#note-74" title="Bhatnagar 2026, Section 5.2 Best-of-16 with a practical picker, ‘The registered test’">74a</a></sup>.
@@ -2455,7 +2464,7 @@ ahead of
 it</span><sup class="sn-ref"><a href="#note-73" title="Bhatnagar 2026, Section 5.3 The gap by prompt type, ‘All human checks side by side’">73c</a></sup>.
 There <span class="claim" src="2611.33232v1#S5.SS3.SSS0.Px1.p1">a
 perfect picker needs only 3.9 base
-images</span><label id="note-75" for="sn-251" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-251" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.3 The gap by prompt type, ‘Where RL helps’">§5.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S1.p7" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 1 Introduction">§1, ¶7</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS1.p3" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.1 The exchange rate with a perfect picker">§5.1, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS3.SSS0.Px2.p2" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.3 The gap by prompt type, ‘All human checks side by side’">§5.3 (paragraph heading 2), ¶2</a></span></span>.
+images</span><label id="note-75" for="sn-253" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-253" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.3 The gap by prompt type, ‘Where RL helps’">§5.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S1.p7" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 1 Introduction">§1, ¶7</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS1.p3" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.1 The exchange rate with a perfect picker">§5.1, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS3.SSS0.Px2.p2" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.3 The gap by prompt type, ‘All human checks side by side’">§5.3 (paragraph heading 2), ¶2</a></span></span>.
 When a person picks, in one part of the third human check, <span
 class="claim" src="2611.33232v1#S1.p7">in which one person per prompt
 looked through the base images one after
@@ -2480,7 +2489,7 @@ falls from 26.8 points at
 to 11.8 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">k=32</annotation></semantics></math>
 , and the base model does not overtake it within this
-range</span><label id="note-76" for="sn-256" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-256" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS1.p4" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.1 The exchange rate with a perfect picker">§5.1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS4.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.4 Prompts that only one model solves">§5.4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS4.p2" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.4 Prompts that only one model solves">§5.4, ¶2</a></span></span>.
+range</span><label id="note-76" for="sn-258" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-258" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS1.p4" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.1 The exchange rate with a perfect picker">§5.1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS4.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.4 Prompts that only one model solves">§5.4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS4.p2" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.4 Prompts that only one model solves">§5.4, ¶2</a></span></span>.
 <span class="claim" src="2611.33232v1#S5.SS4.p1">Within up to 128 tries
 per
 model</span><sup class="sn-ref"><a href="#note-76" title="Bhatnagar 2026, Section 5.4 Prompts that only one model solves">76b</a></sup>,
@@ -2510,7 +2519,7 @@ scores the result. The test registered in advance (in a private,
 time-stamped plan) uses both automatic judges, and <span class="claim"
 src="2611.33232v1#S5.SS2.SSS0.Px3.p1">the conclusion of the registered
 test depends on which judge one believes, and we asked people to
-decide</span><label id="note-77" for="sn-263" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-263" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.2 Best-of-16 with a practical picker, ‘The two judges disagree’">§5.2 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS2.SSS0.Px4.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.2 Best-of-16 with a practical picker, ‘The same test, judged by people’">§5.2 (paragraph heading 4), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS2.SSS0.Px4.p2" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.2 Best-of-16 with a practical picker, ‘The same test, judged by people’">§5.2 (paragraph heading 4), ¶2</a></span></span>.
+decide</span><label id="note-77" for="sn-265" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-265" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.2 Best-of-16 with a practical picker, ‘The two judges disagree’">§5.2 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS2.SSS0.Px4.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.2 Best-of-16 with a practical picker, ‘The same test, judged by people’">§5.2 (paragraph heading 4), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS2.SSS0.Px4.p2" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.2 Best-of-16 with a practical picker, ‘The same test, judged by people’">§5.2 (paragraph heading 4), ¶2</a></span></span>.
 In the first, exploratory human check, <span class="claim"
 src="2611.33232v1#S5.SS2.SSS0.Px4.p1">according to people, the image
 that the VLM picker selects is correct for 70.4% of the prompts and the
@@ -2531,7 +2540,7 @@ directions</span><sup class="sn-ref"><a href="#note-77" title="Bhatnagar 2026, S
 <li>The detector judge, of the same kind as the training reward, <span
 class="claim" src="2611.33232v1#S6.SS1.p1">passes 89.7% of the correct
 RL images but only 78.9% of the correct best-of-16
-images</span><label id="note-78" for="sn-267" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-267" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Bhatnagar 2026, Section 6.1 Why the judges disagree</a></span></span>.
+images</span><label id="note-78" for="sn-269" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-269" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Bhatnagar 2026, Section 6.1 Why the judges disagree</a></span></span>.
 <span class="claim" src="2611.33232v1#S6.SS1.p1">A judge of the same
 kind as the reward, a detector followed by a colour check of each
 object, favours RL and reports a larger gap than people
@@ -2553,7 +2562,7 @@ which should make them harder for a detector.</li>
 <li>The VLM judge, of the same kind as the picker, <span class="claim"
 src="2611.33232v1#S6.SS1.p2">also passes 34.7% of the wrong best-of-16
 images and only 18.8% of the wrong RL
-images</span><label id="note-79" for="sn-272" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-272" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#S6.SS1.p2" target="_blank" rel="noopener" title="paragraph S6.SS1.p2">Bhatnagar 2026, Section 6.1 Why the judges disagree</a></span></span>:
+images</span><label id="note-79" for="sn-274" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-274" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#S6.SS1.p2" target="_blank" rel="noopener" title="paragraph S6.SS1.p2">Bhatnagar 2026, Section 6.1 Why the judges disagree</a></span></span>:
 the picker selected images that fool a model like itself. <span
 class="claim" src="2611.33232v1#S6.SS1.p2">A judge that is accurate on
 random images therefore need not be accurate on selected
@@ -2563,7 +2572,7 @@ images</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79
 src="2611.33232v1#S6.SS1.p3">a comparison between a trained model and a
 search method should use a judge of a different kind from both the
 reward and the picker, or check the selected images by
-hand</span><label id="note-80" for="sn-274" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-274" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#S6.SS1.p3" target="_blank" rel="noopener" title="paragraph S6.SS1.p3">Bhatnagar 2026, Section 6.1 Why the judges disagree</a></span></span>.
+hand</span><label id="note-80" for="sn-276" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-276" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#S6.SS1.p3" target="_blank" rel="noopener" title="paragraph S6.SS1.p3">Bhatnagar 2026, Section 6.1 Why the judges disagree</a></span></span>.
 The same caution applies to every number in
 <a class="lec self" href="#sharpening-and-expansion">§3</a>, which used
 the reward’s own detector.</p>
@@ -2588,7 +2597,7 @@ the reward’s own detector.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">N=16</annotation></semantics></math>,
 first check</td>
 <td style="text-align: right;"><span class="claim"
-src="2611.33232v1#S5.T3">−5.5</span><label id="note-81" for="sn-275" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-275" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Bhatnagar 2026, Table 3</a></span></span></td>
+src="2611.33232v1#S5.T3">−5.5</span><label id="note-81" for="sn-277" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-277" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Bhatnagar 2026, Table 3</a></span></span></td>
 <td style="text-align: right;">+2.2</td>
 <td style="text-align: right;">−36.7</td>
 </tr>
@@ -2645,7 +2654,7 @@ they share prompts and, in part, images.</p>
 class="claim" src="2611.33232v1#S6.SS2.SSS0.Px1.p1">The RL model turns
 51.7% of the failed base seeds into correct images and breaks 7.7% of
 the successful
-ones</span><label id="note-82" for="sn-282" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-282" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S6.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 6.2 What RL changes, and when, ‘No sign that RL mainly repairs near misses’">§6.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S6.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 6.2 What RL changes, and when, ‘The gain differs strongly between prompts’">§6.2 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#A6.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Appendix F What a KL penalty predicts, ‘Result’">Appendix 6 (paragraph heading 3), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.33232v1#A6.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Appendix F What a KL penalty predicts, ‘A second point of reference’">Appendix 6 (paragraph heading 4), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2611.33232v1#S6.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 6.2 What RL changes, and when, ‘The outcome is decided early’">§6.2 (paragraph heading 3), ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2611.33232v1#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 7 Discussion and limitations, ‘Better pickers and search’">§7 (paragraph heading 1), ¶1</a></span></span>.
+ones</span><label id="note-82" for="sn-284" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-284" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S6.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 6.2 What RL changes, and when, ‘No sign that RL mainly repairs near misses’">§6.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S6.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 6.2 What RL changes, and when, ‘The gain differs strongly between prompts’">§6.2 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#A6.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Appendix F What a KL penalty predicts, ‘Result’">Appendix 6 (paragraph heading 3), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.33232v1#A6.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Appendix F What a KL penalty predicts, ‘A second point of reference’">Appendix 6 (paragraph heading 4), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2611.33232v1#S6.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 6.2 What RL changes, and when, ‘The outcome is decided early’">§6.2 (paragraph heading 3), ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2611.33232v1#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 7 Discussion and limitations, ‘Better pickers and search’">§7 (paragraph heading 1), ¶1</a></span></span>.
 Per prompt, measured in <span class="term"
 data-def="The logarithm of p / (1 − p) for a probability p. Adding a constant c to the log-odds multiplies the odds by e^c; it changes probabilities near 0.5 most and those near 0 or 1 least."
 tabindex="0">log-odds</span>, <span class="claim"
@@ -2673,10 +2682,13 @@ than a uniform reweighting would
 give</span><sup class="sn-ref"><a href="#note-82" title="Bhatnagar 2026, Appendix F What a KL penalty predicts, ‘Result’">82c</a></sup>.
 A second reference, the fixed point of GRPO with standard-deviation
 normalisation from Mroueh’s analysis
-(<a class="lec self" href="#sharpening-and-expansion">§3</a>), does no
-better: <span class="claim" src="2611.33232v1#A6.SS0.SSS0.Px4.p1">this
+(<a class="lec self" href="#sharpening-and-expansion">§3</a>), fits
+worse: <span class="claim" src="2611.33232v1#A6.SS0.SSS0.Px4.p1">this
 model fits our data worse than the common
-shift</span><sup class="sn-ref"><a href="#note-82" title="Bhatnagar 2026, Appendix F What a KL penalty predicts, ‘A second point of reference’">82d</a></sup>.
+shift</span><sup class="sn-ref"><a href="#note-82" title="Bhatnagar 2026, Appendix F What a KL penalty predicts, ‘A second point of reference’">82d</a></sup>
+(<span class="claim"
+src="2611.33232v1#A6.SS0.SSS0.Px4.p1">log-likelihood −7,700 against
+−5,826</span><sup class="sn-ref"><a href="#note-82" title="Bhatnagar 2026, Appendix F What a KL penalty predicts, ‘A second point of reference’">82d</a></sup>).
 On <span class="claim" src="2611.33232v1#S6.SS2.SSS0.Px3.p1">33 prompts
 with a large gain from
 RL</span><sup class="sn-ref"><a href="#note-82" title="Bhatnagar 2026, Section 6.2 What RL changes, and when, ‘The outcome is decided early’">82e</a></sup>,
@@ -2711,7 +2723,7 @@ M^\star = \frac{3600\,H}{N(g+d+s_\pi) - (g+d)}
 </annotation></semantics></math></p>
 <p>served prompts. The measured timings are <span class="claim"
 src="2611.33232v1#A5.SS0.SSS0.Px10.p1">1.71
-seconds</span><label id="note-83" for="sn-292" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-292" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#A5.SS0.SSS0.Px10.p1" target="_blank" rel="noopener" title="paragraph A5.SS0.SSS0.Px10.p1">Bhatnagar 2026, Appendix E Further results, ‘Cost and break-even’</a></span></span>
+seconds</span><label id="note-83" for="sn-295" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-295" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#A5.SS0.SSS0.Px10.p1" target="_blank" rel="noopener" title="paragraph A5.SS0.SSS0.Px10.p1">Bhatnagar 2026, Appendix E Further results, ‘Cost and break-even’</a></span></span>
 of sampling, and <span class="claim"
 src="2611.33232v1#A5.SS0.SSS0.Px10.p1">decoding takes 0.04 seconds, the
 VLM picker
@@ -2730,7 +2742,7 @@ M^\star = \frac{3.6\times 10^{6}}{28.64 - 1.75} \approx 134{,}000 .
 <p>The paper reports <span class="claim"
 src="2611.33232v1#S5.SS5.p1">28.7 seconds per prompt, 16.4 times the
 cost of one RL
-image</span><label id="note-84" for="sn-294" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-294" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS5.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.5 Cost">§5.5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#A5.T10" target="_blank" rel="noopener" title="Bhatnagar 2026, Table S10">Table 10 (Appendix 5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS5.p2" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.5 Cost">§5.5, ¶2</a></span></span>,
+image</span><label id="note-84" for="sn-297" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-297" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS5.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.5 Cost">§5.5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#A5.T10" target="_blank" rel="noopener" title="Bhatnagar 2026, Table S10">Table 10 (Appendix 5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS5.p2" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.5 Cost">§5.5, ¶2</a></span></span>,
 and a break-even of <span class="claim"
 src="2611.33232v1#A5.T10">133,700 prompts for 1,000
 GPU-hours</span><sup class="sn-ref"><a href="#note-84" title="Bhatnagar 2026, Table S10">84b</a></sup>
@@ -2805,7 +2817,7 @@ has its own over-optimisation risk, <span class="claim"
 src="2611.33232v1#A4.SS0.SSS0.Px2.p1">because a larger search also finds
 more of the images that fool the picker. We see little of this within
 our
-budgets</span><label id="note-85" for="sn-304" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-304" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#A4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph A4.SS0.SSS0.Px2.p1">Bhatnagar 2026, Appendix D Details of the exchange-rate analysis, ‘Does best-of- N N overfit the picker?’</a></span></span>.</p>
+budgets</span><label id="note-85" for="sn-307" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-307" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#A4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph A4.SS0.SSS0.Px2.p1">Bhatnagar 2026, Appendix D Details of the exchange-rate analysis, ‘Does best-of- N N overfit the picker?’</a></span></span>.</p>
 <h3 id="other-methods-and-models">Other methods and models</h3>
 <p>The result is not specific to GRPO. The NFT model is <span
 class="claim" src="2611.33232v1#S3.SS0.SSS0.Px1.p1">the public
@@ -2814,7 +2826,7 @@ GenEval</span><sup class="sn-ref"><a href="#note-72" title="Bhatnagar 2026, Sect
 and <span class="claim" src="2611.33232v1#S5.SS6.SSS0.Px1.p1">NFT
 behaves like GRPO: its exchange rate with a perfect picker is 5.2 (4.1
 to
-7.0)</span><label id="note-86" for="sn-306" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-306" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS6.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.6 Other models and another task, ‘DiffusionNFT and text rendering’">§5.6 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS6.SSS0.Px2.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.6 Other models and another task, ‘FLUX.1-dev’">§5.6 (paragraph heading 2), ¶1</a></span></span>.
+7.0)</span><label id="note-86" for="sn-309" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-309" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhatnagar 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS6.SSS0.Px1.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.6 Other models and another task, ‘DiffusionNFT and text rendering’">§5.6 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.33232v1#S5.SS6.SSS0.Px2.p1" target="_blank" rel="noopener" title="Bhatnagar 2026, Section 5.6 Other models and another task, ‘FLUX.1-dev’">§5.6 (paragraph heading 2), ¶1</a></span></span>.
 For text rendering, where the OCR reward is a strong picker, <span
 class="claim" src="2611.33232v1#S5.SS6.SSS0.Px1.p1">the base model
 matches GRPO-Text at
@@ -2831,7 +2843,7 @@ steering <span class="claim" src="2501.06848v5#abstract">works by
 sampling a system of multiple interacting diffusion processes, called
 particles, and resampling particles at intermediate steps based on
 scores computed using functions called
-potentials</span><label id="note-87" for="sn-309" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-309" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.06848v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Singhal et al. 2025, abstract</a></span></span>.
+potentials</span><label id="note-87" for="sn-312" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-312" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.06848v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Singhal et al. 2025, abstract</a></span></span>.
 Its authors report that <span class="claim"
 src="2501.06848v5#abstract">fk steering a 0.8B parameter model
 outperforms a 2.6B parameter fine-tuned model on prompt fidelity, with
@@ -2881,7 +2893,7 @@ The 69% is the
 statistic of meta-analysis, <span class="claim"
 src="2611.33232v1#A6.T19">the share of the variation between prompts
 that sampling noise does not
-explain</span><label id="note-88" for="sn-319" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-319" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#A6.T19" target="_blank" rel="noopener" title="paragraph A6.T19">Bhatnagar 2026, Table S19</a></span></span>.</p>
+explain</span><label id="note-88" for="sn-322" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-322" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#A6.T19" target="_blank" rel="noopener" title="paragraph A6.T19">Bhatnagar 2026, Table S19</a></span></span>.</p>
 </details>
 </section>
 <section id="rl-post-training-as-activation-steering" class="core">
@@ -2910,17 +2922,17 @@ its weights. Turner et al. <span class="claim"
 src="2308.10248v5#abstract">introduce activation engineering: the
 inference-time modification of activations in order to control (or
 steer) model
-outputs</span><label id="note-89" for="sn-320" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-320" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2308.10248v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Turner et al. 2023, abstract</a></span></span>.
+outputs</span><label id="note-89" for="sn-323" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-323" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2308.10248v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Turner et al. 2023, abstract</a></span></span>.
 Contrastive Activation Addition (CAA) <span class="claim"
 src="2312.06681v4#abstract">computes “steering vectors” by averaging the
 difference in residual stream activations between pairs of positive and
 negative examples of a particular
-behaviour</span><label id="note-90" for="sn-321" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-321" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.06681v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Panickssery et al. 2023, abstract</a></span></span>.
+behaviour</span><label id="note-90" for="sn-324" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-324" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.06681v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Panickssery et al. 2023, abstract</a></span></span>.
 In the steering preprint’s terms, <span class="claim"
 src="2611.26627v1#S3.SS2.p1">a steering vector is a constant vector
 added to a model’s hidden states at inference, which changes the model’s
 output without changing its
-weights</span><label id="note-91" for="sn-322" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-322" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Meral et al. 2026, Section 3.2 Steering vectors</a></span></span>.</p>
+weights</span><label id="note-91" for="sn-325" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-325" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Meral et al. 2026, Section 3.2 Steering vectors</a></span></span>.</p>
 <p>For a diffusion transformer of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 blocks with an image and a text stream, write
@@ -2944,7 +2956,7 @@ Two step bins split the schedule into early and late steps. The vectors
 <span class="claim" src="2611.26627v1#S3.SS2.p2">depend only on the
 sampler, so every prompt, sampling seed and token of a stream receives
 the same
-vectors</span><label id="note-92" for="sn-323" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-323" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Meral et al. 2026, Section 3.2 Steering vectors</a></span></span>.
+vectors</span><label id="note-92" for="sn-326" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-326" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Meral et al. 2026, Section 3.2 Steering vectors</a></span></span>.
 <span class="claim" src="2611.26627v1#S3.SS2.p2">On SD3.5-M, the
 steering vectors have 288,768 parameters, 1.5% of those in the rank-32
 LoRA that Flow-GRPO trains for
@@ -2967,7 +2979,7 @@ are trained to make the steered base model predict the same velocity as
 the RL model; <span class="claim" src="2611.26627v1#S3.SS3.p2">velocity
 matching is a regression on cached samples of the RL-tuned model for
 training prompts, so the training loop needs neither a reward model nor
-sampling</span><label id="note-93" for="sn-326" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-326" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Meral et al. 2026, Section 3.3 Fitting by velocity matching</a></span></span>,
+sampling</span><label id="note-93" for="sn-329" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-329" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Meral et al. 2026, Section 3.3 Fitting by velocity matching</a></span></span>,
 and <span class="claim" src="2611.26627v1#S3.SS3.p2">building the cache,
 measuring the mean vectors and fitting took at most 17 H100 GPU-hours
 per image model and 70 per video
@@ -3072,7 +3084,7 @@ gain</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4<
 vectors gain more than RL. In summary, <span class="claim"
 src="2611.26627v1#S4.SS2.p1">steering vectors recover 90.0% to 96.3% of
 the reward gain of each of the six RL-tuned image models on the test
-sets</span><label id="note-94" for="sn-338" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-338" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS2.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.2 Velocity matching works on all eight RL-tuned models">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS3.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.3 Fitting finds the change that averaging misses">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS1.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.1 Setup">§4.1, ¶1</a></span></span>.
+sets</span><label id="note-94" for="sn-341" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-341" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS2.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.2 Velocity matching works on all eight RL-tuned models">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS3.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.3 Fitting finds the change that averaging misses">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS1.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.1 Setup">§4.1, ¶1</a></span></span>.
 The fitted vectors always beat the averaged ones, by most on OCR and
 GenEval; <span class="claim" src="2611.26627v1#S4.SS3.p1">on OCR, the
 gain lies off the averaged
@@ -3086,7 +3098,7 @@ zero</span><sup class="sn-ref"><a href="#note-94" title="Meral et al. 2026, Sec
 each of four sampling seeds the authors take <span class="claim"
 src="2611.26627v1#S4.SS2.p2">the GenEval test prompts that the base
 model fails at the other three (146
-prompts)</span><label id="note-95" for="sn-341" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-341" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Meral et al. 2026, Section 4.2 Velocity matching works on all eight RL-tuned models</a></span></span>.
+prompts)</span><label id="note-95" for="sn-344" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-344" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Meral et al. 2026, Section 4.2 Velocity matching works on all eight RL-tuned models</a></span></span>.
 At the held-out seed <span class="claim"
 src="2611.26627v1#S4.SS2.p2">the base model succeeds on 14.9% of them,
 and the GenEval steering vectors recover 97.7% of the GenEval-tuned
@@ -3102,7 +3114,7 @@ seed</span><sup class="sn-ref"><a href="#note-95" title="Same paper as note 95">
 <p><strong>Controls.</strong> Simpler input-independent changes do much
 less: <span class="claim" src="2611.26627v1#S4.SS3.p2">a prompt token
 fitted to Flow-GRPO models of SD3.5-M recovers 7% to 32% of their
-gains</span><label id="note-96" for="sn-344" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-344" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS3.p2" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.3 Fitting finds the change that averaging misses">§4.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS4.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.4 Beyond the training reward">§4.4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.26627v1#S4a.p1" target="_blank" rel="noopener" title="Meral et al. 2026, D Controls">D Controls</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS5.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.5 Steering vectors vs. a same-size LoRA">§4.5, ¶1</a></span></span>,
+gains</span><label id="note-96" for="sn-347" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-347" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS3.p2" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.3 Fitting finds the change that averaging misses">§4.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS4.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.4 Beyond the training reward">§4.4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.26627v1#S4a.p1" target="_blank" rel="noopener" title="Meral et al. 2026, D Controls">D Controls</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS5.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.5 Steering vectors vs. a same-size LoRA">§4.5, ¶1</a></span></span>,
 and <span class="claim" src="2611.26627v1#S4.SS3.p2">fitted gate scales,
 a fitted conditioning offset, a fixed prompt suffix and a higher CFG
 scale gain less than 30% of what the steering vectors
@@ -3141,7 +3153,7 @@ src="2611.26627v1#S3.SS0.SSS0.Px1.p1">the RL-tuned model with KL keeps
 0.550 of the base model’s colour energy, and the steered base model
 0.542. The RL-tuned model without KL keeps 0.379, and the steered base
 model
-0.377</span><label id="note-97" for="sn-352" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-352" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Meral et al. 2026, C Side effects, ‘Color’">§3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Meral et al. 2026, C Side effects, ‘Diversity and the empty prompt’">§3 (paragraph heading 2), ¶1</a></span></span>.
+0.377</span><label id="note-97" for="sn-355" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-355" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Meral et al. 2026, C Side effects, ‘Color’">§3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Meral et al. 2026, C Side effects, ‘Diversity and the empty prompt’">§3 (paragraph heading 2), ¶1</a></span></span>.
 For variety, <span class="claim"
 src="2611.26627v1#S3.SS0.SSS0.Px2.p1">the RL-tuned model with KL keeps
 0.517 of the base model’s within-prompt DINOv3 diversity, and the
@@ -3157,7 +3169,7 @@ RL finds the gain when the vectors are all it can change, the authors
 run Flow-GRPO on the frozen base model training only the vectors, from
 zero, <span class="claim" src="2611.26627v1#S4.SS6.p1">so the training
 sees the reward but not the RL-tuned
-model</span><label id="note-98" for="sn-354" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-354" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS6.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.6 RL on steering vectors alone exceeds the gain">§4.6, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S4.T3" target="_blank" rel="noopener" title="Meral et al. 2026, Table 3">Table 3 (§4)</a></span></span>.
+model</span><label id="note-98" for="sn-357" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-357" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S4.SS6.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 4.6 RL on steering vectors alone exceeds the gain">§4.6, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S4.T3" target="_blank" rel="noopener" title="Meral et al. 2026, Table 3">Table 3 (§4)</a></span></span>.
 <span class="claim" src="2611.26627v1#S4.SS6.p1">Base +
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒔</mi><mtext mathvariant="normal">RL</mtext></msub><annotation encoding="application/x-tex">\mathbf s_{\text{RL}}</annotation></semantics></math>
 exceeds the gains of both the OCR-tuned and PickScore-tuned
@@ -3194,7 +3206,7 @@ effects of a shared shift</h3>
 change to every image. It does not, because <span class="claim"
 src="2611.26627v1#S5.p5">the frozen blocks turn the same shift into a
 different change for each
-token</span><label id="note-99" for="sn-362" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-362" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S5.p5" target="_blank" rel="noopener" title="paragraph S5.p5">Meral et al. 2026, Section 5 Where does the gain act?</a></span></span>.
+token</span><label id="note-99" for="sn-365" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-365" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S5.p5" target="_blank" rel="noopener" title="paragraph S5.p5">Meral et al. 2026, Section 5 Where does the gain act?</a></span></span>.
 One head of <span class="term"
 data-def="Attention in which the image tokens and the text tokens of a multimodal transformer form one sequence, so each token attends to tokens of both streams. Used in MMDiT models such as Stable Diffusion 3."
 tabindex="0">joint attention</span>, in which image and text tokens
@@ -3242,7 +3254,7 @@ the attention-weighted mean values within each stream,</p>
 numerator of every text token by the same factor, so <span class="claim"
 src="2611.26627v1#S6.SS0.SSS0.Px1.p2">the weights within one stream are
 ratios of numerators of that stream, so they are
-unchanged</span><label id="note-100" for="sn-364" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-364" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S6.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px1.p2">Meral et al. 2026, F The attention identity, ‘Joint attention with shifted keys and values’</a></span></span>,
+unchanged</span><label id="note-100" for="sn-367" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-367" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S6.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px1.p2">Meral et al. 2026, F The attention identity, ‘Joint attention with shifted keys and values’</a></span></span>,
 and only the split between streams moves. The factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><msubsup><mi mathvariant="bold-italic">𝒒</mi><mi>i</mi><mi>⊤</mi></msubsup><mi mathvariant="bold-italic">𝜹</mi><mi>/</mi><msqrt><msub><mi>d</mi><mi>h</mi></msub></msqrt></mrow></msup><annotation encoding="application/x-tex">e^{\mathbf q_i^\top\boldsymbol\delta/\sqrt{d_h}}</annotation></semantics></math>
 depends on the query, so image tokens whose queries point along the
@@ -3283,7 +3295,7 @@ of the text keys), which hold only approximately in SD3.5-M.</p>
 <p>Ablations of the vectors locate the effect. <span class="claim"
 src="2611.26627v1#S5.p2">Steering vectors that act only on the
 conditional pass recover more of the RL gains than the full
-set</span><label id="note-101" for="sn-367" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-367" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S5.p2" target="_blank" rel="noopener" title="Meral et al. 2026, Section 5 Where does the gain act?">§5, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S5.p3" target="_blank" rel="noopener" title="Meral et al. 2026, Section 5 Where does the gain act?">§5, ¶3</a></span></span>,
+set</span><label id="note-101" for="sn-370" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-370" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S5.p2" target="_blank" rel="noopener" title="Meral et al. 2026, Section 5 Where does the gain act?">§5, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S5.p3" target="_blank" rel="noopener" title="Meral et al. 2026, Section 5 Where does the gain act?">§5, ¶3</a></span></span>,
 and <span class="claim" src="2611.26627v1#S5.p2">the early step bin
 carries far more of the gain than the late
 one</span><sup class="sn-ref"><a href="#note-101" title="Meral et al. 2026, Section 5 Where does the gain act?">101a</a></sup>,
@@ -3316,7 +3328,7 @@ intervention</span><sup class="sn-ref"><a href="#note-101" title="Meral et al. 
 <p>The authors’ hypothesis is that <span class="claim"
 src="2611.26627v1#S6.p1">policy-gradient RL post-training primarily
 steers the base model towards what it can already
-compute</span><label id="note-102" for="sn-374" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-374" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S6.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 6 Conclusion">§6, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S8.p1" target="_blank" rel="noopener" title="Meral et al. 2026, H Limitations">§8, ¶1</a></span></span>,
+compute</span><label id="note-102" for="sn-377" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-377" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meral et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26627v1#S6.p1" target="_blank" rel="noopener" title="Meral et al. 2026, Section 6 Conclusion">§6, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26627v1#S8.p1" target="_blank" rel="noopener" title="Meral et al. 2026, H Limitations">§8, ¶1</a></span></span>,
 in line with the sharpening of
 <a class="lec self" href="#sharpening-and-expansion">§3</a> and the
 bounded exchange rates of
@@ -3340,7 +3352,7 @@ changes something different from teaching new content. <span
 class="claim" src="2611.26627v1#S4.SS5.p2">In contrast with RL, steering
 vectors fall short when supervised fine-tuning teaches the base model a
 subject it cannot
-draw</span><label id="note-103" for="sn-378" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-378" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S4.SS5.p2" target="_blank" rel="noopener" title="paragraph S4.SS5.p2">Meral et al. 2026, Section 4.5 Steering vectors vs. a same-size LoRA</a></span></span>:
+draw</span><label id="note-103" for="sn-381" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-381" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26627v1#S4.SS5.p2" target="_blank" rel="noopener" title="paragraph S4.SS5.p2">Meral et al. 2026, Section 4.5 Steering vectors vs. a same-size LoRA</a></span></span>:
 <span class="claim" src="2611.26627v1#S4.SS5.p2">they recover 68% to 83%
 of the identity gain of DreamBooth LoRAs (fine-tuned to draw one given
 subject) for six fictional
@@ -3394,7 +3406,7 @@ Krea report
 (<a class="lec self" href="#reward-hacking-in-image-generators">§2</a>)</td>
 <td style="text-align: left;">Janus-Pro (autoregressive); <span
 class="claim" src="2305.13301v4#S6.SS1.p1">SD
-1.4</span><label id="note-104" for="sn-382" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-382" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.13301v4#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Black et al. 2023, Section 6.1 Algorithm Comparisons</a></span></span>
+1.4</span><label id="note-104" for="sn-385" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-385" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.13301v4#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Black et al. 2023, Section 6.1 Algorithm Comparisons</a></span></span>
 (DDPO); SD3.5-M; a production editing model</td>
 <td style="text-align: left;">Mostly qualitative; reward sensitivity to
 artefacts tested on the authors’ curated pairs</td>
@@ -3493,11 +3505,11 @@ and a user study of 50 prompts. Two of the preprints disclose that a
 language-model agent did much of the work: in one, <span class="claim"
 src="2611.33316v1#Sx1.p1">the agent wrote the experiment code, ran the
 experiments, and produced the tables and figures from the raw
-outputs</span><label id="note-105" for="sn-386" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-386" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#Sx1.p1" target="_blank" rel="noopener" title="paragraph Sx1.p1">Zhang and Liu 2026, LLM Usage Statement</a></span></span>.
+outputs</span><label id="note-105" for="sn-389" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-389" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33316v1#Sx1.p1" target="_blank" rel="noopener" title="paragraph Sx1.p1">Zhang and Liu 2026, LLM Usage Statement</a></span></span>.
 In the other, the model <span class="claim"
 src="2611.33232v1#Sx1.p1">wrote most of the code for analysis,
 experiments, and plotting, which the author
-reviewed</span><label id="note-106" for="sn-387" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-387" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#Sx1.p1" target="_blank" rel="noopener" title="paragraph Sx1.p1">Bhatnagar 2026, LLM Usage Statement</a></span></span>.
+reviewed</span><label id="note-106" for="sn-390" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-390" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.33232v1#Sx1.p1" target="_blank" rel="noopener" title="paragraph Sx1.p1">Bhatnagar 2026, LLM Usage Statement</a></span></span>.
 The agents also wrote text: in the first, <span class="claim"
 src="2611.33316v1#Sx1.p1">the agent drafted and revised the text
 accordingly, and the authors reviewed and edited the final
@@ -3550,7 +3562,7 @@ model would settle it.</li>
 preprints compares RL with rejection-sampling fine-tuning, which <span
 class="claim" src="2402.03300v3#S5.SS2.SSS1.p2">further fine-tunes the
 SFT model on the filtered outputs sampled from the SFT
-model</span><label id="note-107" for="sn-390" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-390" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.03300v3#S5.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS1.p2">Shao et al. 2024, Section 5.2 Insights of Reinforcement Learning, ‘5.2.1 Towards to a Unified Paradigm’</a></span></span>
+model</span><label id="note-107" for="sn-393" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-393" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.03300v3#S5.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS1.p2">Shao et al. 2024, Section 5.2 Insights of Reinforcement Learning, ‘5.2.1 Towards to a Unified Paradigm’</a></span></span>
 in DeepSeekMath. Applied to the base model’s correct images at equal
 sampling cost, it would show how much of the gain needs RL at all.</li>
 <li><em>Expansion on skills with headroom other than spatial
@@ -3661,9 +3673,9 @@ let structural artefacts through
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\mathrm{KL}}</annotation></semantics></math>.
 Skalse et al. show that a proxy that is neither constant nor equivalent
 to the true reward (inducing the same ordering of policies) is hackable
-on any policy set with an open subset, a KL ball included. A KL penalty
-or early stopping limits how far optimisation moves but does not make
-the proxy unhackable
+on any policy set with an open subset, which a KL ball contains (our
+inference). A KL penalty limits how far optimisation moves but does not
+make the proxy unhackable
 (<a class="lec self" href="#reward-sources-and-their-blind-spots">§1</a>).</li>
 <li>In Flow-GRPO, at equal GenEval score, the run without a KL penalty
 loses on a held-out reward model. In GARDO and GRPO-Guard, runs without
@@ -3760,11 +3772,11 @@ collapse, text exploits), would turn the qualitative evidence of
 into rates comparable across rewards and defences.</p>
 <p><strong>KL and early stopping for images.</strong> Plot the held-out
 score against KL for several penalty strengths on one image model, using
-the KL summed over denoising steps, which bounds the KL between
-final-image distributions from above (the data-processing inequality),
-as Gao et al. did for gold reward models. If the curves coincide, the
-penalty acts as early stopping; if not, it changes where training
-goes.</p>
+the training sampler’s KL summed over denoising steps, which bounds the
+KL between final-image distributions from above (the data-processing
+inequality), as Gao et al. did for gold reward models. If the curves
+coincide, the penalty acts as early stopping; if not, it changes where
+training goes.</p>
 <p><strong>Expansion beyond relations.</strong> Find skills with
 headroom and a shared deficit other than spatial relations (counting
 beyond the training range, rare attribute combinations, text in rare
@@ -3880,9 +3892,11 @@ the only label available when coverage is complete.</li>
 by the same factor, so a prompt’s end rate stays tied to its starting
 rate, as on the other five skills (0.31 to 0.93). Flatness alone is not
 the evidence, since one large factor also lifts every moderate start
-close to 1. The evidence is the size of the factor: the other skills
-imply about 16 to 22, and the relation prompts that started at 1 to 8
-successes about 160 to 210. The update reached relation prompts,
+close to 1. The evidence is the spread of the factor within relations:
+prompts that started at 1 to 8 successes imply about 160 to 210, those
+at 9 to 16 about 30, and the zero-coverage prompts would need about 930.
+The other skills imply about 16 to 22, but that gap alone also fits a
+stronger re-weighting on relations. The update reached relation prompts,
 including those with no successes, through something shared across
 prompts, which is unlocking.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.6</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>×</mo><mn>1.79</mn><mo>−</mo><mn>1.75</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>134</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">3.6\times10^{6}/(16\times 1.79 - 1.75)\approx 134{,}000</annotation></semantics></math>.
@@ -4062,6 +4076,6 @@ output.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.12 · 2026-12-10 · 390 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Draft 0.14, not yet approved · 2026-12-10 · 393 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

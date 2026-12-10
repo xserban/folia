@@ -418,7 +418,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Repairs and likelihood-free control</h1>
 <p class="subtitle">credit assignment, clipping and forward-process RL for flow models</p>
-<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Draft 0.18, not yet approved. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Reinforcement learning for vision models, Lecture 1">Lecture 1</a>
 (r1-diffusion-flow-policies) derives the denoising MDP, Flow-GRPO’s SDE,
@@ -675,6 +675,8 @@ verdicts are. Time runs from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">a = 0.7</annotation></semantics></math>,
 starting at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">t = 0.95</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">T = 10</annotation></semantics></math>
 (Background).</p>
 
 <section id="background-the-flow-grpo-recipe-and-the-toy-flow"
@@ -798,8 +800,8 @@ the model’s predicted noise is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><mo>=</mo><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>v</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\hat x_1 = x_t + (1-t)v_\theta</annotation></semantics></math>
 and its predicted clean image
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mo>=</mo><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><mi>t</mi><mspace width="0.167em"></mspace><msub><mi>v</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\hat x_0 = x_t - t\,v_\theta</annotation></semantics></math>
-(ours), so
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∇</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>t</mi></msub><mo>=</mo><mi>−</mi><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\nabla\log p_t = -\hat x_1/t</annotation></semantics></math>.
+(ours), so the model’s score estimate is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">-\hat x_1/t</annotation></semantics></math>.
 <a class="lec self" href="#stochastic-rollouts-and-deterministic-inference">§3</a>
 uses both.</p>
 <p>Each step is therefore <span class="claim"
@@ -987,18 +989,26 @@ so each is defined by one rule for computing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>k</mi><mi>i</mi></msubsup><mo>=</mo><msup><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>i</mi></msup></mrow><annotation encoding="application/x-tex">\hat A^i_k = \hat A^i</annotation></semantics></math>
 for all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</p>
-<p>Flat credit is not biased. With a terminal reward and a baseline that
-does not depend on the image’s own steps, the sum over steps of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>i</mi></msup><annotation encoding="application/x-tex">\hat A^i</annotation></semantics></math>
+<p>Flat credit with a terminal reward and a baseline that excludes the
+image’s own reward is unbiased: the sum over steps of the advantage
 times the gradient of each step’s log-likelihood has the expected value
 of the <span class="term"
 data-def="A way to train a model on a reward that need not be differentiable: sample an output, then change the weights in the direction that raises the log-probability of that output, scaled by its reward, or by how much better than expected the reward was when a baseline is subtracted. REINFORCE is the basic estimator of this kind."
 tabindex="0">policy gradient</span> of the expected reward, because each
 step’s log-likelihood gradient has expectation zero given its state
-(ours, the standard argument). The repairs below aim to lower its
-variance. Several of them (depth-wise standardisation, probability
-weights, critics, and rewards of ODE–SDE–ODE branches) also change what
-it estimates in expectation.</p>
+(ours, the standard argument). GRPO’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>i</mi></msup><annotation encoding="application/x-tex">\hat A^i</annotation></semantics></math>
+includes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mi>i</mi></msup><annotation encoding="application/x-tex">R^i</annotation></semantics></math>
+in the group mean and divides by the group’s standard deviation, which
+rescales each prompt’s gradient by a factor that depends on its success
+rate (with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">G = 24</annotation></semantics></math>,
+about 2.0 for a prompt solved half the time and 3.0 for one solved 10%
+of the time, ours). The repairs below aim to lower its variance. Several
+of them (depth-wise standardisation, probability weights, critics, and
+rewards of ODE–SDE–ODE branches) also change what it estimates in
+expectation.</p>
 <h3 id="branching-at-one-step-tempflow-grpo">Branching at one step:
 TempFlow-GRPO</h3>
 <p>TempFlow-GRPO isolates one step at a time. <span class="claim"
@@ -1558,7 +1568,9 @@ z_t = \frac{(1 + a^2/2)\,\Delta t\,\lVert\Delta v\rVert}{\sigma_t\sqrt{\Delta t}
 </annotation></semantics></math></p>
 <p>and the same factor scales the gradient of the log-likelihood with
 respect to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>,
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><msub><mi>θ</mi><mtext mathvariant="normal">old</mtext></msub></mrow><annotation encoding="application/x-tex">\theta = \theta_{\text{old}}</annotation></semantics></math>:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>θ</mi></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>ϵ</mi><mi>/</mi><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msub><mi>∇</mi><mi>θ</mi></msub><msub><mi>μ</mi><mi>θ</mi></msub><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>a</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msqrt><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></msqrt><mi>/</mi><msub><mi>σ</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>ϵ</mi><mo>⋅</mo><msub><mi>∇</mi><mi>θ</mi></msub><msub><mi>v</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\nabla_\theta\log\pi_\theta = (\epsilon/s_t)\cdot\nabla_\theta\mu_\theta = -(1 + a^2/2)(\sqrt{\Delta t}/\sigma_t)\,\epsilon\cdot\nabla_\theta v_\theta</annotation></semantics></math>
 (ours). Because
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>t</mi></msub><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_t \to 0</annotation></semantics></math>
@@ -1786,7 +1798,7 @@ if applied to Flow-GRPO’s step, largest at the early steps</td>
 </tbody>
 </table>
 <p>The table’s scale column is our derivation from the stated formulas.
-On a uniform grid RatioNorm alone already gives TempFlow-GRPO’s scale,
+RatioNorm alone already gives TempFlow-GRPO’s scale,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>a</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">(1+a^2/2)\,\Delta t</annotation></semantics></math>,
 and the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">1/\Delta t</annotation></semantics></math>
@@ -1794,11 +1806,11 @@ factor matters only on non-uniform grids (ours). TempFlow-GRPO states
 that <span class="claim" src="2508.04324v4#S4.SS2.p1">after reweighting
 the scale term is proportional to the step size, and with flow shift 1
 all timesteps contribute
-equally</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
-This equalises the per-step scale factor on a uniform grid (except a
-half first step), not the gradient norms (the flow shift is the
-parameter of SD3’s remapping of the time grid towards high noise. A
-shift of 1 leaves the grid uniform). CPS <span class="claim"
+equally</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>
+(the flow shift is the parameter of SD3’s remapping of the time grid
+towards high noise. A shift of 1 leaves the grid uniform). This
+equalises the per-step scale factor on a uniform grid (except a half
+first step), not the gradient norms. CPS <span class="claim"
 src="2509.05952v4#S4.SS3.p3">removed the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\sigma_t</annotation></semantics></math>
 in the denominator to avoid division by very small values at the last
@@ -2041,18 +2053,20 @@ The total noise level is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi mathvariant="normal">Δ</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo><msqrt><mrow><msup><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mi>t</mi><mo>−</mo><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">(t-\Delta t)\sqrt{\cos^2 + \sin^2} = t - \Delta t</annotation></semantics></math>,
 which is exactly the schedule’s, treating the predicted noise
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><annotation encoding="application/x-tex">\hat x_1</annotation></semantics></math>
-as unit-variance noise (CPS’s bookkeeping). In the same coordinates
-Flow-GRPO’s step is
+as unit-variance noise (CPS’s bookkeeping). <span class="claim"
+src="2509.05952v4#S4.SS2.p1">CPS rewrite Flow-GRPO’s step in the same
+coordinates</span><sup class="sn-ref"><a href="#note-48" title="Wang and Yu 2025, Section 4.2 Flow-SDE is not Coefficients-Preserving Sampling">48c</a></sup>,
+as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi mathvariant="normal">Δ</mi><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>−</mo><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mi mathvariant="normal">Δ</mi><mi>t</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><mo>+</mo><msub><mi>σ</mi><mi>t</mi></msub><msqrt><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></msqrt><mspace width="0.167em"></mspace><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">(1-(t-\Delta t))\,\hat x_0 + (t - \Delta t - \sigma_t^2\Delta t/(2t))\,\hat x_1 + \sigma_t\sqrt{\Delta t}\,\epsilon</annotation></semantics></math>,
 whose noise coefficients have a squared total that exceeds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi mathvariant="normal">Δ</mi><mi>t</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(t-\Delta t)^2</annotation></semantics></math>
 by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup><mi>/</mi><mi>t</mi><mo>+</mo><msubsup><mi>σ</mi><mi>t</mi><mn>4</mn></msubsup><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>4</mn><msup><mi>t</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma_t^2\Delta t^2/t + \sigma_t^4\Delta t^2/(4t^2)</annotation></semantics></math>
-(ours), which is why Flow-SDE fails the criterion. They call Flow-SDE
-<span class="claim" src="2509.05952v4#Thmtheorem1.p1">a first-order
-Taylor approximation of the Wiener-process variant (Flow-CPWS, their
-exact stochastic sampler), valid only when the injected noise is small
-and
+(their eqs. 10–11), which is why Flow-SDE fails the criterion. They call
+Flow-SDE <span class="claim" src="2509.05952v4#Thmtheorem1.p1">a
+first-order Taylor approximation of the Wiener-process variant
+(Flow-CPWS, their exact stochastic sampler), valid only when the
+injected noise is small and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta t \to 0</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-54" title="Wang and Yu 2025, Section 4.4 Discussion">54b</a></sup>.
 The authors add that <span class="claim"
 src="2509.05952v4#S4.SS4.p4">modern samplers usually use fewer than 20
@@ -2072,7 +2086,7 @@ is comparable to
 <p>The final-reward results depend on the task. The authors report that
 <span class="claim" src="2509.05952v4#S5.SS3.p1">on PickScore, HPSv2 and
 OCR their method consistently outperforms Flow-GRPO and
-Dance-GRPO</span><label id="note-55" for="sn-141" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang and Yu 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.05952v4#S5.SS3.p1" target="_blank" rel="noopener" title="Wang and Yu 2025, Section 5.3 Experimental Results">§5.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.05952v4#S5.T1" target="_blank" rel="noopener" title="Wang and Yu 2025, Table 1">Table 1 (§5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.05952v4#S5.SS3.p2" target="_blank" rel="noopener" title="Wang and Yu 2025, Section 5.3 Experimental Results">§5.3, ¶2</a></span></span>.
+Dance-GRPO</span><label id="note-55" for="sn-142" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang and Yu 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.05952v4#S5.SS3.p1" target="_blank" rel="noopener" title="Wang and Yu 2025, Section 5.3 Experimental Results">§5.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.05952v4#S5.T1" target="_blank" rel="noopener" title="Wang and Yu 2025, Table 1">Table 1 (§5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.05952v4#S5.SS3.p2" target="_blank" rel="noopener" title="Wang and Yu 2025, Section 5.3 Experimental Results">§5.3, ¶2</a></span></span>.
 On GenEval with KL, <span class="claim" src="2509.05952v4#S5.T1">both
 Flow-GRPO and Flow-CPS reach
 0.97</span><sup class="sn-ref"><a href="#note-55" title="Wang and Yu 2025, Table 1">55b</a></sup>,
@@ -2090,7 +2104,7 @@ version</span><sup class="sn-ref"><a href="#note-55" title="Wang and Yu 2025, Se
 In MixGRPO’s ablation, swapping the standard SDE for CPS inside the
 window <span class="claim" src="2507.21802v7#S4.T10">improves all four
 metrics by small
-margins</span><label id="note-56" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.21802v7#S4.T10" target="_blank" rel="noopener" title="paragraph S4.T10">Li et al. 2025b, Table 10</a></span></span>.</p>
+margins</span><label id="note-56" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.21802v7#S4.T10" target="_blank" rel="noopener" title="paragraph S4.T10">Li et al. 2025b, Table 10</a></span></span>.</p>
 <h3 id="a-deterministic-step-plus-a-corrective-step-lc-grpo">A
 deterministic step plus a corrective step: LC-GRPO</h3>
 <p>LC-GRPO takes <span class="claim" src="2608.05600v2#abstract">an
@@ -2106,7 +2120,7 @@ fresh noise; <span class="claim"
 src="2608.05600v2#S4.SS0.SSS0.Px2.p3">driven by the score at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">t - \Delta t</annotation></semantics></math>,
 it leaves that marginal
-invariant</span><label id="note-57" for="sn-148" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Guo et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.05600v2#S4.SS0.SSS0.Px2.p3" target="_blank" rel="noopener" title="Guo et al. 2026b, Section 4 Method, ‘Langevin Step: Distribution-Preserving Stochastic Correction’">§4 (paragraph heading 2), ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.05600v2#Thmtheorem1.p1" target="_blank" rel="noopener" title="Guo et al. 2026b, Section 4 Method, ‘Langevin Step: Distribution-Preserving Stochastic Correction’">Theorem 1, ¶1</a></span></span>
+invariant</span><label id="note-57" for="sn-149" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Guo et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.05600v2#S4.SS0.SSS0.Px2.p3" target="_blank" rel="noopener" title="Guo et al. 2026b, Section 4 Method, ‘Langevin Step: Distribution-Preserving Stochastic Correction’">§4 (paragraph heading 2), ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.05600v2#Thmtheorem1.p1" target="_blank" rel="noopener" title="Guo et al. 2026b, Section 4 Method, ‘Langevin Step: Distribution-Preserving Stochastic Correction’">Theorem 1, ¶1</a></span></span>
 in continuous time. A single finite step does so only approximately: for
 a unit Gaussian target, one step of size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϵ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\epsilon_t</annotation></semantics></math>
@@ -2133,7 +2147,7 @@ so the transition is again a Gaussian with mean
 <p>Each corrected step costs two network evaluations, so the authors
 <span class="claim" src="2608.05600v2#S5.SS1.SSS0.Px5.p1">run baselines
 at the same and at twice the step count and report the better
-result</span><label id="note-58" for="sn-151" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Guo et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.05600v2#S5.SS1.SSS0.Px5.p1" target="_blank" rel="noopener" title="Guo et al. 2026b, Section 5.1 Experimental Setup, ‘Fair Comparison on Computation’">§5.1 (paragraph heading 5), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.05600v2#S5.T1" target="_blank" rel="noopener" title="Guo et al. 2026b, Table 1">Table 1 (§5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.05600v2#A2.p2" target="_blank" rel="noopener" title="Guo et al. 2026b, Appendix B Experimental Setup Details">Appendix 2, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2608.05600v2#A2.p3" target="_blank" rel="noopener" title="Guo et al. 2026b, Appendix B Experimental Setup Details">Appendix 2, ¶3</a></span></span>,
+result</span><label id="note-58" for="sn-152" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Guo et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.05600v2#S5.SS1.SSS0.Px5.p1" target="_blank" rel="noopener" title="Guo et al. 2026b, Section 5.1 Experimental Setup, ‘Fair Comparison on Computation’">§5.1 (paragraph heading 5), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.05600v2#S5.T1" target="_blank" rel="noopener" title="Guo et al. 2026b, Table 1">Table 1 (§5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.05600v2#A2.p2" target="_blank" rel="noopener" title="Guo et al. 2026b, Appendix B Experimental Setup Details">Appendix 2, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2608.05600v2#A2.p3" target="_blank" rel="noopener" title="Guo et al. 2026b, Appendix B Experimental Setup Details">Appendix 2, ¶3</a></span></span>,
 and <span class="claim" src="2608.05600v2#S5.SS1.SSS0.Px5.p1">all
 methods are evaluated with the same ODE
 sampler</span><sup class="sn-ref"><a href="#note-58" title="Guo et al. 2026b, Section 5.1 Experimental Setup, ‘Fair Comparison on Computation’">58a</a></sup>.
@@ -2169,15 +2183,15 @@ share initial noise, because different noise per sample led to <span
 class="term"
 data-def="Raising a proxy reward in ways that do not raise, or even lower, the quality the reward was meant to measure. Called reward over-optimisation when a held-out or gold score first rises and then falls as optimisation continues."
 tabindex="0">reward hacking</span> in video
-generation</span><label id="note-59" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.07818v4#S2.SS2.p8" target="_blank" rel="noopener" title="paragraph S2.SS2.p8">Xue et al. 2025a, Section 2.2 DanceGRPO</a></span></span>,
+generation</span><label id="note-59" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.07818v4#S2.SS2.p8" target="_blank" rel="noopener" title="paragraph S2.SS2.p8">Xue et al. 2025a, Section 2.2 DanceGRPO</a></span></span>,
 and MixGRPO’s ablation finds that <span class="claim"
 src="2507.21802v7#S17.T17">without a fixed initial noise in the group,
 HPS-v2.1 falls to 0.342 from
-0.367</span><label id="note-60" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.21802v7#S17.T17" target="_blank" rel="noopener" title="paragraph S17.T17">Li et al. 2025b, Table 17</a></span></span>.
+0.367</span><label id="note-60" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.21802v7#S17.T17" target="_blank" rel="noopener" title="paragraph S17.T17">Li et al. 2025b, Table 17</a></span></span>.
 Flow-GRPO reports the opposite on SD3.5-M with PickScore: <span
 class="claim" src="2505.05470v5#A3.SS3.p1">using different initial
 noises for each rollout reached higher training reward than sharing
-one</span><label id="note-61" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#A3.SS3.p1" target="_blank" rel="noopener" title="paragraph A3.SS3.p1">Liu et al. 2025b, C.3 Effect of Initial Noise</a></span></span>.
+one</span><label id="note-61" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#A3.SS3.p1" target="_blank" rel="noopener" title="paragraph A3.SS3.p1">Liu et al. 2025b, C.3 Effect of Initial Noise</a></span></span>.
 With shared noise, reward differences within a group come only from the
 noise added during sampling, which is the idea behind TempFlow-GRPO’s
 seed groups
@@ -2194,7 +2208,7 @@ that <span class="claim" src="2602.04663v3#S1.p6">ODE-based sampling
 provides additional efficiency and stability benefits, as it requires as
 few as 10 steps and matches the deterministic sampling procedure used at
 evaluation
-time</span><label id="note-62" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.04663v3#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Choi et al. 2026, Section 1 Introduction</a></span></span>.</p>
+time</span><label id="note-62" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.04663v3#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Choi et al. 2026, Section 1 Introduction</a></span></span>.</p>
 </details>
 </section>
 <section id="likelihoods-from-the-forward-process" class="core">
@@ -2229,7 +2243,7 @@ is
 noised by the forward process. Choi et al. state that <span
 class="claim" src="2602.04663v3#S3.SS2.p3">the log-likelihood can be
 accurately approximated up to a training-unimportant
-constant</span><label id="note-63" for="sn-162" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Choi et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.04663v3#S3.SS2.p3" target="_blank" rel="noopener" title="Choi et al. 2026, Section 3.2 Keystone in Diffusion RL: Likelihood Estimation">§3.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.04663v3#S3.SS2.p6" target="_blank" rel="noopener" title="Choi et al. 2026, Section 3.2 Keystone in Diffusion RL: Likelihood Estimation">§3.2, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.04663v3#S3.SS2.p5" target="_blank" rel="noopener" title="Choi et al. 2026, Section 3.2 Keystone in Diffusion RL: Likelihood Estimation">§3.2, ¶5</a></span></span>
+constant</span><label id="note-63" for="sn-163" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Choi et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.04663v3#S3.SS2.p3" target="_blank" rel="noopener" title="Choi et al. 2026, Section 3.2 Keystone in Diffusion RL: Likelihood Estimation">§3.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.04663v3#S3.SS2.p6" target="_blank" rel="noopener" title="Choi et al. 2026, Section 3.2 Keystone in Diffusion RL: Likelihood Estimation">§3.2, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.04663v3#S3.SS2.p5" target="_blank" rel="noopener" title="Choi et al. 2026, Section 3.2 Keystone in Diffusion RL: Likelihood Estimation">§3.2, ¶5</a></span></span>
 by such a weighted flow-matching loss. The gap between the bound and the
 log-likelihood depends on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>,
@@ -2243,11 +2257,11 @@ in two ways. It is a function of the clean image alone, so <span
 class="claim" src="2602.04663v3#S3.SS2.p6">it can be deployed with any
 black-box
 sampler</span><sup class="sn-ref"><a href="#note-63" title="Choi et al. 2026, Section 3.2 Keystone in Diffusion RL: Likelihood Estimation">63b</a></sup>
-(as the likelihood of the sampled images it is exact only if the sampler
-follows the model’s distribution, which an ODE with an imperfect
-velocity does only approximately), whereas the trajectory estimator
-<span class="claim" src="2602.04663v3#S3.SS2.p5">can only be computed
-with the SDE
+(the bound is on the model’s density, which is the density of the
+sampled images only if the sampler follows the model’s distribution, as
+an ODE with an imperfect velocity does only approximately), whereas the
+trajectory estimator <span class="claim"
+src="2602.04663v3#S3.SS2.p5">can only be computed with the SDE
 sampler</span><sup class="sn-ref"><a href="#note-63" title="Choi et al. 2026, Section 3.2 Keystone in Diffusion RL: Likelihood Estimation">63c</a></sup>.
 And it needs no stored trajectory, only the image and its reward.</p>
 <p>Policy gradient needs
@@ -2264,13 +2278,13 @@ flow-matching target of a good image, a negative one pushes it away from
 that of a bad image. This is the form of AWM’s gradient. For a flexible
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">v_\theta</annotation></semantics></math>
 the signed loss alone is unbounded below, since a negative advantage can
-push the velocity away without limit, so it needs a trust region (a
-ratio with a clip or a small step) and a KL term (ours). AWM writes its
-objective in GRPO form, with the likelihood ratio <span class="claim"
+push the velocity away without limit, so it needs a trust region, a
+ratio with a clip or a small step (ours). AWM writes its objective in
+GRPO form, with the likelihood ratio <span class="claim"
 src="2509.25050v2#S3.SS0.SSS0.Px1.p3">estimated as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">FM</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">FM</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mtext mathvariant="normal">old</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\exp\big(-(\mathcal L_{\text{FM}}(\theta) - \mathcal L_{\text{FM}}(\theta_{\text{old}}))\big)</annotation></semantics></math>,
 with the weighted flow-matching loss evaluated on the
-image</span><label id="note-64" for="sn-166" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xue et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.25050v2#S3.SS0.SSS0.Px1.p3" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 3 Advantage Weighted Matching, ‘Problem Setup Comparison’">§3 (paragraph heading 1), ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.25050v2#S3.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 3 Advantage Weighted Matching, ‘Problem Setup Comparison’">§3 (paragraph heading 1), ¶2</a></span></span>
+image</span><label id="note-64" for="sn-167" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xue et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.25050v2#S3.SS0.SSS0.Px1.p3" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 3 Advantage Weighted Matching, ‘Problem Setup Comparison’">§3 (paragraph heading 1), ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.25050v2#S3.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 3 Advantage Weighted Matching, ‘Problem Setup Comparison’">§3 (paragraph heading 1), ¶2</a></span></span>
 (<span class="claim" src="2509.25050v2#S3.SS0.SSS0.Px1.p2">its formula
 omits the clip for
 simplicity</span><sup class="sn-ref"><a href="#note-64" title="Xue et al. 2025b, Section 3 Advantage Weighted Matching, ‘Problem Setup Comparison’">64b</a></sup>)
@@ -2289,7 +2303,7 @@ class="claim" src="2509.25050v2#abstract"><span class="term"
 data-def="Denoising Diffusion Policy Optimization: an early RL method for diffusion models that treats each denoising step as an action with a Gaussian probability and applies a policy-gradient update to it."
 tabindex="0">DDPO</span>-style RL optimises an objective different from
 the pretraining
-loss</span><label id="note-65" for="sn-168" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xue et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.25050v2#abstract" target="_blank" rel="noopener" title="Xue et al. 2025b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.25050v2#S1.p2" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 1 Introduction">§1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.25050v2#S2.SS3.p4" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 2.3 Denoising Score Matching with Noisy Data">§2.3, ¶4</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2509.25050v2#S2.Thmtheorem3.p1" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 2.3 Denoising Score Matching with Noisy Data, ‘Advantage-weighted implication’">§2, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2509.25050v2#S2.SS3.p5" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 2.3 Denoising Score Matching with Noisy Data">§2.3, ¶5</a></span></span>,
+loss</span><label id="note-65" for="sn-169" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xue et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.25050v2#abstract" target="_blank" rel="noopener" title="Xue et al. 2025b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.25050v2#S1.p2" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 1 Introduction">§1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.25050v2#S2.SS3.p4" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 2.3 Denoising Score Matching with Noisy Data">§2.3, ¶4</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2509.25050v2#S2.Thmtheorem3.p1" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 2.3 Denoising Score Matching with Noisy Data, ‘Advantage-weighted implication’">§2, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2509.25050v2#S2.SS3.p5" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 2.3 Denoising Score Matching with Noisy Data">§2.3, ¶5</a></span></span>,
 and groups <span class="claim" src="2509.25050v2#S1.p2">Flow-GRPO and
 Dance-GRPO</span><sup class="sn-ref"><a href="#note-65" title="Xue et al. 2025b, Section 1 Introduction">65b</a></sup>
 under DDPO because both treat each reverse step as an action. Its
@@ -2314,7 +2328,7 @@ error</span><sup class="sn-ref"><a href="#note-65" title="Xue et al. 2025b, Sec
 <p>AWM therefore <span class="claim" src="2509.25050v2#S3.p1">replaces
 the DDPO objective with clean-data score matching, which turns a
 step-wise policy into a sequence-level policy over the final
-sample</span><label id="note-66" for="sn-174" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xue et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.25050v2#S3.p1" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 3 Advantage Weighted Matching">§3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.25050v2#A5.SS3.p2" target="_blank" rel="noopener" title="Xue et al. 2025b, E.3 Reward Weighted Regression">Appendix 5.3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.25050v2#S4.p2" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 4 Experiments">§4, ¶2</a></span></span>.
+sample</span><label id="note-66" for="sn-175" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xue et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.25050v2#S3.p1" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 3 Advantage Weighted Matching">§3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.25050v2#A5.SS3.p2" target="_blank" rel="noopener" title="Xue et al. 2025b, E.3 Reward Weighted Regression">Appendix 5.3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.25050v2#S4.p2" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 4 Experiments">§4, ¶2</a></span></span>.
 Unlike reward-weighted regression, whose weights are positive
 exponentials, AWM <span class="claim" src="2509.25050v2#A5.SS3.p2">keeps
 the advantage as a signed, linear
@@ -2338,13 +2352,13 @@ model</span><sup class="sn-ref"><a href="#note-66" title="Xue et al. 2025b, Sec
 <h3 id="positive-and-negative-velocities-diffusionnft">Positive and
 negative velocities: DiffusionNFT</h3>
 <p>DiffusionNFT reaches a similar loss from a different starting
-point<label id="note-67" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.16117" target="_blank" rel="noopener" data-title="DiffusionNFT: Online Diffusion Reinforcement with Forward Process" data-authors="Kaiwen Zheng, Huayu Chen, Haotian Ye, and 7 others">Zheng et al. 2025a</a>, <em>DiffusionNFT: Online Diffusion Reinforcement with Forward Process</em></span></span>.
+point<label id="note-67" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.16117" target="_blank" rel="noopener" data-title="DiffusionNFT: Online Diffusion Reinforcement with Forward Process" data-authors="Kaiwen Zheng, Huayu Chen, Haotian Ye, and 7 others">Zheng et al. 2025a</a>, <em>DiffusionNFT: Online Diffusion Reinforcement with Forward Process</em></span></span>.
 <span class="claim" src="2509.16117v2#S3.SS1.SSS0.Px1.p1">Each of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 images per prompt is scored by a reward
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">r \in [0,1]</annotation></semantics></math>,
 interpreted as the probability that the image is
-optimal</span><label id="note-68" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16117v2#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p1">Zheng et al. 2025a, Section 3.1 Problem Setup, ‘Online RL’</a></span></span>.
+optimal</span><label id="note-68" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16117v2#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p1">Zheng et al. 2025a, Section 3.1 Problem Setup, ‘Online RL’</a></span></span>.
 The method defines two implicit velocity fields from the trained
 velocity
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">v_\theta</annotation></semantics></math>
@@ -2367,7 +2381,7 @@ src="2509.16117v2#S3.Thmtheorem2.p1">with unlimited data and capacity,
 the old velocity plus
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">2/\beta</annotation></semantics></math>
 times a reinforcement-guidance
-direction</span><label id="note-69" for="sn-180" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16117v2#S3.Thmtheorem2.p1" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 3.2 Negative-aware Diffusion Reinforcement with Forward Process">§3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16117v2#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 3.1 Problem Setup, ‘Reinforcement Guidance’">§3.1 (paragraph heading 3), ¶1</a></span></span>,
+direction</span><label id="note-69" for="sn-181" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16117v2#S3.Thmtheorem2.p1" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 3.2 Negative-aware Diffusion Reinforcement with Forward Process">§3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16117v2#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 3.1 Problem Setup, ‘Reinforcement Guidance’">§3.1 (paragraph heading 3), ¶1</a></span></span>,
 close to their training target, which has strength
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">1/\beta</annotation></semantics></math>
 and which they <span class="claim"
@@ -2399,22 +2413,28 @@ a clipped, group-centred advantage: <span class="claim"
 src="2509.16117v2#S3.SS3.p2">raw rewards are mapped to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\tfrac12 + \tfrac12</annotation></semantics></math>
 times the clipped prompt-centred reward over a
-normaliser</span><label id="note-70" for="sn-182" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16117v2#S3.SS3.p2" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 3.3 Practical Implementation">§3.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16117v2#S4.SS4.p2" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 4.4 Ablation Studies">§4.4, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.16117v2#S1.p6" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 1 Introduction">§1, ¶6</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2509.16117v2#S3.SS3.p4" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 3.3 Practical Implementation">§3.3, ¶4</a></span></span>.
+normaliser</span><label id="note-70" for="sn-183" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16117v2#S3.SS3.p2" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 3.3 Practical Implementation">§3.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16117v2#S4.SS4.p2" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 4.4 Ablation Studies">§4.4, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.16117v2#S1.p6" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 1 Introduction">§1, ¶6</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2509.16117v2#S3.SS3.p4" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 3.3 Practical Implementation">§3.3, ¶4</a></span></span>.
 In the authors’ ablation, without the negative branch <span
 class="claim" src="2509.16117v2#S4.SS4.p2">rewards collapse almost
 instantly during online
 training</span><sup class="sn-ref"><a href="#note-70" title="Zheng et al. 2025a, Section 4.4 Ablation Studies">70b</a></sup>.
-The loss alone does not explain this (ours): at one noisy state, with
+At the base model, where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><annotation encoding="application/x-tex">v^{\text{old}}</annotation></semantics></math>
-equal to the mean target, the positive-only loss is minimised by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><mo>+</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>−</mo><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v^{\text{old}} + \mathbb E[r\,(v - v^{\text{old}})]/(\beta\,\mathbb E[r])</annotation></semantics></math>
+is the mean target, the positive-only loss at one noisy state is
+minimised by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><mo>+</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>−</mo><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><mo stretchy="false" form="postfix">)</mo><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v^{\text{old}} + \mathbb E[r\,(v - v^{\text{old}})\mid x_t]/(\beta\,\mathbb E[r\mid x_t])</annotation></semantics></math>
 and the full loss by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><mo>+</mo><mn>2</mn><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>−</mo><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">v^{\text{old}} + 2\,\mathbb E[r\,(v - v^{\text{old}})]/\beta</annotation></semantics></math>,
-which point the same way and differ in scale by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(2\,\mathbb E[r])</annotation></semantics></math>.
-The paper reports the collapse without a mechanism. Its other design
-choices are <span class="claim" src="2509.16117v2#S1.p6">training in a
-CFG-free
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><mo>+</mo><mn>2</mn><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>−</mo><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><mo stretchy="false" form="postfix">)</mo><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">v^{\text{old}} + 2\,\mathbb E[r\,(v - v^{\text{old}})\mid x_t]/\beta</annotation></semantics></math>:
+the shifts from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><annotation encoding="application/x-tex">v^{\text{old}}</annotation></semantics></math>
+point the same way and differ by a factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(2\,\mathbb E[r\mid x_t])</annotation></semantics></math>,
+so the positive-only shift is the larger one where reward is rare. Away
+from the base model the full loss’s shift gains a term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>v</mi><mo>−</mo><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">-\mathbb E[v - v^{\text{old}}\mid x_t]/\beta</annotation></semantics></math>
+that the positive-only loss lacks, so the two no longer differ only in
+scale (ours). The paper gives no mechanism. Its other design choices are
+<span class="claim" src="2509.16117v2#S1.p6">training in a CFG-free
 setting</span><sup class="sn-ref"><a href="#note-70" title="Zheng et al. 2025a, Section 1 Introduction">70c</a></sup>,
 a sampling policy whose weights are an EMA of the trained ones, and, as
 far as its text shows, no KL term in the objective. A <span
@@ -2428,7 +2448,7 @@ Choi et al.</h3>
 once: <span class="claim" src="2602.04663v3#abstract">the
 policy-gradient objective, the likelihood estimator, and the rollout
 sampling
-scheme</span><label id="note-71" for="sn-186" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Choi et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.04663v3#abstract" target="_blank" rel="noopener" title="Choi et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.04663v3#S4.SS2.p1" target="_blank" rel="noopener" title="Choi et al. 2026, Section 4.2 Main Results">§4.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.04663v3#S3.T1" target="_blank" rel="noopener" title="Choi et al. 2026, Table 1">Table 1 (§3)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2602.04663v3#S4.SS2.p3" target="_blank" rel="noopener" title="Choi et al. 2026, Section 4.2 Main Results">§4.2, ¶3</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2602.04663v3#S2.F2" target="_blank" rel="noopener" title="Choi et al. 2026, Figure 2">Figure 2 (§2)</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2602.04663v3#A4.T9" target="_blank" rel="noopener" title="Choi et al. 2026, Table 9">Table 9 (Appendix 4)</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2602.04663v3#A4.p2" target="_blank" rel="noopener" title="Choi et al. 2026, Appendix D Additional Experimental Results">Appendix 4, ¶2</a></span></span>.
+scheme</span><label id="note-71" for="sn-187" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Choi et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.04663v3#abstract" target="_blank" rel="noopener" title="Choi et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.04663v3#S4.SS2.p1" target="_blank" rel="noopener" title="Choi et al. 2026, Section 4.2 Main Results">§4.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.04663v3#S3.T1" target="_blank" rel="noopener" title="Choi et al. 2026, Table 1">Table 1 (§3)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2602.04663v3#S4.SS2.p3" target="_blank" rel="noopener" title="Choi et al. 2026, Section 4.2 Main Results">§4.2, ¶3</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2602.04663v3#S2.F2" target="_blank" rel="noopener" title="Choi et al. 2026, Figure 2">Figure 2 (§2)</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2602.04663v3#A4.T9" target="_blank" rel="noopener" title="Choi et al. 2026, Table 9">Table 9 (Appendix 4)</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2602.04663v3#A4.p2" target="_blank" rel="noopener" title="Choi et al. 2026, Appendix D Additional Experimental Results">Appendix 4, ¶2</a></span></span>.
 Their main claim is that the ELBO-based likelihood estimate <span
 class="claim" src="2602.04663v3#abstract">is the dominant factor
 enabling effective, efficient
@@ -2483,13 +2503,13 @@ what this comparison holds fixed.</p>
 <h3 id="a-common-path-space-estimator">A common path-space
 estimator</h3>
 <p>The path-space analysis of Xu et
-al.<label id="note-72" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.14430" target="_blank" rel="noopener" data-title="Designing Reinforcement Learning for Diffusion Models: A Unified Path-Space View" data-authors="Yixian Xu, Yuanrui Zhang, Shengjie Luo, and 3 others">Xu et al. 2026b</a>, <em>Designing Reinforcement Learning for Diffusion Models: A Unified Path-Space View</em></span></span>
+al.<label id="note-72" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.14430" target="_blank" rel="noopener" data-title="Designing Reinforcement Learning for Diffusion Models: A Unified Path-Space View" data-authors="Yixian Xu, Yuanrui Zhang, Shengjie Luo, and 3 others">Xu et al. 2026b</a>, <em>Designing Reinforcement Learning for Diffusion Models: A Unified Path-Space View</em></span></span>
 goes further. It derives a policy-gradient estimator over whole sampling
 paths and shows that <span class="claim" src="2608.14430v3#abstract">it
 contains the stochastic <span class="term"
 data-def="The integral of a random function against Brownian motion, defined as the limit of sums in which each noise increment is multiplied by the function’s value at the start of that increment. For integrands that do not look ahead, its expectation is zero."
 tabindex="0">Itô integral</span> that underlies Flow-GRPO-type
-updates</span><label id="note-73" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xu et al. 2026b, abstract</a></span></span>,
+updates</span><label id="note-73" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xu et al. 2026b, abstract</a></span></span>,
 while <span class="claim" src="2608.14430v3#abstract">an equivalent
 variance-reduced value-gradient form recovers the forward-matching
 structure of AWM and
@@ -2511,7 +2531,7 @@ the random kicks. <span class="claim"
 src="2608.14430v3#S3.SS3.SSS0.Px1.p1">Both one-sample estimators keep
 the full conditional variance per rollout, and a larger group does not
 change
-that</span><label id="note-74" for="sn-202" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.14430v3#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 3.3 Elucidating Design Choices, ‘Estimator axis: from one-sample to multi-sample’">§3.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 4.1 Settings, ‘Direct bias–variance measurement’">§4.1 (paragraph heading 3), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.14430v3#S2.SS1.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 2.1 Diffusion and Flow-Matching Generative Models">§2.1, ¶1</a></span></span>,
+that</span><label id="note-74" for="sn-203" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.14430v3#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 3.3 Elucidating Design Choices, ‘Estimator axis: from one-sample to multi-sample’">§3.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 4.1 Settings, ‘Direct bias–variance measurement’">§4.1 (paragraph heading 3), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.14430v3#S2.SS1.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 2.1 Diffusion and Flow-Matching Generative Models">§2.1, ¶1</a></span></span>,
 but the forward-process estimator replaces the noise kicks by a
 deterministic regression target computed from the clean image. The
 authors measure the difference directly: <span class="claim"
@@ -2547,7 +2567,7 @@ data-def="A limit on how far one update may move the policy, for example by clip
 tabindex="0">trust region</span>: <span class="claim"
 src="2608.14430v3#Thmtheorem1.p1">clipping or a small step size keeps
 the path importance ratio near
-one</span><label id="note-75" for="sn-207" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.14430v3#Thmtheorem1.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 3.1 A Path-Space View via Importance Sampling, ‘An explicit variance-reduced temp…">Theorem 1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.14430v3#Thmtheorem4.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 3.3 Elucidating Design Choices, ‘Estimator axis: from one-sample to multi-sample’">Theorem 4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px2.p2" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 4.1 Settings, ‘How the variance-reduction trick works’">§4.1 (paragraph heading 2), ¶2</a></span></span>.
+one</span><label id="note-75" for="sn-208" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.14430v3#Thmtheorem1.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 3.1 A Path-Space View via Importance Sampling, ‘An explicit variance-reduced temp…">Theorem 1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.14430v3#Thmtheorem4.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 3.3 Elucidating Design Choices, ‘Estimator axis: from one-sample to multi-sample’">Theorem 4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px2.p2" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 4.1 Settings, ‘How the variance-reduction trick works’">§4.1 (paragraph heading 2), ¶2</a></span></span>.
 The stochastic estimator is <span class="claim"
 src="2608.14430v3#Thmtheorem4.p1">only asymptotically unbiased, in the
 continuous-time
@@ -2584,14 +2604,18 @@ the step’s mean is that of the forward process’s bridge, which is the
 model’s mean with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">v_\theta</annotation></semantics></math>
 replaced by the target
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">x_1 - x_0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\bar x_1 - x_0</annotation></semantics></math>,
 where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">x_1 = (x_t - (1-t)\,x_0)/t</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\bar x_1 = (x_t - (1-t)\,x_0)/t</annotation></semantics></math>
+is the noise implied by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>t</mi></msub><annotation encoding="application/x-tex">x_t</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math>.
 Hence</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi>ϵ</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>a</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mrow><msub><mi>σ</mi><mi>t</mi></msub><msqrt><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></msqrt></mrow></mfrac><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>v</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>A</mi><mo accent="true">̂</mo></mover><mspace width="0.167em"></mspace><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>a</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup></mfrac><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>v</mi><mi>θ</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>⋅</mo><msub><mi>∇</mi><mi>θ</mi></msub><msub><mi>v</mi><mi>θ</mi></msub><mo>=</mo><mi>−</mi><mover><mi>A</mi><mo accent="true">̂</mo></mover><mspace width="0.167em"></mspace><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mi>t</mi></mfrac><mspace width="0.167em"></mspace><msub><mi>∇</mi><mi>θ</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">∥</mo><msub><mi>v</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
-\mathbb E[\epsilon_k \mid x_t, x_0] = -\frac{(1+a^2/2)\,\Delta t}{\sigma_t\sqrt{\Delta t}}\big((x_1 - x_0) - v_\theta(x_t,t)\big),
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi>ϵ</mi><mi>k</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>a</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mrow><msub><mi>σ</mi><mi>t</mi></msub><msqrt><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></msqrt></mrow></mfrac><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>v</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>A</mi><mo accent="true">̂</mo></mover><mspace width="0.167em"></mspace><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>a</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup></mfrac><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>v</mi><mi>θ</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>⋅</mo><msub><mi>∇</mi><mi>θ</mi></msub><msub><mi>v</mi><mi>θ</mi></msub><mo>=</mo><mi>−</mi><mover><mi>A</mi><mo accent="true">̂</mo></mover><mspace width="0.167em"></mspace><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mi>t</mi></mfrac><mspace width="0.167em"></mspace><msub><mi>∇</mi><mi>θ</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">∥</mo><msub><mi>v</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\mathbb E[\epsilon_k \mid x_t, x_0] = -\frac{(1+a^2/2)\,\Delta t}{\sigma_t\sqrt{\Delta t}}\big((\bar x_1 - x_0) - v_\theta(x_t,t)\big),
 \qquad
-\hat A\,\frac{(1+a^2/2)^2\Delta t}{\sigma_t^2}\big((x_1 - x_0) - v_\theta\big)\cdot\nabla_\theta v_\theta = -\hat A\,\frac{(1-t)\,\Delta t}{t}\,\nabla_\theta\big\lVert v_\theta(x_t,t) - (x_1 - x_0)\big\rVert^2 ,
+\hat A\,\frac{(1+a^2/2)^2\Delta t}{\sigma_t^2}\big((\bar x_1 - x_0) - v_\theta\big)\cdot\nabla_\theta v_\theta = -\hat A\,\frac{(1-t)\,\Delta t}{t}\,\nabla_\theta\big\lVert v_\theta(x_t,t) - (\bar x_1 - x_0)\big\rVert^2 ,
 </annotation></semantics></math></p>
 <p>where the second expression is step
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>’s
@@ -2604,11 +2628,13 @@ at
 Summed over steps, this is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mover><mi>A</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">-\hat A</annotation></semantics></math>
 times the gradient of the flow-matching loss with the ELBO weight
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">(1-t)/t</annotation></semantics></math>,
-evaluated along the path instead of at fresh noise: the forward-process
-estimator of AWM. Conditioning on the end point removes the part of each
-kick that did not affect the image, which is where the variance
-reduction comes from.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">(1-t)/t</annotation></semantics></math>
+(which AWM replaces by 1 or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+in practice), evaluated along the path instead of at fresh noise: the
+forward-process estimator of AWM. Conditioning on the end point removes
+the part of each kick that did not affect the image, which is where the
+variance reduction comes from.</p>
 <div id="fig-estimator" class="figure" data-widget="estimator">
 <p><strong>Figure 3.</strong> Two estimates of the direction in which to
 change the toy flow’s velocity to raise the reward, computed from the
@@ -2678,7 +2704,7 @@ steps. By Xu et al.’s count, DiffusionNFT <span class="claim"
 src="2608.14430v3#A7.SS4.p1">needs three denoiser forwards per optimised
 timestep against two for the path-space method’s update (with KL
 regularisation enabled), because it also evaluates the old
-policy</span><label id="note-76" for="sn-210" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-210" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#A7.SS4.p1" target="_blank" rel="noopener" title="paragraph A7.SS4.p1">Xu et al. 2026b, G.4 Runtime comparison</a></span></span>.
+policy</span><label id="note-76" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.14430v3#A7.SS4.p1" target="_blank" rel="noopener" title="paragraph A7.SS4.p1">Xu et al. 2026b, G.4 Runtime comparison</a></span></span>.
 Their rollouts can be CFG-free (half the network evaluations, by our
 count) and, in DiffusionNFT and Choi et al.’s ODE runs, deterministic
 with a higher-order solver. Each of these is a separate saving, and the
@@ -2689,12 +2715,12 @@ them apart.</p>
 describe the method as likelihood-free and claim that previous methods
 <span class="claim" src="2509.16117v2#S3.SS2.p9">introduce systematic
 estimation
-bias</span><label id="note-77" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16117v2#S3.SS2.p9" target="_blank" rel="noopener" title="paragraph S3.SS2.p9">Zheng et al. 2025a, Section 3.2 Negative-aware Diffusion Reinforcement with Forward Process</a></span></span>.
+bias</span><label id="note-77" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16117v2#S3.SS2.p9" target="_blank" rel="noopener" title="paragraph S3.SS2.p9">Zheng et al. 2025a, Section 3.2 Negative-aware Diffusion Reinforcement with Forward Process</a></span></span>.
 In the reading above, its loss is an advantage-weighted ELBO plus a
 proximal term, which is a likelihood estimate of another kind. Choi et
 al. place <span class="claim" src="2602.04663v3#A2.SS2.p1">AWM and
 FlowGRPO in one likelihood-estimation
-frame</span><label id="note-78" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.04663v3#A2.SS2.p1" target="_blank" rel="noopener" title="paragraph A2.SS2.p1">Choi et al. 2026, B.2 Connection between methods</a></span></span>.
+frame</span><label id="note-78" for="sn-213" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-213" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.04663v3#A2.SS2.p1" target="_blank" rel="noopener" title="paragraph A2.SS2.p1">Choi et al. 2026, B.2 Connection between methods</a></span></span>.
 The label says that no per-step reverse-process likelihood is computed,
 not that no likelihood enters.</p>
 </details>
@@ -2732,7 +2758,7 @@ p^*(x_0) = \frac1Z\,p_{\text{base}}(x_0)\,e^{r(x_0)/\beta}.
 <p>Adjoint Matching names this <span class="claim"
 src="2409.08861v5#S1.p2">the tilted distribution used in RLHF for
 language
-models</span><label id="note-79" for="sn-213" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-213" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Domingo-Enrich et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.08861v5#S1.p2" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.08861v5#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 4.1 Preliminaries on the stochastic optimal control problem formulation, ‘Relatio…">§4.1 (paragraph heading 1), ¶1</a></span></span>.
+models</span><label id="note-79" for="sn-214" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-214" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Domingo-Enrich et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.08861v5#S1.p2" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.08861v5#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 4.1 Preliminaries on the stochastic optimal control problem formulation, ‘Relatio…">§4.1 (paragraph heading 1), ¶1</a></span></span>.
 In the control formulation, the fine-tuned sampler is the base SDE plus
 a <em>control</em> term
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>t</mi></msub><msub><mi>u</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_t u_t</annotation></semantics></math>
@@ -2758,7 +2784,7 @@ The optimum of that problem is not
 Adjoint Matching shows that <span class="claim"
 src="2409.08861v5#S4.SS2.p2">the optimum of the naively KL-regularised
 problem is biased by the value function at the initial
-noise</span><label id="note-80" for="sn-215" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.08861v5#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Domingo-Enrich et al. 2024, Section 4.2 The initial value function bias problem</a></span></span>:
+noise</span><label id="note-80" for="sn-216" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.08861v5#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Domingo-Enrich et al. 2024, Section 4.2 The initial value function bias problem</a></span></span>:
 each starting point
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>
 has a value, the soft value
@@ -2778,7 +2804,7 @@ relative to itself changes nothing.</p>
 noise. <span class="claim" src="2409.08861v5#Thmdefinition1.p1">A
 generative process is memoryless if the initial noise and the final
 sample are
-independent</span><label id="note-81" for="sn-217" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-217" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Domingo-Enrich et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.08861v5#Thmdefinition1.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 4.3 The memoryless noise schedule for fine-tuning dynamical generative models">Theorem 1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.08861v5#Thmtheorem1.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 4.3 The memoryless noise schedule for fine-tuning dynamical generative models">Theorem 1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2409.08861v5#S4.T1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Table 1">Table 1 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2409.08861v5#S4.SS3.p8" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 4.3 The memoryless noise schedule for fine-tuning dynamical generative models">§4.3, ¶8</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2409.08861v5#A1.T7" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Table 7">Table 7 (Appendix 1)</a></span></span>,
+independent</span><label id="note-81" for="sn-218" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Domingo-Enrich et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.08861v5#Thmdefinition1.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 4.3 The memoryless noise schedule for fine-tuning dynamical generative models">Theorem 1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.08861v5#Thmtheorem1.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 4.3 The memoryless noise schedule for fine-tuning dynamical generative models">Theorem 1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2409.08861v5#S4.T1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Table 1">Table 1 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2409.08861v5#S4.SS3.p8" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 4.3 The memoryless noise schedule for fine-tuning dynamical generative models">§4.3, ¶8</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2409.08861v5#A1.T7" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Table 7">Table 7 (Appendix 1)</a></span></span>,
 and <span class="claim" src="2409.08861v5#Thmtheorem1.p1">to reach the
 tilted distribution while keeping the freedom to sample with arbitrary
 schedules afterwards, fine-tuning must use the memoryless
@@ -2815,7 +2841,7 @@ reward</span><sup class="sn-ref"><a href="#note-81" title="Domingo-Enrich et al.
 <p>Uehara et al. had observed the same bias and removed it differently:
 <span class="claim" src="2402.15194v2#S5.SS1.p1">the method learns both
 an extra drift and the initial distribution of the
-SDE</span><label id="note-82" for="sn-222" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-222" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Uehara et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2402.15194v2#S5.SS1.p1" target="_blank" rel="noopener" title="Uehara et al. 2024, Section 5.1 Stochastic Control Formulation">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2402.15194v2#Thmcorollary2.p1" target="_blank" rel="noopener" title="Uehara et al. 2024, Section 5.1 Stochastic Control Formulation">Theorem 2, ¶1</a></span></span>,
+SDE</span><label id="note-82" for="sn-223" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Uehara et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2402.15194v2#S5.SS1.p1" target="_blank" rel="noopener" title="Uehara et al. 2024, Section 5.1 Stochastic Control Formulation">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2402.15194v2#Thmcorollary2.p1" target="_blank" rel="noopener" title="Uehara et al. 2024, Section 5.1 Stochastic Control Formulation">Theorem 2, ¶1</a></span></span>,
 and <span class="claim" src="2402.15194v2#Thmcorollary2.p1">the optimal
 initial distribution is the pretrained one tilted by the exponentiated
 initial value
@@ -2823,7 +2849,7 @@ function</span><sup class="sn-ref"><a href="#note-82" title="Uehara et al. 2024
 Adjoint Matching describes this remedy as one that <span class="claim"
 src="2409.08861v5#S4.SS2.p4">shifts the work into tilting the initial
 distribution and needs an auxiliary
-model</span><label id="note-83" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.08861v5#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Domingo-Enrich et al. 2024, Section 4.2 The initial value function bias problem</a></span></span>.</p>
+model</span><label id="note-83" for="sn-225" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-225" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.08861v5#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Domingo-Enrich et al. 2024, Section 4.2 The initial value function bias problem</a></span></span>.</p>
 <div id="fig-memoryless" class="figure" data-widget="memoryless">
 <p><strong>Figure 4.</strong> What the KL-regularised optimum with fixed
 initial noise reaches on the toy flow. Left: for each starting noise
@@ -2896,14 +2922,14 @@ text shows), in which case there is no tilted target to miss.</p>
 the RAM paper, <span class="claim"
 src="2605.10759v2#S3.Thmtheorem2.p1">a control is optimal if and only if
 it equals minus the noise level times the gradient of its own value
-function</span><label id="note-84" for="sn-225" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-225" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S3.Thmtheorem2.p1" target="_blank" rel="noopener" title="paragraph S3.Thmtheorem2.p1">Bergmeister et al. 2026, Section 3 RL Post-Training as Optimal Control, ‘Adjoint matching’</a></span></span>,
+function</span><label id="note-84" for="sn-226" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-226" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S3.Thmtheorem2.p1" target="_blank" rel="noopener" title="paragraph S3.Thmtheorem2.p1">Bergmeister et al. 2026, Section 3 RL Post-Training as Optimal Control, ‘Adjoint matching’</a></span></span>,
 a gradient called the <em>adjoint</em>. Adjoint Matching estimates the
 adjoint by running the sampler forward with the memoryless schedule,
 then integrating a backward equation from the end of the path, started
 at the reward gradient: in its algorithm <span class="claim"
 src="2409.08861v5#S5.EGx36">the lean adjoint starts from the negative
 gradient of the reward at the final
-sample</span><label id="note-85" for="sn-226" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-226" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Domingo-Enrich et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.08861v5#S5.EGx36" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 5.2 Adjoint Matching, ‘The “Lean” Adjoint’">Section 5.2 Adjoint Matching, ‘The “Lean” Adjoint’</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.08861v5#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 5.2 Adjoint Matching, ‘The “Lean” Adjoint’">§5.2 (paragraph heading 1), ¶1</a></span></span>,
+sample</span><label id="note-85" for="sn-227" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-227" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Domingo-Enrich et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.08861v5#S5.EGx36" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 5.2 Adjoint Matching, ‘The “Lean” Adjoint’">Section 5.2 Adjoint Matching, ‘The “Lean” Adjoint’</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.08861v5#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 5.2 Adjoint Matching, ‘The “Lean” Adjoint’">§5.2 (paragraph heading 1), ¶1</a></span></span>,
 so the method needs a differentiable reward. The model is then regressed
 so that its velocity equals the reference velocity plus a correction
 proportional to the adjoint at each visited state. <span class="claim"
@@ -2916,7 +2942,7 @@ control</span><sup class="sn-ref"><a href="#note-85" title="Domingo-Enrich et al
 <p>The experiments use <span class="claim" src="2409.08861v5#S7.p1">the
 authors’ own latent text-to-image Flow Matching model, pretrained on
 licensed text–image
-pairs</span><label id="note-86" for="sn-229" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Domingo-Enrich et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.08861v5#S7.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 7 Experiments">§7, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.08861v5#S7.p3" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 7 Experiments">§7, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2409.08861v5#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 7 Experiments, ‘Evaluation results’">§7 (paragraph heading 1), ¶1</a></span></span>,
+pairs</span><label id="note-86" for="sn-230" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-230" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Domingo-Enrich et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.08861v5#S7.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 7 Experiments">§7, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.08861v5#S7.p3" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 7 Experiments">§7, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2409.08861v5#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Domingo-Enrich et al. 2024, Section 7 Experiments, ‘Evaluation results’">§7 (paragraph heading 1), ¶1</a></span></span>,
 with <span class="term"
 data-def="A learned reward model that scores generated images for a prompt, trained on human ratings and rankings of text-to-image outputs."
 tabindex="0">ImageReward</span> as reward, against <span class="claim"
@@ -2934,7 +2960,7 @@ form that RAM and DRL build on.</p>
 memoryless result: under the memoryless schedule, <span class="claim"
 src="2605.10759v2#abstract">the optimal process tilts the clean-endpoint
 distribution towards higher reward and leaves the noising law
-unchanged</span><label id="note-87" for="sn-232" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-232" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bergmeister et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.10759v2#abstract" target="_blank" rel="noopener" title="Bergmeister et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.10759v2#S4.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 4 Reinforce Adjoint Matching, ‘RAM objective’">§4 (paragraph heading 3), ¶2</a></span></span>.
+unchanged</span><label id="note-87" for="sn-233" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bergmeister et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.10759v2#abstract" target="_blank" rel="noopener" title="Bergmeister et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.10759v2#S4.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 4 Reinforce Adjoint Matching, ‘RAM objective’">§4 (paragraph heading 3), ¶2</a></span></span>.
 If the optimum only reweights clean images and keeps the bridge from
 image to noise, training pairs can be produced as in pretraining: <span
 class="claim" src="2605.10759v2#abstract">each RAM step draws a clean
@@ -2959,7 +2985,7 @@ an ODE sample from the model,
 its forward-noised version, and sg a stop-gradient. RAM’s target is
 <span class="claim" src="2605.10759v2#S4.Thmtheorem2.p1">the reference
 tilted by the exponentiated reward with tilt strength
-1</span><label id="note-88" for="sn-235" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-235" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S4.Thmtheorem2.p1" target="_blank" rel="noopener" title="paragraph S4.Thmtheorem2.p1">Bergmeister et al. 2026, Section 4.1 Relating the RAM fixed point to the KL optimum</a></span></span>,
+1</span><label id="note-88" for="sn-236" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-236" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10759v2#S4.Thmtheorem2.p1" target="_blank" rel="noopener" title="paragraph S4.Thmtheorem2.p1">Bergmeister et al. 2026, Section 4.1 Relating the RAM fixed point to the KL optimum</a></span></span>,
 so its
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 stands for
@@ -2973,7 +2999,7 @@ backward adjoint sweeps and no reward
 gradients</span><sup class="sn-ref"><a href="#note-87" title="Bergmeister et al. 2026, abstract">87a</a></sup>.</p>
 <p>This simplification introduces a bias. <span class="claim"
 src="2605.10759v2#S4.p1">RAM drops the path-cost term of the
-adjoint</span><label id="note-89" for="sn-237" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bergmeister et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.10759v2#S4.p1" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 4 Reinforce Adjoint Matching">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.10759v2#S4.SS1.p2" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 4.1 Relating the RAM fixed point to the KL optimum">§4.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.10759v2#S7.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 7 Related Work, ‘Stochastic optimal control and adjoint methods’">§7 (paragraph heading 3), ¶1</a></span></span>:
+adjoint</span><label id="note-89" for="sn-238" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-238" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bergmeister et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.10759v2#S4.p1" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 4 Reinforce Adjoint Matching">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.10759v2#S4.SS1.p2" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 4.1 Relating the RAM fixed point to the KL optimum">§4.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.10759v2#S7.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 7 Related Work, ‘Stochastic optimal control and adjoint methods’">§7 (paragraph heading 3), ¶1</a></span></span>:
 <span class="claim" src="2605.10759v2#S4.p1">the value function splits
 into an endpoint-reward term and an integrated running-cost
 term</span><sup class="sn-ref"><a href="#note-89" title="Bergmeister et al. 2026, Section 4 Reinforce Adjoint Matching">89a</a></sup>,
@@ -2995,7 +3021,7 @@ Its experiments compare against Flow-GRPO, AWM, and DiffusionNFT
 only.</p>
 <p>The headline is that <span class="claim" src="2605.10759v2#S1.p6">RAM
 matches Flow-GRPO’s peak reward in 50×, 48× and 34× fewer training
-steps</span><label id="note-90" for="sn-242" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-242" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bergmeister et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.10759v2#S1.p6" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 1 Introduction">§1, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.10759v2#S6.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Training efficiency’">§6 (paragraph heading 5), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.10759v2#S6.p1" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 6 Text-to-Image Experiments">§6, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.10759v2#S6.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Results’">§6 (paragraph heading 4), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2605.10759v2#S6.T2" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Table 2">Table 2 (§6)</a></span></span>
+steps</span><label id="note-90" for="sn-243" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-243" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bergmeister et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.10759v2#S1.p6" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 1 Introduction">§1, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.10759v2#S6.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Training efficiency’">§6 (paragraph heading 5), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.10759v2#S6.p1" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 6 Text-to-Image Experiments">§6, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.10759v2#S6.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Results’">§6 (paragraph heading 4), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2605.10759v2#S6.T2" target="_blank" rel="noopener" title="Bergmeister et al. 2026, Table 2">Table 2 (§6)</a></span></span>
 on GenEval, OCR, and PickScore. The unit is training steps, and <span
 class="claim" src="2605.10759v2#S6.SS0.SSS0.Px5.p1">per-step cost is
 reported as comparable, 0.66 GPU-hours for RAM against 0.70 for
@@ -3031,7 +3057,7 @@ steering</h3>
 steering <span class="claim" src="2501.06848v5#abstract">runs several
 interacting diffusion processes and resamples them at intermediate steps
 using scores called
-potentials</span><label id="note-91" for="sn-248" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singhal et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.06848v5#abstract" target="_blank" rel="noopener" title="Singhal et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.06848v5#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Singhal et al. 2025, Section 3.3 Feynman-Kac diffusion steering, ‘Sampling from p fk , 0 ptextscfk,0’">§3.3 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.06848v5#S3.SS2.p1" target="_blank" rel="noopener" title="Singhal et al. 2025, Section 3.2 Steering Diffusion Models">§3.2, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2501.06848v5#S3.SS3.p1" target="_blank" rel="noopener" title="Singhal et al. 2025, Section 3.3 Feynman-Kac diffusion steering">§3.3, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2501.06848v5#S1.p4" target="_blank" rel="noopener" title="Singhal et al. 2025, Section 1 Introduction">§1, ¶4</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2501.06848v5#S3.SS3.SSS0.Px4.p3" target="_blank" rel="noopener" title="Singhal et al. 2025, Section 3.3 Feynman-Kac diffusion steering, ‘Choosing intermediate rewards r � ​ ( 𝐱 t ,…">§3.3 (paragraph heading 4), ¶3</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2501.06848v5#S4.T1" target="_blank" rel="noopener" title="Singhal et al. 2025, Table 1">Table 1 (§4)</a></span></span>,
+potentials</span><label id="note-91" for="sn-249" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-249" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singhal et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.06848v5#abstract" target="_blank" rel="noopener" title="Singhal et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.06848v5#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Singhal et al. 2025, Section 3.3 Feynman-Kac diffusion steering, ‘Sampling from p fk , 0 ptextscfk,0’">§3.3 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.06848v5#S3.SS2.p1" target="_blank" rel="noopener" title="Singhal et al. 2025, Section 3.2 Steering Diffusion Models">§3.2, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2501.06848v5#S3.SS3.p1" target="_blank" rel="noopener" title="Singhal et al. 2025, Section 3.3 Feynman-Kac diffusion steering">§3.3, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2501.06848v5#S1.p4" target="_blank" rel="noopener" title="Singhal et al. 2025, Section 1 Introduction">§1, ¶4</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2501.06848v5#S3.SS3.SSS0.Px4.p3" target="_blank" rel="noopener" title="Singhal et al. 2025, Section 3.3 Feynman-Kac diffusion steering, ‘Choosing intermediate rewards r � ​ ( 𝐱 t ,…">§3.3 (paragraph heading 4), ¶3</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2501.06848v5#S4.T1" target="_blank" rel="noopener" title="Singhal et al. 2025, Table 1">Table 1 (§4)</a></span></span>,
 using <span class="claim"
 src="2501.06848v5#S3.SS3.SSS0.Px1.p1">particle-based methods such as
 sequential Monte Carlo
@@ -3075,7 +3101,7 @@ need not come from a preference model. DRL <span class="claim"
 src="2606.19162v1#abstract">trains a discriminator to separate data from
 base-model samples in a pretrained representation space and uses its
 logit as the
-reward</span><label id="note-92" for="sn-257" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-257" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Beltran-Velez et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.19162v1#abstract" target="_blank" rel="noopener" title="Beltran-Velez et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Beltran-Velez et al. 2026, Section 4 Method: Discriminator-Guided RL, ‘From samples to rewards’">§4 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Beltran-Velez et al. 2026, Section 4 Method: Discriminator-Guided RL, ‘The DRL pipeline’">§4 (paragraph heading 3), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2606.19162v1#S5.p1" target="_blank" rel="noopener" title="Beltran-Velez et al. 2026, Section 5 Experiments">§5, ¶1</a></span></span>:
+reward</span><label id="note-92" for="sn-258" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-258" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Beltran-Velez et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.19162v1#abstract" target="_blank" rel="noopener" title="Beltran-Velez et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Beltran-Velez et al. 2026, Section 4 Method: Discriminator-Guided RL, ‘From samples to rewards’">§4 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2606.19162v1#S4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Beltran-Velez et al. 2026, Section 4 Method: Discriminator-Guided RL, ‘The DRL pipeline’">§4 (paragraph heading 3), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2606.19162v1#S5.p1" target="_blank" rel="noopener" title="Beltran-Velez et al. 2026, Section 5 Experiments">§5, ¶1</a></span></span>:
 at unit KL weight, <span class="claim"
 src="2606.19162v1#S4.SS0.SSS0.Px1.p1">setting the tilted optimum equal
 to the data distribution makes the ideal reward the log density
@@ -3111,9 +3137,10 @@ step counts, and group sizes differ, and most results are single runs.
 No study runs the main methods under one compute budget. The few
 controlled comparisons each hold some things fixed and not others. The
 one GPU-hour comparison with repeated runs of the new method reports a
-forward-process recipe about 4.6 times cheaper than Flow-GRPO to the
-same GenEval score, much less than the largest headline factors. This
-section does not rank the methods.</p>
+forward-process recipe reaching the same GenEval score as Flow-GRPO in
+90 against 423 GPU-hours (4.7 by division, 4.6 in the paper’s abstract),
+much less than the largest headline factors. This section does not rank
+the methods.</p>
 </div>
 <h3 id="four-units">Four units</h3>
 <p>A speed-up factor is a ratio of costs, and the cost can be measured
@@ -3134,7 +3161,7 @@ DeFlowCritic’s relative total training time of 0.1× (not a time to a
 reward level), and Flow-GRPO’s own <span class="claim"
 src="2505.05470v5#S5.SS3.SSS0.Px2.p1">4× from going from 40 to 10
 rollout steps, measured without
-KL</span><label id="note-93" for="sn-262" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-262" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S5.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS0.Px2.p1">Liu et al. 2025b, Section 5.3 Analysis, ‘Effect of Denoising Reduction’</a></span></span>.</li>
+KL</span><label id="note-93" for="sn-263" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-263" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.05470v5#S5.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS0.Px2.p1">Liu et al. 2025b, Section 5.3 Analysis, ‘Effect of Denoising Reduction’</a></span></span>.</li>
 <li><em>GPU-hours to a reward level.</em> The closest to a cost. Still
 depends on implementation and hardware. AWM’s 16.5–34.7× (SD3.5-M) and
 Choi et al.’s 4.6×.</li>
@@ -3175,7 +3202,7 @@ step counts.</p>
 <tbody>
 <tr>
 <td>Choi et
-al.<label id="note-94" for="sn-263" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-263" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.04663" target="_blank" rel="noopener" data-title="Rethinking the Design Space of Reinforcement Learning for Diffusion Models: On the Importance of Likelihood Estimation Beyond Loss Design" data-authors="Jaemoo Choi, Yuchen Zhu, Wei Guo, and 6 others">Choi et al. 2026</a>, <em>Rethinking the Design Space of Reinforcement Learning for Diffusion Models: On the Importance of Likelihood Estimation Beyond Loss Design</em></span></span></td>
+al.<label id="note-94" for="sn-264" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-264" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.04663" target="_blank" rel="noopener" data-title="Rethinking the Design Space of Reinforcement Learning for Diffusion Models: On the Importance of Likelihood Estimation Beyond Loss Design" data-authors="Jaemoo Choi, Yuchen Zhu, Wei Guo, and 6 others">Choi et al. 2026</a>, <em>Rethinking the Design Space of Reinforcement Learning for Diffusion Models: On the Importance of Likelihood Estimation Beyond Loss Design</em></span></span></td>
 <td>Flow-GRPO, DiffusionNFT, AWM and their own objectives; SD3.5-M</td>
 <td>estimator and sampler when comparing losses; evaluation with CFG 4.5
 on GenEval and OCR (DrawBench without CFG); 3 runs per method of their
@@ -3199,7 +3226,7 @@ from an official implementation with other settings</td>
 </tr>
 <tr>
 <td>RPO (Routing Policy
-Optimization)<label id="note-95" for="sn-265" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-265" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.22282" target="_blank" rel="noopener" data-title="Routing Policy Optimization for Online Diffusion Reinforcement Learning" data-authors="Qiuhong Shen, Yiding Yang, Yuxin Zhang, and 8 others">Shen et al. 2026</a>, <em>Routing Policy Optimization for Online Diffusion Reinforcement Learning</em></span></span></td>
+Optimization)<label id="note-95" for="sn-266" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-266" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.22282" target="_blank" rel="noopener" data-title="Routing Policy Optimization for Online Diffusion Reinforcement Learning" data-authors="Qiuhong Shen, Yiding Yang, Yuxin Zhang, and 8 others">Shen et al. 2026</a>, <em>Routing Policy Optimization for Online Diffusion Reinforcement Learning</em></span></span></td>
 <td>Flow-GRPO, DanceGRPO, RPO; Wan2.2 video, HPSv3</td>
 <td>generator, reward, measured GPU-hours from logs</td>
 <td>group size, rollout backend, evaluation code, schedule length,
@@ -3216,7 +3243,7 @@ TreeGRPO)</td>
 <td>time per iteration at equal epochs</td>
 </tr>
 <tr>
-<td>Flow-Factory<label id="note-96" for="sn-266" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-266" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.12529" target="_blank" rel="noopener" data-title="Flow-Factory: A Unified Framework for Reinforcement Learning in Flow-Matching Models" data-authors="Bowen Ping, Chengyou Jia, Minnan Luo, and 2 others">Ping et al. 2026</a>, <em>Flow-Factory: A Unified Framework for Reinforcement Learning in Flow-Matching Models</em></span></span></td>
+<td>Flow-Factory<label id="note-96" for="sn-267" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-267" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.12529" target="_blank" rel="noopener" data-title="Flow-Factory: A Unified Framework for Reinforcement Learning in Flow-Matching Models" data-authors="Bowen Ping, Chengyou Jia, Minnan Luo, and 2 others">Ping et al. 2026</a>, <em>Flow-Factory: A Unified Framework for Reinforcement Learning in Flow-Matching Models</em></span></span></td>
 <td>Flow-GRPO, DiffusionNFT, AWM on FLUX.1-dev</td>
 <td>one codebase, one reward</td>
 <td>no compute matching, no final scores</td>
@@ -3224,7 +3251,7 @@ TreeGRPO)</td>
 </tr>
 <tr>
 <td>Survey, Table
-7<label id="note-97" for="sn-267" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-267" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.16275" target="_blank" rel="noopener" data-title="A Survey of Flow Matching in Reinforcement Learning" data-authors="Nabuat Zaman Nahim, Fairoz Nower Khan, Peizhong Ju">Nahim et al. 2026</a>, <em>A Survey of Flow Matching in Reinforcement Learning</em></span></span></td>
+7<label id="note-97" for="sn-268" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-268" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.16275" target="_blank" rel="noopener" data-title="A Survey of Flow Matching in Reinforcement Learning" data-authors="Nabuat Zaman Nahim, Fairoz Nower Khan, Peizhong Ju">Nahim et al. 2026</a>, <em>A Survey of Flow Matching in Reinforcement Learning</em></span></span></td>
 <td>reported numbers of many methods</td>
 <td>none</td>
 <td>numbers from each paper’s own setting</td>
@@ -3246,7 +3273,7 @@ so the loss matters less than the estimator
 (<a class="lec self" href="#likelihoods-from-the-forward-process">§4</a>).
 <span class="claim" src="2602.04663v3#A3.SS0.SSS0.Px6.p1">All methods
 are evaluated on GenEval and OCR with CFG scale
-4.5</span><label id="note-98" for="sn-269" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-269" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Choi et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.04663v3#A3.SS0.SSS0.Px6.p1" target="_blank" rel="noopener" title="Choi et al. 2026, Appendix C Implementation Details, ‘Evaluation Metrics’">Appendix 3 (paragraph heading 6), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.04663v3#S3.T2" target="_blank" rel="noopener" title="Choi et al. 2026, Table 2">Table 2 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.04663v3#A3.T4" target="_blank" rel="noopener" title="Choi et al. 2026, Table 4">Table 4 (Appendix 3)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2602.04663v3#A3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Choi et al. 2026, Appendix C Implementation Details, ‘Other Benchmarks’">Appendix 3 (paragraph heading 4), ¶1</a></span></span>,
+4.5</span><label id="note-98" for="sn-270" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-270" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Choi et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.04663v3#A3.SS0.SSS0.Px6.p1" target="_blank" rel="noopener" title="Choi et al. 2026, Appendix C Implementation Details, ‘Evaluation Metrics’">Appendix 3 (paragraph heading 6), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.04663v3#S3.T2" target="_blank" rel="noopener" title="Choi et al. 2026, Table 2">Table 2 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.04663v3#A3.T4" target="_blank" rel="noopener" title="Choi et al. 2026, Table 4">Table 4 (Appendix 3)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2602.04663v3#A3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Choi et al. 2026, Appendix C Implementation Details, ‘Other Benchmarks’">Appendix 3 (paragraph heading 4), ¶1</a></span></span>,
 their Flow-GRPO score is <span class="claim" src="2602.04663v3#S3.T2">an
 evaluation of the official
 checkpoint</span><sup class="sn-ref"><a href="#note-98" title="Choi et al. 2026, Table 2">98b</a></sup>,
@@ -3275,7 +3302,7 @@ like those of the papers they compare.</li>
 <li><em>Path-space analysis.</em> <span class="claim"
 src="2608.14430v3#S4.SS1.SSS0.Px1.p1">CFG is disabled in training and
 evaluation for fair
-comparison</span><label id="note-99" for="sn-277" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-277" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 4.1 Settings, ‘Setup’">§4.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.14430v3#S4.SS3.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 4.3 Comparison with Prior Works">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.14430v3#S4.F3" target="_blank" rel="noopener" title="Xu et al. 2026b, Figure 3">Figure 3 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2608.14430v3#A7.SS3.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, G.3 Robustness across random seeds">Appendix 7.3, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2608.14430v3#S4.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 4.2 A Mapping between the Value-Gradient Estimator and Its Optimal Weight, ‘Off-p…">§4.2 (paragraph heading 2), ¶1</a></span></span>.
+comparison</span><label id="note-99" for="sn-278" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-278" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.14430v3#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 4.1 Settings, ‘Setup’">§4.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.14430v3#S4.SS3.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 4.3 Comparison with Prior Works">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.14430v3#S4.F3" target="_blank" rel="noopener" title="Xu et al. 2026b, Figure 3">Figure 3 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2608.14430v3#A7.SS3.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, G.3 Robustness across random seeds">Appendix 7.3, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2608.14430v3#S4.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Xu et al. 2026b, Section 4.2 A Mapping between the Value-Gradient Estimator and Its Optimal Weight, ‘Off-p…">§4.2 (paragraph heading 2), ¶1</a></span></span>.
 On OCR the authors report <span class="claim"
 src="2608.14430v3#S4.SS3.p1">2× faster convergence than AWM and 3×
 faster than
@@ -3312,7 +3339,7 @@ another</span><sup class="sn-ref"><a href="#note-99" title="Xu et al. 2026b, Se
 Flow-GRPO and DanceGRPO on the same generator: <span class="claim"
 src="2610.22282v2#A4.T5">102.3 GPU-hours to step 50 for DanceGRPO, 93.1
 for Flow-GRPO, 25.4 for
-RPO</span><label id="note-100" for="sn-285" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-285" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shen et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.22282v2#A4.T5" target="_blank" rel="noopener" title="Shen et al. 2026, Table 5">Table 5 (Appendix 4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Shen et al. 2026, Appendix D Evaluation protocols, ‘Comparison with DanceGRPO’">Appendix 4 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Shen et al. 2026, Appendix D Evaluation protocols, ‘Wan2.2 dense probe’">Appendix 4 (paragraph heading 1), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2610.22282v2#A4.T4" target="_blank" rel="noopener" title="Shen et al. 2026, Table 4">Table 4 (Appendix 4)</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Shen et al. 2026, Appendix D Evaluation protocols, ‘Full training schedules’">Appendix 4 (paragraph heading 3), ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2610.22282v2#S6.p2" target="_blank" rel="noopener" title="Shen et al. 2026, Section 6 Discussion and limitations">§6, ¶2</a></span></span>.
+RPO</span><label id="note-100" for="sn-286" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-286" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shen et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.22282v2#A4.T5" target="_blank" rel="noopener" title="Shen et al. 2026, Table 5">Table 5 (Appendix 4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Shen et al. 2026, Appendix D Evaluation protocols, ‘Comparison with DanceGRPO’">Appendix 4 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Shen et al. 2026, Appendix D Evaluation protocols, ‘Wan2.2 dense probe’">Appendix 4 (paragraph heading 1), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2610.22282v2#A4.T4" target="_blank" rel="noopener" title="Shen et al. 2026, Table 4">Table 4 (Appendix 4)</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2610.22282v2#A4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Shen et al. 2026, Appendix D Evaluation protocols, ‘Full training schedules’">Appendix 4 (paragraph heading 3), ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2610.22282v2#S6.p2" target="_blank" rel="noopener" title="Shen et al. 2026, Section 6 Discussion and limitations">§6, ¶2</a></span></span>.
 The authors list the confounds themselves, beginning with <span
 class="claim" src="2610.22282v2#A4.SS0.SSS0.Px2.p1">DanceGRPO as
 full-model GRPO with G = 8 and an SDE sampler against RPO’s single
@@ -3345,7 +3372,7 @@ epochs, not cost to a reward.</li>
 <li><em>Flow-Factory</em> states that <span class="claim"
 src="2602.12529v3#S3.p1">all algorithms share the same model adapter and
 reward
-interfaces</span><label id="note-101" for="sn-292" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-292" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ping et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.12529v3#S3.p1" target="_blank" rel="noopener" title="Ping et al. 2026, Section 3 Supported Algorithms">§3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.12529v3#S4.SS2.p1" target="_blank" rel="noopener" title="Ping et al. 2026, Section 4.2 Reproduction of Published Results">§4.2, ¶1</a></span></span>,
+interfaces</span><label id="note-101" for="sn-293" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-293" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ping et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.12529v3#S3.p1" target="_blank" rel="noopener" title="Ping et al. 2026, Section 3 Supported Algorithms">§3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.12529v3#S4.SS2.p1" target="_blank" rel="noopener" title="Ping et al. 2026, Section 4.2 Reproduction of Published Results">§4.2, ¶1</a></span></span>,
 and its experiments <span class="claim"
 src="2602.12529v3#S4.SS2.p1">replicate the three algorithms’ training to
 verify implementation
@@ -3355,7 +3382,7 @@ codebase in which one could be run.</li>
 <li><em>The survey’s Table 7</em> lists reported numbers on SD3.5-M with
 the caveat that <span class="claim" src="2610.16275v2#S10.T7">all
 numbers are taken from the respective original
-papers</span><label id="note-102" for="sn-294" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-294" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Nahim et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.16275v2#S10.T7" target="_blank" rel="noopener" title="Nahim et al. 2026, Table 7">Table 7 (§10)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.16275v2#S10.SS5.SSS0.Px4.p1" target="_blank" rel="noopener" title="Nahim et al. 2026, Section 10.5 Summary of Trade-offs and Empirical Comparisons, ‘Reading Table 7’">§10.5 (paragraph heading 4), ¶1</a></span></span>,
+papers</span><label id="note-102" for="sn-295" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-295" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Nahim et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.16275v2#S10.T7" target="_blank" rel="noopener" title="Nahim et al. 2026, Table 7">Table 7 (§10)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.16275v2#S10.SS5.SSS0.Px4.p1" target="_blank" rel="noopener" title="Nahim et al. 2026, Section 10.5 Summary of Trade-offs and Empirical Comparisons, ‘Reading Table 7’">§10.5 (paragraph heading 4), ¶1</a></span></span>,
 not reproduced under identical evaluation conditions, so <span
 class="claim" src="2610.16275v2#S10.SS5.SSS0.Px4.p1">cross-row
 comparisons should be treated as indicative rather than
@@ -3367,7 +3394,7 @@ each changes the unit, the baseline, or the guidance.</p>
 <ul>
 <li>DiffusionNFT’s <span class="claim" src="2509.16117v2#S4.SS3.p1">3×
 to 25× higher efficiency is in wall-clock
-time</span><label id="note-103" for="sn-296" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-296" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16117v2#S4.SS3.p1" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 4.3 Head-to-Head Comparison">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16117v2#abstract" target="_blank" rel="noopener" title="Zheng et al. 2025a, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.16117v2#S4.T1" target="_blank" rel="noopener" title="Zheng et al. 2025a, Table 1">Table 1 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2509.16117v2#A4.T2" target="_blank" rel="noopener" title="Zheng et al. 2025a, Table 2">Table 2 (Appendix 4)</a></span></span>.
+time</span><label id="note-103" for="sn-297" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-297" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16117v2#S4.SS3.p1" target="_blank" rel="noopener" title="Zheng et al. 2025a, Section 4.3 Head-to-Head Comparison">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16117v2#abstract" target="_blank" rel="noopener" title="Zheng et al. 2025a, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.16117v2#S4.T1" target="_blank" rel="noopener" title="Zheng et al. 2025a, Table 1">Table 1 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2509.16117v2#A4.T2" target="_blank" rel="noopener" title="Zheng et al. 2025a, Table 2">Table 2 (Appendix 4)</a></span></span>.
 The abstract’s comparison, <span class="claim"
 src="2509.16117v2#abstract">GenEval 0.98 within 1k steps against
 FlowGRPO’s 0.95 with over 5k steps and
@@ -3383,7 +3410,7 @@ and <span class="claim" src="2509.16117v2#A4.T2">DiffusionNFT 0.98 at
 <li>AWM’s factors are in GPU-hours, <span class="claim"
 src="2509.25050v2#S4.SS1.p3">up to 34.67× on SD3.5M PickScore and 6.82×
 on FLUX
-PickScore</span><label id="note-104" for="sn-301" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-301" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xue et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.25050v2#S4.SS1.p3" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 4.1 Main Results">§4.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.25050v2#S4.SS1.p1" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 4.1 Main Results">§4.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.25050v2#S1.F1" target="_blank" rel="noopener" title="Xue et al. 2025b, Figure 1">Figure 1 (§1)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2509.25050v2#A5.T4" target="_blank" rel="noopener" title="Xue et al. 2025b, Table 4">Table 4 (Appendix 5)</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2509.25050v2#S3.T1" target="_blank" rel="noopener" title="Xue et al. 2025b, Table 1">Table 1 (§3)</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2509.25050v2#S3.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 3 Advantage Weighted Matching, ‘Alignment with Pretraining’">§3 (paragraph heading 5), ¶1</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2509.25050v2#A6.SS1.p3" target="_blank" rel="noopener" title="Xue et al. 2025b, F.1 Experiment Settings">Appendix 6.1, ¶3</a>; <span class="pl">h</span> <a href="https://arxiv.org/html/2509.25050v2#A6.SS1.p2" target="_blank" rel="noopener" title="Xue et al. 2025b, F.1 Experiment Settings">Appendix 6.1, ¶2</a></span></span>.
+PickScore</span><label id="note-104" for="sn-302" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-302" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xue et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.25050v2#S4.SS1.p3" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 4.1 Main Results">§4.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.25050v2#S4.SS1.p1" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 4.1 Main Results">§4.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.25050v2#S1.F1" target="_blank" rel="noopener" title="Xue et al. 2025b, Figure 1">Figure 1 (§1)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2509.25050v2#A5.T4" target="_blank" rel="noopener" title="Xue et al. 2025b, Table 4">Table 4 (Appendix 5)</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2509.25050v2#S3.T1" target="_blank" rel="noopener" title="Xue et al. 2025b, Table 1">Table 1 (§3)</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2509.25050v2#S3.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="Xue et al. 2025b, Section 3 Advantage Weighted Matching, ‘Alignment with Pretraining’">§3 (paragraph heading 5), ¶1</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2509.25050v2#A6.SS1.p3" target="_blank" rel="noopener" title="Xue et al. 2025b, F.1 Experiment Settings">Appendix 6.1, ¶3</a>; <span class="pl">h</span> <a href="https://arxiv.org/html/2509.25050v2#A6.SS1.p2" target="_blank" rel="noopener" title="Xue et al. 2025b, F.1 Experiment Settings">Appendix 6.1, ¶2</a></span></span>.
 On GenEval <span class="claim"
 src="2509.25050v2#S4.SS1.p1">16.54×</span><sup class="sn-ref"><a href="#note-104" title="Xue et al. 2025b, Section 4.1 Main Results">104b</a></sup>,
 while <span class="claim" src="2509.25050v2#S1.F1">the paper’s opening
@@ -3542,8 +3569,8 @@ Speed-ups are reported in steps, per-iteration time, wall-clock, and
 GPU-hours, against baselines that are sometimes copied and often run
 with different guidance. The one GPU-hour comparison of a
 forward-process method with Flow-GRPO that repeats the new method’s runs
-reports about 4.6×. No equal-compute study of the main methods
-exists.</li>
+reports 90 against 423 GPU-hours (4.7× by division, 4.6× in the paper’s
+abstract). No equal-compute study of the main methods exists.</li>
 </ul>
 <details class="deep" id="checklist-for-reported-speed-ups"><summary>Checklist for reported speed-ups <span class="lvl-tag">Research level</span></summary>
 <p>The comparisons in this lecture suggest a short list of questions for
@@ -3721,12 +3748,15 @@ towards the mirror image of that target about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><annotation encoding="application/x-tex">v^{\text{old}}</annotation></semantics></math>,
 away from it. Without the negative branch, every image keeps a weight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r \ge 0</annotation></semantics></math>
-and none is pushed away. At one noisy state the minimiser then points
-the same way as that of the full loss, only rescaled by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(2\,\mathbb E[r])</annotation></semantics></math>
-(<a class="lec self" href="#likelihoods-from-the-forward-process">§4</a>),
-so the loss alone does not explain the collapse the authors report, and
-the paper gives no mechanism.</li>
+and none is pushed away. At the base model the minimiser’s shift then
+points the same way as that of the full loss, scaled by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(2\,\mathbb E[r\mid x_t])</annotation></semantics></math>
+(larger where reward is rare), and away from the base model the full
+loss has an extra term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>v</mi><mo>−</mo><msup><mi>v</mi><mtext mathvariant="normal">old</mtext></msup><mo>∣</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">-\mathbb E[v - v^{\text{old}}\mid x_t]/\beta</annotation></semantics></math>
+(<a class="lec self" href="#likelihoods-from-the-forward-process">§4</a>).
+The authors report that rewards then collapse, and the paper gives no
+mechanism.</li>
 <li>With an ODE, each initial noise determines one image, so the optimal
 path law with the start fixed can only reweight the one path from each
 start relative to itself: nothing changes. The memoryless schedule is
@@ -3748,12 +3778,12 @@ window receive no update in that iteration.</li>
 <h2>10. Further reading</h2>
 <ul>
 <li>Liu et al.,
-<em>Flow-GRPO</em><label id="note-105" for="sn-313" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-313" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.05470" target="_blank" rel="noopener" data-title="Flow-GRPO: Training Flow Matching Models via Online RL" data-authors="Jie Liu, Gongye Liu, Jiajun Liang, and 6 others">Liu et al. 2025b</a>, <em>Flow-GRPO: Training Flow Matching Models via Online RL</em></span></span>:
+<em>Flow-GRPO</em><label id="note-105" for="sn-314" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-314" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.05470" target="_blank" rel="noopener" data-title="Flow-GRPO: Training Flow Matching Models via Online RL" data-authors="Jie Liu, Gongye Liu, Jiajun Liang, and 6 others">Liu et al. 2025b</a>, <em>Flow-GRPO: Training Flow Matching Models via Online RL</em></span></span>:
 the recipe every method here modifies. Read
 <a class="lec self" href="#likelihoods-from-the-forward-process">§4</a>
 for the SDE step and its Gaussian likelihood.</li>
 <li>He et al.,
-<em>TempFlow-GRPO</em><label id="note-106" for="sn-314" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-314" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2508.04324" target="_blank" rel="noopener" data-title="TempFlow-GRPO: When Timing Matters for GRPO in Flow Models" data-authors="Xiaoxuan He, Siming Fu, Yuke Zhao, and 5 others">He et al. 2025a</a>, <em>TempFlow-GRPO: When Timing Matters for GRPO in Flow Models</em></span></span>:
+<em>TempFlow-GRPO</em><label id="note-106" for="sn-315" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-315" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2508.04324" target="_blank" rel="noopener" data-title="TempFlow-GRPO: When Timing Matters for GRPO in Flow Models" data-authors="Xiaoxuan He, Siming Fu, Yuke Zhao, and 5 others">He et al. 2025a</a>, <em>TempFlow-GRPO: When Timing Matters for GRPO in Flow Models</em></span></span>:
 the clearest statement of the credit problem and of the per-step scale
 factor, with a branching design that is easy to reproduce.</li>
 <li>Wang et al.,
@@ -3769,7 +3799,7 @@ analysis<sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72<
 places per-step and forward-process updates under one estimator and
 measures their variance.</li>
 <li>Domingo-Enrich et al., <em>Adjoint
-Matching</em><label id="note-107" for="sn-318" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-318" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2409.08861" target="_blank" rel="noopener" data-title="Adjoint Matching: Fine-tuning Flow and Diffusion Generative Models with Memoryless Stochastic Optimal Control" data-authors="Carles Domingo-Enrich, Michal Drozdzal, Brian Karrer, Ricky T. Q. Chen">Domingo-Enrich et al. 2024</a>, <em>Adjoint Matching: Fine-tuning Flow and Diffusion Generative Models with Memoryless Stochastic Optimal Control</em></span></span>:
+Matching</em><label id="note-107" for="sn-319" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-319" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2409.08861" target="_blank" rel="noopener" data-title="Adjoint Matching: Fine-tuning Flow and Diffusion Generative Models with Memoryless Stochastic Optimal Control" data-authors="Carles Domingo-Enrich, Michal Drozdzal, Brian Karrer, Ricky T. Q. Chen">Domingo-Enrich et al. 2024</a>, <em>Adjoint Matching: Fine-tuning Flow and Diffusion Generative Models with Memoryless Stochastic Optimal Control</em></span></span>:
 the control view, including why the memoryless schedule is needed.</li>
 </ul>
 </section>
@@ -3919,6 +3949,6 @@ the control view, including why the memoryless schedule is needed.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.14 · 2026-12-10 · 303 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Draft 0.18, not yet approved · 2026-12-10 · 304 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

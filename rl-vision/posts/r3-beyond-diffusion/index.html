@@ -436,7 +436,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Beyond diffusion</h1>
 <p class="subtitle">reinforcement learning for visual-token generators, rewards without language, and perception</p>
-<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Draft 0.14, not yet approved. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>R1
 (<a class="lec" href="../r1-diffusion-flow-policies/index.html" title="Lecture 1">Diffusion and flow models as policies</a>)
 introduces the policy gradient, PPO’s clipped ratio, GRPO’s
@@ -624,7 +624,7 @@ loss</span><sup class="sn-ref"><a href="#note-1" title="Shao et al. 2024, Secti
 rather than folding it into the reward.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mtext mathvariant="normal">ref</mtext></msub><annotation encoding="application/x-tex">\pi_{\text{ref}}</annotation></semantics></math>
 is the <span class="term"
-data-def="A frozen copy of the model at the start of RL fine-tuning (usually the supervised or pretrained model). A penalty on the divergence from it keeps the trained model from drifting into outputs the reward was not designed for."
+data-def="The fixed policy that the KL penalty of RL fine-tuning is measured against: the base model, a supervised model, or an earlier checkpoint. A penalty on the divergence from it keeps the trained model from drifting into outputs the reward was not designed for."
 tabindex="0">reference model</span>, usually the starting checkpoint.
 Two properties matter below. A group in which all rewards are equal has
 zero standard deviation and, by convention, zero advantage: it
@@ -952,9 +952,10 @@ keep the class-conditional LlamaGen setting and add a reward that looks
 at the distribution. They argue that <span class="claim"
 src="2603.23086v2#S3.SS2.p3">per-image terms, however, cannot enforce
 that the distribution of generated images matches the target data
-distribution</span><label id="note-22" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Baran et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.23086v2#S3.SS2.p3" target="_blank" rel="noopener" title="Baran et al. 2026, Section 3.2 Instance-level and Distribution-level Rewards">§3.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.23086v2#S3.SS2.p4" target="_blank" rel="noopener" title="Baran et al. 2026, Section 3.2 Instance-level and Distribution-level Rewards">§3.2, ¶4</a></span></span>.
-Their distribution term is a leave-one-out FID. FID is approximated with
-diagonal covariance, <span class="claim"
+distribution</span><label id="note-22" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Baran et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.23086v2#S3.SS2.p3" target="_blank" rel="noopener" title="Baran et al. 2026, Section 3.2 Instance-level and Distribution-level Rewards">§3.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.23086v2#S3.SS2.p4" target="_blank" rel="noopener" title="Baran et al. 2026, Section 3.2 Instance-level and Distribution-level Rewards">§3.2, ¶4</a></span></span>
+(<a class="lec self" href="#reinforcement-learning-with-no-language-at-all">§6</a>
+qualifies this, DRL). Their distribution term is a leave-one-out FID.
+FID is approximated with diagonal covariance, <span class="claim"
 src="2603.23086v2#S3.SS2.p3">using diagonal covariance for compute
 efficiency</span><sup class="sn-ref"><a href="#note-22" title="Baran et al. 2026, Section 3.2 Instance-level and Distribution-level Rewards">22a</a></sup>,
 so it needs only the mean and per-dimension standard deviation of the
@@ -1008,8 +1009,9 @@ With <span class="claim" src="2603.23086v2#Pt0.A4.T14">the clip at
 0.2</span><sup class="sn-ref"><a href="#note-23" title="Baran et al. 2026, Table 14">23c</a></sup>,
 it leaves the clip range once the per-token ratios of a 256-token image
 differ from 1 by about 0.07% on average in one direction (ours:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>1.0007</mn><mn>256</mn></msup><mo>≈</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">1.0007^{256} \approx 1.2</annotation></semantics></math>).
-The <span class="claim" src="2603.23086v2#Pt0.A4.T14">KL weight is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>1.0007</mn><mn>256</mn></msup><mo>≈</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">1.0007^{256} \approx 1.2</annotation></semantics></math>.
+For LlamaGen-XL’s 576 tokens, about 0.03%). The <span class="claim"
+src="2603.23086v2#Pt0.A4.T14">KL weight is
 3.0</span><sup class="sn-ref"><a href="#note-23" title="Baran et al. 2026, Table 14">23c</a></sup>,
 and an adaptive entropy bonus aims at a <span class="claim"
 src="2603.23086v2#Pt0.A4.p2">target 10% above the pretrained model’s
@@ -1070,10 +1072,11 @@ coverage.</p>
 LlamaGen, rewards token predictions by how well they reconstruct a real
 image. It uses <span class="term"
 data-def="Training a sequence model by feeding it the true previous tokens at every position and asking it to predict the next one, rather than feeding back its own predictions."
-tabindex="0">teacher forcing</span>: each token is predicted from the
-real image’s earlier tokens rather than from the model’s own samples, so
-its update sits between GRPO and supervised fine-tuning. Its group is
-<span class="claim" src="2512.19680v1#S5.SS1.p2">eight samples per real
+tabindex="0">teacher forcing</span>: each token is predicted from a
+noised copy of the real image’s earlier tokens rather than from the
+model’s own samples, so its update sits between GRPO and supervised
+fine-tuning. Its group is <span class="claim"
+src="2512.19680v1#S5.SS1.p2">eight samples per real
 image</span><label id="note-26" for="sn-77" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liao et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.19680v1#S5.SS1.p2" target="_blank" rel="noopener" title="Liao et al. 2025, Section 5.1 Experimental Setup">§5.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.19680v1#S1.F2" target="_blank" rel="noopener" title="Liao et al. 2025, Figure 2">Figure 2 (§1)</a></span></span>,
 drawn after it <span class="claim" src="2512.19680v1#S1.F2">adds context
 noise</span><sup class="sn-ref"><a href="#note-26" title="Liao et al. 2025, Figure 2">26b</a></sup>
@@ -1095,8 +1098,8 @@ improvement in evaluation FID is partly an improvement in the training
 reward. The text calls the reference moments pre-computed but does not
 say from which images. VA-π, also on LlamaGen, uses a third kind of
 reward without language: under teacher forcing on a real image (each
-token is predicted from the real image’s earlier tokens rather than from
-the model’s own samples), <span class="claim"
+token is predicted from a noised copy of the real image’s earlier tokens
+rather than from the model’s own samples), <span class="claim"
 src="2512.19680v1#abstract">the reward is measured by how well the
 predicted token sequences can reconstruct the original
 image</span><label id="note-27" for="sn-79" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liao et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.19680v1#abstract" target="_blank" rel="noopener" title="Liao et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.19680v1#S4.SS3.p2" target="_blank" rel="noopener" title="Liao et al. 2025, Section 4.3 Learning with Reconstruction Reward">§4.3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2512.19680v1#S4.T2" target="_blank" rel="noopener" title="Liao et al. 2025, Table 2">Table 2 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2512.19680v1#S3.T1" target="_blank" rel="noopener" title="Liao et al. 2025, Table 1">Table 1 (§3)</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2512.19680v1#S5.SS3.p1" target="_blank" rel="noopener" title="Liao et al. 2025, Section 5.3 Main Results on Text-to-Image Generation">§5.3, ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2512.19680v1#S5.SS4.p2" target="_blank" rel="noopener" title="Liao et al. 2025, Section 5.4 Ablation Study">§5.4, ¶2</a></span></span>,
@@ -1203,12 +1206,12 @@ problems follow. First, many tokens are the same or nearly the same
 across a group: images for “a red car on a road” share sky and road. A
 shared token receives a positive push from the good images and a
 negative push from the bad ones. Because a group’s advantages sum to
-zero, these cancel exactly when the token and all earlier tokens are the
-same in every image, and only on average otherwise. Second, only the
-token actually sampled gets credit, even when a neighbouring codebook
-entry would have decoded to almost the same patch. The three methods
-below each address one of these and keep the GRPO objective of the
-background section. GCPO and STAGE change
+zero, these cancel exactly, for the unclipped gradient, when the token
+and all earlier tokens are the same in every image, and only on average
+otherwise. Second, only the token actually sampled gets credit, even
+when a neighbouring codebook entry would have decoded to almost the same
+patch. The three methods below each address one of these and keep the
+GRPO objective of the background section. GCPO and STAGE change
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">A_{i,t}</annotation></semantics></math>
 or multiply it by a weight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">w_{i,t}</annotation></semantics></math>
@@ -1255,9 +1258,9 @@ and the clip range is
 1</span><sup class="sn-ref"><a href="#note-32" title="Zhang et al. 2025b, Table 4">32e</a></sup>).
 So
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>t</mi></msub><annotation encoding="application/x-tex">w_t</annotation></semantics></math>
-is signed. As printed, it is zero while the policy equals the reference,
-and <span class="claim" src="2509.22485v1#S4.SS4.p1">the reference model
-itself serves as the starting point for
+is signed. As printed, it is zero while the policy equals the reference
+(ours), and <span class="claim" src="2509.22485v1#S4.SS4.p1">the
+reference model itself serves as the starting point for
 training</span><sup class="sn-ref"><a href="#note-32" title="Zhang et al. 2025b, Section 4.4 Dynamic advantage weight">32f</a></sup>.
 Negative values reverse the advantage. The paper does not say how this
 is handled, so the implementation presumably differs from the printed
@@ -1305,10 +1308,15 @@ where <span class="claim" src="2509.25027v1#S3.SS2.p7">Norm rescales
 from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1,1]</annotation></semantics></math>
 to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1]</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-34" title="Ma et al. 2025b, Section 3.2 Advantage &amp;amp; KL Reweight">34c</a></sup>.
-<span class="claim" src="2509.25027v1#S3.SS2.p8">Tokens similar to
-opposite-advantage tokens are down-weighted to avoid contradictory
-gradients, while less similar tokens are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1]</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-34" title="Ma et al. 2025b, Section 3.2 Advantage &amp;amp; KL Reweight">34c</a></sup>
+(as printed.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi></mrow></mrow><annotation encoding="application/x-tex">1-\mathrm{Sim}</annotation></semantics></math>
+lies in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,2]</annotation></semantics></math>,
+so the exact mapping is unclear). <span class="claim"
+src="2509.25027v1#S3.SS2.p8">Tokens similar to opposite-advantage tokens
+are down-weighted to avoid contradictory gradients, while less similar
+tokens are
 amplified</span><sup class="sn-ref"><a href="#note-34" title="Ma et al. 2025b, Section 3.2 Advantage &amp;amp; KL Reweight">34d</a></sup>.
 The per-token KL weight is raised by the same similarity, so shared
 tokens are held closer to the reference.</p>
@@ -1849,8 +1857,8 @@ language-based rewards</h3>
 <p>A reward that agrees with people only somewhat more often than chance
 can still drive GRPO if it orders a group roughly correctly and its
 spacing is sensible. GRPO uses the standardised reward values, not their
-ranks, so a rescaling that keeps the order still changes the advantages
-(Mask-GRPO’s argument in
+ranks, so a non-linear rescaling that keeps the order still changes the
+advantages (a positive affine one does not) (Mask-GRPO’s argument in
 <a class="lec self" href="#masked-and-hybrid-generators">§3</a> is that
 a reward capturing the relative trend suffices). But disagreement with
 people is room for the policy to improve the reward without improving
@@ -2086,12 +2094,13 @@ the future looks predictable from the past, and a real recorded frame
 can be compared with the generated one. These rewards contain no
 language, and the gains on the checked property are large: action
 following in Minecraft rises by up to 11 F1 points, camera-path
-translation errors fall by 15 to 63% (rotation error rose in one case).
-But most of the video generators are text-to-video models, several of
-the methods are offline (preference pairs or best-of-N rather than
-online RL), and the rewards share one weakness: they cannot see what
-their checking model does not measure, and geometry rewards are easiest
-to satisfy with less motion.</p>
+translation errors fall by up to 63% (15% for CamVerse), though
+GrndCtrl’s rotation error rose in several settings and its translation
+error in one. But most of the video generators are text-to-video models,
+several of the methods are offline (preference pairs or best-of-N rather
+than online RL), and the rewards share one weakness: they cannot see
+what their checking model does not measure, and geometry rewards are
+easiest to satisfy with less motion.</p>
 </div>
 <h3 id="geometry-and-pose-estimators">Geometry and pose estimators</h3>
 <p>Feed-forward 3D models predict camera poses, depth, and point maps
@@ -2346,7 +2355,8 @@ has variance
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\eta = (1-a)/(A-1)</annotation></semantics></math>
 the chance of a false match. At
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">a = 0.9</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">a = 0.9</annotation></semantics></math>
+(close to VPT’s 0.906),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">A = 8</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">n = 16</annotation></semantics></math>,
 and
@@ -2645,11 +2655,11 @@ times the log-ratio, ours.) This reward is per image, so Baran et al.’s
 statement in
 <a class="lec self" href="#grpo-for-autoregressive-image-generators">§1</a>
 that per-image terms cannot enforce the target distribution holds for
-fixed quality scores such as CLIP and HPSv2, not for a density-ratio
-reward under KL regularisation. Restricting the discriminator to an
-encoder’s features means that <span class="claim"
-src="2606.19162v1#S4.SS0.SSS0.Px2.p2">DRL will generally never be able
-to target
+quality scores that do not encode the data density, such as CLIP and
+HPSv2, not for a density-ratio reward under KL regularisation.
+Restricting the discriminator to an encoder’s features means that <span
+class="claim" src="2606.19162v1#S4.SS0.SSS0.Px2.p2">DRL will generally
+never be able to target
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
 exactly</span><sup class="sn-ref"><a href="#note-104" title="Beltran-Velez et al. 2026, Section 4 Method: Discriminator-Guided RL, ‘Using representations’">104c</a></sup>.
 It matches the data only in what the encoder sees. Without guidance, FID
@@ -2802,11 +2812,11 @@ disappear when
 equals the reward’s slope 0.6. Simplification: one scalar stands for a
 whole video, and the quadratic stands for the KL penalty.</p>
 </div>
-<p>These rewards check that a video shows one rigid scene, and the
-cheapest rigid scene is one in which nothing moves, neither the camera
-nor the objects: every frame then agrees with every other. A video
-predictor also finds a still future easy to predict. The papers report
-the consequence directly.</p>
+<p>These rewards check that the static part of a video is consistent
+across views, and the cheapest such video is one in which nothing moves,
+neither the camera nor the objects: every frame then agrees with every
+other. A video predictor also finds a still future easy to predict. The
+papers report the consequence directly.</p>
 <ul>
 <li>VIGOR: <span class="claim" src="2603.16271v3#S6.SS5.SSSx1.p1">the
 geometry reward inherently favours static
@@ -3099,7 +3109,7 @@ and read from a lookup table.</li>
 GRPO-RM makes the “group” the set of all classes: <span class="claim"
 src="2511.15256v1#S3.SS2.p2">the input image can be treated as a
 question asking about its class, and the whole set of
-categories</span><label id="note-128" for="sn-396" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-396" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xu et al. 2025c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.15256v1#S3.SS2.p2" target="_blank" rel="noopener" title="Xu et al. 2025c, Section 3.2 Outputs Sampling for Single Input">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.15256v1#S4.T6" target="_blank" rel="noopener" title="Xu et al. 2025c, Table 6">Table 6 (§4)</a></span></span>
+categories</span><label id="note-128" for="sn-396" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-396" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xu et al. 2025c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.15256v1#S3.SS2.p2" target="_blank" rel="noopener" title="Xu et al. 2025c, Section 3.2 Outputs Sampling for Single Input">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.15256v1#S4.T6" target="_blank" rel="noopener" title="Xu et al. 2025c, Table 6">Table 6 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2511.15256v1#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Xu et al. 2025c, Section 4.3 Performance Analysis (Q1), ‘Image Classification’">§4.3 (paragraph heading 1), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2511.15256v1#S4.T3" target="_blank" rel="noopener" title="Xu et al. 2025c, Table 3">Table 3 (§4)</a></span></span>
 as the responses, with a reward from the label. Nothing is sampled, and
 on ImageNet <span class="claim" src="2511.15256v1#S4.T6">the
 accuracy-only
@@ -3108,60 +3118,61 @@ scores higher than the full method. On Tiny-ImageNet the full method is
 higher (<span class="claim" src="2511.15256v1#S4.T6">65.96 against
 62.16</span><sup class="sn-ref"><a href="#note-128" title="Xu et al. 2025c, Table 6">128b</a></sup>,
 3.8 points), as it is on STL-10 and VOC. Against standard fine-tuning,
-<span class="claim"
-src="2511.15256v1#S4.SS3.SSS0.Px1.p1 2511.15256v1#S4.T3">GRPO-RM gains
-7.29 points of softmax-regression accuracy on Tiny-ImageNet (58.67 →
-65.96)</span><label id="note-129" for="sn-399" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-399" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.15256v1#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px1.p1">Xu et al. 2025c, Section 4.3 Performance Analysis (Q1), ‘Image Classification’</a>; <a href="https://arxiv.org/html/2511.15256v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Xu et al. 2025c, Table 3</a></span></span>.
+<span class="claim" src="2511.15256v1#S4.SS3.SSS0.Px1.p1">GRPO-RM gains
+7.29 points of softmax-regression accuracy on
+Tiny-ImageNet</span><sup class="sn-ref"><a href="#note-128" title="Xu et al. 2025c, Section 4.3 Performance Analysis (Q1), ‘Image Classification’">128c</a></sup>
+<span class="claim" src="2511.15256v1#S4.T3">(58.67 →
+65.96)</span><sup class="sn-ref"><a href="#note-128" title="Xu et al. 2025c, Table 3">128d</a></sup>.
 The accuracy-only reward lies about half way between the two (62.16).
 DINO-R1 scores every detection query by its matching cost, <span
 class="claim"
-src="2505.24025v2#S3.SS3.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mi>−</mi><msub><mi>γ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">r_i = -\gamma_i</annotation></semantics></math></span><label id="note-130" for="sn-400" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-400" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pan et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.24025v2#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Pan et al. 2025b, Section 3.3 Group Relative Query Optimization, ‘Query-level relative reward’">§3.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.24025v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Pan et al. 2025b, Section 4.2 Main Results, ‘Out-of-domain detection on COCO and LVIS’">§4.2 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2505.24025v2#S4.T1" target="_blank" rel="noopener" title="Pan et al. 2025b, Table 1">Table 1 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2505.24025v2#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Pan et al. 2025b, Section 3.2 VIS-G-DINO, ‘Semantic Alignment and Prompt Sampling’">§3.2 (paragraph heading 2), ¶1</a></span></span>,
+src="2505.24025v2#S3.SS3.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mi>−</mi><msub><mi>γ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">r_i = -\gamma_i</annotation></semantics></math></span><label id="note-129" for="sn-401" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-401" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pan et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.24025v2#S3.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Pan et al. 2025b, Section 3.3 Group Relative Query Optimization, ‘Query-level relative reward’">§3.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.24025v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Pan et al. 2025b, Section 4.2 Main Results, ‘Out-of-domain detection on COCO and LVIS’">§4.2 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2505.24025v2#S4.T1" target="_blank" rel="noopener" title="Pan et al. 2025b, Table 1">Table 1 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2505.24025v2#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Pan et al. 2025b, Section 3.2 VIS-G-DINO, ‘Semantic Alignment and Prompt Sampling’">§3.2 (paragraph heading 2), ¶1</a></span></span>,
 normalises across queries, and applies the loss to these advantages
 directly. It improves zero-shot COCO <span class="claim"
 src="2505.24025v2#S4.SS2.SSS0.Px1.p1">from 19.9 to
-24.0</span><sup class="sn-ref"><a href="#note-130" title="Pan et al. 2025b, Section 4.2 Main Results, ‘Out-of-domain detection on COCO and LVIS’">130b</a></sup>,
+24.0</span><sup class="sn-ref"><a href="#note-129" title="Pan et al. 2025b, Section 4.2 Main Results, ‘Out-of-domain detection on COCO and LVIS’">129b</a></sup>,
 while a text-prompted Grounding DINO <span class="claim"
 src="2505.24025v2#S4.T1">reaches
-50.4</span><sup class="sn-ref"><a href="#note-130" title="Pan et al. 2025b, Table 1">130c</a></sup>
+50.4</span><sup class="sn-ref"><a href="#note-129" title="Pan et al. 2025b, Table 1">129c</a></sup>
 zero-shot, and language enters training through <span class="claim"
 src="2505.24025v2#S3.SS2.SSS0.Px2.p1">region-level contrastive learning
 between visual prompts and their corresponding
-text</span><sup class="sn-ref"><a href="#note-130" title="Pan et al. 2025b, Section 3.2 VIS-G-DINO, ‘Semantic Alignment and Prompt Sampling’">130d</a></sup>
+text</span><sup class="sn-ref"><a href="#note-129" title="Pan et al. 2025b, Section 3.2 VIS-G-DINO, ‘Semantic Alignment and Prompt Sampling’">129d</a></sup>
 embeddings. Both are dense supervised objectives in GRPO’s notation.
 Restore-R1 trains a tool-choosing agent with PPO, but its reward is
 <span class="claim" src="2512.18599v2#S3.SS3.p2">the improvement in
-DeQA-Score</span><label id="note-131" for="sn-404" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-404" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.18599v2#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Lu et al. 2025, Section 3.3 Label-Free Environment</a></span></span>,
+DeQA-Score</span><label id="note-130" for="sn-405" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-405" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.18599v2#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Lu et al. 2025, Section 3.3 Label-Free Environment</a></span></span>,
 a multimodal language model’s quality estimate, which is also one of its
 evaluation metrics.</p>
 </details>
 <h3 id="reasoning-without-text">Reasoning without text</h3>
 <p><strong>Visual Planning.</strong> Xu et
-al.<label id="note-132" for="sn-405" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-405" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.11409" target="_blank" rel="noopener" data-title="Visual Planning: Let’s Think Only with Images" data-authors="Yi Xu, Chengzu Li, Han Zhou, and 4 others">Xu et al. 2025b</a>, <em>Visual Planning: Let’s Think Only with Images</em></span></span>
+al.<label id="note-131" for="sn-406" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-406" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.11409" target="_blank" rel="noopener" data-title="Visual Planning: Let’s Think Only with Images" data-authors="Yi Xu, Chengzu Li, Han Zhou, and 4 others">Xu et al. 2025b</a>, <em>Visual Planning: Let’s Think Only with Images</em></span></span>
 ask whether a model can plan in images alone. They use LVM-7B, a model
 <span class="claim" src="2505.11409v3#S3.p3">trained only on image
 sequences and
-videos</span><label id="note-133" for="sn-406" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-406" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xu et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.11409v3#S3.p3" target="_blank" rel="noopener" title="Xu et al. 2025b, Section 3 Experiments and Results">§3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.11409v3#S2.SS2.p9" target="_blank" rel="noopener" title="Xu et al. 2025b, Section 2.2 Reinforcement Learning for Large Vision Models">§2.2, ¶9</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2505.11409v3#S3.p8" target="_blank" rel="noopener" title="Xu et al. 2025b, Section 3 Experiments and Results">§3, ¶8</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2505.11409v3#A6.SS2.p8" target="_blank" rel="noopener" title="Xu et al. 2025b, F.2 Trained textual baselines and reward design">Appendix 6.2, ¶8</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2505.11409v3#S3.T2" target="_blank" rel="noopener" title="Xu et al. 2025b, Table 2">Table 2 (§3)</a></span></span>,
+videos</span><label id="note-132" for="sn-407" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-407" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xu et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.11409v3#S3.p3" target="_blank" rel="noopener" title="Xu et al. 2025b, Section 3 Experiments and Results">§3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.11409v3#S2.SS2.p9" target="_blank" rel="noopener" title="Xu et al. 2025b, Section 2.2 Reinforcement Learning for Large Vision Models">§2.2, ¶9</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2505.11409v3#S3.p8" target="_blank" rel="noopener" title="Xu et al. 2025b, Section 3 Experiments and Results">§3, ¶8</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2505.11409v3#A6.SS2.p8" target="_blank" rel="noopener" title="Xu et al. 2025b, F.2 Trained textual baselines and reward design">Appendix 6.2, ¶8</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2505.11409v3#S3.T2" target="_blank" rel="noopener" title="Xu et al. 2025b, Table 2">Table 2 (§3)</a></span></span>,
 which tokenises each image into 256 VQGAN tokens, the same kind of
 autoregressive token generator as in
 <a class="lec self" href="#grpo-for-autoregressive-image-generators">§1</a>.
 Each GRPO response is the next image of a grid-world trajectory, and the
 reward is <span class="claim" src="2505.11409v3#S2.SS2.p9">+1 for
 progressing, 0 for valid non-progressing, −5 for
-invalid</span><sup class="sn-ref"><a href="#note-133" title="Xu et al. 2025b, Section 2.2 Reinforcement Learning for Large Vision Models">133b</a></sup>
+invalid</span><sup class="sn-ref"><a href="#note-132" title="Xu et al. 2025b, Section 2.2 Reinforcement Learning for Large Vision Models">132b</a></sup>
 transitions, computed by <span class="claim" src="2505.11409v3#S3.p3">a
 rule-based parsing
-function</span><sup class="sn-ref"><a href="#note-133" title="Xu et al. 2025b, Section 3 Experiments and Results">133a</a></sup>
+function</span><sup class="sn-ref"><a href="#note-132" title="Xu et al. 2025b, Section 3 Experiments and Results">132a</a></sup>
 on pixels and a shortest-path estimate. Measured by exact match (EM: the
 planned trajectory equals a correct one), the model <span class="claim"
 src="2505.11409v3#S3.p8">attains near-perfect accuracy on FrozenLake
 (91.6%
-EM)</span><sup class="sn-ref"><a href="#note-133" title="Xu et al. 2025b, Section 3 Experiments and Results">133c</a></sup>,
+EM)</span><sup class="sn-ref"><a href="#note-132" title="Xu et al. 2025b, Section 3 Experiments and Results">132c</a></sup>,
 and a text-based model trained with GRPO and the same reward reaches
 <span class="claim" src="2505.11409v3#A6.SS2.p8">54.4%
-EM</span><sup class="sn-ref"><a href="#note-133" title="Xu et al. 2025b, F.2 Trained textual baselines and reward design">133d</a></sup>.
+EM</span><sup class="sn-ref"><a href="#note-132" title="Xu et al. 2025b, F.2 Trained textual baselines and reward design">132d</a></sup>.
 Text models trained by supervised fine-tuning do better than that, <span
 class="claim" src="2505.11409v3#S3.T2">68.6% and
-74.4%</span><sup class="sn-ref"><a href="#note-133" title="Xu et al. 2025b, Table 2">133e</a></sup>,
+74.4%</span><sup class="sn-ref"><a href="#note-132" title="Xu et al. 2025b, Table 2">132e</a></sup>,
 though still below the visual planner. Neither conditioning nor reward
 involves language. The reward needs the true grid layout. Starting GRPO
 from the supervised model works less well. The authors hypothesise that
@@ -3170,54 +3181,54 @@ group’s rewards are equal
 (<a class="lec self" href="#where-the-reward-comes-from">§4</a>), and
 report its entropy falling towards zero.</p>
 <p><strong>Unified visual reasoning.</strong>
-UniVR<label id="note-134" for="sn-412" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-412" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.12800" target="_blank" rel="noopener" data-title="UniVR: Thinking in Visual Space for Unified Visual Reasoning" data-authors="Zhongwei Ren, Yunchao Wei, Yao Zhao, and 5 others">Ren et al. 2026</a>, <em>UniVR: Thinking in Visual Space for Unified Visual Reasoning</em></span></span>
+UniVR<label id="note-133" for="sn-413" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-413" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.12800" target="_blank" rel="noopener" data-title="UniVR: Thinking in Visual Space for Unified Visual Reasoning" data-authors="Zhongwei Ren, Yunchao Wei, Yao Zhao, and 5 others">Ren et al. 2026</a>, <em>UniVR: Thinking in Visual Space for Unified Visual Reasoning</em></span></span>
 uses a vision–language evaluator and an instruction, so it is not
 language-free. It is included for its failure. With the global VLM
 reward alone, long-term planning drops <span class="claim"
 src="2607.12800v1#S5.T2">from 48.2 to 45.7 while general reasoning rises
 from 42.4 to
-46.0</span><label id="note-135" for="sn-413" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-413" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ren et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.12800v1#S5.T2" target="_blank" rel="noopener" title="Ren et al. 2026, Table in Section 5.1 Results on VR-X">Table 2 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.12800v1#S3.SS2.p4" target="_blank" rel="noopener" title="Ren et al. 2026, Section 3.2 Visual Reasoning GRPO">§3.2, ¶4</a></span></span>,
+46.0</span><label id="note-134" for="sn-414" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-414" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ren et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.12800v1#S5.T2" target="_blank" rel="noopener" title="Ren et al. 2026, Table in Section 5.1 Results on VR-X">Table 2 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.12800v1#S3.SS2.p4" target="_blank" rel="noopener" title="Ren et al. 2026, Section 3.2 Visual Reasoning GRPO">§3.2, ¶4</a></span></span>,
 and the authors attribute the evaluator’s blind spots to <span
 class="claim" src="2607.12800v1#S3.SS2.p4">current VLMs’ reliance on
 text-derived world
-knowledge</span><sup class="sn-ref"><a href="#note-135" title="Ren et al. 2026, Section 3.2 Visual Reasoning GRPO">135b</a></sup>.</p>
+knowledge</span><sup class="sn-ref"><a href="#note-134" title="Ren et al. 2026, Section 3.2 Visual Reasoning GRPO">134b</a></sup>.</p>
 <p><strong>Latent visual reasoning.</strong> Some multimodal language
 models are trained to emit “latent visual tokens”, continuous vectors
 meant to carry intermediate visual thoughts. One diagnostic study finds
 that <span class="claim" src="2602.22766v3#abstract">dramatic
 perturbations on the input result in negligible changes to
-the</span><label id="note-136" for="sn-415" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-415" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.22766v3#abstract" target="_blank" rel="noopener" title="Li et al. 2026b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.22766v3#S3.SS4.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Section 3.4 Summary">§3.4, ¶1</a></span></span>
+the</span><label id="note-135" for="sn-416" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-416" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.22766v3#abstract" target="_blank" rel="noopener" title="Li et al. 2026b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.22766v3#S3.SS4.p1" target="_blank" rel="noopener" title="Li et al. 2026b, Section 3.4 Summary">§3.4, ¶1</a></span></span>
 latent tokens, and that the tokens behave <span class="claim"
 src="2602.22766v3#S3.SS4.p1">similarly with soft prompt or
-placeholders</span><sup class="sn-ref"><a href="#note-136" title="Li et al. 2026b, Section 3.4 Summary">136b</a></sup>.
+placeholders</span><sup class="sn-ref"><a href="#note-135" title="Li et al. 2026b, Section 3.4 Summary">135b</a></sup>.
 A
-second<label id="note-137" for="sn-417" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-417" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.18641" target="_blank" rel="noopener" data-title="Leveraging Latent Visual Reasoning in Silence" data-authors="Dongyao Zhu, Zhen Wang, Xi Xiao, and 7 others">Zhu et al. 2026c</a>, <em>Leveraging Latent Visual Reasoning in Silence</em></span></span>
+second<label id="note-136" for="sn-418" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-418" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.18641" target="_blank" rel="noopener" data-title="Leveraging Latent Visual Reasoning in Silence" data-authors="Dongyao Zhu, Zhen Wang, Xi Xiao, and 7 others">Zhu et al. 2026c</a>, <em>Leveraging Latent Visual Reasoning in Silence</em></span></span>
 shows that RL suppresses them. Comparing Monet’s <span class="claim"
 src="2605.18641v2#S3.SS2.p2">released SFT and RL
-models</span><label id="note-138" for="sn-418" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-418" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhu et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.18641v2#S3.SS2.p2" target="_blank" rel="noopener" title="Zhu et al. 2026c, Section 3.2 Latent Generation Behavior">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.18641v2#S3.T1" target="_blank" rel="noopener" title="Zhu et al. 2026c, Table 1">Table 1 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.18641v2#S3.SS2.p3" target="_blank" rel="noopener" title="Zhu et al. 2026c, Section 3.2 Latent Generation Behavior">§3.2, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.18641v2#S5.SS3.p10" target="_blank" rel="noopener" title="Zhu et al. 2026c, Section 5.3 Analysis">§5.3, ¶10</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2605.18641v2#S5.SS2.p3" target="_blank" rel="noopener" title="Zhu et al. 2026c, Section 5.2 Main Results">§5.2, ¶3</a></span></span>
+models</span><label id="note-137" for="sn-419" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-419" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhu et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.18641v2#S3.SS2.p2" target="_blank" rel="noopener" title="Zhu et al. 2026c, Section 3.2 Latent Generation Behavior">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.18641v2#S3.T1" target="_blank" rel="noopener" title="Zhu et al. 2026c, Table 1">Table 1 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.18641v2#S3.SS2.p3" target="_blank" rel="noopener" title="Zhu et al. 2026c, Section 3.2 Latent Generation Behavior">§3.2, ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.18641v2#S5.SS3.p10" target="_blank" rel="noopener" title="Zhu et al. 2026c, Section 5.3 Analysis">§5.3, ¶10</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2605.18641v2#S5.SS2.p3" target="_blank" rel="noopener" title="Zhu et al. 2026c, Section 5.2 Main Results">§5.2, ¶3</a></span></span>
 on <span class="claim" src="2605.18641v2#S3.T1">ViRL39K and
-Thyme-RL</span><sup class="sn-ref"><a href="#note-138" title="Zhu et al. 2026c, Table 1">138b</a></sup>
+Thyme-RL</span><sup class="sn-ref"><a href="#note-137" title="Zhu et al. 2026c, Table 1">137b</a></sup>
 at sampling temperature 0.5, the share of responses that use the latent
 mode falls <span class="claim" src="2605.18641v2#S3.T1">from
-36.1</span><sup class="sn-ref"><a href="#note-138" title="Zhu et al. 2026c, Table 1">138b</a></sup>
+36.1</span><sup class="sn-ref"><a href="#note-137" title="Zhu et al. 2026c, Table 1">137b</a></sup>
 <span class="claim" src="2605.18641v2#S3.T1">to
-10.0</span><sup class="sn-ref"><a href="#note-138" title="Zhu et al. 2026c, Table 1">138b</a></sup>
+10.0</span><sup class="sn-ref"><a href="#note-137" title="Zhu et al. 2026c, Table 1">137b</a></sup>
 on ViRL39K and from 69.2 <span class="claim" src="2605.18641v2#S3.T1">to
-55.0</span><sup class="sn-ref"><a href="#note-138" title="Zhu et al. 2026c, Table 1">138b</a></sup>
+55.0</span><sup class="sn-ref"><a href="#note-137" title="Zhu et al. 2026c, Table 1">137b</a></sup>
 on Thyme-RL. On ViRL39K the latent responses that remain are more
 accurate than the text ones (60.8 against 41.1), and the authors
 conclude that <span class="claim" src="2605.18641v2#S3.SS2.p3">Monet-RL
 retains only a small amount of latent generation that leads to improved
-accuracy</span><sup class="sn-ref"><a href="#note-138" title="Zhu et al. 2026c, Section 3.2 Latent Generation Behavior">138c</a></sup>.
+accuracy</span><sup class="sn-ref"><a href="#note-137" title="Zhu et al. 2026c, Section 3.2 Latent Generation Behavior">137c</a></sup>.
 In their own reproduction of RL training, they explain the decline by
 the observation that <span class="claim"
 src="2605.18641v2#S5.SS3.p10">latent responses are no more accurate than
 pure-text
-responses</span><sup class="sn-ref"><a href="#note-138" title="Zhu et al. 2026c, Section 5.3 Analysis">138d</a></sup>.
+responses</span><sup class="sn-ref"><a href="#note-137" title="Zhu et al. 2026c, Section 5.3 Analysis">137d</a></sup>.
 An extra reward for attention to the latent tokens improves accuracy,
 yet <span class="claim" src="2605.18641v2#S5.SS2.p3">the latent mode is
 still diminished at the end of
-training</span><sup class="sn-ref"><a href="#note-138" title="Zhu et al. 2026c, Section 5.2 Main Results">138e</a></sup>.
+training</span><sup class="sn-ref"><a href="#note-137" title="Zhu et al. 2026c, Section 5.2 Main Results">137e</a></sup>.
 In these models RL does the opposite of what “reasoning without
 language” would need: when language is available, the reward pushes the
 model back to it.</p>
@@ -3348,7 +3359,7 @@ reports 0.68)</td>
 <td style="text-align: left;">HPS (yes)</td>
 <td style="text-align: left;">online GRPO</td>
 <td style="text-align: left;">HPS <span class="claim"
-src="2604.06966v1#S4.T1">26.76</span><label id="note-139" for="sn-426" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-426" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.06966v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Ma et al. 2026, Table 1</a></span></span>
+src="2604.06966v1#S4.T1">26.76</span><label id="note-138" for="sn-427" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-427" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.06966v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Ma et al. 2026, Table 1</a></span></span>
 → 29.35 (GRPO 27.57 at peak)</td>
 <td style="text-align: left;">yes</td>
 </tr>
@@ -3402,9 +3413,9 @@ text-to-video variant is also trained)</td>
 <td style="text-align: left;">offline DPO</td>
 <td style="text-align: left;">epipolar <span class="claim"
 src="2601.23286v4#S4.SS2.SSS0.Px1.p1">0.585 →
-0.539</span><label id="note-140" for="sn-427" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-427" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.23286v4#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p1">Du et al. 2026, Section 4.2 Quantitative Evaluation, ‘Image-to-Video (I2V)’</a></span></span>;
+0.539</span><label id="note-139" for="sn-428" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-428" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.23286v4#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p1">Du et al. 2026, Section 4.2 Quantitative Evaluation, ‘Image-to-Video (I2V)’</a></span></span>;
 VideoReward win rate <span class="claim"
-src="2601.23286v4#S4.SS2.SSS0.Px1.p1">76%</span><sup class="sn-ref"><a href="#note-140" title="Same paper as note 140">140</a></sup></td>
+src="2601.23286v4#S4.SS2.SSS0.Px1.p1">76%</span><sup class="sn-ref"><a href="#note-139" title="Same paper as note 139">139</a></sup></td>
 <td style="text-align: left;">partly</td>
 </tr>
 <tr>
@@ -3521,7 +3532,7 @@ say what the ± ranges over. Differences of one or two points could be
 within seed variation, which none of the generator papers here measures
 directly. Fourth, independent checks by people are small: RLIR’s human
 evaluation used <span class="claim" src="2509.23958v1#S5.SS3.p2">10
-videos</span><label id="note-141" for="sn-429" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-429" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.23958v1#S5.SS3.p2" target="_blank" rel="noopener" title="paragraph S5.SS3.p2">Ye et al. 2025, Section 5.3 Qualitative Analysis</a></span></span>
+videos</span><label id="note-140" for="sn-430" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-430" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.23958v1#S5.SS3.p2" target="_blank" rel="noopener" title="paragraph S5.SS3.p2">Ye et al. 2025, Section 5.3 Qualitative Analysis</a></span></span>
 per model type and PAVXploreRL’s 100 trajectories.</p>
 <p>The rows without language in either column are the action-conditioned
 world models (RLIR, GrndCtrl, RLVR-World, PAVXploreRL), the
@@ -3771,18 +3782,19 @@ reading is that the product over all 14 is dominated by the 11 codes
 that are discarded at the end of the step. Both are valid likelihoods,
 but
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>θ</mi><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">p_{\theta1}</annotation></semantics></math>
-averages over the discarded codes, so its gradient is less noisy and its
-ratio stays in the clip range longer. MaskFocus argues instead that
-those predictions still carry information about the final image and uses
-the full product.</li>
+averages over the discarded codes, so its gradient is no noisier
+(ignoring clipping) and its ratio plausibly stays in the clip range
+longer. MaskFocus argues instead that those predictions still carry
+information about the final image and uses the full product.</li>
 <li>The controlled comparison is 0.53 → 0.73, same settings in one
 paper. Against Show-o’s published 0.68, the gain is 0.05. Quote both and
 say which baseline each uses.</li>
 <li>End-to-end training was unstable: HPS declined after about 250
-iterations, and the gradient statistics became smoother once the head
-was frozen. The head made the reward non-stationary and added variance.
-Trajectories from the same AR latent are very similar, so the semantics
-come from the AR model and the head mainly refines detail.</li>
+iterations and gradient norms kept growing, and the gradient statistics
+became smoother once the head was frozen. The head made the reward
+non-stationary and added variance. Trajectories from the same AR latent
+are very similar, so the semantics come from the AR model and the head
+mainly refines detail.</li>
 <li>Groups in which all samples get 10 have zero standard deviation and
 give no reward gradient (the KL term still acts). In groups where most
 get 10 and a few 9, normalisation turns a one-point, possibly noisy
@@ -3792,7 +3804,8 @@ Differences between rollouts shrink by the factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a - (1-a)/(A-1)</annotation></semantics></math>,
 and the read-outs are random, so groups can be misranked or tied. At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">a = 0.9</annotation></semantics></math>
-a difference of one frame (0.0625) is smaller than the spread of the
+an observed difference of one step (0.0625, an expected gap of about
+0.055 for one followed frame) is smaller than the spread of the
 difference of two read-outs (standard deviation about 0.09).</li>
 <li>For example: (i) VGGRPO’s latent geometry reward (Wan text-to-video,
 text-conditioned), (ii) RLIR’s IDM reward (MineWorld, actions and a
@@ -3970,6 +3983,6 @@ measured by their reward or a close relative.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.12 · 2026-12-10 · 404 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Draft 0.14, not yet approved · 2026-12-10 · 405 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
