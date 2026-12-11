@@ -1,6 +1,6 @@
 # One-dimensional arterial wave models
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm3-arterial-wave-models/ · Draft 0.5, not yet approved (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm3-arterial-wave-models/ · Version 0.5 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Epstein et al. 2015, ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 30 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on cm1 and refers to cm2 for harmonics, impedance, and terminal circuits.*

@@ -1,6 +1,6 @@
 # Numerical methods and software
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm8-numerical-methods/ · Draft 0.5, not yet approved (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm8-numerical-methods/ · Version 0.5 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 35 minutes at the default depth. Hover to see the passage they rest on. The lecture assumes cm1 and, for §4, the activation models of cm6. Readers without a course in numerical analysis should first read §S2 of M1 (weak form) and §§S1 to S3 of M2 (discretisation, time stepping, linear systems). cm5 helps with §§2, 3, and 7.*

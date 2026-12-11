@@ -1,6 +1,6 @@
 # Multiscale coupling, the whole heart, growth, and remodelling
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm7-multiscale-coupling/ · Draft 0.5, not yet approved (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm7-multiscale-coupling/ · Version 0.5 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 40 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on cm1 and cm2. cm3 (waves), cm5 (outlets and added mass), and cm6 (muscle) are helpful.*

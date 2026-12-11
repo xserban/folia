@@ -1,6 +1,6 @@
 # Continuum foundations and dimensionless regimes
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm1-continuum-foundations/ · Draft 0.5, not yet approved (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm1-continuum-foundations/ · Version 0.5 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 38 minutes at the default depth. Hover to see the passage they rest on. This is the first lecture of the series and needs no earlier one.*
