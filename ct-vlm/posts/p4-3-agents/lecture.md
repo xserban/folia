@@ -1,6 +1,6 @@
 # Hybrid and agentic 3D CT systems: tool use, retrieval and verification, and what their evaluations measure
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-3-agents/ · Draft 0.15, not yet approved (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-3-agents/ · Version 0.15 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Roschewitz et al. 2026, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 70 minutes at the default depth. Numbers marked “our derivation” are computed from a stated model or from published numbers, not taken from a paper.*

@@ -1,6 +1,6 @@
 # Position across the vision–language boundary: 3D positional encoding, 2D/3D fusion and token pruning for CT
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p2-2-position/ · Draft 0.14, not yet approved (2026-12-10) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p2-2-position/ · Version 0.14 (2026-12-10) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Vaswani et al. 2017, Section 3.2 Attention, ‘3.2.3 Applications of Attention in our Model’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture follows Phase 1 (P1.1–P1.3), whose shapes it reuses, and sits beside P2.1 (projectors and compression), P2.3 (region tokens and faithfulness) and P2.4 (inference cost).*

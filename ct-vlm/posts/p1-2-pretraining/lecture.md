@@ -1,6 +1,6 @@
 # Pretraining 3D CT encoders: report alignment, masked modelling and organ-level grounding
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p1-2-pretraining/ · Draft 0.19, not yet approved (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p1-2-pretraining/ · Version 0.19 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Hamamci et al. 2024b, CT-CLIP for zero-shot multi-abnormality detection], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 75 minutes at the default depth. This lecture follows P1.1 (CT preprocessing), whose shapes it reuses: 160³-voxel crops, 8³ patches, 8,000 tokens.*
