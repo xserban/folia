@@ -71,6 +71,23 @@ h1{font:700 clamp(1.9rem,4vw,2.7rem)/1.1 var(--sans);letter-spacing:-.04em;margi
 .item h2{margin:0;font:700 1.3rem/1.2 var(--sans);letter-spacing:-.03em}
 .item:hover h2{color:var(--accent)}
 .item p{margin:.35rem 0 .3rem;font:1rem/1.55 var(--serif);color:var(--ink-3);max-width:42rem}
+/* series filter and cards (landing page) */
+.filters{display:flex;flex-wrap:wrap;gap:.45rem;max-width:46rem;margin:0 0 .6rem;padding:0}
+.filters[hidden]{display:none}
+.filters button{font:500 .82rem/1 var(--sans);color:var(--ink);background:none;border:1px solid var(--rule);border-radius:999px;padding:.45rem .8rem;cursor:pointer}
+.filters button:hover{border-color:var(--ink-3)}
+.filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fstatus{max-width:46rem;margin:0 0 1rem;min-height:1.3em}
+.card{padding:1.2rem 0}
+.card h2{margin:0;font:700 1.3rem/1.2 var(--sans);letter-spacing:-.03em}
+.card h2 a{color:var(--ink);text-decoration:none}
+.card h2 a:hover{color:var(--accent)}
+.card p{margin:.35rem 0 .3rem;font:1rem/1.55 var(--serif);color:var(--ink-3);max-width:42rem}
+.card .meta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;margin:.5rem 0 0;font:.8rem/1.4 var(--sans);color:var(--ink-3)}
+.chip{font:500 .72rem/1.3 var(--sans);color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:.08rem .5rem;white-space:nowrap}
+.status{font:500 .66rem/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--rule);padding:.08rem .4rem;white-space:nowrap}
+.status.prog{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.pinned{border-left:2px solid var(--accent);padding-left:1rem}
 /* contents page (series index) */
 .group{max-width:46rem;margin:2.5rem 0 .2rem}.group h2{margin:0;font:700 .95rem var(--sans);letter-spacing:-.01em}
 .group .lab{display:block;margin-bottom:.1rem}
@@ -132,16 +149,22 @@ a.row:hover .t{color:var(--accent)}
   </div></header>
 <main>
 <section class="intro"><h1>folia<span style="color:var(--accent)">.</span></h1><p class="lede">Folia is a project for building a living syllabus: lecture series that aim to present the current state of the art on a research topic. Each lecture is a versioned document tied to its sources: every reported result links to the passage it rests on, and when new papers appear they are added, the claims are re-checked, and the lecture is revised. Each series starts from literature surveys, and every lecture can be read at three depths: intuition, mechanism and research.</p><p class="lede">See also <a href="https://github.com/xserban/research-factory">Research Factory</a>, a platform for running literature-based research projects with AI agents.</p></section>
-<ul class="list" aria-label="Series">
-<li><a class="item" href="ct-vlm/index.html"><h2>3D chest CT vision–language models</h2><p>How these models are built, trained, evaluated and served, from the scanner's intensities to a deployed system. Eighteen lectures in five phases. The reader is assumed to know deep learning and transformers.</p></a></li>
-<li><a class="item" href="linear-attention/index.html"><h2>Linear attention for vision</h2><p>Linear-attention and recurrent token mixers for vision models: the recurrences, what each gate does to the memory, and the cost of each primitive. One module so far. The reader is assumed to know transformers and softmax attention.</p></a></li>
-<li><a class="item" href="rl-vision/index.html"><h2>Reinforcement learning for vision models</h2><p>Reinforcement-learning post-training of visual generators and perception models: how diffusion, flow and token generators become policies, and what the evidence says about gains, reward hacking and limits. Four lectures. The reader is assumed to know supervised deep learning.</p></a></li>
-<li><a class="item" href="efficient-ssl/index.html"><h2>Faster and cheaper self-supervised pretraining of vision models</h2><p>Where the compute goes in self-supervised pretraining and what reduces it: distillation, cheaper objectives, fewer tokens, fewer and better samples, architectures, optimizers and number formats, and how the levers combine. Six lectures. The reader is assumed to know transformers.</p></a></li>
-<li><a class="item" href="cardio-modelling/index.html"><h2>Computational cardiovascular modelling<span class="role">in progress</span></h2><p>The classical computational models of the heart and circulation, from the continuum equations to the image-to-model workflow: lumped and one-dimensional models of the arteries, idealised and three-dimensional blood flow, tissue mechanics and electrophysiology, multiscale coupling, numerical methods, parameter estimation and uncertainty, and verification and validation. Ten lectures, still being revised. The reader is assumed to know calculus and basic physiology.</p></a></li>
-<li><a class="item" href="thrombosis-ai/index.html"><h2>AI-enhanced multiscale thrombosis modeling</h2><p>How scientific machine learning is used across the layers of thrombosis modeling, from coagulation kinetics and platelet mechanics to vascular flow and device outcomes: surrogates and neural operators, physics-informed and differentiable models, constitutive and geometric learning, multi-fidelity fusion and uncertainty, clinical and device applications, and the regulatory credibility these need. Nine lectures. The reader is assumed to know deep learning.</p></a></li>
-<li><a class="item" href="frontier-systems/index.html"><h2>Frontier-scale ML and LLM systems engineering<span class="role">in progress</span></h2><p>How frontier models are trained, served and evaluated as systems: performance accounting, accelerators and fabrics, data pipelines, architectures and numerics, distributed training, fleet reliability, post-training and reasoning RL, inference serving, and evaluation, monitoring and governance. Thirty-nine lectures in eight parts, still being revised. The reader is assumed to know deep learning and transformers.</p></a></li>
+<div class="filters" id="filters" role="group" aria-label="Show series by topic" hidden><button type="button" data-tag="all" aria-pressed="true">All</button><button type="button" data-tag="computer-vision" aria-pressed="false">Computer vision</button><button type="button" data-tag="medical-imaging" aria-pressed="false">Medical imaging</button><button type="button" data-tag="scientific-ml" aria-pressed="false">Scientific ML</button><button type="button" data-tag="cardiovascular" aria-pressed="false">Cardiovascular</button><button type="button" data-tag="foundations" aria-pressed="false">Foundations</button><button type="button" data-tag="ml-engineering" aria-pressed="false">ML engineering</button></div>
+<p class="fstatus m" id="fstatus" role="status" aria-live="polite"></p>
+<ul class="list" id="series-list" aria-label="Series">
+<li class="card pinned" data-tags="foundations"><h2>Background modules</h2><p>Mathematical background for the physics-informed, PDE foundation model and thrombosis series, on analysis, numerical methods, signals and geometry, probability, and solid mechanics.</p><p class="meta"><span>5 modules in preparation, not yet published</span><span class="status prog">In progress</span><span class="chip">Foundations</span></p></li>
+<li class="card" data-tags="medical-imaging computer-vision"><h2><a href="ct-vlm/index.html">3D chest CT vision–language models</a></h2><p>How vision–language models for 3D chest CT are built, trained, evaluated and served, from the scanner's intensities to a deployed system.</p><p class="meta"><span>18 lectures in five phases</span><span class="status">Draft</span><span class="chip">Medical imaging</span><span class="chip">Computer vision</span></p></li>
+<li class="card" data-tags="computer-vision"><h2><a href="linear-attention/index.html">Linear attention for vision</a></h2><p>Linear-attention and recurrent token mixers for vision models: the recurrences, what each gate does to the memory, and the cost of each primitive.</p><p class="meta"><span>1 module</span><span class="status">Draft</span><span class="chip">Computer vision</span></p></li>
+<li class="card" data-tags="computer-vision"><h2><a href="rl-vision/index.html">Reinforcement learning for vision models</a></h2><p>Reinforcement-learning post-training of diffusion, flow and token generators and of perception models, and what the evidence says about gains, reward hacking and limits.</p><p class="meta"><span>4 lectures</span><span class="status">Draft</span><span class="chip">Computer vision</span></p></li>
+<li class="card" data-tags="computer-vision ml-engineering"><h2><a href="efficient-ssl/index.html">Faster and cheaper self-supervised pretraining of vision models</a></h2><p>Where the compute of self-supervised pretraining goes and what reduces it: distillation, cheaper objectives, fewer tokens, data selection, architectures, optimizers and number formats.</p><p class="meta"><span>6 lectures</span><span class="status">Draft</span><span class="chip">Computer vision</span><span class="chip">ML engineering</span></p></li>
+<li class="card" data-tags="ml-engineering"><h2><a href="frontier-systems/index.html">Frontier-scale ML and LLM systems engineering</a></h2><p>How frontier LLMs are trained, served and evaluated as systems, from performance accounting and distributed training to inference serving and monitoring.</p><p class="meta"><span>39 lectures in eight parts</span><span class="status">Draft</span><span class="chip">ML engineering</span></p></li>
+<li class="card" data-tags="scientific-ml"><h2><a href="pinns/index.html">Physics-informed neural networks and neural operators</a></h2><p>How physics-informed networks and neural operators are formulated, trained, constrained, given uncertainty statements and compared with classical solvers.</p><p class="meta"><span>6 lectures</span><span class="status prog">In progress</span><span class="chip">Scientific ML</span></p></li>
+<li class="card" data-tags="scientific-ml"><h2><a href="pde-foundation-models/index.html">Foundation models for partial differential equations</a></h2><p>How PDE foundation models are pretrained, adapted and extended with generative methods, and how they are combined with classical solvers.</p><p class="meta"><span>4 lectures</span><span class="status prog">In progress</span><span class="chip">Scientific ML</span></p></li>
+<li class="card" data-tags="scientific-ml cardiovascular"><h2>Physics-informed learning for cardiovascular medicine and engineering</h2><p>Physics-informed networks, neural operators and foundation models from the ion channel to the whole circulation, and the evidence a clinical or regulatory use requires.</p><p class="meta"><span>10 lectures in preparation, not yet published</span><span class="status prog">In progress</span><span class="chip">Scientific ML</span><span class="chip">Cardiovascular</span></p></li>
+<li class="card" data-tags="cardiovascular foundations"><h2><a href="cardio-modelling/index.html">Computational cardiovascular modelling</a></h2><p>The classical computational models of the heart and circulation, from the continuum equations to the image-to-model workflow: blood flow, tissue mechanics, electrophysiology, coupling, numerical methods, uncertainty and validation.</p><p class="meta"><span>10 lectures</span><span class="status prog">In progress</span><span class="chip">Cardiovascular</span><span class="chip">Foundations</span></p></li>
+<li class="card" data-tags="cardiovascular scientific-ml"><h2><a href="thrombosis-ai/index.html">AI-enhanced multiscale thrombosis modeling</a></h2><p>Scientific machine learning across the layers of thrombosis modelling, from coagulation kinetics to device outcomes: surrogates, physics-informed and differentiable models, uncertainty and credibility.</p><p class="meta"><span>9 lectures</span><span class="status">Draft</span><span class="chip">Cardiovascular</span><span class="chip">Scientific ML</span></p></li>
 </ul>
-<div class="foot m"><p>Text and figures CC BY-SA 4.0; code MIT. See <a href="LICENSE.md">LICENSE.md</a>.</p></div>
+<div class="foot m"><p>Each lecture page states its version and date.</p><p>Text and figures CC BY-SA 4.0; code MIT. See <a href="LICENSE.md">LICENSE.md</a>.</p></div>
 </main>
 </div>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -207,6 +230,25 @@ a.row:hover .t{color:var(--accent)}
       hs.forEach(function (h) { io.observe(h); });
     }
   }
+})();
+</script>
+<script>/* Series filter: one chip pressed at a time; 'All' shows every card. Without JS the chips stay hidden and the full list shows. */
+(function () {
+  var bar = document.getElementById("filters"), out = document.getElementById("fstatus");
+  if (!bar) return;
+  var cards = [].slice.call(document.querySelectorAll("#series-list > li")), btns = [].slice.call(bar.querySelectorAll("button"));
+  function show(tag) {
+    var n = 0;
+    btns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tag === tag)); });
+    cards.forEach(function (c) { var on = tag === "all" || (" " + c.dataset.tags + " ").indexOf(" " + tag + " ") >= 0; c.hidden = !on; if (on) n++; });
+    out.textContent = tag === "all" ? "" : n + " of " + cards.length + " series shown";
+  }
+  bar.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    show(b.getAttribute("aria-pressed") === "true" && b.dataset.tag !== "all" ? "all" : b.dataset.tag);
+  });
+  bar.hidden = false;
+  show("all");
 })();
 </script>
 </body>
