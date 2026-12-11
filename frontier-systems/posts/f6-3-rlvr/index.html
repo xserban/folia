@@ -32,7 +32,7 @@
   --seq-lo: #fbfbfa; --seq-mid: #a4aab0; --seq-hi: #1c1f22;
   --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
   --sans: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
-  --col: 40rem; --margin: 17rem; --gap: 2.5rem;
+  --col: calc(42rem + var(--grow, 0rem)); --margin: 17rem; --gap: 2.5rem;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #15171a; --surface: #15171a; --panel: #1d2024;
@@ -259,7 +259,7 @@ sup.sn-ref a { text-decoration: none; }
   --accent: #2447c9;
   --bg: #ffffff; --surface: #ffffff; --panel: #f4f5f7;
   --ink: #1c2025; --ink-2: #3b4046; --ink-3: #5b6270; --muted: #9ba1a7; --rule: #e1e3e8;
-  --col: 39rem; --margin: 16rem; --gap: 2.5rem;
+  --col: calc(41rem + var(--grow, 0rem)); --margin: 16rem; --gap: 2.5rem;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
@@ -392,6 +392,141 @@ position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24
 background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
 .pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
 .pubfoot a{color:inherit}
+</style>
+<meta name="cmp-id" content="f6-3-rlvr"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
+<style>/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
+   button and the peek cards are not created and references stay plain links. */
+.cmp-btn{font:600 .78rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
+.cmp-btn:hover,.cmp-btn[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+.cmp-wrap{position:relative;display:inline-block}
+.cmp-menu{position:absolute;right:0;top:calc(100% + .4rem);width:24rem;max-height:72vh;overflow-y:auto;background:var(--bg);border:1px solid var(--rule);box-shadow:0 10px 30px rgb(0 0 0/.14);padding:.4rem 0;z-index:40}
+.cmp-menu[hidden]{display:none}
+.cmp-menu .g{font:700 .68rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:.6rem 1rem .2rem}
+.cmp-menu button{display:block;width:100%;text-align:left;font:.85rem/1.3 var(--sans);padding:.4rem 1rem;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:0}
+.cmp-menu button:hover{background:var(--panel);color:var(--accent)}
+.cmp-menu .self{border-bottom:1px solid var(--rule);margin-bottom:.2rem}
+.cmp-menu .opt{display:block;font:.74rem/1.3 var(--sans);color:var(--ink-3);padding:.1rem 1rem .5rem;cursor:pointer}
+.cmp-menu .opt input{margin-right:.4rem}
+.cmp-find{display:block;width:calc(100% - 1.4rem);margin:.3rem .7rem .4rem;font:.85rem var(--sans);padding:.35rem .5rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px}
+.cmp-find:focus{outline:2px solid var(--accent);outline-offset:0}
+.cmp-menu .srh{display:flex;align-items:baseline;gap:.5rem;font:700 .82rem/1.3 var(--sans);padding:.5rem 1rem}
+.cmp-menu .srh .car{display:inline-block;width:.8rem;color:var(--ink-3);transition:transform .15s}
+.cmp-menu .srh[aria-expanded=true] .car{transform:rotate(90deg)}
+.cmp-menu .srh .stt{flex:1}.cmp-menu .srh .n{font-weight:400;color:var(--ink-3);font-size:.75rem}
+.cmp-menu .srl .lc{padding-left:2.1rem;font-size:.82rem}
+.cmp-menu .srl .g{padding-left:2.1rem}
+.cmp-menu .sr{border-top:1px solid var(--rule)}
+/* the companion frame */
+#cmp{display:none;position:fixed;right:0;bottom:0;top:var(--cmp-top,0);z-index:20;background:var(--bg);border-left:1px solid var(--rule);flex-direction:column}
+html.cmp-open #cmp{display:flex}
+#cmp .ch{display:flex;align-items:center;gap:.8rem;padding:.55rem 1rem;border-bottom:1px solid var(--rule);font:.78rem/1.25 var(--sans);color:var(--ink-3);background:var(--bg)}
+#cmp .ch b{display:block;color:var(--ink);font-weight:700;font-size:.82rem}
+#cmp .ch .ser{display:block;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase}
+#cmp .ch .sp{margin-left:auto}
+#cmp .ch label{cursor:pointer;white-space:nowrap}
+#cmp .seg2{display:inline-flex;border:1px solid var(--rule)}
+#cmp .seg2 button{font:inherit;padding:.25rem .6rem;border:0;border-radius:0;background:none;color:var(--ink-3);cursor:pointer}
+#cmp .seg2 button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:700}
+#cmp .x{font-size:1.1rem;padding:.1rem .4rem;border:0;background:none;color:var(--ink-3);cursor:pointer}#cmp .x:hover{color:var(--accent)}
+#cmp iframe{flex:1;width:100%;border:0;background:var(--bg)}
+html.cmp-beside{--cmp-w:var(--cmp-bw,48vw)}html.cmp-over{--cmp-w:var(--cmp-ow,62vw)}
+#cmp{width:var(--cmp-w,48vw);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+html.cmp-drag #cmp,html.cmp-drag main.page{transition:none}html.cmp-drag #cmp iframe{pointer-events:none}html.cmp-drag,html.cmp-drag *{cursor:col-resize!important;user-select:none}
+html.cmp-over #cmp{box-shadow:-18px 0 40px rgb(0 0 0/.1)}
+html.cmp-over.cmp-back #cmp{transform:translateX(100%);box-shadow:none;pointer-events:none}
+html.cmp-beside main.page{margin-right:var(--cmp-w)}
+html.cmp-open .rd-rail{display:none}
+/* Over: the lecture recedes and a veil takes the click that brings the companion back down */
+main.page{transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .35s}
+html.cmp-over:not(.cmp-back) main.page{transform:scale(.94);transform-origin:left top;opacity:.45}
+#cmp-veil{display:none;position:fixed;left:0;top:var(--cmp-top,0);bottom:0;width:calc(100vw - var(--cmp-w,62vw));z-index:19;cursor:pointer}
+html.cmp-over:not(.cmp-back) #cmp-veil{display:block}
+#cmp-edge{display:none;position:fixed;right:0;top:var(--cmp-top,0);bottom:0;width:2.1rem;z-index:21;border:0;border-left:1px solid var(--rule);background:var(--panel);color:var(--accent);cursor:pointer;writing-mode:vertical-rl;font:700 .72rem var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:0;border-radius:0}
+html.cmp-over.cmp-back #cmp-edge{display:block}
+#cmp-hint{display:none;position:fixed;left:1rem;bottom:1rem;z-index:25;font:.75rem var(--sans);color:var(--ink-3);background:var(--bg);border:1px solid var(--rule);padding:.35rem .7rem}
+html.cmp-over #cmp-hint{display:block}
+#cmp-hint kbd{font:600 .72rem var(--sans);border:1px solid var(--rule);padding:0 .3rem}
+/* Beside: this lecture sits in half the screen, so it takes the narrow layout (notes inline) whatever the window width */
+html.cmp-beside .content > *, html.cmp-beside .core > *, html.cmp-beside .content details > *, html.cmp-beside .figure > p{max-width:100%}
+html.cmp-beside .sidenote, html.cmp-beside .marginnote, html.cmp-beside td .sidenote{display:none;float:none;width:auto;margin:.3rem 0 .6rem;padding:.1rem 0 .1rem .8rem;border-left:2px solid var(--rule)}
+html.cmp-beside input.margin-toggle:checked + .sidenote, html.cmp-beside input.margin-toggle:checked + .marginnote{display:block}
+html.cmp-beside label.sidenote-number, html.cmp-beside label.margin-toggle:not(.sidenote-number){display:inline;cursor:pointer}
+html.cmp-beside label.sidenote-number::after{padding:.35em .3em;color:var(--accent);font-weight:700}
+html.cmp-beside .two-col{grid-template-columns:minmax(0,1fr)}
+/* the page inside the frame: no bar, no rail (its own media queries give it the narrow layout) */
+html.cmp-embed .bar, html.cmp-embed .rd-rail, html.cmp-embed #cmp-hint{display:none!important}
+/* peek card on lecture references */
+a.lec:not(.self)::after{content:"\2197";font:.7em var(--sans);margin-left:.12em;color:var(--accent)}
+#cmp-card{position:fixed;z-index:50;width:21.5rem;background:var(--bg);border:1px solid var(--rule);box-shadow:0 12px 34px rgb(0 0 0/.16);padding:.9rem 1rem;display:none}
+#cmp-card.on{display:block}
+#cmp-card .ser{font:700 .68rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+#cmp-card h4{margin:.25rem 0 .1rem;font:700 1rem/1.25 var(--sans)}
+#cmp-card .sec{font:.78rem var(--sans);color:var(--ink-3)}
+#cmp-card p{margin:.55rem 0 .8rem;font:.88rem/1.5 var(--serif);color:var(--ink-2)}
+#cmp-card .acts{display:flex;gap:.5rem}
+#cmp-card .acts button{font:600 .76rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
+#cmp-card .acts button.pri{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+@media (max-width:1099px){#cmp,#cmp-veil,#cmp-edge,#cmp-hint,#cmp-card,.cmp-wrap{display:none!important}a.lec:not(.self)::after{content:none}}
+@media (prefers-reduced-motion:reduce){#cmp,main.page{transition:none}}
+@media print{#cmp,#cmp-veil,#cmp-edge,#cmp-hint,#cmp-card,.cmp-wrap{display:none!important}}
+/* the divider between the two texts */
+#cmp-grip{display:none;position:fixed;top:var(--cmp-top,0);bottom:0;right:calc(var(--cmp-w,48vw) - 6px);width:12px;z-index:22;cursor:col-resize;touch-action:none}
+html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
+#cmp-grip::after{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;background:transparent;transition:background .15s}
+#cmp-grip:hover::after,#cmp-grip:focus-visible::after,html.cmp-drag #cmp-grip::after{background:var(--accent)}
+#cmp-grip:focus-visible{outline:none}
+@media (max-width:1099px){#cmp-grip{display:none!important}}
+@media print{#cmp-grip{display:none!important}}
+/* the top bar (and the Read with... menu and Aa panel inside it) sits above the companion, the divider and the study drawer */
+.bar{z-index:36}
+/* Study tools (js/study.js): highlights and notes, notation sheet, pins. Laptop widths only. */
+::highlight(nt-hl){background-color:color-mix(in srgb,#f2c744 42%,transparent);color:inherit}
+::highlight(nt-note){background-color:color-mix(in srgb,#f2c744 42%,transparent);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em;color:inherit}
+::highlight(nt-sym){background-color:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit}
+#st-pop{display:none;position:fixed;z-index:60;background:var(--bg);border:1px solid var(--rule);box-shadow:0 8px 26px rgb(0 0 0/.18)}
+#st-pop.tb{display:flex}#st-pop.tb button{font:600 .76rem var(--sans);padding:.4rem .75rem;border:0;border-right:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer;border-radius:0}
+#st-pop.tb button:last-child{border-right:0}#st-pop.tb button:hover{background:var(--panel);color:var(--accent)}
+#st-pop.ed{width:20rem;padding:.7rem .8rem}
+#st-pop .q{font:italic .78rem/1.4 var(--serif);color:var(--ink-3);border-left:2px solid var(--rule);padding-left:.6rem;margin-bottom:.5rem;max-height:4.2rem;overflow:hidden}
+#st-pop textarea{width:100%;font:.85rem/1.45 var(--sans);padding:.4rem .5rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;resize:vertical}
+#st-pop .r{display:flex;align-items:center;margin-top:.5rem}#st-pop .sp,#st-drawer .sp{margin-left:auto}
+#st-pop .r button{font:600 .74rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
+#st-pop .r .pri{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+/* drawer */
+#st-drawer{position:fixed;right:0;bottom:0;top:var(--cmp-top,0);width:min(24rem,34vw);z-index:35;background:var(--bg);border-left:1px solid var(--rule);box-shadow:-14px 0 34px rgb(0 0 0/.1);display:none;flex-direction:column}
+#st-drawer.on{display:flex}
+#st-drawer .sd-h{display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;border-bottom:1px solid var(--rule);font:.82rem var(--sans)}
+#st-drawer .sd-h b{font-weight:700}.sd-acts{display:flex;gap:.4rem}
+#st-drawer .sd-h button{font:600 .72rem var(--sans);padding:.25rem .55rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
+#st-drawer .sd-h button:hover{border-color:var(--accent);color:var(--accent)}
+#st-drawer .sd-h .sd-x{border:0;font-size:1rem;color:var(--ink-3)}
+#st-drawer .sd-b{flex:1;overflow-y:auto;padding:.4rem 0 1.5rem}
+#st-drawer .empty,#st-drawer .hint{font:.82rem/1.5 var(--sans);color:var(--ink-3);padding:.6rem 1rem;margin:0}
+#st-drawer .g{font:700 .66rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:.9rem 1rem .25rem}
+#st-drawer .nt{padding:.55rem 1rem;border-bottom:1px solid var(--rule);cursor:pointer}#st-drawer .nt:hover{background:var(--panel)}
+#st-drawer .nt blockquote{margin:0;font:italic .82rem/1.45 var(--serif);color:var(--ink-2);border-left:2px solid #f2c744;padding-left:.6rem}
+#st-drawer .nt p{margin:.35rem 0 0;font:.85rem/1.45 var(--sans);color:var(--ink)}
+#st-drawer .sy-find{display:block;width:calc(100% - 2rem);margin:.5rem 1rem;font:.85rem var(--sans);padding:.35rem .5rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px}
+#st-drawer .sy{display:grid;grid-template-columns:6.4rem 1fr auto;gap:.6rem;align-items:baseline;width:100%;text-align:left;padding:.45rem 1rem;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer;border-radius:0}
+#st-drawer .sy:hover,#st-drawer .sy[aria-pressed=true]{background:var(--panel)}
+#st-drawer .sy .m{font-size:1rem;overflow:hidden;min-width:0}#st-drawer .sy .t{font:.78rem/1.35 var(--sans);color:var(--ink-2)}#st-drawer .sy .c{font:600 .7rem var(--sans);color:var(--accent)}
+#st-drawer .sy-nav{position:sticky;bottom:0;display:flex;align-items:center;justify-content:center;gap:1rem;padding:.5rem;background:var(--bg);border-top:1px solid var(--rule);font:.78rem var(--sans)}
+#st-drawer .sy-nav button{font-size:1.1rem;padding:.1rem .6rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
+/* the drawer takes the right edge: on the lecture side nothing moves, it simply covers the companion */
+/* pins */
+.pin-host{position:relative}
+.pin-btn{position:absolute;right:-.2rem;top:.1rem;opacity:0;transition:opacity .15s;border:1px solid var(--rule);background:var(--bg);color:var(--ink-3);width:1.7rem;height:1.7rem;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:3px;padding:0}
+.pin-host:hover>.pin-btn,.pin-btn:focus-visible{opacity:1}.pin-btn:hover{color:var(--accent);border-color:var(--accent)}
+#pin-panel{position:fixed;left:1rem;bottom:1rem;z-index:18;width:min(26rem,36vw);max-height:46vh;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--rule);box-shadow:0 8px 28px rgb(0 0 0/.16)}
+#pin-panel[hidden]{display:none}
+#pin-panel .ph{display:flex;align-items:center;padding:.4rem .7rem;border-bottom:1px solid var(--rule);font:.72rem var(--sans)}
+#pin-panel .ph button{font:600 .68rem var(--sans);border:0;background:none;color:var(--ink-3);cursor:pointer}
+#pin-panel .pl{overflow:auto;padding:.4rem .7rem}
+#pin-panel .pi{position:relative;padding:.5rem 1.4rem .5rem 0;border-bottom:1px solid var(--rule);overflow-x:auto;font-size:.95rem}
+#pin-panel .pi:last-child{border-bottom:0}#pin-panel .pi .px{position:absolute;right:0;top:.3rem;border:0;background:none;color:var(--ink-3);cursor:pointer}
+#pin-panel .pi *{max-width:100%}#pin-panel .pi .pin-btn{display:none}
+@media (max-width:1099px){#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
+@media print{#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
 </style>
 </head>
 <body>
@@ -3287,5 +3422,434 @@ here).</li>
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
 <footer class="pubfoot">Version 0.10 · 2026-12-10 · 243 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations">Continuum foundations and dimensionless regimes</div><div data-g="Models by dimension">Zero-dimensional lumped modelsOne-dimensional arterial wave modelsIdealised and two-dimensional flow, walls and excitable sheets</div><div data-g="Three dimensions and coupling">Three-dimensional blood flow and fluid-structure interactionThree-dimensional tissue mechanics, electrophysiology and electromechanicsMultiscale coupling, the whole heart, growth and remodelling</div><div data-g="Methods and credibility">Numerical methods and softwareParameter estimation, uncertainty quantification and reduced-order modelsVerification, validation and the image-to-model workflow</div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and platelet biophysics</div></div></nav><nav id="cmp-notation" hidden><div data-k="t_tp" data-m="tensor-parallel degree (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></div><div data-k="alpha_lat" data-m="alpha-beta model: fixed latency per message or step, seconds (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></div><div data-k="beta_inv" data-m="alpha-beta model: transfer time per byte, seconds/byte = 1 / link bandwidth (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></div><div data-k="G_acc" data-m="number of accelerators in a job (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math></div><div data-k="lambda_int" data-m="interruptions of a job caused per accelerator per hour (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></div><div data-k="K_samp" data-m="samples (answers or runs) per question (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></div><div data-k="r_fanout" data-m="experts each token is sent to in expert parallelism (routed + shared; 9 in DeepSeek-V3) (1.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></div><div data-k="V_vocab" data-m="vocabulary size of a tokenizer, tokens (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></div><div data-k="eps_bf" data-m="false-positive rate of one Bloom filter (DCLM epsilon; LSHBloom p) (2.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></div><div data-k="theta_thr" data-m="decision threshold applied to a matching or membership score (cosine, overlap ratio, Min-K% value) (2.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></div><div data-k="c_tok" data-m="DC-PDD calibrated score of token i, min(−p_M(x_i) ln p_ref(x_i), c_max) (Zhang et al. alpha_i; alpha is 1.1 latency) (2.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>i</mi></msub><annotation encoding="application/x-tex">c_i</annotation></semantics></math></div><div data-k="theta_rs" data-m="rescaling threshold of FlashAttention-4&#x27;s conditional rescaling, in base-2 units of the scores (FA4&#x27;s tau; 8, a factor of 256) (3.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></div><div data-k="y_byte" data-m="i-th byte of a text (BLT&#x27;s x_i, renamed to avoid 1.4&#x27;s x_i) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="q_prompt" data-m="prompt (question) of an RL step; not 2.4&#x27;s q = b_glob/n_lane (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></div><div data-k="R_rew" data-m="reward of response i (the papers&#x27; r_i, R_i) (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="script">ℛ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathcal R_i</annotation></semantics></math></div><div data-k="r_ratio" data-m="token importance ratio pi_theta(o_it | .)/pi_old(o_it | .) (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">r_{i,t}</annotation></semantics></math></div><div data-k="rbar_seq" data-m="sequence importance ratio: the geometric mean of r_it over response i (GSPO&#x27;s s_i) (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>r</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\bar r_i</annotation></semantics></math></div><div data-k="beta_KL" data-m="weight of the KL penalty to the reference policy (the papers&#x27; beta) (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><annotation encoding="application/x-tex">\beta_{\mathrm{KL}}</annotation></semantics></math></div><div data-k="c_tokw" data-m="weight of each token of response i in the loss: 1/(K|o_i|) per-sample, 1/sum_j |o_j| per-token, constant in Dr. GRPO (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>i</mi></msub><annotation encoding="application/x-tex">c_i</annotation></semantics></math></div><div data-k="ell_term" data-m="per-token term of an RL objective (clipped surrogate, CISPO term, or GSPO sequence term) (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{i,t}</annotation></semantics></math></div><div data-k="lambda_GAE" data-m="parameter of generalized advantage estimation in [0, 1]; not 1.4&#x27;s lambda (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">E</mi></mrow></msub><annotation encoding="application/x-tex">\lambda_{\mathrm{GAE}}</annotation></semantics></math></div><div data-k="alpha_GAE" data-m="VAPO hyperparameter of the length-adaptive GAE, lambda_GAE = 1 - 1/(alpha_GAE |o_i|); effective horizon alpha_GAE |o_i| (0.05 in VAPO); not 1.1 alpha (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">E</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{\mathrm{GAE}}</annotation></semantics></math></div><div data-k="D_KL_it" data-m="per-token KL estimate (K3) for token t of response i, inside the per-token sum of the shared objective (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>D</mi><mo accent="true">̂</mo></mover><mrow><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo>,</mo><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\hat D_{\mathrm{KL},i,t}</annotation></semantics></math></div></nav>
+<script>/* Companion reader: read a second lecture (or another place in this one) beside or over this lecture.
+   Opens from the "Read with…" menu, from the peek card of a lecture reference, or Shift+click on a reference.
+   The companion is the other page itself in a frame (same origin, ?embed=1): its figures and widgets keep working and its
+   own responsive CSS lays it out. Below 1100px nothing is added and references stay plain links.
+   Keys: B (menu, then swap Beside/Over, then swap front), Esc (card, then companion). */
+(function () {
+  var d = document.documentElement;
+  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html> */
+  function grow() { var g = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10 + "rem"; if (d.style.getPropertyValue("--grow") !== g) d.style.setProperty("--grow", g); }
+  grow(); new MutationObserver(grow).observe(d, { attributes: true, attributeFilter: ["style"] });
+  if (/(^|[?&])embed=1/.test(location.search)) { d.classList.add("cmp-embed"); return; }
+  if (innerWidth < 1100) return;
+  var KEY = "folia-companion", lecs = document.getElementById("cmp-lectures");
+  var P = { place: "beside" };  // always starts Beside; the choice lasts for this page only
+  function keep() {}
+  var PREF = "folia-companion-links", linksBeside = true;
+  try { linksBeside = localStorage.getItem(PREF) !== "0"; } catch (e) {}
+  var bar = document.querySelector(".bar"), tools = document.querySelector(".rd-tools");
+  var frame, cmp, veil, edge, hint, menu, mbtn, card, grip, sync = false, openUrl = "", back = false, hideT;
+
+  function top() { var b = bar ? bar.getBoundingClientRect().bottom : 0; d.style.setProperty("--cmp-top", Math.max(0, Math.round(b)) + "px"); }
+  addEventListener("scroll", top, { passive: true }); addEventListener("resize", top);
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  /* ---- the companion frame */
+  cmp = el("aside", "", ""); cmp.id = "cmp"; cmp.setAttribute("aria-label", "Companion text");
+  cmp.innerHTML = '<div class="ch"><div><span class="ser"></span><b></b></div><span class="sp"></span><label id="cmp-sync"><input type="checkbox"> link scrolling</label>' +
+    '<span class="seg2" role="group" aria-label="Placement"><button type="button" data-pl="beside">Beside</button><button type="button" data-pl="over">Over</button></span>' +
+    '<button type="button" class="x" id="cmp-x" aria-label="Close companion" title="Close (Esc)">✕</button></div>';
+  frame = el("iframe"); frame.title = "Companion text"; cmp.appendChild(frame);
+  veil = el("div"); veil.id = "cmp-veil";
+  edge = el("button"); edge.id = "cmp-edge"; edge.type = "button"; edge.setAttribute("aria-label", "Bring the companion forward");
+  hint = el("div", "", "<kbd>B</kbd> or click the other text to swap which one is in front"); hint.id = "cmp-hint";
+  card = el("div"); card.id = "cmp-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Referenced lecture");
+  grip = el("div"); grip.id = "cmp-grip"; grip.tabIndex = 0; grip.setAttribute("role", "separator"); grip.setAttribute("aria-orientation", "vertical");
+  grip.setAttribute("aria-label", "Resize the two texts (drag, or arrow keys; double-click to reset)"); grip.title = "Drag to resize \u00B7 double-click to reset";
+  document.body.append(cmp, veil, edge, hint, card, grip);
+
+  /* ---- the divider: the width of the companion, in vw, kept per placement */
+  var WKEY = "folia-companion-w", DEF = { beside: 48, over: 62 }, W = { beside: DEF.beside, over: DEF.over };
+  try { var sw = JSON.parse(localStorage.getItem(WKEY) || "{}"); ["beside", "over"].forEach(function (k) { if (sw[k] >= 28 && sw[k] <= 74) W[k] = sw[k]; }); } catch (e) {}
+  function paintW() { d.style.setProperty("--cmp-bw", W.beside + "vw"); d.style.setProperty("--cmp-ow", W.over + "vw"); grip.setAttribute("aria-valuenow", Math.round(100 - W[P.place])); grip.setAttribute("aria-valuemin", 26); grip.setAttribute("aria-valuemax", 72); }
+  function setW(v) { W[P.place] = Math.max(28, Math.min(74, v)); paintW(); try { localStorage.setItem(WKEY, JSON.stringify(W)); } catch (e) {} }
+  var drag = false;
+  grip.addEventListener("pointerdown", function (e) { drag = true; grip.setPointerCapture(e.pointerId); d.classList.add("cmp-drag"); e.preventDefault(); });
+  grip.addEventListener("pointermove", function (e) { if (drag) setW((1 - e.clientX / innerWidth) * 100); });
+  function endDrag(e) { if (!drag) return; drag = false; d.classList.remove("cmp-drag"); try { grip.releasePointerCapture(e.pointerId); } catch (x) {} }
+  grip.addEventListener("pointerup", endDrag); grip.addEventListener("pointercancel", endDrag);
+  grip.addEventListener("dblclick", function () { setW(DEF[P.place]); });
+  grip.addEventListener("keydown", function (e) {
+    var k = e.key; if (k !== "ArrowLeft" && k !== "ArrowRight" && k !== "Home") return; e.preventDefault(); e.stopPropagation();
+    if (k === "Home") setW(DEF[P.place]); else setW(W[P.place] + (k === "ArrowLeft" ? 2 : -2));
+  });
+  paintW();
+
+  function classes() {
+    d.classList.toggle("cmp-open", !!openUrl);
+    d.classList.toggle("cmp-beside", !!openUrl && P.place === "beside");
+    d.classList.toggle("cmp-over", !!openUrl && P.place === "over");
+    d.classList.toggle("cmp-back", !!openUrl && P.place === "over" && back);
+    cmp.querySelectorAll("[data-pl]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.pl === P.place); });
+    cmp.querySelector("#cmp-sync").style.display = P.place === "beside" ? "" : "none";
+    paintW(); top();
+  }
+  function embedUrl(u) { var x = new URL(u, location.href); x.searchParams.set("embed", "1"); return x.href; }
+  function open(u, place) {
+    var x = new URL(u, location.href);
+    openUrl = x.href; back = false; if (place) { P.place = place; keep(); }
+    frame.src = embedUrl(x.href); classes(); hideCard();
+    var ser = cmp.querySelector(".ser"), b = cmp.querySelector("b"); ser.textContent = ""; b.textContent = "Loading…";
+  }
+  function close() { openUrl = ""; frame.removeAttribute("src"); classes(); }
+  /* the frame follows this page's colour palette, light/dark, text size and body font (same origin) */
+  function syncFrame() {
+    try {
+      var fd = frame.contentDocument && frame.contentDocument.documentElement; if (!fd) return;
+      ["data-tone", "data-theme"].forEach(function (a) { if (d.hasAttribute(a)) fd.setAttribute(a, d.getAttribute(a)); else fd.removeAttribute(a); });  // tone first: data-theme triggers the figures' redraw
+      fd.style.fontSize = d.style.fontSize; var sf = d.style.getPropertyValue("--serif"); if (sf) fd.style.setProperty("--serif", sf); else fd.style.removeProperty("--serif");
+      frame.contentWindow.dispatchEvent(new Event("resize"));
+    } catch (e) {}
+  }
+  new MutationObserver(function () { if (openUrl) syncFrame(); }).observe(d, { attributes: true, attributeFilter: ["data-theme", "data-tone", "style"] });
+  frame.addEventListener("load", function () {
+    syncFrame();
+    try {
+      var doc = frame.contentDocument; if (!doc || !openUrl) return;
+      var m = doc.querySelector('meta[name="cmp-series"]'), h = doc.querySelector("h1");
+      cmp.querySelector(".ser").textContent = m ? m.content : ""; cmp.querySelector("b").textContent = h ? h.textContent : openUrl;
+      edge.textContent = h ? h.textContent : "Companion";
+      if (frame.contentWindow) frame.contentWindow.addEventListener("scroll", function () { if (sync && P.place === "beside") follow(false); }, { passive: true });
+    } catch (e) { cmp.querySelector("b").textContent = openUrl; }
+  });
+  cmp.addEventListener("click", function (e) {
+    var p = e.target.closest("[data-pl]"); if (p) { P.place = p.dataset.pl; back = false; keep(); classes(); return; }
+    if (e.target.closest("#cmp-x")) close();
+  });
+  cmp.querySelector("#cmp-sync input").addEventListener("change", function (e) { sync = e.target.checked; });
+  veil.addEventListener("click", function () { back = true; classes(); });
+  edge.addEventListener("click", function () { back = false; classes(); });
+
+  /* link scrolling: the same relative position in both texts, one leading at a time */
+  var lock = null, lt;
+  function ratio(w, doc) { var r = doc.documentElement; return w.scrollY / ((r.scrollHeight - w.innerHeight) || 1); }
+  function follow(fromTop) {
+    try {
+      var cw = frame.contentWindow, cd = frame.contentDocument; if (!cw || !cd) return;
+      if (lock && lock !== (fromTop ? "top" : "frame")) return;
+      lock = fromTop ? "top" : "frame"; clearTimeout(lt); lt = setTimeout(function () { lock = null; }, 140);
+      if (fromTop) cw.scrollTo(0, ratio(window, document) * ((cd.documentElement.scrollHeight - cw.innerHeight) || 1));
+      else scrollTo(0, ratio(cw, cd) * ((document.documentElement.scrollHeight - innerHeight) || 1));
+    } catch (e) {}
+  }
+  addEventListener("scroll", function () { if (sync && openUrl && P.place === "beside") follow(true); }, { passive: true });
+
+  /* ---- "Read with…" menu, from the hidden list of this series' lectures (links, so publish.py rewrites their addresses) */
+  if (lecs && tools) {
+    var wrap = el("span", "cmp-wrap"); mbtn = el("button", "cmp-btn", "Read with… ▾"); mbtn.type = "button";
+    mbtn.setAttribute("aria-expanded", "false"); menu = el("div", "cmp-menu"); menu.hidden = true;
+    var h = '<input type="search" class="cmp-find" placeholder="Find a lecture\u2026" aria-label="Find a lecture"><button type="button" class="self" data-u="' + esc(location.pathname + location.search) + '">This lecture, at another place</button><label class="opt"><input type="checkbox" id="cmp-pref"' + (linksBeside ? " checked" : "") + '> Open links to other lectures beside this one</label><div class="cmp-list">';
+    var sers = [].slice.call(lecs.querySelectorAll("[data-s]")).sort(function (a, b) { return (b.hasAttribute("data-cur") ? 1 : 0) - (a.hasAttribute("data-cur") ? 1 : 0); });
+    sers.forEach(function (s) {
+      var n = s.querySelectorAll("a[href]").length; if (!n) return;   // a series with no published lecture is not listed
+      var cur = s.hasAttribute("data-cur");
+      h += '<section class="sr" data-open="' + (cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.dataset.s) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (cur ? "" : " hidden") + ">";
+      s.querySelectorAll("[data-g]").forEach(function (g) {
+        var as = g.querySelectorAll("a[href]"); if (!as.length) return;
+        if (g.dataset.g) h += '<div class="g">' + esc(g.dataset.g) + "</div>";
+        as.forEach(function (a) { h += '<button type="button" class="lc" data-u="' + esc(a.getAttribute("href")) + '">' + esc(a.textContent) + "</button>"; });
+      });
+      h += "</div></section>";
+    });
+    h += "</div>";
+    menu.innerHTML = h; wrap.append(mbtn, menu); tools.insertBefore(wrap, tools.firstChild);
+    var find = menu.querySelector(".cmp-find");
+    function filter() {
+      var q = find.value.trim().toLowerCase();
+      menu.querySelectorAll(".sr").forEach(function (sr) {
+        var any = false, lcs = sr.querySelectorAll(".lc"), list = sr.querySelector(".srl"), hd = sr.querySelector(".srh");
+        lcs.forEach(function (b) { var m = !q || b.textContent.toLowerCase().indexOf(q) >= 0 || sr.querySelector(".stt").textContent.toLowerCase().indexOf(q) >= 0; b.hidden = !m; if (m) any = true; });
+        list.querySelectorAll(".g").forEach(function (g) { g.hidden = !!q; });
+        sr.hidden = !any;
+        var op = q ? any : sr.dataset.open === "1"; list.hidden = !op; hd.setAttribute("aria-expanded", op);
+      });
+    }
+    menu.querySelector("#cmp-pref").addEventListener("change", function (e) { linksBeside = e.target.checked; try { localStorage.setItem(PREF, linksBeside ? "1" : "0"); } catch (x) {} });
+    menu.querySelector(".opt").addEventListener("click", function (e) { e.stopPropagation(); });
+    find.addEventListener("input", filter); find.addEventListener("click", function (e) { e.stopPropagation(); });
+    find.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { if (find.value) { find.value = ""; filter(); } else toggleMenu(false); } });
+    mbtn.addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(menu.hidden); });
+    menu.addEventListener("click", function (e) {
+      var hd = e.target.closest(".srh");
+      if (hd) { e.stopPropagation(); var sr = hd.parentNode, o = sr.dataset.open !== "1"; sr.dataset.open = o ? 1 : 0; sr.querySelector(".srl").hidden = !o; hd.setAttribute("aria-expanded", o); return; }
+      var b = e.target.closest("button[data-u]"); if (!b) return; toggleMenu(false); open(b.dataset.u === location.pathname + location.search ? location.href : new URL(b.dataset.u, location.href).href); });
+    document.addEventListener("click", function () { toggleMenu(false); });
+  }
+  function toggleMenu(on) { if (!menu) return; menu.hidden = !on; mbtn.setAttribute("aria-expanded", on); if (on) { var f = menu.querySelector(".cmp-find"); if (f) f.focus(); } }
+
+  /* ---- peek card on references to lectures (a.lec): series, lecture, section, first sentence; open it beside, or go there */
+  var cache = {};
+  function info(a) {
+    var u = new URL(a.href, location.href), id = u.hash.slice(1), key = u.origin + u.pathname;
+    var same = u.pathname === location.pathname;
+    var get = same ? Promise.resolve(document) : (cache[key] = cache[key] || fetch(key).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { return new DOMParser().parseFromString(t, "text/html"); }));
+    return get.then(function (doc) {
+      var h1 = doc.querySelector("h1"), m = doc.querySelector('meta[name="cmp-series"]'), t = id && doc.getElementById(id), p = null;
+      var sec = t && /^H[1-6]$/.test(t.tagName) ? t.textContent.replace(/^\s*\d+\.\s*/, "") : "";
+      var n = t && /^H[1-6]$/.test(t.tagName) ? t.nextElementSibling : (t || doc.querySelector(".content .subtitle"));
+      for (var i = 0; n && i < 14; i++, n = n.nextElementSibling) if (n.tagName === "P" && !/\b(subtitle|notice)\b/.test(n.className) && !/^\s*(Reading time|Draft v?\d)/.test(n.textContent)) { p = n; break; }
+      if (!p && t && t.tagName === "P") p = t;
+      var txt = ""; if (p) { var c = p.cloneNode(true); c.querySelectorAll(".sidenote,.marginnote,.sidenote-number,.margin-toggle,sup").forEach(function (x) { x.remove(); }); txt = c.textContent.replace(/\s+/g, " ").trim(); }
+      if (txt.length > 240) txt = txt.slice(0, 240).replace(/\s+\S*$/, "") + "…";
+      return { series: m ? m.content : "", title: h1 ? h1.textContent : a.title || a.textContent, sec: sec, txt: txt, u: a.href };
+    }).catch(function () { return { series: "", title: a.title || a.textContent, sec: "", txt: "", u: a.href }; });
+  }
+  function hideCard() { clearTimeout(hideT); card.classList.remove("on"); }
+  function showCard(a) {
+    clearTimeout(hideT);
+    info(a).then(function (i) {
+      card.innerHTML = (i.series ? '<span class="ser">' + esc(i.series) + "</span>" : "") + "<h4>" + esc(i.title) + "</h4>" + (i.sec ? '<span class="sec">§ ' + esc(i.sec) + "</span>" : "") +
+        (i.txt ? "<p>" + esc(i.txt) + "</p>" : "<p></p>") + '<div class="acts"><button type="button" class="pri" data-o="1">Open alongside</button><button type="button" data-g="1">Go to lecture</button></div>';
+      card._u = i.u; var r = a.getBoundingClientRect();
+      card.style.left = Math.max(12, Math.min(innerWidth - 360, r.left)) + "px"; card.style.top = Math.min(innerHeight - 250, r.bottom + 8) + "px"; card.classList.add("on");
+    });
+  }
+  document.addEventListener("mouseover", function (e) { var a = e.target.closest && e.target.closest("a.lec"); if (a && !a.closest("#cmp-card")) { clearTimeout(hideT); a._st = setTimeout(function () { showCard(a); }, 280); } });
+  document.addEventListener("mouseout", function (e) { var a = e.target.closest && e.target.closest("a.lec"); if (a) { clearTimeout(a._st); hideT = setTimeout(hideCard, 380); } });
+  document.addEventListener("focusin", function (e) { var a = e.target.closest && e.target.closest("a.lec"); if (a) showCard(a); });
+  card.addEventListener("mouseenter", function () { clearTimeout(hideT); }); card.addEventListener("mouseleave", function () { hideT = setTimeout(hideCard, 250); });
+  card.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.o) open(card._u); else if (b.dataset.g) location.href = card._u; });
+  /* a click on a link to another lecture opens it beside this one (Shift+click: over it; Ctrl/Cmd+click or middle click: the browser's own
+     new tab). A reference to a place in this same lecture still jumps there (Shift+click opens it beside); the previous/next links
+     navigate; the setting "Open links to other lectures beside this one" turns the default off. */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.lec"); if (!a || a.closest("#cmp-card,#cmp-lectures") || e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!e.shiftKey && (!linksBeside || a.classList.contains("self") || a.closest(".lecnav"))) return;
+    e.preventDefault(); open(a.href, e.shiftKey ? "over" : "beside");
+  });
+
+  /* ---- keys */
+  document.addEventListener("keydown", function (e) {
+    if (e.target.matches("input,select,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "Escape") { if (card.classList.contains("on")) hideCard(); else if (!menu.hidden) toggleMenu(false); else if (openUrl) close(); return; }
+    if (e.key.toLowerCase() === "b") {
+      if (!openUrl) { if (menu) { toggleMenu(menu.hidden); } return; }
+      if (P.place === "beside") { P.place = "over"; back = false; keep(); } else back = !back; classes();
+    }
+  });
+  top();
+})();
+
+/* Study tools for a lecture: highlights and notes (kept in this browser only), a notation sheet, and pins for equations and figures.
+   Highlights use the CSS Custom Highlight API, so the lecture's markup is never changed. Notes are anchored by the quoted text plus
+   a little context; a note whose text is no longer found (the lecture was edited) is kept and listed apart.
+   Not run in the companion frame, nor below 1100px. */
+(function () {
+  var d = document.documentElement;
+  if (/(^|[?&])embed=1/.test(location.search) || innerWidth < 1100) return;
+  var content = document.querySelector(".content"), tools = document.querySelector(".rd-tools");
+  if (!content || !tools) return;
+  var idm = document.querySelector('meta[name="cmp-id"]'), LID = idm ? idm.content : location.pathname;
+  var NKEY = "folia-notes:" + LID, hasHL = !!(window.CSS && CSS.highlights && window.Highlight);
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function topPx() { var b = document.querySelector(".bar"); return b ? Math.max(0, Math.round(b.getBoundingClientRect().bottom)) : 0; }
+
+  /* ---------------------------------------------------------------- drawer shared by Notes and Notation */
+  var drawer = el("aside", "", '<div class="sd-h"><b></b><span class="sp"></span><span class="sd-acts"></span><button type="button" class="sd-x" aria-label="Close" title="Close (Esc)">✕</button></div><div class="sd-b"></div>');
+  drawer.id = "st-drawer"; drawer.setAttribute("aria-label", "Study tools"); document.body.appendChild(drawer);
+  var dTitle = drawer.querySelector("b"), dActs = drawer.querySelector(".sd-acts"), dBody = drawer.querySelector(".sd-b"), cur = "";
+  function openDrawer(which) {
+    cur = which; drawer.style.top = topPx() + "px"; d.classList.add("st-open"); drawer.classList.add("on");
+    if (which === "notes") renderNotes(); else renderNotation();
+    nbtn.setAttribute("aria-expanded", which === "notes"); sbtn.setAttribute("aria-expanded", which === "sym");
+  }
+  function closeDrawer() { cur = ""; drawer.classList.remove("on"); d.classList.remove("st-open"); nbtn.setAttribute("aria-expanded", "false"); sbtn.setAttribute("aria-expanded", "false"); clearSym(); }
+  drawer.querySelector(".sd-x").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && cur) { e.stopPropagation(); closeDrawer(); } }, true);
+
+  var nbtn = el("button", "cmp-btn", "Notes"), sbtn = el("button", "cmp-btn", "Σ"); nbtn.type = sbtn.type = "button";
+  nbtn.setAttribute("aria-expanded", "false"); sbtn.setAttribute("aria-expanded", "false"); sbtn.title = "Notation used in this series"; sbtn.setAttribute("aria-label", "Notation");
+  var after = tools.querySelector(".cmp-wrap"); var ref = after ? after.nextSibling : tools.firstChild;
+  var nsrc = document.getElementById("cmp-notation");
+  tools.insertBefore(nbtn, ref); if (nsrc) tools.insertBefore(sbtn, ref);
+  nbtn.addEventListener("click", function (e) { e.stopPropagation(); cur === "notes" ? closeDrawer() : openDrawer("notes"); });
+  sbtn.addEventListener("click", function (e) { e.stopPropagation(); cur === "sym" ? closeDrawer() : openDrawer("sym"); });
+
+  /* ---------------------------------------------------------------- highlights and notes */
+  var items = []; try { items = JSON.parse(localStorage.getItem(NKEY) || "[]"); } catch (e) {}
+  function save() { try { localStorage.setItem(NKEY, JSON.stringify(items.map(function (i) { return { id: i.id, quote: i.quote, pre: i.pre, suf: i.suf, start: i.start, note: i.note, sec: i.sec, secId: i.secId, t: i.t }; }))); } catch (e) {} paintCount(); }
+  function paintCount() { var n = items.length; nbtn.textContent = n ? "Notes " + n : "Notes"; }
+  var textNodes = function () { var w = document.createTreeWalker(content, NodeFilter.SHOW_TEXT), out = [], pos = 0, n; while ((n = w.nextNode())) { out.push({ n: n, s: pos }); pos += n.data.length; } return { list: out, total: pos }; };
+  function rangeAt(a, b) {
+    var t = textNodes(), r = document.createRange(), s = false, k;
+    for (k = 0; k < t.list.length; k++) { var x = t.list[k], e = x.s + x.n.data.length;
+      if (!s && a <= e && (a < e || k === t.list.length - 1)) { r.setStart(x.n, a - x.s); s = true; }
+      if (s && b <= e) { r.setEnd(x.n, b - x.s); return r; } }
+    return null;
+  }
+  function offsetOf(node, off) { var p = document.createRange(); p.selectNodeContents(content); p.setEnd(node, off); return p.toString().length; }
+  function resolve() {
+    var text = content.textContent;
+    items.forEach(function (i) {
+      i.range = null; var at = text.indexOf(i.pre + i.quote + i.suf), pos = -1;
+      if (at >= 0) pos = at + i.pre.length; else { var from = 0, best = -1, bd = 1e9, f; while ((f = text.indexOf(i.quote, from)) >= 0) { var dd = Math.abs(f - i.start); if (dd < bd) { bd = dd; best = f; } from = f + 1; } pos = best; }
+      if (pos >= 0) { i.start = pos; i.range = rangeAt(pos, pos + i.quote.length); }
+    });
+    paintHL();
+  }
+  function paintHL() {
+    if (!hasHL) return;
+    var a = [], b = []; items.forEach(function (i) { if (i.range) (i.note ? b : a).push(i.range); });
+    CSS.highlights.set("nt-hl", new Highlight(...a)); CSS.highlights.set("nt-note", new Highlight(...b));
+  }
+  function sectionOf(range) {
+    var hs = [].slice.call(content.querySelectorAll("h2,h3")), last = null;
+    hs.forEach(function (h) { if (h.compareDocumentPosition(range.startContainer) & Node.DOCUMENT_POSITION_FOLLOWING || h === range.startContainer) last = h; });
+    return last ? { t: last.textContent.replace(/^\s*\d+\.\s*/, "").trim(), id: last.id || "" } : { t: "", id: "" };
+  }
+  function addItem(range, note) {
+    var text = content.textContent, st = offsetOf(range.startContainer, range.startOffset), q = range.toString(), sec = sectionOf(range);
+    var it = { id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), quote: q, pre: text.slice(Math.max(0, st - 32), st), suf: text.slice(st + q.length, st + q.length + 32), start: st, note: note || "", sec: sec.t, secId: sec.id, t: new Date().toISOString().slice(0, 10) };
+    items.push(it); it.range = range.cloneRange(); save(); paintHL(); return it;
+  }
+  /* floating toolbar / note editor */
+  var pop = el("div"); pop.id = "st-pop"; document.body.appendChild(pop);
+  var pending = null, editing = null;
+  function placePop(r) { pop.style.display = "block"; var w = pop.offsetWidth; pop.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + "px"; pop.style.top = Math.max(topPx() + 6, r.top - pop.offsetHeight - 8) + "px"; }
+  function hidePop() { if (editing) commitEdit(); pop.style.display = "none"; pending = null; editing = null; }
+  function showSel(range) {
+    pending = range.cloneRange(); editing = null;
+    pop.className = "tb"; pop.innerHTML = '<button type="button" data-a="hl">Highlight</button><button type="button" data-a="note">Add note</button>'; placePop(range.getBoundingClientRect());
+  }
+  function showEdit(it, rect) {
+    editing = it; pending = null; pop.className = "ed";
+    pop.innerHTML = '<div class="q">' + esc(it.quote.length > 140 ? it.quote.slice(0, 140) + "…" : it.quote) + '</div><textarea rows="3" placeholder="Your note…" aria-label="Note"></textarea><div class="r"><button type="button" data-a="rm">Remove</button><span class="sp"></span><button type="button" class="pri" data-a="done">Done</button></div>';
+    var ta = pop.querySelector("textarea"); ta.value = it.note; placePop(rect); ta.focus();
+    ta.addEventListener("keydown", function (e) { e.stopPropagation(); if ((e.key === "Enter" && (e.metaKey || e.ctrlKey)) || e.key === "Escape") { e.preventDefault(); hidePop(); } });
+  }
+  function commitEdit() { if (!editing) return; var ta = pop.querySelector("textarea"); if (ta) { editing.note = ta.value.trim(); save(); paintHL(); if (cur === "notes") renderNotes(); } }
+  pop.addEventListener("mousedown", function (e) { e.preventDefault(); if (e.target.tagName === "TEXTAREA") { e.stopPropagation(); } });
+  pop.addEventListener("mousedown", function (e) { if (e.target.tagName === "TEXTAREA") return; });
+  pop.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return; var a = b.dataset.a;
+    if (a === "hl" && pending) { addItem(pending, ""); getSelection().removeAllRanges(); hidePop(); }
+    else if (a === "note" && pending) { var r = pending, it = addItem(r, ""); getSelection().removeAllRanges(); showEdit(it, r.getBoundingClientRect()); }
+    else if (a === "done") hidePop();
+    else if (a === "rm" && editing) { items = items.filter(function (x) { return x !== editing; }); editing = null; save(); paintHL(); pop.style.display = "none"; if (cur === "notes") renderNotes(); }
+  });
+  function validSel() {
+    var s = getSelection(); if (!s.rangeCount || s.isCollapsed) return null; var r = s.getRangeAt(0);
+    if (!content.contains(r.commonAncestorContainer)) return null;
+    var c = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentNode;
+    if (c.closest(".sidenote,.marginnote,#st-pop,.sd-b,textarea,input")) return null;
+    if (r.cloneContents().querySelector(".sidenote,.marginnote")) return null;
+    if (r.toString().trim().length < 3) return null; return r;
+  }
+  document.addEventListener("mouseup", function (e) { if (e.target.closest("#st-pop,#st-drawer")) return; setTimeout(function () { var r = validSel(); if (r) showSel(r); else if (!editing) { pop.style.display = "none"; pending = null; } }, 0); });
+  document.addEventListener("keyup", function (e) { if (e.key === "Shift" || e.key.indexOf("Arrow") === 0) { var r = validSel(); if (r) showSel(r); } });
+  document.addEventListener("mousedown", function (e) { if (editing && !e.target.closest("#st-pop")) hidePop(); });
+  /* click on a highlight opens its note */
+  content.addEventListener("click", function (e) {
+    if (!hasHL || (getSelection() && !getSelection().isCollapsed)) return;
+    var p = document.caretPositionFromPoint ? document.caretPositionFromPoint(e.clientX, e.clientY) : null, node, off;
+    if (p) { node = p.offsetNode; off = p.offset; } else if (document.caretRangeFromPoint) { var cr = document.caretRangeFromPoint(e.clientX, e.clientY); if (cr) { node = cr.startContainer; off = cr.startOffset; } }
+    if (!node) return;
+    var hit = items.filter(function (i) { try { return i.range && i.range.isPointInRange(node, off); } catch (x) { return false; } })[0];
+    if (hit && !e.target.closest("a")) { var rr = hit.range.getBoundingClientRect(); showEdit(hit, rr); }
+  });
+
+  function ordered() { return items.slice().sort(function (a, b) { return (a.range ? a.start : 1e12) - (b.range ? b.start : 1e12); }); }
+  function mdOf() {
+    var h1 = document.querySelector("h1"), sm = document.querySelector('meta[name="cmp-series"]'), base = location.href.split("#")[0].split("?")[0];
+    var o = ["# Notes on “" + (h1 ? h1.textContent : document.title) + "”", "", (sm ? sm.content + " · " : "") + base + " · " + new Date().toISOString().slice(0, 10), ""], last = null, lost = [];
+    ordered().forEach(function (i) {
+      if (!i.range) { lost.push(i); return; }
+      if (i.sec !== last) { o.push("## " + (i.sec || "Before the first section"), ""); last = i.sec; }
+      o.push(i.quote.trim().split(/\n+/).map(function (l) { return "> " + l; }).join("\n"), ""); if (i.note) o.push(i.note, "");
+      o.push("[Open](" + base + (i.secId ? "#" + i.secId : "") + ")", "");
+    });
+    if (lost.length) { o.push("## Notes that could not be placed (the lecture changed)", ""); lost.forEach(function (i) { o.push("> " + i.quote.trim().replace(/\n+/g, " "), ""); if (i.note) o.push(i.note, ""); }); }
+    return o.join("\n");
+  }
+  function renderNotes() {
+    dTitle.textContent = "Notes"; dActs.innerHTML = '<button type="button" data-x="copy">Copy Markdown</button><button type="button" data-x="dl">Download .md</button>';
+    if (!items.length) { dBody.innerHTML = '<p class="empty">Select text in the lecture to highlight it or add a note. Notes stay in this browser; download them as Markdown when you want to keep them.</p>'; return; }
+    var h = "", last = null, lost = "";
+    ordered().forEach(function (i) {
+      var row = '<div class="nt" data-id="' + i.id + '"><blockquote>' + esc(i.quote.length > 200 ? i.quote.slice(0, 200) + "…" : i.quote) + "</blockquote>" + (i.note ? "<p>" + esc(i.note) + "</p>" : "") + "</div>";
+      if (!i.range) { lost += row; return; }
+      if (i.sec !== last) { h += '<div class="g">' + esc(i.sec || "Before the first section") + "</div>"; last = i.sec; }
+      h += row;
+    });
+    if (lost) h += '<div class="g">Could not be placed (the lecture changed)</div>' + lost;
+    dBody.innerHTML = h;
+  }
+  dActs.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.x === "copy") navigator.clipboard.writeText(mdOf()).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy Markdown"; }, 1500); });
+    if (b.dataset.x === "dl") { var a = el("a"); a.href = URL.createObjectURL(new Blob([mdOf()], { type: "text/markdown" })); a.download = "notes-" + LID + ".md"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500); }
+  });
+  dBody.addEventListener("click", function (e) {
+    var n = e.target.closest(".nt"); if (!n || cur !== "notes") return; var it = items.filter(function (x) { return x.id === n.dataset.id; })[0];
+    if (it && it.range) { var r = it.range.getBoundingClientRect(); scrollTo({ top: scrollY + r.top - innerHeight / 3, behavior: "smooth" }); setTimeout(function () { var rr = it.range.getBoundingClientRect(); showEdit(it, rr); }, 450); }
+  });
+
+  /* ---------------------------------------------------------------- notation sheet: symbols of this series, and where they appear here */
+  var syms = [], symRanges = [], symAt = 0, symCur = null;
+  function norm(s) { return s.replace(/\s+/g, ""); }
+  function loadSyms() {
+    if (syms.length || !nsrc) return;
+    var pageMath = [].slice.call(content.querySelectorAll("math")).map(function (m) { return { m: m, t: norm(m.textContent) }; });
+    syms = [].slice.call(nsrc.querySelectorAll("[data-k]")).map(function (s) {
+      var m = s.querySelector("math"), t = m ? norm(m.textContent) : "", hits = t ? pageMath.filter(function (x) { return x.t === t; }).map(function (x) { return x.m; }) : [];
+      return { k: s.dataset.k, meaning: s.dataset.m || "", html: m ? m.outerHTML : esc(s.dataset.k), hits: hits };
+    });
+  }
+  function clearSym() { if (hasHL) CSS.highlights.delete("nt-sym"); symCur = null; symRanges = []; }
+  function renderNotation() {
+    loadSyms(); dTitle.textContent = "Notation"; dActs.innerHTML = "";
+    var here = syms.filter(function (s) { return s.hits.length; }).sort(function (a, b) { return b.hits.length - a.hits.length; }), rest = syms.filter(function (s) { return !s.hits.length; });
+    function row(s) { return '<button type="button" class="sy" data-k="' + esc(s.k) + '"><span class="m">' + s.html + '</span><span class="t">' + esc(s.meaning) + '</span><span class="c">' + (s.hits.length ? s.hits.length + "×" : "") + "</span></button>"; }
+    dBody.innerHTML = '<input type="search" class="sy-find" placeholder="Find a symbol…" aria-label="Find a symbol"><p class="hint">Click a symbol to mark where it appears in this lecture (exact matches of the symbol alone).</p>' +
+      '<div class="syl">' + (here.length ? '<div class="g">In this lecture</div>' + here.map(row).join("") : "") + (rest.length ? '<div class="g">Elsewhere in the series</div>' + rest.map(row).join("") : "") + "</div>" + '<div class="sy-nav" hidden><button type="button" data-n="-1">‹</button><span></span><button type="button" data-n="1">›</button></div>';
+    var f = dBody.querySelector(".sy-find");
+    f.addEventListener("input", function () { var q = f.value.trim().toLowerCase(); dBody.querySelectorAll(".sy").forEach(function (b) { b.hidden = !!q && b.textContent.toLowerCase().indexOf(q) < 0; }); });
+    f.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { if (f.value) { f.value = ""; f.dispatchEvent(new Event("input")); } else closeDrawer(); } });
+  }
+  function symStep(n) {
+    if (!symRanges.length) return; symAt = (symAt + n + symRanges.length) % symRanges.length; var r = symRanges[symAt].getBoundingClientRect();
+    scrollTo({ top: scrollY + r.top - innerHeight / 3, behavior: "smooth" }); dBody.querySelector(".sy-nav span").textContent = (symAt + 1) + " of " + symRanges.length;
+  }
+  dBody.addEventListener("click", function (e) {
+    if (cur !== "sym") return; var nb = e.target.closest(".sy-nav button"); if (nb) { symStep(+nb.dataset.n); return; }
+    var b = e.target.closest(".sy"); if (!b) return; var s = syms.filter(function (x) { return x.k === b.dataset.k; })[0]; if (!s) return;
+    dBody.querySelectorAll(".sy").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    symRanges = s.hits.map(function (m) { var r = document.createRange(); r.selectNode(m); return r; }); symAt = -1; symCur = s;
+    if (hasHL) CSS.highlights.set("nt-sym", new Highlight(...symRanges));
+    var nav = dBody.querySelector(".sy-nav"); nav.hidden = !symRanges.length; if (symRanges.length) symStep(1); else nav.hidden = true;
+  });
+
+  /* ---------------------------------------------------------------- pins: keep an equation or a figure in view while you read on */
+  var pinPanel = el("div"); pinPanel.id = "pin-panel"; pinPanel.hidden = true; pinPanel.innerHTML = '<div class="ph"><b>Pinned</b><span class="sp"></span><button type="button" data-p="clear">Clear</button></div><div class="pl"></div>'; document.body.appendChild(pinPanel);
+  var pinned = [];
+  var PIN = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-4v7l-1 1-1-1v-7H7v-2l3-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  function addPin(node) {
+    if (pinned.indexOf(node) >= 0) return; pinned.push(node);
+    var c = node.cloneNode(true); c.querySelectorAll(".pin-btn,.sidenote,.marginnote,label,input,script,canvas").forEach(function (x) { x.remove(); });
+    var box = el("div", "pi"); box.appendChild(c); var x = el("button", "px", "✕"); x.type = "button"; x.setAttribute("aria-label", "Unpin"); x.addEventListener("click", function () { pinned.splice(pinned.indexOf(node), 1); box.remove(); paintPins(); }); box.appendChild(x);
+    pinPanel.querySelector(".pl").appendChild(box); paintPins();
+  }
+  function paintPins() { pinPanel.hidden = !pinned.length; pinPanel.querySelector("b").textContent = "Pinned · " + pinned.length; }
+  pinPanel.addEventListener("click", function (e) { if (e.target.dataset.p === "clear") { pinned = []; pinPanel.querySelector(".pl").innerHTML = ""; paintPins(); } });
+  function pinnable() {
+    var out = []; content.querySelectorAll('math[display="block"]').forEach(function (m) { out.push({ host: m.parentElement, node: m.parentElement }); });
+    content.querySelectorAll(".figure").forEach(function (f) { if (!f.querySelector("canvas,video,iframe")) out.push({ host: f, node: f }); });
+    return out;
+  }
+  pinnable().forEach(function (p) {
+    if (!p.host || p.host === content || p.host.querySelector(".pin-btn")) return;
+    p.host.classList.add("pin-host"); var b = el("button", "pin-btn", PIN); b.type = "button"; b.title = "Pin to keep it in view"; b.setAttribute("aria-label", "Pin to keep it in view");
+    b.addEventListener("click", function (e) { e.preventDefault(); addPin(p.node); }); p.host.appendChild(b);
+  });
+
+  paintCount(); resolve();
+  addEventListener("load", resolve);
+})();
+</script>
 </body>
 </html>
