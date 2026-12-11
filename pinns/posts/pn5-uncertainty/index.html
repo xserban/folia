@@ -4582,12 +4582,14 @@ p-value conformal predictor 2,965 of 5,000. No shift is involved, and
 /* Study tools for a lecture: highlights and notes (kept in this browser only), a notation sheet, and pins for equations and figures.
    Highlights use the CSS Custom Highlight API, so the lecture's markup is never changed. Notes are anchored by the quoted text plus
    a little context; a note whose text is no longer found (the lecture was edited) is kept and listed apart.
-   Not run in the companion frame, nor below 1100px. */
+   In the companion frame only highlights and notes run (no drawer, notation or pins). Not run below 1100px. */
 (function () {
   var d = document.documentElement;
-  if (/(^|[?&])embed=1/.test(location.search) || innerWidth < 1100) return;
+  var EMB = /(^|[?&])embed=1/.test(location.search);
+  var W = innerWidth; try { if (EMB) W = parent.innerWidth; } catch (e) {}
+  if (W < 1100) return;
   var content = document.querySelector(".content"), tools = document.querySelector(".rd-tools");
-  if (!content || !tools) return;
+  if (!content || (!tools && !EMB)) return;
   var idm = document.querySelector('meta[name="cmp-id"]'), LID = idm ? idm.content : location.pathname;
   var NKEY = "folia-notes:" + LID, hasHL = !!(window.CSS && CSS.highlights && window.Highlight);
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -4596,7 +4598,7 @@ p-value conformal predictor 2,965 of 5,000. No shift is involved, and
 
   /* ---------------------------------------------------------------- drawer shared by Notes and Notation */
   var drawer = el("aside", "", '<div class="sd-h"><b></b><span class="sp"></span><span class="sd-acts"></span><button type="button" class="sd-x" aria-label="Close" title="Close (Esc)">✕</button></div><div class="sd-b"></div>');
-  drawer.id = "st-drawer"; drawer.setAttribute("aria-label", "Study tools"); document.body.appendChild(drawer);
+  drawer.id = "st-drawer"; drawer.setAttribute("aria-label", "Study tools"); if (!EMB) document.body.appendChild(drawer);
   var dTitle = drawer.querySelector("b"), dActs = drawer.querySelector(".sd-acts"), dBody = drawer.querySelector(".sd-b"), cur = "";
   function openDrawer(which) {
     cur = which; drawer.style.top = topPx() + "px"; d.classList.add("st-open"); drawer.classList.add("on");
@@ -4609,9 +4611,9 @@ p-value conformal predictor 2,965 of 5,000. No shift is involved, and
 
   var nbtn = el("button", "cmp-btn", "Notes"), sbtn = el("button", "cmp-btn", "Σ"); nbtn.type = sbtn.type = "button";
   nbtn.setAttribute("aria-expanded", "false"); sbtn.setAttribute("aria-expanded", "false"); sbtn.title = "Notation used in this series"; sbtn.setAttribute("aria-label", "Notation");
-  var after = tools.querySelector(".cmp-wrap"); var ref = after ? after.nextSibling : tools.firstChild;
+  var after = tools && tools.querySelector(".cmp-wrap"); var ref = after ? after.nextSibling : tools && tools.firstChild;
   var nsrc = document.getElementById("cmp-notation");
-  tools.insertBefore(nbtn, ref); if (nsrc) tools.insertBefore(sbtn, ref);
+  if (!EMB) { tools.insertBefore(nbtn, ref); if (nsrc) tools.insertBefore(sbtn, ref); }
   nbtn.addEventListener("click", function (e) { e.stopPropagation(); cur === "notes" ? closeDrawer() : openDrawer("notes"); });
   sbtn.addEventListener("click", function (e) { e.stopPropagation(); cur === "sym" ? closeDrawer() : openDrawer("sym"); });
 
@@ -4786,12 +4788,17 @@ p-value conformal predictor 2,965 of 5,000. No shift is involved, and
     content.querySelectorAll(".figure").forEach(function (f) { if (!f.querySelector("canvas,video,iframe")) out.push({ host: f, node: f }); });
     return out;
   }
-  pinnable().forEach(function (p) {
+  if (!EMB) pinnable().forEach(function (p) {
     if (!p.host || p.host === content || p.host.querySelector(".pin-btn")) return;
     p.host.classList.add("pin-host"); var b = el("button", "pin-btn", PIN); b.type = "button"; b.title = "Pin to keep it in view"; b.setAttribute("aria-label", "Pin to keep it in view");
     b.addEventListener("click", function (e) { e.preventDefault(); addPin(p.node); }); p.host.appendChild(b);
   });
 
+  /* the same lecture may be open in both panes: pick up the other pane's changes */
+  addEventListener("storage", function (e) {
+    if (e.key !== NKEY) return; try { items = JSON.parse(e.newValue || "[]"); } catch (x) { items = []; }
+    resolve(); paintCount(); if (cur === "notes") renderNotes();
+  });
   paintCount(); resolve();
   addEventListener("load", resolve);
 })();
