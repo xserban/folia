@@ -117,6 +117,12 @@ a.row:hover .t{color:var(--accent)}
 }
 @media (max-width: 640px) { .bar-title { display: none; } .rd-tools { margin-left: auto; } }
 @media print { .rd-tools, .rd-rail { display: none; } }
+/* topics of a series (series page; the front page has its own copy with the filter buttons) */
+.topics{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;margin:.9rem 0 0;font:.8rem/1.4 var(--sans);color:var(--ink-3)}
+.topics a{font:500 .72rem/1.3 var(--sans);color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;white-space:nowrap;text-decoration:none}
+.topics a:hover{color:var(--accent);border-color:var(--accent)}
+.topics .status{font:500 .66rem/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);padding:.08rem .4rem;white-space:nowrap}
+.topics .status.prog{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 </style>
 </head>
 <body><div class="wrap">
@@ -132,7 +138,7 @@ a.row:hover .t{color:var(--accent)}
   </div></header>
 <div class="crumbs"><a href="../index.html">Folia</a> › Faster and cheaper self-supervised pretraining of vision models</div>
 <main>
-<section class="intro"><h1>Faster and cheaper self-supervised pretraining of vision models</h1><p class="lede">Where the compute of visual self-supervised pretraining goes and the levers that reduce it: distillation from pretrained teachers, objectives without teacher networks, fewer tokens per image, data curation and online selection (with dataset distillation and synthetic images), cheaper architectures, optimizers and number formats, and how the savings combine when they are stacked. Each lecture is written from the primary papers and states the unit and the baseline of every reported speedup, kept apart from the secondary estimates that circulate with them. The reader is assumed to know deep learning and the Vision Transformer; the self-supervised objectives are introduced where they are needed.</p></section>
+<section class="intro"><h1>Faster and cheaper self-supervised pretraining of vision models</h1><p class="lede">Where the compute of visual self-supervised pretraining goes and the levers that reduce it: distillation from pretrained teachers, objectives without teacher networks, fewer tokens per image, data curation and online selection (with dataset distillation and synthetic images), cheaper architectures, optimizers and number formats, and how the savings combine when they are stacked. Each lecture is written from the primary papers and states the unit and the baseline of every reported speedup, kept apart from the secondary estimates that circulate with them. The reader is assumed to know deep learning and the Vision Transformer; the self-supervised objectives are introduced where they are needed.</p><div class="topics"><span class="status">Draft</span><a href="../index.html#topic=computer-vision">Computer vision</a><a href="../index.html#topic=ml-engineering">ML engineering</a></div></section>
 <div class="group"><h2>Compute budget and objectives</h2></div>
 <ol class="toc">
 <li><a class="row" href="posts/e1-compute-and-distillation/index.html"><span class="n">1</span><span class="t">Pretraining compute and distillation</span><span class="pg">Version 0.17 · 10 Dec 2026 · about 70 min</span></a></li>

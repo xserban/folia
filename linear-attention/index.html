@@ -117,6 +117,12 @@ a.row:hover .t{color:var(--accent)}
 }
 @media (max-width: 640px) { .bar-title { display: none; } .rd-tools { margin-left: auto; } }
 @media print { .rd-tools, .rd-rail { display: none; } }
+/* topics of a series (series page; the front page has its own copy with the filter buttons) */
+.topics{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;margin:.9rem 0 0;font:.8rem/1.4 var(--sans);color:var(--ink-3)}
+.topics a{font:500 .72rem/1.3 var(--sans);color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;white-space:nowrap;text-decoration:none}
+.topics a:hover{color:var(--accent);border-color:var(--accent)}
+.topics .status{font:500 .66rem/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);padding:.08rem .4rem;white-space:nowrap}
+.topics .status.prog{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 </style>
 </head>
 <body><div class="wrap">
@@ -132,7 +138,7 @@ a.row:hover .t{color:var(--accent)}
   </div></header>
 <div class="crumbs"><a href="../index.html">Folia</a> › Linear attention for vision</div>
 <main>
-<section class="intro"><h1>Linear attention for vision</h1><p class="lede">Linear-attention and recurrent token mixers for vision models: the recurrences, what each gate does to the memory, and the cost of each primitive. The reader is assumed to know transformers and softmax attention.</p></section>
+<section class="intro"><h1>Linear attention for vision</h1><p class="lede">Linear-attention and recurrent token mixers for vision models: the recurrences, what each gate does to the memory, and the cost of each primitive. The reader is assumed to know transformers and softmax attention.</p><div class="topics"><span class="status">Draft</span><a href="../index.html#topic=computer-vision">Computer vision</a></div></section>
 <div class="group"><h2>Module</h2></div>
 <ol class="toc">
 <li><a class="row" href="posts/la-primitives/index.html"><span class="n">1</span><span class="t">Linear attention for vision: update rules, scan orders, and attention maps</span><span class="pg">Version 0.20 · 10 Dec 2026 · about 30 min</span></a></li>

@@ -117,6 +117,12 @@ a.row:hover .t{color:var(--accent)}
 }
 @media (max-width: 640px) { .bar-title { display: none; } .rd-tools { margin-left: auto; } }
 @media print { .rd-tools, .rd-rail { display: none; } }
+/* topics of a series (series page; the front page has its own copy with the filter buttons) */
+.topics{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;margin:.9rem 0 0;font:.8rem/1.4 var(--sans);color:var(--ink-3)}
+.topics a{font:500 .72rem/1.3 var(--sans);color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;white-space:nowrap;text-decoration:none}
+.topics a:hover{color:var(--accent);border-color:var(--accent)}
+.topics .status{font:500 .66rem/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);padding:.08rem .4rem;white-space:nowrap}
+.topics .status.prog{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 </style>
 </head>
 <body><div class="wrap">
@@ -132,7 +138,7 @@ a.row:hover .t{color:var(--accent)}
   </div></header>
 <div class="crumbs"><a href="../index.html">Folia</a> › Computational cardiovascular modelling</div>
 <main>
-<section class="intro"><h1>Computational cardiovascular modelling</h1><p class="lede">The classical computational models of the heart and circulation, from the continuum equations to the image-to-model workflow, in the order of the dimension ladder: continuum foundations, zero-, one-, two- and three-dimensional blood flow, tissue mechanics and electrophysiology, multiscale coupling, numerical methods, parameter estimation and uncertainty, and verification and validation. Each lecture gives the governing equations, the assumptions and parameter ranges, one toy problem with a closed-form reference, and what the classical method costs today. The reader is a machine-learning researcher or a biomedical or mechanical engineer who will compare learned surrogates with these methods; physiology is assumed and devices are out of scope. Each lecture is written from the primary papers of the cardio2 dossier.</p></section>
+<section class="intro"><h1>Computational cardiovascular modelling</h1><p class="lede">The classical computational models of the heart and circulation, from the continuum equations to the image-to-model workflow, in the order of the dimension ladder: continuum foundations, zero-, one-, two- and three-dimensional blood flow, tissue mechanics and electrophysiology, multiscale coupling, numerical methods, parameter estimation and uncertainty, and verification and validation. Each lecture gives the governing equations, the assumptions and parameter ranges, one toy problem with a closed-form reference, and what the classical method costs today. The reader is a machine-learning researcher or a biomedical or mechanical engineer who will compare learned surrogates with these methods; physiology is assumed and devices are out of scope. Each lecture is written from the primary papers.</p><div class="topics"><span class="status prog">In progress</span><a href="../index.html#topic=cardiovascular">Cardiovascular</a><a href="../index.html#topic=foundations">Foundations</a></div></section>
 <div class="group"><h2>Foundations</h2></div>
 <ol class="toc">
 <li><a class="row" href="posts/cm1-continuum-foundations/index.html"><span class="n">1</span><span class="t">Continuum foundations and dimensionless regimes<span class="role">prerequisite</span></span><span class="pg">Version 0.5 · 11 Dec 2026 · about 38 min</span></a></li>

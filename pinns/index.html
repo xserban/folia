@@ -117,6 +117,12 @@ a.row:hover .t{color:var(--accent)}
 }
 @media (max-width: 640px) { .bar-title { display: none; } .rd-tools { margin-left: auto; } }
 @media print { .rd-tools, .rd-rail { display: none; } }
+/* topics of a series (series page; the front page has its own copy with the filter buttons) */
+.topics{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;margin:.9rem 0 0;font:.8rem/1.4 var(--sans);color:var(--ink-3)}
+.topics a{font:500 .72rem/1.3 var(--sans);color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;white-space:nowrap;text-decoration:none}
+.topics a:hover{color:var(--accent);border-color:var(--accent)}
+.topics .status{font:500 .66rem/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);padding:.08rem .4rem;white-space:nowrap}
+.topics .status.prog{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 </style>
 </head>
 <body><div class="wrap">
@@ -132,7 +138,7 @@ a.row:hover .t{color:var(--accent)}
   </div></header>
 <div class="crumbs"><a href="../index.html">Folia</a> › Physics-informed neural networks and neural operators</div>
 <main>
-<section class="intro"><h1>Physics-informed neural networks and neural operators</h1><p class="lede">How physics-informed networks and neural operators are formulated, trained, constrained, equipped with uncertainty and evaluated. Plan: lectures 1 and 2 give the prerequisites (what a physics-informed loss measures, including inverse problems, and how operator learning differs from fitting one solution); lectures 3 and 4 treat the two obstacles to physics-informed training (optimisation and conditioning, and guarantees by construction); lecture 5 asks what an uncertainty statement about a physics-informed model means; lecture 6 asks what a published speedup shows. The reader may come from machine learning or from engineering: background from the other side is introduced where it is first needed. Each lecture is written from the primary papers.</p></section>
+<section class="intro"><h1>Physics-informed neural networks and neural operators</h1><p class="lede">How physics-informed networks and neural operators are formulated, trained, constrained, equipped with uncertainty and evaluated. Plan: lectures 1 and 2 give the prerequisites (what a physics-informed loss measures, including inverse problems, and how operator learning differs from fitting one solution); lectures 3 and 4 treat the two obstacles to physics-informed training (optimisation and conditioning, and guarantees by construction); lecture 5 asks what an uncertainty statement about a physics-informed model means; lecture 6 asks what a published speedup shows. The reader may come from machine learning or from engineering: background from the other side is introduced where it is first needed. Each lecture is written from the primary papers.</p><div class="topics"><span class="status prog">In progress</span><a href="../index.html#topic=scientific-ml">Scientific ML</a></div></section>
 <div class="group"><h2>Formulations</h2></div>
 <ol class="toc">
 <li><a class="row" href="posts/pn1-pinn-residuals/index.html"><span class="n">1</span><span class="t">Physics-informed networks: residuals, error, and stability<span class="role">prerequisite</span></span><span class="pg">Version 0.20 · 10 Dec 2026 · about 50 min</span></a></li>

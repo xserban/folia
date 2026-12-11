@@ -152,17 +152,17 @@ a.row:hover .t{color:var(--accent)}
 <div class="filters" id="filters" role="group" aria-label="Show series by topic" hidden><button type="button" data-tag="all" aria-pressed="true">All</button><button type="button" data-tag="computer-vision" aria-pressed="false">Computer vision</button><button type="button" data-tag="medical-imaging" aria-pressed="false">Medical imaging</button><button type="button" data-tag="scientific-ml" aria-pressed="false">Scientific ML</button><button type="button" data-tag="cardiovascular" aria-pressed="false">Cardiovascular</button><button type="button" data-tag="foundations" aria-pressed="false">Foundations</button><button type="button" data-tag="ml-engineering" aria-pressed="false">ML engineering</button></div>
 <p class="fstatus m" id="fstatus" role="status" aria-live="polite"></p>
 <ul class="list" id="series-list" aria-label="Series">
-<li class="card pinned" data-tags="foundations"><h2>Background modules</h2><p>Mathematical background for the physics-informed, PDE foundation model and thrombosis series, on analysis, numerical methods, signals and geometry, probability, and solid mechanics.</p><p class="meta"><span>5 modules in preparation, not yet published</span><span class="status prog">In progress</span><span class="chip">Foundations</span></p></li>
+<li class="card pinned" data-tags="foundations"><h2>Background modules</h2><p>Mathematical background for the physics-informed, PDE foundation model and thrombosis series, on analysis, numerical methods, signals and geometry, probability, and solid mechanics.</p><p class="meta"><span>8 modules in preparation, not yet published</span><span class="status prog">In progress</span><span class="chip">Foundations</span></p></li>
 <li class="card" data-tags="medical-imaging computer-vision"><h2><a href="ct-vlm/index.html">3D chest CT vision–language models</a></h2><p>How vision–language models for 3D chest CT are built, trained, evaluated and served, from the scanner's intensities to a deployed system.</p><p class="meta"><span>18 lectures in five phases</span><span class="status">Draft</span><span class="chip">Medical imaging</span><span class="chip">Computer vision</span></p></li>
 <li class="card" data-tags="computer-vision"><h2><a href="linear-attention/index.html">Linear attention for vision</a></h2><p>Linear-attention and recurrent token mixers for vision models: the recurrences, what each gate does to the memory, and the cost of each primitive.</p><p class="meta"><span>1 module</span><span class="status">Draft</span><span class="chip">Computer vision</span></p></li>
 <li class="card" data-tags="computer-vision"><h2><a href="rl-vision/index.html">Reinforcement learning for vision models</a></h2><p>Reinforcement-learning post-training of diffusion, flow and token generators and of perception models, and what the evidence says about gains, reward hacking and limits.</p><p class="meta"><span>4 lectures</span><span class="status">Draft</span><span class="chip">Computer vision</span></p></li>
 <li class="card" data-tags="computer-vision ml-engineering"><h2><a href="efficient-ssl/index.html">Faster and cheaper self-supervised pretraining of vision models</a></h2><p>Where the compute of self-supervised pretraining goes and what reduces it: distillation, cheaper objectives, fewer tokens, data selection, architectures, optimizers and number formats.</p><p class="meta"><span>6 lectures</span><span class="status">Draft</span><span class="chip">Computer vision</span><span class="chip">ML engineering</span></p></li>
+<li class="card" data-tags="cardiovascular scientific-ml"><h2><a href="thrombosis-ai/index.html">AI-enhanced multiscale thrombosis modeling</a></h2><p>Scientific machine learning across the layers of thrombosis modelling, from coagulation kinetics to device outcomes: surrogates, physics-informed and differentiable models, uncertainty and credibility.</p><p class="meta"><span>9 lectures</span><span class="status">Draft</span><span class="chip">Cardiovascular</span><span class="chip">Scientific ML</span></p></li>
 <li class="card" data-tags="ml-engineering"><h2><a href="frontier-systems/index.html">Frontier-scale ML and LLM systems engineering</a></h2><p>How frontier LLMs are trained, served and evaluated as systems, from performance accounting and distributed training to inference serving and monitoring.</p><p class="meta"><span>39 lectures in eight parts</span><span class="status">Draft</span><span class="chip">ML engineering</span></p></li>
 <li class="card" data-tags="scientific-ml"><h2><a href="pinns/index.html">Physics-informed neural networks and neural operators</a></h2><p>How physics-informed networks and neural operators are formulated, trained, constrained, given uncertainty statements and compared with classical solvers.</p><p class="meta"><span>6 lectures</span><span class="status prog">In progress</span><span class="chip">Scientific ML</span></p></li>
 <li class="card" data-tags="scientific-ml"><h2><a href="pde-foundation-models/index.html">Foundation models for partial differential equations</a></h2><p>How PDE foundation models are pretrained, adapted and extended with generative methods, and how they are combined with classical solvers.</p><p class="meta"><span>4 lectures</span><span class="status prog">In progress</span><span class="chip">Scientific ML</span></p></li>
 <li class="card" data-tags="scientific-ml cardiovascular"><h2>Physics-informed learning for cardiovascular medicine and engineering</h2><p>Physics-informed networks, neural operators and foundation models from the ion channel to the whole circulation, and the evidence a clinical or regulatory use requires.</p><p class="meta"><span>10 lectures in preparation, not yet published</span><span class="status prog">In progress</span><span class="chip">Scientific ML</span><span class="chip">Cardiovascular</span></p></li>
 <li class="card" data-tags="cardiovascular foundations"><h2><a href="cardio-modelling/index.html">Computational cardiovascular modelling</a></h2><p>The classical computational models of the heart and circulation, from the continuum equations to the image-to-model workflow: blood flow, tissue mechanics, electrophysiology, coupling, numerical methods, uncertainty and validation.</p><p class="meta"><span>10 lectures</span><span class="status prog">In progress</span><span class="chip">Cardiovascular</span><span class="chip">Foundations</span></p></li>
-<li class="card" data-tags="cardiovascular scientific-ml"><h2><a href="thrombosis-ai/index.html">AI-enhanced multiscale thrombosis modeling</a></h2><p>Scientific machine learning across the layers of thrombosis modelling, from coagulation kinetics to device outcomes: surrogates, physics-informed and differentiable models, uncertainty and credibility.</p><p class="meta"><span>9 lectures</span><span class="status">Draft</span><span class="chip">Cardiovascular</span><span class="chip">Scientific ML</span></p></li>
 </ul>
 <div class="foot m"><p>Each lecture page states its version and date.</p><p>Text and figures CC BY-SA 4.0; code MIT. See <a href="LICENSE.md">LICENSE.md</a>.</p></div>
 </main>
@@ -232,7 +232,7 @@ a.row:hover .t{color:var(--accent)}
   }
 })();
 </script>
-<script>/* Series filter: one chip pressed at a time; 'All' shows every card. Without JS the chips stay hidden and the full list shows. */
+<script>/* Series filter: one chip pressed at a time; 'All' shows every card. #topic=<slug> in the address preselects one. Without JS the full list shows. */
 (function () {
   var bar = document.getElementById("filters"), out = document.getElementById("fstatus");
   if (!bar) return;
@@ -243,12 +243,19 @@ a.row:hover .t{color:var(--accent)}
     cards.forEach(function (c) { var on = tag === "all" || (" " + c.dataset.tags + " ").indexOf(" " + tag + " ") >= 0; c.hidden = !on; if (on) n++; });
     out.textContent = tag === "all" ? "" : n + " of " + cards.length + " series shown";
   }
+  function fromAddress() {
+    var m = /^#topic=([a-z-]+)$/.exec(location.hash);
+    show(m && btns.some(function (b) { return b.dataset.tag === m[1]; }) ? m[1] : "all");
+  }
   bar.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    show(b.getAttribute("aria-pressed") === "true" && b.dataset.tag !== "all" ? "all" : b.dataset.tag);
+    var tag = b.getAttribute("aria-pressed") === "true" ? "all" : b.dataset.tag;
+    history.replaceState(null, "", tag === "all" ? location.pathname + location.search : "#topic=" + tag);
+    show(tag);
   });
+  window.addEventListener("hashchange", fromAddress);
   bar.hidden = false;
-  show("all");
+  fromAddress();
 })();
 </script>
 </body>
