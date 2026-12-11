@@ -194,7 +194,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Multiscale coupling, the whole heart, growth, and remodelling</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../cm2-lumped-models/index.html" title="Computational cardiovascular modelling, Lecture 2">Lecture 2</a>
 derives the circuit elements and the elastance model.
@@ -232,7 +232,7 @@ and
 three-dimensional model of the aorta ends at cut surfaces, and a model
 of the ventricular wall needs a pressure inside the cavity. What lies
 outside is usually described by a <span class="term"
-data-def="A model of the circulation as a network of compartments, each described by an ordinary differential equation for its pressure, with resistances, compliances and valves in place of spatial detail. The Windkessel model is the simplest case: a resistance and a compliance, like an electric circuit, relating the outlet pressure to the outlet flow."
+data-def="A model of the circulation as a network of compartments, each described by an ordinary differential equation for its pressure, with resistances, compliances, inertances, and valves in place of spatial detail. The Windkessel model is the simplest case: a resistance and a compliance, like an electric circuit, relating the outlet pressure to the outlet flow."
 tabindex="0">lumped-parameter model</span>, with one pressure per
 compartment. The joined model is called multiscale. It can fail at the
 joint although each part is correct by itself.</p>
@@ -571,7 +571,7 @@ and its resistance
 matter for the total flow:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>3</mn></msub><mfrac><mrow><mi mathvariant="normal">d</mi><mi>Q</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>+</mo><msub><mi>R</mi><mn>3</mn></msub><mi>Q</mi><mo>=</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><msub><mi>Z</mi><mi>c</mi></msub><mi>Q</mi><mo>+</mo><msub><mi>p</mi><mi>C</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">L_3\frac{\mathrm dQ}{\mathrm dt} + R_3 Q = p_{\mathrm{in}} - p_{\mathrm{out}}, \qquad p_{\mathrm{out}} = Z_c Q + p_C .</annotation></semantics></math></p>
 <p>The right part is the three-element <span class="term"
-data-def="A model of the circulation as a network of compartments, each described by an ordinary differential equation for its pressure, with resistances, compliances and valves in place of spatial detail. The Windkessel model is the simplest case: a resistance and a compliance, like an electric circuit, relating the outlet pressure to the outlet flow."
+data-def="The simplest lumped-parameter model of the arteries: a compliance that stores blood and a resistance through which it drains, like an electric circuit. It relates pressure and flow at one point, the entrance of the arterial system or the outlet of a three-dimensional model. Common extensions add a characteristic impedance (three elements) and an inertance (four elements)."
 tabindex="0">Windkessel</span> of
 <a class="lec" href="../cm2-lumped-models/index.html" title="Computational cardiovascular modelling, Lecture 2">Lecture 2</a>,
 with its proximal resistance
@@ -750,7 +750,7 @@ error. Up to a step of 5 ms it does not reduce the largest momentary
 error. The error of the first-order step remains.</p>
 <h3 id="three-ways-to-be-implicit">Three ways to be implicit</h3>
 <p><em><span class="term"
-data-def="Solving fluid and solid as one system of equations, so that the conditions at the common surface hold without delay."
+data-def="Solving two coupled problems, such as fluid and solid, as one system of equations, so that the conditions at the common surface hold without delay."
 tabindex="0">Monolithic</span>.</em> All unknowns are solved together.
 For a <span class="claim" src="2408.13668v2#S2.SS3.SSS1.p4">0D model
 connected to several
@@ -3322,6 +3322,6 @@ statement about the model and not about a heart.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.5 · 2026-12-11 · 169 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.6 · 2026-12-11 · 169 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

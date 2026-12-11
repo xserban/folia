@@ -1,6 +1,6 @@
 # Three-dimensional tissue mechanics, electrophysiology, and electromechanics
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm6-tissue-and-electrophysiology/ · Version 0.5 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm6-tissue-and-electrophysiology/ · Version 0.6 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Brown et al. 2025, Section 3 Myocardial mesostructure], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 33 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on cm1.*

@@ -194,7 +194,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Three-dimensional blood flow and fluid-structure interaction</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../cm1-continuum-foundations/index.html" title="Computational cardiovascular modelling, Lecture 1">Lecture 1</a>
 introduces the equations of flow and wall, and
@@ -236,7 +236,7 @@ these limits. In return it needs a geometry, a condition on every cut
 surface, a decision about the wall, and far more computing time.</p>
 <p>Two quantities motivate most of these simulations: the <span
 class="term"
-data-def="The tangential force per unit area that flowing blood exerts on the vessel wall, written τ_w throughout the series: proportional to the viscosity and to the velocity gradient at the wall (the wall shear rate). Low or oscillating values are associated with clotting and disease."
+data-def="The tangential force per unit area that flowing blood exerts on the vessel wall, written τ_w throughout the series: proportional to the viscosity and to the velocity gradient at the wall (the wall shear rate). Low or oscillating values are associated with clotting and disease. Both low and high values have been associated with aneurysm rupture."
 tabindex="0">wall shear stress</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>w</mi></msub><annotation encoding="application/x-tex">\tau_w</annotation></semantics></math>,
 which is the friction of the blood on the vessel wall, and the pressure
@@ -328,7 +328,7 @@ the wall can turn back. The main stream then leaves the wall as a jet
 across the vessel, for example in a bend, is called secondary flow.</p>
 <p><strong>Transition.</strong> Flow in a smooth vessel is orderly
 (laminar) at a low <span class="term"
-data-def="Re = UL/ν, the ratio of inertial to viscous forces in a flow. Low values mean viscous forces dominate: the flow is smooth and follows smooth walls. Laminar flow can still separate behind a narrowing at moderate Re, and turbulence sets in at much higher Re."
+data-def="Re = UL/ν, the ratio of inertial to viscous forces in a flow. Low values mean viscous forces dominate: the flow is smooth and follows smooth walls. Laminar flow can still separate behind a narrowing at moderate Re, and turbulence sets in at much higher Re. A narrowing can lower this limit."
 tabindex="0">Reynolds number</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow><mo>=</mo><mi>U</mi><mi>D</mi><mi>/</mi><mi>ν</mi></mrow><annotation encoding="application/x-tex">\mathrm{Re} = UD/\nu</annotation></semantics></math>,
 with
@@ -1512,13 +1512,13 @@ does.</p>
 <h3 id="three-ways-to-couple">Three ways to couple</h3>
 <table>
 <caption>Coupling procedures. The first two are <span class="term"
-data-def="Solving fluid and solid in separate steps that exchange data at the common surface, once per time step (loose or staggered) or repeatedly until both agree (strong)."
+data-def="Solving two coupled problems, such as fluid and solid, in separate steps that exchange data, for example at the common surface, once per time step (loose or staggered) or repeatedly until both agree (strong)."
 tabindex="0">partitioned</span>: they <span class="claim"
 src="url_research-chalmers-se-publication-551355-file-551355-fulltext#p167">keep
 separate solvers and exchange
 data</span><label id="note-43" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://research.chalmers.se/publication/551355/file/551355_Fulltext.pdf" target="_blank" rel="noopener" title="paragraph p167">Yao 2026, tutorial report, Section 7.7 Partitioned and monolithic coupling</a></span></span>.
 The third is <span class="term"
-data-def="Solving fluid and solid as one system of equations, so that the conditions at the common surface hold without delay."
+data-def="Solving two coupled problems, such as fluid and solid, as one system of equations, so that the conditions at the common surface hold without delay."
 tabindex="0">monolithic</span>.</caption>
 <colgroup>
 <col style="width: 33%" />
@@ -3064,6 +3064,6 @@ the travel time of the wave
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.5 · 2026-12-11 · 160 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.6 · 2026-12-11 · 160 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
