@@ -553,7 +553,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Probability, inference and uncertainty</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.2. Designed for a desktop screen.</p>
+<p class="notice">Version 0.3. Designed for a desktop screen.</p>
 
 <p><em>Reading time about 28 minutes. The introduction may be added in
 later versions.</em></p>
@@ -648,8 +648,13 @@ pressure decay</td>
 </tr>
 <tr>
 <td><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“Credibility and research priorities”</a></td>
-<td>S2-S4</td>
+<td>S2, S3</td>
 <td>error budgets in M8 S6</td>
+</tr>
+<tr>
+<td><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html" title="Computational cardiovascular modelling, Lecture 9">“Parameter estimation, uncertainty quantification, and reduced-order models”</a></td>
+<td>S1, S2, S5, S7</td>
+<td>random-walk Metropolis (S5)</td>
 </tr>
 </tbody>
 </table>
@@ -1032,7 +1037,7 @@ coverage factor of 2 gives 95.4% (ours).</p>
 it through its procedure: a 95% confidence procedure gives intervals
 that contain the true value in 95% of repeated samples, whatever that
 value is, while one computed interval carries no probability of its own
-(text read). An estimate from random data is itself random; its standard
+(text read). An estimate from random data is itself random. Its standard
 deviation over repeated data sets is its <span class="term"
 data-def="The standard deviation of an estimate over repeated data sets drawn from the same truth (its sampling distribution). In practice it is estimated by plugging the estimate into a formula, such as sd(τ̂) from the inverse Fisher matrix or √(ĉ(1 − ĉ)/N) for an observed coverage. For large samples the estimate is close to Gaussian (central limit theorem), so a deviation of more than two standard errors is unusual."
 tabindex="0">standard error</span>. A prediction interval targets a new
@@ -1361,7 +1366,7 @@ poor model pays in width, not in coverage (ours).
 </p>
 <h3 id="what-the-guarantee-does-not-say">What the guarantee does not
 say</h3>
-<p>The probability is S2’s <em>marginal</em> coverage; input-conditional
+<p>The probability is S2’s <em>marginal</em> coverage. Input-conditional
 coverage is not guaranteed in general (S2). Here each time has
 probability 1/56, so calibrating each time separately would restore it,
 with at least 9 cases per time (Vovk, text read; the 9 is ours). Pooled,
@@ -2091,7 +2096,7 @@ computable, it is replaced by Kong’s approximation (text read)
 </annotation></semantics></math> which counts the loss from unequal
 weights, as S5’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">S</mi></mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">C</mi></mrow></msub><annotation encoding="application/x-tex">\mathrm{ESS}_{\mathrm{MCMC}}</annotation></semantics></math>
-counts the loss from correlated draws.</p>
+counts that from correlated draws.</p>
 <p>It ignores
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
 cannot exceed
@@ -3105,6 +3110,6 @@ all checked by script.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.2 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.3 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

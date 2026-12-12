@@ -1,31 +1,33 @@
 # Flow and transport of blood
 
-Source: https://xserban.github.io/folia/background/posts/m5-blood-flow-transport/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m5-blood-flow-transport/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 28 minutes. The introduction may be added in later versions.*
 
 ## Reader’s guide
 
-| Lecture  | Sections       | Pointer                                 |
-|----------|----------------|-----------------------------------------|
-| pn1      | S4, S6         | mean velocity (S4), tube law (S6)       |
-| pn2      | S4             | Painter et al.’s gains and lags         |
-| pn3      | S5             |                                         |
-| pn4      | S1, S3, S4, S7 | zero divergence (S1), Murray’s law (S4) |
-| pn5      | S6             | Windkessel                              |
-| fm1, fm2 | S3, S4, S7     | zero divergence, wall shear (S7)        |
-| fm3      | S6             | Darcy flow                              |
-| t1       | S1-S6          | t1’s 60 µm tube (S2, S3)                |
-| t2       | S2-S4          | Couette flow (S2)                       |
-| t3       | S5, S7         | automatic differentiation (S7)          |
-| t4       | S4, S6         | Windkessel models (S6)                  |
-| t5       | S3, S5         | Stokes limit (S3)                       |
-| t9       | S6             | porous clot                             |
-| t6       | S3, S4         | cycle indices (S4)                      |
-| t7       | S1, S2         | scalar shear rate (S2)                  |
-| t8       | S2             |                                         |
-| cm1–cm5  | S1-S4, S6      | deeper treatment                        |
+| Lecture  | Sections       | Pointer                                        |
+|----------|----------------|------------------------------------------------|
+| pn1      | S4, S6         | mean velocity (S4), tube law (S6)              |
+| pn2      | S4             | Painter et al.’s gains and lags                |
+| pn3      | S5             |                                                |
+| pn4      | S1, S3, S4, S7 | zero divergence (S1), Murray’s law (S4)        |
+| pn5      | S6             | Windkessel                                     |
+| fm1      | S3, S5, S7     | zero divergence (S7)                           |
+| fm2      | S3-S5          | Poiseuille wall shear (S4), Péclet number (S5) |
+| fm3      | S6             | Darcy flow                                     |
+| t1       | S1-S6          | t1’s 60 µm tube (S2, S3)                       |
+| t2       | S2-S4          | Couette flow (S2)                              |
+| t3       | S5, S7         | automatic differentiation (S7)                 |
+| t4       | S4, S6         | Windkessel models (S6)                         |
+| t5       | S3, S5         | Stokes limit (S3)                              |
+| t9       | S6             | porous clot                                    |
+| t6       | S3, S4         | cycle indices (S4)                             |
+| t7       | S1-S6          | scalar shear rate (S2)                         |
+| t8       | S2             |                                                |
+| cm1–cm5  | S1-S4, S6      | deeper treatment                               |
+| cm7–cm10 | S3-S6          |                                                |
 
 ## S1. Continuum description of blood and incompressibility
 
@@ -39,7 +41,7 @@ Blood is a suspension in which red cells 8–10 µm across fill 40–45% of the 
 
 In steady Poiseuille flow (S4) the velocity points along the vessel’s axis, with unit vector $\mathbf e_x$, and depends only on the distance $r$ from it: $$
 \mathbf u = u(r)\,\mathbf e_x, \qquad u(r) = 2U\Big(1 - \frac{r^2}{R^2}\Big), \qquad U = \frac{Q}{\pi R^2},
-$$ with $R = D/2$ the radius and $U$ the mean velocity, so that $\int_0^R u\,2\pi r\,dr = Q$: in the carotid $U = 0.119$ m/s, and $2U = 0.239$ m/s on the axis (ours). A pathline is the path a parcel follows, a streamline a curve tangent to the velocity at one instant, and in a steady flow, unchanging at every fixed point, the two coincide (Tong).
+$$ with $R = D/2$ the radius and $U$ the mean velocity, so that $\int_0^R u\,2\pi r\,dr = Q$: in the carotid $U = 0.119$ m/s, and $2U = 0.239$ m/s on the axis (ours). A pathline is the path a parcel follows and a streamline a curve tangent to the velocity at one instant. In a steady flow, unchanging at every fixed point, the two coincide (Tong).
 
 ### Eulerian and Lagrangian descriptions and the material derivative
 
@@ -152,7 +154,7 @@ When Re and $\mathrm{St}\,\mathrm{Re} = 4\mathrm{Wo}^2$ are both small, inertia 
 
 When Re is large, dropping the viscous term leaves the Euler equations. They are first order in space and admit only $\mathbf u\cdot\mathbf n = 0$ at a wall, so no-slip cannot be imposed on them (Tong). Viscosity then still acts in a thin boundary layer along the wall (Tong). The carotid, with Re = 289 and Wo = 6.04, is near neither limit.
 
-Flow can leave a wall and recirculate at modest Re, past a circular cylinder already at Re of about 10 (Tong). Behind a narrowing separation sets in well below the Reynolds number at which steady flow in a long straight pipe turns from smooth, laminar layers to turbulence, about 2,000 (standard background, not read).
+Flow can leave a wall and recirculate at modest Re, past a circular cylinder already at Re of about 10 (Tong). Behind a narrowing, separation sets in well below the Reynolds number at which steady flow in a long straight pipe turns from smooth, laminar layers to turbulence, about 2,000 (standard background, not read).
 
 ### Divergence-free fields: Helmholtz-Hodge decomposition and Leray projection
 

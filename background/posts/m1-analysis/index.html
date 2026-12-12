@@ -553,7 +553,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Analysis for residual-based learning</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.2. Designed for a desktop screen.</p>
+<p class="notice">Version 0.3. Designed for a desktop screen.</p>
 
 <p><em>Reading time about 58 minutes.</em></p>
 <section id="readers-guide" class="reader-guide">
@@ -575,7 +575,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 </tr>
 <tr>
 <td><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a></td>
-<td>S2, S3, Appendix A</td>
+<td>S2, Appendix A</td>
 <td>Petrov–Galerkin methods (S2)</td>
 </tr>
 <tr>
@@ -605,7 +605,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 </tr>
 <tr>
 <td><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">“Generative physics models”</a></td>
-<td>S2, S7, S8, Appendix A</td>
+<td>S2, S8, Appendix A</td>
 <td>flux at a coefficient jump (S2)</td>
 </tr>
 <tr>
@@ -620,7 +620,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 </tr>
 <tr>
 <td><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a></td>
-<td>S1, S4, Appendix A</td>
+<td>S1, S4, S6, Appendix A</td>
 <td></td>
 </tr>
 <tr>
@@ -630,7 +630,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 </tr>
 <tr>
 <td><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a></td>
-<td>S1, S2</td>
+<td>S1, S2, S6</td>
 <td></td>
 </tr>
 <tr>
@@ -650,7 +650,22 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 </tr>
 <tr>
 <td><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“Credibility and research priorities”</a></td>
-<td>S1</td>
+<td>S1, S6</td>
+<td></td>
+</tr>
+<tr>
+<td><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html" title="Computational cardiovascular modelling, Lecture 3">“One-dimensional arterial wave models”</a></td>
+<td>S7</td>
+<td></td>
+</tr>
+<tr>
+<td><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 8">“Numerical methods and software”</a></td>
+<td>S2, S5</td>
+<td></td>
+</tr>
+<tr>
+<td><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html" title="Computational cardiovascular modelling, Lecture 9">“Parameter estimation, uncertainty quantification, and reduced-order models”</a></td>
+<td>S2, S9</td>
 <td></td>
 </tr>
 </tbody>
@@ -756,7 +771,7 @@ but RMS
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mn>2</mn></msqrt><mo>≈</mo><mn>0.707</mn></mrow><annotation encoding="application/x-tex">1/\sqrt{2} \approx 0.707</annotation></semantics></math>
 (ours).
 </p>
-<p>It can fail for fixed points: on
+<p>The approximation can fail for fixed points: on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 1)</annotation></semantics></math>
 the residual
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>π</mi><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r = \sin(N\pi x)</annotation></semantics></math>
@@ -766,7 +781,7 @@ points
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mi>i</mi><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">x_i = i/N</annotation></semantics></math>,
 so its discrete RMS is 0 while
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">‖</mo><mi>r</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><msqrt><mn>2</mn></msqrt><mo>≈</mo><mn>0.707</mn></mrow><annotation encoding="application/x-tex">\lVert r \rVert = 1/\sqrt{2} \approx 0.707</annotation></semantics></math>
-(ours). The loss then misses such oscillations.
+(ours). The loss misses such oscillations.
 </p>
 <h3 id="the-sobolev-spaces-h1-and-h1_0">The Sobolev spaces
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mn>1</mn></msup><annotation encoding="application/x-tex">H^1</annotation></semantics></math>
@@ -981,7 +996,7 @@ long one. S5 turns this pairing into a stability estimate.</p>
 is fixed only up to sets of zero measure, and the boundary has zero
 measure, so its boundary value needs a definition (Chen). From here on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math>
-has a Lipschitz boundary, as in Clason; Poincaré needs only that
+has a Lipschitz boundary, as in Clason. Poincaré needs only that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math>
 is bounded. For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n \ge 2</annotation></semantics></math>
@@ -1043,8 +1058,8 @@ and 3.17 at
 close to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>k</mi></msqrt><annotation encoding="application/x-tex">\sqrt{k}</annotation></semantics></math>
 for large
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>;
-the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.
+The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math>
 comes from the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mn>2</mn></msup><annotation encoding="application/x-tex">L^2</annotation></semantics></math>
@@ -1265,7 +1280,7 @@ continuous, it solves the original problem (Clason, for the same
 equation with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u&#39;(1) = 0</annotation></semantics></math>
 at one end).</p>
-<p>A point load shows what the weak form admits. For
+<p>For a point load,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(v) = 2v(\tfrac12)</annotation></semantics></math>,
 that is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>2</mn><msub><mi>δ</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">f = 2\delta_{1/2}</annotation></semantics></math>,
@@ -1782,8 +1797,8 @@ its elements are continuous with
 (S1). S1 uses the <span class="term"
 data-def="A bound of a function by its derivative for functions that vanish on the boundary of a bounded domain: ‖v‖ ≤ C‖∇v‖. It makes the gradient norm equivalent to the full H¹ norm on H¹₀. On (0, 1) the best constant is 1/π, attained by sin πx, and on any bounded domain it is 1/√λ₁, with λ₁ the lowest Dirichlet eigenvalue. With free boundary values (Neumann conditions) a bound of the same form, with its own constant, holds for v minus its mean on a connected domain with a Lipschitz boundary (the Poincaré–Wirtinger inequality). That constant is again 1/π on (0, 1), but on the unit square it is 1/π ≈ 0.318 against 0.225 for zero boundary values. Some authors state the inequality for squared norms, ‖v‖² ≤ C‖∇v‖², with C the square of the constant above."
 tabindex="0">Poincaré inequality</span>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">‖</mo><mi>v</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mo>≤</mo><msub><mi>C</mi><mi>P</mi></msub><mrow><mo stretchy="true" form="prefix">‖</mo><msup><mi>v</mi><mo>′</mo></msup><mo stretchy="true" form="postfix">‖</mo></mrow></mrow><annotation encoding="application/x-tex">\lVert v \rVert \le C_P \lVert v&#39; \rVert</annotation></semantics></math>;
-we show that the best constant is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">‖</mo><mi>v</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mo>≤</mo><msub><mi>C</mi><mi>P</mi></msub><mrow><mo stretchy="true" form="prefix">‖</mo><msup><mi>v</mi><mo>′</mo></msup><mo stretchy="true" form="postfix">‖</mo></mrow></mrow><annotation encoding="application/x-tex">\lVert v \rVert \le C_P \lVert v&#39; \rVert</annotation></semantics></math>.
+We show that the best constant is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>P</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mi>π</mi></mrow><annotation encoding="application/x-tex">C_P = 1/\pi</annotation></semantics></math>.
 </p>
 <h3 id="dirichlet-eigenfunctions-on-0-1">Dirichlet eigenfunctions on
@@ -1855,7 +1870,7 @@ the substitution
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>x</mi><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">s = x/d</annotation></semantics></math>
 gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>P</mi></msub><mo>=</mo><mi>d</mi><mi>/</mi><mi>π</mi></mrow><annotation encoding="application/x-tex">C_P = d/\pi</annotation></semantics></math>
-(ours), which grows with the size of the domain; on S1’s
+(ours), which grows with the size of the domain. On S1’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 2)</annotation></semantics></math>
 it is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mi>π</mi><mo>≈</mo><mn>0.637</mn></mrow><annotation encoding="application/x-tex">2/\pi \approx 0.637</annotation></semantics></math>.</p>
@@ -2703,9 +2718,8 @@ also lets the residual be nonzero, and its unique minimiser has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>v</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>3</mn><mi>π</mi><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">v(0) = -v(1) = v&#39;(0) = 3\pi/10</annotation></semantics></math>
 and loss
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.3</mn><msup><mi>π</mi><mn>2</mn></msup><mo>≈</mo><mn>2.96</mn></mrow><annotation encoding="application/x-tex">0.3\pi^2 \approx 2.96</annotation></semantics></math>,
-still positive (ours). What fails is zero loss. Before any stability
-estimate of S5 can turn a small loss into a small error, the loss must
-state a well-posed problem.
+still positive (ours). Before any stability estimate of S5 can turn a
+small loss into a small error, the loss must state a well-posed problem.
 </p>
 <h3 id="inverse-problems">Inverse problems</h3>
 <p>An <span class="term"
@@ -3458,8 +3472,8 @@ for every
 the same loss would mean a residual
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mn>10</mn></msqrt><annotation encoding="application/x-tex">\sqrt{10}</annotation></semantics></math>
 times larger (S1). The same residual allows errors four orders of
-magnitude apart, and near resonance an error of order one, and training
-does not change
+magnitude apart, and near resonance an error of order one. Training does
+not change
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>.
 A training loss certifies a small error only together with a known
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>,
@@ -3616,7 +3630,7 @@ the solution
 of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>′</mo></msup><mo>=</mo><mi>ω</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">z&#39; = \omega z</annotation></semantics></math>
 shows that the exponential growth is real and not an artefact of the
-proof (ours). The lemma itself is standard background, not read for this
+proof (ours). The lemma is standard background, not read for this
 lecture.
 </p>
 <p>The integral form needs a sign condition. Let
@@ -3707,7 +3721,8 @@ with
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>τ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">e_\tau(\tau) \in H^{-1}</annotation></semantics></math>
 square-integrable over
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, T)</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, T)</annotation></semantics></math>.
+Here
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>τ</mi></msub><annotation encoding="application/x-tex">e_\tau</annotation></semantics></math>
 lies only in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">H^{-1}</annotation></semantics></math>
@@ -4286,7 +4301,7 @@ with heat bound
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
 enters once, not as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>M</mi><mi>N</mi></msup><annotation encoding="application/x-tex">M^N</annotation></semantics></math>,
-because the exact steps compose; for the matrix above
+because the exact steps compose. For the matrix above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi mathvariant="normal">exp</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">‖</mo></mrow><mi>N</mi></msup><annotation encoding="application/x-tex">\lVert \exp(hA) \rVert^N</annotation></semantics></math>
 grows although
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mi>h</mi><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\exp(NhA)</annotation></semantics></math>
@@ -4461,8 +4476,8 @@ whenever
 The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>
 comes from Young’s inequality with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\delta = 1</annotation></semantics></math>;
-with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\delta = 1</annotation></semantics></math>.
+With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r = 0</annotation></semantics></math>
 the rate is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mi>f</mi></msub><mo>−</mo><msup><mi>π</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">2(C_f - \pi^2)</annotation></semantics></math>.
@@ -4538,7 +4553,7 @@ tabindex="0">well-posed</span>. Hyperbolic and first-order equations
 carry data along <span class="term"
 data-def="A curve along which a first-order equation carries information: for u_t + ϑu_x = 0 the lines dx/dt = ϑ, along which u is constant, and for a hyperbolic system the curves dx/dt = λ, with λ an eigenvalue, along which the matching characteristic variable changes only through the source term. For a scalar conservation law u_t + f(u)_x = 0 they are the lines dx/dt = f′(u), along which a smooth solution is constant. A second-order equation in two variables has two, one, or no real characteristic directions when it is hyperbolic, parabolic, or elliptic."
 tabindex="0">characteristics</span> at finite speed and need a condition
-where a characteristic enters and none where it leaves; a residual loss
+where a characteristic enters and none where it leaves. A residual loss
 built on other data can have many zero-loss functions or none.</p>
 <h3 id="classification-of-second-order-equations">Classification of
 second-order equations</h3>
@@ -4621,8 +4636,8 @@ on the whole line (ours), Bressan’s <span class="term"
 data-def="A solution that keeps its shape and moves at constant speed, u(x, t) = U(x − ct). The bistable equation has an exact travelling front from the excited to the resting state (fm4). Solutions of u_t + ϑu_x = 0 are travelling waves with speed ϑ, and the viscous Burgers equation has the travelling shock profile ½ − ½ tanh((x − t/2)/(4ε))."
 tabindex="0">travelling wave</span> (text read). Data move at the finite
 speed
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϑ</mi><annotation encoding="application/x-tex">\vartheta</annotation></semantics></math>;
-with a varying speed the characteristics are curves (ours).</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϑ</mi><annotation encoding="application/x-tex">\vartheta</annotation></semantics></math>.
+With a varying speed the characteristics are curves (ours).</p>
 <p>For a system
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒖</mi><mi>τ</mi></msub><mo>+</mo><mi>A</mi><msub><mi mathvariant="bold-italic">𝒖</mi><mi>s</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf u_\tau + A\mathbf u_s = 0</annotation></semantics></math>
 with a constant matrix
@@ -4643,7 +4658,7 @@ the system splits into scalar transport equations, one per eigenvector
 (Bressan, text read). The split needs only real eigenvalues, which may
 repeat, and a full set of eigenvectors (ours), as in
 <a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>’s
-definition; for the <span class="term"
+definition. For the <span class="term"
 data-def="A square matrix with one eigenvalue λ on the diagonal, ones directly above it, and zeros elsewhere, such as the matrix with rows (1, 1) and (0, 1). It has only one eigenvector, so it is not diagonalisable, and the system u_t + Au_x = 0 with this A does not split into scalar transport equations."
 tabindex="0">Jordan block</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A = \begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 1 \end{pmatrix}</annotation></semantics></math>
@@ -4711,7 +4726,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>τ</mi></msub><annotation encoding="application/x-tex">u_\tau</annotation></semantics></math>
 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau = 0</annotation></semantics></math>
-and one condition at each end; with
+and one condition at each end. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u = 0</annotation></semantics></math>
 only at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s = 0</annotation></semantics></math>,
@@ -4767,8 +4782,8 @@ this gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mi>d</mi><mrow><mi>d</mi><mi>τ</mi></mrow></mfrac></mstyle><mrow><mo stretchy="true" form="prefix">‖</mo><mi>e</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mo>≤</mo><mrow><mo stretchy="true" form="prefix">‖</mo><mi>r</mi><mo stretchy="true" form="postfix">‖</mo></mrow></mrow><annotation encoding="application/x-tex">\tfrac{d}{d\tau}\lVert e \rVert \le \lVert r \rVert</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">‖</mo><mi>e</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">‖</mo></mrow><mo>≤</mo><mrow><mo stretchy="true" form="prefix">‖</mo><mi>e</mi><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">‖</mo></mrow><mo>+</mo><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>r</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>τ</mi></mrow><annotation encoding="application/x-tex">\lVert e(T) \rVert \le \lVert e(\cdot, 0) \rVert + \int_0^T \lVert r \rVert\,d\tau</annotation></semantics></math>
-(ours). Unlike S6’s heat bound, nothing damps the error; it only leaves
-through the outflow end.</p>
+(ours). Unlike S6’s heat bound, nothing damps the error, which only
+leaves through the outflow end.</p>
 <p>Clason poses
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝝑</mi><mo>⋅</mo><mi>∇</mi><mi>u</mi><mo>+</mo><mi>𝜚</mi><mi>u</mi><mo>=</mo><mi>f</mi></mrow><annotation encoding="application/x-tex">\boldsymbol\vartheta\cdot\nabla u + \varrho u = f</annotation></semantics></math>
 with
@@ -5024,8 +5039,8 @@ differentiation gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mo>−</mo></msub><mo>−</mo><msub><mi>u</mi><mo>+</mo></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mo>−</mo></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mo>+</mo></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">X&#39;(u_- - u_+) + f(u(a)) - f(u_-) + f(u_+) - f(u(b))</annotation></semantics></math>.
 We require the integral form across the jump, which a weak solution
 satisfies for almost every
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>;
-equating gives the <span class="term"
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.
+Equating gives the <span class="term"
 data-def="The jump condition for a discontinuity moving at speed s in a conservation law: s [u] = [f(u)], with [·] the jump across it. A function that is a classical solution on each side, C¹ up to a C¹ jump path, is a weak solution when every jump satisfies it, and the condition follows from the integral form across the jump. For Burgers’ equation s = (u₋ + u₊)/2."
 tabindex="0">Rankine–Hugoniot condition</span> (ours)
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mo>′</mo></msup><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mo>+</mo></msub><mo>−</mo><msub><mi>u</mi><mo>−</mo></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mo>+</mo></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>u</mi><mo>−</mo></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -5483,7 +5498,7 @@ element contributions with an approximate
 gives the <span class="term"
 data-def="An estimate of the error in one output of a finite element solution: the residual on each element, weighted by an approximate adjoint solution, summed over the elements. It is an estimate, not a bound, and the approximate adjoint must come from a richer space than the trial space, since an adjoint in the trial space gives exactly zero for a Galerkin solution."
 tabindex="0">dual-weighted residual</span> estimate (standard
-background, not read for this lecture); that
+background, not read for this lecture). That
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ψ</mi><annotation encoding="application/x-tex">\Psi</annotation></semantics></math>
 must come from a richer space, as one in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>h</mi></msub><annotation encoding="application/x-tex">V_h</annotation></semantics></math>
@@ -6856,6 +6871,6 @@ below it; those with an A- label are checked by script.
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.2 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.3 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

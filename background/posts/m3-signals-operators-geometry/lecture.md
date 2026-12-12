@@ -1,6 +1,6 @@
 # Signals, operators, geometry and imaging
 
-Source: https://xserban.github.io/folia/background/posts/m3-signals-operators-geometry/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m3-signals-operators-geometry/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 25 minutes. The introduction may be added in later versions.*
@@ -161,7 +161,7 @@ For non-negative weights $\lambda_{\max}(L) \le 2\max_i d_i$, so the bound gives
 
 ## S3. Kernel integral operators and discretisation invariance
 
-**In short.** A neural operator layer integrates its input against a kernel; in practice a sum over the known points replaces the integral, each weighted by the size of its region. With such weights the outputs of fixed parameters settle as the points are refined, which is all that discretisation invariance promises, not equal outputs on two coarse grids or an accurate model.
+**In short.** A neural operator layer integrates its input against a kernel. In practice a sum over the known points replaces the integral, each weighted by the size of its region. With such weights the outputs of fixed parameters settle as the points are refined, which is all that discretisation invariance promises, not equal outputs on two coarse grids or an accurate model.
 
 ### Operators and compact sets
 

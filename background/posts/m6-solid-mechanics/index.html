@@ -553,7 +553,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Solid mechanics and constitutive models</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.2. Designed for a desktop screen.</p>
+<p class="notice">Version 0.3. Designed for a desktop screen.</p>
 
 <p><em>Reading time about 17 minutes. The introduction may be added in
 later versions.</em></p>
@@ -582,13 +582,8 @@ limit (S5)</td>
 </tr>
 <tr>
 <td><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a></td>
-<td>S2, S6</td>
+<td>S2, S4, S6</td>
 <td>first Piola–Kirchhoff stress in Cauchy’s equation</td>
-</tr>
-<tr>
-<td><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a></td>
-<td>S2, S6</td>
-<td>traction</td>
 </tr>
 <tr>
 <td><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a></td>
@@ -626,9 +621,7 @@ limit (S5)</td>
 <tr>
 <td><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html" title="Computational cardiovascular modelling, Lecture 1">“Continuum foundations and dimensionless regimes”</a>,
 <a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html" title="Computational cardiovascular modelling, Lecture 3">“One-dimensional arterial wave models”</a>,
-<a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a>,
-<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 6">“Three-dimensional tissue mechanics, electrophysiology, and electromechanics”</a>,
-<a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 8">“Numerical methods and software”</a></td>
+<a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a>–<a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html" title="Computational cardiovascular modelling, Lecture 9">“Parameter estimation, uncertainty quantification, and reduced-order models”</a></td>
 <td>S1-S6</td>
 <td>cardiac fibre laws, active stress and solvers stay in
 <a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 6">“Three-dimensional tissue mechanics, electrophysiology, and electromechanics”</a>
@@ -1982,7 +1975,7 @@ with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>j</mi></msub><mo>=</mo><msub><mi>η</mi><mi>j</mi></msub><mi>/</mi><msub><mi>E</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\tau_j = \eta_j/E_j</annotation></semantics></math>
 (text read), a Prony series. Without
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>∞</mi></msub><annotation encoding="application/x-tex">E_\infty</annotation></semantics></math>
-it flows (ours);
+it flows (ours).
 <a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>’s
 multi-mode Maxwell clot law keeps it and adds a parallel dashpot
 (<a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>).</p>
@@ -2244,7 +2237,7 @@ data-def="A boundary condition built into the space of admissible functions, as 
 tabindex="0">built in</span> or penalised,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑭</mi><mo>=</mo><mi mathvariant="bold-italic">𝑰</mi><mo>+</mo><mi>∇</mi><msub><mi mathvariant="bold-italic">𝒖</mi><mi>θ</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf F = \mathbf I + \nabla\mathbf u_\theta</annotation></semantics></math>
 (Fuhg and Bouklas, text read).</p>
-<p>The <strong>strong form</strong> (<span class="term"
+<p>The <em>strong form</em> (<span class="term"
 data-def="Physics-informed neural network: a network of the coordinates trained so that its output satisfies a differential equation, usually by adding the equation’s residual at sample points to the loss as a penalty (a soft constraint), as well as fitting data; conditions can also be built into the network (a hard constraint). The loss is a weighted sum of mean squared residual, boundary and data terms, whose weights also absorb the terms’ different units. Second derivatives of the network enter many residuals, so smooth activations such as tanh are used: ReLU has a zero second derivative almost everywhere (lecture pn1)."
 tabindex="0">PINN</span>) penalises balance at <span class="term"
 data-def="A point of the domain at which the residual of the differential equation is evaluated during training or solving. The residual loss is the mean of the squared residuals over the collocation points."
@@ -2260,7 +2253,7 @@ tabindex="0">ReLU</span> network) and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mi mathvariant="bold-italic">𝑷</mi><mi>/</mi><mi>∂</mi><mi mathvariant="bold-italic">𝑭</mi><mo>=</mo><msup><mi>∂</mi><mn>2</mn></msup><mi>W</mi><mi>/</mi><mi>∂</mi><msup><mi mathvariant="bold-italic">𝑭</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\partial\mathbf P/\partial\mathbf F = \partial^2 W/\partial\mathbf F^2</annotation></semantics></math>.
 Without the traction term, wrong displacements also zero the loss
 (ours).</p>
-<p>The <strong>energy form</strong>, or <span class="term"
+<p>The <em>energy form</em>, or <span class="term"
 data-def="Training a network for an elasticity problem by minimising, over the network’s weights, the body’s total potential energy, the stored energy minus the work of dead loads, with the integrals evaluated by quadrature over the body. Samaniego et al. name it the Deep Energy Method. It is the Ritz method with a network as the trial function. It needs only first derivatives of the network and a law with a strain energy, so not a viscoelastic law or a stress map without one. It meets traction conditions without a separate term, exactly only for the exact minimiser and approximately for a network. Displacement conditions must be built into the network or penalised: without them a non-zero net load makes the energy unbounded below. The mixed version adds the stress as a second output tied to the displacement by the law and to the traction condition by its own term."
 tabindex="0">deep energy method</span>, minimises S3’s total potential
 energy (<span class="term"
@@ -2288,7 +2281,7 @@ by
 the net load: no minimiser, or none unique if
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒇</mi><mo>=</mo><mn mathvariant="bold">𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf f = \mathbf 0</annotation></semantics></math>
 (ours).</p>
-<p>A <strong>mixed form</strong> adds a stress output
+<p>A <em>mixed form</em> adds a stress output
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝑷</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">\mathbf P_\theta</annotation></semantics></math>
 and the constitutive residual
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi mathvariant="bold-italic">𝑷</mi><mi>θ</mi></msub><mo>−</mo><mi>∂</mi><mi>W</mi><mi>/</mi><mi>∂</mi><mi mathvariant="bold-italic">𝑭</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\lVert\mathbf P_\theta - \partial W/\partial\mathbf F\rVert_F^2</annotation></semantics></math>,
@@ -2982,6 +2975,6 @@ for the strip; all checked by script.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.2 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.3 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Solid mechanics and constitutive models
 
-Source: https://xserban.github.io/folia/background/posts/m6-solid-mechanics/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m6-solid-mechanics/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 17 minutes. The introduction may be added in later versions.*
@@ -10,15 +10,14 @@ Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper an
 | Lecture | Sections | Pointer |
 |----|----|----|
 | pn1 | S2, S5 | thin-walled tube (S2), standard linear solid and its Kelvin–Voigt limit (S5) |
-| pn3 | S2, S6 | first Piola–Kirchhoff stress in Cauchy’s equation |
-| pn4 | S2, S6 | traction |
+| pn3 | S2, S4, S6 | first Piola–Kirchhoff stress in Cauchy’s equation |
 | pn6 | S1, S3 |  |
 | t1 | S3, S5 | multi-mode Maxwell clot law (S5) |
 | t3 | S5 | viscoelastic modulus (S5) |
 | t4 | S1-S6 | viscoelastic clots of t4 §3 (S5) |
 | t9 | S1, S3, S4 | isochoric–volumetric split (S3) |
 | t6 | S2, S3 | wall stress (S2) |
-| cm1, cm3, cm5, cm6, cm8 | S1-S6 | cardiac fibre laws, active stress and solvers stay in cm6 and cm8 |
+| cm1, cm3, cm5–cm9 | S1-S6 | cardiac fibre laws, active stress and solvers stay in cm6 and cm8 |
 
 ## S1. Kinematics and strain
 
@@ -260,7 +259,7 @@ so with the same $E_0$ they respond identically to every history when $E_\infty 
 
 The strip takes S3’s $E = 3G = 30$ kPa as $E_\infty$, with $E_1 = 60$ kPa and $\eta = 60$ kPa·s. Then $\tau_r = 1$ s, $\tau_c = 3$ s, and $E_0 = 90$ kPa (ours).
 
-The generalised Maxwell model adds branches, $E_\mathrm{rel}(t) = E_\infty + \sum_j E_j e^{-t/\tau_j}$ with $\tau_j = \eta_j/E_j$ (text read), a Prony series. Without $E_\infty$ it flows (ours); t1’s multi-mode Maxwell clot law keeps it and adds a parallel dashpot (t1).
+The generalised Maxwell model adds branches, $E_\mathrm{rel}(t) = E_\infty + \sum_j E_j e^{-t/\tau_j}$ with $\tau_j = \eta_j/E_j$ (text read), a Prony series. Without $E_\infty$ it flows (ours). t1’s multi-mode Maxwell clot law keeps it and adds a parallel dashpot (t1).
 
 ### Boltzmann superposition
 
@@ -311,15 +310,15 @@ The dashpot dissipates $\eta\dot\varepsilon_v^2$ per unit volume and time, non-n
 
 Take a body filling $\Omega_0$, displacement $\bar{\mathbf u}$ prescribed on $\Gamma_u$, traction $\bar{\mathbf t}_0$ on $\Gamma_t$ (normal $\mathbf N$), body force $\mathbf b_0$, a compressible hyperelastic law $\mathbf P = \partial W/\partial\mathbf F$ (S3), and a network $\mathbf u_\theta$ with $\bar{\mathbf u}$ built in or penalised, $\mathbf F = \mathbf I + \nabla\mathbf u_\theta$ (Fuhg and Bouklas, text read).
 
-The **strong form** (PINN) penalises balance at collocation points and traction on $\Gamma_t$: $$
+The *strong form* (PINN) penalises balance at collocation points and traction on $\Gamma_t$: $$
 \mathcal L_\mathrm{s}(\theta) = \frac1{N_\Omega}\sum_{i=1}^{N_\Omega} \big\lvert \operatorname{Div}\mathbf P + \mathbf b_0 \big\rvert^2(\mathbf X_i) + \frac{w_t}{N_t}\sum_{j=1}^{N_t} \big\lvert \mathbf P\mathbf N - \bar{\mathbf t}_0 \big\rvert^2(\mathbf X_j) .
 $$ It needs second derivatives of $\mathbf u_\theta$ (not a ReLU network) and $\partial\mathbf P/\partial\mathbf F = \partial^2 W/\partial\mathbf F^2$. Without the traction term, wrong displacements also zero the loss (ours).
 
-The **energy form**, or deep energy method, minimises S3’s total potential energy (dead loads, S2) by quadrature (Samaniego et al.; Fuhg and Bouklas, text read): $$
+The *energy form*, or deep energy method, minimises S3’s total potential energy (dead loads, S2) by quadrature (Samaniego et al.; Fuhg and Bouklas, text read): $$
 \Pi[\mathbf u_\theta] = \int_{\Omega_0} W(\mathbf F)\,dV - \int_{\Omega_0}\mathbf b_0\cdot\mathbf u_\theta\,dV - \int_{\Gamma_t}\bar{\mathbf t}_0\cdot\mathbf u_\theta\,dA .
 $$ It needs only first derivatives and $W$ itself (ours). The exact minimiser meets the traction condition unaided, a network’s only approximately. Without $\bar{\mathbf u}$, a translation $\mathbf c$ changes $\Pi$ by $-\mathbf c\cdot\mathbf f$, $\mathbf f$ the net load: no minimiser, or none unique if $\mathbf f = \mathbf 0$ (ours).
 
-A **mixed form** adds a stress output $\mathbf P_\theta$ and the constitutive residual $\lVert\mathbf P_\theta - \partial W/\partial\mathbf F\rVert_F^2$, so each output is differentiated at most once (ours). Fuhg and Bouklas add it to $\Pi$, Haghighat et al. to a small-strain balance residual (text read).
+A *mixed form* adds a stress output $\mathbf P_\theta$ and the constitutive residual $\lVert\mathbf P_\theta - \partial W/\partial\mathbf F\rVert_F^2$, so each output is differentiated at most once (ours). Fuhg and Bouklas add it to $\Pi$, Haghighat et al. to a small-strain balance residual (text read).
 
 A learned $W$ (t4) gives $\mathbf P$ by automatic differentiation (M2 S5). Under incompressibility, S3’s multiplier $p$ can be a strong-form output with the residual $J - 1$, but makes the energy loss a saddle (S3), unbounded below in $p$ (ours). The penalty $(K/2)(J-1)^2$ added to $W_\mathrm{iso}$ instead (standard background, not read) gives the strip’s stress an error of order $G/K$ (ours).
 

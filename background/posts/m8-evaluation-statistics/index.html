@@ -553,7 +553,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Evaluation, error budgets and clinical statistics</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.2. Designed for a desktop screen. A numbered note in the margin names each work cited, with a link to it.</p>
+<p class="notice">Version 0.3. Designed for a desktop screen. A numbered note in the margin names each work cited, with a link to it.</p>
 
 <p><em>Reading time about 20 minutes. The introduction may be added in
 later versions.</em></p>
@@ -662,11 +662,13 @@ later versions.</em></p>
 <td></td>
 </tr>
 <tr>
-<td><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a>,
-<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 6">“Three-dimensional tissue mechanics, electrophysiology, and electromechanics”</a>,
-<a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html" title="Computational cardiovascular modelling, Lecture 9">“Parameter estimation, uncertainty quantification, and reduced-order models”</a>,
-<a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html" title="Computational cardiovascular modelling, Lecture 10">“Verification, validation, and the image-to-model workflow”</a></td>
-<td>S1, S2, S4-S6</td>
+<td><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a></td>
+<td>S2, S5</td>
+<td></td>
+</tr>
+<tr>
+<td><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html" title="Computational cardiovascular modelling, Lecture 10">“Verification, validation, and the image-to-model workflow”</a></td>
+<td>S1-S3, S6</td>
 <td></td>
 </tr>
 </tbody>
@@ -821,9 +823,9 @@ tabindex="0">intersection over union</span> (IoU)
 satisfy Dice = 2 IoU/(1 +
 IoU)<sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>,
 since
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo stretchy="false" form="prefix">|</mo><mi>+</mi><mo stretchy="false" form="prefix">|</mo><mi>B</mi><mo stretchy="false" form="prefix">|</mo><mi>−</mi><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|A\cup B| = |A|+|B|-|A\cap B|</annotation></semantics></math>,
-so they rank predictions on one image identically, but means over images
-can disagree (ours). One voxel weighs more in a small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo stretchy="false" form="prefix">|</mo><mi>+</mi><mo stretchy="false" form="prefix">|</mo><mi>B</mi><mo stretchy="false" form="prefix">|</mo><mi>−</mi><mo stretchy="false" form="prefix">|</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|A\cup B| = |A|+|B|-|A\cap B|</annotation></semantics></math>.
+They therefore rank predictions on one image identically, but means over
+images can disagree (ours). One voxel weighs more in a small
 structure<sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>:
 missing one voxel of a 4-voxel structure gives Dice 0.857, of a
 1,000-voxel structure 0.9995.
@@ -866,8 +868,8 @@ classifiers and risk models</h2>
 sensitivity and specificity stay fixed, whereas precision and accuracy
 move. The AUC measures ranking, calibration the match of stated risks to
 observed rates, and net benefit whether acting on the model beats
-treating everyone or no one, and in a centre with a rarer outcome a
-model keeps its AUC but can lose the other two.</p>
+treating everyone or no one. In a centre with a rarer outcome a model
+keeps its AUC but can lose the other two.</p>
 <h3 id="counts-at-one-threshold-and-the-role-of-prevalence">Counts at
 one threshold and the role of prevalence</h3>
 <p>In the running example 30 of 200 patients develop a thrombus, a <span
@@ -1322,8 +1324,8 @@ patient, resampling scans gives a spread of 0.025 against the true
 <p>The 95% percentile interval <span class="term"
 data-def="The fraction of cases in which an uncertainty interval contains its target (a parameter’s true value, the true curve, or a new observation); a nominal 90% interval should reach 90%. Qualified: marginal coverage averages over the calibration set, the input and the outcome; conditional coverage holds for each input (impossible to guarantee without assumptions on the distribution) or each predefined group; calibration-conditional coverage is that of one fixed calibration set, which varies around the marginal value; pointwise coverage holds at each point (time or location) separately, simultaneous coverage for the whole output at once."
 tabindex="0">covers</span> the true AUC 0.80 in 0.93 ± 0.004 of 4,000
-simulated cohorts. A high sample AUC comes with a small spread, so most
-misses lie above the truth. A DeLong interval on the logit scale,
+simulated cohorts. A high sample AUC has a small spread, so most misses
+lie above the truth. A DeLong interval on the logit scale,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow><mspace width="0.167em"></mspace><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo>±</mo><mn>1.96</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mi>/</mi><mo stretchy="false" form="prefix">[</mo><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathrm{logit}\,\widehat A \pm 1.96\,\mathrm{SE}/[\widehat A(1-\widehat A)]</annotation></semantics></math>
 by the <span class="term"
 data-def="Propagating a parameter covariance Σ to a function g by linearisation at the estimate, Var g ≈ ∇gᵀΣ∇g. With the sampling covariance F⁻¹ it gives the spread of g(m̂) over repeated data. With the posterior covariance A⁻¹ it gives the posterior spread of g(m). It is exact for linear g and fails when g curves appreciably over one standard deviation of the parameters."
@@ -1341,8 +1343,8 @@ More test patients do not reduce it. Over
 seeds the standard error of the mean score is the standard deviation of
 one run’s score over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>n</mi></msqrt><annotation encoding="application/x-tex">\sqrt n</annotation></semantics></math>.
-Across cross-validation folds, whose scores correlate because they share
-training data, it is too
+Across cross-validation folds, whose scores correlate through shared
+training data, this standard error is too
 small<sup class="sn-ref"><a href="#note-12" title="Same paper as note 12">12</a></sup>.
 </p>
 <p>Take two methods with true difference
@@ -1627,20 +1629,21 @@ not covered by a wider band, and only the uncertainty of the correction
 enters the
 budget<label id="note-18" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1297.pdf" target="_blank" rel="noopener" data-title="NIST Technical Note 1297 1994 Edition">Taylor and Kuyatt 1994</a>, <em>NIST Technical Note 1297 1994 Edition</em></span></span><label id="note-19" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf" target="_blank" rel="noopener" data-title="Evaluation of measurement data - Guide to the expression of uncertainty in measurement (JCGM 100:2008)">JCGM 2008</a>, <em>Evaluation of measurement data - Guide to the expression of uncertainty in measurement (JCGM 100:2008)</em></span></span>.
 </p>
-<p>Corrected for its proportional bias by inverting the line of
+<p>Correcting the surrogate for its proportional bias by inverting the
+line of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
 on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 fitted to S1’s 200 pairs,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">̂</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><mn>0.123</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>0.886</mn></mrow><annotation encoding="application/x-tex">\hat x = (y - 0.123)/0.886</annotation></semantics></math>,
-the surrogate’s errors against the solver shrink in standard deviation
-from 0.186 s to 0.17 s (ours). Each error enters as a <span class="term"
+shrinks its errors against the solver in standard deviation from 0.186 s
+to 0.17 s (ours). Each error enters as a <span class="term"
 data-def="The uncertainty of one component of an error, expressed as a standard deviation u_i: of Type A if evaluated statistically from repeated observations, of Type B if by other means, such as a bound (a rectangular distribution of half-width a gives a/√3), a specification, or a judgement read as a degree of belief. The labels name the method, not whether the effect is random or systematic, and both types are combined in the same way. For a prediction it is the spread of one new case’s error, not the standard error of a mean."
 tabindex="0">standard uncertainty</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>i</mi></msub><annotation encoding="application/x-tex">u_i</annotation></semantics></math>,
 a standard deviation, of Type A if evaluated statistically from repeated
-observations, as here, and of Type B if from a bound or a specification.
-A grid study’s band (M2 S6), taken as a bound
+observations, as here, and of Type B if from a bound or specification. A
+grid study’s band (M2 S6), taken as a bound
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">\pm a</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">a = 0.05</annotation></semantics></math>
 s, is read, with nothing else known, as a rectangular distribution,
@@ -1829,9 +1832,9 @@ hard to beat: at sensitivity 0.80, S2’s risk score is less accurate than
 always answering “no thrombus” (0.661 against 0.850), though always “no”
 has AUC 0.5. The metric must match the use (S2). S1’s constant mean
 scores VRMSE 1. A strong baseline is the best classical method, tuned
-with equal effort. An underestimated one is weak. A learned solver
-should be compared at equal accuracy or equal runtime with an efficient
-numerical
+with equal effort. One with underestimated performance is weak. A
+learned solver should be compared at equal accuracy or runtime with an
+efficient numerical
 method<label id="note-20" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.07218" target="_blank" rel="noopener" data-title="Weak baselines and reporting biases lead to overoptimism in machine learning for fluid-related partial differential equations" data-authors="Nick McGreivy, Ammar Hakim">McGreivy and Hakim 2024</a>, <em>Weak baselines and reporting biases lead to overoptimism in machine learning for fluid-related partial differential equations</em></span></span>,
 as in
 <a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
@@ -2700,6 +2703,6 @@ the inverse-logit reading of the pooled AUC.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.2 · 2026-12-12 · 0 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.3 · 2026-12-12 · 0 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

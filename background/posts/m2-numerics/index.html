@@ -553,7 +553,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Numerical analysis for learned solvers</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.2. Designed for a desktop screen.</p>
+<p class="notice">Version 0.3. Designed for a desktop screen.</p>
 
 <p><em>Reading time about 33 minutes. The introduction may be added in
 later versions.</em></p>
@@ -656,6 +656,27 @@ later versions.</em></p>
 <td>S4, S6</td>
 <td>Richardson extrapolation (S6)</td>
 </tr>
+<tr>
+<td><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html" title="Computational cardiovascular modelling, Lecture 2">“Zero-dimensional lumped models”</a>,
+<a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a></td>
+<td>S2</td>
+<td></td>
+</tr>
+<tr>
+<td><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 8">“Numerical methods and software”</a></td>
+<td>S1-S3</td>
+<td></td>
+</tr>
+<tr>
+<td><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html" title="Computational cardiovascular modelling, Lecture 9">“Parameter estimation, uncertainty quantification, and reduced-order models”</a></td>
+<td>S1, S3</td>
+<td></td>
+</tr>
+<tr>
+<td><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html" title="Computational cardiovascular modelling, Lecture 10">“Verification, validation, and the image-to-model workflow”</a></td>
+<td>S6</td>
+<td></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -679,7 +700,7 @@ on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 1)</annotation></semantics></math>
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u(0) = u(1) = 0</annotation></semantics></math>,
-the problem of M1 S2; we write
+the problem of M1 S2. We write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 for M1’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>.
@@ -750,7 +771,7 @@ bounded as
 converges with at least the order of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>,
 in the root-mean-square norm. This uniform error-to-residual constant is
-M1 S5’s stability in discrete form; S2’s per-step stability differs
+M1 S5’s stability in discrete form. S2’s per-step stability differs
 (ours). In the maximum norm (ours):
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
 is an <span class="term"
@@ -1085,7 +1106,7 @@ The <span class="term"
 data-def="Pe_h = ϑh/(2ε), the ratio of transport at speed ϑ to diffusion with coefficient ε across one cell of width h, with the 2 placing the threshold at 1: central differences for −εu″ + ϑu′ give oscillating solutions when Pe_h &gt; 1. It is not the Péclet number of a flow, which uses a length scale of the flow."
 tabindex="0">cell Péclet number</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">e</mi></mrow><mi>h</mi></msub><mo>=</mo><mi>ϑ</mi><mi>h</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>ε</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{Pe}_h = \vartheta h/(2\varepsilon)</annotation></semantics></math>
-compares transport with diffusion across one cell; the 2 puts the
+compares transport with diffusion across one cell. The 2 puts the
 threshold at 1. <span class="term"
 data-def="A difference quotient that uses neighbours on both sides, (f(x + h) − f(x − h))/(2h) for f′, whose truncation error is at most M₃h²/6 when |f‴| ≤ M₃, so it is second order. Its computed value also carries the rounding errors of the two function values divided by 2h. For the transport term of −εu″ + ϑu′ it gives oscillating solutions when the cell Péclet number exceeds 1."
 tabindex="0">Central differences</span> for
@@ -1122,8 +1143,8 @@ and
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">e</mi></mrow><mi>h</mi></msub><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\mathrm{Pe}_h = 5</annotation></semantics></math>),
 the central solution reaches
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.696</mn></mrow><annotation encoding="application/x-tex">-0.696</annotation></semantics></math>
-with a local extremum at every interior node, and upwind is monotone;
-with no node inside the layer, its nodal error, 9.1e-2, says little. For
+with a local extremum at every interior node, and upwind is monotone.
+With no node inside the layer, its nodal error, 9.1e-2, says little. For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">N = 100</annotation></semantics></math>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">e</mi></mrow><mi>h</mi></msub><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\mathrm{Pe}_h = 0.5</annotation></semantics></math>)
 the numerical diffusion is
@@ -1324,7 +1345,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.375</mn><annotation encoding="application/x-tex">1.375</annotation></semantics></math>
 (ours). Explicit Euler doubles an error per step,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>024</mn></mrow><annotation encoding="application/x-tex">1{,}024</annotation></semantics></math>-fold
-after ten steps, and RK4 also amplifies it.
+after ten steps, and RK4 amplifies it.
 </p>
 <h3 id="a-stability-and-stiffness">A-stability and stiffness</h3>
 <p>A scheme is A-stable if its stability region, the set of
@@ -1493,7 +1514,7 @@ lie on the circle with centre
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">o</mi></mrow></mrow><annotation encoding="application/x-tex">1 - \mathrm{Co}</annotation></semantics></math>
 and radius
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">o</mi></mrow><annotation encoding="application/x-tex">\mathrm{Co}</annotation></semantics></math>.
-It lies in the unit disc if and only if
+This circle lies in the unit disc if and only if
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">o</mi></mrow><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\mathrm{Co} \le 1</annotation></semantics></math>
 (ours), that is,
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>τ</mi><mo>≤</mo><mfrac><mi>h</mi><mrow><mo stretchy="false" form="prefix">|</mo><mi>ϑ</mi><mo stretchy="false" form="postfix">|</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
@@ -2328,7 +2349,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 </table>
 <p>The bits are Higham and Mary’s and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="sans-serif">𝗎</mi><annotation encoding="application/x-tex">\mathsf u</annotation></semantics></math>
-follows from their formula (text read); our decimals are rounded up, so
+follows from their formula (text read). Our decimals are rounded up, so
 they are bounds. The machine epsilon, the distance from 1 to the next
 floating-point number, is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="sans-serif">𝗎</mi></mrow><annotation encoding="application/x-tex">2\mathsf u</annotation></semantics></math>
@@ -2465,8 +2486,8 @@ h_{\mathrm{c}}^* = (3\varepsilon_f/M_3)^{1/3} , \quad E_{\mathrm{c}}^* = (9\vare
 </annotation></semantics></math> For a correctly rounded
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
 of size one with derivatives of size one,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mi>f</mi></msub><mo>≈</mo><mi mathvariant="sans-serif">𝗎</mi></mrow><annotation encoding="application/x-tex">\varepsilon_f \approx \mathsf u</annotation></semantics></math>;
-the forward difference keeps three eighths to one half of the digits,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mi>f</mi></msub><mo>≈</mo><mi mathvariant="sans-serif">𝗎</mi></mrow><annotation encoding="application/x-tex">\varepsilon_f \approx \mathsf u</annotation></semantics></math>.
+The forward difference keeps three eighths to one half of the digits,
 the central one about two thirds (ours):</p>
 <table>
 <colgroup>
@@ -2857,7 +2878,7 @@ or
 with variance
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msubsup><mi>H</mi><mn>12</mn><mn>2</mn></msubsup><mo>=</mo><mn>1.115</mn></mrow><annotation encoding="application/x-tex">4H_{12}^2 = 1.115</annotation></semantics></math>,
 so one sign probe has a standard deviation larger than the value it
-estimates; a Gaussian probe has variance
+estimates. A Gaussian probe has variance
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msubsup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>H</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup><mo>=</mo><mn>2.17</mn></mrow><annotation encoding="application/x-tex">2\lVert H\rVert_F^2 = 2.17</annotation></semantics></math>
 (ours). The estimator saves work when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
@@ -3911,6 +3932,6 @@ their controls; all checked by script.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.2 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.3 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

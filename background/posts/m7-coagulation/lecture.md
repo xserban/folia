@@ -1,6 +1,6 @@
 # Coagulation and thrombosis
 
-Source: https://xserban.github.io/folia/background/posts/m7-coagulation/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m7-coagulation/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 14 minutes. The introduction may be added in later versions.*
@@ -11,12 +11,12 @@ Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper an
 |----|----|----|
 | t1 | S1-S6 | margination stays in t1 §6 |
 | t2 | S3, S4 | Jeffery orbits stay in t2 |
-| t3 | S2-S4 | thrombin activates platelets through PAR1 and PAR4 (S2), Hill function, Michaelis constant (S3) |
+| t3 | S2-S4 | thrombin (S2), Hill function, Michaelis constant (S3), agonists (S4) |
 | t4 | S3 | mass-action enzyme kinetics (S3) |
 | t5 | S2, S3, S5 | activated protein C (S2), thrombin burst (S3) |
-| t9 | S3-S5 |  |
+| t9 | S2-S5 |  |
 | t6 | S1, S5, S6 | left atrial appendage (S1) |
-| t7 | S1-S6 | the fibrinogen step (S3), strain rate as shear rate (S5), D-dimer, antiplatelet drugs block thromboxane A₂ synthesis or ADP receptors (S6) |
+| t7 | S1-S6 | the fibrinogen step (S3), strain rate as shear rate (S5), D-dimer, drug targets (S6) |
 | t8 | S1 |  |
 
 Surrogates in t2 §3 and t9 §4 take S3’s curve descriptors.
@@ -124,7 +124,7 @@ $$
 
 Michaelis–Menten kinetics, with half the maximum rate at $S = K_M$, the Michaelis constant.
 
-Srivastava et al. show that $E_0 \ll K_M$ secures accuracy, and that it outperforms competing reductions, such as the slow-product reduction, only if $E_0$ is also small against the Van Slyke–Cullen constant $K = k_2/k_1$. On t4’s constants $k_1 = k_{-1} = k_2 = 1$ with $S_0 = 2$, the reduced product curve misses the full one by up to 8.9% of $S_0$ at $E_0 = 1$ ($E_0/K_M = 0.5$, $E_0/K = 1$) and by 0.09% at $E_0 = 0.01$ (ours).
+Srivastava et al. show that the reduction holds for $E_0 \ll K_M$ and outperforms competing reductions, such as the slow-product reduction, only if $E_0$ is also small against the Van Slyke–Cullen constant $K = k_2/k_1$. On t4’s constants $k_1 = k_{-1} = k_2 = 1$ with $S_0 = 2$, the reduced product curve misses the full one by up to 8.9% of $S_0$ at $E_0 = 1$ ($E_0/K_M = 0.5$, $E_0/K = 1$) and by 0.09% at $E_0 = 0.01$ (ours).
 
 ### The thrombin–fibrinogen step
 

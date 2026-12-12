@@ -1,33 +1,34 @@
 # Evaluation, error budgets and clinical statistics
 
-Source: https://xserban.github.io/folia/background/posts/m8-evaluation-statistics/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m8-evaluation-statistics/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 20 minutes. The introduction may be added in later versions.*
 
 ## Reader’s guide
 
-| Lecture             | Sections       | Pointer                       |
-|---------------------|----------------|-------------------------------|
-| pn2                 | S3             | unit of splitting             |
-| pn3                 | S4, S6         | seeds (S4), error budget (S6) |
-| pn4                 | S3, S7         |                               |
-| pn5                 | S2, S5, S6     | coverage theory in M4         |
-| pn6                 | S1, S4, S7     | its protocol is pn6 §7        |
-| fm1                 | S1, S4         |                               |
-| fm2                 | S1, S4, S5     |                               |
-| fm3                 | S5             |                               |
-| fm4                 | S1, S3         |                               |
-| t1                  | S1, S2, S7     | I² (S7)                       |
-| t2                  | S1, S3         |                               |
-| t3                  | S1, S2, S4     |                               |
-| t4                  | S1-S3, S6      |                               |
-| t5                  | S3, S6         |                               |
-| t9                  | S2, S3         |                               |
-| t6                  | S1-S5, S7      | Hanley-McNeil and DeLong (S4) |
-| t7                  | S1-S3, S5, S7  | prediction interval (S7)      |
-| t8                  | S2, S3, S6, S7 |                               |
-| cm5, cm6, cm9, cm10 | S1, S2, S4-S6  |                               |
+| Lecture | Sections       | Pointer                       |
+|---------|----------------|-------------------------------|
+| pn2     | S3             | unit of splitting             |
+| pn3     | S4, S6         | seeds (S4), error budget (S6) |
+| pn4     | S3, S7         |                               |
+| pn5     | S2, S5, S6     | coverage theory in M4         |
+| pn6     | S1, S4, S7     | its protocol is pn6 §7        |
+| fm1     | S1, S4         |                               |
+| fm2     | S1, S4, S5     |                               |
+| fm3     | S5             |                               |
+| fm4     | S1, S3         |                               |
+| t1      | S1, S2, S7     | I² (S7)                       |
+| t2      | S1, S3         |                               |
+| t3      | S1, S2, S4     |                               |
+| t4      | S1-S3, S6      |                               |
+| t5      | S3, S6         |                               |
+| t9      | S2, S3         |                               |
+| t6      | S1-S5, S7      | Hanley-McNeil and DeLong (S4) |
+| t7      | S1-S3, S5, S7  | prediction interval (S7)      |
+| t8      | S2, S3, S6, S7 |                               |
+| cm5     | S2, S5         |                               |
+| cm10    | S1-S3, S6      |                               |
 
 Interval bounds are printed outward.
 
@@ -55,7 +56,7 @@ Bland-Altman analysis plots the differences $d_i = y_i - x_i$ against the means 
 
 ### Overlap of segmentations
 
-For voxel sets $A$ (reference) and $B$ (prediction), the Dice score $2|A\cap B|/(|A|+|B|)$ and the intersection over union (IoU) $|A\cap B|/|A\cup B|$ satisfy Dice = 2 IoU/(1 + IoU) (Maier-Hein et al. 2022), since $|A\cup B| = |A|+|B|-|A\cap B|$, so they rank predictions on one image identically, but means over images can disagree (ours). One voxel weighs more in a small structure (Reinke et al. 2023): missing one voxel of a 4-voxel structure gives Dice 0.857, of a 1,000-voxel structure 0.9995.
+For voxel sets $A$ (reference) and $B$ (prediction), the Dice score $2|A\cap B|/(|A|+|B|)$ and the intersection over union (IoU) $|A\cap B|/|A\cup B|$ satisfy Dice = 2 IoU/(1 + IoU) (Maier-Hein et al. 2022), since $|A\cup B| = |A|+|B|-|A\cap B|$. They therefore rank predictions on one image identically, but means over images can disagree (ours). One voxel weighs more in a small structure (Reinke et al. 2023): missing one voxel of a 4-voxel structure gives Dice 0.857, of a 1,000-voxel structure 0.9995.
 
 **References for this section.**
 
@@ -67,7 +68,7 @@ For voxel sets $A$ (reference) and $B$ (prediction), the Dice score $2|A\cap B|/
 
 ## S2. Metrics for classifiers and risk models
 
-**In short.** When only the prevalence changes, sensitivity and specificity stay fixed, whereas precision and accuracy move. The AUC measures ranking, calibration the match of stated risks to observed rates, and net benefit whether acting on the model beats treating everyone or no one, and in a centre with a rarer outcome a model keeps its AUC but can lose the other two.
+**In short.** When only the prevalence changes, sensitivity and specificity stay fixed, whereas precision and accuracy move. The AUC measures ranking, calibration the match of stated risks to observed rates, and net benefit whether acting on the model beats treating everyone or no one. In a centre with a rarer outcome a model keeps its AUC but can lose the other two.
 
 ### Counts at one threshold and the role of prevalence
 
@@ -161,11 +162,11 @@ $$ with $n_1$ cases, $n_0$ non-cases, $Q_1$ the probability that two random case
 
 The bootstrap recomputes a trained model’s metric on test sets redrawn with replacement from the original, and the percentile interval takes the 2.5% and 97.5% quantiles of these (Raschka 2018). Resampling cases and non-cases separately keeps 30 events in each (Agarwal et al. 2021). The unit drawn is S3’s unit of splitting: with three noisy scans per patient, resampling scans gives a spread of 0.025 against the true 0.043, and patients 0.041 (ours).
 
-The 95% percentile interval covers the true AUC 0.80 in 0.93 ± 0.004 of 4,000 simulated cohorts. A high sample AUC comes with a small spread, so most misses lie above the truth. A DeLong interval on the logit scale, $\mathrm{logit}\,\widehat A \pm 1.96\,\mathrm{SE}/[\widehat A(1-\widehat A)]$ by the delta method, transformed back, covers about 0.95 (ours).
+The 95% percentile interval covers the true AUC 0.80 in 0.93 ± 0.004 of 4,000 simulated cohorts. A high sample AUC has a small spread, so most misses lie above the truth. A DeLong interval on the logit scale, $\mathrm{logit}\,\widehat A \pm 1.96\,\mathrm{SE}/[\widehat A(1-\widehat A)]$ by the delta method, transformed back, covers about 0.95 (ours).
 
 ### Seeds, splits and searches as sources of variance
 
-A test-set interval holds the trained model fixed. Retraining adds variance from the seeds of initialisation and data order, the data split, and the hyperparameter search, which should all be randomised (Bouthillier et al. 2021). More test patients do not reduce it. Over $n$ seeds the standard error of the mean score is the standard deviation of one run’s score over $\sqrt n$. Across cross-validation folds, whose scores correlate because they share training data, it is too small (Varoquaux 2017).
+A test-set interval holds the trained model fixed. Retraining adds variance from the seeds of initialisation and data order, the data split, and the hyperparameter search, which should all be randomised (Bouthillier et al. 2021). More test patients do not reduce it. Over $n$ seeds the standard error of the mean score is the standard deviation of one run’s score over $\sqrt n$. Across cross-validation folds, whose scores correlate through shared training data, this standard error is too small (Varoquaux 2017).
 
 Take two methods with true difference $\delta = 0.01$ and seed standard deviation $\sigma = 0.02$. With three seeds each the difference of means has standard error $\sigma\sqrt{2/3} = 0.016$, and Welch’s t-test at the two-sided 5% level (S5) rejects in 5.5% of simulated runs, against 3.5% when there is no difference (ours). Detecting it with probability 0.8, the statistical power, needs $$
 n = 2\left[\Phi^{-1}(0.975) + \Phi^{-1}(0.80)\right]^2 \frac{\sigma^2}{\delta^2} = 62.8,
@@ -234,7 +235,7 @@ No correction repairs analyses chosen after seeing results or tests left unrepor
 
 A prediction’s error is its difference from the unknown true value, and its uncertainty says how large that error may plausibly be. A systematic error is the part that would remain in the mean of many repeated predictions, and a random error the part that varies around that mean. A recognised systematic effect is corrected, not covered by a wider band, and only the uncertainty of the correction enters the budget (Taylor and Kuyatt 1994) (JCGM 2008).
 
-Corrected for its proportional bias by inverting the line of $y$ on $x$ fitted to S1’s 200 pairs, $\hat x = (y - 0.123)/0.886$, the surrogate’s errors against the solver shrink in standard deviation from 0.186 s to 0.17 s (ours). Each error enters as a standard uncertainty $u_i$, a standard deviation, of Type A if evaluated statistically from repeated observations, as here, and of Type B if from a bound or a specification. A grid study’s band (M2 S6), taken as a bound $\pm a$, $a = 0.05$ s, is read, with nothing else known, as a rectangular distribution, $u_\mathrm{num} = a/\sqrt3 = 0.029$ s (Taylor and Kuyatt 1994). Model-form error appears in no study of inputs or meshes (M4 S4), only against measurements. We take 0.10 s (illustrative). This fixed unknown offset enters as the standard deviation of a distribution of belief, as the GUM allows (JCGM 2008).
+Correcting the surrogate for its proportional bias by inverting the line of $y$ on $x$ fitted to S1’s 200 pairs, $\hat x = (y - 0.123)/0.886$, shrinks its errors against the solver in standard deviation from 0.186 s to 0.17 s (ours). Each error enters as a standard uncertainty $u_i$, a standard deviation, of Type A if evaluated statistically from repeated observations, as here, and of Type B if from a bound or specification. A grid study’s band (M2 S6), taken as a bound $\pm a$, $a = 0.05$ s, is read, with nothing else known, as a rectangular distribution, $u_\mathrm{num} = a/\sqrt3 = 0.029$ s (Taylor and Kuyatt 1994). Model-form error appears in no study of inputs or meshes (M4 S4), only against measurements. We take 0.10 s (illustrative). This fixed unknown offset enters as the standard deviation of a distribution of belief, as the GUM allows (JCGM 2008).
 
 ### Combining: root-sum-square, bounds and the coverage factor
 
@@ -280,7 +281,7 @@ Coverage is read with width, per subgroup, and at several levels in a calibratio
 
 ### Baselines and ablations
 
-A baseline is what a new method must beat. Trivial ones (the majority class, the constant mean, and the last value carried forward) can be hard to beat: at sensitivity 0.80, S2’s risk score is less accurate than always answering “no thrombus” (0.661 against 0.850), though always “no” has AUC 0.5. The metric must match the use (S2). S1’s constant mean scores VRMSE 1. A strong baseline is the best classical method, tuned with equal effort. An underestimated one is weak. A learned solver should be compared at equal accuracy or equal runtime with an efficient numerical method (McGreivy and Hakim 2024), as in pn6 §2-§4. Clinical practice without imaging is a baseline too (Varoquaux and Cheplygina 2022).
+A baseline is what a new method must beat. Trivial ones (the majority class, the constant mean, and the last value carried forward) can be hard to beat: at sensitivity 0.80, S2’s risk score is less accurate than always answering “no thrombus” (0.661 against 0.850), though always “no” has AUC 0.5. The metric must match the use (S2). S1’s constant mean scores VRMSE 1. A strong baseline is the best classical method, tuned with equal effort. One with underestimated performance is weak. A learned solver should be compared at equal accuracy or runtime with an efficient numerical method (McGreivy and Hakim 2024), as in pn6 §2-§4. Clinical practice without imaging is a baseline too (Varoquaux and Cheplygina 2022).
 
 An ablation removes one component at a time and measures again. Without it the source of a gain stays hidden, and sometimes one change among several produced all of it (Lipton and Steinhardt 2018). S4 gives the interval each comparison needs, pn6 §7 what to report.
 

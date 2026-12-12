@@ -1,30 +1,31 @@
 # Probability, inference and uncertainty
 
-Source: https://xserban.github.io/folia/background/posts/m4-probability-uq/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m4-probability-uq/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 28 minutes. The introduction may be added in later versions.*
 
 ## Reader’s guide
 
-| Lecture | Sections   | Pointer                                              |
-|---------|------------|------------------------------------------------------|
-| pn1     | S7         |                                                      |
-| pn2     | S1, S5     | burn-in (S5)                                         |
-| pn3     | S1         | Gauss–Newton matrix                                  |
-| pn4     | S5         | Monte Carlo estimates                                |
-| pn5     | S1-S7      | the running example is pn5’s pressure decay          |
-| pn6     | S2, S3     |                                                      |
-| fm1     | S7         |                                                      |
-| fm3     | S1, S2, S5 | direction of the KL divergence (S5)                  |
-| fm4     | S1, S5     |                                                      |
-| t1      | S7         |                                                      |
-| t3      | S1, S5-S7  |                                                      |
-| t5      | S2-S6      |                                                      |
-| t9      | S6         | training range (S6), and the Sobol index hover in S7 |
-| t6      | S2         | Wilson interval                                      |
-| t7      | S2, S4, S5 | random-effects prediction interval in M8 S7          |
-| t8      | S2-S4      | error budgets in M8 S6                               |
+| Lecture | Sections | Pointer |
+|----|----|----|
+| pn1 | S7 |  |
+| pn2 | S1, S5 | burn-in (S5) |
+| pn3 | S1 | Gauss–Newton matrix |
+| pn4 | S5 | Monte Carlo estimates |
+| pn5 | S1-S7 | the running example is pn5’s pressure decay |
+| pn6 | S2, S3 |  |
+| fm1 | S7 |  |
+| fm3 | S1, S2, S5 | direction of the KL divergence (S5) |
+| fm4 | S1, S5 |  |
+| t1 | S7 |  |
+| t3 | S1, S5-S7 |  |
+| t5 | S2-S6 |  |
+| t9 | S6 | training range (S6), and the Sobol index hover in S7 |
+| t6 | S2 | Wilson interval |
+| t7 | S2, S4, S5 | random-effects prediction interval in M8 S7 |
+| t8 | S2, S3 | error budgets in M8 S6 |
+| cm9 | S1, S2, S5, S7 | random-walk Metropolis (S5) |
 
 ## S1. Likelihood, posterior and the local toolkit: MAP, Laplace, Fisher, delta method
 
@@ -95,7 +96,7 @@ When a linearisation is in doubt, the bootstrap reads the uncertainty from refit
 
 The quantile of a distribution at level $\gamma$ is the smallest value that at least a fraction $\gamma$ of it does not exceed. In a sample of $n$ values the $\lceil\gamma n\rceil$-th smallest, an order statistic, plays this role. A central interval at level $1 - \alpha$ runs from the $\alpha/2$ to the $1 - \alpha/2$ quantile, and the miscoverage $\alpha$ is the fraction of cases it may miss (standard background, not read). For a Gaussian at 95% it is the mean plus or minus 1.96 standard deviations, 1.96 being the 97.5% quantile of the standard normal, and t8’s coverage factor of 2 gives 95.4% (ours).
 
-A confidence interval targets a fixed parameter. Morey et al. define it through its procedure: a 95% confidence procedure gives intervals that contain the true value in 95% of repeated samples, whatever that value is, while one computed interval carries no probability of its own (text read). An estimate from random data is itself random; its standard deviation over repeated data sets is its standard error. A prediction interval targets a new observation, so it must also hold that observation’s noise (both standard background, not read). A credible interval holds a stated mass of the posterior distribution (S1). It contains the parameter with that probability given the prior and the data (Morey et al., text read), but it promises no coverage at a fixed true value.
+A confidence interval targets a fixed parameter. Morey et al. define it through its procedure: a 95% confidence procedure gives intervals that contain the true value in 95% of repeated samples, whatever that value is, while one computed interval carries no probability of its own (text read). An estimate from random data is itself random. Its standard deviation over repeated data sets is its standard error. A prediction interval targets a new observation, so it must also hold that observation’s noise (both standard background, not read). A credible interval holds a stated mass of the posterior distribution (S1). It contains the parameter with that probability given the prior and the data (Morey et al., text read), but it promises no coverage at a fixed true value.
 
 In the running example, with $\sigma$ known, the Wald interval $\hat\tau_{\mathrm{WK}} \pm 1.96\,\mathrm{sd}(\hat\tau_{\mathrm{WK}})$, with the standard error from S1’s inverse Fisher matrix at the estimate, is the approximate confidence interval that Ly et al. build from Fisher information (text read). It contains the true $\tau_{\mathrm{WK}}$ in 94.8% of 4,000 simulated data sets (ours). The prediction interval for a new sample, $\hat P_e(t) \pm 1.96\sqrt{\sigma^2 + \sigma_{\mathrm{fit}}^2(t)}$, with $\sigma_{\mathrm{fit}}^2(t)$ the linearised variance of the fitted curve $\hat P_e(t) = u(t;\hat{\mathbf m})$ (S1), contains the new sample in 95.0% of cases over the 56 times, the curve’s confidence interval in 28% (ours). With a prior flat in $(P_{e,0}, \tau_{\mathrm{WK}})$ the central 95% credible interval nearly coincides with the Wald interval (S1). Their ends differ by about a fifth of a standard deviation, from the model’s curvature in $\tau_{\mathrm{WK}}$ (ours).
 
@@ -154,7 +155,7 @@ For $n = 19$ and $\alpha = 0.1$, $k_\alpha = 18$ and the coverage is exactly $18
 
 ### What the guarantee does not say
 
-The probability is S2’s *marginal* coverage; input-conditional coverage is not guaranteed in general (S2). Here each time has probability 1/56, so calibrating each time separately would restore it, with at least 9 cases per time (Vovk, text read; the 9 is ours). Pooled, the wrong curve errs most in late diastole: its coverage is 0.99 at $t = 0$ and 0.72 at $t = 0.55$ s, averaging 0.90 (ours).
+The probability is S2’s *marginal* coverage. Input-conditional coverage is not guaranteed in general (S2). Here each time has probability 1/56, so calibrating each time separately would restore it, with at least 9 cases per time (Vovk, text read; the 9 is ours). Pooled, the wrong curve errs most in late diastole: its coverage is 0.99 at $t = 0$ and 0.72 at $t = 0.55$ s, averaging 0.90 (ours).
 
 Calibration-conditional coverage (S2) is $F_s(\hat q)$, random through $\hat q$, with $F_s$ the distribution function of a score. For independent cases and continuous $F_s$, the values $F_s(s_i)$ are independent and uniform on $[0,1]$ (the probability integral transform), so, $F_s$ being non-decreasing, $F_s(\hat q)$ is the $k_\alpha$-th order statistic (S2) of $n$ uniform variables, which follows the Beta distribution $\mathrm{Beta}(k_\alpha, n+1-k_\alpha)$, with density proportional to $v^{k_\alpha-1}(1-v)^{n-k_\alpha}$ (standard background, not read), Angelopoulos and Bates’s $\mathrm{Beta}(n+1-l,\ l)$ with $l = \lfloor(n+1)\alpha\rfloor$ (text read). For $n = 19$, $\mathrm{Beta}(18, 2)$ has mean 0.90 and standard deviation 0.065, and one calibration set covers less than 0.80 with probability 0.083: Vovk’s training-conditional validity, coverage at least $1-\epsilon$ with probability at least $1-\delta$ (text read), holds for $\epsilon = 0.2$, $\delta = 0.083$.
 
@@ -275,7 +276,7 @@ The proposal should have heavier tails than the target (Sanz-Alonso and Al-Ghatt
 
 Elvira et al. define the effective sample size (ESS) as the number of draws from $p$ that would match the self-normalised estimator’s variance. Rarely computable, it is replaced by Kong’s approximation (text read) $$
 \mathrm{ESS}_{\mathrm{IS}} = \frac{1}{\sum_{b=1}^{N} \bar w_b^2} ,
-$$ which counts the loss from unequal weights, as S5’s $\mathrm{ESS}_{\mathrm{MCMC}}$ counts the loss from correlated draws.
+$$ which counts the loss from unequal weights, as S5’s $\mathrm{ESS}_{\mathrm{MCMC}}$ counts that from correlated draws.
 
 It ignores $h$, cannot exceed $N$ although a good proposal can beat direct sampling, and stays at least 1 when the estimator’s variance is infinite (Elvira et al., text read).
 

@@ -1,36 +1,40 @@
 # Numerical analysis for learned solvers
 
-Source: https://xserban.github.io/folia/background/posts/m2-numerics/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m2-numerics/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 33 minutes. The introduction may be added in later versions.*
 
 ## Reader’s guide
 
-| Lecture | Sections   | Pointer                                              |
-|---------|------------|------------------------------------------------------|
-| pn1     | S1, S2, S5 | the stiff relaxation case stays in pn1               |
-| pn2     | S1         |                                                      |
-| pn3     | S1, S3-S5  | conditioning (S3), Hutchinson’s trace estimator (S5) |
-| pn4     | S2         | operator splitting                                   |
-| pn5     | S2         | stiffness (S2)                                       |
-| pn6     | S1-S3, S6  | grid convergence index (S6)                          |
-| fm1     | S4, S5     | finite-difference step (S4)                          |
-| fm2     | S3         |                                                      |
-| fm4     | S2, S6     | manufactured solutions (S6)                          |
-| t1      | S2         | stiffness and the explicit step limit                |
-| t2      | S1, S2     | step limits (S2)                                     |
-| t3      | S5         | residuals by automatic differentiation               |
-| t4      | S1, S2, S4 | θ-method (S2)                                        |
-| t5      | S1, S2, S6 |                                                      |
-| t9, t6  | S1         | finite elements and finite volumes                   |
-| t8      | S4, S6     | Richardson extrapolation (S6)                        |
+| Lecture  | Sections   | Pointer                                              |
+|----------|------------|------------------------------------------------------|
+| pn1      | S1, S2, S5 | the stiff relaxation case stays in pn1               |
+| pn2      | S1         |                                                      |
+| pn3      | S1, S3-S5  | conditioning (S3), Hutchinson’s trace estimator (S5) |
+| pn4      | S2         | operator splitting                                   |
+| pn5      | S2         | stiffness (S2)                                       |
+| pn6      | S1-S3, S6  | grid convergence index (S6)                          |
+| fm1      | S4, S5     | finite-difference step (S4)                          |
+| fm2      | S3         |                                                      |
+| fm4      | S2, S6     | manufactured solutions (S6)                          |
+| t1       | S2         | stiffness and the explicit step limit                |
+| t2       | S1, S2     | step limits (S2)                                     |
+| t3       | S5         | residuals by automatic differentiation               |
+| t4       | S1, S2, S4 | θ-method (S2)                                        |
+| t5       | S1, S2, S6 |                                                      |
+| t9, t6   | S1         | finite elements and finite volumes                   |
+| t8       | S4, S6     | Richardson extrapolation (S6)                        |
+| cm2, cm5 | S2         |                                                      |
+| cm8      | S1-S3      |                                                      |
+| cm9      | S1, S3     |                                                      |
+| cm10     | S6         |                                                      |
 
 ## S1. Discretisation in space
 
 **In short.** A classical solver replaces a differential equation by algebraic equations for values on a grid or coefficients on a mesh, and for smooth solutions the error then falls like a power of the grid spacing, $C h^p$. A residual loss on collocation points is the same kind of discretisation, with exact derivatives in place of the difference stencil.
 
-Take $-u'' = f$ on $(0, 1)$ with $u(0) = u(1) = 0$, the problem of M1 S2; we write $x$ for M1’s $s$. A uniform grid has $N$ intervals of width $h = 1/N$ and nodes $x_j = jh$, $j = 0, \dots, N$. In several dimensions the grid becomes a mesh of cells or elements, and $h$ is their largest diameter.
+Take $-u'' = f$ on $(0, 1)$ with $u(0) = u(1) = 0$, the problem of M1 S2. We write $x$ for M1’s $s$. A uniform grid has $N$ intervals of width $h = 1/N$ and nodes $x_j = jh$, $j = 0, \dots, N$. In several dimensions the grid becomes a mesh of cells or elements, and $h$ is their largest diameter.
 
 ### The three-point stencil and its truncation error
 
@@ -42,7 +46,7 @@ $$
 
 Vuik et al. derive the same stencil and state its error as $u'' - D_h^2 u = -\tfrac{h^2}{12} u''''(\xi)$ for some $\xi \in (x - h, x + h)$.
 
-Writing the equation at the interior nodes gives $A\mathbf u = \mathbf f$, with $\mathbf u = (u_1, \dots, u_{N-1})$, $f_j = f(x_j)$ and $A = h^{-2}\,\mathrm{tridiag}(-1, 2, -1)$, with $2/h^2$ on the diagonal and $-1/h^2$ beside it (Vuik et al.). Non-zero boundary values move to the right-hand side (Vuik et al.). The truncation error $\rho_j = (A\,u(x_\cdot))_j - f_j$ is the residual of the exact solution, so the error $e_j = u_j - u(x_j)$ solves $A\mathbf e = -\boldsymbol\rho$. Vuik et al. show that a scheme that is consistent ($\rho \to 0$) and stable ($\lVert A^{-1} \rVert_2$ bounded as $h \to 0$) converges with at least the order of $\rho$, in the root-mean-square norm. This uniform error-to-residual constant is M1 S5’s stability in discrete form; S2’s per-step stability differs (ours). In the maximum norm (ours): $A$ is an M-matrix (positive diagonal, non-positive off-diagonal entries, diagonally dominant, strictly in the first and last rows), so $A^{-1}$ has no negative entries, the discrete maximum principle (standard background, not read). $A$ maps the nodal values of $x(1 - x)/2$ to all ones, because the stencil is exact for quadratics. Hence, for $u \in C^4[0, 1]$,
+Writing the equation at the interior nodes gives $A\mathbf u = \mathbf f$, with $\mathbf u = (u_1, \dots, u_{N-1})$, $f_j = f(x_j)$ and $A = h^{-2}\,\mathrm{tridiag}(-1, 2, -1)$, with $2/h^2$ on the diagonal and $-1/h^2$ beside it (Vuik et al.). Non-zero boundary values move to the right-hand side (Vuik et al.). The truncation error $\rho_j = (A\,u(x_\cdot))_j - f_j$ is the residual of the exact solution, so the error $e_j = u_j - u(x_j)$ solves $A\mathbf e = -\boldsymbol\rho$. Vuik et al. show that a scheme that is consistent ($\rho \to 0$) and stable ($\lVert A^{-1} \rVert_2$ bounded as $h \to 0$) converges with at least the order of $\rho$, in the root-mean-square norm. This uniform error-to-residual constant is M1 S5’s stability in discrete form. S2’s per-step stability differs (ours). In the maximum norm (ours): $A$ is an M-matrix (positive diagonal, non-positive off-diagonal entries, diagonally dominant, strictly in the first and last rows), so $A^{-1}$ has no negative entries, the discrete maximum principle (standard background, not read). $A$ maps the nodal values of $x(1 - x)/2$ to all ones, because the stencil is exact for quadratics. Hence, for $u \in C^4[0, 1]$,
 
 $$
 |e_j| \le \sum_k (A^{-1})_{jk} |\rho_k| \le \max_k |\rho_k| \, \frac{x_j(1 - x_j)}{2} \le \frac{h^2}{96} \max_{[0, 1]} |u''''| .
@@ -91,13 +95,13 @@ Quadrature replaces an integral by a weighted sum of function values. The compos
 
 ### Upwind and central differences
 
-For $-\varepsilon u'' + \vartheta u' = 0$ on $(0, 1)$ with $u(0) = 0$, $u(1) = 1$, diffusion $\varepsilon > 0$ and speed $\vartheta > 0$, the solution increases monotonically, with a boundary layer of width about $\varepsilon/\vartheta$ at $x = 1$. The cell Péclet number $\mathrm{Pe}_h = \vartheta h/(2\varepsilon)$ compares transport with diffusion across one cell; the 2 puts the threshold at 1. Central differences for $u'$ oscillate when $\mathrm{Pe}_h > 1$ (Vuik et al.): the entry $(\mathrm{Pe}_h - 1)\varepsilon/h^2$ above the diagonal turns positive, so the matrix is no longer an M-matrix (ours). First-order upwind differences stay monotone for every $h$, at order 1 (Vuik et al.). Upwinding is central differencing with $\varepsilon + \vartheta h/2$ in place of $\varepsilon$ (ours):
+For $-\varepsilon u'' + \vartheta u' = 0$ on $(0, 1)$ with $u(0) = 0$, $u(1) = 1$, diffusion $\varepsilon > 0$ and speed $\vartheta > 0$, the solution increases monotonically, with a boundary layer of width about $\varepsilon/\vartheta$ at $x = 1$. The cell Péclet number $\mathrm{Pe}_h = \vartheta h/(2\varepsilon)$ compares transport with diffusion across one cell. The 2 puts the threshold at 1. Central differences for $u'$ oscillate when $\mathrm{Pe}_h > 1$ (Vuik et al.): the entry $(\mathrm{Pe}_h - 1)\varepsilon/h^2$ above the diagonal turns positive, so the matrix is no longer an M-matrix (ours). First-order upwind differences stay monotone for every $h$, at order 1 (Vuik et al.). Upwinding is central differencing with $\varepsilon + \vartheta h/2$ in place of $\varepsilon$ (ours):
 
 $$
 \vartheta\,\frac{u_j - u_{j-1}}{h} = \vartheta\,\frac{u_{j+1} - u_{j-1}}{2h} - \frac{\vartheta h}{2}\, \frac{u_{j+1} - 2u_j + u_{j-1}}{h^2} .
 $$
 
-The added $\vartheta h/2$ is numerical diffusion, which smears the layer over a width of order $\varepsilon/\vartheta + h/2$ (ours). For $\vartheta = 1$, $\varepsilon = 0.01$ and $N = 10$ ($\mathrm{Pe}_h = 5$), the central solution reaches $-0.696$ with a local extremum at every interior node, and upwind is monotone; with no node inside the layer, its nodal error, 9.1e-2, says little. For $N = 100$ ($\mathrm{Pe}_h = 0.5$) the numerical diffusion is $\varepsilon/2$, and the maximum errors are 3.5e-2 (central) and 1.3e-1 (upwind) (ours).
+The added $\vartheta h/2$ is numerical diffusion, which smears the layer over a width of order $\varepsilon/\vartheta + h/2$ (ours). For $\vartheta = 1$, $\varepsilon = 0.01$ and $N = 10$ ($\mathrm{Pe}_h = 5$), the central solution reaches $-0.696$ with a local extremum at every interior node, and upwind is monotone. With no node inside the layer, its nodal error, 9.1e-2, says little. For $N = 100$ ($\mathrm{Pe}_h = 0.5$) the numerical diffusion is $\varepsilon/2$, and the maximum errors are 3.5e-2 (central) and 1.3e-1 (upwind) (ours).
 
 ### What residual-based learning takes from this
 
@@ -125,7 +129,7 @@ y_{n+1} = y_n + \Delta\tau\,\bigl[(1 - \theta)f(y_n) + \theta f(y_{n+1})\bigr] ,
 \end{gathered}
 $$ Each of the four factors differs from the exact factor $\exp(z)$ by a term in $z^{p+1}$: one step errs by order $\Delta\tau^{p+1}$, and the error at a fixed time is of the global order $p = 1, 1, 2, 4$ (Vuik et al., text read). The θ-method of the second line gives explicit Euler, Crank–Nicolson, and implicit Euler for $\theta = 0, 1/2, 1$ (Trefethen, text read; $Q_\theta$ ours). Vuik et al.’s amplification matrix $Q(\Delta\tau B)$, with $I$ for $1$ and inverses for division, such as $(I - \Delta\tau B)^{-1}$, has the eigenvalues $Q(\lambda\Delta\tau)$ (text read).
 
-On the negative real axis explicit Euler is stable for $-2 \le z \le 0$, so $\Delta\tau \le 2/\lvert\lambda\rvert$ (Vuik et al., text read). RK4 is stable for $-2.785 \le z \le 0$, up to the real root $-2.7853$ of $1 + z/2 + z^2/6 + z^3/24$ (ours; Vuik et al. round it to $-2.8$, just outside). At $z = -3$ the four factors are $-2$, $0.25$, $-0.2$, and $1.375$ (ours). Explicit Euler doubles an error per step, $1{,}024$-fold after ten steps, and RK4 also amplifies it.
+On the negative real axis explicit Euler is stable for $-2 \le z \le 0$, so $\Delta\tau \le 2/\lvert\lambda\rvert$ (Vuik et al., text read). RK4 is stable for $-2.785 \le z \le 0$, up to the real root $-2.7853$ of $1 + z/2 + z^2/6 + z^3/24$ (ours; Vuik et al. round it to $-2.8$, just outside). At $z = -3$ the four factors are $-2$, $0.25$, $-0.2$, and $1.375$ (ours). Explicit Euler doubles an error per step, $1{,}024$-fold after ten steps, and RK4 amplifies it.
 
 ### A-stability and stiffness
 
@@ -139,7 +143,7 @@ Take the heat equation $u_\tau = \varepsilon u_{xx}$ on $(0, 1)$ with $\varepsil
 \Delta\tau \le \frac{h^2}{2\varepsilon}
 $$ suffices for every $h$ and approaches the exact limit as $h \to 0$. For $\varepsilon = 1$ and $h = 1/50$ the exact limit is $2.00197\ldots \times 10^{-4}$ against $h^2/2 = 2.0 \times 10^{-4}$ (ours), Vuik et al.’s limit for $\varepsilon = 1$ (text read). Here $\lvert\lambda\rvert_{\max}/\lvert\lambda\rvert_{\min} = \cot^2(\pi h/2)$, about $1.0 \times 10^3$ at $h = 1/50$, S3’s condition number $\kappa(A)$, while the implicit Euler matrix $I + \varepsilon\Delta\tau A$ has the smaller $\kappa = (1 + \varepsilon\Delta\tau\lambda_{\max}(A))/(1 + \varepsilon\Delta\tau\lambda_{\min}(A))$ (ours).
 
-Take the transport equation $u_\tau + \vartheta u_x = 0$ with $\vartheta \ne 0$ on a periodic grid, first-order upwind differences (S1), and explicit Euler. $B$ is then circulant, with the orthogonal Fourier eigenvectors $(\exp(\mathrm i j\varphi))_j$, $\varphi = 2\pi k/N$, hence normal, and its eigenvalues $-(\lvert\vartheta\rvert/h)(1 - \exp(-\mathrm i\varphi))$ lie on the circle with centre $-\lvert\vartheta\rvert/h$ and radius $\lvert\vartheta\rvert/h$. With the Courant number $\mathrm{Co} = \lvert\vartheta\rvert\Delta\tau/h$, the factors $1 + z$ lie on the circle with centre $1 - \mathrm{Co}$ and radius $\mathrm{Co}$. It lies in the unit disc if and only if $\mathrm{Co} \le 1$ (ours), that is, $$
+Take the transport equation $u_\tau + \vartheta u_x = 0$ with $\vartheta \ne 0$ on a periodic grid, first-order upwind differences (S1), and explicit Euler. $B$ is then circulant, with the orthogonal Fourier eigenvectors $(\exp(\mathrm i j\varphi))_j$, $\varphi = 2\pi k/N$, hence normal, and its eigenvalues $-(\lvert\vartheta\rvert/h)(1 - \exp(-\mathrm i\varphi))$ lie on the circle with centre $-\lvert\vartheta\rvert/h$ and radius $\lvert\vartheta\rvert/h$. With the Courant number $\mathrm{Co} = \lvert\vartheta\rvert\Delta\tau/h$, the factors $1 + z$ lie on the circle with centre $1 - \mathrm{Co}$ and radius $\mathrm{Co}$. This circle lies in the unit disc if and only if $\mathrm{Co} \le 1$ (ours), that is, $$
 \Delta\tau \le \frac{h}{\lvert\vartheta\rvert} .
 $$ A scheme that reads only the upwind neighbour cannot follow a move of $\lvert\vartheta\rvert\Delta\tau$ longer than $h$ per step, the CFL condition. Trefethen states that it is necessary, not sufficient, for stability of a consistent scheme (the numerical domain of dependence must contain the exact one, along a characteristic of M1 S7) and lists upwind as unstable for $\mathrm{Co} > 1$ (text read).
 
@@ -267,7 +271,7 @@ A floating-point number is a signed integer significand of a fixed number of bit
 | fp32 (float32) |               24 | $2^{-24}$ |             $5.97 \times 10^{-8}$ |
 | fp64 (float64) |               53 | $2^{-53}$ |             $1.12 \times 10^{-16}$ |
 
-The bits are Higham and Mary’s and $\mathsf u$ follows from their formula (text read); our decimals are rounded up, so they are bounds. The machine epsilon, the distance from 1 to the next floating-point number, is $2\mathsf u$ (text read), and numpy’s `finfo(...).eps` returns it, not $\mathsf u$ (ours).
+The bits are Higham and Mary’s and $\mathsf u$ follows from their formula (text read). Our decimals are rounded up, so they are bounds. The machine epsilon, the distance from 1 to the next floating-point number, is $2\mathsf u$ (text read), and numpy’s `finfo(...).eps` returns it, not $\mathsf u$ (ours).
 
 The standard model of floating-point arithmetic states that for $\mathrm{op}$ one of $+, -, \times, /$ $$
 \mathrm{fl}(x \mathbin{\mathrm{op}} y) = (x \mathbin{\mathrm{op}} y)(1 + \delta), \qquad |\delta| \le \mathsf u ,
@@ -287,7 +291,7 @@ Let $f$ be twice continuously differentiable with $|f''| \le M_2$ on $[x, x + h]
 $$ The steps that minimise the bounds, and their minima, are (central: Vuik et al., text read; forward: ours) $$
 h_{\mathrm{f}}^* = 2\sqrt{\varepsilon_f/M_2} , \quad E_{\mathrm{f}}^* = 2\sqrt{\varepsilon_f M_2} , \qquad
 h_{\mathrm{c}}^* = (3\varepsilon_f/M_3)^{1/3} , \quad E_{\mathrm{c}}^* = (9\varepsilon_f^2 M_3/8)^{1/3} .
-$$ For a correctly rounded $f$ of size one with derivatives of size one, $\varepsilon_f \approx \mathsf u$; the forward difference keeps three eighths to one half of the digits, the central one about two thirds (ours):
+$$ For a correctly rounded $f$ of size one with derivatives of size one, $\varepsilon_f \approx \mathsf u$. The forward difference keeps three eighths to one half of the digits, the central one about two thirds (ours):
 
 | Format   | $h_{\mathrm{f}}^*$ | $E_{\mathrm{f}}^*$, up | $h_{\mathrm{c}}^*$ | $E_{\mathrm{c}}^*$, up |
 |----------|---------:|-------------:|---------:|-------------:|
@@ -350,7 +354,7 @@ $$ so the mean of $\boldsymbol\chi^\top H\boldsymbol\chi$ over $n_{\boldsymbol\c
 \operatorname{Var}\big[\boldsymbol\chi^\top B\boldsymbol\chi\big] = 4\sum_{i<j} B_{ij}^2 = 2\sum_{i \ne j} B_{ij}^2 ,
 $$ because the products $\chi_i\chi_j$ of distinct pairs have mean 0 and variance 1 and are uncorrelated. The diagonal adds no variance. Gaussian probes have variance $2\lVert B\rVert_F^2$, diagonal included (Meyer et al., text read), since the square of a standard normal entry has variance 2 (ours). The mean of $n_{\boldsymbol\chi}$ probes has the variance divided by $n_{\boldsymbol\chi}$ (standard background, not read for this lecture).
 
-In the example the four sign vectors give two values, $0.654 \pm 1.056$, that is $-0.402$ or $1.710$, with variance $4H_{12}^2 = 1.115$, so one sign probe has a standard deviation larger than the value it estimates; a Gaussian probe has variance $2\lVert H\rVert_F^2 = 2.17$ (ours). The estimator saves work when $n$ is large and its variance over $n_{\boldsymbol\chi}$ is small against the accuracy the residual needs, which shrinks during training (ours, judgement). For a positive semidefinite matrix, a relative error at most $\varepsilon_{\mathrm{tol}}$ at a fixed failure probability takes $O(1/\varepsilon_{\mathrm{tol}}^2)$ products with Hutchinson’s estimator and $O(1/\varepsilon_{\mathrm{tol}})$ with Hutch++. For a general square matrix, Hutchinson’s error is bounded by $\varepsilon_{\mathrm{tol}}\lVert B\rVert_F$ instead of $\varepsilon_{\mathrm{tol}}\operatorname{tr}B$ (Meyer et al., text read). An input Hessian need not be positive semidefinite: here $\lVert H\rVert_F = 1.04$ against $\operatorname{tr} H = 0.654$ (ours).
+In the example the four sign vectors give two values, $0.654 \pm 1.056$, that is $-0.402$ or $1.710$, with variance $4H_{12}^2 = 1.115$, so one sign probe has a standard deviation larger than the value it estimates. A Gaussian probe has variance $2\lVert H\rVert_F^2 = 2.17$ (ours). The estimator saves work when $n$ is large and its variance over $n_{\boldsymbol\chi}$ is small against the accuracy the residual needs, which shrinks during training (ours, judgement). For a positive semidefinite matrix, a relative error at most $\varepsilon_{\mathrm{tol}}$ at a fixed failure probability takes $O(1/\varepsilon_{\mathrm{tol}}^2)$ products with Hutchinson’s estimator and $O(1/\varepsilon_{\mathrm{tol}})$ with Hutch++. For a general square matrix, Hutchinson’s error is bounded by $\varepsilon_{\mathrm{tol}}\lVert B\rVert_F$ instead of $\varepsilon_{\mathrm{tol}}\operatorname{tr}B$ (Meyer et al., text read). An input Hessian need not be positive semidefinite: here $\lVert H\rVert_F = 1.04$ against $\operatorname{tr} H = 0.654$ (ours).
 
 ### What this means for PINN residuals
 

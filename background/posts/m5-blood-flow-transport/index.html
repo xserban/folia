@@ -553,7 +553,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Flow and transport of blood</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.2. Designed for a desktop screen.</p>
+<p class="notice">Version 0.3. Designed for a desktop screen.</p>
 
 <p><em>Reading time about 28 minutes. The introduction may be added in
 later versions.</em></p>
@@ -595,10 +595,14 @@ later versions.</em></p>
 <td>Windkessel</td>
 </tr>
 <tr>
-<td><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">“PDE foundation models”</a>,
-<a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">“Adapting foundation models”</a></td>
-<td>S3, S4, S7</td>
-<td>zero divergence, wall shear (S7)</td>
+<td><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">“PDE foundation models”</a></td>
+<td>S3, S5, S7</td>
+<td>zero divergence (S7)</td>
+</tr>
+<tr>
+<td><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">“Adapting foundation models”</a></td>
+<td>S3-S5</td>
+<td>Poiseuille wall shear (S4), Péclet number (S5)</td>
 </tr>
 <tr>
 <td><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">“Generative physics models”</a></td>
@@ -643,7 +647,7 @@ later versions.</em></p>
 </tr>
 <tr>
 <td><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">“Applications II: veins, valves, pumps and drugs”</a></td>
-<td>S1, S2</td>
+<td>S1-S6</td>
 <td>scalar shear rate (S2)</td>
 </tr>
 <tr>
@@ -655,6 +659,11 @@ later versions.</em></p>
 <td><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html" title="Computational cardiovascular modelling, Lecture 1">“Continuum foundations and dimensionless regimes”</a>–<a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a></td>
 <td>S1-S4, S6</td>
 <td>deeper treatment</td>
+</tr>
+<tr>
+<td><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html" title="Computational cardiovascular modelling, Lecture 7">“Multiscale coupling, the whole heart, growth, and remodelling”</a>–<a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html" title="Computational cardiovascular modelling, Lecture 10">“Verification, validation, and the image-to-model workflow”</a></td>
+<td>S3-S6</td>
+<td></td>
 </tr>
 </tbody>
 </table>
@@ -715,9 +724,9 @@ in the carotid
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mn>0.119</mn></mrow><annotation encoding="application/x-tex">U = 0.119</annotation></semantics></math>
 m/s, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>U</mi><mo>=</mo><mn>0.239</mn></mrow><annotation encoding="application/x-tex">2U = 0.239</annotation></semantics></math>
-m/s on the axis (ours). A pathline is the path a parcel follows, a
-streamline a curve tangent to the velocity at one instant, and in a
-steady flow, unchanging at every fixed point, the two coincide (Tong).
+m/s on the axis (ours). A pathline is the path a parcel follows and a
+streamline a curve tangent to the velocity at one instant. In a steady
+flow, unchanging at every fixed point, the two coincide (Tong).
 </p>
 <h3
 id="eulerian-and-lagrangian-descriptions-and-the-material-derivative">Eulerian
@@ -1344,10 +1353,10 @@ tabindex="0">boundary layer</span> along the wall (Tong). The carotid,
 with Re = 289 and Wo = 6.04, is near neither limit.
 </p>
 <p>Flow can leave a wall and recirculate at modest Re, past a circular
-cylinder already at Re of about 10 (Tong). Behind a narrowing separation
-sets in well below the Reynolds number at which steady flow in a long
-straight pipe turns from smooth, laminar layers to turbulence, about
-2,000 (standard background, not read).
+cylinder already at Re of about 10 (Tong). Behind a narrowing,
+separation sets in well below the Reynolds number at which steady flow
+in a long straight pipe turns from smooth, laminar layers to turbulence,
+about 2,000 (standard background, not read).
 </p>
 <h3
 id="divergence-free-fields-helmholtz-hodge-decomposition-and-leray-projection">Divergence-free
@@ -3187,6 +3196,6 @@ on through-flow; all checked by script.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.2 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.3 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
