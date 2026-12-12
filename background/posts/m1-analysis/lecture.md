@@ -1,31 +1,31 @@
 # Analysis for residual-based learning
 
-Source: https://xserban.github.io/folia/background/posts/m1-analysis/ · Version 0.1 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m1-analysis/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 58 minutes.*
 
 ## Reader’s guide
 
-| Lecture | Sections | Pointer |
-|----|----|----|
-| pn1 | S1, S3-S9 | Gronwall (S6), inverse problems (S9) |
-| pn2 | S2, S3, Appendix A | Petrov–Galerkin methods (S2) |
-| pn3 | S1-S5, S7, S8, Appendix A | small loss and small error (S5) |
-| pn4 | S2-S4, S8 | Bessel’s inequality (S3) |
-| pn6 | S1, S7 |  |
-| fm1 | S4, S6-S8, Appendix A | semigroups (S6) |
-| fm2 | S1, Appendix A | Sobolev spaces (S1) |
-| fm3 | S2, S7, S8, Appendix A | Dirac delta, flux at a coefficient jump (S2) |
-| fm4 | S5-S7, S9 | growth bounds (S6) |
-| t1 | S7 |  |
-| t2 | S1, S4, Appendix A |  |
-| t3 | S4, S5, S8, S9 | discrete and continuous adjoints (S9) |
-| t4 | S1, S2 |  |
-| t5 | S4, S6, S7 | rollout error (S6) |
-| t9 | S4 |  |
-| t7 | S7 |  |
-| t8 | S1 |  |
+| Lecture | Sections                  | Pointer                               |
+|---------|---------------------------|---------------------------------------|
+| pn1     | S1, S3-S9                 | Gronwall (S6), inverse problems (S9)  |
+| pn2     | S2, S3, Appendix A        | Petrov–Galerkin methods (S2)          |
+| pn3     | S1-S5, S7, S8, Appendix A | small loss and small error (S5)       |
+| pn4     | S2, S4, S8                | conservation laws (S8)                |
+| pn6     | S1, S7                    |                                       |
+| fm1     | S4, S6-S8, Appendix A     | semigroups (S6)                       |
+| fm2     | S1, Appendix A            | Sobolev spaces (S1)                   |
+| fm3     | S2, S7, S8, Appendix A    | flux at a coefficient jump (S2)       |
+| fm4     | S5-S7, S9                 | growth bounds (S6)                    |
+| t1      | S7                        |                                       |
+| t2      | S1, S4, Appendix A        |                                       |
+| t3      | S4, S5, S8, S9            | discrete and continuous adjoints (S9) |
+| t4      | S1, S2                    |                                       |
+| t5      | S4, S6, S7                | rollout error (S6)                    |
+| t9      | S4                        |                                       |
+| t7      | S7                        |                                       |
+| t8      | S1                        |                                       |
 
 ## S1. Norms and function spaces
 

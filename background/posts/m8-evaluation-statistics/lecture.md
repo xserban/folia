@@ -1,33 +1,33 @@
 # Evaluation, error budgets and clinical statistics
 
-Source: https://xserban.github.io/folia/background/posts/m8-evaluation-statistics/ · Version 0.1 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m8-evaluation-statistics/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 20 minutes. The introduction may be added in later versions.*
 
 ## Reader’s guide
 
-| Lecture             | Sections       | Pointer                             |
-|---------------------|----------------|-------------------------------------|
-| pn2                 | S3             | unit of splitting                   |
-| pn3                 | S4, S6         | seeds (S4), Type A and B terms (S6) |
-| pn4                 | S3, S7         |                                     |
-| pn5                 | S2, S5, S6     | coverage theory in M4               |
-| pn6                 | S1, S4, S7     | its protocol is pn6 §7              |
-| fm1                 | S1, S4         |                                     |
-| fm2                 | S1, S4, S5     |                                     |
-| fm3                 | S5             |                                     |
-| fm4                 | S1, S3         |                                     |
-| t1                  | S1, S2, S7     | I² (S7)                             |
-| t2                  | S1, S3         |                                     |
-| t3                  | S1, S2, S4     |                                     |
-| t4                  | S1-S3, S6      |                                     |
-| t5                  | S3, S6         |                                     |
-| t9                  | S2, S3         |                                     |
-| t6                  | S1-S5, S7      | Hanley-McNeil and DeLong (S4)       |
-| t7                  | S1-S3, S5, S7  | prediction interval (S7)            |
-| t8                  | S2, S3, S6, S7 |                                     |
-| cm5, cm6, cm9, cm10 | S1, S2, S4-S6  |                                     |
+| Lecture             | Sections       | Pointer                       |
+|---------------------|----------------|-------------------------------|
+| pn2                 | S3             | unit of splitting             |
+| pn3                 | S4, S6         | seeds (S4), error budget (S6) |
+| pn4                 | S3, S7         |                               |
+| pn5                 | S2, S5, S6     | coverage theory in M4         |
+| pn6                 | S1, S4, S7     | its protocol is pn6 §7        |
+| fm1                 | S1, S4         |                               |
+| fm2                 | S1, S4, S5     |                               |
+| fm3                 | S5             |                               |
+| fm4                 | S1, S3         |                               |
+| t1                  | S1, S2, S7     | I² (S7)                       |
+| t2                  | S1, S3         |                               |
+| t3                  | S1, S2, S4     |                               |
+| t4                  | S1-S3, S6      |                               |
+| t5                  | S3, S6         |                               |
+| t9                  | S2, S3         |                               |
+| t6                  | S1-S5, S7      | Hanley-McNeil and DeLong (S4) |
+| t7                  | S1-S3, S5, S7  | prediction interval (S7)      |
+| t8                  | S2, S3, S6, S7 |                               |
+| cm5, cm6, cm9, cm10 | S1, S2, S4-S6  |                               |
 
 Interval bounds are printed outward.
 
@@ -49,9 +49,9 @@ On a non-uniform mesh the integral norm weights each node by its cell size $w_j$
 
 ### Correlation and agreement
 
-The running example’s surrogate predicts the solver’s residence time $x_i$ of 200 patients as $y_i = 0.9x_i + 0.1$ s plus noise with sd 0.15 s. Its Pearson correlation with the solver is $r = 0.984$. A correlation measures closeness to some straight line, not to $y = x$: (Giavarina 2015) $y = 1.3x$ has $r = 1$ and is off by 0.66 s on average (ours). It also grows with the cohort’s range (Giavarina 2015): among the 43 patients with $1.8 < x_i < 2.2$ s, $r = 0.62$ (ours).
+The running example’s surrogate predicts the solver’s residence time $x_i$ of 200 patients as $y_i = 0.9x_i + 0.1$ s plus noise with sd 0.15 s. Its Pearson correlation with the solver is $r = 0.984$. A correlation measures closeness to some straight line, not to $y = x$ (Giavarina 2015): $y = 1.3x$ has $r = 1$ and is off by 0.66 s on average (ours). It also grows with the cohort’s range (Giavarina 2015): among the 43 patients with $1.8 < x_i < 2.2$ s, $r = 0.62$ (ours).
 
-Bland-Altman analysis plots the differences $d_i = y_i - x_i$ against the means $(x_i + y_i)/2$. (Giavarina 2015) Their mean $\bar d = -0.126$ s is the bias, and the limits of agreement $\bar d \pm 1.96\,s_d = [-0.491, 0.239]$ s, with $s_d = 0.186$ s their standard deviation, contain about 95% of differences if these are close to Gaussian (Giavarina 2015). Their regression on the means has slope $-0.105$, a proportional bias (Giavarina 2015), so the fixed limits hold only on average: at the 95th percentile of $x$ they contain 89% of differences (ours). Acceptable limits are a clinical choice, made in advance (Giavarina 2015). The absolute-agreement intraclass correlation coefficient penalises bias but, like $r$, grows with the spread of the cohort (standard background, not read): 0.97 here, 0.50 in the band (ours).
+Bland-Altman analysis plots the differences $d_i = y_i - x_i$ against the means $(x_i + y_i)/2$ (Giavarina 2015). Their mean $\bar d = -0.126$ s is the bias, and the limits of agreement $\bar d \pm 1.96\,s_d = [-0.491, 0.239]$ s, with $s_d = 0.186$ s their standard deviation, contain about 95% of differences if these are close to Gaussian (Giavarina 2015). Their regression on the means has slope $-0.105$, a proportional bias (Giavarina 2015), so the fixed limits hold only on average: at the 95th percentile of $x$ they contain 89% of differences (ours). Acceptable limits are a clinical choice, made in advance (Giavarina 2015). The absolute-agreement intraclass correlation coefficient penalises bias but, like $r$, grows with the spread of the cohort (standard background, not read): 0.97 here, 0.50 in the band (ours).
 
 ### Overlap of segmentations
 
@@ -195,7 +195,7 @@ McNemar’s test compares two classifiers at fixed thresholds through the patien
 
 ### What a p-value says
 
-A test starts from a null hypothesis $H_0$, such as equal AUCs of two models. The p-value is the probability, computed as if $H_0$ and every other assumption held, of a test statistic (here the AUC difference) at least as extreme as the observed one, and a test at level $\alpha$ rejects $H_0$ when it is at most $\alpha$. (Greenland et al. 2016) (Dror et al. 2018) Under a true $H_0$, $P(\text{p-value} \le \alpha') \le \alpha'$ for every level $\alpha'$ (standard background, not read).
+A test starts from a null hypothesis $H_0$, such as equal AUCs of two models. The p-value is the probability, computed as if $H_0$ and every other assumption held, of a test statistic (here the AUC difference) at least as extreme as the observed one, and a test at level $\alpha$ rejects $H_0$ when it is at most $\alpha$ (Greenland et al. 2016) (Dror et al. 2018). Under a true $H_0$, $P(\text{p-value} \le \alpha') \le \alpha'$ for every level $\alpha'$ (standard background, not read).
 
 It is not the probability that $H_0$ is true, the size of the effect, or the chance that a repeat study is significant (Greenland et al. 2016). A test’s statistical power (S4) is its probability of rejecting $H_0$ when a given difference is real. With S4’s three seeds per method, Welch’s test rejects for a true 0.01 difference in 5.5% of runs (3.5% without one), so “no significant difference” says almost nothing (ours). The difference with its interval (S4) says more.
 
@@ -252,7 +252,7 @@ A sum of bounds is a bound, but a root-sum-square of bounds is not. For uniform 
 
 ### Against a decision threshold
 
-Suppose the corrected surrogate predicts 2.55 s and the decision changes at 3.0 s (illustrative). The margin, 0.45 s, exceeds $U = 0.399$ s, and, for Gaussian surrogate and model-form errors, an error beyond it has probability 1.2%. With $\rho = 0.5$, $U = 0.476$ s crosses the threshold, and the probability is 2.9% (ours), so the assumed correlations and $k$ are reported with $U$. (Taylor and Kuyatt 1994) t8 §4 applies this.
+Suppose the corrected surrogate predicts 2.55 s and the decision changes at 3.0 s (illustrative). The margin, 0.45 s, exceeds $U = 0.399$ s, and, for Gaussian surrogate and model-form errors, an error beyond it has probability 1.2%. With $\rho = 0.5$, $U = 0.476$ s crosses the threshold, and the probability is 2.9% (ours), so the assumed correlations and $k$ are reported with $U$ (Taylor and Kuyatt 1994). t8 §4 applies this.
 
 ### Checking a stated uncertainty on test data
 
@@ -292,17 +292,19 @@ PROBAST+AI rates a study in four domains, from participants to analysis, for the
 
 ### Pooling studies: random-effects meta-analysis
 
-Five centres report AUCs 0.80, 0.74, 0.85, 0.70, and 0.78. Internal-external cross-validation gives such a table, often as a forest plot, for a modelling procedure, each centre scored by a model fitted without it (Collins et al. 2024a). Each AUC $\hat A_j$ goes to the logit scale, $\hat\theta_j = \log[\hat A_j/(1-\hat A_j)]$, with standard error $s_j$, the Hanley-McNeil one (S4) divided by $\hat A_j(1-\hat A_j)$ (delta method, M4 S1).
+Five centres report AUCs 0.80, 0.74, 0.85, 0.70, and 0.78 (Figure 1). Internal-external cross-validation gives such a table, often as a forest plot, for a modelling procedure, each centre scored by a model fitted without it (Collins et al. 2024a). Each AUC $\hat A_j$ goes to the logit scale, $\hat\theta_j = \log[\hat A_j/(1-\hat A_j)]$, with standard error $s_j$, the Hanley-McNeil one (S4) divided by $\hat A_j(1-\hat A_j)$ (delta method, M4 S1).
 
 A fixed-effect analysis assumes one true value and weights centre $j$ by $w_j = 1/s_j^2$. Cochran’s statistic $$
 Q = \sum_{j=1}^{n_c} w_j\,(\hat\theta_j - \bar\theta)^2 , \qquad \bar\theta = \frac{\sum_j w_j \hat\theta_j}{\sum_j w_j} ,
-$$ is 4.61, approximately chi-squared on $n_c - 1 = 4$ degrees of freedom (p-value 0.33). The I² statistic $I^2 = \max[0,\,(Q - n_c + 1)/Q] = 0.13$ estimates the share of the observed spread that is not sampling error (IntHout et al. 2016). Hanley-McNeil errors are too large here (S4) and hide heterogeneity: exact ones give $I^2 = 0.36$. A random-effects meta-analysis gives each centre a true value $\theta_j$ of its own, drawn from a Gaussian with mean $\mu$ and between-centre variance $\tau^2$, so $\hat\theta_j$ has variance $s_j^2 + \tau^2$, with $s_j$ known. With the DerSimonian-Laird estimate and weights $w_j^* = 1/(s_j^2 + \hat\tau^2)$, $$
+$$ is 4.61, approximately chi-squared on $n_c - 1 = 4$ degrees of freedom (p-value 0.33). The I² statistic $I^2 = \max[0,\,(Q - n_c + 1)/Q] = 0.13$ estimates the share of the observed spread that is not sampling error (IntHout et al. 2016). Hanley-McNeil errors are too large here (S4) and hide heterogeneity: exact ones give $I^2 = 0.36$. A random-effects meta-analysis gives each centre its own true value $\theta_j$, drawn from a Gaussian with mean $\mu$ and between-centre variance $\tau^2$, so $\hat\theta_j$ has variance $s_j^2 + \tau^2$, with $s_j$ known. With the DerSimonian-Laird estimate and weights $w_j^* = 1/(s_j^2 + \hat\tau^2)$, $$
 \hat\tau^2 = \max\Big[0,\ \frac{Q - n_c + 1}{\sum_j w_j - \sum_j w_j^2/\sum_j w_j}\Big] , \qquad \hat\mu = \frac{\sum_j w_j^*\hat\theta_j}{\sum_j w_j^*} , \qquad \mathrm{se}(\hat\mu) = \Big(\sum_j w_j^*\Big)^{-1/2} ,
 $$ $\hat\tau^2 = 0.0145$ and the pooled AUC, the inverse logit of $\hat\mu$, is 0.780, 95% confidence interval \[0.726, 0.826\] ($\hat\mu \pm 1.96\,\mathrm{se}(\hat\mu)$).
 
 That interval is for $\mu$. A new centre’s true value scatters about $\mu$ with standard deviation $\tau$, independently of $\hat\mu$, so the variances add, and the nominal 95% prediction interval for its true AUC is $$
 \hat\mu \pm t_{0.975,\,n_c-2}\,\sqrt{\hat\tau^2 + \mathrm{se}(\hat\mu)^2} ,
 $$ here \[0.659, 0.867\] (IntHout et al. 2016), twice as wide. Student’s $t$ quantile on $n_c - 2$ degrees of freedom, $t_{0.975,3} = 3.18$, is a convention. With $\hat\tau^2 = 0$ and 1.96 the two intervals coincide. The quantile alone widens the interval by 3.18/1.96 = 1.6, and $\hat\tau^2$ by 1.3. The interval assumes Gaussian effects and a new centre exchangeable with the five (IntHout et al. 2016). The non-significant $Q$ says little: with this $\hat\tau^2$ the test rejects in 8% of simulated meta-analyses (ours).
+
+**Figure 1.** Each square and line is a centre’s AUC and 95% confidence interval, the diamond is the pooled AUC with its confidence interval, and the outlined bar is the prediction interval for a new centre’s true AUC. The axis is the logit scale labelled in AUC. Synthetic data, ours, every drawn number checked by script.
 
 **References for this section.**
 

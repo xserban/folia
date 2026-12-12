@@ -553,7 +553,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Coagulation and thrombosis</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.1. Designed for a desktop screen.</p>
+<p class="notice">Version 0.2. Designed for a desktop screen.</p>
 
 <p><em>Reading time about 14 minutes. The introduction may be added in
 later versions.</em></p>
@@ -596,12 +596,12 @@ function, Michaelis constant (S3)</td>
 <tr>
 <td><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a></td>
 <td>S3</td>
-<td>concentrations in nM</td>
+<td>mass-action enzyme kinetics (S3)</td>
 </tr>
 <tr>
 <td><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Fusing fidelities and bounding error”</a></td>
 <td>S2, S3, S5</td>
-<td>activated protein C (S2), the switch (S3)</td>
+<td>activated protein C (S2), thrombin burst (S3)</td>
 </tr>
 <tr>
 <td><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 9">“Coupled frameworks”</a></td>
@@ -760,12 +760,13 @@ coagulation cascade and its inhibitors</h2>
 
 <p><strong>In short.</strong> In the <span class="term"
 data-def="The chain of plasma enzymes among the clotting factors, each activating the next by cutting it, that ends in thrombin. Positive feedback makes it switch-like; inhibitors hold it off."
-tabindex="0">coagulation cascade</span> most activated clotting factors
-are enzymes that activate the next by cutting it, and the chain ends in
-thrombin, which turns fibrinogen into fibrin. Thrombin also speeds its
-own production and, on healthy endothelium, switches on an inhibitor of
-its own production: positive and negative feedback. S3 writes only the
-first as a rate law.</p>
+tabindex="0">coagulation cascade</span>
+(<a class="figref" href="#fig-network">Figure 1</a>) most activated
+clotting factors are enzymes that activate the next by cutting it, and
+the chain ends in thrombin, which turns fibrinogen into fibrin. Thrombin
+also speeds its own production and, on healthy endothelium, switches on
+an inhibitor of its own production: positive and negative feedback. S3
+writes only the first as a rate law.</p>
 <h3
 id="clotting-factors-numbering-and-enzyme-complexes-on-membranes">Clotting
 factors, numbering and enzyme complexes on membranes</h3>
@@ -875,10 +876,19 @@ complexes (Depasse et al.; Palta et al.).
 <a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#a-multi-fidelity-reduction-of-the-coagulation-cascade" title="Fusing fidelities and bounding error, section 2">§2</a>
 keeps it as its main inhibitor (PCa).</li>
 </ul>
-<p>Full models list tens of species
+<div id="fig-network" class="figure" data-widget="network">
+<p><strong>Figure 1.</strong> Who activates whom in this section, from
+the two classical entry points through the complexes on activated
+platelets to thrombin and fibrin (ours). Grey arrows activate, dashed
+teal arrows are thrombin’s positive loops, the magenta arrow is the
+negative loop, thrombin on thrombomodulin activating protein C, and
+magenta bars inhibit or bind (AT is antithrombin). Full models list tens
+of species
 (<a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>
-<a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html#layer-1-coagulation-biochemistry" title="Five layers and shear regimes, section 5">§5</a>).
-</p>
+<a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html#layer-1-coagulation-biochemistry" title="Five layers and shear regimes, section 5">§5</a>).</p>
+</div>
+
+
 
 <p><strong>References for this section.</strong></p>
 <ul>
@@ -923,7 +933,8 @@ prothrombin time and the aPTT test, the name “cell-based model”, and the
 full list of vitamin-K-dependent factors (Palta et al. name the
 group).</li>
 <li>Ours: the definition of a cofactor and the reading of the negative
-loop (no number, no script).</li>
+loop (no number, no script), and the network figure, drawn from this
+section’s sentences only (checked by script).</li>
 </ul>
 <h2 id="s3.-reaction-kinetics-thresholds-and-thrombin-generation">S3.
 Reaction kinetics, thresholds and thrombin generation</h2>
@@ -1745,7 +1756,143 @@ script.</li>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../m6-solid-mechanics/index.html">← M6 Solid mechanics and constitutive models</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"></span></nav>
 </article></main>
 <nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering"><div data-g="Part 1: Foundations"><a class="lec" href="../../../frontier-systems/posts/f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../../../frontier-systems/posts/f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../../../frontier-systems/posts/f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../../../frontier-systems/posts/f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../../../frontier-systems/posts/f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../../../frontier-systems/posts/f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../../../frontier-systems/posts/f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../../../frontier-systems/posts/f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../../../frontier-systems/posts/f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../../../frontier-systems/posts/f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../../../frontier-systems/posts/f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../../../frontier-systems/posts/f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../../../frontier-systems/posts/f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../../../frontier-systems/posts/f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../../../frontier-systems/posts/f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../../../frontier-systems/posts/f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../../../frontier-systems/posts/f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../../../frontier-systems/posts/f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../../../frontier-systems/posts/f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../../../frontier-systems/posts/f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../../../frontier-systems/posts/f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../../../frontier-systems/posts/f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../../../frontier-systems/posts/f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../../../frontier-systems/posts/f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../../../frontier-systems/posts/f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../../../frontier-systems/posts/f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../../../frontier-systems/posts/f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../../../frontier-systems/posts/f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../../../frontier-systems/posts/f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../../../frontier-systems/posts/f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../../../frontier-systems/posts/f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../../../frontier-systems/posts/f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../../../frontier-systems/posts/f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../../../frontier-systems/posts/f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../../../frontier-systems/posts/f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../../../frontier-systems/posts/f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../../../frontier-systems/posts/f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules" data-cur="1"><div data-g="Analysis and numerics"><a class="lec" href="../m1-analysis/index.html">M1 Analysis for residual-based learning</a><a class="lec" href="../m2-numerics/index.html">M2 Numerical analysis for learned solvers</a><a class="lec" href="../m3-signals-operators-geometry/index.html">M3 Signals, operators, geometry and imaging</a></div><div data-g="Probability and evaluation"><a class="lec" href="../m4-probability-uq/index.html">M4 Probability, inference and uncertainty</a><a class="lec" href="../m8-evaluation-statistics/index.html">M8 Evaluation, error budgets and clinical statistics</a></div><div data-g="Continuum physics of blood and tissue"><a class="lec" href="../m5-blood-flow-transport/index.html">M5 Flow and transport of blood</a><a class="lec" href="../m6-solid-mechanics/index.html">M6 Solid mechanics and constitutive models</a></div></div></nav>
-<script>(()=>{var s={1:"Intuition",2:"Mechanism",3:"Research"},c="ctvlm-level";function l(e,n=!0){document.documentElement.dataset.level=e;for(let o of document.querySelectorAll(".depth button"))o.setAttribute("aria-pressed",String(o.dataset.level===String(e)));for(let o of document.querySelectorAll("details.deep"))o.open=e===3;if(n)try{localStorage.setItem(c,String(e))}catch{}}function a(){let e=2;try{let n=+localStorage.getItem(c);s[n]&&(e=n)}catch{}for(let n of document.querySelectorAll(".depth button"))n.addEventListener("click",()=>l(+n.dataset.level));l(e,!1)}function u(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let n=null,o=t=>{e.textContent=t.dataset.def,e.hidden=!1;let d=t.getBoundingClientRect(),r=Math.min(320,window.innerWidth-32);e.style.width=r+"px",e.style.left=Math.max(16,Math.min(d.left+window.scrollX,window.scrollX+window.innerWidth-r-16))+"px",e.style.top=d.bottom+window.scrollY+6+"px",t.setAttribute("aria-describedby","term-pop")},i=t=>{n||(e.hidden=!0,t?.removeAttribute("aria-describedby"))};for(let t of document.querySelectorAll(".term"))t.addEventListener("mouseenter",()=>o(t)),t.addEventListener("mouseleave",()=>i(t)),t.addEventListener("focus",()=>o(t)),t.addEventListener("blur",()=>{n=null,i(t)}),t.addEventListener("click",d=>{d.stopPropagation(),n=n===t?null:t,n?o(t):i(t)});document.addEventListener("click",()=>{n=null,e.hidden=!0}),document.addEventListener("keydown",t=>{t.key==="Escape"&&(n=null,e.hidden=!0)})}a();u();})();
+<script>(()=>{var d=Object.defineProperty;var x=(t,e)=>{for(var i in e)d(t,i,{get:e[i],enumerable:!0})};var s={};x(s,{SVG:()=>a,mount:()=>p});var a=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 530" role="img" aria-labelledby="fig-network-title fig-network-desc" style="display:block;width:100%;max-width:720px;height:auto;font-family:var(--sans, sans-serif)">
+<title id="fig-network-title">The coagulation network of section S2</title>
+<desc id="fig-network-desc">Coagulation network drawn from section S2. The intrinsic pathway runs from XIIa, activated on a foreign surface, to XIa, which activates IX. Tissue factor\u2013VIIa, exposed by injury, activates IX and X. On the phospholipid surface of activated platelets, the tenase complex IXa\u2013VIIIa activates X, and the prothrombinase complex Xa\u2013Va turns prothrombin into thrombin. Thrombin turns fibrinogen into fibrin and activates XIII, which cross-links the fibrin. Dashed arrows from thrombin back to platelets, V, VIII and XI are the positive loops. Thrombin bound to thrombomodulin activates protein C, which with protein S inactivates Va and VIIIa: the negative loop. TFPI blocks tissue factor\u2013VIIa, and antithrombin (AT) binds thrombin, Xa, IXa, XIa and XIIa.</desc>
+<rect x="40" y="205" width="520" height="115" rx="6" style="fill:var(--panel, #f3f4f3);stroke:var(--rule, #d8dbde);stroke-width:1"/>
+<text x="50" y="312" text-anchor="start" style="font-size:11px;fill:var(--ink-3, #6a7077);font-style:italic">surface of activated platelets</text>
+<text x="110" y="24" text-anchor="middle" style="font-size:11px;fill:var(--ink-3, #6a7077);font-style:italic">intrinsic pathway</text>
+<text x="440" y="24" text-anchor="middle" style="font-size:11px;fill:var(--ink-3, #6a7077);font-style:italic">extrinsic pathway</text>
+<text x="443" y="336" text-anchor="start" style="font-size:11px;fill:var(--ink-3, #6a7077);font-style:italic">common pathway</text>
+<polyline points="110,80 110,127" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.4"/>
+<polyline points="110,80 110,127" style="fill:none;stroke:var(--ink-2, #3b4046);stroke-width:1.4"/>
+<polygon points="110,135 105.5,126 114.5,126" style="fill:var(--ink-2, #3b4046)"/>
+<polyline points="115,165 129.8,216.3" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.4"/>
+<polyline points="115,165 129.8,216.3" style="fill:none;stroke:var(--ink-2, #3b4046);stroke-width:1.4"/>
+<polygon points="132,224 125.2,216.6 133.8,214.1" style="fill:var(--ink-2, #3b4046)"/>
+<polyline points="395,81 206.5,219.3" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.4"/>
+<polyline points="395,81 206.5,219.3" style="fill:none;stroke:var(--ink-2, #3b4046);stroke-width:1.4"/>
+<polygon points="200,224 204.6,215 209.9,222.3" style="fill:var(--ink-2, #3b4046)"/>
+<polyline points="445,81 445,216" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.4"/>
+<polyline points="445,81 445,216" style="fill:none;stroke:var(--ink-2, #3b4046);stroke-width:1.4"/>
+<polygon points="445,224 440.5,215 449.5,215" style="fill:var(--ink-2, #3b4046)"/>
+<polyline points="216,245 340,245" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.4"/>
+<polyline points="216,245 340,245" style="fill:none;stroke:var(--ink-2, #3b4046);stroke-width:1.4"/>
+<polygon points="348,245 339,249.5 339,240.5" style="fill:var(--ink-2, #3b4046)"/>
+<polyline points="435,266 435,350" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.4"/>
+<polyline points="435,266 435,350" style="fill:none;stroke:var(--ink-2, #3b4046);stroke-width:1.4"/>
+<polygon points="435,358 430.5,349 439.5,349" style="fill:var(--ink-2, #3b4046)"/>
+<polyline points="420,392 420,447" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.4"/>
+<polyline points="420,392 420,447" style="fill:none;stroke:var(--ink-2, #3b4046);stroke-width:1.4"/>
+<polygon points="420,455 415.5,446 424.5,446" style="fill:var(--ink-2, #3b4046)"/>
+<polyline points="470,392 578,451.2" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.4"/>
+<polyline points="470,392 578,451.2" style="fill:none;stroke:var(--ink-2, #3b4046);stroke-width:1.4"/>
+<polygon points="585,455 574.9,454.6 579.3,446.7" style="fill:var(--ink-2, #3b4046)"/>
+<polyline points="569,470 480,470" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.4"/>
+<polyline points="569,470 480,470" style="fill:none;stroke:var(--ink-2, #3b4046);stroke-width:1.4"/>
+<polygon points="472,470 481,465.5 481,474.5" style="fill:var(--ink-2, #3b4046)"/>
+<polyline points="378,358 336.4,326.8" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="378,358 336.4,326.8" style="fill:none;stroke:var(--write, #0e776f);stroke-width:1.8;stroke-dasharray:5 3"/>
+<polygon points="330,322 339.9,323.8 334.5,331" style="fill:var(--write, #0e776f)"/>
+<polyline points="405,358 405,274" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="405,358 405,274" style="fill:none;stroke:var(--write, #0e776f);stroke-width:1.8;stroke-dasharray:5 3"/>
+<polygon points="405,266 409.5,275 400.5,275" style="fill:var(--write, #0e776f)"/>
+<polyline points="355,372 175,269.9" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="355,372 175,269.9" style="fill:none;stroke:var(--write, #0e776f);stroke-width:1.8;stroke-dasharray:5 3"/>
+<polygon points="168,266 178,266.5 173.6,274.4" style="fill:var(--write, #0e776f)"/>
+<polyline points="355,385 28,385 28,150 52,150" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="355,385 28,385 28,150 52,150" style="fill:none;stroke:var(--write, #0e776f);stroke-width:1.8;stroke-dasharray:5 3"/>
+<polygon points="60,150 51,154.5 51,145.5" style="fill:var(--write, #0e776f)"/>
+<polyline points="486,375 571,375" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="486,375 571,375" style="fill:none;stroke:var(--erase, #ad2f68);stroke-width:1.8"/>
+<polygon points="579,375 570,379.5 570,370.5" style="fill:var(--erase, #ad2f68)"/>
+<polyline points="612,354 493,264" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="612,354 493,264" style="fill:none;stroke:var(--erase, #ad2f68);stroke-width:1.8"/>
+<line x1="496.6" y1="259.2" x2="489.4" y2="268.8" style="stroke:var(--erase, #ad2f68);stroke-width:2.4"/>
+<polyline points="694,354 694,185 170,185 170,223" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="694,354 694,185 170,185 170,223" style="fill:none;stroke:var(--erase, #ad2f68);stroke-width:1.8"/>
+<line x1="164" y1="223" x2="176" y2="223" style="stroke:var(--erase, #ad2f68);stroke-width:2.4"/>
+<polyline points="606,60 528,60" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="606,60 528,60" style="fill:none;stroke:var(--erase, #ad2f68);stroke-width:1.8"/>
+<line x1="528" y1="54" x2="528" y2="66" style="stroke:var(--erase, #ad2f68);stroke-width:2.4"/>
+<polyline points="372,420 392,393" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="372,420 392,393" style="fill:none;stroke:var(--erase, #ad2f68);stroke-width:1.8"/>
+<line x1="396.8" y1="396.6" x2="387.2" y2="389.4" style="stroke:var(--erase, #ad2f68);stroke-width:2.4"/>
+<polyline points="520,214 492,229" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="520,214 492,229" style="fill:none;stroke:var(--erase, #ad2f68);stroke-width:1.8"/>
+<line x1="489.2" y1="223.7" x2="494.8" y2="234.3" style="stroke:var(--erase, #ad2f68);stroke-width:2.4"/>
+<polyline points="62,245 83,245" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="62,245 83,245" style="fill:none;stroke:var(--erase, #ad2f68);stroke-width:1.8"/>
+<line x1="83" y1="251" x2="83" y2="239" style="stroke:var(--erase, #ad2f68);stroke-width:2.4"/>
+<polyline points="188,150 160,150" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="188,150 160,150" style="fill:none;stroke:var(--erase, #ad2f68);stroke-width:1.8"/>
+<line x1="160" y1="144" x2="160" y2="156" style="stroke:var(--erase, #ad2f68);stroke-width:2.4"/>
+<polyline points="190,60 164,60" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="190,60 164,60" style="fill:none;stroke:var(--erase, #ad2f68);stroke-width:1.8"/>
+<line x1="164" y1="54" x2="164" y2="66" style="stroke:var(--erase, #ad2f68);stroke-width:2.4"/>
+<rect x="58" y="40" width="104" height="40" rx="4" style="fill:var(--bg, #fbfbfa);stroke:var(--ink-3, #6a7077);stroke-width:1"/>
+<text x="110" y="58" text-anchor="middle" style="font-size:13px;fill:var(--ink, #1c1f22)">XIIa</text>
+<text x="110" y="73" text-anchor="middle" style="font-size:11px;fill:var(--ink-3, #6a7077)">foreign surface</text>
+<rect x="62" y="136" width="96" height="28" rx="4" style="fill:var(--bg, #fbfbfa);stroke:var(--ink-3, #6a7077);stroke-width:1"/>
+<text x="110" y="154.5" text-anchor="middle" style="font-size:13px;fill:var(--ink, #1c1f22)">XIa</text>
+<rect x="354" y="40" width="172" height="40" rx="4" style="fill:var(--bg, #fbfbfa);stroke:var(--ink-3, #6a7077);stroke-width:1"/>
+<text x="440" y="58" text-anchor="middle" style="font-size:13px;fill:var(--ink, #1c1f22)">tissue factor\u2013VIIa</text>
+<text x="440" y="73" text-anchor="middle" style="font-size:11px;fill:var(--ink-3, #6a7077)">exposed by injury</text>
+<rect x="607" y="46" width="70" height="28" rx="4" style="fill:var(--bg, #fbfbfa);stroke:var(--ink-3, #6a7077);stroke-width:1"/>
+<text x="642" y="64.5" text-anchor="middle" style="font-size:13px;fill:var(--ink, #1c1f22)">TFPI</text>
+<rect x="85" y="225" width="130" height="40" rx="4" style="fill:var(--bg, #fbfbfa);stroke:var(--ink-3, #6a7077);stroke-width:1"/>
+<text x="150" y="243" text-anchor="middle" style="font-size:13px;fill:var(--ink, #1c1f22)">IXa\u2013VIIIa</text>
+<text x="150" y="258" text-anchor="middle" style="font-size:11px;fill:var(--ink-3, #6a7077)">tenase</text>
+<rect x="350" y="225" width="140" height="40" rx="4" style="fill:var(--bg, #fbfbfa);stroke:var(--ink-3, #6a7077);stroke-width:1"/>
+<text x="420" y="243" text-anchor="middle" style="font-size:13px;fill:var(--ink, #1c1f22)">Xa\u2013Va</text>
+<text x="420" y="258" text-anchor="middle" style="font-size:11px;fill:var(--ink-3, #6a7077)">prothrombinase</text>
+<rect x="355" y="359" width="130" height="32" rx="4" style="fill:var(--bg, #fbfbfa);stroke:var(--ink, #1c1f22);stroke-width:2.2"/>
+<text x="420" y="379.5" text-anchor="middle" style="font-size:13px;fill:var(--ink, #1c1f22);font-weight:600">thrombin (IIa)</text>
+<rect x="370" y="456" width="100" height="28" rx="4" style="fill:var(--bg, #fbfbfa);stroke:var(--ink-3, #6a7077);stroke-width:1"/>
+<text x="420" y="474.5" text-anchor="middle" style="font-size:13px;fill:var(--ink, #1c1f22)">fibrin</text>
+<rect x="570" y="456" width="80" height="28" rx="4" style="fill:var(--bg, #fbfbfa);stroke:var(--ink-3, #6a7077);stroke-width:1"/>
+<text x="610" y="474.5" text-anchor="middle" style="font-size:13px;fill:var(--ink, #1c1f22)">XIIIa</text>
+<rect x="580" y="355" width="138" height="40" rx="4" style="fill:var(--bg, #fbfbfa);stroke:var(--ink-3, #6a7077);stroke-width:1"/>
+<text x="649" y="373" text-anchor="middle" style="font-size:13px;fill:var(--ink, #1c1f22)">activated protein C</text>
+<text x="649" y="388" text-anchor="middle" style="font-size:11px;fill:var(--ink-3, #6a7077)">with protein S</text>
+<text x="104" y="200" text-anchor="end" style="font-size:11px;fill:var(--ink-2, #3b4046)">IX</text>
+<text x="290" y="146" text-anchor="end" style="font-size:11px;fill:var(--ink-2, #3b4046)">IX</text>
+<text x="453" y="160" text-anchor="start" style="font-size:11px;fill:var(--ink-2, #3b4046)">X</text>
+<text x="282" y="238" text-anchor="middle" style="font-size:11px;fill:var(--ink-2, #3b4046)">X</text>
+<text x="443" y="318" text-anchor="start" style="font-size:11px;fill:var(--ink-2, #3b4046)">prothrombin</text>
+<text x="428" y="428" text-anchor="start" style="font-size:11px;fill:var(--ink-2, #3b4046)">fibrinogen</text>
+<text x="538" y="414" text-anchor="start" style="font-size:11px;fill:var(--ink-2, #3b4046)">XIII</text>
+<text x="520" y="462" text-anchor="middle" style="font-size:11px;fill:var(--ink-2, #3b4046)">cross-links</text>
+<text x="344" y="352" text-anchor="end" style="font-size:11px;fill:var(--write, #0e776f)">platelets</text>
+<text x="397" y="318" text-anchor="end" style="font-size:11px;fill:var(--write, #0e776f)">V</text>
+<text x="236" y="318" text-anchor="end" style="font-size:11px;fill:var(--write, #0e776f)">VIII</text>
+<text x="22" y="270" text-anchor="end" style="font-size:11px;fill:var(--write, #0e776f)">XI</text>
+<text x="528" y="391" text-anchor="middle" style="font-size:10.5px;fill:var(--erase, #ad2f68)">thrombomodulin</text>
+<text x="562" y="300" text-anchor="start" style="font-size:11px;fill:var(--erase, #ad2f68)">Va</text>
+<text x="687" y="300" text-anchor="end" style="font-size:11px;fill:var(--erase, #ad2f68)">VIIIa</text>
+<text x="356" y="430" text-anchor="end" style="font-size:11px;fill:var(--erase, #ad2f68);font-weight:600">AT</text>
+<text x="524" y="214" text-anchor="start" style="font-size:11px;fill:var(--erase, #ad2f68);font-weight:600">AT</text>
+<text x="46" y="249" text-anchor="end" style="font-size:11px;fill:var(--erase, #ad2f68);font-weight:600">AT</text>
+<text x="192" y="154" text-anchor="start" style="font-size:11px;fill:var(--erase, #ad2f68);font-weight:600">AT</text>
+<text x="194" y="64" text-anchor="start" style="font-size:11px;fill:var(--erase, #ad2f68);font-weight:600">AT</text>
+<polyline points="40,452 76,452" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.4"/>
+<polyline points="40,452 76,452" style="fill:none;stroke:var(--ink-2, #3b4046);stroke-width:1.4"/>
+<polygon points="84,452 75,456.5 75,447.5" style="fill:var(--ink-2, #3b4046)"/>
+<text x="94" y="456" text-anchor="start" style="font-size:11px;fill:var(--ink-2, #3b4046)">activates (into a complex: the factor that joins it)</text>
+<polyline points="40,472 76,472" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="40,472 76,472" style="fill:none;stroke:var(--write, #0e776f);stroke-width:1.8;stroke-dasharray:5 3"/>
+<polygon points="84,472 75,476.5 75,467.5" style="fill:var(--write, #0e776f)"/>
+<text x="94" y="476" text-anchor="start" style="font-size:11px;fill:var(--ink-2, #3b4046)">thrombin activates: the positive loops</text>
+<polyline points="40,492 76,492" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="40,492 76,492" style="fill:none;stroke:var(--erase, #ad2f68);stroke-width:1.8"/>
+<polygon points="84,492 75,496.5 75,487.5" style="fill:var(--erase, #ad2f68)"/>
+<text x="94" y="496" text-anchor="start" style="font-size:11px;fill:var(--ink-2, #3b4046)">thrombin activates protein C: the negative loop</text>
+<polyline points="40,512 84,512" style="fill:none;stroke:var(--bg, #fbfbfa);stroke-width:5.8"/>
+<polyline points="40,512 84,512" style="fill:none;stroke:var(--erase, #ad2f68);stroke-width:1.8"/>
+<line x1="84" y1="518" x2="84" y2="506" style="stroke:var(--erase, #ad2f68);stroke-width:2.4"/>
+<text x="94" y="516" text-anchor="start" style="font-size:11px;fill:var(--ink-2, #3b4046)">inhibits or binds; AT is antithrombin</text>
+</svg>
+`;function p(t){t.innerHTML=a}var h={network:s},k={1:"Intuition",2:"Mechanism",3:"Research"},y="ctvlm-level";function f(t,e=!0){document.documentElement.dataset.level=t;for(let i of document.querySelectorAll(".depth button"))i.setAttribute("aria-pressed",String(i.dataset.level===String(t)));for(let i of document.querySelectorAll("details.deep"))i.open=t===3;if(e)try{localStorage.setItem(y,String(t))}catch{}}function b(){let t=2;try{let e=+localStorage.getItem(y);k[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>f(+e.dataset.level));f(t,!1)}function v(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,i=n=>{t.textContent=n.dataset.def,t.hidden=!1;let l=n.getBoundingClientRect(),r=Math.min(320,window.innerWidth-32);t.style.width=r+"px",t.style.left=Math.max(16,Math.min(l.left+window.scrollX,window.scrollX+window.innerWidth-r-16))+"px",t.style.top=l.bottom+window.scrollY+6+"px",n.setAttribute("aria-describedby","term-pop")},o=n=>{e||(t.hidden=!0,n?.removeAttribute("aria-describedby"))};for(let n of document.querySelectorAll(".term"))n.addEventListener("mouseenter",()=>i(n)),n.addEventListener("mouseleave",()=>o(n)),n.addEventListener("focus",()=>i(n)),n.addEventListener("blur",()=>{e=null,o(n)}),n.addEventListener("click",l=>{l.stopPropagation(),e=e===n?null:n,e?i(n):o(n)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",n=>{n.key==="Escape"&&(e=null,t.hidden=!0)})}function c(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=h[t.dataset.widget];if(!e)continue;let i=document.createElement("div");i.className="widget",t.prepend(i);try{e.mount(i,{variant:t.dataset.variant})}catch(o){i.textContent="This figure could not be drawn.",console.error(o)}}}b();c();v();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
    Inlined by build.py after the page script. Always set data-tone BEFORE data-theme: the figure scripts redraw on
@@ -2361,6 +2508,6 @@ script.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.1 · 2026-12-11 · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.2 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

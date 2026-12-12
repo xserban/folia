@@ -1,33 +1,31 @@
 # Flow and transport of blood
 
-Source: https://xserban.github.io/folia/background/posts/m5-blood-flow-transport/ · Version 0.1 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m5-blood-flow-transport/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 28 minutes. The introduction may be added in later versions.*
 
 ## Reader’s guide
 
-| Lecture  | Sections       | Pointer                                          |
-|----------|----------------|--------------------------------------------------|
-| pn1      | S4, S6         | mean velocity (S4), tube law (S6)                |
-| pn2      | S4             | Painter et al.’s gains and lags                  |
-| pn3      | S5             |                                                  |
-| pn4      | S1, S3, S4, S7 | transport theorem (S1), Murray’s law (S4)        |
-| pn5      | S6             | Windkessel                                       |
-| fm1, fm2 | S3, S4, S7     | pressure gauge, zero divergence, wall shear (S7) |
-| fm3      | S6             | Darcy flow                                       |
-| t1       | S1-S6          | t1’s 60 µm tube (S2, S3)                         |
-| t2       | S2-S4          | Couette flow (S2)                                |
-| t3       | S5, S7         | automatic differentiation (S7)                   |
-| t4       | S4, S6         | Windkessel models (S6)                           |
-| t5       | S3, S5         | Stokes limit (S3)                                |
-| t9       | S6             | porous clot                                      |
-| t6       | S3, S4         | cycle indices (S4)                               |
-| t7       | S1, S2         | scalar shear rate (S2)                           |
-| t8       | S2             |                                                  |
-| cm1–cm5  | S2-S6          | deeper treatment                                 |
-
-The cardio lectures write $R$ for a resistance, $R_a$ here.
+| Lecture  | Sections       | Pointer                                 |
+|----------|----------------|-----------------------------------------|
+| pn1      | S4, S6         | mean velocity (S4), tube law (S6)       |
+| pn2      | S4             | Painter et al.’s gains and lags         |
+| pn3      | S5             |                                         |
+| pn4      | S1, S3, S4, S7 | zero divergence (S1), Murray’s law (S4) |
+| pn5      | S6             | Windkessel                              |
+| fm1, fm2 | S3, S4, S7     | zero divergence, wall shear (S7)        |
+| fm3      | S6             | Darcy flow                              |
+| t1       | S1-S6          | t1’s 60 µm tube (S2, S3)                |
+| t2       | S2-S4          | Couette flow (S2)                       |
+| t3       | S5, S7         | automatic differentiation (S7)          |
+| t4       | S4, S6         | Windkessel models (S6)                  |
+| t5       | S3, S5         | Stokes limit (S3)                       |
+| t9       | S6             | porous clot                             |
+| t6       | S3, S4         | cycle indices (S4)                      |
+| t7       | S1, S2         | scalar shear rate (S2)                  |
+| t8       | S2             |                                         |
+| cm1–cm5  | S1-S4, S6      | deeper treatment                        |
 
 ## S1. Continuum description of blood and incompressibility
 

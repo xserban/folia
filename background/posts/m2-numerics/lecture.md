@@ -1,6 +1,6 @@
 # Numerical analysis for learned solvers
 
-Source: https://xserban.github.io/folia/background/posts/m2-numerics/ · Version 0.1 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m2-numerics/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 33 minutes. The introduction may be added in later versions.*
@@ -13,7 +13,7 @@ Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper an
 | pn2     | S1         |                                                      |
 | pn3     | S1, S3-S5  | conditioning (S3), Hutchinson’s trace estimator (S5) |
 | pn4     | S2         | operator splitting                                   |
-| pn5     | S2         | stiffness, as a hover                                |
+| pn5     | S2         | stiffness (S2)                                       |
 | pn6     | S1-S3, S6  | grid convergence index (S6)                          |
 | fm1     | S4, S5     | finite-difference step (S4)                          |
 | fm2     | S3         |                                                      |

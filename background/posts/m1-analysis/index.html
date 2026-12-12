@@ -553,18 +553,13 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Analysis for residual-based learning</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.1. Designed for a desktop screen.</p>
+<p class="notice">Version 0.2. Designed for a desktop screen.</p>
 
 <p><em>Reading time about 58 minutes.</em></p>
 <section id="readers-guide" class="reader-guide">
 <h2>Reader’s guide</h2>
 
 <table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr>
 <th>Lecture</th>
@@ -590,8 +585,8 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 </tr>
 <tr>
 <td><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a></td>
-<td>S2-S4, S8</td>
-<td>Bessel’s inequality (S3)</td>
+<td>S2, S4, S8</td>
+<td>conservation laws (S8)</td>
 </tr>
 <tr>
 <td><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a></td>
@@ -611,7 +606,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <tr>
 <td><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">“Generative physics models”</a></td>
 <td>S2, S7, S8, Appendix A</td>
-<td>Dirac delta, flux at a coefficient jump (S2)</td>
+<td>flux at a coefficient jump (S2)</td>
 </tr>
 <tr>
 <td><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html" title="Foundation models for partial differential equations, Lecture 4">“Hybrid solvers, applications, and open problems”</a></td>
@@ -895,7 +890,7 @@ norm is 0, but
 in wall units,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Omega = (0, 1)</annotation></semantics></math>,
 and an error that is one mode of a <span class="term"
-data-def="A function written as a sum of waves whose wavenumbers are whole multiples of a fundamental one. On a period [0, 2π) the complex form is f(x) = Σ_{k∈ℤ} f̂_k e^{ikx}, with f̂_k = (1/2π)∫₀^{2π} f(x) e^{−ikx} dx and negative k included. For a real f each pair ±k gives a real wave 2|f̂_k| cos(kx + arg f̂_k), or a_k cos kx + b_k sin kx with a_k = 2 Re f̂_k and b_k = −2 Im f̂_k. For f in L² the series converges in mean square. On (0, 1), the sines sin(kπx), which vanish at both ends, form the series of the odd extension of period 2, and a single mode is one term a sin(kπx)."
+data-def="A function written as a sum of waves whose wavenumbers are whole multiples of a fundamental one. On a period [0, 2π) the complex form sums f̂_k exp(ikx) over k = 0, ±1, ±2, …, with f̂_k the mean of f(x) exp(−ikx) over the period. For a real f each pair ±k gives a real wave 2|f̂_k| cos(kx + arg f̂_k), or a_k cos kx + b_k sin kx with a_k = 2 Re f̂_k and b_k = −2 Im f̂_k. For f in L² the series converges in mean square. On (0, 1), the sines sin(kπx), which vanish at both ends, form the series of the odd extension of period 2, and a single mode is one term a sin(kπx)."
 tabindex="0">Fourier series</span>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>a</mi><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mi>π</mi><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">e(s) = a \sin(k\pi s)</annotation></semantics></math>,
 zero at both walls. For
@@ -6861,6 +6856,6 @@ below it; those with an A- label are checked by script.
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.1 · 2026-12-11 · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.2 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

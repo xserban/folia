@@ -553,7 +553,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Signals, operators, geometry and imaging</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.1. Designed for a desktop screen.</p>
+<p class="notice">Version 0.2. Designed for a desktop screen.</p>
 
 <p><em>Reading time about 25 minutes. The introduction may be added in
 later versions.</em></p>
@@ -698,7 +698,7 @@ with
 (the space
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mn>2</mn></msup><annotation encoding="application/x-tex">L^2</annotation></semantics></math>
 of M1 S1, here of complex-valued functions) has the <span class="term"
-data-def="A function written as a sum of waves whose wavenumbers are whole multiples of a fundamental one. On a period [0, 2π) the complex form is f(x) = Σ_{k∈ℤ} f̂_k e^{ikx}, with f̂_k = (1/2π)∫₀^{2π} f(x) e^{−ikx} dx and negative k included. For a real f each pair ±k gives a real wave 2|f̂_k| cos(kx + arg f̂_k), or a_k cos kx + b_k sin kx with a_k = 2 Re f̂_k and b_k = −2 Im f̂_k. For f in L² the series converges in mean square. On (0, 1), the sines sin(kπx), which vanish at both ends, form the series of the odd extension of period 2, and a single mode is one term a sin(kπx)."
+data-def="A function written as a sum of waves whose wavenumbers are whole multiples of a fundamental one. On a period [0, 2π) the complex form sums f̂_k exp(ikx) over k = 0, ±1, ±2, …, with f̂_k the mean of f(x) exp(−ikx) over the period. For a real f each pair ±k gives a real wave 2|f̂_k| cos(kx + arg f̂_k), or a_k cos kx + b_k sin kx with a_k = 2 Re f̂_k and b_k = −2 Im f̂_k. For f in L² the series converges in mean square. On (0, 1), the sines sin(kπx), which vanish at both ends, form the series of the odd extension of period 2, and a single mode is one term a sin(kπx)."
 tabindex="0">Fourier series</span></p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi mathvariant="double-struck">ℤ</mi></mrow></munder><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mi mathvariant="normal">i</mi><mi>k</mi><mi>x</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mrow><mn>2</mn><mi>π</mi></mrow></msubsup><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msup><mi>e</mi><mrow><mi>−</mi><mi mathvariant="normal">i</mi><mi>k</mi><mi>x</mi></mrow></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
 f(x) = \sum_{k \in \mathbb Z} \hat f_k\, e^{\mathrm i kx}, \qquad \hat f_k = \frac{1}{2\pi}\int_0^{2\pi} f(x)\, e^{-\mathrm i kx}\, dx ,
@@ -736,7 +736,7 @@ with amplitude
 and phase the angle
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\arg\hat f_k</annotation></semantics></math>
 (ours). <span class="term"
-data-def="For an orthonormal basis of a Hilbert space, the squared norm of an element is the sum of the squared moduli of its inner products with the basis elements: Pythagoras’ theorem with infinitely many orthogonal directions. For Fourier series on [0, 2π) the waves e^{ikx} are orthonormal under (f, g) = (1/2π)∫ f ḡ dx, which gives (1/2π)∫|f|² dx = Σ|f̂_k|². With the unnormalised ∫ f ḡ dx a factor 2π appears. The identity needs a complete basis. For an orthonormal family that is not a basis only Bessel’s inequality holds."
+data-def="For an orthonormal basis of a Hilbert space, the squared norm of an element is the sum of the squared moduli of its inner products with the basis elements: Pythagoras’ theorem with infinitely many orthogonal directions. For Fourier series on [0, 2π) the waves exp(ikx) are orthonormal under (f, g) = (1/2π)∫ f ḡ dx, giving (1/2π)∫|f|² dx = Σ|f̂_k|². With the unnormalised ∫ f ḡ dx a factor 2π appears. The identity needs a complete basis. For an orthonormal family that is not a basis only Bessel’s inequality holds."
 tabindex="0">Parseval’s identity</span>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mrow><mn>2</mn><mi>π</mi></mrow></msubsup><mo stretchy="false" form="prefix">|</mo><mi>f</mi><msup><mo stretchy="false" form="prefix">|</mo><mn>2</mn></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mo>=</mo><msub><mo>∑</mo><mi>k</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mover><mi>f</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><msup><mo stretchy="false" form="prefix">|</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\frac{1}{2\pi}\int_0^{2\pi}|f|^2\,dx = \sum_k |\hat f_k|^2</annotation></semantics></math>,
 adds up the energies of the modes (Osgood).
@@ -764,7 +764,7 @@ with spacing
 and write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>j</mi></msub><mo>=</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f_j = f(x_j)</annotation></semantics></math>.
 The <span class="term"
-data-def="The N numbers f̃_k = (1/N) Σ_j f(x_j) e^{−ikx_j} computed from N equally spaced samples x_j = 2πj/N of one period. The inverse is f(x_j) = Σ_k f̃_k e^{ikx_j} over N consecutive k: −N/2 &lt; k ≤ N/2 for even N, |k| ≤ (N − 1)/2 for odd N. With this scaling it is the trapezoidal rule for the Fourier coefficients, it repeats with period N in k, and it is exact for functions band-limited below N/2. Libraries differ in scaling and order: numpy’s fft returns N f̃_k in the order k = 0, …, N/2 − 1, −N/2, …, −1 (fftfreq gives the k), and Trefethen’s h-weighted sums give 2π f̃_k. In several dimensions it acts along each axis in turn."
+data-def="The N numbers f̃_k, each the mean of f(x_j) exp(−ikx_j) over N equally spaced samples x_j = 2πj/N of one period. The inverse is f(x_j) = Σ f̃_k exp(ikx_j) over N consecutive k: −N/2 &lt; k ≤ N/2 for even N, |k| ≤ (N − 1)/2 for odd N. With this scaling it is the trapezoidal rule for the Fourier coefficients, it repeats with period N in k, and it is exact for functions band-limited below N/2. Libraries differ in scaling and order: numpy’s fft returns N f̃_k in the order k = 0, …, N/2 − 1, −N/2, …, −1 (fftfreq gives the k), and Trefethen’s h-weighted sums give 2π f̃_k. In several dimensions it acts along each axis in turn."
 tabindex="0">discrete Fourier transform</span> (DFT) and, for even
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
 its inverse are</p>
@@ -3179,6 +3179,6 @@ velocity).</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.1 · 2026-12-11 · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.2 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

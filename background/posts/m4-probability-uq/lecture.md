@@ -1,30 +1,30 @@
 # Probability, inference and uncertainty
 
-Source: https://xserban.github.io/folia/background/posts/m4-probability-uq/ · Version 0.1 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m4-probability-uq/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 28 minutes. The introduction may be added in later versions.*
 
 ## Reader’s guide
 
-| Lecture | Sections   | Pointer                                        |
-|---------|------------|------------------------------------------------|
-| pn1     | S7         |                                                |
-| pn2     | S1, S5     | burn-in (S5)                                   |
-| pn3     | S1         | Gauss–Newton matrix                            |
-| pn4     | S5         | Monte Carlo estimates                          |
-| pn5     | S1-S7      | the running example is pn5’s pressure decay    |
-| pn6     | S2, S3     |                                                |
-| fm1     | S7         |                                                |
-| fm3     | S1, S2, S5 | direction of the KL divergence (S5)            |
-| fm4     | S1, S5     |                                                |
-| t1      | S7         |                                                |
-| t3      | S1, S5-S7  |                                                |
-| t5      | S2-S6      |                                                |
-| t9      | S6         | density ratio, and the Sobol index hover in S7 |
-| t6      | S2         | Wilson interval                                |
-| t7      | S2, S4, S5 | random-effects prediction interval in M8 S7    |
-| t8      | S2-S4      | error budgets in M8 S6                         |
+| Lecture | Sections   | Pointer                                              |
+|---------|------------|------------------------------------------------------|
+| pn1     | S7         |                                                      |
+| pn2     | S1, S5     | burn-in (S5)                                         |
+| pn3     | S1         | Gauss–Newton matrix                                  |
+| pn4     | S5         | Monte Carlo estimates                                |
+| pn5     | S1-S7      | the running example is pn5’s pressure decay          |
+| pn6     | S2, S3     |                                                      |
+| fm1     | S7         |                                                      |
+| fm3     | S1, S2, S5 | direction of the KL divergence (S5)                  |
+| fm4     | S1, S5     |                                                      |
+| t1      | S7         |                                                      |
+| t3      | S1, S5-S7  |                                                      |
+| t5      | S2-S6      |                                                      |
+| t9      | S6         | training range (S6), and the Sobol index hover in S7 |
+| t6      | S2         | Wilson interval                                      |
+| t7      | S2, S4, S5 | random-effects prediction interval in M8 S7          |
+| t8      | S2-S4      | error budgets in M8 S6                               |
 
 ## S1. Likelihood, posterior and the local toolkit: MAP, Laplace, Fisher, delta method
 

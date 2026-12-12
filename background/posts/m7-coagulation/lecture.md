@@ -1,6 +1,6 @@
 # Coagulation and thrombosis
 
-Source: https://xserban.github.io/folia/background/posts/m7-coagulation/ · Version 0.1 (2026-12-11) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m7-coagulation/ · Version 0.2 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 14 minutes. The introduction may be added in later versions.*
@@ -12,8 +12,8 @@ Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper an
 | t1 | S1-S6 | margination stays in t1 §6 |
 | t2 | S3, S4 | Jeffery orbits stay in t2 |
 | t3 | S2-S4 | thrombin activates platelets through PAR1 and PAR4 (S2), Hill function, Michaelis constant (S3) |
-| t4 | S3 | concentrations in nM |
-| t5 | S2, S3, S5 | activated protein C (S2), the switch (S3) |
+| t4 | S3 | mass-action enzyme kinetics (S3) |
+| t5 | S2, S3, S5 | activated protein C (S2), thrombin burst (S3) |
 | t9 | S3-S5 |  |
 | t6 | S1, S5, S6 | left atrial appendage (S1) |
 | t7 | S1-S6 | the fibrinogen step (S3), strain rate as shear rate (S5), D-dimer, antiplatelet drugs block thromboxane A₂ synthesis or ADP receptors (S6) |
@@ -52,7 +52,7 @@ Venous clots, and those in the left atrial appendage (t6), are mostly fibrin and
 
 ## S2. The coagulation cascade and its inhibitors
 
-**In short.** In the coagulation cascade most activated clotting factors are enzymes that activate the next by cutting it, and the chain ends in thrombin, which turns fibrinogen into fibrin. Thrombin also speeds its own production and, on healthy endothelium, switches on an inhibitor of its own production: positive and negative feedback. S3 writes only the first as a rate law.
+**In short.** In the coagulation cascade (Figure 1) most activated clotting factors are enzymes that activate the next by cutting it, and the chain ends in thrombin, which turns fibrinogen into fibrin. Thrombin also speeds its own production and, on healthy endothelium, switches on an inhibitor of its own production: positive and negative feedback. S3 writes only the first as a rate law.
 
 ### Clotting factors, numbering and enzyme complexes on membranes
 
@@ -82,7 +82,7 @@ Thrombin cleaves fibrinogen to fibrin, S3’s running step (t7 §1), and activat
 - Antithrombin binds thrombin, IXa, Xa, XIa, and XIIa one to one, faster with heparin, and scavenges enzymes that leak from a clot (Palta et al.; Depasse et al.).
 - In the protein C pathway, activated protein C, with its cofactor protein S, inactivates Va and VIIIa, the cofactors of both complexes (Depasse et al.; Palta et al.). t5 §2 keeps it as its main inhibitor (PCa).
 
-Full models list tens of species (t1 §5).
+**Figure 1.** Who activates whom in this section, from the two classical entry points through the complexes on activated platelets to thrombin and fibrin (ours). Grey arrows activate, dashed teal arrows are thrombin’s positive loops, the magenta arrow is the negative loop, thrombin on thrombomodulin activating protein C, and magenta bars inhibit or bind (AT is antithrombin). Full models list tens of species (t1 §5).
 
 **References for this section.**
 
@@ -92,7 +92,7 @@ Full models list tens of species (t1 §5).
 - Fogelson and Neeves, *Fluid mechanics of blood clot formation*, Annu. Rev. Fluid Mech. 47 (2015) 377–403, doi:10.1146/annurev-fluid-010814-014513, PMC4519838 (NIH author manuscript, no open licence, text read). Text read for the enzyme complexes on activated platelets, thrombin’s feedback, and the dilution of enzymes by flow.
 - Litvinov and Weisel, *Blood clot contraction: mechanisms, pathophysiology, and disease*, Res. Pract. Thromb. Haemost. 7 (2023) 100023, doi:10.1016/j.rpth.2022.100023, PMC9903854 (CC BY-NC-ND 4.0). Text read for platelet activation by thrombin through PAR1 and PAR4.
 - Standard background, not read for this lecture: the activation of a zymogen by a cut, what a clotting time measures, which pathways the prothrombin time and the aPTT test, the name “cell-based model”, and the full list of vitamin-K-dependent factors (Palta et al. name the group).
-- Ours: the definition of a cofactor and the reading of the negative loop (no number, no script).
+- Ours: the definition of a cofactor and the reading of the negative loop (no number, no script), and the network figure, drawn from this section’s sentences only (checked by script).
 
 ## S3. Reaction kinetics, thresholds and thrombin generation
 

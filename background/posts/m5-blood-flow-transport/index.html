@@ -553,7 +553,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Flow and transport of blood</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.1. Designed for a desktop screen.</p>
+<p class="notice">Version 0.2. Designed for a desktop screen.</p>
 
 <p><em>Reading time about 28 minutes. The introduction may be added in
 later versions.</em></p>
@@ -561,11 +561,6 @@ later versions.</em></p>
 <h2>Reader’s guide</h2>
 
 <table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr>
 <th>Lecture</th>
@@ -592,7 +587,7 @@ later versions.</em></p>
 <tr>
 <td><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a></td>
 <td>S1, S3, S4, S7</td>
-<td>transport theorem (S1), Murray’s law (S4)</td>
+<td>zero divergence (S1), Murray’s law (S4)</td>
 </tr>
 <tr>
 <td><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a></td>
@@ -603,7 +598,7 @@ later versions.</em></p>
 <td><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">“PDE foundation models”</a>,
 <a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">“Adapting foundation models”</a></td>
 <td>S3, S4, S7</td>
-<td>pressure gauge, zero divergence, wall shear (S7)</td>
+<td>zero divergence, wall shear (S7)</td>
 </tr>
 <tr>
 <td><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">“Generative physics models”</a></td>
@@ -658,16 +653,11 @@ later versions.</em></p>
 </tr>
 <tr>
 <td><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html" title="Computational cardiovascular modelling, Lecture 1">“Continuum foundations and dimensionless regimes”</a>–<a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a></td>
-<td>S2-S6</td>
+<td>S1-S4, S6</td>
 <td>deeper treatment</td>
 </tr>
 </tbody>
 </table>
-<p>The cardio lectures write
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
-for a resistance,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>a</mi></msub><annotation encoding="application/x-tex">R_a</annotation></semantics></math>
-here.</p>
 </section>
 <h2 id="s1.-continuum-description-of-blood-and-incompressibility">S1.
 Continuum description of blood and incompressibility</h2>
@@ -1597,7 +1587,7 @@ the Womersley solution</h3>
 <p>The pressure gradient of a heartbeat repeats with angular frequency
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mn>2</mn><mi>π</mi><mo>×</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">\omega = 2\pi \times 1.2</annotation></semantics></math>
 Hz, so it can be written as a <span class="term"
-data-def="A function written as a sum of waves whose wavenumbers are whole multiples of a fundamental one. On a period [0, 2π) the complex form is f(x) = Σ_{k∈ℤ} f̂_k e^{ikx}, with f̂_k = (1/2π)∫₀^{2π} f(x) e^{−ikx} dx and negative k included. For a real f each pair ±k gives a real wave 2|f̂_k| cos(kx + arg f̂_k), or a_k cos kx + b_k sin kx with a_k = 2 Re f̂_k and b_k = −2 Im f̂_k. For f in L² the series converges in mean square. On (0, 1), the sines sin(kπx), which vanish at both ends, form the series of the odd extension of period 2, and a single mode is one term a sin(kπx)."
+data-def="A function written as a sum of waves whose wavenumbers are whole multiples of a fundamental one. On a period [0, 2π) the complex form sums f̂_k exp(ikx) over k = 0, ±1, ±2, …, with f̂_k the mean of f(x) exp(−ikx) over the period. For a real f each pair ±k gives a real wave 2|f̂_k| cos(kx + arg f̂_k), or a_k cos kx + b_k sin kx with a_k = 2 Re f̂_k and b_k = −2 Im f̂_k. For f in L² the series converges in mean square. On (0, 1), the sines sin(kπx), which vanish at both ends, form the series of the odd extension of period 2, and a single mode is one term a sin(kπx)."
 tabindex="0">Fourier series</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>G</mi><mn>0</mn></msub><mo>+</mo><msub><mo>∑</mo><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow></msub><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mover><mi>G</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><msup><mi>e</mi><mrow><mi mathvariant="normal">i</mi><mi>k</mi><mi>ω</mi><mi>t</mi></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(t) = G_0 + \sum_{k\ge 1}\mathrm{Re}\big(\hat G_k e^{\mathrm i k\omega t}\big)</annotation></semantics></math>
 with complex amplitudes
@@ -3197,6 +3187,6 @@ on through-flow; all checked by script.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.1 · 2026-12-11 · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.2 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
